@@ -1,0 +1,412 @@
+{
+  "schema": "ripple.webgl-actor-asset.v1",
+  "id": "bellbeast",
+  "displayName": "钟壳兽",
+  "island": "purple-bell",
+  "category": "mob",
+  "coordinateSystem": {
+    "up": "+Y",
+    "forward": "+Z",
+    "right": "+X",
+    "groundY": 0,
+    "unit": "meter"
+  },
+  "palette": {
+    "paperWhiteEdge": "#FAF6EE",
+    "shellPurpleBright": "#A88898",
+    "shellPurpleMid": "#886A7B",
+    "shellPurpleShadow": "#614959",
+    "shellSkirtLight": "#9E8090",
+    "shellCavityDark": "#3B2B36",
+    "crownGoldHighlight": "#ECC067",
+    "crownGoldPrimary": "#DA9F43",
+    "crownGoldShadow": "#B27B2B",
+    "headStoneLight": "#695162",
+    "headStoneMid": "#5A4555",
+    "headStoneShadow": "#3E2D39",
+    "eyeCreamCutout": "#F6EAC8",
+    "legStoneUpper": "#7C6072",
+    "legStoneMid": "#6E5465",
+    "legStoneShadow": "#553F4E",
+    "toePlateLight": "#9F8292",
+    "toePlateShade": "#7F6474",
+    "telegraphRim": "#FF8826",
+    "hitFlashTint": "#FFFDF7"
+  },
+  "proportions": {
+    "shellDomeApexY": 0.498,
+    "shellUpperBendY": 0.44,
+    "shellUpperBendRadiusX": 0.158,
+    "shellUpperBendRadiusZ": 0.164,
+    "shellShoulderY": 0.358,
+    "shellShoulderRadiusX": 0.24,
+    "shellShoulderRadiusZ": 0.248,
+    "shellWaistY": 0.236,
+    "shellWaistFrontArchY": 0.256,
+    "shellWaistRadiusX": 0.286,
+    "shellWaistRadiusZ": 0.294,
+    "skirtFrontArchY": 0.244,
+    "skirtFrontCheekPeakY": 0.148,
+    "skirtFrontLegArchY": 0.208,
+    "skirtSidePeakY": 0.148,
+    "skirtBackLegArchY": 0.194,
+    "skirtBackTailGuardY": 0.136,
+    "skirtOuterRadiusX": 0.352,
+    "skirtOuterRadiusZ": 0.346,
+    "paperEdgeThickness": 0.0065,
+    "crownApexY": 0.514,
+    "crownTipRadius": 0.146,
+    "crownValleyRadius": 0.078,
+    "crownRimHeight": 0.007,
+    "crackSurfaceOffset": 0.0032,
+    "crackFrontHalfWidth": 0.023,
+    "crackSideHalfWidth": 0.018,
+    "headRadiusX": 0.118,
+    "headRadiusY": 0.078,
+    "headRadiusZ": 0.095,
+    "eyeHalfWidth": 0.0145,
+    "eyeHalfHeight": 0.028,
+    "eyeSpacingX": 0.04,
+    "tailLength": 0.102,
+    "tailRadius": 0.038,
+    "footBaseRadiusX": 0.078,
+    "footBaseRadiusZ": 0.084,
+    "footHeight": 0.148,
+    "toeBlockDepth": 0.0075
+  },
+  "bones": [
+    {
+      "name": "root_ground",
+      "parent": null,
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "body_core",
+      "parent": "root_ground",
+      "position": [
+        0.0,
+        0.165,
+        0.0
+      ]
+    },
+    {
+      "name": "bell_shell",
+      "parent": "body_core",
+      "position": [
+        0.0,
+        0.075,
+        0.0
+      ]
+    },
+    {
+      "name": "crown_star",
+      "parent": "bell_shell",
+      "position": [
+        0.0,
+        0.238,
+        0.0
+      ]
+    },
+    {
+      "name": "head_neck",
+      "parent": "body_core",
+      "position": [
+        0.0,
+        -0.036,
+        0.184
+      ]
+    },
+    {
+      "name": "eyes_panel",
+      "parent": "head_neck",
+      "position": [
+        0.0,
+        0.005,
+        0.088
+      ]
+    },
+    {
+      "name": "tail_stone",
+      "parent": "body_core",
+      "position": [
+        0.0,
+        -0.052,
+        -0.236
+      ]
+    },
+    {
+      "name": "leg_fl",
+      "parent": "body_core",
+      "position": [
+        -0.178,
+        0.015,
+        0.128
+      ]
+    },
+    {
+      "name": "foot_fl",
+      "parent": "leg_fl",
+      "position": [
+        -0.018,
+        -0.18,
+        0.018
+      ]
+    },
+    {
+      "name": "leg_fr",
+      "parent": "body_core",
+      "position": [
+        0.178,
+        0.015,
+        0.128
+      ]
+    },
+    {
+      "name": "foot_fr",
+      "parent": "leg_fr",
+      "position": [
+        0.018,
+        -0.18,
+        0.018
+      ]
+    },
+    {
+      "name": "leg_bl",
+      "parent": "body_core",
+      "position": [
+        -0.184,
+        0.015,
+        -0.128
+      ]
+    },
+    {
+      "name": "foot_bl",
+      "parent": "leg_bl",
+      "position": [
+        -0.02,
+        -0.18,
+        -0.018
+      ]
+    },
+    {
+      "name": "leg_br",
+      "parent": "body_core",
+      "position": [
+        0.184,
+        0.015,
+        -0.128
+      ]
+    },
+    {
+      "name": "foot_br",
+      "parent": "leg_br",
+      "position": [
+        0.02,
+        -0.18,
+        -0.018
+      ]
+    }
+  ],
+  "sockets": {
+    "ground": {
+      "bone": "root_ground",
+      "offset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "purpose": "稳定的世界地面脚底原点"
+    },
+    "soleFL": {
+      "bone": "foot_fl",
+      "offset": [
+        0.0,
+        0.0,
+        0.012
+      ],
+      "purpose": "左前石柱足底触地参考点"
+    },
+    "soleFR": {
+      "bone": "foot_fr",
+      "offset": [
+        0.0,
+        0.0,
+        0.012
+      ],
+      "purpose": "右前石柱足底触地参考点"
+    },
+    "soleBL": {
+      "bone": "foot_bl",
+      "offset": [
+        0.0,
+        0.0,
+        0.008
+      ],
+      "purpose": "左后石柱足底触地参考点"
+    },
+    "soleBR": {
+      "bone": "foot_br",
+      "offset": [
+        0.0,
+        0.0,
+        0.008
+      ],
+      "purpose": "右后石柱足底触地参考点"
+    },
+    "shockwaveOrigin": {
+      "bone": "root_ground",
+      "offset": [
+        0.0,
+        0.006,
+        0.0
+      ],
+      "purpose": "重砸踏地环形预警与震波起点挂点（仅提供锚点，内部不生成环网格）"
+    },
+    "faceFront": {
+      "bone": "eyes_panel",
+      "offset": [
+        0.0,
+        0.0,
+        0.01
+      ],
+      "purpose": "前檐阴影下圆石小头正前脸挂点（随受击缩头同步内收）"
+    },
+    "chestHit": {
+      "bone": "bell_shell",
+      "offset": [
+        0.0,
+        0.042,
+        0.296
+      ],
+      "purpose": "正面古钟石壁受击与命中闪白碎纸挂点"
+    },
+    "centerMass": {
+      "bone": "body_core",
+      "offset": [
+        0.0,
+        0.095,
+        0.0
+      ],
+      "purpose": "碰撞体与锁定中心参考点"
+    },
+    "shellApex": {
+      "bone": "crown_star",
+      "offset": [
+        0.0,
+        0.036,
+        0.0
+      ],
+      "purpose": "壳顶五角星芒钟冠最高点与状态指示挂点"
+    },
+    "weakPoint": {
+      "bone": "crown_star",
+      "offset": [
+        0.0,
+        0.018,
+        0.068
+      ],
+      "purpose": "金赭五角星冠与正面主金裂纹交汇弱点反馈挂点"
+    }
+  },
+  "clips": {
+    "idle": {
+      "durationSec": 1.5,
+      "loop": true,
+      "breathLiftY": 0.01,
+      "shellBreathScale": 0.018,
+      "headPeekZ": 0.011,
+      "headLookYawRad": 0.11
+    },
+    "move": {
+      "durationSec": 0.88,
+      "loop": true,
+      "stepHeight": 0.034,
+      "strideZ": 0.044,
+      "bodyBobY": 0.012,
+      "bodyRollRad": 0.046,
+      "bodyPitchRad": 0.03,
+      "headBobZ": 0.013,
+      "suggestedForwardStepMeters": 0.56
+    },
+    "turn": {
+      "durationSec": 0.64,
+      "loop": false,
+      "stepHeight": 0.03,
+      "bankRollRad": 0.072,
+      "shellLagYawRad": 0.085,
+      "headLeadYawRad": 0.14
+    },
+    "charge": {
+      "durationSec": 0.72,
+      "loop": false,
+      "bodyLiftY": 0.068,
+      "shellRaiseY": 0.026,
+      "shellTiltBackRad": -0.13,
+      "headHalfTuckZ": -0.068,
+      "footBraceSplayX": 0.016,
+      "footBraceSplayZ": 0.012,
+      "tremorHz": 26.0,
+      "tremorAmp": 0.0055
+    },
+    "attack": {
+      "durationSec": 0.82,
+      "loop": false,
+      "slamImpactPhase": 0.22,
+      "recoveryHoldEnd": 0.72,
+      "windupBodyLiftY": 0.068,
+      "windupShellRaiseY": 0.026,
+      "slamBodyDropY": -0.034,
+      "slamShellDropY": -0.012,
+      "slamSquashScale": [
+        1.09,
+        0.89,
+        1.08
+      ],
+      "headTuckZ": -0.092,
+      "ringHz": 30.0,
+      "ringAmpRad": 0.048
+    },
+    "hit": {
+      "durationSec": 0.48,
+      "loop": false,
+      "recoilPitchRad": -0.21,
+      "recoilYawRad": 0.14,
+      "recoilRollRad": 0.15,
+      "recoilLiftY": 0.018,
+      "headFullTuckZ": -0.128,
+      "tailTuckZ": 0.056,
+      "shellSkewScale": [
+        1.06,
+        0.93,
+        0.95
+      ]
+    },
+    "recover": {
+      "durationSec": 0.66,
+      "loop": false,
+      "dampingHz": 5.2,
+      "dampingDecay": 4.8,
+      "initialBellAmp": 0.075,
+      "headStartTuckZ": -0.124
+    },
+    "defeat": {
+      "durationSec": 0.78,
+      "loop": false,
+      "collapseBodyDropY": -0.032,
+      "collapseShellDropY": -0.01,
+      "flatScale": [
+        1.08,
+        0.87,
+        1.07
+      ],
+      "headHideZ": -0.134,
+      "tailHideZ": 0.084,
+      "footSplayX": 0.026,
+      "footSplayZ": 0.016
+    }
+  }
+}

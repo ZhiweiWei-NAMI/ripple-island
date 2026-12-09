@@ -1,0 +1,50 @@
+{
+  "schema": "ripple.asset-manifest.v1",
+  "id": "bellbeast",
+  "displayName": "钟壳兽",
+  "island": "purple-bell",
+  "category": "mob",
+  "owner": "gemini-collaborator",
+  "license": "Apache-2.0 (100% original procedural TypeScript/Three.js geometry; zero external textures, meshes, or reference pixels embedded)",
+  "sourceUrl": "https://github.com/ZhiweiWei-NAMI/ripple-island/tree/main/src/islands/purple-bell/actors/bellbeast",
+  "designReferences": [
+    "docs/monster-roster.json#bellback",
+    "docs/asset-assignments-65-zh.md#A006",
+    "docs/visual-production-spec-v2.1-zh.md",
+    "docs/webgl-asset-production-zh.md",
+    "assets/concept/03-ten-monster-concepts.png (visual silhouette & palette study only; not embedded)",
+    "assets/concept/09-six-npc.png (friend-vs-foe silhouette differentiation check against tone-deaf-bell NPC; not embedded)"
+  ],
+  "verificationStatus": "local-webgl2-audited-awaiting-dario-game-html-integration",
+  "triangles": 1064,
+  "bones": 15,
+  "materials": 2,
+  "runtimeBytes": 39345,
+  "clips": [
+    "idle",
+    "move",
+    "turn",
+    "charge",
+    "attack",
+    "hit",
+    "recover",
+    "defeat"
+  ],
+  "sockets": [
+    "ground",
+    "soleFL",
+    "soleFR",
+    "soleBL",
+    "soleBR",
+    "shockwaveOrigin",
+    "faceFront",
+    "chestHit",
+    "centerMass",
+    "shellApex",
+    "weakPoint"
+  ],
+  "boundaryNotes": {
+    "motion": "Articulated 15-bone papercraft stone-bell quadruped rig with unified watertight 10-sector smoky-purple bell shell & 6.5mm cut-edge sawtooth skirt (0.00mm seam tear), dome-hugging 5-petal folded gold star crown with 5 seamless radial golden cracks, front inverted-V brow arch over retractable curved-fit vertical-eyed plump stone head (zero plastron clipping), and 4 coaxially lofted grounded elephantine stone legs with 7.5mm 3D faceted stone toe blocks at y=0 (0.00mm ankle dislocation).",
+    "combatSeparation": "No hardcoded damage, collision volumes, ground shockwave ring meshes, or world-space root translation inside actor; telegraph rim (#FF8826) and hit flash (#FFFDF7) default to 0 and are exposed via setSurfaceFeedback(), setTelegraph(), setHitFlash(), and getSurfaceFeedback() for game engine control."
+  }
+}
