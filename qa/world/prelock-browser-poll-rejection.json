@@ -1,0 +1,12 @@
+{
+  "status": "FAIL",
+  "baseSingleFileSha256": "6dd22d9a4b3f2376e96717f63ad69cde2d93427465c9fe34ce9fc0e990f9b325",
+  "scenario": "all",
+  "seed": 20261209,
+  "loop": [],
+  "boss": [],
+  "save": [],
+  "errors": [],
+  "httpRequests": [],
+  "error": "AssertionError [ERR_ASSERTION]: large position jump 75.48843478031391\n    at loops (tools/world/verify_gameplay.cjs:127:4)\n    at async tools/world/verify_gameplay.cjs:229:19"
+}

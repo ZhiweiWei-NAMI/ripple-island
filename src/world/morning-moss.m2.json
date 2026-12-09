@@ -54,6 +54,7 @@
     "onlyGate": {"segment": [[1170,325.22],[1170,404.78]], "center": [1170,365]},
     "bodyRadius": 31,
     "bodyCenterBounds": [1201, 261.18, 1509, 528.82],
+    "retreatBuffer": {"depth": 52, "untilX": 1222, "blocksBossBodiesOnly": true, "effectiveBossCenterBounds": [1253, 261.18, 1509, 528.82]},
     "groundEffectRadiusMax": 89,
     "terrain": {
       "columns": [{"xy": [1281, 340], "radius": 18}, {"xy": [1422, 459], "radius": 20}],

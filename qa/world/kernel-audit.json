@@ -1,0 +1,9 @@
+{
+  "pass": [
+    "All ten lane directions clear, including outbound/inbound cove and arena spurs.",
+    "Player cannot cross the lagoon between naturally connected trails.",
+    "Same narrow physical arena mouth reversible; near-wall edge cannot be crossed.",
+    "Boss footprint stays wholly within zone after extreme target clamp.",
+    "Legacy/M2 unfinished arena restores outside, cleared arena does not respawn."
+  ]
+}

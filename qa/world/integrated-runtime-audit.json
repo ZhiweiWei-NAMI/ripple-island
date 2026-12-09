@@ -1,0 +1,140 @@
+{
+  "status": "PASS",
+  "baseSingleFileSha256": "6dd22d9a4b3f2376e96717f63ad69cde2d93427465c9fe34ce9fc0e990f9b325",
+  "scenario": "all",
+  "seed": 20261209,
+  "loop": [
+    {
+      "route": "clockwise",
+      "seen": [
+        "dock",
+        "grove",
+        "mist",
+        "dock"
+      ],
+      "seed": 20261209,
+      "attacks": 0,
+      "worldSeconds": 19.4,
+      "wallSeconds": 19.398,
+      "maxExternalPolledFootGap": 27.683333333333614,
+      "maxSimulatedWalkStepU": 2.5166666666667368,
+      "actualSimulationSteps": 1170,
+      "enemyClearFlagUnchanged": true,
+      "hpStart": 100,
+      "hpEnd": 100,
+      "arenaNeverEntered": true,
+      "touch": true
+    },
+    {
+      "route": "counterclockwise",
+      "seen": [
+        "dock",
+        "mist",
+        "grove",
+        "dock"
+      ],
+      "seed": 20261209,
+      "attacks": 0,
+      "worldSeconds": 19.417,
+      "wallSeconds": 19.404,
+      "maxExternalPolledFootGap": 17.61666666666642,
+      "maxSimulatedWalkStepU": 2.516666666666766,
+      "actualSimulationSteps": 1166,
+      "enemyClearFlagUnchanged": true,
+      "hpStart": 100,
+      "hpEnd": 100,
+      "arenaNeverEntered": true,
+      "touch": true
+    }
+  ],
+  "boss": [
+    {
+      "exitDuring": "tell",
+      "input": "continuous touch, neutral at cue then same thumb reverses",
+      "bossPhaseAtCrossing": "tell",
+      "withLiveAftershock": false,
+      "exit": [
+        1168.88,
+        365.11
+      ],
+      "attackCount": 0,
+      "hpBeforeMovingOut": 100,
+      "hpOnFirstOutsideTick": 100,
+      "hp650msAfter": 100,
+      "ownerEffectsAtCrossing": 0,
+      "ownerEffectsAfterCrossing": 0,
+      "validBossBodyAndTargetSamples": 83,
+      "invalidSampleCount": 0
+    },
+    {
+      "exitDuring": "leap",
+      "input": "continuous touch, neutral at cue then same thumb reverses",
+      "bossPhaseAtCrossing": "leap",
+      "withLiveAftershock": false,
+      "exit": [
+        1168.88,
+        365.11
+      ],
+      "attackCount": 0,
+      "hpBeforeMovingOut": 100,
+      "hpOnFirstOutsideTick": 100,
+      "hp650msAfter": 100,
+      "ownerEffectsAtCrossing": 0,
+      "ownerEffectsAfterCrossing": 0,
+      "validBossBodyAndTargetSamples": 133,
+      "invalidSampleCount": 0
+    },
+    {
+      "exitDuring": "aftershock",
+      "input": "continuous touch, neutral at cue then same thumb reverses",
+      "bossPhaseAtCrossing": "reset",
+      "withLiveAftershock": true,
+      "exit": [
+        1167.53,
+        365.99
+      ],
+      "attackCount": 0,
+      "hpBeforeMovingOut": 84,
+      "hpOnFirstOutsideTick": 84,
+      "hp650msAfter": 84,
+      "ownerEffectsAtCrossing": 25,
+      "ownerEffectsAfterCrossing": 0,
+      "validBossBodyAndTargetSamples": 161,
+      "invalidSampleCount": 0
+    }
+  ],
+  "save": [
+    {
+      "oldRoom": "arena",
+      "newRoom": "mist",
+      "oldOffset": [
+        548,
+        294
+      ],
+      "newOffset": [
+        1110.2,
+        336.52
+      ],
+      "keptOldFile": true,
+      "resources": 13,
+      "flagsPreserved": true,
+      "startedOutside": true
+    },
+    {
+      "twoPhysicalReentries": true,
+      "bossRespawn": false,
+      "rewardDuplicated": false,
+      "teaRefilled": false,
+      "keptClearFlags": true,
+      "shards": 15
+    },
+    {
+      "physicalSecretSpurBothDirections": true,
+      "zeroAttacks": true,
+      "shards": 4,
+      "flag": true
+    }
+  ],
+  "errors": [],
+  "httpRequests": []
+}
