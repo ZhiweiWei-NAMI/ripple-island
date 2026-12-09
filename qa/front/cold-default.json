@@ -1,0 +1,106 @@
+{
+  "mode": "Chromium default graphics",
+  "viewport": [
+    844,
+    390
+  ],
+  "sha256": "6dd22d9a4b3f2376e96717f63ad69cde2d93427465c9fe34ce9fc0e990f9b325",
+  "rendererNotes": [
+    "--use-gl=angle",
+    "--use-angle=swiftshader"
+  ],
+  "sharedBrowserLoad": "serial project browser slot",
+  "stage": "complete",
+  "domContentLoadedMs": 69,
+  "initial": {
+    "mode": "title",
+    "scene": true,
+    "state": {
+      "sceneBuildMs": 316.40000000037253,
+      "firstDrawMs": 1087.2999999998137,
+      "firstDrawAt": 121,
+      "draws": 3,
+      "lastDraw": 2699.7000000001863,
+      "maxDrawGapMs": 1354,
+      "maxDrawCallMs": 1087.2999999998137
+    },
+    "button": [
+      59.078125,
+      233.625,
+      89.015625,
+      31
+    ],
+    "buttonVisible": true,
+    "frontHit": true,
+    "paintEntries": []
+  },
+  "playwrightStableTrial": "pass",
+  "stableTrialMs": 125,
+  "beforeCoordinateTap": {
+    "mode": "title",
+    "scene": true,
+    "state": {
+      "sceneBuildMs": 316.40000000037253,
+      "firstDrawMs": 1087.2999999998137,
+      "firstDrawAt": 121,
+      "draws": 7,
+      "lastDraw": 2811.9000000003725,
+      "maxDrawGapMs": 1354,
+      "maxDrawCallMs": 1087.2999999998137
+    },
+    "button": [
+      59.078125,
+      233.625,
+      89.015625,
+      31
+    ],
+    "buttonVisible": true,
+    "frontHit": true,
+    "paintEntries": [
+      [
+        "first-paint",
+        1880
+      ],
+      [
+        "first-contentful-paint",
+        1880
+      ]
+    ]
+  },
+  "coordinateTapToPlayObservationMs": 113,
+  "after": {
+    "mode": "play",
+    "scene": true,
+    "state": {
+      "sceneBuildMs": 316.40000000037253,
+      "firstDrawMs": 1087.2999999998137,
+      "firstDrawAt": 121,
+      "draws": 11,
+      "lastDraw": 2911.5,
+      "maxDrawGapMs": 1354,
+      "maxDrawCallMs": 1087.2999999998137
+    },
+    "button": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "buttonVisible": 0,
+    "frontHit": false,
+    "paintEntries": [
+      [
+        "first-paint",
+        1880
+      ],
+      [
+        "first-contentful-paint",
+        1880
+      ]
+    ]
+  },
+  "ready": true,
+  "errors": [],
+  "network": [],
+  "elapsedMs": 4116
+}

@@ -1,0 +1,75 @@
+{
+  "sourceSha256": "6dd22d9a4b3f2376e96717f63ad69cde2d93427465c9fe34ce9fc0e990f9b325",
+  "canvasMode": "software Chromium QA flag",
+  "usedScene": true,
+  "checks": [
+    {
+      "viewport": [
+        844,
+        390
+      ],
+      "phoneEmulationOnly": true,
+      "coldTitleMs": 504,
+      "sceneBuildMs": 117,
+      "actualRuntime": true,
+      "uiSafeBounds": true,
+      "camera8WorldUnitOverscan": true,
+      "simultaneousTouchAndAttack": true,
+      "touchAttackMovedPx": 55.23,
+      "releaseSecondWhileFirstMoves": true,
+      "mapTracksPlayer": true,
+      "chartDidNotWarp": true,
+      "roadWalkX": [
+        399,
+        453.15027777777743
+      ],
+      "gateWalkX": [
+        1110.2,
+        1170.5836973583514,
+        1159.8878640250182
+      ],
+      "hint": [
+        "沿环路走 · 苔林广场",
+        "斗场支路 · 进入才开战，可原路退出"
+      ],
+      "requiresNoAttackAtGate": true,
+      "bossActiveOnlyInside": true,
+      "errors": [],
+      "network": []
+    },
+    {
+      "viewport": [
+        390,
+        844
+      ],
+      "phoneEmulationOnly": true,
+      "coldTitleMs": 471,
+      "sceneBuildMs": 127,
+      "actualRuntime": true,
+      "uiSafeBounds": true,
+      "camera8WorldUnitOverscan": true,
+      "simultaneousTouchAndAttack": true,
+      "touchAttackMovedPx": 35.1,
+      "releaseSecondWhileFirstMoves": true,
+      "mapTracksPlayer": true,
+      "chartDidNotWarp": true,
+      "roadWalkX": [
+        399,
+        435.5336111111109
+      ],
+      "gateWalkX": [
+        1110.2,
+        1197.6563849624347,
+        1166.8272182957683
+      ],
+      "hint": [
+        "沿环路走 · 苔林广场",
+        "斗场支路 · 进入才开战，可原路退出"
+      ],
+      "requiresNoAttackAtGate": true,
+      "bossActiveOnlyInside": true,
+      "errors": [],
+      "network": []
+    }
+  ]
+}

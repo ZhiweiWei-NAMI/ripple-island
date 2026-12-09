@@ -1,0 +1,107 @@
+{
+  "mode": "Chromium forced software 2D Canvas (test only)",
+  "viewport": [
+    844,
+    390
+  ],
+  "sha256": "6dd22d9a4b3f2376e96717f63ad69cde2d93427465c9fe34ce9fc0e990f9b325",
+  "rendererNotes": [
+    "--use-gl=angle",
+    "--use-angle=swiftshader",
+    "--disable-accelerated-2d-canvas"
+  ],
+  "sharedBrowserLoad": "serial project browser slot",
+  "stage": "complete",
+  "domContentLoadedMs": 61,
+  "initial": {
+    "mode": "title",
+    "scene": true,
+    "state": {
+      "sceneBuildMs": 160.6000000005588,
+      "firstDrawMs": 284.59999999962747,
+      "firstDrawAt": 91.90000000037253,
+      "draws": 2,
+      "lastDraw": 396.5,
+      "maxDrawGapMs": 304.59999999962747,
+      "maxDrawCallMs": 284.59999999962747
+    },
+    "button": [
+      59.078125,
+      233.625,
+      89.015625,
+      31
+    ],
+    "buttonVisible": true,
+    "frontHit": true,
+    "paintEntries": []
+  },
+  "playwrightStableTrial": "pass",
+  "stableTrialMs": 216,
+  "beforeCoordinateTap": {
+    "mode": "title",
+    "scene": true,
+    "state": {
+      "sceneBuildMs": 160.6000000005588,
+      "firstDrawMs": 284.59999999962747,
+      "firstDrawAt": 91.90000000037253,
+      "draws": 6,
+      "lastDraw": 596.4000000003725,
+      "maxDrawGapMs": 304.59999999962747,
+      "maxDrawCallMs": 284.59999999962747
+    },
+    "button": [
+      59.078125,
+      233.625,
+      89.015625,
+      31
+    ],
+    "buttonVisible": true,
+    "frontHit": true,
+    "paintEntries": [
+      [
+        "first-paint",
+        508
+      ],
+      [
+        "first-contentful-paint",
+        508
+      ]
+    ]
+  },
+  "coordinateTapToPlayObservationMs": 117,
+  "after": {
+    "mode": "play",
+    "scene": true,
+    "state": {
+      "sceneBuildMs": 160.6000000005588,
+      "firstDrawMs": 284.59999999962747,
+      "firstDrawAt": 91.90000000037253,
+      "draws": 9,
+      "lastDraw": 706.9000000003725,
+      "maxDrawGapMs": 304.59999999962747,
+      "maxDrawCallMs": 284.59999999962747
+    },
+    "button": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "buttonVisible": 0,
+    "frontHit": false,
+    "paintEntries": [
+      [
+        "first-paint",
+        508
+      ],
+      [
+        "first-contentful-paint",
+        508
+      ]
+    ]
+  },
+  "ready": true,
+  "errors": [],
+  "network": [],
+  "elapsedMs": 1742
+}
