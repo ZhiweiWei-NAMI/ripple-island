@@ -1,0 +1,228 @@
+{
+  "bat": {
+    "tiles": 81,
+    "runtime_bytes": 120956,
+    "atlasPixels": [
+      1016,
+      741
+    ],
+    "distinct_idle_yaws": 8,
+    "clips": {
+      "idle": {
+        "continuous_front_samples": 9,
+        "peak_silhouette_delta_pixels": 1685
+      },
+      "move": {
+        "continuous_front_samples": 9,
+        "peak_silhouette_delta_pixels": 1605
+      },
+      "telegraph": {
+        "continuous_front_samples": 9,
+        "peak_silhouette_delta_pixels": 2019
+      },
+      "attack": {
+        "continuous_front_samples": 9,
+        "peak_silhouette_delta_pixels": 2406
+      },
+      "hit": {
+        "continuous_front_samples": 7,
+        "peak_silhouette_delta_pixels": 1103
+      },
+      "recover": {
+        "continuous_front_samples": 9,
+        "peak_silhouette_delta_pixels": 1538
+      }
+    }
+  },
+  "bellbeast": {
+    "tiles": 82,
+    "runtime_bytes": 137574,
+    "atlasPixels": [
+      995,
+      599
+    ],
+    "distinct_idle_yaws": 8,
+    "clips": {
+      "idle": {
+        "continuous_front_samples": 10,
+        "peak_silhouette_delta_pixels": 184
+      },
+      "move": {
+        "continuous_front_samples": 9,
+        "peak_silhouette_delta_pixels": 459
+      },
+      "telegraph": {
+        "continuous_front_samples": 10,
+        "peak_silhouette_delta_pixels": 860
+      },
+      "attack": {
+        "continuous_front_samples": 10,
+        "peak_silhouette_delta_pixels": 860
+      },
+      "hit": {
+        "continuous_front_samples": 7,
+        "peak_silhouette_delta_pixels": 658
+      },
+      "recover": {
+        "continuous_front_samples": 8,
+        "peak_silhouette_delta_pixels": 790
+      }
+    }
+  },
+  "clam": {
+    "tiles": 84,
+    "runtime_bytes": 168312,
+    "atlasPixels": [
+      1022,
+      728
+    ],
+    "distinct_idle_yaws": 8,
+    "clips": {
+      "idle": {
+        "continuous_front_samples": 10,
+        "peak_silhouette_delta_pixels": 132
+      },
+      "move": {
+        "continuous_front_samples": 9,
+        "peak_silhouette_delta_pixels": 366
+      },
+      "telegraph": {
+        "continuous_front_samples": 9,
+        "peak_silhouette_delta_pixels": 2313
+      },
+      "attack": {
+        "continuous_front_samples": 9,
+        "peak_silhouette_delta_pixels": 2466
+      },
+      "hit": {
+        "continuous_front_samples": 7,
+        "peak_silhouette_delta_pixels": 691
+      },
+      "recover": {
+        "continuous_front_samples": 9,
+        "peak_silhouette_delta_pixels": 526
+      }
+    }
+  },
+  "crabking": {
+    "tiles": 112,
+    "runtime_bytes": 336040,
+    "atlasPixels": [
+      1476,
+      1423
+    ],
+    "distinct_idle_yaws": 8,
+    "clips": {
+      "idle": {
+        "continuous_front_samples": 10,
+        "peak_silhouette_delta_pixels": 633
+      },
+      "move": {
+        "continuous_front_samples": 9,
+        "peak_silhouette_delta_pixels": 2359
+      },
+      "telegraph": {
+        "continuous_front_samples": 10,
+        "peak_silhouette_delta_pixels": 3839
+      },
+      "attack": {
+        "continuous_front_samples": 8,
+        "peak_silhouette_delta_pixels": 3839
+      },
+      "hit": {
+        "continuous_front_samples": 7,
+        "peak_silhouette_delta_pixels": 1824
+      },
+      "recover": {
+        "continuous_front_samples": 7,
+        "peak_silhouette_delta_pixels": 1942
+      },
+      "weak": {
+        "continuous_front_samples": 12,
+        "peak_silhouette_delta_pixels": 4792
+      },
+      "defeat": {
+        "continuous_front_samples": 11,
+        "peak_silhouette_delta_pixels": 4230
+      }
+    }
+  },
+  "greatbell": {
+    "tiles": 115,
+    "runtime_bytes": 507486,
+    "atlasPixels": [
+      1525,
+      1605
+    ],
+    "distinct_idle_yaws": 8,
+    "clips": {
+      "idle": {
+        "continuous_front_samples": 10,
+        "peak_silhouette_delta_pixels": 709
+      },
+      "move": {
+        "continuous_front_samples": 9,
+        "peak_silhouette_delta_pixels": 2121
+      },
+      "telegraph": {
+        "continuous_front_samples": 10,
+        "peak_silhouette_delta_pixels": 2888
+      },
+      "attack": {
+        "continuous_front_samples": 10,
+        "peak_silhouette_delta_pixels": 2888
+      },
+      "hit": {
+        "continuous_front_samples": 7,
+        "peak_silhouette_delta_pixels": 2690
+      },
+      "recover": {
+        "continuous_front_samples": 8,
+        "peak_silhouette_delta_pixels": 3081
+      },
+      "weak": {
+        "continuous_front_samples": 12,
+        "peak_silhouette_delta_pixels": 3171
+      },
+      "defeat": {
+        "continuous_front_samples": 12,
+        "peak_silhouette_delta_pixels": 4109
+      }
+    }
+  },
+  "shear": {
+    "tiles": 80,
+    "runtime_bytes": 196294,
+    "atlasPixels": [
+      1008,
+      953
+    ],
+    "distinct_idle_yaws": 8,
+    "clips": {
+      "idle": {
+        "continuous_front_samples": 10,
+        "peak_silhouette_delta_pixels": 482
+      },
+      "move": {
+        "continuous_front_samples": 9,
+        "peak_silhouette_delta_pixels": 1698
+      },
+      "telegraph": {
+        "continuous_front_samples": 10,
+        "peak_silhouette_delta_pixels": 2273
+      },
+      "attack": {
+        "continuous_front_samples": 8,
+        "peak_silhouette_delta_pixels": 2273
+      },
+      "hit": {
+        "continuous_front_samples": 7,
+        "peak_silhouette_delta_pixels": 1662
+      },
+      "recover": {
+        "continuous_front_samples": 7,
+        "peak_silhouette_delta_pixels": 1608
+      }
+    }
+  }
+}

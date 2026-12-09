@@ -3,7 +3,7 @@
   "characters": [
     {
       "file": "assets/source/harbor/ake-hermit-mender.blend",
-      "sha256": "81d5cf017e6c3feca55fa6dd9bce1805e27c2c8137a6c963af2a07fe539b284e",
+      "sha256": "aded66a9570a2109b6c57abcb54b60d08a2df7a64b383ed9f09f88d273e0d9f8",
       "armatures": 1,
       "bones": 39,
       "skinnedMeshes": 78,
@@ -28,6 +28,37 @@
       ],
       "active": [
         "Ake / Dock stitch · 30 source-indexed samples"
+      ],
+      "externalImageFiles": [],
+      "pass": true
+    },
+    {
+      "file": "assets/source/hero/tide-courier.blend",
+      "sha256": "6f5d053142d9bfe63656b0a09fc19986dd72178e51db1782848a1160b3db4fe4",
+      "armatures": 1,
+      "bones": 30,
+      "skinnedMeshes": 51,
+      "weightedVertices": 4636,
+      "rigidMeshes": 9,
+      "actions": [
+        {
+          "name": "Courier — Arena dodge return slash (60…89)",
+          "curves": 101,
+          "varyingCurves": 87
+        },
+        {
+          "name": "Courier — Dock turn (30 × 100 ms)",
+          "curves": 101,
+          "varyingCurves": 60
+        },
+        {
+          "name": "Courier — Eight facing holds (40…47)",
+          "curves": 101,
+          "varyingCurves": 2
+        }
+      ],
+      "active": [
+        "Courier — Dock turn (30 × 100 ms)"
       ],
       "externalImageFiles": [],
       "pass": true
@@ -703,7 +734,7 @@
     },
     {
       "file": "assets/source/morning-moss/moss-king.blend",
-      "sha256": "bca480aeacb16e1a4519b12d198ecfe8bc6c9f8e63d987925ac754542134f70b",
+      "sha256": "3c588b4a4375bfc6ddec52a2aa252b0a51f8b6f639d4442b462354b202365c10",
       "armatures": 1,
       "bones": 33,
       "skinnedMeshes": 87,
@@ -712,22 +743,22 @@
       "actions": [
         {
           "name": "苔跳王 · 大团子 • attack",
-          "curves": 322,
+          "curves": 332,
           "varyingCurves": 71
         },
         {
           "name": "苔跳王 · 大团子 • combat-reference",
-          "curves": 322,
-          "varyingCurves": 126
+          "curves": 332,
+          "varyingCurves": 129
         },
         {
           "name": "苔跳王 · 大团子 • directions",
-          "curves": 322,
+          "curves": 332,
           "varyingCurves": 2
         },
         {
           "name": "苔跳王 · 大团子 • hit",
-          "curves": 322,
+          "curves": 332,
           "varyingCurves": 55
         }
       ],
@@ -874,37 +905,6 @@
       ],
       "active": [
         "tone-deaf-bell | IDLE 01-12 + STORY 25-44 + FACING 50-57"
-      ],
-      "externalImageFiles": [],
-      "pass": true
-    },
-    {
-      "file": "assets/source/hero/tide-courier.blend",
-      "sha256": "6f5d053142d9bfe63656b0a09fc19986dd72178e51db1782848a1160b3db4fe4",
-      "armatures": 1,
-      "bones": 30,
-      "skinnedMeshes": 51,
-      "weightedVertices": 4636,
-      "rigidMeshes": 9,
-      "actions": [
-        {
-          "name": "Courier — Arena dodge return slash (60…89)",
-          "curves": 101,
-          "varyingCurves": 87
-        },
-        {
-          "name": "Courier — Dock turn (30 × 100 ms)",
-          "curves": 101,
-          "varyingCurves": 60
-        },
-        {
-          "name": "Courier — Eight facing holds (40…47)",
-          "curves": 101,
-          "varyingCurves": 2
-        }
-      ],
-      "active": [
-        "Courier — Dock turn (30 × 100 ms)"
       ],
       "externalImageFiles": [],
       "pass": true

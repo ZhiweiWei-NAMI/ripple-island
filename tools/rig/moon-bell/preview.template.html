@@ -1,0 +1,57 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>月贝 × 紫钟 | 骨骼动作台</title>
+<style>
+:root{background:#f4ebd4;color:#42364c;font:15px/1.5 system-ui,"PingFang SC",sans-serif}body{max-width:930px;margin:auto;padding:14px}h1{font-size:clamp(23px,5vw,34px);margin:.28em 0}p{margin:.55em 0}fieldset{border:0;padding:0;margin:7px 0;display:flex;align-items:center;gap:6px;flex-wrap:wrap}legend{float:left;margin:5px 4px 5px 0}button{font:inherit;color:#352b3f;border:1px solid #9a8499;border-radius:10px;background:#fff7e3;padding:6px 10px;cursor:pointer}button.active{background:#5f4a6d;color:white;border-color:#5f4a6d}button:disabled{opacity:.38;cursor:initial}select,input{font:inherit}canvas{display:block;width:100%;height:auto;background:#e8d9b6;border:1px solid #b7a887;border-radius:18px}small{color:#625466}.stage{position:relative}.badge{position:absolute;left:14px;top:8px;color:#413346;font-size:12px;background:#f8efd7;border-radius:7px;padding:3px 7px;pointer-events:none}kbd{padding:0 3px;border:1px solid #baa6ae;border-radius:3px;background:#fff8ed}
+</style>
+<h1>月贝 × 紫钟 · 骨骼动作台</h1>
+<p>离线 Canvas 图集。选方向和动作，按空格暂停，<kbd>←</kbd> <kbd>→</kbd> 逐帧，<kbd>D</kbd> 下一方向。</p>
+<div class="stage"><canvas width="760" height="359" id="stage" aria-label="角色动作舞台"></canvas><output class="badge" id="status"></output></div>
+<fieldset id="actors"><legend>角色</legend></fieldset>
+<fieldset id="dirs"><legend>方向</legend></fieldset>
+<fieldset id="clips"><legend>动作</legend></fieldset>
+<fieldset><legend>对帧</legend><button id="play">暂停</button><button id="prev">上一帧</button><button id="next">下一帧</button><input type="range" id="scrub" min="0" max="0" value="0" aria-label="帧号"><label><input type="checkbox" id="anchors">锚点</label></fieldset>
+<p><small>方向各自从同一 Blender 骨骼烘焙，未使用左右翻转。常规包：正面连续 10 Hz 样本，斜前方的作者关键帧，其余六向可检查待机首帧；完整八向动作可重烘。参考 GIF 并未出现这些角色，不能做原片逐帧匹配，也没有把原片画面用作运行时素材。</small></p>
+<script>
+"use strict";
+const DATA=/* GAME_DATA */null;
+const c=document.getElementById('stage'),x=c.getContext('2d'),D=id=>document.getElementById(id);
+const names={idle:'待机',move:'移动',telegraph:'预警',attack:'出击',hit:'受击',recover:'恢复',weak:'露弱点',defeat:'落败'};
+let i=0,dir='S',clip='idle',paused=false,frame=0,t0=performance.now(),seq=[],refresh=0;
+const images=DATA.map(z=>{let im=new Image;im.src=z.image;return im});
+function choice(row,text,key,call){const b=document.createElement('button');b.textContent=text;b.dataset.k=key;b.onclick=call;row.append(b)}
+function cls(row,key){for(const b of row.querySelectorAll('button'))b.classList.toggle('active',b.dataset.k===key)}
+function init(){clip='idle';dir='S';D('actors').innerHTML='<legend>角色</legend>';
+  for(let j=0;j<DATA.length;j++)choice(D('actors'),DATA[j].atlas.name,j,()=>{i=j;init()});
+  cls(D('actors'),String(i));dirs();choose();}
+function dirs(){let a=DATA[i].atlas,q=D('dirs');q.innerHTML='<legend>方向（+Z / −Y）</legend>';
+  for(const d of Object.keys(a.supportedDirections))choice(q,d,d,()=>{dir=d;choose()});}
+function choose(){let r=DATA[i].atlas, row=D('clips');row.innerHTML='<legend>动作</legend>';
+  if(!r.sequences[clip]?.[dir])clip='idle';
+  for(const [k,n] of Object.entries(names)){if(!r.sequences[k])continue;choice(row,n,k,()=>{clip=k;choose()});row.lastChild.disabled=!r.sequences[k][dir]}
+  cls(row,clip);cls(D('dirs'),dir);
+  seq=(r.sequences[clip]?.[dir]||[]).map(k=>r.sprites[k]);if(!seq.length)throw Error('Missing sprites');
+  frame=0;t0=performance.now();D('scrub').max=seq.length-1;D('scrub').value=0;}
+function pause(o){paused=o;D('play').textContent=o?'播放':'暂停';t0=performance.now()-(seq[frame]?.animationTimeMs??0)}
+function step(d){pause(true);frame=(frame+d+seq.length)%seq.length}
+D('play').onclick=()=>pause(!paused);D('prev').onclick=()=>step(-1);D('next').onclick=()=>step(1);
+D('scrub').oninput=e=>{pause(true);frame=+e.target.value;};
+document.onkeydown=e=>{if(e.code==='Space'){e.preventDefault();pause(!paused)}if(e.code==='ArrowRight')step(1);if(e.code==='ArrowLeft')step(-1);if(e.code==='KeyD'){let ls=Object.keys(DATA[i].atlas.supportedDirections);dir=ls[(ls.indexOf(dir)+1)%ls.length];choose()}};
+function render(t){
+  if(!paused){let a=DATA[i].atlas;const dt=(t-t0)%a.clips[clip].durationMs;frame=0;for(let j=1;j<seq.length&&dt>=seq[j].animationTimeMs;j++)frame=j}
+  const f=seq[frame],im=images[i],cx=380,cy=272;
+  x.fillStyle='#e8d9b6';x.fillRect(0,0,c.width,c.height);let gg=x.createRadialGradient(cx,179,8,cx,183,452);gg.addColorStop(0,'#f6ebca');gg.addColorStop(1,'#d7c49f');x.fillStyle=gg;x.fillRect(0,0,c.width,c.height);
+  x.strokeStyle='#cab590';x.globalAlpha=.45;for(let j=24;j<760;j+=41){x.beginPath();x.moveTo(j,0);x.lineTo(j,359);x.stroke()}
+  for(let j=20;j<359;j+=41){x.beginPath();x.moveTo(0,j);x.lineTo(760,j);x.stroke()}
+  x.globalAlpha=1;
+  x.fillStyle=DATA[i].atlas.id==='bat'?'#5d4868':'#a58c70';x.globalAlpha=DATA[i].atlas.id==='bat'?.67:.59;x.beginPath();x.ellipse(cx,cy,Math.min(138,f.rect[2]*.8),18,0,0,Math.PI*2);x.fill();x.globalAlpha=1;
+  const s=1.66;
+  if(im.complete&&im.naturalWidth){let [a,b,w,h]=f.rect,[ax,ay]=f.footPivot;const dx=cx-ax*s,dy=cy-ay*s;
+    x.drawImage(im,a,b,w,h,dx,dy,w*s,h*s);
+    if(D('anchors').checked){x.font='11px system-ui';for(const [name,[xx,yy]] of Object.entries(f.anchors)){x.fillStyle=name==='root.GROUND'?'#e53e50':'#184a65';x.fillRect(dx+xx*s-3,dy+yy*s-3,6,6);x.fillText(name,dx+xx*s+5,dy+yy*s-4)}}
+  }
+  if(t-refresh>46||paused){D('scrub').value=frame;D('status').value=`${DATA[i].atlas.name} / ${dir} · ${f.yawDeg}° · ${names[clip]} · F${f.sourceBlenderFrame} (${f.animationTimeMs} ms)`;refresh=t}
+  requestAnimationFrame(render);
+}
+window.rippleRigPreview=()=>({actor:DATA[i].atlas.id,dir,clip,frames:seq.length,frame,ready: images[i].complete&&images[i].naturalWidth>0});
+init();requestAnimationFrame(render);
+</script>

@@ -1,0 +1,40 @@
+{
+  "images": {
+    "stitch": {
+      "file": "ake-stitch.webp",
+      "width": 930,
+      "height": 550,
+      "bytes": 144076,
+      "sha256": "bc175bbb9ab6806d834a52ae061a28fcdef135b6147d1658f035a77ee5fae2dd"
+    },
+    "facing": {
+      "file": "ake-facing.webp",
+      "width": 620,
+      "height": 220,
+      "bytes": 41948,
+      "sha256": "676fbde86d57042137a34b02f5644b2dc81d1b0b532818320e3b1c3a1a0dde54"
+    },
+    "idle": {
+      "file": "ake-idle.webp",
+      "width": 775,
+      "height": 440,
+      "bytes": 103558,
+      "sha256": "5fa500d898ba7113a1aa5d4d9780783b59cafd96fce942245d86f033399607d9"
+    }
+  },
+  "uniqueVisualBakes": {
+    "stitch": 30,
+    "directions": 8,
+    "idle": 20
+  },
+  "constantGroundPivot": [
+    77.5,
+    81.9405
+  ],
+  "outerPincerLiftPxF00toF14": 19.136,
+  "nearPincerLiftPxF00toF14": 14.288,
+  "noAlphaClipping": true,
+  "firstSourceFrame": 0,
+  "lastSourceFrame": 29,
+  "sourceFrameStepMs": 100
+}

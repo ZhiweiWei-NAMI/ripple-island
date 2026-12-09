@@ -1,0 +1,124 @@
+{
+  "gold-fox": {
+    "bones": 35,
+    "meshes": 59,
+    "uniqueDirectionFrames": 8,
+    "clipUniqueRasterFrames": {
+      "idle-SW": 8,
+      "walk-SW": 8,
+      "tell-SW": 6,
+      "attack-SW": 8,
+      "hit-SW": 5,
+      "recover-SW": 6,
+      "break-SW": 6
+    },
+    "blendSHA256": "b5bd2f5cc47d3dd8d88f05a67d5b02cd9a832eebef6b4a7288c299db1ffc1962",
+    "shadow": "uses normal grounded shadow",
+    "runtimeBytes": 183572,
+    "frameCount": 55
+  },
+  "lantern-spirit": {
+    "bones": 17,
+    "meshes": 24,
+    "uniqueDirectionFrames": 8,
+    "clipUniqueRasterFrames": {
+      "idle-SE": 8,
+      "walk-SE": 8,
+      "tell-SE": 6,
+      "attack-SE": 8,
+      "hit-SE": 5,
+      "recover-SE": 6
+    },
+    "blendSHA256": "157c41afcf7ae6ae29e5fce60c5f3fdcd182b04dc5ab85b0ab6da4965f423bc2",
+    "shadow": "uses normal grounded shadow",
+    "runtimeBytes": 133552,
+    "frameCount": 49
+  },
+  "leaf-tanuki": {
+    "bones": 28,
+    "meshes": 30,
+    "uniqueDirectionFrames": 8,
+    "clipUniqueRasterFrames": {
+      "idle-SE": 8,
+      "walk-SE": 8,
+      "tell-SE": 6,
+      "attack-SE": 8,
+      "hit-SE": 5,
+      "recover-SE": 6
+    },
+    "blendSHA256": "5d04915b220221e1de6206cd53ed1307b34c30ef9c56ae9e5e82396c1d8deb4e",
+    "shadow": "uses normal grounded shadow",
+    "runtimeBytes": 148398,
+    "frameCount": 49
+  },
+  "paper-kite": {
+    "bones": 12,
+    "meshes": 11,
+    "uniqueDirectionFrames": 8,
+    "clipUniqueRasterFrames": {
+      "idle-S": 8,
+      "walk-S": 8,
+      "tell-S": 6,
+      "attack-S": 8,
+      "hit-S": 5,
+      "recover-S": 6
+    },
+    "blendSHA256": "3b7eff500a8012bf6483d27d4307af98289c4f062b6f0145c38dfa0001490df3",
+    "shadow": "Opaque ground ellipse with fixed position; hover is render-only.",
+    "runtimeBytes": 93738,
+    "frameCount": 49
+  },
+  "red-fox": {
+    "bones": 35,
+    "meshes": 61,
+    "uniqueDirectionFrames": 8,
+    "clipUniqueRasterFrames": {
+      "idle-SE": 8,
+      "walk-SE": 8,
+      "tell-SE": 6,
+      "attack-SE": 8,
+      "hit-SE": 5,
+      "recover-SE": 6,
+      "break-SE": 6
+    },
+    "blendSHA256": "2871f7de50547a0fa6e2024edc88928a597186b93178bdd3a9c9b7a53df0c140",
+    "shadow": "uses normal grounded shadow",
+    "runtimeBytes": 203516,
+    "frameCount": 55
+  },
+  "sea-lantern": {
+    "bones": 26,
+    "meshes": 63,
+    "uniqueDirectionFrames": 8,
+    "clipUniqueRasterFrames": {
+      "idle-SE": 8,
+      "walk-SE": 8,
+      "tell-SE": 6,
+      "attack-SE": 8,
+      "hit-SE": 5,
+      "recover-SE": 6,
+      "break-SE": 6
+    },
+    "blendSHA256": "b741f02d25991f707c5f9518c4dabc480f7cfcd623fec294a2e75e97074e7d11",
+    "shadow": "Wide stone foot shadow; anchor remains floor-relative.",
+    "runtimeBytes": 202760,
+    "frameCount": 55
+  },
+  "wind-guard": {
+    "bones": 22,
+    "meshes": 28,
+    "uniqueDirectionFrames": 8,
+    "clipUniqueRasterFrames": {
+      "idle-SE": 8,
+      "walk-SE": 8,
+      "tell-SE": 6,
+      "attack-SE": 8,
+      "hit-SE": 5,
+      "recover-SE": 6
+    },
+    "blendSHA256": "076d4ad45bad9ac6b963501f220c80f9b6194797e70de04b2e3ba583e3132701",
+    "shadow": "uses normal grounded shadow",
+    "runtimeBytes": 152438,
+    "frameCount": 49
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "tested": [
+    {
+      "id": "clam",
+      "anatomicalMotionPixels": true,
+      "frontHitFrames": 7,
+      "northWest": true,
+      "SEAttackFrames": 6
+    },
+    {
+      "id": "crabking",
+      "anatomicalMotionPixels": true,
+      "frontHitFrames": 7,
+      "northWest": true,
+      "SEAttackFrames": 5
+    },
+    {
+      "id": "shear",
+      "anatomicalMotionPixels": true,
+      "frontHitFrames": 7,
+      "northWest": true,
+      "SEAttackFrames": 5
+    },
+    {
+      "id": "bellbeast",
+      "anatomicalMotionPixels": true,
+      "frontHitFrames": 7,
+      "northWest": true,
+      "SEAttackFrames": 5
+    },
+    {
+      "id": "bat",
+      "anatomicalMotionPixels": true,
+      "frontHitFrames": 7,
+      "northWest": true,
+      "SEAttackFrames": 5
+    },
+    {
+      "id": "greatbell",
+      "anatomicalMotionPixels": true,
+      "frontHitFrames": 7,
+      "northWest": true,
+      "SEAttackFrames": 5
+    }
+  ],
+  "stage": "actual offline Chromium file://",
+  "pageErrors": [],
+  "externalRequests": []
+}

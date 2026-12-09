@@ -1,0 +1,108 @@
+{
+  "phase": "asset-candidate-not-merged-into-M1",
+  "frameComparison": "30/30 checked; visible mismatches and occlusions remain, see docs/moss-king-frame-review-zh.md",
+  "BlenderVersion": "4.3.2",
+  "blender": [
+    {
+      "actor": "moss-king",
+      "meshCount": 87,
+      "boneCount": 33,
+      "blendedVertices": 32,
+      "actions": {
+        "attack": {
+          "frames": 10,
+          "animatedPoseChannels": 332
+        },
+        "combat-reference": {
+          "frames": 30,
+          "animatedPoseChannels": 332,
+          "leftFistSurfaceMinZ": {
+            "0": 0.23488,
+            "4": 1.08941,
+            "7": 2.94112,
+            "9": 3.65428,
+            "10": 2.76498,
+            "11": -0.01007,
+            "12": -0.00039,
+            "13": 0.0019,
+            "14": 0.0024,
+            "15": 0.00212,
+            "16": 0.00141,
+            "17": -0.00504,
+            "25": 0.36721
+          }
+        },
+        "directions": {
+          "frames": 8,
+          "animatedPoseChannels": 332
+        },
+        "hit": {
+          "frames": 10,
+          "animatedPoseChannels": 332
+        }
+      },
+      "assetSha256": "3c588b4a4375bfc6ddec52a2aa252b0a51f8b6f639d4442b462354b202365c10"
+    },
+    {
+      "actor": "moss-hopper",
+      "meshCount": 56,
+      "boneCount": 33,
+      "blendedVertices": 32,
+      "actions": {
+        "attack": {
+          "frames": 10,
+          "animatedPoseChannels": 320
+        },
+        "directions": {
+          "frames": 8,
+          "animatedPoseChannels": 320
+        },
+        "hit": {
+          "frames": 10,
+          "animatedPoseChannels": 320
+        },
+        "hop": {
+          "frames": 10,
+          "animatedPoseChannels": 320
+        }
+      },
+      "assetSha256": "0025ea34f40b1692a5551a1faf9cd98da3358caa6a0ac9184a0b3ea8b31c9c1a"
+    },
+    {
+      "actor": "moss-roller",
+      "meshCount": 50,
+      "boneCount": 33,
+      "blendedVertices": 0,
+      "actions": {
+        "attack": {
+          "frames": 10,
+          "animatedPoseChannels": 320
+        },
+        "directions": {
+          "frames": 8,
+          "animatedPoseChannels": 320
+        },
+        "hit": {
+          "frames": 10,
+          "animatedPoseChannels": 320
+        },
+        "roll": {
+          "frames": 10,
+          "animatedPoseChannels": 320
+        }
+      },
+      "assetSha256": "4ac62d77c2b84d74002f681f41346e5e9b357795fe322231e0068feb41c6c071"
+    }
+  ],
+  "canvas": {
+    "actors": [
+      "moss-king",
+      "moss-hopper",
+      "moss-roller"
+    ],
+    "distinctDirectionsPerActor": 8,
+    "networkRequests": 0,
+    "pageErrors": 0,
+    "htmlSha256": "b918970aac4d4eec834210018518aec66426d71e47eb211e81bc3c6ce1e5c20d"
+  }
+}

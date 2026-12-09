@@ -1,0 +1,608 @@
+{
+  "rig": "ripple-island/harbor/ake",
+  "forward": "-Y",
+  "up": "+Z",
+  "root": "root.GROUND",
+  "actions": {
+    "stitch": [
+      1,
+      30
+    ],
+    "directions": [
+      40,
+      47
+    ],
+    "peekIdle": [
+      60,
+      79
+    ]
+  },
+  "sourceFrameMs": 100,
+  "bones": [
+    {
+      "name": "root.GROUND",
+      "parent": null,
+      "deforms": false,
+      "headLocal": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "tailLocal": [
+        0.0,
+        0.0,
+        0.24
+      ]
+    },
+    {
+      "name": "body",
+      "parent": "root.GROUND",
+      "deforms": true,
+      "headLocal": [
+        0.0,
+        -0.2,
+        0.56
+      ],
+      "tailLocal": [
+        0.0,
+        -0.21,
+        0.96
+      ]
+    },
+    {
+      "name": "head.PEEK",
+      "parent": "body",
+      "deforms": true,
+      "headLocal": [
+        0.0,
+        -0.32,
+        0.83
+      ],
+      "tailLocal": [
+        0.0,
+        -0.57,
+        1.14
+      ]
+    },
+    {
+      "name": "eye.L",
+      "parent": "head.PEEK",
+      "deforms": true,
+      "headLocal": [
+        -0.19,
+        -0.55,
+        1.11
+      ],
+      "tailLocal": [
+        -0.23,
+        -0.68,
+        1.42
+      ]
+    },
+    {
+      "name": "lid.L",
+      "parent": "eye.L",
+      "deforms": true,
+      "headLocal": [
+        -0.23,
+        -0.7,
+        1.41
+      ],
+      "tailLocal": [
+        -0.23,
+        -0.77,
+        1.41
+      ]
+    },
+    {
+      "name": "eye.R",
+      "parent": "head.PEEK",
+      "deforms": true,
+      "headLocal": [
+        0.19,
+        -0.55,
+        1.11
+      ],
+      "tailLocal": [
+        0.23,
+        -0.68,
+        1.42
+      ]
+    },
+    {
+      "name": "lid.R",
+      "parent": "eye.R",
+      "deforms": true,
+      "headLocal": [
+        0.23,
+        -0.7,
+        1.41
+      ],
+      "tailLocal": [
+        0.23,
+        -0.77,
+        1.41
+      ]
+    },
+    {
+      "name": "shell",
+      "parent": "body",
+      "deforms": true,
+      "headLocal": [
+        0.0,
+        0.1,
+        0.91
+      ],
+      "tailLocal": [
+        0.0,
+        0.45,
+        1.33
+      ]
+    },
+    {
+      "name": "apron.hinge",
+      "parent": "body",
+      "deforms": true,
+      "headLocal": [
+        0.0,
+        -0.53,
+        0.83
+      ],
+      "tailLocal": [
+        0.0,
+        -0.62,
+        0.36
+      ]
+    },
+    {
+      "name": "tool.pouch",
+      "parent": "body",
+      "deforms": true,
+      "headLocal": [
+        0.52,
+        -0.11,
+        0.49
+      ],
+      "tailLocal": [
+        0.57,
+        -0.25,
+        0.36
+      ]
+    },
+    {
+      "name": "upper_claw.L",
+      "parent": "body",
+      "deforms": true,
+      "headLocal": [
+        -0.37,
+        -0.38,
+        0.76
+      ],
+      "tailLocal": [
+        -0.67,
+        -0.63,
+        0.53
+      ]
+    },
+    {
+      "name": "fore_claw.L",
+      "parent": "upper_claw.L",
+      "deforms": true,
+      "headLocal": [
+        -0.67,
+        -0.63,
+        0.53
+      ],
+      "tailLocal": [
+        -0.61,
+        -1.04,
+        0.59
+      ]
+    },
+    {
+      "name": "claw.L",
+      "parent": "fore_claw.L",
+      "deforms": true,
+      "headLocal": [
+        -0.61,
+        -1.04,
+        0.59
+      ],
+      "tailLocal": [
+        -0.53,
+        -1.24,
+        0.61
+      ]
+    },
+    {
+      "name": "finger.L",
+      "parent": "claw.L",
+      "deforms": true,
+      "headLocal": [
+        -0.57,
+        -1.16,
+        0.59
+      ],
+      "tailLocal": [
+        -0.48,
+        -1.36,
+        0.59
+      ]
+    },
+    {
+      "name": "mount.claw.L",
+      "parent": "claw.L",
+      "deforms": false,
+      "headLocal": [
+        -0.5,
+        -1.34,
+        0.61
+      ],
+      "tailLocal": [
+        -0.5,
+        -1.42,
+        0.61
+      ]
+    },
+    {
+      "name": "needle",
+      "parent": "claw.L",
+      "deforms": true,
+      "headLocal": [
+        -0.52,
+        -1.28,
+        0.62
+      ],
+      "tailLocal": [
+        -0.6,
+        -1.57,
+        0.69
+      ]
+    },
+    {
+      "name": "leg1.thigh.L",
+      "parent": "body",
+      "deforms": true,
+      "headLocal": [
+        -0.38,
+        -0.22,
+        0.48
+      ],
+      "tailLocal": [
+        -0.62,
+        -0.13,
+        0.37
+      ]
+    },
+    {
+      "name": "leg1.shin.L",
+      "parent": "leg1.thigh.L",
+      "deforms": true,
+      "headLocal": [
+        -0.62,
+        -0.13,
+        0.37
+      ],
+      "tailLocal": [
+        -0.69,
+        -0.05,
+        0.025
+      ]
+    },
+    {
+      "name": "anchor.sole.1.L",
+      "parent": "leg1.shin.L",
+      "deforms": false,
+      "headLocal": [
+        -0.69,
+        -0.05,
+        0.025
+      ],
+      "tailLocal": [
+        -0.69,
+        -0.17,
+        0.025
+      ]
+    },
+    {
+      "name": "leg2.thigh.L",
+      "parent": "body",
+      "deforms": true,
+      "headLocal": [
+        -0.36,
+        0.09,
+        0.48
+      ],
+      "tailLocal": [
+        -0.63,
+        0.18,
+        0.37
+      ]
+    },
+    {
+      "name": "leg2.shin.L",
+      "parent": "leg2.thigh.L",
+      "deforms": true,
+      "headLocal": [
+        -0.63,
+        0.18,
+        0.37
+      ],
+      "tailLocal": [
+        -0.715,
+        0.26,
+        0.025
+      ]
+    },
+    {
+      "name": "anchor.sole.2.L",
+      "parent": "leg2.shin.L",
+      "deforms": false,
+      "headLocal": [
+        -0.715,
+        0.26,
+        0.025
+      ],
+      "tailLocal": [
+        -0.715,
+        0.14,
+        0.025
+      ]
+    },
+    {
+      "name": "leg3.thigh.L",
+      "parent": "body",
+      "deforms": true,
+      "headLocal": [
+        -0.34,
+        0.4,
+        0.48
+      ],
+      "tailLocal": [
+        -0.64,
+        0.49,
+        0.37
+      ]
+    },
+    {
+      "name": "leg3.shin.L",
+      "parent": "leg3.thigh.L",
+      "deforms": true,
+      "headLocal": [
+        -0.64,
+        0.49,
+        0.37
+      ],
+      "tailLocal": [
+        -0.74,
+        0.57,
+        0.025
+      ]
+    },
+    {
+      "name": "anchor.sole.3.L",
+      "parent": "leg3.shin.L",
+      "deforms": false,
+      "headLocal": [
+        -0.74,
+        0.57,
+        0.025
+      ],
+      "tailLocal": [
+        -0.74,
+        0.45,
+        0.025
+      ]
+    },
+    {
+      "name": "upper_claw.R",
+      "parent": "body",
+      "deforms": true,
+      "headLocal": [
+        0.37,
+        -0.38,
+        0.76
+      ],
+      "tailLocal": [
+        0.67,
+        -0.63,
+        0.53
+      ]
+    },
+    {
+      "name": "fore_claw.R",
+      "parent": "upper_claw.R",
+      "deforms": true,
+      "headLocal": [
+        0.67,
+        -0.63,
+        0.53
+      ],
+      "tailLocal": [
+        0.61,
+        -1.04,
+        0.59
+      ]
+    },
+    {
+      "name": "claw.R",
+      "parent": "fore_claw.R",
+      "deforms": true,
+      "headLocal": [
+        0.61,
+        -1.04,
+        0.59
+      ],
+      "tailLocal": [
+        0.53,
+        -1.24,
+        0.61
+      ]
+    },
+    {
+      "name": "finger.R",
+      "parent": "claw.R",
+      "deforms": true,
+      "headLocal": [
+        0.57,
+        -1.16,
+        0.59
+      ],
+      "tailLocal": [
+        0.48,
+        -1.36,
+        0.59
+      ]
+    },
+    {
+      "name": "mount.claw.R",
+      "parent": "claw.R",
+      "deforms": false,
+      "headLocal": [
+        0.5,
+        -1.34,
+        0.61
+      ],
+      "tailLocal": [
+        0.5,
+        -1.42,
+        0.61
+      ]
+    },
+    {
+      "name": "leg1.thigh.R",
+      "parent": "body",
+      "deforms": true,
+      "headLocal": [
+        0.38,
+        -0.22,
+        0.48
+      ],
+      "tailLocal": [
+        0.62,
+        -0.13,
+        0.37
+      ]
+    },
+    {
+      "name": "leg1.shin.R",
+      "parent": "leg1.thigh.R",
+      "deforms": true,
+      "headLocal": [
+        0.62,
+        -0.13,
+        0.37
+      ],
+      "tailLocal": [
+        0.69,
+        -0.05,
+        0.025
+      ]
+    },
+    {
+      "name": "anchor.sole.1.R",
+      "parent": "leg1.shin.R",
+      "deforms": false,
+      "headLocal": [
+        0.69,
+        -0.05,
+        0.025
+      ],
+      "tailLocal": [
+        0.69,
+        -0.17,
+        0.025
+      ]
+    },
+    {
+      "name": "leg2.thigh.R",
+      "parent": "body",
+      "deforms": true,
+      "headLocal": [
+        0.36,
+        0.09,
+        0.48
+      ],
+      "tailLocal": [
+        0.63,
+        0.18,
+        0.37
+      ]
+    },
+    {
+      "name": "leg2.shin.R",
+      "parent": "leg2.thigh.R",
+      "deforms": true,
+      "headLocal": [
+        0.63,
+        0.18,
+        0.37
+      ],
+      "tailLocal": [
+        0.715,
+        0.26,
+        0.025
+      ]
+    },
+    {
+      "name": "anchor.sole.2.R",
+      "parent": "leg2.shin.R",
+      "deforms": false,
+      "headLocal": [
+        0.715,
+        0.26,
+        0.025
+      ],
+      "tailLocal": [
+        0.715,
+        0.14,
+        0.025
+      ]
+    },
+    {
+      "name": "leg3.thigh.R",
+      "parent": "body",
+      "deforms": true,
+      "headLocal": [
+        0.34,
+        0.4,
+        0.48
+      ],
+      "tailLocal": [
+        0.64,
+        0.49,
+        0.37
+      ]
+    },
+    {
+      "name": "leg3.shin.R",
+      "parent": "leg3.thigh.R",
+      "deforms": true,
+      "headLocal": [
+        0.64,
+        0.49,
+        0.37
+      ],
+      "tailLocal": [
+        0.74,
+        0.57,
+        0.025
+      ]
+    },
+    {
+      "name": "anchor.sole.3.R",
+      "parent": "leg3.shin.R",
+      "deforms": false,
+      "headLocal": [
+        0.74,
+        0.57,
+        0.025
+      ],
+      "tailLocal": [
+        0.74,
+        0.45,
+        0.025
+      ]
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>涟漪群岛 · NPC 骨骼验收</title>
+<style>:root{color-scheme:light;--ink:#283f3d;--sea:#467772;--cream:#f7eccc;--line:#d8c6a2}*{box-sizing:border-box}body{margin:0;background:#ede2c4;color:var(--ink);font:15px/1.5 system-ui,sans-serif}main{max-width:900px;margin:auto;padding:16px 14px 26px}h1{font-size:22px;margin:2px 0}p{margin:4px 0 12px}.note{color:#44645f}.card{background:#fbf1d7;border:1px solid var(--line);border-radius:15px;padding:12px}.tools{display:flex;flex-wrap:wrap;gap:7px;margin:7px 0}select,button,input{font:inherit;color:inherit;accent-color:var(--sea)}select,button{border:1px solid var(--line);border-radius:8px;background:#fff4db;min-height:40px;padding:6px 10px}button[aria-pressed=true]{background:var(--sea);color:#fff}input[type=range]{min-height:40px;width:100%}#scene{display:block;width:100%;max-height:475px;aspect-ratio:3/2;border-radius:12px;background:#b9d0bd}#step{font-variant-numeric:tabular-nums}.legend{font-size:13px;display:flex;gap:10px;flex-wrap:wrap}.legend b{color:var(--sea)}</style></head>
+<body><main><h1>涟漪群岛 · 五位 NPC 骨骼验收</h1><p class="note">固定镜头，真实烘焙。只预览资产，不是完整游戏。用滑条或单帧键检查每一个姿态。</p>
+<section class="card"><div class="tools"><select id="actor" aria-label="选择角色"></select><select id="clip" aria-label="选择动作"><option value="story">专属剧情</option><option value="idle">待机</option><option value="facing">真实八方向</option></select><button id="toggle" aria-pressed="true">暂停</button><button id="previous">上一帧</button><button id="next">下一帧</button><button id="anchors" aria-pressed="false">挂点</button></div>
+<canvas id="scene" aria-label="固定机位角色预览"></canvas><input id="frame" type="range" min="0" max="19" value="0" aria-label="动作帧">
+<div class="legend"><b id="step"></b><span id="blurb"></span></div>
+</section><p class="note">保留了来自三维骨骼的画面遮挡，不翻图。NPC 无已确认的 GIF 源动作，预览动作按概念稿原创。</p></main>
+<script>
+'use strict';
+const DATA=/* NPC_EMBED */null,
+ work=document.getElementById('scene'),ctx=work.getContext('2d'),
+ el=k=>document.getElementById(k),actor=el('actor'),clip=el('clip'),frame=el('frame'),cache={};
+let t=0,prev=-1,playing=true,show=false,stamp=0,started=performance.now();
+for(const [id,a] of Object.entries(DATA)){const opt=new Option(a.name,id);actor.append(opt);const im=new Image();im.src=a.webp;cache[id]=im;}
+const current=()=>DATA[actor.value].clips[clip.value];
+function render(){
+ const a=DATA[actor.value],arr=current(), f=arr[t], w=work.clientWidth,h=work.clientHeight,
+  dpr=Math.min(2,devicePixelRatio||1), bw=Math.round(w*dpr),bh=Math.round(h*dpr);
+ if(work.width!==bw||work.height!==bh){work.width=bw;work.height=bh;}
+ ctx.setTransform(dpr,0,0,dpr,0,0);
+ const bg=ctx.createLinearGradient(0,0,0,h);bg.addColorStop(0,'#b6cfc0');bg.addColorStop(.60,'#dbd8b7');bg.addColorStop(1,'#e8cda0');
+ ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
+ const px=w*.5,py=h*.77,k=Math.max(.4,Math.min(w,h)/164);
+ ctx.strokeStyle='#7e876c30';
+ for(let i=-80;i<=80;i+=16){ctx.beginPath();ctx.moveTo(px+i*k*.38,py-35*k);ctx.lineTo(px+i*k*1.24,py+49*k);ctx.stroke();}
+ for(let i of [-30,-20,-12,0,15,30,47]){ctx.beginPath();ctx.moveTo(px-107*k,py+i*k);ctx.lineTo(px+107*k,py+i*k);ctx.stroke();}
+ ctx.fillStyle='#68573f25';ctx.beginPath();ctx.ellipse(px,py,21*k,7*k,0,0,Math.PI*2);ctx.fill();
+ const [u,v,sw,sh]=f.rect,[ox,oy]=f.pivotPx,im=cache[actor.value];
+ const bx=px-ox*k,by=py-oy*k;
+ if(im.complete&&im.naturalWidth)ctx.drawImage(im,u,v,sw,sh,bx,by,sw*k,sh*k);
+ if(show){for(const [n,p] of Object.entries(f.anchors)){
+   const x=bx+p.px[0]*k,y=by+p.px[1]*k;
+   ctx.strokeStyle=n.startsWith('anchor')?'#ab623c':'#315758';ctx.lineWidth=1.2;
+   ctx.beginPath();ctx.moveTo(x-4,y);ctx.lineTo(x+4,y);ctx.moveTo(x,y-4);ctx.lineTo(x,y+4);ctx.stroke();
+ }}
+ el('step').textContent=clip.value==='facing'?('角度 '+f.yawDeg+'°'):`F${String(t).padStart(2,'0')} / ${arr.length} • ${t*a.frameMs} ms`;
+ el('blurb').textContent=a.brief;
+ work.dataset.actor=actor.value;work.dataset.clip=clip.value;work.dataset.frame=String(t);
+}
+function pause(){playing=false;el('toggle').textContent='播放';el('toggle').setAttribute('aria-pressed','false');}
+function refresh(){t=0;prev=-1;started=performance.now();frame.max=String(current().length-1);frame.value='0';render();}
+actor.addEventListener('change',refresh);
+clip.addEventListener('change',()=>{if(clip.value==='facing')pause();refresh();});
+el('toggle').onclick=()=>{
+ if(playing){pause();}else{playing=true;started=performance.now()-t*DATA[actor.value].frameMs;el('toggle').textContent='暂停';el('toggle').setAttribute('aria-pressed','true');}
+};
+function seek(n){pause();t=(n+current().length)%current().length;frame.value=String(t);render();}
+el('previous').onclick=()=>seek(t-1);el('next').onclick=()=>seek(t+1);frame.oninput=()=>seek(Number(frame.value));
+el('anchors').onclick=()=>{show=!show;el('anchors').setAttribute('aria-pressed',String(show));render();};
+function anim(now){
+ if(playing){t=Math.floor((now-started)/DATA[actor.value].frameMs)%current().length;if(t<0)t=0;}
+ if(t!==prev||now-stamp>300){prev=t;stamp=now;frame.value=String(t);render();}
+ requestAnimationFrame(anim);
+}
+window.addEventListener('resize',render);refresh();requestAnimationFrame(anim);
+</script></body></html>

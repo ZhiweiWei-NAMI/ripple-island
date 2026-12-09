@@ -1,0 +1,2319 @@
+{
+  "schema": "ripple.actor-atlas.v1",
+  "actor": "moss-hopper",
+  "captionZh": "苔跳怪",
+  "frameMs": 100,
+  "source": {
+    "fps": 10,
+    "cameraElevationDeg": 32.96629,
+    "orthoScale": 4.159999847412109,
+    "weightedMeshCount": 56,
+    "boneCount": 33
+  },
+  "coordinateSystem": {
+    "world": "+Z up, -Y front; +Z yaw 90° points to screen-right",
+    "pivots": "image pixels relative to top-left of rect; subtract pivot once when drawing",
+    "root": "projected Blender scene origin at stable ground; not alpha bbox bottom",
+    "rootMotion": "screen DX/DY in 640×360 source coordinate pixels relative to F00; y down. These are hand-authored stage cues, not gameplay motion. z in Blender units ALREADY included in each rendered pose; DO NOT apply z again.",
+    "light": "impact and hitFlash flags are timeline cues; the PNG and sprite sheets contain neither particles nor flashes."
+  },
+  "atlases": {
+    "hop": {
+      "file": "moss-hopper-hop.webp",
+      "width": 420,
+      "height": 192,
+      "bytes": 39524,
+      "sha256": "d1393b62363dd518e23caa47f1b6d93de298ed2b5141cb8ecfecd6ced44365ff"
+    },
+    "attack": {
+      "file": "moss-hopper-attack.webp",
+      "width": 410,
+      "height": 200,
+      "bytes": 37138,
+      "sha256": "1fe44091045aef93bce63cc46240267db03dbf478d4d4872a7825e6ecedbeb44"
+    },
+    "hit": {
+      "file": "moss-hopper-hit.webp",
+      "width": 415,
+      "height": 210,
+      "bytes": 39654,
+      "sha256": "f13cc121acbd95e7901357633141de47238149d177a5ca2a474cb96df1391e19"
+    },
+    "directions": {
+      "file": "moss-hopper-directions.webp",
+      "width": 308,
+      "height": 232,
+      "bytes": 29992,
+      "sha256": "02996dc684436ca362e125cd3ce90e5aeb6fe64863170e3dc0527ad12b7f06d3"
+    }
+  },
+  "clips": {
+    "hop": {
+      "durationMs": 1000,
+      "frames": [
+        {
+          "atlas": "hop",
+          "index": 0,
+          "tMs": 0,
+          "pose": "read",
+          "rect": [
+            3,
+            3,
+            71,
+            90
+          ],
+          "pivot": [
+            35.928,
+            77.778
+          ],
+          "anchors": {
+            "ground": [
+              35.928,
+              77.778
+            ],
+            "soleL": [
+              15.363,
+              87.948
+            ],
+            "soleR": [
+              62.67,
+              82.466
+            ],
+            "handL": [
+              -7.93,
+              72.156
+            ],
+            "handR": [
+              83.664,
+              61.541
+            ],
+            "hat": [
+              36.0,
+              14.07
+            ],
+            "jaw": [
+              42.536,
+              58.426
+            ],
+            "vulnerable": [
+              42.967,
+              65.63
+            ]
+          },
+          "yawDeg": 12,
+          "bowDeg": -0.0,
+          "rootMotion": [
+            0,
+            0,
+            0
+          ],
+          "occludedInSource": false,
+          "hitFlashCue": false
+        },
+        {
+          "atlas": "hop",
+          "index": 1,
+          "tMs": 100,
+          "pose": "anticipation",
+          "rect": [
+            87,
+            3,
+            70,
+            89
+          ],
+          "pivot": [
+            34.568,
+            76.798
+          ],
+          "anchors": {
+            "ground": [
+              34.568,
+              76.798
+            ],
+            "soleL": [
+              13.792,
+              86.952
+            ],
+            "soleR": [
+              61.585,
+              81.478
+            ],
+            "handL": [
+              -11.33,
+              69.987
+            ],
+            "handR": [
+              84.686,
+              61.88
+            ],
+            "hat": [
+              33.762,
+              12.535
+            ],
+            "jaw": [
+              41.027,
+              55.696
+            ],
+            "vulnerable": [
+              41.961,
+              63.847
+            ]
+          },
+          "yawDeg": 12,
+          "bowDeg": -5.785088487178854,
+          "rootMotion": [
+            0,
+            0,
+            0
+          ],
+          "occludedInSource": false,
+          "hitFlashCue": false
+        },
+        {
+          "atlas": "hop",
+          "index": 2,
+          "tMs": 200,
+          "pose": "compress",
+          "rect": [
+            171,
+            3,
+            71,
+            89
+          ],
+          "pivot": [
+            35.5,
+            76.798
+          ],
+          "anchors": {
+            "ground": [
+              35.5,
+              76.798
+            ],
+            "soleL": [
+              14.684,
+              86.951
+            ],
+            "soleR": [
+              62.568,
+              81.478
+            ],
+            "handL": [
+              -11.33,
+              68.212
+            ],
+            "handR": [
+              86.451,
+              59.889
+            ],
+            "hat": [
+              34.228,
+              11.58
+            ],
+            "jaw": [
+              41.829,
+              53.963
+            ],
+            "vulnerable": [
+              42.841,
+              62.099
+            ]
+          },
+          "yawDeg": 12,
+          "bowDeg": -8.863269777109872,
+          "rootMotion": [
+            0,
+            0,
+            0.0
+          ],
+          "occludedInSource": false,
+          "hitFlashCue": false
+        },
+        {
+          "atlas": "hop",
+          "index": 3,
+          "tMs": 300,
+          "pose": "lift",
+          "rect": [
+            255,
+            3,
+            70,
+            84
+          ],
+          "pivot": [
+            34.568,
+            87.207
+          ],
+          "anchors": {
+            "ground": [
+              34.568,
+              87.207
+            ],
+            "soleL": [
+              12.777,
+              82.014
+            ],
+            "soleR": [
+              60.733,
+              77.573
+            ],
+            "handL": [
+              -11.881,
+              68.972
+            ],
+            "handR": [
+              85.191,
+              60.83
+            ],
+            "hat": [
+              33.459,
+              11.923
+            ],
+            "jaw": [
+              40.936,
+              54.659
+            ],
+            "vulnerable": [
+              41.574,
+              62.085
+            ]
+          },
+          "yawDeg": 12,
+          "bowDeg": -7.794228634059948,
+          "rootMotion": [
+            0,
+            0,
+            0.30499999999999994
+          ],
+          "occludedInSource": false,
+          "hitFlashCue": false
+        },
+        {
+          "atlas": "hop",
+          "index": 4,
+          "tMs": 400,
+          "pose": "rise",
+          "rect": [
+            339,
+            3,
+            69,
+            89
+          ],
+          "pivot": [
+            34.5,
+            94.825
+          ],
+          "anchors": {
+            "ground": [
+              34.5,
+              94.825
+            ],
+            "soleL": [
+              13.365,
+              87.021
+            ],
+            "soleR": [
+              61.128,
+              81.909
+            ],
+            "handL": [
+              -10.564,
+              71.586
+            ],
+            "handR": [
+              83.706,
+              62.701
+            ],
+            "hat": [
+              34.106,
+              13.153
+            ],
+            "jaw": [
+              41.056,
+              57.32
+            ],
+            "vulnerable": [
+              41.373,
+              64.198
+            ]
+          },
+          "yawDeg": 12,
+          "bowDeg": -3.07818128993102,
+          "rootMotion": [
+            0,
+            0,
+            0.5282754963085076
+          ],
+          "occludedInSource": false,
+          "hitFlashCue": false
+        },
+        {
+          "atlas": "hop",
+          "index": 5,
+          "tMs": 500,
+          "pose": "apex",
+          "rect": [
+            3,
+            99,
+            73,
+            90
+          ],
+          "pivot": [
+            36.929,
+            96.635
+          ],
+          "anchors": {
+            "ground": [
+              36.929,
+              96.635
+            ],
+            "soleL": [
+              16.344,
+              87.927
+            ],
+            "soleR": [
+              63.453,
+              82.489
+            ],
+            "handL": [
+              -6.271,
+              73.475
+            ],
+            "handR": [
+              83.679,
+              60.03
+            ],
+            "hat": [
+              37.466,
+              15.651
+            ],
+            "jaw": [
+              43.651,
+              60.422
+            ],
+            "vulnerable": [
+              43.804,
+              66.932
+            ]
+          },
+          "yawDeg": 12,
+          "bowDeg": 3.0781812899310177,
+          "rootMotion": [
+            0,
+            0,
+            0.61
+          ],
+          "occludedInSource": false,
+          "hitFlashCue": false
+        },
+        {
+          "atlas": "hop",
+          "index": 6,
+          "tMs": 600,
+          "pose": "descent",
+          "rect": [
+            87,
+            99,
+            77,
+            89
+          ],
+          "pivot": [
+            38.5,
+            93.913
+          ],
+          "anchors": {
+            "ground": [
+              38.5,
+              93.913
+            ],
+            "soleL": [
+              18.015,
+              86.897
+            ],
+            "soleR": [
+              64.732,
+              81.492
+            ],
+            "handL": [
+              -3.303,
+              74.111
+            ],
+            "handR": [
+              83.205,
+              54.615
+            ],
+            "hat": [
+              39.74,
+              17.53
+            ],
+            "jaw": [
+              45.291,
+              62.614
+            ],
+            "vulnerable": [
+              45.319,
+              68.824
+            ]
+          },
+          "yawDeg": 12,
+          "bowDeg": 7.794228634059945,
+          "rootMotion": [
+            0,
+            0,
+            0.5282754963085076
+          ],
+          "occludedInSource": false,
+          "hitFlashCue": false
+        },
+        {
+          "atlas": "hop",
+          "index": 7,
+          "tMs": 700,
+          "pose": "landing",
+          "rect": [
+            171,
+            99,
+            78,
+            89
+          ],
+          "pivot": [
+            39.429,
+            87.067
+          ],
+          "anchors": {
+            "ground": [
+              39.429,
+              87.067
+            ],
+            "soleL": [
+              18.878,
+              87.141
+            ],
+            "soleR": [
+              65.87,
+              81.714
+            ],
+            "handL": [
+              -2.18,
+              74.67
+            ],
+            "handR": [
+              83.8,
+              53.555
+            ],
+            "hat": [
+              40.83,
+              18.476
+            ],
+            "jaw": [
+              46.248,
+              63.605
+            ],
+            "vulnerable": [
+              46.442,
+              70.385
+            ]
+          },
+          "yawDeg": 12,
+          "bowDeg": 8.863269777109874,
+          "rootMotion": [
+            0,
+            0,
+            0.30499999999999994
+          ],
+          "occludedInSource": false,
+          "hitFlashCue": false
+        },
+        {
+          "atlas": "hop",
+          "index": 8,
+          "tMs": 800,
+          "pose": "landing",
+          "rect": [
+            255,
+            99,
+            76,
+            89
+          ],
+          "pivot": [
+            38.0,
+            76.679
+          ],
+          "anchors": {
+            "ground": [
+              38.0,
+              76.679
+            ],
+            "soleL": [
+              17.237,
+              86.932
+            ],
+            "soleR": [
+              64.999,
+              81.405
+            ],
+            "handL": [
+              -4.721,
+              74.082
+            ],
+            "handR": [
+              83.93,
+              57.242
+            ],
+            "hat": [
+              38.949,
+              16.344
+            ],
+            "jaw": [
+              44.82,
+              61.738
+            ],
+            "vulnerable": [
+              45.445,
+              69.815
+            ]
+          },
+          "yawDeg": 12,
+          "bowDeg": 5.785088487178856,
+          "rootMotion": [
+            0,
+            0,
+            7.470345474798854e-17
+          ],
+          "occludedInSource": false,
+          "hitFlashCue": false
+        },
+        {
+          "atlas": "hop",
+          "index": 9,
+          "tMs": 900,
+          "pose": "reset",
+          "rect": [
+            339,
+            99,
+            71,
+            90
+          ],
+          "pivot": [
+            35.928,
+            77.778
+          ],
+          "anchors": {
+            "ground": [
+              35.928,
+              77.778
+            ],
+            "soleL": [
+              15.363,
+              87.948
+            ],
+            "soleR": [
+              62.67,
+              82.466
+            ],
+            "handL": [
+              -7.93,
+              72.156
+            ],
+            "handR": [
+              83.664,
+              61.541
+            ],
+            "hat": [
+              36.0,
+              14.07
+            ],
+            "jaw": [
+              42.536,
+              58.426
+            ],
+            "vulnerable": [
+              42.967,
+              65.63
+            ]
+          },
+          "yawDeg": 12,
+          "bowDeg": 2.204364238465236e-15,
+          "rootMotion": [
+            0,
+            0,
+            0
+          ],
+          "occludedInSource": false,
+          "hitFlashCue": false
+        }
+      ]
+    },
+    "attack": {
+      "durationMs": 1000,
+      "frames": [
+        {
+          "atlas": "attack",
+          "index": 0,
+          "tMs": 0,
+          "pose": "read",
+          "rect": [
+            3,
+            3,
+            71,
+            89
+          ],
+          "pivot": [
+            36.366,
+            77.543
+          ],
+          "anchors": {
+            "ground": [
+              36.366,
+              77.543
+            ],
+            "soleL": [
+              14.22,
+              86.982
+            ],
+            "soleR": [
+              62.697,
+              83.281
+            ],
+            "handL": [
+              -9.714,
+              69.256
+            ],
+            "handR": [
+              84.609,
+              63.62
+            ],
+            "hat": [
+              36.415,
+              13.937
+            ],
+            "jaw": [
+              40.843,
+              58.861
+            ],
+            "vulnerable": [
+              41.235,
+              66.542
+            ]
+          },
+          "yawDeg": 8,
+          "bowDeg": 0,
+          "rootMotion": [
+            0,
+            0,
+            0
+          ],
+          "occludedInSource": false,
+          "hitFlashCue": false
+        },
+        {
+          "atlas": "attack",
+          "index": 1,
+          "tMs": 100,
+          "pose": "windup",
+          "rect": [
+            85,
+            3,
+            68,
+            86
+          ],
+          "pivot": [
+            33.57,
+            74.597
+          ],
+          "anchors": {
+            "ground": [
+              33.57,
+              74.597
+            ],
+            "soleL": [
+              11.561,
+              83.917
+            ],
+            "soleR": [
+              59.727,
+              80.237
+            ],
+            "handL": [
+              -12.151,
+              66.702
+            ],
+            "handR": [
+              81.334,
+              60.619
+            ],
+            "hat": [
+              34.124,
+              13.406
+            ],
+            "jaw": [
+              38.109,
+              58.71
+            ],
+            "vulnerable": [
+              38.408,
+              66.186
+            ]
+          },
+          "yawDeg": 8,
+          "bowDeg": 5,
+          "rootMotion": [
+            0,
+            0,
+            0
+          ],
+          "occludedInSource": false,
+          "hitFlashCue": false
+        },
+        {
+          "atlas": "attack",
+          "index": 2,
+          "tMs": 200,
+          "pose": "windup",
+          "rect": [
+            167,
+            3,
+            68,
+            82
+          ],
+          "pivot": [
+            33.57,
+            70.556
+          ],
+          "anchors": {
+            "ground": [
+              33.57,
+              70.556
+            ],
+            "soleL": [
+              11.574,
+              79.751
+            ],
+            "soleR": [
+              59.685,
+              76.062
+            ],
+            "handL": [
+              -11.325,
+              65.953
+            ],
+            "handR": [
+              81.236,
+              57.748
+            ],
+            "hat": [
+              34.824,
+              13.55
+            ],
+            "jaw": [
+              38.175,
+              59.269
+            ],
+            "vulnerable": [
+              38.505,
+              67.305
+            ]
+          },
+          "yawDeg": 8,
+          "bowDeg": 12,
+          "rootMotion": [
+            0,
+            0,
+            0
+          ],
+          "occludedInSource": false,
+          "hitFlashCue": false
+        },
+        {
+          "atlas": "attack",
+          "index": 3,
+          "tMs": 300,
+          "pose": "windup",
+          "rect": [
+            249,
+            3,
+            67,
+            80
+          ],
+          "pivot": [
+            32.641,
+            70.315
+          ],
+          "anchors": {
+            "ground": [
+              32.641,
+              70.315
+            ],
+            "soleL": [
+              10.803,
+              78.06
+            ],
+            "soleR": [
+              58.35,
+              74.419
+            ],
+            "handL": [
+              -9.653,
+              65.341
+            ],
+            "handR": [
+              80.778,
+              58.326
+            ],
+            "hat": [
+              34.187,
+              14.068
+            ],
+            "jaw": [
+              37.244,
+              59.529
+            ],
+            "vulnerable": [
+              37.356,
+              66.503
+            ]
+          },
+          "yawDeg": 8,
+          "bowDeg": 15,
+          "rootMotion": [
+            0,
+            0,
+            0
+          ],
+          "occludedInSource": false,
+          "hitFlashCue": false
+        },
+        {
+          "atlas": "attack",
+          "index": 4,
+          "tMs": 400,
+          "pose": "release",
+          "rect": [
+            331,
+            3,
+            70,
+            94
+          ],
+          "pivot": [
+            35.432,
+            92.052
+          ],
+          "anchors": {
+            "ground": [
+              35.432,
+              92.052
+            ],
+            "soleL": [
+              13.323,
+              91.782
+            ],
+            "soleR": [
+              61.595,
+              86.994
+            ],
+            "handL": [
+              -7.56,
+              39.661
+            ],
+            "handR": [
+              85.614,
+              59.9
+            ],
+            "hat": [
+              33.677,
+              13.585
+            ],
+            "jaw": [
+              39.307,
+              53.52
+            ],
+            "vulnerable": [
+              39.995,
+              61.304
+            ]
+          },
+          "yawDeg": 8,
+          "bowDeg": -18,
+          "rootMotion": [
+            0,
+            0,
+            0.33
+          ],
+          "occludedInSource": false,
+          "hitFlashCue": false
+        },
+        {
+          "atlas": "attack",
+          "index": 5,
+          "tMs": 500,
+          "pose": "contact",
+          "rect": [
+            3,
+            103,
+            72,
+            77
+          ],
+          "pivot": [
+            36.0,
+            77.641
+          ],
+          "anchors": {
+            "ground": [
+              36.0,
+              77.641
+            ],
+            "soleL": [
+              14.278,
+              74.575
+            ],
+            "soleR": [
+              61.376,
+              70.94
+            ],
+            "handL": [
+              -10.172,
+              58.259
+            ],
+            "handR": [
+              86.719,
+              52.75
+            ],
+            "hat": [
+              38.21,
+              15.402
+            ],
+            "jaw": [
+              40.561,
+              60.4
+            ],
+            "vulnerable": [
+              40.54,
+              66.93
+            ]
+          },
+          "yawDeg": 8,
+          "bowDeg": 22,
+          "rootMotion": [
+            0,
+            0,
+            0.33
+          ],
+          "occludedInSource": false,
+          "hitFlashCue": false
+        },
+        {
+          "atlas": "attack",
+          "index": 6,
+          "tMs": 600,
+          "pose": "follow-through",
+          "rect": [
+            85,
+            103,
+            76,
+            66
+          ],
+          "pivot": [
+            37.136,
+            58.921
+          ],
+          "anchors": {
+            "ground": [
+              37.136,
+              58.921
+            ],
+            "soleL": [
+              15.297,
+              64.143
+            ],
+            "soleR": [
+              62.39,
+              60.568
+            ],
+            "handL": [
+              -12.116,
+              29.568
+            ],
+            "handR": [
+              83.993,
+              43.815
+            ],
+            "hat": [
+              40.517,
+              16.115
+            ],
+            "jaw": [
+              41.49,
+              57.615
+            ],
+            "vulnerable": [
+              41.358,
+              64.054
+            ]
+          },
+          "yawDeg": 8,
+          "bowDeg": 35,
+          "rootMotion": [
+            0,
+            0,
+            0
+          ],
+          "occludedInSource": false,
+          "hitFlashCue": false
+        },
+        {
+          "atlas": "attack",
+          "index": 7,
+          "tMs": 700,
+          "pose": "recovery",
+          "rect": [
+            167,
+            103,
+            76,
+            75
+          ],
+          "pivot": [
+            38.0,
+            67.018
+          ],
+          "anchors": {
+            "ground": [
+              38.0,
+              67.018
+            ],
+            "soleL": [
+              16.131,
+              73.258
+            ],
+            "soleR": [
+              63.489,
+              69.643
+            ],
+            "handL": [
+              -10.837,
+              42.337
+            ],
+            "handR": [
+              83.642,
+              43.062
+            ],
+            "hat": [
+              40.414,
+              15.849
+            ],
+            "jaw": [
+              42.573,
+              60.356
+            ],
+            "vulnerable": [
+              42.515,
+              66.707
+            ]
+          },
+          "yawDeg": 8,
+          "bowDeg": 24,
+          "rootMotion": [
+            0,
+            0,
+            0
+          ],
+          "occludedInSource": false,
+          "hitFlashCue": false
+        },
+        {
+          "atlas": "attack",
+          "index": 8,
+          "tMs": 800,
+          "pose": "recovery",
+          "rect": [
+            249,
+            103,
+            75,
+            83
+          ],
+          "pivot": [
+            37.931,
+            72.511
+          ],
+          "anchors": {
+            "ground": [
+              37.931,
+              72.511
+            ],
+            "soleL": [
+              15.981,
+              80.701
+            ],
+            "soleR": [
+              63.852,
+              77.067
+            ],
+            "handL": [
+              -9.541,
+              57.807
+            ],
+            "handR": [
+              84.156,
+              52.745
+            ],
+            "hat": [
+              39.187,
+              14.985
+            ],
+            "jaw": [
+              42.543,
+              60.307
+            ],
+            "vulnerable": [
+              42.713,
+              67.418
+            ]
+          },
+          "yawDeg": 8,
+          "bowDeg": 12,
+          "rootMotion": [
+            0,
+            0,
+            0
+          ],
+          "occludedInSource": false,
+          "hitFlashCue": false
+        },
+        {
+          "atlas": "attack",
+          "index": 9,
+          "tMs": 900,
+          "pose": "reset",
+          "rect": [
+            331,
+            103,
+            71,
+            89
+          ],
+          "pivot": [
+            36.366,
+            77.543
+          ],
+          "anchors": {
+            "ground": [
+              36.366,
+              77.543
+            ],
+            "soleL": [
+              14.22,
+              86.982
+            ],
+            "soleR": [
+              62.697,
+              83.281
+            ],
+            "handL": [
+              -9.714,
+              69.256
+            ],
+            "handR": [
+              83.946,
+              62.026
+            ],
+            "hat": [
+              36.415,
+              13.937
+            ],
+            "jaw": [
+              40.843,
+              58.861
+            ],
+            "vulnerable": [
+              41.235,
+              66.542
+            ]
+          },
+          "yawDeg": 8,
+          "bowDeg": 0,
+          "rootMotion": [
+            0,
+            0,
+            0
+          ],
+          "occludedInSource": false,
+          "hitFlashCue": false
+        }
+      ]
+    },
+    "hit": {
+      "durationMs": 1000,
+      "frames": [
+        {
+          "atlas": "hit",
+          "index": 0,
+          "tMs": 0,
+          "pose": "read",
+          "rect": [
+            3,
+            3,
+            71,
+            92
+          ],
+          "pivot": [
+            34.634,
+            80.6
+          ],
+          "anchors": {
+            "ground": [
+              34.634,
+              80.6
+            ],
+            "soleL": [
+              8.106,
+              86.06
+            ],
+            "soleR": [
+              56.458,
+              90.198
+            ],
+            "handL": [
+              -13.65,
+              65.679
+            ],
+            "handR": [
+              79.965,
+              73.69
+            ],
+            "hat": [
+              34.579,
+              16.695
+            ],
+            "jaw": [
+              29.602,
+              61.353
+            ],
+            "vulnerable": [
+              29.273,
+              68.591
+            ]
+          },
+          "yawDeg": -9,
+          "bowDeg": 0,
+          "rootMotion": [
+            0,
+            0,
+            0
+          ],
+          "occludedInSource": false,
+          "hitFlashCue": false
+        },
+        {
+          "atlas": "hit",
+          "index": 1,
+          "tMs": 100,
+          "pose": "recoil",
+          "rect": [
+            86,
+            3,
+            74,
+            98
+          ],
+          "pivot": [
+            38.721,
+            90.041
+          ],
+          "anchors": {
+            "ground": [
+              38.721,
+              90.041
+            ],
+            "soleL": [
+              12.357,
+              91.715
+            ],
+            "soleR": [
+              60.409,
+              95.851
+            ],
+            "handL": [
+              -10.577,
+              75.01
+            ],
+            "handR": [
+              86.761,
+              70.696
+            ],
+            "hat": [
+              32.331,
+              18.265
+            ],
+            "jaw": [
+              30.191,
+              56.757
+            ],
+            "vulnerable": [
+              30.404,
+              64.715
+            ]
+          },
+          "yawDeg": -9,
+          "bowDeg": -21,
+          "rootMotion": [
+            0,
+            0,
+            0.13
+          ],
+          "occludedInSource": false,
+          "hitFlashCue": true
+        },
+        {
+          "atlas": "hit",
+          "index": 2,
+          "tMs": 200,
+          "pose": "recoil",
+          "rect": [
+            169,
+            3,
+            76,
+            99
+          ],
+          "pivot": [
+            39.727,
+            91.89
+          ],
+          "anchors": {
+            "ground": [
+              39.727,
+              91.89
+            ],
+            "soleL": [
+              13.267,
+              93.566
+            ],
+            "soleR": [
+              61.481,
+              97.355
+            ],
+            "handL": [
+              -11.372,
+              72.237
+            ],
+            "handR": [
+              89.149,
+              70.937
+            ],
+            "hat": [
+              33.589,
+              20.744
+            ],
+            "jaw": [
+              32.129,
+              62.022
+            ],
+            "vulnerable": [
+              32.524,
+              70.038
+            ]
+          },
+          "yawDeg": -9,
+          "bowDeg": -14,
+          "rootMotion": [
+            0,
+            0,
+            0.13
+          ],
+          "occludedInSource": false,
+          "hitFlashCue": false
+        },
+        {
+          "atlas": "hit",
+          "index": 3,
+          "tMs": 300,
+          "pose": "bounce",
+          "rect": [
+            252,
+            3,
+            77,
+            95
+          ],
+          "pivot": [
+            37.202,
+            83.549
+          ],
+          "anchors": {
+            "ground": [
+              37.202,
+              83.549
+            ],
+            "soleL": [
+              10.952,
+              87.951
+            ],
+            "soleR": [
+              59.009,
+              93.19
+            ],
+            "handL": [
+              -13.632,
+              66.046
+            ],
+            "handR": [
+              83.515,
+              73.08
+            ],
+            "hat": [
+              39.452,
+              22.426
+            ],
+            "jaw": [
+              32.48,
+              67.595
+            ],
+            "vulnerable": [
+              31.62,
+              75.04
+            ]
+          },
+          "yawDeg": -9,
+          "bowDeg": 5,
+          "rootMotion": [
+            0,
+            0,
+            0
+          ],
+          "occludedInSource": false,
+          "hitFlashCue": false
+        },
+        {
+          "atlas": "hit",
+          "index": 4,
+          "tMs": 400,
+          "pose": "bounce",
+          "rect": [
+            335,
+            3,
+            73,
+            89
+          ],
+          "pivot": [
+            35.212,
+            77.543
+          ],
+          "anchors": {
+            "ground": [
+              35.212,
+              77.543
+            ],
+            "soleL": [
+              9.518,
+              80.11
+            ],
+            "soleR": [
+              56.858,
+              87.189
+            ],
+            "handL": [
+              -14.855,
+              60.341
+            ],
+            "handR": [
+              79.098,
+              72.626
+            ],
+            "hat": [
+              38.697,
+              20.171
+            ],
+            "jaw": [
+              30.27,
+              65.256
+            ],
+            "vulnerable": [
+              29.139,
+              72.348
+            ]
+          },
+          "yawDeg": -9,
+          "bowDeg": 12,
+          "rootMotion": [
+            0,
+            0,
+            0
+          ],
+          "occludedInSource": false,
+          "hitFlashCue": false
+        },
+        {
+          "atlas": "hit",
+          "index": 5,
+          "tMs": 500,
+          "pose": "bounce",
+          "rect": [
+            3,
+            108,
+            70,
+            89
+          ],
+          "pivot": [
+            34.568,
+            77.654
+          ],
+          "anchors": {
+            "ground": [
+              34.568,
+              77.654
+            ],
+            "soleL": [
+              8.338,
+              82.085
+            ],
+            "soleR": [
+              56.35,
+              87.207
+            ],
+            "handL": [
+              -12.92,
+              57.11
+            ],
+            "handR": [
+              78.387,
+              74.292
+            ],
+            "hat": [
+              36.098,
+              16.786
+            ],
+            "jaw": [
+              29.75,
+              61.628
+            ],
+            "vulnerable": [
+              29.059,
+              68.874
+            ]
+          },
+          "yawDeg": -9,
+          "bowDeg": 5,
+          "rootMotion": [
+            0,
+            0,
+            0
+          ],
+          "occludedInSource": false,
+          "hitFlashCue": false
+        },
+        {
+          "atlas": "hit",
+          "index": 6,
+          "tMs": 600,
+          "pose": "recover",
+          "rect": [
+            86,
+            108,
+            68,
+            90
+          ],
+          "pivot": [
+            34.43,
+            78.635
+          ],
+          "anchors": {
+            "ground": [
+              34.43,
+              78.635
+            ],
+            "soleL": [
+              8.058,
+              84.079
+            ],
+            "soleR": [
+              56.126,
+              88.205
+            ],
+            "handL": [
+              -10.366,
+              53.489
+            ],
+            "handR": [
+              77.523,
+              71.513
+            ],
+            "hat": [
+              34.831,
+              13.639
+            ],
+            "jaw": [
+              29.535,
+              57.439
+            ],
+            "vulnerable": [
+              29.092,
+              64.907
+            ]
+          },
+          "yawDeg": -9,
+          "bowDeg": -4,
+          "rootMotion": [
+            0,
+            0,
+            0
+          ],
+          "occludedInSource": false,
+          "hitFlashCue": false
+        },
+        {
+          "atlas": "hit",
+          "index": 7,
+          "tMs": 700,
+          "pose": "recover",
+          "rect": [
+            169,
+            108,
+            67,
+            88
+          ],
+          "pivot": [
+            34.359,
+            76.561
+          ],
+          "anchors": {
+            "ground": [
+              34.359,
+              76.561
+            ],
+            "soleL": [
+              8.106,
+              81.802
+            ],
+            "soleR": [
+              55.988,
+              85.947
+            ],
+            "handL": [
+              -9.604,
+              46.345
+            ],
+            "handR": [
+              77.297,
+              70.597
+            ],
+            "hat": [
+              33.964,
+              13.8
+            ],
+            "jaw": [
+              29.302,
+              59.01
+            ],
+            "vulnerable": [
+              29.015,
+              66.235
+            ]
+          },
+          "yawDeg": -9,
+          "bowDeg": 3,
+          "rootMotion": [
+            0,
+            0,
+            0
+          ],
+          "occludedInSource": false,
+          "hitFlashCue": false
+        },
+        {
+          "atlas": "hit",
+          "index": 8,
+          "tMs": 800,
+          "pose": "settle",
+          "rect": [
+            252,
+            108,
+            68,
+            89
+          ],
+          "pivot": [
+            34.43,
+            77.654
+          ],
+          "anchors": {
+            "ground": [
+              34.43,
+              77.654
+            ],
+            "soleL": [
+              8.079,
+              83.013
+            ],
+            "soleR": [
+              56.119,
+              87.129
+            ],
+            "handL": [
+              -11.027,
+              54.966
+            ],
+            "handR": [
+              78.094,
+              71.791
+            ],
+            "hat": [
+              34.262,
+              14.449
+            ],
+            "jaw": [
+              29.405,
+              59.042
+            ],
+            "vulnerable": [
+              29.098,
+              66.207
+            ]
+          },
+          "yawDeg": -9,
+          "bowDeg": 1,
+          "rootMotion": [
+            0,
+            0,
+            0
+          ],
+          "occludedInSource": false,
+          "hitFlashCue": false
+        },
+        {
+          "atlas": "hit",
+          "index": 9,
+          "tMs": 900,
+          "pose": "reset",
+          "rect": [
+            335,
+            108,
+            71,
+            92
+          ],
+          "pivot": [
+            34.634,
+            80.6
+          ],
+          "anchors": {
+            "ground": [
+              34.634,
+              80.6
+            ],
+            "soleL": [
+              8.106,
+              86.06
+            ],
+            "soleR": [
+              56.458,
+              90.198
+            ],
+            "handL": [
+              -13.65,
+              65.679
+            ],
+            "handR": [
+              79.965,
+              73.69
+            ],
+            "hat": [
+              34.579,
+              16.695
+            ],
+            "jaw": [
+              29.602,
+              61.353
+            ],
+            "vulnerable": [
+              29.273,
+              68.591
+            ]
+          },
+          "yawDeg": -9,
+          "bowDeg": 0,
+          "rootMotion": [
+            0,
+            0,
+            0
+          ],
+          "occludedInSource": false,
+          "hitFlashCue": false
+        }
+      ]
+    }
+  },
+  "directions": [
+    {
+      "atlas": "directions",
+      "index": 0,
+      "tMs": 0,
+      "pose": "idle",
+      "rect": [
+        3,
+        3,
+        71,
+        89
+      ],
+      "pivot": [
+        35.5,
+        79.272
+      ],
+      "anchors": {
+        "ground": [
+          35.5,
+          79.272
+        ],
+        "soleL": [
+          11.023,
+          86.939
+        ],
+        "soleR": [
+          59.977,
+          86.939
+        ],
+        "handL": [
+          -11.891,
+          68.365
+        ],
+        "handR": [
+          82.891,
+          68.365
+        ],
+        "hat": [
+          35.5,
+          15.052
+        ],
+        "jaw": [
+          35.5,
+          60.144
+        ],
+        "vulnerable": [
+          35.5,
+          67.432
+        ]
+      },
+      "yawDeg": 0,
+      "bowDeg": 0,
+      "rootMotion": [
+        0,
+        0,
+        0
+      ],
+      "occludedInSource": false,
+      "hitFlashCue": false,
+      "view": "S"
+    },
+    {
+      "atlas": "directions",
+      "index": 1,
+      "tMs": 100,
+      "pose": "idle",
+      "rect": [
+        80,
+        3,
+        71,
+        101
+      ],
+      "pivot": [
+        35.5,
+        84.375
+      ],
+      "anchors": {
+        "ground": [
+          35.5,
+          84.375
+        ],
+        "soleL": [
+          28.824,
+          99.035
+        ],
+        "soleR": [
+          63.44,
+          80.256
+        ],
+        "handL": [
+          8.666,
+          90.158
+        ],
+        "handR": [
+          75.686,
+          53.799
+        ],
+        "hat": [
+          35.747,
+          20.161
+        ],
+        "jaw": [
+          58.247,
+          60.154
+        ],
+        "vulnerable": [
+          59.731,
+          67.102
+        ]
+      },
+      "yawDeg": 45,
+      "bowDeg": 0,
+      "rootMotion": [
+        0,
+        0,
+        0
+      ],
+      "occludedInSource": false,
+      "hitFlashCue": false,
+      "view": "SE"
+    },
+    {
+      "atlas": "directions",
+      "index": 2,
+      "tMs": 200,
+      "pose": "idle",
+      "rect": [
+        157,
+        3,
+        68,
+        102
+      ],
+      "pivot": [
+        33.57,
+        86.35
+      ],
+      "anchors": {
+        "ground": [
+          33.57,
+          86.35
+        ],
+        "soleL": [
+          48.517,
+          99.041
+        ],
+        "soleR": [
+          48.517,
+          72.671
+        ],
+        "handL": [
+          42.955,
+          95.973
+        ],
+        "handR": [
+          42.955,
+          44.917
+        ],
+        "hat": [
+          33.917,
+          22.457
+        ],
+        "jaw": [
+          65.55,
+          50.047
+        ],
+        "vulnerable": [
+          67.636,
+          56.146
+        ]
+      },
+      "yawDeg": 90,
+      "bowDeg": 0,
+      "rootMotion": [
+        0,
+        0,
+        0
+      ],
+      "occludedInSource": false,
+      "hitFlashCue": false,
+      "view": "E"
+    },
+    {
+      "atlas": "directions",
+      "index": 3,
+      "tMs": 300,
+      "pose": "idle",
+      "rect": [
+        234,
+        3,
+        71,
+        89
+      ],
+      "pivot": [
+        35.5,
+        81.932
+      ],
+      "anchors": {
+        "ground": [
+          35.5,
+          81.932
+        ],
+        "soleL": [
+          63.44,
+          85.03
+        ],
+        "soleR": [
+          28.824,
+          66.413
+        ],
+        "handL": [
+          75.686,
+          80.485
+        ],
+        "handR": [
+          8.666,
+          44.441
+        ],
+        "hat": [
+          35.747,
+          18.009
+        ],
+        "jaw": [
+          58.247,
+          33.454
+        ],
+        "vulnerable": [
+          59.731,
+          38.745
+        ]
+      },
+      "yawDeg": 135,
+      "bowDeg": 0,
+      "rootMotion": [
+        0,
+        0,
+        0
+      ],
+      "occludedInSource": false,
+      "hitFlashCue": false,
+      "view": "NE"
+    },
+    {
+      "atlas": "directions",
+      "index": 4,
+      "tMs": 400,
+      "pose": "idle",
+      "rect": [
+        3,
+        119,
+        71,
+        79
+      ],
+      "pivot": [
+        35.5,
+        82.213
+      ],
+      "anchors": {
+        "ground": [
+          35.5,
+          82.213
+        ],
+        "soleL": [
+          59.977,
+          73.604
+        ],
+        "soleR": [
+          11.023,
+          73.604
+        ],
+        "handL": [
+          82.891,
+          61.184
+        ],
+        "handR": [
+          -11.891,
+          61.184
+        ],
+        "hat": [
+          35.5,
+          18.016
+        ],
+        "jaw": [
+          35.5,
+          28.484
+        ],
+        "vulnerable": [
+          35.5,
+          33.462
+        ]
+      },
+      "yawDeg": 180,
+      "bowDeg": 0,
+      "rootMotion": [
+        0,
+        0,
+        0
+      ],
+      "occludedInSource": false,
+      "hitFlashCue": false,
+      "view": "N"
+    },
+    {
+      "atlas": "directions",
+      "index": 5,
+      "tMs": 500,
+      "pose": "idle",
+      "rect": [
+        80,
+        119,
+        70,
+        98
+      ],
+      "pivot": [
+        34.568,
+        90.9
+      ],
+      "anchors": {
+        "ground": [
+          34.568,
+          90.9
+        ],
+        "soleL": [
+          41.231,
+          75.311
+        ],
+        "soleR": [
+          6.681,
+          94.012
+        ],
+        "handL": [
+          61.351,
+          53.239
+        ],
+        "handR": [
+          -5.541,
+          89.446
+        ],
+        "hat": [
+          34.321,
+          26.688
+        ],
+        "jaw": [
+          11.864,
+          42.202
+        ],
+        "vulnerable": [
+          10.383,
+          47.518
+        ]
+      },
+      "yawDeg": 225,
+      "bowDeg": 0,
+      "rootMotion": [
+        0,
+        0,
+        0
+      ],
+      "occludedInSource": false,
+      "hitFlashCue": false,
+      "view": "NW"
+    },
+    {
+      "atlas": "directions",
+      "index": 6,
+      "tMs": 600,
+      "pose": "idle",
+      "rect": [
+        157,
+        119,
+        68,
+        110
+      ],
+      "pivot": [
+        34.43,
+        94.309
+      ],
+      "anchors": {
+        "ground": [
+          34.43,
+          94.309
+        ],
+        "soleL": [
+          19.483,
+          80.594
+        ],
+        "soleR": [
+          19.483,
+          107.033
+        ],
+        "handL": [
+          25.045,
+          52.768
+        ],
+        "handR": [
+          25.045,
+          103.957
+        ],
+        "hat": [
+          34.083,
+          30.25
+        ],
+        "jaw": [
+          2.45,
+          57.912
+        ],
+        "vulnerable": [
+          0.364,
+          64.027
+        ]
+      },
+      "yawDeg": 270,
+      "bowDeg": 0,
+      "rootMotion": [
+        0,
+        0,
+        0
+      ],
+      "occludedInSource": false,
+      "hitFlashCue": false,
+      "view": "W"
+    },
+    {
+      "atlas": "directions",
+      "index": 7,
+      "tMs": 700,
+      "pose": "idle",
+      "rect": [
+        234,
+        119,
+        71,
+        105
+      ],
+      "pivot": [
+        35.5,
+        88.425
+      ],
+      "anchors": {
+        "ground": [
+          35.5,
+          88.425
+        ],
+        "soleL": [
+          7.56,
+          84.318
+        ],
+        "soleR": [
+          42.176,
+          103.041
+        ],
+        "handL": [
+          -4.686,
+          57.941
+        ],
+        "handR": [
+          62.334,
+          94.191
+        ],
+        "hat": [
+          35.253,
+          24.404
+        ],
+        "jaw": [
+          12.753,
+          64.277
+        ],
+        "vulnerable": [
+          11.269,
+          71.203
+        ]
+      },
+      "yawDeg": 315,
+      "bowDeg": 0,
+      "rootMotion": [
+        0,
+        0,
+        0
+      ],
+      "occludedInSource": false,
+      "hitFlashCue": false,
+      "view": "SW"
+    }
+  ]
+}

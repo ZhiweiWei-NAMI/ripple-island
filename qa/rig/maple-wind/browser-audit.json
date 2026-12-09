@@ -1,0 +1,98 @@
+{
+  "file": "maple-wind-preview.html",
+  "offline": true,
+  "assets": {
+    "duet": {
+      "uniqueEightFacingCanvasRenders": 8,
+      "clipCanvasUniqueCounts": {
+        "idle-SE": 8,
+        "walk-SE": 8,
+        "tell-SE": 6,
+        "attack-SE": 8,
+        "hit-SE": 5,
+        "recover-SE": 6,
+        "break-SE": 6
+      }
+    },
+    "red-fox": {
+      "uniqueEightFacingCanvasRenders": 8,
+      "clipCanvasUniqueCounts": {
+        "idle-SE": 8,
+        "walk-SE": 8,
+        "tell-SE": 6,
+        "attack-SE": 8,
+        "hit-SE": 5,
+        "recover-SE": 6,
+        "break-SE": 6
+      }
+    },
+    "gold-fox": {
+      "uniqueEightFacingCanvasRenders": 8,
+      "clipCanvasUniqueCounts": {
+        "idle-SW": 8,
+        "walk-SW": 8,
+        "tell-SW": 6,
+        "attack-SW": 8,
+        "hit-SW": 5,
+        "recover-SW": 6,
+        "break-SW": 6
+      }
+    },
+    "leaf-tanuki": {
+      "uniqueEightFacingCanvasRenders": 8,
+      "clipCanvasUniqueCounts": {
+        "idle-SE": 8,
+        "walk-SE": 8,
+        "tell-SE": 6,
+        "attack-SE": 8,
+        "hit-SE": 5,
+        "recover-SE": 6
+      }
+    },
+    "lantern-spirit": {
+      "uniqueEightFacingCanvasRenders": 8,
+      "clipCanvasUniqueCounts": {
+        "idle-SE": 8,
+        "walk-SE": 8,
+        "tell-SE": 6,
+        "attack-SE": 8,
+        "hit-SE": 5,
+        "recover-SE": 6
+      }
+    },
+    "paper-kite": {
+      "uniqueEightFacingCanvasRenders": 8,
+      "clipCanvasUniqueCounts": {
+        "idle-S": 8,
+        "walk-S": 8,
+        "tell-S": 6,
+        "attack-S": 8,
+        "hit-S": 5,
+        "recover-S": 6
+      }
+    },
+    "wind-guard": {
+      "uniqueEightFacingCanvasRenders": 8,
+      "clipCanvasUniqueCounts": {
+        "idle-SE": 8,
+        "walk-SE": 8,
+        "tell-SE": 6,
+        "attack-SE": 8,
+        "hit-SE": 5,
+        "recover-SE": 6
+      }
+    },
+    "sea-lantern": {
+      "uniqueEightFacingCanvasRenders": 8,
+      "clipCanvasUniqueCounts": {
+        "idle-SE": 8,
+        "walk-SE": 8,
+        "tell-SE": 6,
+        "attack-SE": 8,
+        "hit-SE": 5,
+        "recover-SE": 6,
+        "break-SE": 6
+      }
+    }
+  }
+}

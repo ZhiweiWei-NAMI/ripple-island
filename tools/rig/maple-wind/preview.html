@@ -1,0 +1,93 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#ece0c8">
+<title>赤枫岛＋风灯岛｜骨骼验收台</title><style>
+:root{color-scheme:light;--paper:#f6ecd7;--line:#d7bfa1;--ink:#382918;--moss:#435547;--bright:#ebc089}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:#f4ead3;font:15px/1.45 system-ui,sans-serif}
+.max{max-width:990px;margin:auto;padding:20px}h1{font-weight:770;letter-spacing:-.035em;font-size:clamp(23px,5vw,40px);margin:6px 0 2px}
+h2{margin:0;font-size:21px}header p{margin:.25rem 0 1.15rem;color:#675447}
+.panel{border:1px solid var(--line);background:#fbf4e5;border-radius:15px;padding:14px;box-shadow:0 5px 16px #4433200c}
+.viewport{display:block;width:100%;background:#e9d8ac;border:1px solid #ceb796;border-radius:9px}
+.row{display:flex;gap:.55rem;flex-wrap:wrap;align-items:center;margin:.7rem 0 .12rem}button,select{font:inherit;color:inherit;background:#f8eddb;border:1px solid #c6a985;border-radius:7px;min-height:39px;padding:.44rem .75rem}
+button[aria-pressed="true"]{background:#435547;color:white;border-color:#435547}button:hover{border-color:#7e8367}button:disabled{opacity:.4}
+input[type=range]{accent-color:#4c6e53;min-width:125px;flex:1}.meta,small{font-size:.88rem;color:#5f5141}
+.dir{display:grid;grid-template-columns:repeat(8,minmax(40px,1fr));gap:6px}.tag{font-family:ui-monospace,monospace}
+@media(max-width:540px){.max{padding:12px}.dir{grid-template-columns:repeat(4,1fr)}.panel{padding:10px}.row{margin-top:.52rem}}
+</style></head>
+<body><main class="max"><header><small>RIPPLE ISLAND · ART ANIMATION</small>
+<h1>赤枫岛＋风灯岛｜骨骼验收台</h1><p>来自可编辑 Blender 骨架的逐帧烘焙，不是镜像或贴图平移。无角色对应参考 GIF，按造型、动作与地面锚点验收。</p></header>
+<section class="panel"><h2 id="heading"></h2>
+<div class="row"><label for="who">角色</label><select id="who"></select><label for="clip">动作</label><select id="clip"></select></div>
+<canvas class="viewport" width="960" height="450" id="canvas"></canvas>
+<div class="row" id="dirrow"></div>
+<div class="row">
+<button type="button" id="toggle">暂停</button><button type="button" id="prev" aria-label="前一帧">‹</button>
+<input type="range" min="0" aria-label="帧索引" id="scrub">
+<button type="button" id="next" aria-label="后一帧">›</button><button type="button" aria-pressed="false" id="anchors">标记锚点</button></div>
+<p class="meta" id="meta"></p></section>
+</main><script>
+"use strict"; const DB=/*{ATLAS_DATA}*/{}, $=s=>document.getElementById(s), cv=$('canvas'), ctx=cv.getContext('2d');
+const stateNames={facing:'八方向',idle:'待机', walk:'移动',tell:'预警',attack:'出招',hit:'受击',recover:'恢复',break:'破防'};
+let id, clip, curr=0, run=true, show=false,last=0, sets={};
+const ordered=['S','SE','E','NE','N','NW','W','SW'];
+function state(){const rig=DB[id==='duet'?'red-fox':id];return {rig, rows:clip==='facing'?rig.directions:rig.groups[clip]};}
+function option(select,text,val){const o=document.createElement('option');o.textContent=text;o.value=val;select.append(o);}
+function reset(){last=0;curr=0;sync();draw();}
+function sync(){
+  const {rig,rows}=state();$('scrub').max=Math.max(0,rows.length-1);$('scrub').value=curr;
+  $('heading').textContent=id==='duet'?'枫叶双灵 · 红狐和金狐':rig.labelZh;
+  $('meta').textContent=(clip==='facing'?'角度方位：'+rows[curr].direction+' · '+rows[curr].yawDeg+'°':'动作帧：'+(curr+1)+' / '+rows.length+' · '+rows[curr].tMs+' ms · '+rows[curr].direction)+'   |   '+rig.boneCount+' 骨骼 / '+rig.meshCount+' 网格 · '+rig.cameraElevationDeg+'° 正交机位';
+  $('dirrow').replaceChildren();
+  for(let j=0;j<ordered.length;j++){const d=ordered[j],b=document.createElement('button');b.textContent=d;
+    b.disabled=clip!=='facing'&&!rig.groups[clip.split('-')[0]+'-'+d];b.setAttribute('aria-pressed',String(rows[curr].direction===d));
+    b.onclick=()=>{if(clip==='facing'){curr=j;run=false;update();}else {$('clip').value=clip.split('-')[0]+'-'+d;$('clip').dispatchEvent(new Event('change'));}};
+    $('dirrow').append(b);
+  }
+}
+function setRig(){
+  id=$('who').value;const ids=id==='duet'?['red-fox','gold-fox']:[id],r=DB[ids[0]];
+  for(const q of ids){if(!sets[q]){
+    sets[q]={};
+    for(const [k,data] of Object.entries(DB[q].embedded)){const img=new Image();img.onload=()=>draw();img.src=data;sets[q][k]=img;}
+  }}
+  $('clip').replaceChildren();option($('clip'),stateNames.facing,'facing');
+  for(const k of Object.keys(r.groups)){const [n,d]=k.split('-');option($('clip'),stateNames[n]+' · '+d,k);}
+  clip=Object.keys(r.groups).find(k=>k.startsWith('idle'))||'facing';$('clip').value=clip;reset();
+}
+function choose(){clip=$('clip').value;reset();}
+function update(){sync();draw();$('toggle').textContent=run?'暂停':'播放';}
+function draw(){
+  const {rig,rows}=state(),f=rows[curr],w=cv.width,h=cv.height;
+  let grd=ctx.createLinearGradient(0,0,w,h);grd.addColorStop(0,'#f1dfb1');grd.addColorStop(1,'#dbbd89');
+  ctx.fillStyle=grd;ctx.fillRect(0,0,w,h);ctx.strokeStyle='#d1b88090';
+  for(let i=-8;i<=8;i++){ctx.beginPath();ctx.moveTo(w*.5+i*90,0);ctx.lineTo(w*.5+i*114, h);ctx.stroke()}
+  for(let i=0;i<8;i++){ctx.beginPath();ctx.moveTo(0,45+i*58);ctx.lineTo(w,45+i*58);ctx.stroke()}
+  const render=(q,fr,gx,gy,scale)=>{
+    const img=sets[q][fr.atlas],p=fr.pivot,[x,y,ww,hh]=fr.rect;
+    ctx.beginPath();ctx.ellipse(gx,gy,Math.max(14,ww*scale*(q==='paper-kite'?.23:.34)),q==='paper-kite'?13:17,0,0,2*Math.PI);
+    ctx.fillStyle=q==='paper-kite'?'#68505c':'#79644f62';ctx.fill();
+    if(img && img.complete && img.naturalWidth)ctx.drawImage(img,x,y,ww,hh,gx-p[0]*scale,gy-p[1]*scale,ww*scale,hh*scale);
+    if(show){ctx.save();ctx.font='13px monospace';ctx.fillStyle='#284652';ctx.strokeStyle='#345b60';for(const [k,xy] of Object.entries(fr.anchors)){
+      const ax=gx+(xy[0]-p[0])*scale,ay=gy+(xy[1]-p[1])*scale;
+      ctx.beginPath();ctx.arc(ax,ay,4,0,2*Math.PI);ctx.stroke();ctx.fillText(k.replace('anchor.',''),ax+6,ay-6);
+    }ctx.restore()}
+  };
+  if(id==='duet'){
+    const gold=DB['gold-fox'],gs=clip==='facing'?gold.directions:
+       gold.groups[clip.split('-')[0]+'-SW'] || Object.entries(gold.groups).find(([k])=>k.split('-')[0]===clip.split('-')[0])[1];
+    const gf=gs[Math.min(curr,gs.length-1)], scale=h*.64/f.rect[3];
+    render('red-fox',f,w*.305,h*.815,scale);
+    render('gold-fox',gf,w*.688,h*.845,scale*rig.ppu/gold.ppu);
+  } else render(id,f,w*.5,h*.81,Math.min(w*.65/f.rect[2],h*.74/f.rect[3]));
+}
+if(DB['red-fox']&&DB['gold-fox'])option($('who'),'枫叶双灵 · 双角色同台','duet');
+for(const [k,r] of Object.entries(DB))option($('who'),r.labelZh,k);
+if(Object.keys(DB).length){
+  $('who').onchange=setRig;$('clip').onchange=choose;
+  $('toggle').onclick=()=>{run=!run;last=0;update();};
+  $('prev').onclick=()=>{run=false;curr=(curr+state().rows.length-1)%state().rows.length;update();};
+  $('next').onclick=()=>{run=false;curr=(curr+1)%state().rows.length;update();};
+  $('scrub').oninput=()=>{run=false;curr=+$('scrub').value;update();};
+  $('anchors').onclick=()=>{show=!show;$('anchors').setAttribute('aria-pressed',String(show));draw();};setRig();
+  requestAnimationFrame(function loop(t){const f=clip==='facing'?300:100;if(!last)last=t;if(run&&t-last>=f){curr=(curr+1)%state().rows.length;last=t;update();}requestAnimationFrame(loop)});
+}
+</script></body></html>

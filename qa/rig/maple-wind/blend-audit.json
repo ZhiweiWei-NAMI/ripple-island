@@ -1,0 +1,96 @@
+[
+  {
+    "rig": "gold-fox",
+    "matchedVertices": 1151,
+    "armatureMeshes": 59,
+    "actionsDistinctPoseCounts": {
+      "attack": 8,
+      "break": 6,
+      "hit": 5,
+      "idle": 8,
+      "recover": 6,
+      "tell": 6,
+      "walk": 8
+    }
+  },
+  {
+    "rig": "lantern-spirit",
+    "matchedVertices": 556,
+    "armatureMeshes": 24,
+    "actionsDistinctPoseCounts": {
+      "attack": 8,
+      "hit": 5,
+      "idle": 8,
+      "recover": 6,
+      "tell": 6,
+      "walk": 8
+    }
+  },
+  {
+    "rig": "leaf-tanuki",
+    "matchedVertices": 729,
+    "armatureMeshes": 30,
+    "actionsDistinctPoseCounts": {
+      "attack": 8,
+      "hit": 5,
+      "idle": 8,
+      "recover": 6,
+      "tell": 6,
+      "walk": 8
+    }
+  },
+  {
+    "rig": "paper-kite",
+    "matchedVertices": 185,
+    "armatureMeshes": 11,
+    "actionsDistinctPoseCounts": {
+      "attack": 8,
+      "hit": 5,
+      "idle": 8,
+      "recover": 6,
+      "tell": 6,
+      "walk": 8
+    }
+  },
+  {
+    "rig": "red-fox",
+    "matchedVertices": 1176,
+    "armatureMeshes": 61,
+    "actionsDistinctPoseCounts": {
+      "attack": 8,
+      "break": 6,
+      "hit": 5,
+      "idle": 8,
+      "recover": 6,
+      "tell": 6,
+      "walk": 8
+    }
+  },
+  {
+    "rig": "sea-lantern",
+    "matchedVertices": 1035,
+    "armatureMeshes": 63,
+    "actionsDistinctPoseCounts": {
+      "attack": 8,
+      "break": 6,
+      "hit": 5,
+      "idle": 8,
+      "recover": 6,
+      "tell": 6,
+      "walk": 8
+    }
+  },
+  {
+    "rig": "wind-guard",
+    "matchedVertices": 521,
+    "armatureMeshes": 28,
+    "actionsDistinctPoseCounts": {
+      "attack": 8,
+      "hit": 5,
+      "idle": 8,
+      "recover": 6,
+      "tell": 6,
+      "walk": 8
+    }
+  }
+]

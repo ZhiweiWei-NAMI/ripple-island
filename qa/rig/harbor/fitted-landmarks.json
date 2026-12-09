@@ -1,0 +1,1190 @@
+{
+  "frameCount": 30,
+  "samplesPerSecond": 10,
+  "sourceDatumPx": [
+    520,
+    252
+  ],
+  "referenceToRenderScale": 1.040000027550592,
+  "scope": "Reprojection residual on two authored approximate guide marks only; no pixel-perfect or full anatomical match asserted.",
+  "visibleAnchorGuideUncertaintyPx": [
+    2,
+    4
+  ],
+  "maximumErrorSourcePx": {
+    "outerTip": 0.0,
+    "nearPalm": 0.0
+  },
+  "rows": [
+    {
+      "frame": 0,
+      "tMs": 0,
+      "targetSourcePx": {
+        "outerTip": [
+          466,
+          205
+        ],
+        "nearPalm": [
+          493,
+          235
+        ]
+      },
+      "mappedWristAndPalmGuidePx": {
+        "outerTip": [
+          39.839998512268025,
+          92.31369568083018
+        ],
+        "nearPalm": [
+          67.91999925613402,
+          123.51369650734794
+        ]
+      },
+      "projectedSurfaceLandmarkPx": {
+        "outerTip": [
+          39.83999,
+          92.31369
+        ],
+        "nearPalm": [
+          67.92,
+          123.51369
+        ]
+      },
+      "errorAgainstManualGuideSourcePx": {
+        "outerTip": 0.0,
+        "nearPalm": 0.0
+      },
+      "guideVisibilityNote": "low/work, thread drawn between claws/umbrella"
+    },
+    {
+      "frame": 1,
+      "tMs": 100,
+      "targetSourcePx": {
+        "outerTip": [
+          465,
+          205
+        ],
+        "nearPalm": [
+          492,
+          235
+        ]
+      },
+      "mappedWristAndPalmGuidePx": {
+        "outerTip": [
+          38.799998484717435,
+          92.31369568083018
+        ],
+        "nearPalm": [
+          66.87999922858342,
+          123.51369650734794
+        ]
+      },
+      "projectedSurfaceLandmarkPx": {
+        "outerTip": [
+          38.80001,
+          92.31369
+        ],
+        "nearPalm": [
+          66.87999,
+          123.51368
+        ]
+      },
+      "errorAgainstManualGuideSourcePx": {
+        "outerTip": 0.0,
+        "nearPalm": 0.0
+      },
+      "guideVisibilityNote": "minor surface drift"
+    },
+    {
+      "frame": 2,
+      "tMs": 200,
+      "targetSourcePx": {
+        "outerTip": [
+          464,
+          206
+        ],
+        "nearPalm": [
+          492,
+          234
+        ]
+      },
+      "mappedWristAndPalmGuidePx": {
+        "outerTip": [
+          37.759998457166844,
+          93.35369570838077
+        ],
+        "nearPalm": [
+          66.87999922858342,
+          122.47369647979735
+        ]
+      },
+      "projectedSurfaceLandmarkPx": {
+        "outerTip": [
+          37.76,
+          93.35368
+        ],
+        "nearPalm": [
+          66.88,
+          122.4737
+        ]
+      },
+      "errorAgainstManualGuideSourcePx": {
+        "outerTip": 0.0,
+        "nearPalm": 0.0
+      },
+      "guideVisibilityNote": "near claw may partly touch table"
+    },
+    {
+      "frame": 3,
+      "tMs": 300,
+      "targetSourcePx": {
+        "outerTip": [
+          464,
+          208
+        ],
+        "nearPalm": [
+          490,
+          234
+        ]
+      },
+      "mappedWristAndPalmGuidePx": {
+        "outerTip": [
+          37.759998457166844,
+          95.43369576348195
+        ],
+        "nearPalm": [
+          64.79999917348223,
+          122.47369647979735
+        ]
+      },
+      "projectedSurfaceLandmarkPx": {
+        "outerTip": [
+          37.76,
+          95.43369
+        ],
+        "nearPalm": [
+          64.8,
+          122.4737
+        ]
+      },
+      "errorAgainstManualGuideSourcePx": {
+        "outerTip": 0.0,
+        "nearPalm": 0.0
+      },
+      "guideVisibilityNote": "outer low"
+    },
+    {
+      "frame": 4,
+      "tMs": 400,
+      "targetSourcePx": {
+        "outerTip": [
+          464,
+          209
+        ],
+        "nearPalm": [
+          489,
+          235
+        ]
+      },
+      "mappedWristAndPalmGuidePx": {
+        "outerTip": [
+          37.759998457166844,
+          96.47369579103255
+        ],
+        "nearPalm": [
+          63.759999145931644,
+          123.51369650734794
+        ]
+      },
+      "projectedSurfaceLandmarkPx": {
+        "outerTip": [
+          37.75999,
+          96.47368
+        ],
+        "nearPalm": [
+          63.76,
+          123.51369
+        ]
+      },
+      "errorAgainstManualGuideSourcePx": {
+        "outerTip": 0.0,
+        "nearPalm": 0.0
+      },
+      "guideVisibilityNote": "near folds remain visible"
+    },
+    {
+      "frame": 5,
+      "tMs": 500,
+      "targetSourcePx": {
+        "outerTip": [
+          464,
+          209
+        ],
+        "nearPalm": [
+          489,
+          235
+        ]
+      },
+      "mappedWristAndPalmGuidePx": {
+        "outerTip": [
+          37.759998457166844,
+          96.47369579103255
+        ],
+        "nearPalm": [
+          63.759999145931644,
+          123.51369650734794
+        ]
+      },
+      "projectedSurfaceLandmarkPx": {
+        "outerTip": [
+          37.76,
+          96.47369
+        ],
+        "nearPalm": [
+          63.76,
+          123.5137
+        ]
+      },
+      "errorAgainstManualGuideSourcePx": {
+        "outerTip": 0.0,
+        "nearPalm": 0.0
+      },
+      "guideVisibilityNote": "line blends with some umbrella edges"
+    },
+    {
+      "frame": 6,
+      "tMs": 600,
+      "targetSourcePx": {
+        "outerTip": [
+          466,
+          211
+        ],
+        "nearPalm": [
+          493,
+          231
+        ]
+      },
+      "mappedWristAndPalmGuidePx": {
+        "outerTip": [
+          39.839998512268025,
+          98.55369584613373
+        ],
+        "nearPalm": [
+          67.91999925613402,
+          119.35369639714557
+        ]
+      },
+      "projectedSurfaceLandmarkPx": {
+        "outerTip": [
+          39.83999,
+          98.55369
+        ],
+        "nearPalm": [
+          67.92,
+          119.35369
+        ]
+      },
+      "errorAgainstManualGuideSourcePx": {
+        "outerTip": 0.0,
+        "nearPalm": 0.0
+      },
+      "guideVisibilityNote": "outside falls briefly while near claw shifts"
+    },
+    {
+      "frame": 7,
+      "tMs": 700,
+      "targetSourcePx": {
+        "outerTip": [
+          466,
+          210
+        ],
+        "nearPalm": [
+          492,
+          231
+        ]
+      },
+      "mappedWristAndPalmGuidePx": {
+        "outerTip": [
+          39.839998512268025,
+          97.51369581858314
+        ],
+        "nearPalm": [
+          66.87999922858342,
+          119.35369639714557
+        ]
+      },
+      "projectedSurfaceLandmarkPx": {
+        "outerTip": [
+          39.83998,
+          97.51368
+        ],
+        "nearPalm": [
+          66.88,
+          119.3537
+        ]
+      },
+      "errorAgainstManualGuideSourcePx": {
+        "outerTip": 0.0,
+        "nearPalm": 0.0
+      },
+      "guideVisibilityNote": "minor claw box shifts"
+    },
+    {
+      "frame": 8,
+      "tMs": 800,
+      "targetSourcePx": {
+        "outerTip": [
+          465,
+          209
+        ],
+        "nearPalm": [
+          492,
+          230
+        ]
+      },
+      "mappedWristAndPalmGuidePx": {
+        "outerTip": [
+          38.799998484717435,
+          96.47369579103255
+        ],
+        "nearPalm": [
+          66.87999922858342,
+          118.31369636959498
+        ]
+      },
+      "projectedSurfaceLandmarkPx": {
+        "outerTip": [
+          38.80001,
+          96.47369
+        ],
+        "nearPalm": [
+          66.88001,
+          118.31367
+        ]
+      },
+      "errorAgainstManualGuideSourcePx": {
+        "outerTip": 0.0,
+        "nearPalm": 0.0
+      },
+      "guideVisibilityNote": "anticipation"
+    },
+    {
+      "frame": 9,
+      "tMs": 900,
+      "targetSourcePx": {
+        "outerTip": [
+          463,
+          205
+        ],
+        "nearPalm": [
+          490,
+          226
+        ]
+      },
+      "mappedWristAndPalmGuidePx": {
+        "outerTip": [
+          36.719998429616254,
+          92.31369568083018
+        ],
+        "nearPalm": [
+          64.79999917348223,
+          114.15369625939262
+        ]
+      },
+      "projectedSurfaceLandmarkPx": {
+        "outerTip": [
+          36.72,
+          92.31367
+        ],
+        "nearPalm": [
+          64.8,
+          114.15369
+        ]
+      },
+      "errorAgainstManualGuideSourcePx": {
+        "outerTip": 0.0,
+        "nearPalm": 0.0
+      },
+      "guideVisibilityNote": "inner claw rises first"
+    },
+    {
+      "frame": 10,
+      "tMs": 1000,
+      "targetSourcePx": {
+        "outerTip": [
+          462,
+          201
+        ],
+        "nearPalm": [
+          491,
+          221
+        ]
+      },
+      "mappedWristAndPalmGuidePx": {
+        "outerTip": [
+          35.679998402065664,
+          88.1536955706278
+        ],
+        "nearPalm": [
+          65.83999920103284,
+          108.95369612163965
+        ]
+      },
+      "projectedSurfaceLandmarkPx": {
+        "outerTip": [
+          35.68,
+          88.15368
+        ],
+        "nearPalm": [
+          65.83999,
+          108.95369
+        ]
+      },
+      "errorAgainstManualGuideSourcePx": {
+        "outerTip": 0.0,
+        "nearPalm": 0.0
+      },
+      "guideVisibilityNote": "outer starts upward"
+    },
+    {
+      "frame": 11,
+      "tMs": 1100,
+      "targetSourcePx": {
+        "outerTip": [
+          467,
+          189
+        ],
+        "nearPalm": [
+          497,
+          220
+        ]
+      },
+      "mappedWristAndPalmGuidePx": {
+        "outerTip": [
+          40.87999853981862,
+          75.6736952400207
+        ],
+        "nearPalm": [
+          72.07999936633638,
+          107.91369609408906
+        ]
+      },
+      "projectedSurfaceLandmarkPx": {
+        "outerTip": [
+          40.88,
+          75.67368
+        ],
+        "nearPalm": [
+          72.07999,
+          107.91369
+        ]
+      },
+      "errorAgainstManualGuideSourcePx": {
+        "outerTip": 0.0,
+        "nearPalm": 0.0
+      },
+      "guideVisibilityNote": "quick rise; high strand increasingly visible"
+    },
+    {
+      "frame": 12,
+      "tMs": 1200,
+      "targetSourcePx": {
+        "outerTip": [
+          472,
+          177
+        ],
+        "nearPalm": [
+          500,
+          219
+        ]
+      },
+      "mappedWristAndPalmGuidePx": {
+        "outerTip": [
+          46.07999867757158,
+          63.19369490941361
+        ],
+        "nearPalm": [
+          75.19999944898817,
+          106.87369606653847
+        ]
+      },
+      "projectedSurfaceLandmarkPx": {
+        "outerTip": [
+          46.08,
+          63.19369
+        ],
+        "nearPalm": [
+          75.19999,
+          106.8737
+        ]
+      },
+      "errorAgainstManualGuideSourcePx": {
+        "outerTip": 0.0,
+        "nearPalm": 0.0
+      },
+      "guideVisibilityNote": "outer claw over eye; near belly partly masked"
+    },
+    {
+      "frame": 13,
+      "tMs": 1300,
+      "targetSourcePx": {
+        "outerTip": [
+          472,
+          175
+        ],
+        "nearPalm": [
+          501,
+          217
+        ]
+      },
+      "mappedWristAndPalmGuidePx": {
+        "outerTip": [
+          46.07999867757158,
+          61.11369485431241
+        ],
+        "nearPalm": [
+          76.23999947653874,
+          104.79369601143728
+        ]
+      },
+      "projectedSurfaceLandmarkPx": {
+        "outerTip": [
+          46.08,
+          61.11368
+        ],
+        "nearPalm": [
+          76.24001,
+          104.79369
+        ]
+      },
+      "errorAgainstManualGuideSourcePx": {
+        "outerTip": 0.0,
+        "nearPalm": 0.0
+      },
+      "guideVisibilityNote": "upper hold"
+    },
+    {
+      "frame": 14,
+      "tMs": 1400,
+      "targetSourcePx": {
+        "outerTip": [
+          472,
+          174
+        ],
+        "nearPalm": [
+          501,
+          216
+        ]
+      },
+      "mappedWristAndPalmGuidePx": {
+        "outerTip": [
+          46.07999867757158,
+          60.07369482676182
+        ],
+        "nearPalm": [
+          76.23999947653874,
+          103.7536959838867
+        ]
+      },
+      "projectedSurfaceLandmarkPx": {
+        "outerTip": [
+          46.08,
+          60.07369
+        ],
+        "nearPalm": [
+          76.24,
+          103.75368
+        ]
+      },
+      "errorAgainstManualGuideSourcePx": {
+        "outerTip": 0.0,
+        "nearPalm": 0.0
+      },
+      "guideVisibilityNote": "peak/hold, compare forearm around chest"
+    },
+    {
+      "frame": 15,
+      "tMs": 1500,
+      "targetSourcePx": {
+        "outerTip": [
+          470,
+          174
+        ],
+        "nearPalm": [
+          501,
+          219
+        ]
+      },
+      "mappedWristAndPalmGuidePx": {
+        "outerTip": [
+          43.9999986224704,
+          60.07369482676182
+        ],
+        "nearPalm": [
+          76.23999947653874,
+          106.87369606653847
+        ]
+      },
+      "projectedSurfaceLandmarkPx": {
+        "outerTip": [
+          44.0,
+          60.07369
+        ],
+        "nearPalm": [
+          76.24,
+          106.87368
+        ]
+      },
+      "errorAgainstManualGuideSourcePx": {
+        "outerTip": 0.0,
+        "nearPalm": 0.0
+      },
+      "guideVisibilityNote": "hold"
+    },
+    {
+      "frame": 16,
+      "tMs": 1600,
+      "targetSourcePx": {
+        "outerTip": [
+          468,
+          175
+        ],
+        "nearPalm": [
+          500,
+          220
+        ]
+      },
+      "mappedWristAndPalmGuidePx": {
+        "outerTip": [
+          41.91999856736921,
+          61.11369485431241
+        ],
+        "nearPalm": [
+          75.19999944898817,
+          107.91369609408906
+        ]
+      },
+      "projectedSurfaceLandmarkPx": {
+        "outerTip": [
+          41.91999,
+          61.11368
+        ],
+        "nearPalm": [
+          75.2,
+          107.91368
+        ]
+      },
+      "errorAgainstManualGuideSourcePx": {
+        "outerTip": 0.0,
+        "nearPalm": 0.0
+      },
+      "guideVisibilityNote": "outer hold"
+    },
+    {
+      "frame": 17,
+      "tMs": 1700,
+      "targetSourcePx": {
+        "outerTip": [
+          468,
+          174
+        ],
+        "nearPalm": [
+          501,
+          221
+        ]
+      },
+      "mappedWristAndPalmGuidePx": {
+        "outerTip": [
+          41.91999856736921,
+          60.07369482676182
+        ],
+        "nearPalm": [
+          76.23999947653874,
+          108.95369612163965
+        ]
+      },
+      "projectedSurfaceLandmarkPx": {
+        "outerTip": [
+          41.91999,
+          60.07368
+        ],
+        "nearPalm": [
+          76.24,
+          108.95368
+        ]
+      },
+      "errorAgainstManualGuideSourcePx": {
+        "outerTip": 0.0,
+        "nearPalm": 0.0
+      },
+      "guideVisibilityNote": "outer hold and near claw descends"
+    },
+    {
+      "frame": 18,
+      "tMs": 1800,
+      "targetSourcePx": {
+        "outerTip": [
+          465,
+          174
+        ],
+        "nearPalm": [
+          500,
+          225
+        ]
+      },
+      "mappedWristAndPalmGuidePx": {
+        "outerTip": [
+          38.799998484717435,
+          60.07369482676182
+        ],
+        "nearPalm": [
+          75.19999944898817,
+          113.11369623184203
+        ]
+      },
+      "projectedSurfaceLandmarkPx": {
+        "outerTip": [
+          38.80001,
+          60.07369
+        ],
+        "nearPalm": [
+          75.2,
+          113.11369
+        ]
+      },
+      "errorAgainstManualGuideSourcePx": {
+        "outerTip": 0.0,
+        "nearPalm": 0.0
+      },
+      "guideVisibilityNote": "hold loosen before lower"
+    },
+    {
+      "frame": 19,
+      "tMs": 1900,
+      "targetSourcePx": {
+        "outerTip": [
+          465,
+          178
+        ],
+        "nearPalm": [
+          498,
+          226
+        ]
+      },
+      "mappedWristAndPalmGuidePx": {
+        "outerTip": [
+          38.799998484717435,
+          64.2336949369642
+        ],
+        "nearPalm": [
+          73.11999939388697,
+          114.15369625939262
+        ]
+      },
+      "projectedSurfaceLandmarkPx": {
+        "outerTip": [
+          38.79999,
+          64.23367
+        ],
+        "nearPalm": [
+          73.11999,
+          114.15368
+        ]
+      },
+      "errorAgainstManualGuideSourcePx": {
+        "outerTip": 0.0,
+        "nearPalm": 0.0
+      },
+      "guideVisibilityNote": "begin low return"
+    },
+    {
+      "frame": 20,
+      "tMs": 2000,
+      "targetSourcePx": {
+        "outerTip": [
+          463,
+          184
+        ],
+        "nearPalm": [
+          494,
+          229
+        ]
+      },
+      "mappedWristAndPalmGuidePx": {
+        "outerTip": [
+          36.719998429616254,
+          70.47369510226775
+        ],
+        "nearPalm": [
+          68.95999928368461,
+          117.27369634204439
+        ]
+      },
+      "projectedSurfaceLandmarkPx": {
+        "outerTip": [
+          36.72,
+          70.47369
+        ],
+        "nearPalm": [
+          68.96,
+          117.27369
+        ]
+      },
+      "errorAgainstManualGuideSourcePx": {
+        "outerTip": 0.0,
+        "nearPalm": 0.0
+      },
+      "guideVisibilityNote": "outer down"
+    },
+    {
+      "frame": 21,
+      "tMs": 2100,
+      "targetSourcePx": {
+        "outerTip": [
+          462,
+          189
+        ],
+        "nearPalm": [
+          493,
+          230
+        ]
+      },
+      "mappedWristAndPalmGuidePx": {
+        "outerTip": [
+          35.679998402065664,
+          75.6736952400207
+        ],
+        "nearPalm": [
+          67.91999925613402,
+          118.31369636959498
+        ]
+      },
+      "projectedSurfaceLandmarkPx": {
+        "outerTip": [
+          35.68,
+          75.67369
+        ],
+        "nearPalm": [
+          67.92,
+          118.31368
+        ]
+      },
+      "errorAgainstManualGuideSourcePx": {
+        "outerTip": 0.0,
+        "nearPalm": 0.0
+      },
+      "guideVisibilityNote": "outer down, loose thread"
+    },
+    {
+      "frame": 22,
+      "tMs": 2200,
+      "targetSourcePx": {
+        "outerTip": [
+          462,
+          194
+        ],
+        "nearPalm": [
+          491,
+          231
+        ]
+      },
+      "mappedWristAndPalmGuidePx": {
+        "outerTip": [
+          35.679998402065664,
+          80.87369537777367
+        ],
+        "nearPalm": [
+          65.83999920103284,
+          119.35369639714557
+        ]
+      },
+      "projectedSurfaceLandmarkPx": {
+        "outerTip": [
+          35.68,
+          80.87368
+        ],
+        "nearPalm": [
+          65.84,
+          119.35369
+        ]
+      },
+      "errorAgainstManualGuideSourcePx": {
+        "outerTip": 0.0,
+        "nearPalm": 0.0
+      },
+      "guideVisibilityNote": "outer low return"
+    },
+    {
+      "frame": 23,
+      "tMs": 2300,
+      "targetSourcePx": {
+        "outerTip": [
+          462,
+          197
+        ],
+        "nearPalm": [
+          491,
+          233
+        ]
+      },
+      "mappedWristAndPalmGuidePx": {
+        "outerTip": [
+          35.679998402065664,
+          83.99369546042544
+        ],
+        "nearPalm": [
+          65.83999920103284,
+          121.43369645224675
+        ]
+      },
+      "projectedSurfaceLandmarkPx": {
+        "outerTip": [
+          35.68,
+          83.99371
+        ],
+        "nearPalm": [
+          65.84,
+          121.43369
+        ]
+      },
+      "errorAgainstManualGuideSourcePx": {
+        "outerTip": 0.0,
+        "nearPalm": 0.0
+      },
+      "guideVisibilityNote": "near work low"
+    },
+    {
+      "frame": 24,
+      "tMs": 2400,
+      "targetSourcePx": {
+        "outerTip": [
+          462,
+          200
+        ],
+        "nearPalm": [
+          492,
+          233
+        ]
+      },
+      "mappedWristAndPalmGuidePx": {
+        "outerTip": [
+          35.679998402065664,
+          87.11369554307723
+        ],
+        "nearPalm": [
+          66.87999922858342,
+          121.43369645224675
+        ]
+      },
+      "projectedSurfaceLandmarkPx": {
+        "outerTip": [
+          35.68001,
+          87.11369
+        ],
+        "nearPalm": [
+          66.88,
+          121.43369
+        ]
+      },
+      "errorAgainstManualGuideSourcePx": {
+        "outerTip": 0.0,
+        "nearPalm": 0.0
+      },
+      "guideVisibilityNote": "settling"
+    },
+    {
+      "frame": 25,
+      "tMs": 2500,
+      "targetSourcePx": {
+        "outerTip": [
+          461,
+          202
+        ],
+        "nearPalm": [
+          492,
+          235
+        ]
+      },
+      "mappedWristAndPalmGuidePx": {
+        "outerTip": [
+          34.639998374515066,
+          89.19369559817841
+        ],
+        "nearPalm": [
+          66.87999922858342,
+          123.51369650734794
+        ]
+      },
+      "projectedSurfaceLandmarkPx": {
+        "outerTip": [
+          34.64001,
+          89.19371
+        ],
+        "nearPalm": [
+          66.88,
+          123.51369
+        ]
+      },
+      "errorAgainstManualGuideSourcePx": {
+        "outerTip": 0.0,
+        "nearPalm": 0.0
+      },
+      "guideVisibilityNote": "low anatomy stable"
+    },
+    {
+      "frame": 26,
+      "tMs": 2600,
+      "targetSourcePx": {
+        "outerTip": [
+          462,
+          203
+        ],
+        "nearPalm": [
+          494,
+          234
+        ]
+      },
+      "mappedWristAndPalmGuidePx": {
+        "outerTip": [
+          35.679998402065664,
+          90.233695625729
+        ],
+        "nearPalm": [
+          68.95999928368461,
+          122.47369647979735
+        ]
+      },
+      "projectedSurfaceLandmarkPx": {
+        "outerTip": [
+          35.68,
+          90.23369
+        ],
+        "nearPalm": [
+          68.96,
+          122.47368
+        ]
+      },
+      "errorAgainstManualGuideSourcePx": {
+        "outerTip": 0.0,
+        "nearPalm": 0.0
+      },
+      "guideVisibilityNote": "same-color line crossing"
+    },
+    {
+      "frame": 27,
+      "tMs": 2700,
+      "targetSourcePx": {
+        "outerTip": [
+          463,
+          204
+        ],
+        "nearPalm": [
+          495,
+          234
+        ]
+      },
+      "mappedWristAndPalmGuidePx": {
+        "outerTip": [
+          36.719998429616254,
+          91.27369565327959
+        ],
+        "nearPalm": [
+          69.9999993112352,
+          122.47369647979735
+        ]
+      },
+      "projectedSurfaceLandmarkPx": {
+        "outerTip": [
+          36.72,
+          91.27369
+        ],
+        "nearPalm": [
+          70.0,
+          122.47369
+        ]
+      },
+      "errorAgainstManualGuideSourcePx": {
+        "outerTip": 0.0,
+        "nearPalm": 0.0
+      },
+      "guideVisibilityNote": "near return"
+    },
+    {
+      "frame": 28,
+      "tMs": 2800,
+      "targetSourcePx": {
+        "outerTip": [
+          464,
+          205
+        ],
+        "nearPalm": [
+          495,
+          234
+        ]
+      },
+      "mappedWristAndPalmGuidePx": {
+        "outerTip": [
+          37.759998457166844,
+          92.31369568083018
+        ],
+        "nearPalm": [
+          69.9999993112352,
+          122.47369647979735
+        ]
+      },
+      "projectedSurfaceLandmarkPx": {
+        "outerTip": [
+          37.76,
+          92.3137
+        ],
+        "nearPalm": [
+          70.0,
+          122.47369
+        ]
+      },
+      "errorAgainstManualGuideSourcePx": {
+        "outerTip": 0.0,
+        "nearPalm": 0.0
+      },
+      "guideVisibilityNote": "near return"
+    },
+    {
+      "frame": 29,
+      "tMs": 2900,
+      "targetSourcePx": {
+        "outerTip": [
+          466,
+          205
+        ],
+        "nearPalm": [
+          493,
+          235
+        ]
+      },
+      "mappedWristAndPalmGuidePx": {
+        "outerTip": [
+          39.839998512268025,
+          92.31369568083018
+        ],
+        "nearPalm": [
+          67.91999925613402,
+          123.51369650734794
+        ]
+      },
+      "projectedSurfaceLandmarkPx": {
+        "outerTip": [
+          39.83999,
+          92.31369
+        ],
+        "nearPalm": [
+          67.92,
+          123.51369
+        ]
+      },
+      "errorAgainstManualGuideSourcePx": {
+        "outerTip": 0.0,
+        "nearPalm": 0.0
+      },
+      "guideVisibilityNote": "reference ends, rig loop closure"
+    }
+  ]
+}

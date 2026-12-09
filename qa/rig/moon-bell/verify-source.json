@@ -1,0 +1,422 @@
+{
+  "bat": {
+    "name": "Ripple | 回音蝠",
+    "boneCount": 16,
+    "meshCount": 20,
+    "weightedFlexibleMeshes": 2,
+    "rootFixed": true,
+    "externalImageCount": 0,
+    "clips": {
+      "idle": {
+        "animationRange": [
+          1,
+          9
+        ],
+        "movingDeformBones": 13,
+        "lowZ": 0.18706,
+        "highOfLowestZ": 0.24226
+      },
+      "move": {
+        "animationRange": [
+          1,
+          9
+        ],
+        "movingDeformBones": 13,
+        "lowZ": 0.12889,
+        "highOfLowestZ": 0.27711
+      },
+      "telegraph": {
+        "animationRange": [
+          1,
+          9
+        ],
+        "movingDeformBones": 13,
+        "lowZ": 0.12262,
+        "highOfLowestZ": 0.19009
+      },
+      "attack": {
+        "animationRange": [
+          1,
+          9
+        ],
+        "movingDeformBones": 13,
+        "lowZ": 0.11354,
+        "highOfLowestZ": 0.21602
+      },
+      "hit": {
+        "animationRange": [
+          1,
+          7
+        ],
+        "movingDeformBones": 13,
+        "lowZ": 0.11192,
+        "highOfLowestZ": 0.19429
+      },
+      "recover": {
+        "animationRange": [
+          1,
+          9
+        ],
+        "movingDeformBones": 13,
+        "lowZ": 0.15188,
+        "highOfLowestZ": 0.20161
+      }
+    }
+  },
+  "bellbeast": {
+    "name": "Ripple | 钟壳兽",
+    "boneCount": 20,
+    "meshCount": 30,
+    "weightedFlexibleMeshes": 0,
+    "rootFixed": true,
+    "externalImageCount": 0,
+    "clips": {
+      "idle": {
+        "animationRange": [
+          1,
+          10
+        ],
+        "movingDeformBones": 12,
+        "lowZ": 0.008,
+        "highOfLowestZ": 0.008
+      },
+      "move": {
+        "animationRange": [
+          1,
+          9
+        ],
+        "movingDeformBones": 12,
+        "lowZ": 0.008,
+        "highOfLowestZ": 0.008
+      },
+      "telegraph": {
+        "animationRange": [
+          1,
+          10
+        ],
+        "movingDeformBones": 12,
+        "lowZ": 0.008,
+        "highOfLowestZ": 0.008
+      },
+      "attack": {
+        "animationRange": [
+          1,
+          10
+        ],
+        "movingDeformBones": 12,
+        "lowZ": 0.008,
+        "highOfLowestZ": 0.008
+      },
+      "hit": {
+        "animationRange": [
+          1,
+          7
+        ],
+        "movingDeformBones": 12,
+        "lowZ": 0.008,
+        "highOfLowestZ": 0.008
+      },
+      "recover": {
+        "animationRange": [
+          1,
+          8
+        ],
+        "movingDeformBones": 12,
+        "lowZ": 0.008,
+        "highOfLowestZ": 0.008
+      }
+    }
+  },
+  "clam": {
+    "name": "Ripple | 吐泡贝",
+    "boneCount": 11,
+    "meshCount": 140,
+    "weightedFlexibleMeshes": 0,
+    "rootFixed": true,
+    "externalImageCount": 0,
+    "clips": {
+      "idle": {
+        "animationRange": [
+          1,
+          10
+        ],
+        "movingDeformBones": 3,
+        "lowZ": 0.008,
+        "highOfLowestZ": 0.008
+      },
+      "move": {
+        "animationRange": [
+          1,
+          9
+        ],
+        "movingDeformBones": 7,
+        "lowZ": 0.008,
+        "highOfLowestZ": 0.008
+      },
+      "telegraph": {
+        "animationRange": [
+          1,
+          9
+        ],
+        "movingDeformBones": 7,
+        "lowZ": 0.008,
+        "highOfLowestZ": 0.008
+      },
+      "attack": {
+        "animationRange": [
+          1,
+          9
+        ],
+        "movingDeformBones": 7,
+        "lowZ": 0.008,
+        "highOfLowestZ": 0.008
+      },
+      "hit": {
+        "animationRange": [
+          1,
+          7
+        ],
+        "movingDeformBones": 7,
+        "lowZ": 0.008,
+        "highOfLowestZ": 0.008
+      },
+      "recover": {
+        "animationRange": [
+          1,
+          9
+        ],
+        "movingDeformBones": 7,
+        "lowZ": 0.008,
+        "highOfLowestZ": 0.008
+      }
+    }
+  },
+  "crabking": {
+    "name": "Ripple | 潮壳王·拍浪蟹",
+    "boneCount": 36,
+    "meshCount": 61,
+    "weightedFlexibleMeshes": 0,
+    "rootFixed": true,
+    "externalImageCount": 0,
+    "clips": {
+      "idle": {
+        "animationRange": [
+          1,
+          10
+        ],
+        "movingDeformBones": 25,
+        "lowZ": 0.008,
+        "highOfLowestZ": 0.008
+      },
+      "move": {
+        "animationRange": [
+          1,
+          9
+        ],
+        "movingDeformBones": 25,
+        "lowZ": 0.008,
+        "highOfLowestZ": 0.008
+      },
+      "telegraph": {
+        "animationRange": [
+          1,
+          10
+        ],
+        "movingDeformBones": 25,
+        "lowZ": 0.008,
+        "highOfLowestZ": 0.008
+      },
+      "attack": {
+        "animationRange": [
+          1,
+          8
+        ],
+        "movingDeformBones": 25,
+        "lowZ": 0.008,
+        "highOfLowestZ": 0.008
+      },
+      "hit": {
+        "animationRange": [
+          1,
+          7
+        ],
+        "movingDeformBones": 25,
+        "lowZ": 0.008,
+        "highOfLowestZ": 0.008
+      },
+      "recover": {
+        "animationRange": [
+          1,
+          7
+        ],
+        "movingDeformBones": 25,
+        "lowZ": 0.008,
+        "highOfLowestZ": 0.008
+      },
+      "weak": {
+        "animationRange": [
+          1,
+          12
+        ],
+        "movingDeformBones": 25,
+        "lowZ": 0.008,
+        "highOfLowestZ": 0.008
+      },
+      "defeat": {
+        "animationRange": [
+          1,
+          11
+        ],
+        "movingDeformBones": 25,
+        "lowZ": 0.008,
+        "highOfLowestZ": 0.008
+      }
+    }
+  },
+  "greatbell": {
+    "name": "Ripple | 紫钟守卫·大音钟",
+    "boneCount": 18,
+    "meshCount": 206,
+    "weightedFlexibleMeshes": 0,
+    "rootFixed": true,
+    "externalImageCount": 0,
+    "clips": {
+      "idle": {
+        "animationRange": [
+          1,
+          10
+        ],
+        "movingDeformBones": 12,
+        "lowZ": 0.008,
+        "highOfLowestZ": 0.008
+      },
+      "move": {
+        "animationRange": [
+          1,
+          9
+        ],
+        "movingDeformBones": 12,
+        "lowZ": 0.008,
+        "highOfLowestZ": 0.008
+      },
+      "telegraph": {
+        "animationRange": [
+          1,
+          10
+        ],
+        "movingDeformBones": 12,
+        "lowZ": 0.008,
+        "highOfLowestZ": 0.008
+      },
+      "attack": {
+        "animationRange": [
+          1,
+          10
+        ],
+        "movingDeformBones": 12,
+        "lowZ": 0.008,
+        "highOfLowestZ": 0.008
+      },
+      "hit": {
+        "animationRange": [
+          1,
+          7
+        ],
+        "movingDeformBones": 12,
+        "lowZ": 0.008,
+        "highOfLowestZ": 0.008
+      },
+      "recover": {
+        "animationRange": [
+          1,
+          8
+        ],
+        "movingDeformBones": 12,
+        "lowZ": 0.008,
+        "highOfLowestZ": 0.008
+      },
+      "weak": {
+        "animationRange": [
+          1,
+          12
+        ],
+        "movingDeformBones": 12,
+        "lowZ": 0.008,
+        "highOfLowestZ": 0.008
+      },
+      "defeat": {
+        "animationRange": [
+          1,
+          12
+        ],
+        "movingDeformBones": 12,
+        "lowZ": 0.008,
+        "highOfLowestZ": 0.008
+      }
+    }
+  },
+  "shear": {
+    "name": "Ripple | 横行剪蟹",
+    "boneCount": 36,
+    "meshCount": 58,
+    "weightedFlexibleMeshes": 0,
+    "rootFixed": true,
+    "externalImageCount": 0,
+    "clips": {
+      "idle": {
+        "animationRange": [
+          1,
+          10
+        ],
+        "movingDeformBones": 25,
+        "lowZ": 0.008,
+        "highOfLowestZ": 0.008
+      },
+      "move": {
+        "animationRange": [
+          1,
+          9
+        ],
+        "movingDeformBones": 25,
+        "lowZ": 0.008,
+        "highOfLowestZ": 0.008
+      },
+      "telegraph": {
+        "animationRange": [
+          1,
+          10
+        ],
+        "movingDeformBones": 25,
+        "lowZ": 0.008,
+        "highOfLowestZ": 0.008
+      },
+      "attack": {
+        "animationRange": [
+          1,
+          8
+        ],
+        "movingDeformBones": 25,
+        "lowZ": 0.008,
+        "highOfLowestZ": 0.008
+      },
+      "hit": {
+        "animationRange": [
+          1,
+          7
+        ],
+        "movingDeformBones": 25,
+        "lowZ": 0.008,
+        "highOfLowestZ": 0.008
+      },
+      "recover": {
+        "animationRange": [
+          1,
+          7
+        ],
+        "movingDeformBones": 25,
+        "lowZ": 0.008,
+        "highOfLowestZ": 0.008
+      }
+    }
+  }
+}

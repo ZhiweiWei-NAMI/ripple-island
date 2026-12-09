@@ -1,0 +1,43 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>涟漪群岛｜阿壳转向及缝补骨骼</title><style>
+*{box-sizing:border-box}body{font-family:system-ui,sans-serif;color:#f2e8c9;margin:0;background:#122b2e}main{max-width:850px;margin:auto;padding:clamp(10px,4vw,28px)}h1{font-size:clamp(1.35rem,4.5vw,2.1rem);margin:0 0 .3em}p{line-height:1.5;color:#aac7bb}canvas{display:block;width:100%;height:auto;border-radius:20px;background:#355454;outline:1px solid #80a99859}button{touch-action:manipulation;padding:.65em .8em;border:1px solid #7eaa90;border-radius:9px;color:#f2e8c9;background:#254246;cursor:pointer;font:inherit}button[aria-pressed=true]{background:#bad077;color:#182f2e;border-color:#efffb8}input{width:100%;accent-color:#b4c86b}.row{display:flex;gap:.45em;flex-wrap:wrap;margin-top:.8em}small{color:#b9d2c7}output{font-variant-numeric:tabular-nums}button:focus-visible{outline:2px solid #fff;color:white}
+</style>
+<main><h1>阿壳 · 修伞骨骼验收</h1><p>30 帧对应码头参考时序；另有八个独立渲染朝向和待机。画面只含原创 3D 蒙皮骨架烘焙。</p>
+<canvas id="stage" width="740" height="385" aria-label="阿壳骨骼动作"></canvas>
+<div class="row"><button id="play">暂停</button><button id="prev">前一帧</button><button id="next">后一帧</button><button id="stitch" aria-pressed="true">缝补</button><button id="idle" aria-pressed="false">待机</button><button id="pins" aria-pressed="false">显示锚点</button></div>
+<div id="dirs" class="row" aria-label="八方向"></div>
+<div class="row"><output id="info">读取图集</output><input type="range" id="seek" min="0" max="29" value="0" aria-label="逐帧检查"></div>
+<p><small>此页是可操作的离线骨骼预览，不是已经替换 M1 游戏内 NPC。鼠标、触屏均可按键或拖动；键盘空格暂停，←/→ 单步。</small></p></main>
+<script>
+'use strict';
+const data=__AKE_ATLAS__;
+const $=(s)=>document.getElementById(s),cv=$('stage'),ctx=cv.getContext('2d');
+const imgs={},keys=['stitch','idle','directions']; let clip='stitch',i=0,running=true,pins=false,start=performance.now(),ready=false;
+const dir=['南','东南','东','东北','北','西北','西','西南'];
+for(let k=0;k<8;k++){const b=document.createElement('button');b.type='button';b.textContent=dir[k];b.id='dir'+k;b.onclick=()=>{choose('directions',k,false)};$('dirs').append(b)}
+const row=()=>data[clip][i], ri=n=>((n%data[clip].length)+data[clip].length)%data[clip].length;
+function state(){for(const k of ['stitch','idle'])$(k).setAttribute('aria-pressed',String(k===clip));for(let k=0;k<8;k++)$('dir'+k).setAttribute('aria-pressed',String(clip==='directions'&&i===k));$('pins').setAttribute('aria-pressed',String(pins));$('play').textContent=running?'暂停':'播放';$('seek').max=data[clip].length-1;$('seek').value=i;const label=clip==='stitch'?'缝补':clip==='idle'?'待机':'朝向';$('info').value=label+' · F'+String(i).padStart(2,'0')+(clip==='directions'?' · '+row().direction:' · '+(i*100)+' 毫秒');}
+function choose(k,idx,run){clip=k;i=ri(idx);running=run;start=performance.now()-i*data.frameMs;state();draw();}
+function step(s){choose(clip,i+s,false);}
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
+$('seek').oninput=(ev)=>choose(clip,Number(ev.target.value),false);
+$('play').onclick=()=>{if(clip==='directions')choose('stitch',0,true);else choose(clip,i,!running);};
+$('stitch').onclick=()=>choose('stitch',0,true);$('idle').onclick=()=>choose('idle',0,true);
+$('pins').onclick=()=>{pins=!pins;state();draw()};
+document.addEventListener('keydown',ev=>{if(['INPUT','BUTTON'].includes(document.activeElement.tagName))return;if(ev.code==='Space'){ev.preventDefault();$('play').onclick()}if(ev.key==='ArrowLeft'||ev.key==='ArrowRight')step(ev.key==='ArrowLeft'?-1:1)});
+function draw(){const c=ctx, W=cv.width,H=cv.height,R=row();c.clearRect(0,0,W,H);
+ const grd=c.createLinearGradient(0,0,0,H);grd.addColorStop(0,'#577e78');grd.addColorStop(.64,'#385957');grd.addColorStop(1,'#2c494b');c.fillStyle=grd;c.fillRect(0,0,W,H);
+ c.fillStyle='#b4966b';c.beginPath();c.moveTo(0,280);c.lineTo(W,223);c.lineTo(W,H);c.lineTo(0,H);c.fill();
+ for(let j=0;j<5;j++){c.strokeStyle=j%2?'#8c7754a3':'#e1c2938a';c.lineWidth=2;c.beginPath();c.moveTo(0,300+j*32);c.lineTo(W,240+j*32);c.stroke();}
+ c.fillStyle='#2d393776';c.beginPath();c.ellipse(372,309,99,18,-.04,0,Math.PI*2);c.fill();
+ c.fillStyle='#f9deaa';c.font='600 16px system-ui';c.fillText(clip==='directions'?'固定机位 · 八方向真转体':'固定机位 · 骨骼动作',22,30);
+ c.fillStyle='#d8dbc7';c.font='13px system-ui';c.fillText('AKE  /  RIG BAKE',22,50);
+ if(!ready)return;
+ let [x,y,w,h]=R.rect,[ax,ay]=R.pivot,scale=2.33,ox=370-ax*scale,oy=309-ay*scale;
+ c.imageSmoothingEnabled=true;c.drawImage(imgs[R.atlas],x,y,w,h,ox,oy,w*scale,h*scale);
+ if(pins){for(const n of ['ground','clawL','clawR','needle']){let [px,py]=R.anchors[n];px=ox+px*scale;py=oy+py*scale;c.fillStyle='#eeffab';c.beginPath();c.arc(px,py,4,0,Math.PI*2);c.fill();c.font='12px monospace';c.fillText(n,px+6,py-7);}}
+}
+function animate(now){if(running&&ready){let k=ri(Math.floor((now-start)/data.frameMs));if(k!==i){i=k;state();draw()}}requestAnimationFrame(animate)}
+Promise.all(Object.entries(data.atlases).map(([k,v])=>new Promise((yes,no)=>{let im=new Image();im.onload=yes;im.onerror=no;im.src=v.uri;imgs[k]=im}))).then(()=>{ready=true;start=performance.now();state();draw();requestAnimationFrame(animate);}).catch(()=>{$('info').value='图集读取失败'});
+draw();
+</script></html>

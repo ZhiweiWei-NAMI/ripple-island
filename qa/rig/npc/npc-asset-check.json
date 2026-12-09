@@ -1,0 +1,146 @@
+{
+  "checks": "Blender applied mesh digests, decoded alpha, no clipping, stable pivot, unique renders, group counts.",
+  "claim": "Original concept-driven NPC animations. No confirmed matching GIF and no reproduction claim.",
+  "characters": [
+    {
+      "id": "dozy-frog",
+      "editableBlendBytes": 289698,
+      "boneCount": 23,
+      "deformBoneCount": 19,
+      "meshCount": 61,
+      "samples": {
+        "facing": 8,
+        "idle": 12,
+        "story": 20
+      },
+      "uniqueRenderedSamples": {
+        "facing": 8,
+        "idle": 8,
+        "story": 19
+      },
+      "uniqueGeometrySamples": {
+        "facing": 8,
+        "idle": 8,
+        "story": 19
+      },
+      "groundPivotPx": [
+        55.0,
+        100.0431
+      ],
+      "webpBytes": 108340,
+      "atlasSHA256": "cac60f16fc9e8bab44b9218153798d59f469a51bfc0a5f896048f85892bf5bae"
+    },
+    {
+      "id": "shell-apprentice",
+      "editableBlendBytes": 318694,
+      "boneCount": 40,
+      "deformBoneCount": 30,
+      "meshCount": 54,
+      "samples": {
+        "facing": 8,
+        "idle": 12,
+        "story": 20
+      },
+      "uniqueRenderedSamples": {
+        "facing": 8,
+        "idle": 12,
+        "story": 20
+      },
+      "uniqueGeometrySamples": {
+        "facing": 8,
+        "idle": 12,
+        "story": 20
+      },
+      "groundPivotPx": [
+        71.0,
+        123.0431
+      ],
+      "webpBytes": 110492,
+      "atlasSHA256": "320616ebb9408d5aca2b461933b819ee6b462e34176b9d0756173fa6c64a9e62"
+    },
+    {
+      "id": "tone-deaf-bell",
+      "editableBlendBytes": 282561,
+      "boneCount": 28,
+      "deformBoneCount": 23,
+      "meshCount": 61,
+      "samples": {
+        "facing": 8,
+        "idle": 12,
+        "story": 20
+      },
+      "uniqueRenderedSamples": {
+        "facing": 8,
+        "idle": 12,
+        "story": 20
+      },
+      "uniqueGeometrySamples": {
+        "facing": 8,
+        "idle": 12,
+        "story": 20
+      },
+      "groundPivotPx": [
+        57.0,
+        127.0431
+      ],
+      "webpBytes": 109834,
+      "atlasSHA256": "1d316ef62a304c21afb1561c62637614e64af03ae3df12d0ebe8e34f82c2da26"
+    },
+    {
+      "id": "sugar-fox",
+      "editableBlendBytes": 291756,
+      "boneCount": 34,
+      "deformBoneCount": 28,
+      "meshCount": 77,
+      "samples": {
+        "facing": 8,
+        "idle": 12,
+        "story": 20
+      },
+      "uniqueRenderedSamples": {
+        "facing": 8,
+        "idle": 12,
+        "story": 20
+      },
+      "uniqueGeometrySamples": {
+        "facing": 8,
+        "idle": 12,
+        "story": 20
+      },
+      "groundPivotPx": [
+        78.0,
+        120.0431
+      ],
+      "webpBytes": 110612,
+      "atlasSHA256": "ec6af5f9b0d992cdf57a843355977b8b7cef77f89eea9b76617e11c2db3768ef"
+    },
+    {
+      "id": "night-watch-crab",
+      "editableBlendBytes": 299257,
+      "boneCount": 40,
+      "deformBoneCount": 30,
+      "meshCount": 69,
+      "samples": {
+        "facing": 8,
+        "idle": 12,
+        "story": 20
+      },
+      "uniqueRenderedSamples": {
+        "facing": 8,
+        "idle": 8,
+        "story": 19
+      },
+      "uniqueGeometrySamples": {
+        "facing": 8,
+        "idle": 8,
+        "story": 19
+      },
+      "groundPivotPx": [
+        71.0,
+        79.0431
+      ],
+      "webpBytes": 98922,
+      "atlasSHA256": "31903c14946ad3ede1acb0b5296800ff22117aa7b8e3d7e035dd7fb501ab5faa"
+    }
+  ]
+}

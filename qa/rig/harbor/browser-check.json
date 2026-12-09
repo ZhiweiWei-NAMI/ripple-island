@@ -1,0 +1,10 @@
+{
+  "fileUrlOffline": true,
+  "touchSingleStep30Frames": true,
+  "loopBoundary": true,
+  "eightDistinctCanvasFacings": 8,
+  "idleMotion": true,
+  "anchorOverlay": true,
+  "httpRequests": [],
+  "pageErrors": []
+}

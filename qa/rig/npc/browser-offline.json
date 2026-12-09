@@ -1,0 +1,46 @@
+{
+  "passed": [
+    {
+      "id": "dozy-frog",
+      "poseChecks": {
+        "facing": 4,
+        "idle": 4,
+        "story": 4
+      }
+    },
+    {
+      "id": "shell-apprentice",
+      "poseChecks": {
+        "facing": 4,
+        "idle": 4,
+        "story": 4
+      }
+    },
+    {
+      "id": "tone-deaf-bell",
+      "poseChecks": {
+        "facing": 4,
+        "idle": 4,
+        "story": 4
+      }
+    },
+    {
+      "id": "sugar-fox",
+      "poseChecks": {
+        "facing": 4,
+        "idle": 4,
+        "story": 4
+      }
+    },
+    {
+      "id": "night-watch-crab",
+      "poseChecks": {
+        "facing": 4,
+        "idle": 4,
+        "story": 4
+      }
+    }
+  ],
+  "requests": [],
+  "errors": []
+}

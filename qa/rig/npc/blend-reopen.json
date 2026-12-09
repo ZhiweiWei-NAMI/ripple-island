@@ -1,0 +1,116 @@
+{
+  "blender": "4.3.2",
+  "verified": "reopened saved blend files; walked actual bone/mesh/modifier graph and sampled 5 x 40 motion poses",
+  "rigs": [
+    {
+      "rig": "dozy-frog | pose rig",
+      "bones": 23,
+      "skinnedObjects": 61,
+      "sampleChecks": {
+        "idle": {
+          "samples": 12,
+          "uniqueGeometry": 8,
+          "uniqueRootRotationQuaternions": 1
+        },
+        "story": {
+          "samples": 20,
+          "uniqueGeometry": 19,
+          "uniqueRootRotationQuaternions": 1
+        },
+        "facing": {
+          "samples": 8,
+          "uniqueGeometry": 8,
+          "uniqueRootRotationQuaternions": 8
+        }
+      }
+    },
+    {
+      "rig": "night-watch-crab | pose rig",
+      "bones": 40,
+      "skinnedObjects": 69,
+      "sampleChecks": {
+        "idle": {
+          "samples": 12,
+          "uniqueGeometry": 8,
+          "uniqueRootRotationQuaternions": 1
+        },
+        "story": {
+          "samples": 20,
+          "uniqueGeometry": 19,
+          "uniqueRootRotationQuaternions": 1
+        },
+        "facing": {
+          "samples": 8,
+          "uniqueGeometry": 8,
+          "uniqueRootRotationQuaternions": 8
+        }
+      }
+    },
+    {
+      "rig": "shell-apprentice | pose rig",
+      "bones": 40,
+      "skinnedObjects": 54,
+      "sampleChecks": {
+        "idle": {
+          "samples": 12,
+          "uniqueGeometry": 12,
+          "uniqueRootRotationQuaternions": 1
+        },
+        "story": {
+          "samples": 20,
+          "uniqueGeometry": 20,
+          "uniqueRootRotationQuaternions": 1
+        },
+        "facing": {
+          "samples": 8,
+          "uniqueGeometry": 8,
+          "uniqueRootRotationQuaternions": 8
+        }
+      }
+    },
+    {
+      "rig": "sugar-fox | pose rig",
+      "bones": 34,
+      "skinnedObjects": 77,
+      "sampleChecks": {
+        "idle": {
+          "samples": 12,
+          "uniqueGeometry": 12,
+          "uniqueRootRotationQuaternions": 1
+        },
+        "story": {
+          "samples": 20,
+          "uniqueGeometry": 20,
+          "uniqueRootRotationQuaternions": 1
+        },
+        "facing": {
+          "samples": 8,
+          "uniqueGeometry": 8,
+          "uniqueRootRotationQuaternions": 8
+        }
+      }
+    },
+    {
+      "rig": "tone-deaf-bell | pose rig",
+      "bones": 28,
+      "skinnedObjects": 61,
+      "sampleChecks": {
+        "idle": {
+          "samples": 12,
+          "uniqueGeometry": 12,
+          "uniqueRootRotationQuaternions": 1
+        },
+        "story": {
+          "samples": 20,
+          "uniqueGeometry": 20,
+          "uniqueRootRotationQuaternions": 1
+        },
+        "facing": {
+          "samples": 8,
+          "uniqueGeometry": 8,
+          "uniqueRootRotationQuaternions": 8
+        }
+      }
+    }
+  ]
+}
