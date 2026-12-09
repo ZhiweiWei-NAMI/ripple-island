@@ -1,0 +1,42 @@
+{
+  "schema": "ripple.asset-manifest.v1",
+  "id": "shell-arch",
+  "assetCode": "A080",
+  "slotCode": "E16",
+  "displayName": "巨贝拱门",
+  "island": "moon-shell",
+  "category": "environment-landmark",
+  "owner": "gemini-collaborator",
+  "license": "Apache-2.0 (100% original procedural TypeScript/Three.js geometry; zero external textures, meshes, or reference pixels embedded)",
+  "sourceUrl": "src/islands/moon-shell/assets/environment/shell-arch",
+  "designReferences": [
+    "docs/asset-assignments-65-zh.md#task-40-A080",
+    "docs/visual-inventory-zh.md#moon-shell-echo-cave",
+    "docs/world-plans/moon-shell.design.json#echo-cave",
+    "docs/webgl-asset-production-zh.md",
+    "assets/concept/05-six-location-studies.png (top-center Moon Shell giant radial pearlescent scallop landmark study; not embedded)"
+  ],
+  "verificationStatus": "local-webgl2-audited-awaiting-dario-game-html-integration",
+  "triangles": 780,
+  "bones": 6,
+  "materials": 2,
+  "meshes": 6,
+  "drawCalls": 10,
+  "runtimeBytes": 23361,
+  "states": [
+    "calm",
+    "resonant"
+  ],
+  "sockets": [
+    "ground",
+    "archApex",
+    "pearlFocus",
+    "passageEntry",
+    "passageExit",
+    "stairMountLeft"
+  ],
+  "boundaryNotes": {
+    "landmark": "Articulated 6-bone Moon Shell monumental giant scallop arch landmark featuring honey-gold sandbar stepped terraces (#F5D090 / #D7A257), sea-eroded grey-purple coastal rock arch piers framing a 1.76m x 2.10m clear walk-through portal over a fluted lower-shell welcome step, a double-sided 12-rib 3D origami scallop crown (iridescent #F8F1E5 / #EED5CE / #CFE5E6 front facets + 4.8cm #FAF6EE scalloped cut-edge + raised dorsal calcified radial spine ribs & umbo boss on -Z), and a keystone Echo Pearl cradle supporting setArchState('calm'|'resonant'), setResonance(0..1), update(dtSec), and getNavigationProxy().",
+    "combatSeparation": "Purely visual & read-only navigation-proxy landmark prop; zero embedded trigger zones, audio players, or gameplay state mutations."
+  }
+}

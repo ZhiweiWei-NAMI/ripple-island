@@ -1,0 +1,150 @@
+{
+  "schema": "ripple.webgl-environment-asset.v1",
+  "id": "paper-fog-gate",
+  "assetCode": "A079",
+  "slotCode": "E15",
+  "displayName": "纸雾墙",
+  "island": "morning-moss",
+  "category": "environment-mechanism",
+  "room": "纸雾小径",
+  "coordinateSystem": {
+    "up": "+Y",
+    "forward": "+Z",
+    "right": "+X",
+    "groundY": 0,
+    "unit": "meter"
+  },
+  "palette": {
+    "paperWhiteEdge": "#FAF6EE",
+    "fogIceWhite": "#EEF6F5",
+    "fogMistCyan": "#CFE4E4",
+    "fogDeepAqua": "#B5D3D6",
+    "mossBright": "#79B375",
+    "mossMid": "#639B62",
+    "mossDeep": "#48754B",
+    "reefStoneLight": "#87778C",
+    "reefStoneMid": "#6E5E75",
+    "reefStoneDark": "#52445A",
+    "leafDryGold": "#E8C36E",
+    "leafWarmBrown": "#C9854B",
+    "leafRusset": "#B4653E",
+    "leafMossGreen": "#6FA86E",
+    "windShimmer": "#D8F4F2"
+  },
+  "proportions": {
+    "corridorClearWidth": 1.68,
+    "pillarCenterOffsetX": 1.18,
+    "pillarHeightLeft": 0.76,
+    "pillarHeightRight": 0.7,
+    "fogSpanLength": 1.46,
+    "fogLayerHeights": [0.68, 0.86, 1.08, 0.96],
+    "fogLayerZOffsets": [0.26, 0.09, -0.09, -0.26],
+    "fogPleatDepth": 0.034,
+    "paperEdgeThickness": 0.008,
+    "minGroundClearanceY": 0.003,
+    "fogBaseOpacity": 0.76,
+    "fogDispersedOpacity": 0.34,
+    "passableDispersionThreshold": 0.75
+  },
+  "bones": [
+    {
+      "name": "root_ground",
+      "parent": null,
+      "position": [0.0, 0.0, 0.0]
+    },
+    {
+      "name": "wind_center",
+      "parent": "root_ground",
+      "position": [0.0, 0.54, 0.0]
+    },
+    {
+      "name": "fog_front_l",
+      "parent": "root_ground",
+      "position": [-0.98, 0.024, 0.26]
+    },
+    {
+      "name": "fog_front_r",
+      "parent": "root_ground",
+      "position": [0.98, 0.026, 0.09]
+    },
+    {
+      "name": "fog_mid_l",
+      "parent": "root_ground",
+      "position": [-0.96, 0.028, -0.09]
+    },
+    {
+      "name": "fog_back_r",
+      "parent": "root_ground",
+      "position": [0.96, 0.03, -0.26]
+    },
+    {
+      "name": "leaf_pile_l",
+      "parent": "root_ground",
+      "position": [-0.34, 0.006, 0.22]
+    },
+    {
+      "name": "leaf_pile_r",
+      "parent": "root_ground",
+      "position": [0.36, 0.006, -0.18]
+    },
+    {
+      "name": "leaf_pile_c",
+      "parent": "root_ground",
+      "position": [0.04, 0.006, 0.34]
+    }
+  ],
+  "sockets": {
+    "ground": {
+      "bone": "root_ground",
+      "offset": [0.0, 0.0, 0.0],
+      "purpose": "纸雾墙世界地面基准锚点 (y = 0)"
+    },
+    "fogCenter": {
+      "bone": "wind_center",
+      "offset": [0.0, 0.0, 0.0],
+      "purpose": "多层纸雾屏视觉几何中心与雾气特效锚点"
+    },
+    "windTarget": {
+      "bone": "wind_center",
+      "offset": [0.0, -0.06, 0.28],
+      "purpose": "外部回风斩逻辑读取的目标受风中心参考点（组件内部不含碰撞判定）"
+    },
+    "leafPileLeft": {
+      "bone": "leaf_pile_l",
+      "offset": [0.0, 0.045, 0.0],
+      "purpose": "左侧可吹散层叠落叶堆中心挂点"
+    },
+    "leafPileRight": {
+      "bone": "leaf_pile_r",
+      "offset": [0.0, 0.045, 0.0],
+      "purpose": "右侧可吹散层叠落叶堆中心挂点"
+    },
+    "pathEntry": {
+      "bone": "root_ground",
+      "offset": [0.0, 0.01, 0.78],
+      "purpose": "纸雾小径正面 (+Z) 入口导航锚点"
+    },
+    "pathExit": {
+      "bone": "root_ground",
+      "offset": [0.0, 0.01, -0.78],
+      "purpose": "纸雾小径背面 (-Z) 出口导航锚点"
+    }
+  },
+  "states": {
+    "dense": {
+      "dispersion": 0.0,
+      "swayAmpRad": 0.032,
+      "swayHz": 0.42
+    },
+    "thinning": {
+      "dispersion": 0.5,
+      "swayAmpRad": 0.056,
+      "swayHz": 0.78
+    },
+    "dispersed": {
+      "dispersion": 1.0,
+      "swayAmpRad": 0.018,
+      "swayHz": 0.32
+    }
+  }
+}

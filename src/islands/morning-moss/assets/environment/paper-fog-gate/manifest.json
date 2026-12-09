@@ -1,0 +1,43 @@
+{
+  "schema": "ripple.asset-manifest.v1",
+  "id": "paper-fog-gate",
+  "assetCode": "A079",
+  "slotCode": "E15",
+  "displayName": "纸雾墙",
+  "island": "morning-moss",
+  "category": "environment-mechanism",
+  "owner": "gemini-collaborator",
+  "license": "Apache-2.0 (100% original procedural TypeScript/Three.js geometry; zero external textures, meshes, or reference pixels embedded)",
+  "sourceUrl": "src/islands/morning-moss/assets/environment/paper-fog-gate",
+  "designReferences": [
+    "docs/asset-assignments-65-zh.md#task-40-A079",
+    "docs/visual-inventory-zh.md#morning-moss-paper-fog-trail",
+    "docs/webgl-asset-production-zh.md",
+    "assets/concept/05-six-location-studies.png (top-left Morning Moss layered moss & paper foliage study; not embedded)"
+  ],
+  "verificationStatus": "local-webgl2-audited-awaiting-dario-game-html-integration",
+  "triangles": 588,
+  "bones": 9,
+  "materials": 2,
+  "meshes": 8,
+  "drawCalls": 12,
+  "runtimeBytes": 21569,
+  "states": [
+    "dense",
+    "thinning",
+    "dispersed"
+  ],
+  "sockets": [
+    "ground",
+    "fogCenter",
+    "windTarget",
+    "leafPileLeft",
+    "leafPileRight",
+    "pathEntry",
+    "pathExit"
+  ],
+  "boundaryNotes": {
+    "mechanism": "Articulated 9-bone Morning Moss wind-reactive paper-fog barrier with moss-capped reef boundary pillars, 4 staggered overlapping translucent vellum wavy feathered fog screens (#EEF6F5 / #CFE4E4 + #FAF6EE die-cut deckle crests), and 3 wind-swept dihedral-folded autumn/moss paper leaf clusters; supports setFogState('dense'|'thinning'|'dispersed'), setDispersion(0..1), update(dtSec) counter-phase drift, and read-only getNavigationProxy() with all vertices strictly >= 0.002m.",
+    "combatSeparation": "Zero internal wind-slash hitbox or combat collision logic; state transitions and dispersion are driven purely by external game simulation."
+  }
+}

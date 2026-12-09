@@ -1,0 +1,131 @@
+{
+  "schema": "ripple.webgl-environment-asset.v1",
+  "id": "shell-arch",
+  "assetCode": "A080",
+  "slotCode": "E16",
+  "displayName": "巨贝拱门",
+  "island": "moon-shell",
+  "category": "environment-landmark",
+  "room": "回音贝洞",
+  "coordinateSystem": {
+    "up": "+Y",
+    "forward": "+Z",
+    "right": "+X",
+    "groundY": 0,
+    "unit": "meter"
+  },
+  "palette": {
+    "paperWhiteEdge": "#FAF6EE",
+    "nacrePearlWhite": "#F8F1E5",
+    "nacreSoftRose": "#EED5CE",
+    "nacreSeafoamAqua": "#CFE5E6",
+    "nacreLavenderTint": "#DFD6E8",
+    "dorsalRibLight": "#E2CCBC",
+    "dorsalRibMid": "#C7AF9F",
+    "dorsalRibShadow": "#A58C83",
+    "sandbarBright": "#F5D090",
+    "sandbarMid": "#E5B971",
+    "sandbarShadow": "#D7A257",
+    "reefArchLight": "#8C7E90",
+    "reefArchMid": "#706178",
+    "reefArchDark": "#53455C",
+    "barnacleIvory": "#F7F0E2",
+    "echoPearlCore": "#FFFDF8",
+    "resonanceAquaGlow": "#72E3DF"
+  },
+  "proportions": {
+    "archClearWidth": 1.76,
+    "archClearHeight": 2.1,
+    "archPierOuterX": 1.48,
+    "sandbarOuterX": 1.94,
+    "thresholdStepHeight": 0.056,
+    "thresholdDepthZ": 1.04,
+    "scallopRibCount": 12,
+    "scallopInnerRadius": 0.34,
+    "scallopApexRadius": 1.54,
+    "scallopWingRadius": 1.18,
+    "scallopCorrugationDepth": 0.078,
+    "scallopShellThickness": 0.108,
+    "paperEdgeThickness": 0.048,
+    "echoPearlRadius": 0.168
+  },
+  "bones": [
+    {
+      "name": "root_ground",
+      "parent": null,
+      "position": [0.0, 0.0, 0.0]
+    },
+    {
+      "name": "shell_crown",
+      "parent": "root_ground",
+      "position": [0.0, 2.02, -0.14]
+    },
+    {
+      "name": "shell_wing_l",
+      "parent": "shell_crown",
+      "position": [-0.36, 0.04, 0.0]
+    },
+    {
+      "name": "shell_wing_r",
+      "parent": "shell_crown",
+      "position": [0.36, 0.04, 0.0]
+    },
+    {
+      "name": "pearl_cradle",
+      "parent": "root_ground",
+      "position": [0.0, 2.38, 0.34]
+    },
+    {
+      "name": "pearl_core",
+      "parent": "pearl_cradle",
+      "position": [0.0, 0.15, 0.04]
+    }
+  ],
+  "sockets": {
+    "ground": {
+      "bone": "root_ground",
+      "offset": [0.0, 0.0, 0.0],
+      "purpose": "巨贝拱门世界地面锚点原点 (y = 0)"
+    },
+    "archApex": {
+      "bone": "shell_crown",
+      "offset": [0.0, 1.5, 0.42],
+      "purpose": "12 道放射扇贝冠最高拱顶地标挂点"
+    },
+    "pearlFocus": {
+      "bone": "pearl_core",
+      "offset": [0.0, 0.0, 0.0],
+      "purpose": "拱心回音明珠谐振光效与声波中心挂点"
+    },
+    "passageEntry": {
+      "bone": "root_ground",
+      "offset": [0.0, 0.056, 0.62],
+      "purpose": "正面 (+Z) 下贝唇迎宾踏阶拱道入口锚点"
+    },
+    "passageExit": {
+      "bone": "root_ground",
+      "offset": [0.0, 0.0, -0.62],
+      "purpose": "背面 (-Z) 回音贝洞拱道出口锚点"
+    },
+    "stairMountLeft": {
+      "bone": "root_ground",
+      "offset": [-1.58, 0.72, -0.18],
+      "purpose": "左侧蜜金沙洲阶石平台衔接 E18 贝壳折梯安装挂点"
+    }
+  },
+  "states": {
+    "calm": {
+      "resonance": 0.0,
+      "breathAmp": 0.012,
+      "breathHz": 0.35
+    },
+    "resonant": {
+      "resonance": 1.0,
+      "breathAmp": 0.04,
+      "breathHz": 0.75,
+      "crownOpenPitchRad": -0.095,
+      "wingSpreadRollRad": 0.135,
+      "pearlLiftY": 0.085
+    }
+  }
+}
