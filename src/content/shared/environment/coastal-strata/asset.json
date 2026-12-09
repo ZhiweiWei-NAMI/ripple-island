@@ -1,0 +1,167 @@
+{
+  "schema": "ripple.webgl-environment-asset.v1",
+  "id": "coastal-strata",
+  "assetId": "A066",
+  "code": "E02",
+  "displayName": "海岸崖壁",
+  "category": "environment",
+  "coordinateSystem": {
+    "up": "+Y",
+    "forward": "+Z",
+    "right": "+X",
+    "groundY": 0,
+    "unit": "meter"
+  },
+  "defaultTheme": "morning-moss",
+  "defaultVariant": "straight-cliff-4m",
+  "defaultState": "calm-dry",
+  "palette": {
+    "cutEdgePaperWhite": "#FAF6EE",
+    "cutEdgePaperCore": "#EFE7D8",
+    "themes": {
+      "morning-moss": {
+        "turfTop": "#7AB872",
+        "stratumUpper": "#DAC9AC",
+        "stratumMidHi": "#C9B697",
+        "stratumMidLo": "#B6A283",
+        "stratumLower": "#9F8C6F",
+        "wetSkirtRock": "#5B6961"
+      },
+      "moon-shell": {
+        "turfTop": "#F2CE80",
+        "stratumUpper": "#F4D58D",
+        "stratumMidHi": "#E5BE6E",
+        "stratumMidLo": "#D3A654",
+        "stratumLower": "#BC8D3F",
+        "wetSkirtRock": "#5D797D"
+      },
+      "purple-bell": {
+        "turfTop": "#A893BC",
+        "stratumUpper": "#9B85AE",
+        "stratumMidHi": "#88729B",
+        "stratumMidLo": "#745E87",
+        "stratumLower": "#614B73",
+        "wetSkirtRock": "#4A3B5C"
+      },
+      "red-maple": {
+        "turfTop": "#DE6B52",
+        "stratumUpper": "#DF8E74",
+        "stratumMidHi": "#CC765C",
+        "stratumMidLo": "#B65F48",
+        "stratumLower": "#9D4B38",
+        "wetSkirtRock": "#6B352C"
+      },
+      "wind-lantern": {
+        "turfTop": "#90BA70",
+        "stratumUpper": "#F2E6CC",
+        "stratumMidHi": "#E3D4B5",
+        "stratumMidLo": "#D1C09E",
+        "stratumLower": "#BBA886",
+        "wetSkirtRock": "#786C57"
+      },
+      "lighthouse-center": {
+        "turfTop": "#7FB677",
+        "stratumUpper": "#EAD8B4",
+        "stratumMidHi": "#669BA6",
+        "stratumMidLo": "#DBC6A0",
+        "stratumLower": "#4E838F",
+        "wetSkirtRock": "#38646F"
+      }
+    }
+  },
+  "dimensions": {
+    "spanWidthM": 4,
+    "cliffTopHeightM": 2.4,
+    "backAnchorZ": -0.82,
+    "calmWaterlineY": 0.26,
+    "highTideWaterlineY": 0.68
+  },
+  "variants": {
+    "straight-cliff-4m": {
+      "label": "4.0m标准波浪层叠海岸悬崖壁＋微悬挑草皮顶盖＋竖向节理棱＋湿岩裙边",
+      "boundingBoxM": [
+        4,
+        2.4,
+        1.7385
+      ],
+      "targetTrianglesRange": [
+        420,
+        760
+      ]
+    },
+    "convex-headland": {
+      "label": "外凸海角悬崖段＋放射节理棱面＋破浪岩脚（左右仍无缝周期衔接）",
+      "boundingBoxM": [
+        4,
+        2.42,
+        2.2641
+      ],
+      "targetTrianglesRange": [
+        420,
+        760
+      ]
+    },
+    "stepped-terrace-wall": {
+      "label": "阶梯台地海岸崖壁＋双层草皮覆顶台坎＋分块叠纸层理",
+      "boundingBoxM": [
+        4,
+        2.42,
+        1.7725
+      ],
+      "targetTrianglesRange": [
+        420,
+        760
+      ]
+    }
+  },
+  "states": {
+    "calm-dry": {
+      "waterlineElevationM": 0.26,
+      "surfaceRoughness": 0.85,
+      "cutEdgeRoughness": 0.73
+    },
+    "high-tide-wet": {
+      "waterlineElevationM": 0.68,
+      "surfaceRoughness": 0.58,
+      "cutEdgeRoughness": 0.62
+    }
+  },
+  "anchors": {
+    "baseCenter": [
+      0,
+      0,
+      0
+    ],
+    "cliffTopCenter": [
+      0,
+      2.4,
+      -0.36
+    ],
+    "snapLeft": [
+      -2,
+      0,
+      0
+    ],
+    "snapRight": [
+      2,
+      0,
+      0
+    ],
+    "waterlineLip": [
+      0,
+      0.26,
+      0.4447
+    ],
+    "overhangEdge": [
+      0,
+      2.33,
+      0.0455
+    ]
+  },
+  "navCollisionProxy": {
+    "upperPlateauWalkable": true,
+    "upperPlateauY": 2.4,
+    "seamlessLeftRightTiling": true,
+    "barrierBoxCount": 2
+  }
+}
