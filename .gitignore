@@ -5,3 +5,12 @@ __pycache__/
 *.blend1
 .DS_Store
 .env*
+
+.build-staging/
+.qa-local/
+qa/private-*/
+qa/device-check/
+*.log
+# Only the build tool writes the single distributable. QA capture stays local.
+dist/
+qa/

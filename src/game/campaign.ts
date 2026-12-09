@@ -1,0 +1,1797 @@
+import {
+  MossGame,
+  phase,
+  pawn,
+  DT,
+  validDiary,
+  type Diary,
+  type Frame,
+} from "./simulation.ts";
+import { Surface, clamp, len, unit, type TerrainSpec } from "./physics.ts";
+import {
+  WORLD,
+  FIELD,
+  RULE,
+  type V2,
+  type WorldMode,
+  type Pawn,
+  type CombatCue,
+  type Outcome,
+} from "./contract.ts";
+import {
+  ARCHIPELAGO,
+  walkable,
+  sailable,
+  groundHeight,
+  surfaceAt,
+  roomAt,
+  siteOf,
+  islandAt,
+  GLIDE_RINGS,
+  OCEAN_Y,
+  SEA_BOUNDS,
+  ISLAND_ORDER,
+  type WorldSite,
+} from "../islands/world.ts";
+import {
+  OUTER,
+  SKILLS,
+  BOSS_NAMES,
+  SKILL_NAMES,
+  NAMES,
+  ITEMS,
+  freshJourney,
+  outer,
+  type Journey,
+  type CampaignCommand,
+  type ItemSlot,
+  type OuterId,
+} from "./campaign-types.ts";
+import {
+  grantSeal,
+  mark,
+  gather,
+  exchange,
+  craft,
+  awaken,
+} from "./progression.ts";
+import type { IslandId } from "../islands/contract.ts";
+const angle = (a: V2, b: V2) => Math.atan2(b.x - a.x, b.z - a.z),
+  dir = (a: number) => ({ x: Math.sin(a), z: Math.cos(a) }),
+  diff = (a: number, b: number) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
+const p2 = (a: V2) => ({ x: a.x, z: a.z }),
+  near = (a: V2, b: V2, r: number) => len(a, b) <= r,
+  approach = (a: number, b: number, v: number) => a + clamp(b - a, -v, v);
+const FIELD_FOES = [
+  ["moss-hopper", "moss-roller"],
+  ["bubble-shell", "scissor-crab"],
+  ["bell-shell", "echo-bat"],
+  ["leaf-tanuki", "lantern-sprite"],
+  ["paper-kite", "wind-guard"],
+] as const;
+const FIELD_NAMES = [
+  "苔林试手",
+  "贝岸试手",
+  "钟廊试手",
+  "枫谷试手",
+  "风场试手",
+];
+const LOOKS = [
+  "moss-king",
+  "crab-king",
+  "great-bell",
+  "maple-red",
+  "sea-lantern",
+];
+const BossHP = [104, 120, 147, 82, 170],
+  bossLabel = (id: IslandId) =>
+    outer(id) ? BOSS_NAMES[OUTER.indexOf(id)] : "";
+const awake = (b: Pawn) => b.hp > 0 && b.phase !== "dead";
+type SwingHit = { at: number; x: number; z: number; yaw: number; id: number };
+type TwinBrain = {
+  hit: boolean;
+  yaw: number;
+  turn: number;
+  rest: number;
+  leg: number;
+};
+export class CampaignGame extends MossGame {
+  private transfer: {
+    kind: "board" | "land";
+    island: IslandId;
+    from: V2;
+    to: V2;
+    sy: number;
+    ey: number;
+    age: number;
+    yaw: number;
+  } | null = null;
+  private attackHeld = 0;
+  private dashHeld = 0;
+  private charged = false;
+  private heavy: SwingHit | null = null;
+  private windPending: { tick: number; yaw: number; id: number } | null = null;
+  private actionCursor = 0;
+  private specificSwing = -1;
+  private airTap = false;
+  private launchIntent = false;
+  private seaVX = 0;
+  private seaVZ = 0;
+  private lastRing = "";
+  private lastWave = -1;
+  private projectileId = 0;
+  private shieldArmor = 0;
+  private extraEnt: { pawn: Pawn; role: "boss" } | null = null;
+  private twin: TwinBrain = { hit: false, yaw: 0, turn: 0, rest: 55, leg: 0 };
+  constructor(quality: "low" | "high" = "high") {
+    super(quality);
+    this.state.journey = freshJourney();
+    const d = ARCHIPELAGO["morning-moss"].dock;
+    this.state.journey.boat = { ...d.water, yaw: d.yaw, speed: 0 };
+    this.safe = p2(d.land);
+    this.ret = p2(d.land);
+    this.clearLayer("approach", d.land);
+    this.state.hero.yaw = d.yaw;
+    this.syncCtx();
+  }
+  get journey() {
+    return this.state.journey!;
+  }
+  protected makeSurface(mode: WorldMode, at: V2, foe: Pawn | null) {
+    const j = this.state.journey;
+    if (!j || mode === "arena" || j.region === "sea")
+      return super.makeSurface(mode, at, foe);
+    const id = j.island,
+      a = ARCHIPELAGO[id],
+      spec: TerrainSpec = {
+        bounds: a.bounds,
+        walk: (p, r) => walkable(id, p, r, j.flags),
+        height: (p) => groundHeight(id, p),
+        surface: (p) => surfaceAt(id, p, j.flags),
+        colliders: a.colliders,
+      };
+    return new Surface(mode, at, foe, spec);
+  }
+  private resetMoves() {
+    this.windPending = this.heavy = null;
+    this.charged = false;
+    this.attackHeld = this.dashHeld = 0;
+    this.airTap = this.launchIntent = false;
+    this.lastWave = -1;
+    this.lastRing = "";
+    this.specificSwing = -1;
+    this.actionCursor = this.next;
+    this.shieldArmor = 0;
+    this.journey.projectiles.length = 0;
+    this.journey.ember = 0;
+    if (this.extraEnt) {
+      this.ecs.remove(this.extraEnt);
+      this.extraEnt = null;
+    }
+    this.state.adds = [];
+    this.state.addCues = [];
+    this.extra = null;
+    this.twin = { hit: false, yaw: 0, turn: 0, rest: 64, leg: 0 };
+  }
+  private visit(id: IslandId, p: V2, yaw: number, emit = false) {
+    const s = this.state,
+      j = this.journey;
+    this.resetMoves();
+    this.transfer = null;
+    delete j.transition;
+    j.encounter = null;
+    j.island = id;
+    j.region = "land";
+    j.travel = "foot";
+    j.gliding = false;
+    j.glideAltitude = 0;
+    if (!j.visited.includes(id)) j.visited.push(id);
+    s.defeated = outer(id) && j.clears.includes(id);
+    s.claimed = outer(id) && j.keys.includes(id);
+    s.attempts = outer(id) ? j.attempts[id] || 0 : 0;
+    this.safe = p2(p);
+    this.ret = p2(p);
+    this.clearLayer("approach", p);
+    s.hero.yaw = yaw;
+    s.hero.locomotion = "ground";
+    s.hero.y = groundHeight(id, p);
+    if (emit) {
+      this.emit("landfall", "world", "hero", p, s.hero.y);
+      this.say("靠岸 · " + NAMES[id] + "。小径和码头不需要钥印。");
+    }
+    this.syncCtx();
+    this.saveRevision++;
+  }
+  private sail() {
+    const s = this.state,
+      j = this.journey,
+      d = ARCHIPELAGO[j.island].dock;
+    const origin = p2(s.hero),
+      sy = s.hero.y;
+    this.ret = p2(d.land);
+    this.resetMoves();
+    j.encounter = null;
+    j.region = "sea";
+    j.travel = "boat";
+    j.boat = { ...d.water, yaw: d.yaw, speed: 0 };
+    j.glideAltitude = 0;
+    j.gliding = false;
+    this.seaVX = this.seaVZ = 0;
+    this.clearLayer("approach", d.water);
+    s.hero.y = OCEAN_Y + 0.31;
+    s.hero.yaw = d.yaw;
+    s.hero.locomotion = "ground";
+    s.hero.x = origin.x;
+    s.hero.z = origin.z;
+    s.hero.y = sy;
+    this.transfer = {
+      kind: "board",
+      island: j.island,
+      from: origin,
+      to: p2(d.water),
+      sy,
+      ey: OCEAN_Y + 0.31,
+      age: 0,
+      yaw: d.yaw,
+    };
+    j.transition = { kind: "board", progress: 0 };
+    this.emit("sail", "world", "hero", s.hero, s.hero.y);
+    this.say("握住船舵。用方向驶向海图上的码头，靠近后上岸。");
+    this.syncCtx();
+    this.saveRevision++;
+  }
+  private nearestDock(p: V2, r = 1.79) {
+    let a: IslandId | null = null,
+      bd = r;
+    for (const k of ISLAND_ORDER) {
+      const d = len(p, ARCHIPELAGO[k].dock.water);
+      if (d < bd) {
+        a = k;
+        bd = d;
+      }
+    }
+    return a;
+  }
+  private launchGlide() {
+    const s = this.state,
+      j = this.journey,
+      h = s.hero;
+    if (
+      !j.skills.includes("glide") ||
+      j.keys.length < 5 ||
+      h.stamina < 21 ||
+      j.region === "arena"
+    )
+      return false;
+    if (j.region === "land") {
+      const u = siteOf(j.island, "updraft");
+      if (!u || len(h, u) > u.reach + 0.28) return false;
+      this.safe = p2(h);
+      this.ret = p2(h);
+      this.resetMoves();
+      j.region = "sea";
+    }
+    j.travel = "glide";
+    j.gliding = true;
+    j.glideAltitude = 2.25;
+    h.locomotion = "glide";
+    h.y = OCEAN_Y + j.glideAltitude;
+    h.stamina -= 4;
+    this.seaVX = Math.sin(h.yaw) * 3.0;
+    this.seaVZ = Math.cos(h.yaw) * 3.0;
+    this.emit("glide-start", "hero", null, h, h.y, dir(h.yaw));
+    this.say("五色伞张开了。穿过气流环回力，按闪身键收伞。");
+    this.saveRevision++;
+    return true;
+  }
+  private finishGlide() {
+    const j = this.journey,
+      h = this.state.hero;
+    if (!j.gliding) return;
+    if (j.region !== "sea") return;
+    const id = islandAt(h),
+      yaw = h.yaw,
+      p = p2(h);
+    if (id && walkable(id, h, 0.32)) {
+      this.visit(id, p, yaw, false);
+      this.emit("glide-end", "hero", "world", p, groundHeight(id, p), dir(yaw));
+      this.say("伞翼收起，双脚落在了" + NAMES[id] + "。");
+      return;
+    }
+    let q = p;
+    if (!sailable(q, 0.42)) {
+      let found: V2 | undefined;
+      for (let r = 0.15; !found && r <= 3.1; r += 0.15)
+        for (let k = 0; k < 16; k++) {
+          const c = {
+            x: p.x + r * Math.cos((k * Math.PI) / 8),
+            z: p.z + r * Math.sin((k * Math.PI) / 8),
+          };
+          if (sailable(c, 0.42)) {
+            found = c;
+            break;
+          }
+        }
+      if (!found && id) {
+        this.visit(id, ARCHIPELAGO[id].dock.land, yaw, true);
+        return;
+      }
+      q = found ?? p2(j.boat);
+    }
+    j.gliding = false;
+    j.glideAltitude = 0;
+    j.travel = "boat";
+    j.boat = { ...q, yaw, speed: 0 };
+    h.x = q.x;
+    h.z = q.z;
+    h.y = OCEAN_Y + 0.31;
+    h.locomotion = "helm";
+    this.seaVX = this.seaVZ = 0;
+    this.emit("glide-end", "hero", "world", h, h.y, dir(yaw)).targetId = "boat";
+    this.say("伞翼收起，小舟在原处接住了你；停船可以回力。");
+    this.saveRevision++;
+  }
+  private sea(fr: Frame) {
+    const s = this.state,
+      j = this.journey,
+      h = s.hero;
+    s.tick++;
+    s.elapsed = s.tick * DT;
+    h.phaseT++;
+    h.progress = Math.min(1, h.phaseT / Math.max(1, h.phaseDuration));
+    if (this.transfer) {
+      const t = this.transfer,
+        u = Math.min(1, ++t.age / 20),
+        k = u * u * (3 - 2 * u);
+      h.vx = (t.to.x - t.from.x) * 6 * u * (1 - u) * 3;
+      h.vz = (t.to.z - t.from.z) * 6 * u * (1 - u) * 3;
+      h.x = t.from.x + (t.to.x - t.from.x) * k;
+      h.z = t.from.z + (t.to.z - t.from.z) * k;
+      h.y = t.sy + (t.ey - t.sy) * k + 0.08 * Math.sin(Math.PI * u);
+      h.yaw = t.yaw;
+      h.locomotion = u > 0.6 && t.kind === "board" ? "helm" : "ground";
+      h.speed = Math.hypot(h.vx, h.vz);
+      j.transition = { kind: t.kind, progress: u };
+      s.context = null;
+      if (u >= 1) {
+        this.transfer = null;
+        delete j.transition;
+        if (t.kind === "land") {
+          this.visit(t.island, t.to, t.yaw, true);
+        } else {
+          h.locomotion = "helm";
+          this.syncCtx();
+        }
+      }
+      return;
+    }
+    if (fr.edges.has("interact")) {
+      const was = s.epoch;
+      this.interact();
+      if (s.epoch !== was || this.transfer || j.region !== "sea") return;
+    }
+    if (fr.edges.has("tea")) this.drink();
+    this.dashHeld = fr.heldDodge ? this.dashHeld + 1 : 0;
+    if (j.gliding && fr.edges.has("dodge") && !this.airTap) {
+      this.finishGlide();
+      this.dashHeld = 0;
+      return;
+    }
+    if (!fr.heldDodge) this.airTap = false;
+    if (!j.gliding && this.dashHeld === 14 && this.launchGlide())
+      this.airTap = true;
+    const mag = Math.min(1, Math.hypot(fr.x, fr.z)),
+      d = unit(fr.x, fr.z),
+      desired = mag > 0.1 ? Math.atan2(d.x, d.z) : h.yaw;
+    h.yaw += clamp(
+      diff(desired, h.yaw),
+      j.gliding ? -0.08 : -0.082,
+      j.gliding ? 0.08 : 0.082,
+    );
+    const u = dir(h.yaw);
+    j.wind = {
+      x: 0.32 * Math.sin(s.tick * 0.00092 + 0.8),
+      z: -0.22 + 0.16 * Math.sin(s.tick * 0.00113),
+    };
+    if (!j.gliding) {
+      let target = mag > 0.1 ? (fr.run ? 8.6 : 6.65) * mag : 0;
+      j.boat.speed = approach(j.boat.speed, target, (target ? 6.3 : 3.3) * DT);
+      const vx = u.x * j.boat.speed,
+        vz = u.z * j.boat.speed,
+        xx = h.x + vx * DT,
+        zz = h.z + vz * DT;
+      let nx = h.x,
+        nz = h.z;
+      if (sailable({ x: xx, z: zz }, 0.42)) {
+        nx = xx;
+        nz = zz;
+      } else if (sailable({ x: xx, z: h.z }, 0.42)) nx = xx;
+      else if (sailable({ x: h.x, z: zz }, 0.42)) nz = zz;
+      else j.boat.speed = Math.min(0.3, j.boat.speed);
+      h.vx = (nx - h.x) / DT;
+      h.vz = (nz - h.z) / DT;
+      h.x = nx;
+      h.z = nz;
+      h.y = OCEAN_Y + 0.31 + 0.055 * Math.sin(s.tick * 0.055);
+      h.speed = Math.hypot(h.vx, h.vz);
+      h.stamina = Math.min(
+        100,
+        h.stamina +
+          (target ? 0.14 : 0.42) +
+          (j.equipment.charm === 5 && !target ? 0.085 : 0),
+      );
+      h.locomotion = "helm";
+      j.boat = { x: h.x, z: h.z, yaw: h.yaw, speed: j.boat.speed };
+    } else {
+      const v = 6.1 + 1.65 * mag;
+      this.seaVX = approach(this.seaVX, u.x * v + j.wind.x, 0.2);
+      this.seaVZ = approach(this.seaVZ, u.z * v + j.wind.z, 0.2);
+      const nx = h.x + this.seaVX * DT,
+        nz = h.z + this.seaVZ * DT;
+      if (
+        nx <= SEA_BOUNDS.minX + 0.65 ||
+        nx >= SEA_BOUNDS.maxX - 0.65 ||
+        nz <= SEA_BOUNDS.minZ + 0.65 ||
+        nz >= SEA_BOUNDS.maxZ - 0.65
+      ) {
+        this.finishGlide();
+        return;
+      }
+      h.x = nx;
+      h.z = nz;
+      h.vx = this.seaVX;
+      h.vz = this.seaVZ;
+      h.speed = Math.hypot(h.vx, h.vz);
+      h.stamina = Math.max(
+        0,
+        h.stamina - DT * (j.equipment.charm === 4 ? 7.3 : 8.3),
+      );
+      j.glideAltitude = Math.max(0.74, j.glideAltitude - 0.043 * DT);
+      const ring = GLIDE_RINGS.find((r) => near(r, h, r.reach));
+      if (ring && this.lastRing !== ring.id) {
+        h.stamina = Math.min(100, h.stamina + 17);
+        j.glideAltitude = Math.min(3.25, j.glideAltitude + 0.62);
+        this.lastRing = ring.id;
+        mark(j, "thermal:" + ring.id);
+        this.emit("updraft", "world", "hero", h, OCEAN_Y + j.glideAltitude);
+        this.say("借到一股上升风，伞翼又轻了。", 1.1);
+      }
+      h.y = OCEAN_Y + j.glideAltitude + 0.06 * Math.sin(s.tick * 0.047);
+      h.locomotion = "glide";
+      if (h.stamina <= 0) {
+        this.finishGlide();
+        return;
+      }
+    }
+    h.grounded = !j.gliding;
+    j.room = j.gliding ? "五色伞航线" : "连续海域";
+    this.syncCtx();
+    if (s.tick % 10 === 0) this.uiVersion++;
+    if (s.tick % 90 === 0) this.saveRevision++;
+  }
+  protected enter() {
+    const s = this.state,
+      j = this.journey,
+      id = j.island;
+    if (!outer(id)) return;
+    const idx = OUTER.indexOf(id);
+    if (idx > j.keys.length) {
+      this.say("石门需要上一枚钥印。码头和岛上的步道仍可自由通行。");
+      return;
+    }
+    this.ret = p2(s.hero);
+    this.safe = p2(s.hero);
+    this.resetMoves();
+    j.region = "arena";
+    j.encounter = "boss";
+    j.travel = "foot";
+    j.room = bossLabel(id);
+    j.attempts[id] = (j.attempts[id] || 0) + 1;
+    s.defeated = j.clears.includes(id);
+    s.claimed = j.keys.includes(id);
+    s.attempts = j.attempts[id]!;
+    this.clearLayer("arena", WORLD.arena.spawn);
+    if (s.boss) {
+      s.boss.maxHp = s.boss.hp = BossHP[idx];
+      s.boss.id = id === "red-maple" ? "red-fox" : LOOKS[idx];
+      s.boss.look = LOOKS[idx];
+      this.shieldArmor = id === "moon-shell" ? 2 : 0;
+      if (id === "red-maple") {
+        const q = pawn({ x: 4.3, z: 1.88 }, 63, -Math.PI / 2);
+        q.id = "gold-fox";
+        q.look = "maple-gold";
+        s.adds = [q];
+        this.extraEnt = { pawn: q, role: "boss" };
+        this.ecs.add(this.extraEnt);
+      }
+    }
+    s.hero.locomotion = "ground";
+    this.emit("enter", "world", "hero", s.hero, 0);
+    this.say(bossLabel(id) + " · 西侧双灯之间可随时撤退。");
+    this.saveRevision++;
+    this.syncCtx();
+  }
+  protected exit(defeat = false) {
+    if (!this.state.journey) return super.exit(defeat);
+    const h = this.state.hero,
+      j = this.journey,
+      pos = p2(this.ret);
+    if (defeat) {
+      h.hp = 36;
+      if (j.assist) j.blessing = Math.min(3, j.blessing + 1);
+    }
+    this.visit(j.island, pos, -Math.PI / 2, false);
+    this.emit("retreat", "world", "hero", pos, groundHeight(j.island, pos));
+    this.say(
+      defeat
+        ? "退回门外了。去码头休息，或者再试一次。"
+        : "已退回入场前的石门，试场的招式不会跟出来。",
+    );
+  }
+  private candidate(): WorldSite | null {
+    const j = this.journey,
+      h = this.state.hero;
+    if (j.region !== "land") return null;
+    const arr = ARCHIPELAGO[j.island].sites
+      .filter((p) => p.kind !== "ring" && len(p, h) <= p.reach)
+      .filter(
+        (p) =>
+          !(p.kind === "resource" && j.gathered.includes(j.island)) &&
+          !(p.kind === "chest" && j.flags.includes("chest:" + j.island)),
+      );
+    arr.sort((a, b) => len(a, h) / a.reach - len(b, h) / b.reach);
+    return arr[0] || null;
+  }
+  syncCtx() {
+    const s = this.state;
+    if (!s?.journey) {
+      if (s) super.syncCtx();
+      return;
+    }
+    const j = s.journey,
+      h = s.hero;
+    s.context = null;
+    const put = (id: string, label: string, detail: string, p: V2) =>
+      (s.context = { id, label, detail, x: p.x, z: p.z });
+    if (j.region === "arena") {
+      if (near(h, WORLD.arena.exit, 1.05))
+        put(
+          "return",
+          j.encounter === "field" ? "返回主路" : "离开试场",
+          j.encounter === "field"
+            ? "西侧双灯 · 返回练习旗"
+            : "西岸双灯 · 返回石门",
+          WORLD.arena.exit,
+        );
+      if (
+        j.encounter !== "field" &&
+        j.clears.includes(j.island as OuterId) &&
+        !j.keys.includes(j.island as OuterId) &&
+        near(h, WORLD.arena.reward, 1.15) &&
+        (!s.boss || s.boss.phase !== "dead" || s.boss.phaseT > 32)
+      )
+        put(
+          "reward",
+          "拾取钥印",
+          bossLabel(j.island) + " · 缝上伞布",
+          WORLD.arena.reward,
+        );
+      return;
+    }
+    if (j.region === "sea") {
+      if (this.transfer) return;
+      if (j.gliding) {
+        const land = islandAt(h);
+        if (land && walkable(land, h, 0.32))
+          put("land-glide", "收伞落岸", NAMES[land], h);
+      } else {
+        const id = this.nearestDock(h);
+        if (id === "lighthouse-center" && j.keys.length < 5) {
+          put(
+            "dock-sealed:" + id,
+            "查看泊位印锁",
+            "中心泊位尚未开放 · 还缺 " + (5 - j.keys.length) + " 枚钥印",
+            ARCHIPELAGO[id].dock.water,
+          );
+        } else if (id)
+          put(
+            "dock-in:" + id,
+            "靠岸下船",
+            NAMES[id] + " · 码头",
+            ARCHIPELAGO[id].dock.water,
+          );
+      }
+      return;
+    }
+    j.room = roomAt(j.island, h);
+    const p = this.candidate();
+    if (!p || h.phase === "rest") return;
+    const tag = j.island,
+      idx = OUTER.indexOf(tag as OuterId);
+    let label = p.label,
+      detail = NAMES[tag] + " · " + j.room;
+    switch (p.kind) {
+      case "dock":
+        label = "扬帆出港";
+        break;
+      case "skirmish":
+        label = j.flags.includes("field:" + tag)
+          ? "查看练习旗"
+          : "进入小怪试手";
+        break;
+      case "boss":
+        label =
+          idx > j.keys.length
+            ? "查看门上的钥槽"
+            : j.keys.includes(tag as OuterId)
+              ? "重访试场"
+              : "进入首领试场";
+        break;
+      case "rest":
+        label = "歇脚补茶";
+        break;
+      case "resource":
+        label = "采集" + p.label;
+        break;
+      case "trade":
+        label = "与" + p.label + "交谈";
+        break;
+      case "chest":
+        label = j.flags.includes("puzzle:" + tag) ? "开启纸匣" : "查看纸匣";
+        break;
+      case "updraft":
+        label = j.keys.length === 5 ? "借风起飞" : "观察上升气流";
+        break;
+      case "lighthouse":
+        label =
+          j.ending === "unlit" && j.keys.length === 5 ? "点亮灯塔" : "查看灯座";
+        break;
+      case "postcard":
+        label = j.ending === "unlit" ? "拾看漂流瓶" : "写张明信片";
+        break;
+      case "puzzle":
+        label = tag === "purple-bell" ? "敲" + p.label : "查看" + p.label;
+        break;
+    }
+    put(p.id, label, detail, p);
+  }
+  interact() {
+    const s = this.state,
+      j = s.journey;
+    if (!j) {
+      super.interact();
+      return;
+    }
+    this.syncCtx();
+    const c = s.context;
+    if (!c) return;
+    if (j.region === "sea") {
+      if (c.id === "land-glide") {
+        this.finishGlide();
+        return;
+      }
+      const id = this.nearestDock(s.hero);
+      if (id) {
+        if (id === "lighthouse-center" && j.keys.length < 5) {
+          this.say(
+            "中心泊位的五印锁还差 " +
+              (5 - j.keys.length) +
+              " 枚钥印。外岛码头都已开放，小舟可以绕岛航行。",
+          );
+          return;
+        }
+        const d = ARCHIPELAGO[id].dock;
+        this.transfer = {
+          kind: "land",
+          island: id,
+          from: p2(s.hero),
+          to: p2(d.land),
+          sy: s.hero.y,
+          ey: groundHeight(id, d.land),
+          age: 0,
+          yaw: d.yaw + Math.PI,
+        };
+        j.transition = { kind: "land", progress: 0 };
+        s.context = null;
+      }
+      return;
+    }
+    if (j.region === "arena") {
+      if (c.id === "return") {
+        this.exit();
+        return;
+      }
+      if (c.id === "reward" && outer(j.island) && grantSeal(j, j.island)) {
+        s.claimed = true;
+        this.emit("claim", "world", "hero", WORLD.arena.reward, 0.45);
+        this.say(
+          "收好第" +
+            j.keys.length +
+            "枚钥印，伞上添了一片布。学会" +
+            SKILL_NAMES[j.keys.length - 1] +
+            "。",
+          4,
+        );
+        this.saveRevision++;
+        this.syncCtx();
+      }
+      return;
+    }
+    const p = this.candidate();
+    if (!p) return;
+    const id = j.island;
+    switch (p.kind) {
+      case "dock":
+        this.sail();
+        return;
+      case "boss":
+        this.enter();
+        return;
+      case "skirmish":
+        if (outer(id)) this.enterField(id);
+        return;
+      case "rest":
+        this.restSeat = p2(p);
+        phase(s.hero, "rest", 80);
+        s.hero.hp = s.hero.maxHp;
+        s.hero.stamina = 100;
+        this.tea = j.teaMax;
+        this.lookout = true;
+        this.say("歇脚喝茶。生命、体力与茶壶都已补满。");
+        break;
+      case "resource":
+        if (outer(id)) {
+          const txt = gather(j, id);
+          if (txt) {
+            this.emit("pickup", "world", "hero", p, groundHeight(id, p) + 0.45);
+            this.say(txt + "。这个节点采空后不会再长。");
+          }
+        }
+        break;
+      case "trade":
+        if (outer(id)) {
+          const t = exchange(j, id);
+          this.say(
+            t
+              ? "换到了「" + t + "」。"
+              : j.tradeStep === 6
+                ? "阿壳给伞扣系上了晴雨草。"
+                : "对方等着另外一件交换物。先去" +
+                  NAMES[[...OUTER, "morning-moss"][j.tradeStep] as IslandId] +
+                  "看看。",
+          );
+          if (id === "red-maple" && j.tradeStep >= 3)
+            mark(j, "sugar:red-maple");
+        }
+        break;
+      case "puzzle":
+        if (outer(id)) this.solve(p, id);
+        break;
+      case "chest":
+        if (!j.flags.includes("puzzle:" + id)) {
+          this.say("绳扣还锁着。附近的机关也许能打开它。");
+          break;
+        }
+        if (mark(j, "chest:" + id)) {
+          j.crystals += 7;
+          this.emit("pickup", "world", "hero", p, groundHeight(id, p) + 0.5);
+          this.say("掀开纸匣，涟漪晶 +7。");
+        }
+        break;
+      case "updraft":
+        if (!this.launchGlide())
+          this.say("伞上还缺布。五枚钥印齐了才能从这里滑翔，步道不受影响。");
+        break;
+      case "lighthouse":
+        if (j.keys.length < 5) {
+          this.say(
+            "灯座亮着 " + j.keys.length + "/5 道纹。带齐五枚钥印就能点灯。",
+          );
+          break;
+        }
+        if (j.ending === "unlit") {
+          j.ending = "lit";
+          mark(j, "beacon-lit");
+          this.emit("ending", "hero", "world", p, 1.25);
+          this.say("灯芯亮起来，五艘纸船驶进港湾。海边还有一只漂流瓶。", 4);
+        } else this.say("灯塔正为返航的纸船照路。");
+        break;
+      case "postcard":
+        if (j.ending === "unlit")
+          this.say("漂流瓶里有张空白明信片。等灯塔亮了再打开。");
+        else if (j.ending === "lit") {
+          mark(j, "postcard-open");
+          this.say("明信片已经摊开：在手记里选苔跳怪或折纸船。");
+        } else this.say("写好的明信片已经寄出，仍可继续出海。");
+        break;
+    }
+    this.saveRevision++;
+    this.syncCtx();
+  }
+  private enterField(id: OuterId) {
+    const s = this.state,
+      j = this.journey,
+      i = OUTER.indexOf(id);
+    if (j.flags.includes("field:" + id)) {
+      this.say("练习旗已经收起，这里的涟漪晶不能重复领取。");
+      return;
+    }
+    this.ret = p2(s.hero);
+    this.safe = p2(s.hero);
+    this.resetMoves();
+    j.region = "arena";
+    j.encounter = "field";
+    j.travel = "foot";
+    j.room = FIELD_NAMES[i];
+    s.defeated = false;
+    s.claimed = false;
+    this.clearLayer("arena", WORLD.arena.spawn);
+    const first = s.boss!;
+    first.look = first.id = FIELD_FOES[i][0];
+    first.maxHp = first.hp = 24 + i * 4;
+    const q = pawn({ x: 4.4, z: 2.2 }, 21 + i * 4, -Math.PI / 2);
+    q.id = q.look = FIELD_FOES[i][1];
+    s.adds = [q];
+    this.extraEnt = { pawn: q, role: "boss" };
+    this.ecs.add(this.extraEnt);
+    s.hero.locomotion = "ground";
+    this.emit("enter", "world", "hero", s.hero, 0);
+    this.say(
+      "两面练习旗 · " + FIELD_NAMES[i] + "。原路可撤退，胜利不是通行条件。",
+    );
+    this.syncCtx();
+  }
+  private solve(p: WorldSite, id: OuterId) {
+    const j = this.journey;
+    if (j.flags.includes("puzzle:" + id)) {
+      this.say("机关已解开，纸匣不再上锁。");
+      return;
+    }
+    if (id === "purple-bell") {
+      const want = (j.puzzles[id] || 0) + 1;
+      if (p.order === want) {
+        j.puzzles[id] = want;
+        this.say("钟响第 " + want + "/3 声。");
+        if (want === 3) {
+          mark(j, "puzzle:" + id);
+          this.say("三口钟由大到小齐鸣，纸匣的绳扣松开了。");
+        }
+      } else {
+        j.puzzles[id] = 0;
+        this.say("钟声没接上。从大钟重新敲起。");
+      }
+      return;
+    }
+    if (id === "moon-shell") {
+      if (this.state.tick % 220 < 118) {
+        j.puzzles[id] = 1;
+        mark(j, "puzzle:" + id);
+        this.say("退潮时扳下贝闸，回音贝洞的纸匣解开了。");
+      } else this.say("潮线正高。等水纹退下再扳贝闸。");
+      return;
+    }
+    if (id === "wind-lantern" && j.skills.includes("glide")) {
+      j.puzzles[id] = 1;
+      mark(j, "puzzle:" + id);
+      this.say("五色伞拨正风标，工坊的纸匣解开了。");
+      return;
+    }
+    this.say(
+      id === "morning-moss"
+        ? "纸雾挡着扣眼。这里用回风斩能把雾吹散。"
+        : id === "red-maple"
+          ? "纸藤缠着灯盆。蓄满三片枫叶，再用余烬引燃它。"
+          : "风标缺了一张完整的伞翼，赢得五印后再试。",
+    );
+  }
+  command(name: CampaignCommand, value?: string | number, slot?: ItemSlot) {
+    const j = this.journey;
+    let ok = false;
+    if (name === "tone") {
+      j.tone = j.tone === "wind" ? "tide" : "wind";
+      ok = true;
+    } else if (name === "assist") {
+      j.assist = !j.assist;
+      if (!j.assist) j.blessing = 0;
+      ok = true;
+    } else if (
+      name === "volume" &&
+      typeof value === "number" &&
+      Number.isFinite(value)
+    ) {
+      j.volume = clamp(value, 0, 1);
+      ok = true;
+    } else if (name === "awaken" && awaken(j)) {
+      this.tea = j.teaMax;
+      ok = true;
+    } else if (name === "craft" && slot && typeof value === "number")
+      ok = craft(j, slot, value);
+    else if (
+      (name === "equip" || name === "hat") &&
+      typeof value === "number"
+    ) {
+      const k = name === "hat" ? "hat" : slot;
+      if (k && (j.owned[k].includes(value) || (k === "hat" && value === -1))) {
+        j.equipment[k] = value;
+        ok = true;
+      }
+    } else if (
+      name === "postcard" &&
+      (value === "boat" || value === "moss") &&
+      j.ending === "lit" &&
+      j.flags.includes("postcard-open")
+    ) {
+      j.ending = "postcard";
+      j.postcard = value;
+      mark(j, "postcard-sent");
+      ok = true;
+    }
+    if (ok) {
+      this.uiVersion++;
+      this.saveRevision++;
+    }
+    return ok;
+  }
+  protected outgoingTarget(a: Pawn) {
+    const foes = [this.state.boss, ...(this.state.adds || [])].filter(
+      (b): b is Pawn => !!b && awake(b),
+    );
+    let nearest: Pawn | null = null,
+      best = 1e3;
+    for (const b of foes) {
+      const d = len(a, b),
+        cone = Math.abs(diff(a.attackYaw, angle(a, b)));
+      const score = d + (cone > 1.22 ? 5 : 0);
+      if (score < best) {
+        nearest = b;
+        best = score;
+      }
+    }
+    return nearest;
+  }
+  protected dealt(d: number, b: Pawn, _p: V2) {
+    const j = this.journey,
+      h = this.state.hero;
+    if (
+      j.island === "moon-shell" &&
+      this.shieldArmor > 0 &&
+      b.phase === "windup" &&
+      Math.abs(diff(b.yaw, angle(b, h))) < 0.95
+    )
+      return 0;
+    return Math.max(
+      1,
+      Math.round(
+        d * (1 + 0.07 * j.equipment.weapon + (j.tone === "wind" ? 0.03 : 0)),
+      ),
+    );
+  }
+  protected received(n: number) {
+    const j = this.journey;
+    return Math.max(
+      4,
+      Math.round(
+        n *
+          (1 - j.equipment.armor * 0.055) *
+          (j.tone === "tide" ? 0.9 : 1) *
+          (j.assist ? 1 - Math.min(3, j.blessing) * 0.17 : 1),
+      ),
+    );
+  }
+  protected defeat(b: Pawn) {
+    const s = this.state,
+      j = this.journey;
+    if (b.phase === "dead") return;
+    b.hp = 0;
+    phase(b, "dead", 76);
+    if (b === s.boss) {
+      s.cue = null;
+      s.bossMove = null;
+      this.jump = null;
+    } else s.addCues = [];
+    if ([s.boss, ...(s.adds || [])].some((a) => a && awake(a))) return;
+    const id = j.island;
+    if (!outer(id)) return;
+    if (j.encounter === "field") {
+      s.defeated = true;
+      j.projectiles = [];
+      if (mark(j, "field:" + id)) {
+        j.crystals += 3;
+        this.emit("clear", "hero", "boss", b, 0.55);
+        this.say("练习旗落下。涟漪晶 +3，西侧可返回主路。");
+        this.saveRevision++;
+      }
+      return;
+    }
+    if (j.clears.includes(id)) return;
+    s.defeated = true;
+    if (!j.clears.includes(id)) j.clears.push(id);
+    j.projectiles = [];
+    this.emit("clear", "hero", "boss", b, 0.7);
+    this.say(bossLabel(id) + "退下了。东坡的石座上落下一枚钥印。", 4);
+    this.saveRevision++;
+  }
+  protected stagger(b: Pawn) {
+    if (b === this.state.boss) {
+      super.stagger(b);
+      return;
+    }
+    phase(b, "hurt", RULE.stun);
+    this.state.addCues = [];
+    this.twin.hit = true;
+  }
+  protected setCue(m: "slam" | "sweep", b: Pawn, h: Pawn) {
+    const id = this.journey.island;
+    const me =
+      id === "moon-shell" && this.aiTurn % 3 === 1
+        ? "sweep"
+        : id === "purple-bell" && this.aiTurn % 2
+          ? "sweep"
+          : m;
+    super.setCue(me, b, h);
+    if (id === "purple-bell") b.phaseDuration += 10;
+    if (id === "red-maple") b.phaseDuration = Math.max(27, b.phaseDuration - 8);
+    if (id === "wind-lantern") b.phaseDuration += 3;
+    if (id === "moon-shell" && me === "sweep")
+      this.shieldArmor = Math.min(2, this.shieldArmor + 1);
+    if (this.journey.encounter === "field" && this.state.cue) {
+      const c = this.state.cue,
+        i = OUTER.indexOf(id as OuterId);
+      b.phaseDuration = [34, 52, 57, 30, 37][i];
+      if (c.kind === "slam") c.radius = [1.3, 1.2, 1.4, 1.18, 1.32][i];
+      else c.radius = c.distance = [1.92, 2.24, 2.35, 2.03, 2.32][i];
+    }
+  }
+  private fire(
+    b: Pawn,
+    kind: "bubble" | "wave" | "gust",
+    offset: number,
+    speed: number,
+    radius: number,
+  ) {
+    const j = this.journey,
+      u = dir(b.attackYaw + offset);
+    j.projectiles.push({
+      id: ++this.projectileId,
+      kind,
+      x: b.x + u.x * 0.72,
+      z: b.z + u.z * 0.72,
+      y: kind === "wave" ? 0.32 : 0.62,
+      vx: u.x * speed,
+      vz: u.z * speed,
+      radius,
+      ttl: 112,
+      reflected: false,
+      source: b.id || "boss",
+    });
+  }
+  private extra: ReturnType<Surface["addExtra"]> | null = null;
+  private catchSecondary(b: Pawn, base: number) {
+    const s = this.state,
+      h = s.hero,
+      j = this.journey;
+    if (h.x < FIELD.arenaSafeX || h.phase === "dead") return;
+    const u = unit(h.x - b.x, h.z - b.z),
+      point = { x: h.x - u.x * 0.22, z: h.z - u.z * 0.22 },
+      facing = Math.abs(diff(h.yaw, angle(h, b))) < 1.52;
+    if (
+      h.phase === "dodge" &&
+      h.phaseT >= RULE.iframeFirst &&
+      h.phaseT <= RULE.iframeLast
+    ) {
+      this.emit("whiff", "boss", "world", point, 0.1, u);
+      return;
+    }
+    if (h.phase === "guard" && facing) {
+      if (h.phaseT < RULE.parry) {
+        this.emit("tide-parry", "hero", "boss", point, 0.85, u).targetId = b.id;
+        this.stagger(b);
+        return;
+      }
+      const n = j.tone === "tide" ? 8 : 12;
+      if (h.stamina >= n) {
+        h.stamina -= n;
+        this.emit("block", "hero", "boss", point, 0.82, u).targetId = b.id;
+        return;
+      }
+    }
+    this.hurtOrb(base, point, u, b.id || "field");
+  }
+  private twinStep() {
+    const s = this.state,
+      j = this.journey,
+      b = s.adds?.[0],
+      h = s.hero;
+    if (!b) return;
+    if (!this.extra) this.extra = this.body.addExtra(b, 0.65, 0.46);
+    const br = this.twin;
+    const role = b.look || "",
+      roll = role === "moss-roller",
+      pinch = role === "scissor-crab",
+      pulse = role === "echo-bat",
+      lamp = role === "lantern-sprite",
+      guard = role === "wind-guard";
+    let vx = 0,
+      vz = 0;
+    const yaw = angle(b, h),
+      d = len(b, h);
+    if (b.phase === "dead") return;
+    if (b.phase === "hurt") {
+      if (b.phaseT >= b.phaseDuration) {
+        phase(b, "idle", 1);
+        br.rest = 28;
+      }
+    } else if (b.phase === "windup") {
+      const c = s.addCues?.[0];
+      if (c) c.progress = clamp(b.phaseT / b.phaseDuration, 0, 1);
+      if (b.phaseT >= b.phaseDuration) {
+        phase(b, "active", roll ? 30 : guard ? 26 : 19);
+        br.hit = false;
+      }
+    } else if (b.phase === "active") {
+      const c = s.addCues?.[0],
+        t = b.phaseT;
+      if (roll) {
+        const u = dir(b.attackYaw);
+        vx = u.x * 5.15 * DT;
+        vz = u.z * 5.15 * DT;
+        if (!br.hit && d < 1.14 && Math.abs(diff(b.attackYaw, yaw)) < 1.24) {
+          br.hit = true;
+          this.catchSecondary(b, 12);
+        }
+      } else if (pinch) {
+        if (
+          !br.hit &&
+          t >= 5 &&
+          t <= 13 &&
+          c &&
+          d < 2.04 + 0.32 &&
+          Math.abs(diff(c.yaw, yaw)) <=
+            0.66 + Math.asin(Math.min(0.6, 0.32 / d))
+        ) {
+          br.hit = true;
+          this.catchSecondary(b, 13);
+        }
+      } else if (guard) {
+        if (!br.hit && t === 13 && c) {
+          br.hit = true;
+          this.emit("slam", "boss", "world", c.target, 0.03, dir(c.yaw));
+          if (near(h, c.target, c.radius + 0.32)) this.catchSecondary(b, 16);
+        }
+      } else if (t === 4) {
+        if (pulse) this.fire(b, "wave", 0, 4.15, 0.21);
+        else if (lamp)
+          for (const a of [-0.33, 0, 0.33]) this.fire(b, "gust", a, 2.38, 0.26);
+        else {
+          this.fire(b, "gust", -0.12, 3.8, 0.22);
+          this.fire(b, "gust", 0.12, 3.8, 0.22);
+        }
+      }
+      if (b.phase === "active" && t >= b.phaseDuration) {
+        phase(b, "recover", roll ? 49 : pinch ? 36 : 42);
+        s.addCues = [];
+      }
+    } else if (b.phase === "recover") {
+      if (b.phaseT >= b.phaseDuration) {
+        phase(b, "idle", 1);
+        br.rest = 27;
+      }
+    } else if (h.x > FIELD.arenaSafeX) {
+      b.yaw += clamp(diff(yaw, b.yaw), -0.105, 0.105);
+      const distance = roll ? 4.7 : pinch ? 2.02 : guard ? 2.05 : 5.4;
+      if (--br.rest <= 0 && d < distance) {
+        b.attackYaw = b.yaw = yaw;
+        const dur = roll ? 36 : pinch ? 27 : guard ? 51 : lamp ? 52 : 46;
+        phase(b, "windup", dur, ++br.turn % 2);
+        const c: CombatCue = {
+          activeFirst: guard ? 13 : roll ? 0 : pinch ? 5 : 4,
+          activeLast: guard ? 13 : roll ? 30 : pinch ? 13 : 4,
+          kind: guard ? "slam" : "sweep",
+          origin: p2(b),
+          target: guard ? p2(b) : p2(h),
+          yaw,
+          radius: guard
+            ? 1.66
+            : roll
+              ? 3.35
+              : pinch
+                ? 2.04
+                : lamp
+                  ? 5.15
+                  : pulse
+                    ? 8.5
+                    : 7.81,
+          distance: guard
+            ? 0
+            : roll
+              ? 3.35
+              : pinch
+                ? 2.04
+                : lamp
+                  ? 5.15
+                  : pulse
+                    ? 8.5
+                    : 7.81,
+          halfAngle: guard
+            ? Math.PI
+            : pinch
+              ? 0.66
+              : roll
+                ? 0.22
+                : lamp
+                  ? 0.42
+                  : 0.2,
+          progress: 0,
+        };
+        s.addCues = [c];
+      } else if (d > (pinch || guard ? 1.55 : roll ? 2.0 : 3.45)) {
+        const u = dir(
+            yaw + (pinch ? 0.42 : lamp ? -0.35 : br.turn % 2 ? 0.3 : -0.3),
+          ),
+          speed = guard ? 1.52 : pinch ? 2.12 : 1.95;
+        vx = u.x * speed * DT;
+        vz = u.z * speed * DT;
+        this.setWalk(b, true);
+      } else this.setWalk(b, false);
+    }
+    let next = { x: b.x + vx, z: b.z + vz };
+    for (const [other, r] of [
+      [h, 1.025],
+      [s.boss, 1.54],
+    ] as const) {
+      if (other && awake(other)) {
+        const dd = len(next, other);
+        if (dd < r) {
+          const n = unit(next.x - other.x || 0.01, next.z - other.z);
+          next = { x: other.x + n.x * r, z: other.z + n.z * r };
+        }
+      }
+    }
+    const pos = this.extra.move(next.x - b.x, next.z - b.z);
+    b.vx = (pos.x - b.x) * 60;
+    b.vz = (pos.z - b.z) * 60;
+    b.x = pos.x;
+    b.z = pos.z;
+    b.y = pos.y;
+    b.speed = Math.hypot(b.vx, b.vz);
+    b.grounded = pos.y < 0.09;
+    if (roll && b.phase === "active" && b.phaseT > 4 && b.speed < 0.28) {
+      phase(b, "recover", 49);
+      s.addCues = [];
+    }
+  }
+  private hurtOrb(n: number, at: V2, u: V2, src: string) {
+    const s = this.state,
+      h = s.hero;
+    if (
+      h.x < FIELD.arenaSafeX ||
+      h.phase === "dead" ||
+      s.tick - this.harmTick < 28
+    )
+      return;
+    this.harmTick = s.tick;
+    h.hp = Math.max(0, h.hp - this.received(n));
+    h.hitFlash = 0.19;
+    if (h.phase === "attack" || h.phase === "charge")
+      this.emit("interrupt", "boss", "hero", at, 0.88, u);
+    phase(h, h.hp ? "hurt" : "dead", h.hp ? 16 : 54);
+    const e = this.emit("hurt", "boss", "hero", at, 0.72, u);
+    e.sourceId = src;
+    this.saveRevision++;
+  }
+  private extraHit(b: Pawn, n: number, p: V2, kind: Outcome, y = 0.85) {
+    const normal = unit(p.x - b.x, p.z - b.z),
+      e = this.emit(kind, "hero", "boss", p, y, normal);
+    e.targetId = b.id;
+    b.hp = Math.max(0, b.hp - n);
+    b.hitFlash = 0.105;
+    b.poseHold = 2;
+    if (!b.hp) this.defeat(b);
+  }
+  private shots() {
+    const s = this.state,
+      j = this.journey,
+      h = s.hero,
+      b = s.boss;
+    if (!b || s.defeated) return;
+    const id = j.island;
+    if (
+      awake(b) &&
+      b.phase === "active" &&
+      b.phaseT >= 1 &&
+      this.lastWave !== b.actionId
+    ) {
+      this.lastWave = b.actionId;
+      if (id === "moon-shell")
+        for (const a of j.encounter === "field" ? [0] : [-0.35, 0, 0.35])
+          this.fire(b, "bubble", a, 2.8, 0.28);
+      if (id === "purple-bell")
+        for (const a of j.encounter === "field"
+          ? [-0.13, 0.13]
+          : [-0.48, -0.17, 0.17, 0.48])
+          this.fire(b, "wave", a, 3.2, 0.24);
+      if (id === "wind-lantern")
+        for (const a of j.encounter === "field"
+          ? [-0.18, 0.18]
+          : [-0.65, -0.29, 0, 0.29, 0.65])
+          this.fire(b, "gust", a, 3.5, 0.24);
+    }
+    const all = [b, ...(s.adds || [])];
+    for (const q of j.projectiles) {
+      q.x += q.vx * DT;
+      q.z += q.vz * DT;
+      q.ttl--;
+      if (
+        q.x < FIELD.arenaSafeX ||
+        Math.abs(q.z) > 5.75 ||
+        q.x > 8.2 ||
+        WORLD.arena.covers.some((o) => len(o, q) < o.r + q.radius)
+      ) {
+        q.ttl = 0;
+        continue;
+      }
+      if (q.reflected) {
+        const f = all.find((v) => awake(v) && len(v, q) < 0.79 + q.radius);
+        if (f) {
+          this.extraHit(f, 23, q, "reflect-contact", q.y);
+          if (awake(f)) this.stagger(f);
+          q.ttl = 0;
+        }
+        continue;
+      }
+      if (
+        h.x < FIELD.arenaSafeX ||
+        !near(h, q, 0.32 + q.radius) ||
+        h.phase === "dead"
+      )
+        continue;
+      const u = unit(q.vx, q.vz),
+        face = Math.abs(diff(h.yaw, Math.atan2(-u.x, -u.z))) < 1.55;
+      if (
+        h.phase === "dodge" &&
+        h.phaseT >= RULE.iframeFirst &&
+        h.phaseT <= RULE.iframeLast
+      ) {
+        q.ttl = 0;
+        this.emit("whiff", "boss", "world", q, q.y, u);
+        continue;
+      }
+      if (h.phase === "guard" && face) {
+        if (h.phaseT < RULE.parry && j.skills.includes("tide")) {
+          const foe = all.find((v) => v.id === q.source && awake(v)) || b,
+            vel = unit(foe.x - q.x, foe.z - q.z);
+          q.reflected = true;
+          q.vx = vel.x * 5.7;
+          q.vz = vel.z * 5.7;
+          q.ttl = 90;
+          h.stamina = Math.min(
+            100,
+            h.stamina + 7 + (j.equipment.charm === 1 ? 4 : 0),
+          );
+          this.emit("reflect", "hero", "boss", q, q.y, vel);
+          this.emit("tide-parry", "hero", "boss", q, q.y, { x: -u.x, z: -u.z });
+          continue;
+        }
+        if (h.stamina >= 10) {
+          h.stamina -= j.tone === "tide" ? 7 : 10;
+          this.emit("block", "hero", "boss", q, q.y, u);
+          q.ttl = 0;
+          continue;
+        }
+      }
+      this.hurtOrb(q.kind === "wave" ? 14 : 11, q, u, q.source);
+      q.ttl = 0;
+    }
+    j.projectiles = j.projectiles.filter((q) => q.ttl > 0);
+  }
+  private arc(a: SwingHit, heavy: boolean, ember = false) {
+    const s = this.state,
+      j = this.journey,
+      h = s.hero,
+      rad = heavy ? 2.05 : ember ? 2.28 : 2.55,
+      half = 0.88;
+    const hit = (p: V2, r = 0.0) =>
+      len(a, p) <= rad + r &&
+      (heavy ||
+        ember ||
+        Math.abs(diff(a.yaw, angle(a, p))) <
+          half + Math.asin(Math.min(0.65, r / Math.max(0.32, len(a, p)))));
+    const y0 = j.region === "land" ? groundHeight(j.island, a) : 0;
+    const shape = this.emit(
+      heavy ? "heavy-impact" : ember ? "ember-start" : "wind-release",
+      "hero",
+      "world",
+      a,
+      y0 + 0.045,
+      dir(a.yaw),
+    );
+    shape.radius = rad;
+    shape.halfAngle = heavy || ember ? Math.PI : half;
+    const foes = [s.boss, ...(s.adds || [])].filter(
+      (b): b is Pawn => !!b && awake(b) && b.y < 0.86,
+    );
+    for (const b of foes)
+      if (hit(b, 0.72)) {
+        const u = unit(a.x - b.x, a.z - b.z),
+          p = { x: b.x + u.x * 0.71, z: b.z + u.z * 0.71 };
+        this.extraHit(
+          b,
+          Math.round(
+            (heavy ? 31 + (j.equipment.charm === 2 ? 3 : 0) : ember ? 18 : 9) *
+              (1 + 0.06 * j.equipment.weapon),
+          ),
+          p,
+          ember ? "ember-contact" : heavy ? "hit" : "wind-contact",
+        );
+        if (heavy && awake(b)) {
+          if (j.island === "moon-shell" && this.shieldArmor > 0) {
+            this.shieldArmor = 0;
+            this.emit("break", "hero", "boss", p, 0.84, u);
+          }
+          this.stagger(b);
+        }
+      }
+    if (j.region === "land" && outer(j.island)) {
+      const p = siteOf(j.island, "puzzle");
+      if (p && hit(p, 0.55)) {
+        if (
+          (j.island === "morning-moss" && !heavy && !ember) ||
+          (j.island === "red-maple" && ember)
+        ) {
+          if (mark(j, "puzzle:" + j.island)) {
+            j.puzzles[j.island] = 1;
+            const e = this.emit(
+              ember ? "ember-contact" : "wind-contact",
+              "hero",
+              "world",
+              p,
+              groundHeight(j.island, p) + 0.45,
+              dir(a.yaw),
+            );
+            e.targetId = "puzzle:" + j.island;
+            this.say(
+              ember
+                ? "灯盆亮了，纸藤沿着折痕卷开。"
+                : "纸雾被吹散，瀑布边露出纸匣的绳扣。",
+            );
+            this.saveRevision++;
+          }
+        }
+        if (
+          j.island === "purple-bell" &&
+          heavy &&
+          mark(j, "purple-wall-open")
+        ) {
+          this.emit(
+            "break",
+            "hero",
+            "world",
+            p,
+            groundHeight(j.island, p) + 0.55,
+            dir(a.yaw),
+          );
+          this.say("紫墙的折层裂开了，露出回廊的小径。");
+          this.saveRevision++;
+        }
+      }
+    }
+  }
+  private leaf() {
+    const j = this.journey,
+      s = this.state;
+    j.ember++;
+    if (j.ember >= 3) {
+      j.ember = 0;
+      this.arc(
+        {
+          id: s.hero.actionId,
+          at: s.tick,
+          x: s.hero.x,
+          z: s.hero.z,
+          yaw: s.hero.attackYaw,
+        },
+        false,
+        true,
+      );
+    }
+  }
+  private tickSkills() {
+    const s = this.state,
+      j = this.journey,
+      h = s.hero;
+    for (const e of s.events.slice()) {
+      if (e.id <= this.actionCursor) continue;
+      this.actionCursor = e.id;
+      if (e.kind === "swing" && e.source === "hero") {
+        if (j.skills.includes("wind") && this.strike % 3 === 0) {
+          const n = dir(h.attackYaw);
+          this.windPending = {
+            id: h.actionId,
+            tick: s.tick + 7,
+            yaw: h.attackYaw,
+          };
+          const fx = this.emit("wind-start", "hero", "world", h, h.y + 0.63, n);
+          fx.radius = 2.55;
+          fx.halfAngle = 0.88;
+        }
+      }
+      if (e.kind === "parry" && j.skills.includes("tide"))
+        this.emit("tide-parry", "hero", "boss", e, e.y, { x: e.nx, z: e.nz });
+      if (
+        (e.kind === "hit" || e.kind === "interrupt") &&
+        e.source === "hero" &&
+        e.target === "boss" &&
+        j.skills.includes("ember") &&
+        h.actionId !== this.specificSwing
+      ) {
+        this.specificSwing = h.actionId;
+        this.leaf();
+      }
+    }
+    if (this.windPending && s.tick >= this.windPending.tick) {
+      if (h.phase === "attack" && h.actionId === this.windPending.id)
+        this.arc(
+          {
+            at: s.tick,
+            x: h.x,
+            z: h.z,
+            yaw: this.windPending.yaw,
+            id: h.actionId,
+          },
+          false,
+        );
+      this.windPending = null;
+    }
+    if (this.heavy && s.tick >= this.heavy.at) {
+      if (h.phase === "attack" && h.actionId === this.heavy.id && h.grounded)
+        this.arc(this.heavy, true);
+      this.heavy = null;
+    }
+    if (
+      j.region === "land" &&
+      j.island === "red-maple" &&
+      !j.flags.includes("puzzle:red-maple") &&
+      j.skills.includes("ember") &&
+      h.phase === "attack" &&
+      h.phaseT === 8 &&
+      h.actionId !== this.specificSwing
+    ) {
+      const lamp = siteOf(j.island, "puzzle");
+      if (
+        lamp &&
+        len(h, lamp) < 1.72 &&
+        Math.abs(diff(h.attackYaw, angle(h, lamp))) < 1.1
+      ) {
+        this.specificSwing = h.actionId;
+        this.emit(
+          "hit",
+          "hero",
+          "world",
+          lamp,
+          groundHeight(j.island, lamp) + 0.42,
+          dir(h.attackYaw),
+        );
+        this.leaf();
+      }
+    }
+  }
+  step(fr: Frame) {
+    const s = this.state,
+      j = s.journey;
+    if (!j) return super.step(fr);
+    if (!s.playing || s.paused) return;
+    if (j.region === "sea") {
+      this.sea(fr);
+      return;
+    }
+    const h = s.hero;
+    let f = { ...fr, edges: new Set(fr.edges) };
+    if (!j.skills.includes("tide")) {
+      f.edges.delete("guard");
+      f.heldGuard = false;
+    }
+    if (j.region === "land" && j.skills.includes("glide")) {
+      // On the marked launch only, distinguish one real press: tap-to-roll vs
+      // 200-ms hold-to-open. An upfront roll used to fling the character off the pad.
+      const pad = siteOf(j.island, "updraft");
+      if (
+        !this.launchIntent &&
+        f.edges.has("dodge") &&
+        fr.heldDodge &&
+        pad &&
+        len(h, pad) <= pad.reach + 0.12 &&
+        h.stamina >= 21 &&
+        ["idle", "walk", "rest"].includes(h.phase)
+      ) {
+        this.launchIntent = true;
+        this.dashHeld = 0;
+      }
+      if (this.launchIntent) {
+        f.edges.delete("dodge");
+        if (!fr.heldDodge) {
+          this.launchIntent = false;
+          this.dashHeld = 0;
+          f.edges.add("dodge");
+        } else {
+          f.x = f.z = 0;
+          f.run = false;
+          this.edgeDO = 0;
+          if (++this.dashHeld >= 12) {
+            this.launchIntent = false;
+            this.dashHeld = 0;
+            if (this.launchGlide()) {
+              this.airTap = true;
+              return;
+            }
+            f.edges.add("dodge");
+          }
+        }
+      }
+    }
+    let releasing = false;
+    if (j.skills.includes("break")) {
+      if (f.heldAttack) {
+        this.attackHeld++;
+        if (
+          this.attackHeld >= 23 &&
+          h.stamina >= 18 &&
+          ["walk", "idle", "attack"].includes(h.phase) &&
+          !this.charged
+        ) {
+          this.charged = true;
+          phase(h, "charge", 250);
+          h.attackYaw = h.yaw;
+        }
+        if (this.attackHeld > 1) f.heldAttack = false;
+        if (this.charged) {
+          f.edges.delete("attack");
+          f.heldAttack = false;
+          if (h.phase === "charge")
+            h.phaseT = Math.min(h.phaseT, h.phaseDuration - 2);
+        }
+      } else {
+        releasing = this.charged && h.phase === "charge";
+        this.charged = false;
+        this.attackHeld = 0;
+      }
+    }
+    if (releasing) {
+      phase(h, "attack", 29);
+      h.stamina -= 18;
+      this.regen = 28;
+      const n = dir(h.attackYaw),
+        p = { x: h.x + n.x * 0.68, z: h.z + n.z * 0.68 };
+      this.heavy = {
+        at: s.tick + 13,
+        x: p.x,
+        z: p.z,
+        yaw: h.attackYaw,
+        id: h.actionId,
+      };
+      const e = this.emit(
+        "heavy-start",
+        "hero",
+        "world",
+        p,
+        (j.region === "land" ? groundHeight(j.island, p) : 0) + 0.04,
+        n,
+      );
+      e.radius = 2.05;
+      this.bx = 1;
+    }
+    const ep = s.epoch;
+    super.step(f);
+    if (ep !== s.epoch) return;
+    if (j.region === "land" && j.equipment.charm === 5 && h.phase === "walk")
+      h.stamina = Math.min(100, h.stamina + 0.085);
+    if (j.region === "land" && f.run && j.tone === "wind" && h.phase === "walk")
+      h.stamina = Math.min(100, h.stamina + 0.02);
+    if (j.region === "arena") {
+      this.twinStep();
+      this.shots();
+      if (j.tone === "tide" && h.phase !== "guard" && this.regen <= 0)
+        h.stamina = Math.min(100, h.stamina + 0.085);
+    }
+    this.tickSkills();
+    this.syncCtx();
+  }
+  diary(): Diary {
+    const s = this.state,
+      j = s.journey;
+    if (!j) return super.diary();
+    const copy: Journey = structuredClone(j),
+      h = s.hero;
+    let p: V2 = h;
+    if (j.region === "arena") {
+      copy.region = "land";
+      copy.travel = "foot";
+      p = this.ret;
+      copy.room = roomAt(j.island, p);
+    }
+    if (j.travel === "glide") {
+      const id = islandAt(h);
+      if (id && walkable(id, h, 0.32)) {
+        copy.island = id;
+        copy.region = "land";
+        copy.travel = "foot";
+        copy.room = roomAt(id, h);
+        if (!copy.visited.includes(id)) copy.visited.push(id);
+      } else {
+        copy.region = "sea";
+        copy.travel = "boat";
+        if (!sailable(p, 0.42)) p = j.boat;
+        copy.boat.x = p.x;
+        copy.boat.z = p.z;
+      }
+    }
+    if (this.transfer) {
+      const t = this.transfer,
+        base = ARCHIPELAGO[t.island].dock;
+      copy.island = t.island;
+      copy.region = "land";
+      copy.travel = "foot";
+      copy.room = roomAt(t.island, base.land);
+      p = base.land;
+      if (!copy.visited.includes(t.island)) copy.visited.push(t.island);
+    }
+    delete copy.transition;
+    copy.encounter = null;
+    copy.projectiles = [];
+    copy.gliding = false;
+    copy.glideAltitude = 0;
+    copy.ember = 0;
+    copy.boat.speed = 0;
+    return {
+      version: 2,
+      island: "archipelago",
+      journey: copy,
+      hero: {
+        x: p.x,
+        z: p.z,
+        hp: clamp(h.hp || 36, 1, 100),
+        stamina: clamp(h.stamina, 0, 100),
+      },
+      tea: this.tea,
+      claimed: s.claimed,
+      defeated: s.defeated,
+      attempts: s.attempts,
+      quality: this.quality,
+      muted: this.muted,
+      lookout: this.lookout,
+    };
+  }
+  load(d: Diary) {
+    if (!validDiary(d) || d.version !== 2 || !d.journey) return false;
+    const j = structuredClone(d.journey),
+      p = p2(d.hero);
+    if (
+      (j.region === "land" && !walkable(j.island, p, 0.28, j.flags)) ||
+      (j.region === "sea" && !sailable(p, 0.4))
+    )
+      return false;
+    this.state.journey = j;
+    this.extra = null;
+    this.resetMoves();
+    const wanted = j.region;
+    this.tea = d.tea;
+    this.quality = d.quality;
+    this.muted = d.muted;
+    this.lookout = d.lookout;
+    if (wanted === "land") {
+      this.visit(j.island, p, j.boat.yaw, false);
+    } else {
+      this.ret = p2(ARCHIPELAGO[j.island].dock.land);
+      this.safe = p2(this.ret);
+      this.clearLayer("approach", p);
+      this.state.hero.yaw = j.boat.yaw;
+      this.state.hero.y = OCEAN_Y + 0.31;
+      this.state.hero.locomotion = "helm";
+      j.boat = { ...p, yaw: j.boat.yaw, speed: 0 };
+    }
+    this.state.hero.hp = d.hero.hp;
+    this.state.hero.stamina = d.hero.stamina;
+    this.syncCtx();
+    this.uiVersion++;
+    return true;
+  }
+}

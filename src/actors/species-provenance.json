@@ -1,0 +1,806 @@
+{
+  "moss-king": {
+    "source": "assets/source/morning-moss/moss-king.blend",
+    "sha256": "3c588b4a4375bfc6ddec52a2aa252b0a51f8b6f639d4442b462354b202365c10",
+    "bones": 33,
+    "editableSubmeshes": 87,
+    "vertices": 2104,
+    "triangles": 3800,
+    "multiplyWeightedVerts": 32,
+    "actions": {
+      "attack": {
+        "frames": 10,
+        "movingOrPosedBones": 22
+      },
+      "hit": {
+        "frames": 10,
+        "movingOrPosedBones": 20
+      }
+    },
+    "basis": "Blender +Z up / -Y forward -> Three +Y up / +Z forward",
+    "extent": [
+      [
+        -1.657,
+        1.657
+      ],
+      [
+        -0.004,
+        2.725
+      ],
+      [
+        -0.931,
+        0.985
+      ]
+    ],
+    "compressedBytes": 34193
+  },
+  "crab-king": {
+    "source": "assets/source/moon-bell/crabking.blend",
+    "sha256": "f7cc70b6ad16527ca1b61d0a4bbf0ea9dc98c74df0efc1aede9328393cf22b0a",
+    "bones": 36,
+    "editableSubmeshes": 61,
+    "vertices": 1603,
+    "triangles": 2904,
+    "multiplyWeightedVerts": 0,
+    "actions": {
+      "attack": {
+        "frames": 8,
+        "movingOrPosedBones": 12
+      },
+      "defeat": {
+        "frames": 11,
+        "movingOrPosedBones": 19
+      },
+      "hit": {
+        "frames": 7,
+        "movingOrPosedBones": 24
+      },
+      "idle": {
+        "frames": 10,
+        "movingOrPosedBones": 12
+      },
+      "move": {
+        "frames": 9,
+        "movingOrPosedBones": 22
+      },
+      "recover": {
+        "frames": 7,
+        "movingOrPosedBones": 12
+      },
+      "telegraph": {
+        "frames": 10,
+        "movingOrPosedBones": 12
+      },
+      "weak": {
+        "frames": 12,
+        "movingOrPosedBones": 19
+      }
+    },
+    "basis": "Blender +Z up / -Y forward -> Three +Y up / +Z forward",
+    "extent": [
+      [
+        -1.435,
+        1.505
+      ],
+      [
+        0.017,
+        1.935
+      ],
+      [
+        -0.732,
+        1.132
+      ]
+    ],
+    "compressedBytes": 29019
+  },
+  "great-bell": {
+    "source": "assets/source/moon-bell/greatbell.blend",
+    "sha256": "151ee4b8867499341d4036237234857e7d0a65de7d192a0cefa41478d09d0fac",
+    "bones": 18,
+    "editableSubmeshes": 206,
+    "vertices": 3452,
+    "triangles": 6064,
+    "multiplyWeightedVerts": 0,
+    "actions": {
+      "attack": {
+        "frames": 10,
+        "movingOrPosedBones": 11
+      },
+      "defeat": {
+        "frames": 12,
+        "movingOrPosedBones": 12
+      },
+      "hit": {
+        "frames": 7,
+        "movingOrPosedBones": 11
+      },
+      "idle": {
+        "frames": 10,
+        "movingOrPosedBones": 11
+      },
+      "move": {
+        "frames": 9,
+        "movingOrPosedBones": 11
+      },
+      "recover": {
+        "frames": 8,
+        "movingOrPosedBones": 11
+      },
+      "telegraph": {
+        "frames": 10,
+        "movingOrPosedBones": 11
+      },
+      "weak": {
+        "frames": 12,
+        "movingOrPosedBones": 12
+      }
+    },
+    "basis": "Blender +Z up / -Y forward -> Three +Y up / +Z forward",
+    "extent": [
+      [
+        -1.42,
+        1.42
+      ],
+      [
+        -0.007,
+        2.265
+      ],
+      [
+        -0.758,
+        0.683
+      ]
+    ],
+    "compressedBytes": 48291
+  },
+  "maple-red": {
+    "source": "assets/source/maple-wind/red-fox.blend",
+    "sha256": "2871f7de50547a0fa6e2024edc88928a597186b93178bdd3a9c9b7a53df0c140",
+    "bones": 35,
+    "editableSubmeshes": 61,
+    "vertices": 1176,
+    "triangles": 2108,
+    "multiplyWeightedVerts": 27,
+    "actions": {
+      "attack": {
+        "frames": 8,
+        "movingOrPosedBones": 24
+      },
+      "break": {
+        "frames": 6,
+        "movingOrPosedBones": 21
+      },
+      "hit": {
+        "frames": 5,
+        "movingOrPosedBones": 21
+      },
+      "idle": {
+        "frames": 9,
+        "movingOrPosedBones": 20
+      },
+      "recover": {
+        "frames": 6,
+        "movingOrPosedBones": 21
+      },
+      "tell": {
+        "frames": 6,
+        "movingOrPosedBones": 23
+      },
+      "walk": {
+        "frames": 9,
+        "movingOrPosedBones": 21
+      }
+    },
+    "basis": "Blender +Z up / -Y forward -> Three +Y up / +Z forward",
+    "extent": [
+      [
+        -0.594,
+        0.736
+      ],
+      [
+        0.025,
+        2.261
+      ],
+      [
+        -1.612,
+        1.331
+      ]
+    ],
+    "compressedBytes": 21963
+  },
+  "maple-gold": {
+    "source": "assets/source/maple-wind/gold-fox.blend",
+    "sha256": "b5bd2f5cc47d3dd8d88f05a67d5b02cd9a832eebef6b4a7288c299db1ffc1962",
+    "bones": 35,
+    "editableSubmeshes": 59,
+    "vertices": 1151,
+    "triangles": 2066,
+    "multiplyWeightedVerts": 27,
+    "actions": {
+      "attack": {
+        "frames": 8,
+        "movingOrPosedBones": 24
+      },
+      "break": {
+        "frames": 6,
+        "movingOrPosedBones": 21
+      },
+      "hit": {
+        "frames": 5,
+        "movingOrPosedBones": 21
+      },
+      "idle": {
+        "frames": 9,
+        "movingOrPosedBones": 20
+      },
+      "recover": {
+        "frames": 6,
+        "movingOrPosedBones": 21
+      },
+      "tell": {
+        "frames": 6,
+        "movingOrPosedBones": 23
+      },
+      "walk": {
+        "frames": 9,
+        "movingOrPosedBones": 21
+      }
+    },
+    "basis": "Blender +Z up / -Y forward -> Three +Y up / +Z forward",
+    "extent": [
+      [
+        -0.437,
+        0.437
+      ],
+      [
+        0.025,
+        1.645
+      ],
+      [
+        -1.078,
+        0.979
+      ]
+    ],
+    "compressedBytes": 21354
+  },
+  "sea-lantern": {
+    "source": "assets/source/maple-wind/sea-lantern.blend",
+    "sha256": "b741f02d25991f707c5f9518c4dabc480f7cfcd623fec294a2e75e97074e7d11",
+    "bones": 26,
+    "editableSubmeshes": 63,
+    "vertices": 1035,
+    "triangles": 1818,
+    "multiplyWeightedVerts": 0,
+    "actions": {
+      "attack": {
+        "frames": 8,
+        "movingOrPosedBones": 19
+      },
+      "break": {
+        "frames": 6,
+        "movingOrPosedBones": 19
+      },
+      "hit": {
+        "frames": 5,
+        "movingOrPosedBones": 19
+      },
+      "idle": {
+        "frames": 9,
+        "movingOrPosedBones": 19
+      },
+      "recover": {
+        "frames": 6,
+        "movingOrPosedBones": 19
+      },
+      "tell": {
+        "frames": 6,
+        "movingOrPosedBones": 19
+      },
+      "walk": {
+        "frames": 9,
+        "movingOrPosedBones": 19
+      }
+    },
+    "basis": "Blender +Z up / -Y forward -> Three +Y up / +Z forward",
+    "extent": [
+      [
+        -1.273,
+        1.292
+      ],
+      [
+        0.024,
+        2.767
+      ],
+      [
+        -0.652,
+        0.652
+      ]
+    ],
+    "compressedBytes": 19883
+  },
+  "moss-hopper": {
+    "source": "assets/source/morning-moss/moss-hopper.blend",
+    "sha256": "0025ea34f40b1692a5551a1faf9cd98da3358caa6a0ac9184a0b3ea8b31c9c1a",
+    "bones": 33,
+    "editableSubmeshes": 56,
+    "vertices": 1380,
+    "triangles": 2536,
+    "multiplyWeightedVerts": 32,
+    "actions": {
+      "attack": {
+        "frames": 10,
+        "movingOrPosedBones": 22
+      },
+      "hit": {
+        "frames": 10,
+        "movingOrPosedBones": 20
+      },
+      "hop": {
+        "frames": 10,
+        "movingOrPosedBones": 20
+      }
+    },
+    "basis": "Blender +Z up / -Y forward -> Three +Y up / +Z forward",
+    "extent": [
+      [
+        -0.989,
+        0.988
+      ],
+      [
+        -0.001,
+        2.691
+      ],
+      [
+        -0.924,
+        0.962
+      ]
+    ],
+    "compressedBytes": 24993
+  },
+  "moss-roller": {
+    "source": "assets/source/morning-moss/moss-roller.blend",
+    "sha256": "4ac62d77c2b84d74002f681f41346e5e9b357795fe322231e0068feb41c6c071",
+    "bones": 33,
+    "editableSubmeshes": 50,
+    "vertices": 1180,
+    "triangles": 2160,
+    "multiplyWeightedVerts": 0,
+    "actions": {
+      "attack": {
+        "frames": 10,
+        "movingOrPosedBones": 21
+      },
+      "hit": {
+        "frames": 10,
+        "movingOrPosedBones": 15
+      },
+      "roll": {
+        "frames": 10,
+        "movingOrPosedBones": 17
+      }
+    },
+    "basis": "Blender +Z up / -Y forward -> Three +Y up / +Z forward",
+    "extent": [
+      [
+        -1.1,
+        1.102
+      ],
+      [
+        -0.001,
+        2.01
+      ],
+      [
+        -0.982,
+        0.91
+      ]
+    ],
+    "compressedBytes": 19746
+  },
+  "bubble-shell": {
+    "source": "assets/source/moon-bell/clam.blend",
+    "sha256": "c3b8273d8dff8cd41877717608163cfe3d3305212934341df16974bb49fef02a",
+    "bones": 11,
+    "editableSubmeshes": 140,
+    "vertices": 3786,
+    "triangles": 7012,
+    "multiplyWeightedVerts": 0,
+    "actions": {
+      "attack": {
+        "frames": 9,
+        "movingOrPosedBones": 5
+      },
+      "hit": {
+        "frames": 7,
+        "movingOrPosedBones": 5
+      },
+      "idle": {
+        "frames": 10,
+        "movingOrPosedBones": 5
+      },
+      "move": {
+        "frames": 9,
+        "movingOrPosedBones": 6
+      },
+      "recover": {
+        "frames": 9,
+        "movingOrPosedBones": 5
+      },
+      "telegraph": {
+        "frames": 9,
+        "movingOrPosedBones": 5
+      }
+    },
+    "basis": "Blender +Z up / -Y forward -> Three +Y up / +Z forward",
+    "extent": [
+      [
+        -0.733,
+        0.733
+      ],
+      [
+        0.007,
+        1.169
+      ],
+      [
+        -0.614,
+        0.582
+      ]
+    ],
+    "compressedBytes": 52254
+  },
+  "scissor-crab": {
+    "source": "assets/source/moon-bell/shear.blend",
+    "sha256": "2bcdb3827d7b3c83722232934c57a35f94f5a4e1f587d86e131e3b99f71b816f",
+    "bones": 36,
+    "editableSubmeshes": 58,
+    "vertices": 1381,
+    "triangles": 2530,
+    "multiplyWeightedVerts": 0,
+    "actions": {
+      "attack": {
+        "frames": 8,
+        "movingOrPosedBones": 12
+      },
+      "hit": {
+        "frames": 7,
+        "movingOrPosedBones": 24
+      },
+      "idle": {
+        "frames": 10,
+        "movingOrPosedBones": 12
+      },
+      "move": {
+        "frames": 9,
+        "movingOrPosedBones": 22
+      },
+      "recover": {
+        "frames": 7,
+        "movingOrPosedBones": 12
+      },
+      "telegraph": {
+        "frames": 10,
+        "movingOrPosedBones": 12
+      }
+    },
+    "basis": "Blender +Z up / -Y forward -> Three +Y up / +Z forward",
+    "extent": [
+      [
+        -1.131,
+        1.009
+      ],
+      [
+        0.017,
+        1.265
+      ],
+      [
+        -0.557,
+        0.892
+      ]
+    ],
+    "compressedBytes": 24049
+  },
+  "bell-shell": {
+    "source": "assets/source/moon-bell/bellbeast.blend",
+    "sha256": "d50ef3eef7ddd10b53a3e93b2d3c9e3eb61c9e30dd43ecc47c60024e06375e89",
+    "bones": 20,
+    "editableSubmeshes": 30,
+    "vertices": 1232,
+    "triangles": 2342,
+    "multiplyWeightedVerts": 0,
+    "actions": {
+      "attack": {
+        "frames": 10,
+        "movingOrPosedBones": 11
+      },
+      "hit": {
+        "frames": 7,
+        "movingOrPosedBones": 11
+      },
+      "idle": {
+        "frames": 10,
+        "movingOrPosedBones": 11
+      },
+      "move": {
+        "frames": 9,
+        "movingOrPosedBones": 11
+      },
+      "recover": {
+        "frames": 8,
+        "movingOrPosedBones": 11
+      },
+      "telegraph": {
+        "frames": 10,
+        "movingOrPosedBones": 11
+      }
+    },
+    "basis": "Blender +Z up / -Y forward -> Three +Y up / +Z forward",
+    "extent": [
+      [
+        -0.708,
+        0.708
+      ],
+      [
+        -0.01,
+        1.205
+      ],
+      [
+        -0.619,
+        0.683
+      ]
+    ],
+    "compressedBytes": 18710
+  },
+  "echo-bat": {
+    "source": "assets/source/moon-bell/bat.blend",
+    "sha256": "de0470fc6b707aa26daedcb8a2cd669029025f6ff9c91b9cb44fd9c850f78cfe",
+    "bones": 16,
+    "editableSubmeshes": 20,
+    "vertices": 860,
+    "triangles": 1596,
+    "multiplyWeightedVerts": 18,
+    "actions": {
+      "attack": {
+        "frames": 9,
+        "movingOrPosedBones": 13
+      },
+      "hit": {
+        "frames": 7,
+        "movingOrPosedBones": 13
+      },
+      "idle": {
+        "frames": 9,
+        "movingOrPosedBones": 12
+      },
+      "move": {
+        "frames": 9,
+        "movingOrPosedBones": 13
+      },
+      "recover": {
+        "frames": 9,
+        "movingOrPosedBones": 13
+      },
+      "telegraph": {
+        "frames": 9,
+        "movingOrPosedBones": 13
+      }
+    },
+    "basis": "Blender +Z up / -Y forward -> Three +Y up / +Z forward",
+    "extent": [
+      [
+        -1.264,
+        1.264
+      ],
+      [
+        0.189,
+        1.248
+      ],
+      [
+        -0.322,
+        0.412
+      ]
+    ],
+    "compressedBytes": 15159
+  },
+  "leaf-tanuki": {
+    "source": "assets/source/maple-wind/leaf-tanuki.blend",
+    "sha256": "5d04915b220221e1de6206cd53ed1307b34c30ef9c56ae9e5e82396c1d8deb4e",
+    "bones": 28,
+    "editableSubmeshes": 30,
+    "vertices": 729,
+    "triangles": 1338,
+    "multiplyWeightedVerts": 18,
+    "actions": {
+      "attack": {
+        "frames": 8,
+        "movingOrPosedBones": 20
+      },
+      "hit": {
+        "frames": 5,
+        "movingOrPosedBones": 20
+      },
+      "idle": {
+        "frames": 9,
+        "movingOrPosedBones": 20
+      },
+      "recover": {
+        "frames": 6,
+        "movingOrPosedBones": 20
+      },
+      "tell": {
+        "frames": 6,
+        "movingOrPosedBones": 20
+      },
+      "walk": {
+        "frames": 9,
+        "movingOrPosedBones": 20
+      }
+    },
+    "basis": "Blender +Z up / -Y forward -> Three +Y up / +Z forward",
+    "extent": [
+      [
+        -0.428,
+        0.5
+      ],
+      [
+        0.021,
+        1.545
+      ],
+      [
+        -1.056,
+        0.933
+      ]
+    ],
+    "compressedBytes": 15034
+  },
+  "lantern-sprite": {
+    "source": "assets/source/maple-wind/lantern-spirit.blend",
+    "sha256": "157c41afcf7ae6ae29e5fce60c5f3fdcd182b04dc5ab85b0ab6da4965f423bc2",
+    "bones": 17,
+    "editableSubmeshes": 24,
+    "vertices": 556,
+    "triangles": 1016,
+    "multiplyWeightedVerts": 0,
+    "actions": {
+      "attack": {
+        "frames": 8,
+        "movingOrPosedBones": 11
+      },
+      "hit": {
+        "frames": 5,
+        "movingOrPosedBones": 11
+      },
+      "idle": {
+        "frames": 9,
+        "movingOrPosedBones": 11
+      },
+      "recover": {
+        "frames": 6,
+        "movingOrPosedBones": 11
+      },
+      "tell": {
+        "frames": 6,
+        "movingOrPosedBones": 11
+      },
+      "walk": {
+        "frames": 9,
+        "movingOrPosedBones": 11
+      }
+    },
+    "basis": "Blender +Z up / -Y forward -> Three +Y up / +Z forward",
+    "extent": [
+      [
+        -0.482,
+        0.53
+      ],
+      [
+        0.023,
+        1.823
+      ],
+      [
+        -0.458,
+        0.458
+      ]
+    ],
+    "compressedBytes": 9978
+  },
+  "paper-kite": {
+    "source": "assets/source/maple-wind/paper-kite.blend",
+    "sha256": "3b7eff500a8012bf6483d27d4307af98289c4f062b6f0145c38dfa0001490df3",
+    "bones": 12,
+    "editableSubmeshes": 11,
+    "vertices": 185,
+    "triangles": 298,
+    "multiplyWeightedVerts": 15,
+    "actions": {
+      "attack": {
+        "frames": 8,
+        "movingOrPosedBones": 7
+      },
+      "hit": {
+        "frames": 5,
+        "movingOrPosedBones": 7
+      },
+      "idle": {
+        "frames": 9,
+        "movingOrPosedBones": 7
+      },
+      "recover": {
+        "frames": 6,
+        "movingOrPosedBones": 7
+      },
+      "tell": {
+        "frames": 6,
+        "movingOrPosedBones": 7
+      },
+      "walk": {
+        "frames": 9,
+        "movingOrPosedBones": 7
+      }
+    },
+    "basis": "Blender +Z up / -Y forward -> Three +Y up / +Z forward",
+    "extent": [
+      [
+        -0.637,
+        1.181
+      ],
+      [
+        0.414,
+        1.442
+      ],
+      [
+        -0.28,
+        0.213
+      ]
+    ],
+    "compressedBytes": 4976
+  },
+  "wind-guard": {
+    "source": "assets/source/maple-wind/wind-guard.blend",
+    "sha256": "076d4ad45bad9ac6b963501f220c80f9b6194797e70de04b2e3ba583e3132701",
+    "bones": 22,
+    "editableSubmeshes": 28,
+    "vertices": 521,
+    "triangles": 930,
+    "multiplyWeightedVerts": 0,
+    "actions": {
+      "attack": {
+        "frames": 8,
+        "movingOrPosedBones": 16
+      },
+      "hit": {
+        "frames": 5,
+        "movingOrPosedBones": 16
+      },
+      "idle": {
+        "frames": 9,
+        "movingOrPosedBones": 16
+      },
+      "recover": {
+        "frames": 6,
+        "movingOrPosedBones": 16
+      },
+      "tell": {
+        "frames": 6,
+        "movingOrPosedBones": 16
+      },
+      "walk": {
+        "frames": 9,
+        "movingOrPosedBones": 16
+      }
+    },
+    "basis": "Blender +Z up / -Y forward -> Three +Y up / +Z forward",
+    "extent": [
+      [
+        -0.562,
+        0.786
+      ],
+      [
+        0.024,
+        1.897
+      ],
+      [
+        -0.71,
+        0.569
+      ]
+    ],
+    "compressedBytes": 11835
+  }
+}

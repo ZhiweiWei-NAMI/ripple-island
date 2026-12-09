@@ -1,0 +1,37 @@
+import type { Diary } from "../game/simulation";
+import type { HUD } from "../game/ui-store";
+import type { GameState } from "../game/contract";
+import type {
+  CampaignCommand,
+  ItemSlot,
+  Journey,
+} from "../game/campaign-types";
+import type { InputPort } from "./pointers";
+export interface PresentationMachine {
+  game: {
+    state: GameState;
+    diary(): Diary;
+    command?(
+      op: CampaignCommand,
+      id?: string | number,
+      slot?: ItemSlot,
+    ): boolean;
+    setQuality(v: "high" | "low"): unknown;
+    setMuted(v: boolean): unknown;
+    pause(v: boolean): unknown;
+    muted: boolean;
+    quality: "high" | "low";
+    tea: number;
+    message?: string;
+    messageUntil?: number;
+  };
+  keys: InputPort;
+  audio: { unlock(): unknown; setMuted(v: boolean): unknown };
+  start(): unknown;
+  pause(): unknown;
+  store(): Promise<unknown>;
+  restore(d: Diary): Promise<unknown>;
+}
+export type PresentationHUD = HUD;
+export const tuneName = (t: Journey["tone"]) =>
+  t === "wind" ? "疾风调" : "沉潮调";

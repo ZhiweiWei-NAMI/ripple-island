@@ -1,0 +1,905 @@
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useStore } from "zustand";
+import { hud, type Panel } from "../game/ui-store";
+import {
+  BOSS_NAMES,
+  ITEMS,
+  NAMES,
+  OUTER,
+  SKILLS,
+  SKILL_NAMES,
+  type CampaignCommand,
+  type ItemSlot,
+  type Journey,
+} from "../game/campaign-types";
+import { ActionFace, NearAction, Stick, type Face } from "./controls";
+import {
+  FACE_SLOTS,
+  bindOf,
+  keycap,
+  moveCaps,
+  padcap,
+  shortcut,
+} from "./bindings";
+import { Chart, portBearing } from "./Chart";
+import type { IslandId } from "../islands/contract";
+import { ARCHIPELAGO, ISLAND_ORDER } from "../islands/world";
+import { Icon } from "./icons";
+import { SaveJournal, Satchel } from "./Journal";
+import { PointerSlots, type Modality } from "./pointers";
+import { tuneName, type PresentationMachine } from "./models";
+import "./field.css";
+
+const limit = (n: number, a: number, b: number) =>
+  Math.max(a, Math.min(b, Number.isFinite(n) ? n : a));
+type Leaf = "home" | "chart" | "gear" | "settings";
+const pausePages: Record<Leaf, string> = {
+  home: "海岸手记",
+  chart: "群岛海图",
+  gear: "行囊与配装",
+  settings: "声音与画面",
+};
+const coarse = () =>
+  !!(
+    typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches
+  );
+function Meter({
+  title,
+  value,
+  max,
+  kind,
+}: {
+  title: string;
+  value: number;
+  max: number;
+  kind: string;
+}) {
+  const m = Math.max(1, Math.round(max)),
+    v = limit(Math.round(value), 0, m);
+  return (
+    <div className={"pf-meter-row pf-" + kind}>
+      <span>{title}</span>
+      <i
+        role="meter"
+        aria-label={title}
+        aria-valuenow={v}
+        aria-valuemin={0}
+        aria-valuemax={m}
+        aria-valuetext={v + " / " + m}
+      >
+        <s style={{ width: (100 * v) / m + "%" }} />
+      </i>
+      <b>{v}</b>
+    </div>
+  );
+}
+function Guide({ j }: { j?: Journey }) {
+  const rows = [
+    ["移动", moveCaps(), "键盘可用两套方向键；触屏左手推摇杆。"],
+    ["快跑 / 快航", keycap("run"), "步行或掌舵时按住；触屏把摇杆推满。"],
+    [
+      "挥击",
+      keycap("attack"),
+      j?.skills.includes("break")
+        ? "轻点挥击，长按蓄力后松开。"
+        : "轻点挥击。破壳重击解锁后可长按蓄力。",
+    ],
+    [
+      "闪避 / 滑翔",
+      keycap("dodge"),
+      "短按闪避。取得五枚钥印后，在起飞处或船上长按起飞；气流可回体力。",
+    ],
+    ["潮盾", keycap("guard"), "取得月贝岛钥印后，面向来招按住防守。"],
+    [
+      "互动",
+      keycap("interact"),
+      "只对身边出现名称的对象生效。没有对象时不会喝茶。",
+    ],
+    ["海盐柠檬茶", keycap("tea"), "受伤时按键或点右上茶杯。休息处可补给。"],
+    ["暂停", keycap("pause"), "可查看海图、换装、调整护佑，或备份游记。"],
+  ];
+  return (
+    <>
+      <p className="pf-intro-text">
+        左手掌方向，右手管动作。旋转设备不会重新开始。
+      </p>
+      <dl className="pf-guide">
+        {rows.map(([a, b, c]) => (
+          <div key={a}>
+            <dt>
+              {a} <kbd>{b}</kbd>
+            </dt>
+            <dd>{c}</dd>
+          </div>
+        ))}
+      </dl>
+      {j && j.skills.length > 0 && (
+        <details className="pf-skill-guide">
+          <summary>已学会的招式（{j.skills.length}）</summary>
+          <dl>
+            {j.skills.map((k) => (
+              <div key={k}>
+                <dt>{SKILL_NAMES[SKILLS.indexOf(k)]}</dt>
+                <dd>
+                  {
+                    {
+                      wind: "每第三次挥击带一道风弧。",
+                      tide: "面向攻击，在来招前举盾可弹反。",
+                      break: "按住攻击蓄力，松手向面前重击。",
+                      ember: "命中可攒枫叶；第三片触发余烬。",
+                      glide: "在起飞处或船上长按闪避。飞行中再轻点收伞。",
+                    }[k]
+                  }
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </details>
+      )}
+      <p className="pf-footnote">
+        手柄：左摇杆移动，{padcap("run")} 快跑；
+        {FACE_SLOTS.map(
+          (a, i) => padcap(a) + " " + ["挥击", "闪避", "防守", "互动"][i],
+        ).join("，")}
+        ；{padcap("tea")} 暖茶，{padcap("pause")} 暂停。菜单中用 Tab
+        移动焦点，Enter 确认。
+      </p>
+    </>
+  );
+}
+function useDeckFocus(active: boolean, token: string) {
+  const ref = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (!active || !ref.current) return;
+    const el = ref.current;
+    const focusable = () =>
+      Array.from(
+        el.querySelectorAll<HTMLElement>(
+          'button:not([disabled]),input:not([disabled]):not([hidden]),textarea:not([disabled]),select:not([disabled]),summary,[tabindex="0"]',
+        ),
+      ).filter((n) => n.getClientRects().length !== 0);
+    const handle = (e: KeyboardEvent) => {
+      if (e.key !== "Tab") return;
+      const all = focusable(),
+        a = all.at(0),
+        z = all.at(-1);
+      if (!a || !z) {
+        e.preventDefault();
+        el.focus();
+        return;
+      }
+      if (
+        e.shiftKey &&
+        (document.activeElement === a || document.activeElement === el)
+      ) {
+        e.preventDefault();
+        z.focus();
+      } else if (
+        !e.shiftKey &&
+        (document.activeElement === z || document.activeElement === el)
+      ) {
+        e.preventDefault();
+        a.focus();
+      }
+    };
+    const f = requestAnimationFrame(() => {
+      if (!el.contains(document.activeElement))
+        el.focus({ preventScroll: true });
+    });
+    el.addEventListener("keydown", handle);
+    return () => {
+      cancelAnimationFrame(f);
+      el.removeEventListener("keydown", handle);
+    };
+  }, [active, token]);
+  return ref;
+}
+function charterText(j: Journey) {
+  if (j.encounter === "field" && j.region === "arena")
+    return "练习对手 · 西侧双灯可返回主路。";
+  if (j.region === "arena") return "西侧双灯可返回岛上。";
+  if (j.ending === "postcard") return "灯塔已亮。慢慢逛，海风仍在。";
+  if (j.ending === "lit") return "灯已点亮，最后一张明信片等着你。";
+  if (j.travel === "glide") return "循气流调整方向；短按闪避键收伞。";
+  if (j.region === "sea") return "驶向木栈尽头的双浮标，进入两标之间后靠岸。";
+  if (j.keys.length === 5) return "带着五枚钥印前往中心灯塔。";
+  const next = OUTER[j.keys.length];
+  return "下一枚钥印 · " + NAMES[next];
+}
+/** All displayed resources and capabilities read the live campaign. This file never creates state, storage, clocks or a renderer of its own. */
+export function PaperPresentation({
+  machine: m,
+  view,
+}: {
+  machine: PresentationMachine | null;
+  view: ReactNode;
+}) {
+  const v = useStore(hud),
+    s = m?.game.state,
+    j = s?.journey,
+    h = s?.hero,
+    ctx = s?.context,
+    playing = !!m && v.panel === "playing";
+  const [page, setPage] = useState<Leaf>("home"),
+    [port, setPort] = useState<IslandId | null>(null),
+    [media, setMedia] = useState(coarse),
+    [, paint] = useState(0),
+    guideBack = useRef<Panel>("title"),
+    lastInput = useRef<Modality | null>(null);
+  const worldRef = useRef<HTMLDivElement>(null),
+    slots = useMemo(() => (m ? new PointerSlots(m.keys) : null), [m]);
+  const panel = (p: Panel) => hud.setState({ panel: p, feedback: "" }),
+    feedback = (t: string) => hud.setState({ feedback: t });
+  const start = () => {
+    setPage("home");
+    m?.start();
+    requestAnimationFrame(() =>
+      worldRef.current?.focus({ preventScroll: true }),
+    );
+  };
+  const guide = () => {
+    guideBack.current = v.panel;
+    panel("guide");
+  };
+  const back = () => {
+    if (v.panel === "guide") {
+      panel(guideBack.current);
+      return;
+    }
+    if (v.panel === "diary") {
+      panel("pause");
+      setPage("home");
+      return;
+    }
+    if (v.panel === "pause") {
+      if (page !== "home") {
+        setPage("home");
+        feedback("");
+      } else start();
+    }
+  };
+  const pausePage = (q: Leaf) => {
+    setPage(q);
+    m?.pause();
+  };
+  const dialog = useDeckFocus(!playing, [v.panel, page].join("/"));
+  useEffect(() => {
+    const mq = matchMedia("(pointer: coarse)"),
+      adapt = () => setMedia(coarse());
+    mq.addEventListener?.("change", adapt);
+    return () => mq.removeEventListener?.("change", adapt);
+  }, []);
+  useEffect(() => {
+    if (!playing || !m) return;
+    let prev = "";
+    const t = window.setInterval(() => {
+      const st = m.game.state,
+        jj = st.journey,
+        p = st.hero;
+      const k = [
+        jj?.room,
+        jj?.island,
+        jj?.travel,
+        jj?.encounter,
+        st.boss?.hp,
+        ...(st.adds || []).map((b) => b.hp),
+        jj?.keys.length,
+        jj?.teaMax,
+        jj?.crystals,
+        jj?.blessing,
+        jj?.ending,
+        jj?.equipment.weapon,
+        p.hp,
+        p.maxHp,
+        Math.round(p.stamina),
+        p.maxStamina,
+        m.game.tea,
+        st.context?.id,
+        st.context?.label,
+        Math.round(p.x * 2),
+        Math.round(p.z * 2),
+      ].join(":");
+      if (k !== prev) {
+        prev = k;
+        paint((n) => n + 1);
+      }
+    }, 160);
+    return () => window.clearInterval(t);
+  }, [playing, m]);
+  // Native pointer captures and retained actions are both dropped when the surface disappears.
+  useEffect(() => {
+    if (!playing) slots?.clear();
+    return () => slots?.clear();
+  }, [playing, slots]);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (bindOf(e.code) && !e.metaKey && !e.ctrlKey && playing)
+        lastInput.current = "keys";
+      if (
+        e.code === "Escape" &&
+        !e.repeat &&
+        !e.defaultPrevented &&
+        hud.getState().panel !== "playing"
+      ) {
+        e.preventDefault();
+        back();
+      }
+    };
+    const touch = (e: globalThis.PointerEvent) => {
+      if (e.pointerType === "touch" || e.pointerType === "pen")
+        lastInput.current = "touch";
+    };
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("pointerdown", touch, true);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("pointerdown", touch, true);
+    };
+  }, [v.panel, page, m, playing]);
+  const input: Modality =
+    v.input === "pad"
+      ? "pad"
+      : v.input === "touch" && lastInput.current !== "keys"
+        ? "touch"
+        : (lastInput.current ?? (media ? "touch" : "keys"));
+  const command = (
+    op: CampaignCommand,
+    id?: string | number,
+    slot?: ItemSlot,
+  ) => {
+    if (!m?.game.command) {
+      feedback("此处暂不能使用。");
+      return false;
+    }
+    const ok = m.game.command(op, id, slot);
+    paint((n) => n + 1);
+    const jj = m.game.state.journey;
+    let msg = "";
+    if (jj && ok) {
+      if (op === "tone") msg = "已切换为" + tuneName(jj.tone) + "。";
+      else if (op === "assist")
+        msg =
+          "顺风微澜已" +
+          (jj.assist ? "开启。落败时可积攒护佑。" : "关闭，护佑层数已清零。");
+      else if (
+        (op === "equip" || op === "hat" || op === "craft") &&
+        slot &&
+        typeof id === "number"
+      )
+        msg =
+          id < 0
+            ? "已摘下纸帽。"
+            : (op === "craft" ? "已制成" : "已换上") +
+              "「" +
+              ITEMS[slot][id] +
+              "」。";
+      else if (op === "awaken")
+        msg = "茶壶已经觉醒，暖茶补至 " + m.game.tea + "/" + jj.teaMax + "。";
+      else if (op === "postcard") msg = "明信片写好了。可以继续航行。";
+      else if (op === "volume")
+        msg = "音量 " + Math.round(jj.volume * 100) + "%。";
+    }
+    feedback(msg || (ok ? "已记入游记。" : "材料或条件不足，未消耗物品。"));
+    if (ok) void m.store();
+    return ok;
+  };
+  const menuDetail = (q: Leaf) => {
+    setPage(q);
+    feedback("");
+  };
+  const sea = j?.travel === "boat",
+    glide = j?.travel === "glide",
+    shield = !j || j.skills.includes("tide"),
+    charge = j?.skills.includes("break") ?? false,
+    wing = j?.skills.includes("glide") ?? false;
+  const title = j ? (sea ? "群岛海域" : NAMES[j.island]) : "晨苔岛",
+    room = j?.room || v.room;
+  const faces: Face[] = [
+    {
+      id: "attack",
+      label: charge ? "攻 / 蓄" : "挥击",
+      description: sea
+        ? "掌舵时不能挥击"
+        : charge
+          ? "轻按挥击，长按蓄力"
+          : "朝面前挥击",
+      active: !sea && !glide,
+      note: sea ? "掌舵中" : glide ? "滑翔中" : charge ? "长按蓄力" : undefined,
+    },
+    {
+      id: "dodge",
+      label: glide ? "收伞" : sea && wing ? "起飞" : wing ? "闪 / 滑" : "闪避",
+      description: sea
+        ? wing
+          ? "长按，从船上起飞"
+          : "五枚钥印后可从船上起飞"
+        : glide
+          ? "短按收伞，陆地落脚，海上回船"
+          : "短按闪避" + (wing ? "；在起飞处长按滑翔" : ""),
+      active: sea ? wing : true,
+      icon: glide || (sea && wing) ? "glide" : "dodge",
+      note: sea ? (wing ? "长按起飞" : "掌舵中") : glide ? "短按" : undefined,
+    },
+    {
+      id: "guard",
+      label: "潮盾",
+      description: !shield
+        ? "月贝岛钥印解锁"
+        : sea
+          ? "掌舵时不能举盾"
+          : "面向来招按住防守",
+      active: shield && !sea && !glide,
+      note: !shield
+        ? "月贝印解锁"
+        : sea
+          ? "掌舵中"
+          : glide
+            ? "滑翔中"
+            : undefined,
+    },
+    {
+      id: "interact",
+      label: ctx?.label || "互动",
+      description: ctx?.detail || "靠近可互动的对象才会生效",
+      active: !!ctx,
+      note: ctx ? undefined : "无对象",
+    },
+  ];
+  const settings = () => {
+    if (!m) return null;
+    return (
+      <>
+        <p className="pf-facts">
+          <span>声音 {m.game.muted ? "关" : "开"}</span>
+          <span>画质 {m.game.quality === "high" ? "精细" : "轻量"}</span>
+        </p>
+        <div className="pf-command-grid">
+          <button
+            onClick={() => {
+              m.game.setMuted(!m.game.muted);
+              m.audio.setMuted(m.game.muted);
+              hud.setState({ muted: m.game.muted });
+              void m.store();
+            }}
+          >
+            切换声音
+          </button>
+          <button
+            onClick={() => {
+              m.game.setQuality(m.game.quality === "high" ? "low" : "high");
+              hud.setState({ quality: m.game.quality });
+              void m.store();
+            }}
+          >
+            切换画质
+          </button>
+        </div>
+        {j && (
+          <label className="pf-volume">
+            音量{" "}
+            <input
+              aria-label="音量"
+              type="range"
+              min="0"
+              max="100"
+              step="5"
+              value={Math.round(j.volume * 100)}
+              onChange={(e) => command("volume", Number(e.target.value) / 100)}
+            />
+            <output>{Math.round(j.volume * 100)}%</output>
+          </label>
+        )}
+      </>
+    );
+  };
+  const noteActive =
+    !!m && !!m.game.message && s!.tick < (m.game.messageUntil ?? 0);
+  const liveNote =
+    s?.cue || s?.addCues?.length
+      ? ""
+      : noteActive
+        ? m?.game.message || ""
+        : ctx
+          ? j && ctx.detail === NAMES[j.island] + " · " + j.room
+            ? ctx.id === "dock"
+              ? "沿木栈走向岛内，或在这里扬帆。"
+              : ""
+            : ctx.detail
+          : j
+            ? port && j.travel === "boat"
+              ? portBearing(h!, port)
+              : charterText(j)
+            : v.hint;
+  const combatants = [...(s?.boss ? [s.boss] : []), ...(s?.adds || [])],
+    living = combatants.filter((p) => p.hp > 0);
+  const supply = !!h && h.hp > 0 && h.hp < h.maxHp && !!m && m.game.tea > 0,
+    tea = m?.game.tea ?? v.tea;
+  return (
+    <main
+      className={"pf-stage " + (input === "touch" ? "pf-touch" : "pf-fine")}
+      data-panel={v.panel}
+      data-input={input}
+    >
+      <div
+        className="pf-world"
+        aria-label="群岛游戏画面"
+        tabIndex={-1}
+        ref={worldRef}
+      >
+        {view}
+      </div>
+      {playing && s && h && m && slots && (
+        <section className="pf-overlay" aria-label="航行与游戏操作">
+          <div className="pf-vitals" data-avoid>
+            <div className="pf-place">
+              <Icon name={sea ? "boat" : "compass"} />
+              <div>
+                <strong id="room">{title}</strong>
+                <span>{room}</span>
+              </div>
+            </div>
+            <Meter title="生命" value={h.hp} max={h.maxHp} kind="hp" />
+            <Meter
+              title="体力"
+              value={h.stamina}
+              max={h.maxStamina}
+              kind="sp"
+            />
+          </div>
+          <div className="pf-tools" data-avoid>
+            <button
+              className="pf-tea"
+              data-tea={tea}
+              aria-keyshortcuts={shortcut("tea")}
+              aria-label={
+                "海盐柠檬茶 " +
+                tea +
+                " / " +
+                (j?.teaMax ?? 2) +
+                (supply ? "，喝一口" : "，现在无需饮用")
+              }
+              aria-disabled={!supply}
+              title={supply ? "喝一口海盐柠檬茶" : "生命已满或没有茶"}
+              onClick={() => {
+                if (supply) {
+                  m.keys.press("tea", input === "touch" ? "touch" : "keys");
+                  m.keys.release("tea");
+                }
+              }}
+            >
+              <Icon name="tea" />
+              <span>
+                <small>柠檬茶</small>
+                <b>
+                  {tea}/{j?.teaMax ?? 2}
+                </b>
+              </span>
+              <kbd>{input === "pad" ? padcap("tea") : keycap("tea")}</kbd>
+            </button>
+            {j && (
+              <span className="pf-money" aria-label={"晶石 " + j.crystals}>
+                <Icon name="crystal" />
+                <b>{j.crystals}</b>
+              </span>
+            )}
+            <button
+              className="pf-pause"
+              aria-label="暂停并打开手记"
+              title="暂停 · 操作说明"
+              aria-keyshortcuts={shortcut("pause")}
+              onClick={() => pausePage("home")}
+            >
+              <Icon name="pause" />
+              <kbd>{input === "pad" ? padcap("pause") : keycap("pause")}</kbd>
+            </button>
+          </div>
+          {j && (
+            <button
+              className="pf-mini"
+              data-avoid
+              aria-label="暂停并查看海图"
+              title="海图"
+              onClick={() => pausePage("chart")}
+            >
+              <Chart
+                journey={j}
+                marked={port}
+                at={j.region === "arena" ? ARCHIPELAGO[j.island].center : h}
+              />
+            </button>
+          )}
+          {living.length > 0 && (
+            <aside
+              className="pf-foe"
+              data-avoid
+              aria-label={
+                j?.encounter === "field" ? "练习对手状态" : "守卫状态"
+              }
+            >
+              <strong>
+                {j?.encounter === "field"
+                  ? j.room
+                  : j
+                    ? BOSS_NAMES[
+                        OUTER.indexOf(j.island as (typeof OUTER)[number])
+                      ] || "守卫"
+                    : "潮苔守卫"}
+              </strong>
+              <span>
+                {combatants.length > 1
+                  ? "尚有 " + living.length + " 位"
+                  : v.phase || "守卫"}{" "}
+                · {Math.ceil(living.reduce((n, p) => n + p.hp, 0))}/
+                {combatants.reduce((n, p) => n + p.maxHp, 0)}
+              </span>
+            </aside>
+          )}
+          {ctx && <NearAction id={ctx.id} label={ctx.label} input={input} />}
+          <div
+            className={"pf-note " + (noteActive ? "pf-notice" : "")}
+            data-avoid
+            aria-live="polite"
+            aria-atomic
+          >
+            {liveNote}
+          </div>
+          <div className="pf-left" data-avoid>
+            {input === "touch" ? (
+              <Stick
+                slots={slots}
+                mode={j?.travel || "foot"}
+                unlock={() => {
+                  m.audio.unlock();
+                }}
+              />
+            ) : (
+              <div className="pf-walk">
+                <span>
+                  <kbd>{input === "pad" ? "左摇杆" : moveCaps()}</kbd>{" "}
+                  {sea ? "掌舵" : glide ? "控制滑翔" : "移动"}
+                </span>
+                {!glide && (
+                  <span>
+                    <kbd>{input === "pad" ? padcap("run") : keycap("run")}</kbd>{" "}
+                    {sea ? "快航" : "快跑"}
+                  </span>
+                )}
+              </div>
+            )}
+          </div>
+          <div className="pf-faces" data-avoid aria-label="四个固定动作">
+            {faces.map((f) => (
+              <ActionFace key={f.id} face={f} input={input} slots={slots} />
+            ))}
+          </div>
+        </section>
+      )}
+      {!playing && (
+        <div className="pf-veil">
+          <section
+            ref={dialog}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="pf-menu-title"
+            tabIndex={-1}
+            className={"pf-sheet " + (v.panel === "title" ? "pf-cover" : "")}
+          >
+            <div className="pf-stamp">
+              <span />
+              <Icon name="compass" />
+              <span />
+            </div>
+            {v.panel === "title" && (
+              <>
+                <div className="pf-eyebrow">纸岛航海手记</div>
+                <h1 id="pf-menu-title">涟漪群岛</h1>
+                <p className="pf-intro-text">
+                  渡船泊在晨苔岛。沿着木栈桥走，
+                  <br />
+                  从第一枚钥印开始，去点亮海上的灯塔。
+                </p>
+                <button
+                  className="pf-primary"
+                  disabled={!m || v.loading}
+                  onClick={start}
+                >
+                  {v.loading
+                    ? "海风将至…"
+                    : v.resumed
+                      ? "继续游记"
+                      : "踏上旅途"}{" "}
+                  <span>↗</span>
+                </button>
+                <button className="pf-small-link" onClick={guide}>
+                  查看操作
+                </button>
+                <small className="pf-folio">群岛纪行 · 01</small>
+              </>
+            )}
+            {v.panel === "error" && (
+              <>
+                <div className="pf-eyebrow">航行条件</div>
+                <h2 id="pf-menu-title">暂时无法启程</h2>
+                <p>{v.error}</p>
+                <small>
+                  本文件可离线打开；请使用支持 WebGL 2 且启用硬件加速的浏览器。
+                </small>
+              </>
+            )}
+            {v.panel === "guide" && (
+              <>
+                <div className="pf-eyebrow">行旅便笺</div>
+                <h2 id="pf-menu-title">操作说明</h2>
+                <Guide j={j} />
+                <button className="pf-primary" onClick={back}>
+                  知道了
+                </button>
+              </>
+            )}
+            {v.panel === "diary" && m && (
+              <>
+                <div className="pf-eyebrow">航海手记</div>
+                <h2 id="pf-menu-title">管理游记</h2>
+                <SaveJournal m={m} feedback={feedback} />
+                <button className="pf-back" onClick={back}>
+                  返回手记
+                </button>
+              </>
+            )}
+            {v.panel === "pause" && m && (
+              <>
+                <div className="pf-eyebrow">
+                  {title} / {room}
+                </div>
+                <h2 id="pf-menu-title">{pausePages[page]}</h2>
+                {page === "home" && (
+                  <>
+                    <button className="pf-primary" onClick={start}>
+                      继续前行 <span>↗</span>
+                    </button>
+                    <div className="pf-command-grid">
+                      <button onClick={guide}>操作说明</button>
+                      <button onClick={() => menuDetail("chart")}>
+                        查看海图
+                      </button>
+                      <button onClick={() => menuDetail("gear")}>
+                        行囊与配装
+                      </button>
+                      <button onClick={() => panel("diary")}>管理游记</button>
+                    </div>
+                    {j && (
+                      <div className="pf-tunings">
+                        <div>
+                          <strong>武器双调</strong>
+                          <small>
+                            {j.tone === "wind"
+                              ? "疾风：挥击更强，快跑省力"
+                              : "沉潮：防守与回气更稳"}
+                          </small>
+                          <div className="pf-tabs">
+                            {(["wind", "tide"] as const).map((t) => (
+                              <button
+                                key={t}
+                                aria-pressed={j.tone === t}
+                                onClick={() => {
+                                  if (j.tone !== t) command("tone");
+                                }}
+                              >
+                                {tuneName(t)}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                        <div>
+                          <strong>顺风微澜</strong>
+                          <small>
+                            护佑 {j.blessing} / 3 层
+                            {j.assist && j.blessing > 0 ? " · 关闭会清零" : ""}
+                          </small>
+                          <button
+                            className="pf-switch"
+                            role="switch"
+                            aria-checked={j.assist}
+                            aria-label="顺风微澜护佑"
+                            onClick={() => command("assist")}
+                          >
+                            {j.assist ? "已开启" : "未开启"}
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                    {j?.ending === "lit" &&
+                      j.flags.includes("postcard-open") && (
+                        <div className="pf-postcard">
+                          <strong>给海风写张明信片</strong>
+                          <p>选一个印在卡片上的图案。</p>
+                          <div className="pf-command-grid">
+                            <button onClick={() => command("postcard", "boat")}>
+                              折纸船
+                            </button>
+                            <button onClick={() => command("postcard", "moss")}>
+                              苔跳怪
+                            </button>
+                          </div>
+                        </div>
+                      )}
+                    {j?.ending === "postcard" && (
+                      <p className="pf-feedback">
+                        寄出的明信片：
+                        {j.postcard === "boat" ? "折纸船" : "苔跳怪"}。
+                      </p>
+                    )}
+                    <button
+                      className="pf-small-link"
+                      onClick={() => menuDetail("settings")}
+                    >
+                      声音与画面
+                    </button>
+                  </>
+                )}
+                {page === "chart" && j && h && (
+                  <>
+                    <Chart
+                      journey={j}
+                      marked={port}
+                      at={
+                        j.region === "arena" ? ARCHIPELAGO[j.island].center : h
+                      }
+                      large
+                    />
+                    <label className="pf-course">
+                      标注泊位{" "}
+                      <select
+                        aria-label="标注泊位（只作航向指引）"
+                        value={port || ""}
+                        onChange={(e) =>
+                          setPort((e.target.value || null) as IslandId | null)
+                        }
+                      >
+                        <option value="">不标注</option>
+                        {ISLAND_ORDER.map((id) => (
+                          <option key={id} value={id}>
+                            {NAMES[id]}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <p>
+                      {port
+                        ? portBearing(
+                            j.region === "arena"
+                              ? ARCHIPELAGO[j.island].center
+                              : h,
+                            port,
+                          )
+                        : charterText(j)}
+                      <br />
+                      <small>
+                        {j.region === "arena"
+                          ? "当前在试场，亮点标出所在的岛。"
+                          : "亮点表示当前位置。"}{" "}
+                        空心圆是泊位。绕岸驶入木栈外端的双浮标之间，再互动上岸。虚线只标方向，不是航道。
+                      </small>
+                    </p>
+                  </>
+                )}
+                {page === "gear" && j && <Satchel j={j} call={command} />}
+                {page === "settings" && settings()}
+                {page !== "home" && (
+                  <button className="pf-back" onClick={back}>
+                    返回手记
+                  </button>
+                )}
+              </>
+            )}
+            {v.feedback && (
+              <p className="pf-feedback" role="status" aria-live="polite">
+                {v.feedback}
+              </p>
+            )}
+          </section>
+        </div>
+      )}
+    </main>
+  );
+}

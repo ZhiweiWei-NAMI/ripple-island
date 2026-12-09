@@ -1,0 +1,296 @@
+import * as T from 'three';
+import type {Pawn,GameState} from '../game/contract';
+import {PaperRig,P,p3,v3} from './PaperRig';
+import {HERO_SCALE} from './courier';import {WARDEN_SCALE} from './warden';
+const Y=new T.Vector3(0,1,0),X=new T.Vector3(1,0,0),ONE=new T.Vector3(0,0,1),TAU=Math.PI*2,RAD=Math.PI/180;
+const cl=(x:number,l=0,h=1)=>Math.min(h,Math.max(l,x)),sm=(x:number)=>{x=cl(x);return x*x*(3-2*x)},le=(a:number,b:number,t:number)=>a+(b-a)*t;
+const mod=(p:number,n=1)=>((p%n)+n)%n,angle=(a:number,b:number)=>mod(b-a+Math.PI,TAU)-Math.PI;
+const chase=(a:number,b:number,max:number)=>a+cl(angle(a,b),-max,max);
+function kc(keys:number[][],x:number){if(x<=keys[0][0])return keys[0][1];for(let j=1;j<keys.length;j++)if(x<=keys[j][0]){const a=keys[j-1],b=keys[j];return le(a[1],b[1],sm((x-a[0])/(b[0]-a[0])))}return keys[keys.length-1][1]}
+function vcurve(keys:[number,P][],x:number){const u=cl(x);for(let j=1;j<keys.length;j++)if(u<=keys[j][0]){const a=keys[j-1],b=keys[j];return v3(a[1]).lerp(v3(b[1]),sm((u-a[0])/(b[0]-a[0])))}return v3(keys[keys.length-1][1])}
+const bladeRestToForward=new T.Quaternion().setFromUnitVectors(new T.Vector3(.058,.018,1.498).normalize(),ONE);
+const qy=(r:number)=>new T.Quaternion().setFromAxisAngle(Y,r),qx=(r:number)=>new T.Quaternion().setFromAxisAngle(X,r);
+function rot(r:PaperRig,n:string,x=0,y=0,z=0){r.b[n].rotation.set(x*RAD,y*RAD,z*RAD,'YXZ')}
+function base(r:PaperRig,n:string){const b=r.b[n],p=b.parent as T.Bone;const par=Object.keys(r.b).find(k=>r.b[k]===p);return par?v3(r.station[n]).sub(v3(r.station[par])):v3(r.station[n])}
+const point=(o:T.Object3D)=>o.getWorldPosition(new T.Vector3());
+const worldq=(o:T.Object3D)=>o.getWorldQuaternion(new T.Quaternion());
+export function forceQ(b:T.Bone,q:T.Quaternion){b.quaternion.copy(worldq(b.parent!).invert().multiply(q));b.updateWorldMatrix(false,true)}
+function aim(b:T.Bone,child:T.Bone,target:T.Vector3){
+ const root=point(b),old=worldq(b),line=point(child).sub(root);if(line.lengthSq()<1e-10)return;
+ const dir=target.clone().sub(root);if(dir.lengthSq()<1e-10)return;const turn=new T.Quaternion().setFromUnitVectors(line.normalize(),dir.normalize());forceQ(b,turn.multiply(old));
+}
+/** Two-link IK in actual scene space. No hidden feet translated independently of bones. */
+export function chain(r:PaperRig,a:string,b:string,end:string,target:T.Vector3,pole:T.Vector3){
+ const top=r.b[a],low=r.b[b],joint=r.b[end];top.quaternion.identity();low.quaternion.identity();top.updateWorldMatrix(true,true);
+ const A=point(top),B=point(low),C=point(joint),dq=target.clone().sub(A),len=dq.length()||.00001,axis=dq.multiplyScalar(1/len),l1=A.distanceTo(B),l2=B.distanceTo(C),d=cl(len,Math.abs(l1-l2)+.0001,l1+l2-.0001);
+ const bend=pole.clone().addScaledVector(axis,-pole.dot(axis));if(bend.lengthSq()<.00001)bend.set(0,0,1).addScaledVector(axis,-axis.z);bend.normalize();
+ const along=(l1*l1-l2*l2+d*d)/(2*d),mid=A.clone().addScaledVector(axis,along).addScaledVector(bend,Math.sqrt(Math.max(0,l1*l1-along*along)));
+ aim(top,low,mid);aim(low,joint,A.clone().addScaledVector(axis,d));return Math.max(0,len-d);
+}
+function localToWorld(r:PaperRig,p:T.Vector3){return r.world.localToWorld(p)}
+const sides=['L','R'] as const;type Side=typeof sides[number];const sgn=(s:Side)=>s==='L'?1:-1;
+const center=(s:Side)=>new T.Vector3(sgn(s)*.15,.008,.045);
+type Foot={p:T.Vector3;start:T.Vector3;goal:T.Vector3;mode:'plant'|'swing'|'settle';yaw:number;lift:number;pitch:number;u0:number;age:number;initialLift:number;heel:boolean;serial:number};
+export class CourierPose{
+ private ft:Record<Side,Foot>={} as Record<Side,Foot>;private epoch=-1;private tick=-1;private x=0;private z=0;private yaw=0;private phase=0;private speed=0;private walking=false;private prev='idle';private born=0;private hipBase:T.Vector3;private rollBase:T.Vector3;private lockedYaw=0;private bank=0;private heldEvent=-1;private heldYaw=0;private sitting=0;private suspension=0;private airborne=false;private airMix=0;private travel:'ground'|'helm'|'glide'='ground';private bladeRest:T.Vector3;private helm=0;private kite=0;private guardKick=0;private guardEvent=-1;
+ constructor(public r:PaperRig){this.hipBase=base(r,'hips');this.rollBase=base(r,'roll');this.bladeRest=base(r,'blade');r.world.scale.setScalar(HERO_SCALE)}
+ private neutral(a:Pawn,s:Side,yaw=this.yaw){const p=center(s).multiplyScalar(HERO_SCALE);p.z+=.085*this.sitting;return p.applyAxisAngle(Y,yaw).add(new T.Vector3(a.x,a.y-HERO_SCALE*.008,a.z))}
+ private init(a:Pawn,S:GameState){
+  this.x=a.x;this.z=a.z;this.epoch=S.epoch;this.yaw=a.yaw;this.phase=.02;this.walking=false;this.speed=0;this.prev='idle';this.tick=-1;this.bank=0;this.heldEvent=-1;this.sitting=0;this.suspension=this.airMix=this.helm=this.kite=0;this.airborne=false;this.travel='ground';this.guardKick=0;this.guardEvent=-1;
+  for(const s of sides){const p=this.neutral(a,s);this.ft[s]={p,start:p.clone(),goal:p.clone(),mode:'plant',yaw:this.yaw,lift:0,pitch:0,u0:0,age:0,initialLift:0,heel:false,serial:0}}
+ }
+ private tickFeet(a:Pawn,dt:number,distance:number,moving:boolean){
+  const sc=HERO_SCALE,stride=1.04+.28*cl((this.speed-1.3)/3.1),stance=.39-.077*cl((this.speed-1.7)/2.8),ph0=this.phase; 
+  const ex=a.vx,ez=a.vz,ve=Math.hypot(ex,ez),dir=ve>.05?new T.Vector3(ex/ve,0,ez/ve):ONE.clone().applyAxisAngle(Y,this.yaw);
+  if(moving){
+   if(!this.walking){
+    const score=(s:Side)=>{const f=this.ft[s],d=f.p.clone().sub(this.neutral(a,s));return d.dot(dir)};
+    // Retain the boot nearest a forward plant; never force a leg jump on a restart.
+    this.phase=mod(score('L')>=score('R')?.05:.55);
+   }
+   this.phase+=distance/stride;
+   for(const s of sides){
+    const f=this.ft[s],p=mod(this.phase+(s==='R'?.5:0)),neutral=this.neutral(a,s),behind=Math.hypot(f.p.x-neutral.x,f.p.z-neutral.z);
+    // Shorten a stance on a real reversal/ice slide before its leg reaches full extension. The boot pushes off physically;
+    // the other foot takes load or both are genuinely in flight for part of a running stride. Never drag a locked sole.
+    const short=f.mode==='plant'&&behind>.285&&p>.027,wantSwing=p>stance||short||(f.mode==='swing'&&p>=f.u0);
+    if(wantSwing){
+     if(f.mode!=='swing'){f.mode='swing';f.start.copy(f.p);f.initialLift=f.lift;f.u0=cl(p-.006);f.goal.copy(f.p);f.age=0;f.serial++}
+     f.age+=dt;const u=cl((p-f.u0)/(1-f.u0||1));
+     const goal=this.neutral(a,s,this.yaw).addScaledVector(dir,Math.max(0,(1-p)+stance*.5)*stride);
+     if(f.age<=dt*1.05)f.goal.copy(goal);else f.goal.lerp(goal,1-Math.exp(-dt*14));
+     f.p.lerpVectors(f.start,f.goal,sm(u));f.lift=le(f.initialLift,0,sm(u))+.15*sc*Math.sin(Math.PI*u)**1.4*(1+.33*cl(this.speed/4));
+     f.pitch=kc([[0,32],[.20,43],[.53,10],[.81,-13],[1,-10]],u);f.yaw=chase(f.yaw,this.yaw,dt*(7+4*u));f.heel=f.pitch<0;
+    }else{
+     if(f.mode!=='plant'){f.mode='plant';if(f.age>.005){f.p.copy(f.goal);const dx=f.p.x-neutral.x,dz=f.p.z-neutral.z,rv=Math.hypot(dx,dz);
+       if(rv>.230){f.p.x=neutral.x+dx*.23/rv;f.p.z=neutral.z+dz*.23/rv}}
+      f.lift=0;f.serial++}
+     f.pitch=kc([[0,-10],[.09,0],[stance*.58,0],[stance,34]],p);f.heel=p<.095;f.age=0;f.lift=0;
+    }
+   }
+  }else{
+   // Set down the currently unloaded boot, then gather the other only after genuine contact transfer.
+   for(const s of sides){const f=this.ft[s];if(f.mode==='swing'){f.mode='settle';f.start.copy(f.p);f.goal.copy(this.neutral(a,s));f.age=0;f.initialLift=f.lift;f.serial++}}
+   if(sides.every(s=>this.ft[s].mode==='plant')){let sel:Side|null=null,mx=a.phase==='rest'?.028:.105;for(const s of sides){const f=this.ft[s],d=this.neutral(a,s).distanceTo(f.p);if(d>mx){mx=d;sel=s}}if(sel){const f=this.ft[sel];f.mode='settle';f.start.copy(f.p);f.goal.copy(this.neutral(a,sel));f.initialLift=0;f.age=0;f.serial++}}
+   for(const s of sides){const f=this.ft[s];if(f.mode==='settle'){f.age+=dt;const u=cl(f.age/.155);f.p.lerpVectors(f.start,f.goal,sm(u));f.lift=le(f.initialLift,0,sm(u))+.045*Math.sin(Math.PI*u)**2;f.pitch*=Math.exp(-dt*21);f.yaw=chase(f.yaw,this.yaw,dt*9);if(u>=1){f.mode='plant';f.lift=0;f.pitch=0;f.serial++}}else{f.pitch*=Math.exp(-dt*20);if(Math.abs(f.pitch)<.1)f.pitch=0}}
+  }
+  this.walking=moving;if(!Number.isFinite(this.phase))this.phase=ph0;
+ }
+ update(S:GameState,force=false){
+  const a=S.hero;if(this.epoch!==S.epoch||Math.hypot(a.x-this.x,a.z-this.z)>1.8)this.init(a,S);
+  if(this.tick===S.tick&&!force)return;const dt=this.tick<0?1/60:cl((S.tick-this.tick)/60,0,.10);this.tick=S.tick;
+  const r=this.r,t=S.elapsed,v=a.phase,was=this.prev,dist=Math.hypot(a.x-this.x,a.z-this.z);this.x=a.x;this.z=a.z;
+  // Optional v1 travel extension. Root altitude already *includes* the deck or glider height.
+  const mode=(a as Pawn&{locomotion?:'ground'|'helm'|'glide'}).locomotion??'ground',helm=mode==='helm',glide=mode==='glide',vehicle=helm||glide,disembark=this.travel!=='ground'&&!vehicle;
+  this.travel=mode;this.helm=le(this.helm,helm?1:0,1-Math.exp(-dt*18));this.kite=le(this.kite,glide?1:0,1-Math.exp(-dt*20));
+  r.b.blade.position.copy(this.bladeRest);
+  if(was!==v)this.born=0;else this.born+=dt;this.prev=v;
+  if(v==='dodge'&&was!=='dodge')this.lockedYaw=a.yaw;
+  const desired=(v==='attack'?a.attackYaw:v==='dodge'?this.lockedYaw:a.yaw);const oldYaw=this.yaw;
+  this.yaw=vehicle?desired:chase(this.yaw,desired,dt*(v==='attack'?22:v==='dodge'?38:17));this.bank=le(this.bank,cl(angle(oldYaw,this.yaw)/(dt||1)/12,-1,1),1-Math.exp(-dt*14));
+  r.world.position.set(a.x,a.y,a.z);r.world.rotation.y=this.yaw;r.world.visible=true;r.world.updateMatrixWorld(true);
+  this.speed=le(this.speed,(v==='dodge'?0:a.speed)||0,1-Math.exp(-dt*18));
+  if(a.hitFlash>0){for(let k=S.events.length-1;k>=0;k--){const e=S.events[k];if(e.target==='hero'&&e.kind==='hurt'){r.hitAt.value.set(e.x,e.y,e.z);break}}} 
+  if(S.events.length){const last=S.events[S.events.length-1].id;for(let k=S.events.length-1;k>=0;k--){const e=S.events[k];if(e.id<=this.guardEvent)break;
+   if(e.kind==='block'&&e.target==='hero'){this.guardKick=1;break}}this.guardEvent=last}
+  const load=this.guardKick;this.guardKick*=Math.exp(-dt*11.6);
+  let hitAge=a.progress||0;
+  if(a.poseHold>0&&v==='attack'){
+   const ev=S.events.slice().reverse().find(e=>e.epoch===S.epoch&&e.source==='hero'&&(e.kind==='hit'||e.kind==='interrupt')&&S.tick-e.tick<6);
+   const id=ev?.id??(-2-a.actionId);
+   if(this.heldEvent===id){this.yaw=this.heldYaw;r.world.rotation.y=this.yaw;r.world.updateMatrixWorld(true);r.hit.value=cl(a.hitFlash/.11);return}
+   // Compute the actual contacting tick before holding it; never freeze the precontact silhouette.
+   this.heldEvent=id;this.heldYaw=this.yaw;if(ev)hitAge=cl((a.phaseT-(S.tick-ev.tick))/Math.max(1,a.phaseDuration));
+  }else this.heldEvent=-1;
+  const inAir=glide||!helm&&!a.grounded&&a.y>.045&&v!=='dodge'&&v!=='dead';this.airMix=le(this.airMix,inAir?1:0,1-Math.exp(-dt*(inAir?13:21)));
+  if((was==='dodge'&&v!=='dodge'||this.airborne&&!inAir||disembark))for(const s of sides){const f=this.ft[s];f.mode='plant';f.lift=0;f.pitch=0;f.p.copy(this.neutral(a,s));f.yaw=this.yaw;f.serial++}
+  // Bench is real geometry with seat top y=.385 and front edge z=-.015. The actor root
+  // remains at the post-KCC support point; only the hips sit back over the front rail.
+  const arrived=S.journey?sm(1-(Math.max(0,a.speed-.11))/.95):sm((.47-Math.hypot(a.x-6.28,a.z-.15))/.34);
+  const seat=v==='rest'?sm((a.phaseT-12)/16)*sm((80-a.phaseT)/16)*arrived:0;
+  this.sitting=v==='rest'?seat:Math.max(0,this.sitting-dt*5.5);
+  const seated=this.sitting;
+  const teaAge=S.tick-(a.drinkTick??-10000);const sip=!vehicle&&['idle','walk','rest'].includes(v)&&teaAge>=0&&teaAge<24?kc([[0,0],[6,.85],[9,1],[15,1],[23,0]],teaAge):0;
+  const walks=(v==='walk'||v==='idle'||v==='attack'||v==='rest'&&a.phaseT<28)&&dist>.00035&&a.grounded;
+  this.airborne=inAir;
+  if(helm){for(const s of sides){const g=sgn(s),f=this.ft[s];f.mode='plant';f.lift=0;f.pitch=0;f.heel=false;f.yaw=this.yaw;
+    f.p.copy(this.neutral(a,s)).add(new T.Vector3(g*.064,0,g*.061).applyAxisAngle(Y,this.yaw))}this.walking=false}
+  else if(v!=='dodge'&&!inAir)this.tickFeet(a,dt,dist,walks);
+  let ph=mod(this.phase),step=Math.cos(TAU*ph),wave=Math.sin(TAU*ph),amp=vehicle?0:cl(this.speed/2.28),br=Math.sin(t*2.85);
+  const attack=v==='attack',heavy=attack&&a.phaseDuration===29,charging=v==='charge',guard=v==='guard',hurt=v==='hurt',dead=v==='dead',roll=v==='dodge',u=cl(hitAge),handed=a.variant?-1:1;
+  const cut=attack?kc([[0,-.22],[.23,-1],[.33,-.1],[.49,1],[.64,.86],[1,0]],u)*handed:0;
+  const loadCharge=charging?sm((a.phaseT+2)/14):heavy?kc([[0,1],[.26,1],[.45,.20],[.67,0],[1,0]],u):0;
+  const downCut=heavy?kc([[0,0],[.27,0],[.45,1],[.57,.88],[.80,.2],[1,0]],u):0;
+  const tuck=roll?kc([[0,.10],[.13,.55],[.31,1],[.65,1],[.84,.49],[1,.10]],u):0;
+  const recoil=hurt?Math.sin(Math.PI*Math.max(.02,u))**.62:0;
+  const turn=cl(this.bank,-1,1),osc=(amp*step),lift=amp*.022*Math.cos(4*Math.PI*(ph-.015)); 
+  r.b.roll.position.copy(this.rollBase);rot(r,'roll',roll?kc([[0,0],[.10,8],[.27,68],[.47,163],[.68,269],[.86,338],[1,360]],u):dead?72*sm(u):0,0,roll?-10*Math.sin(Math.PI*u):dead?14*sm(u):0);
+  r.b.hips.position.copy(this.hipBase).add(new T.Vector3(.018*osc,-.046-.066*amp+lift-(guard?.086+load*.052:0)-.047*Math.abs(cut)-.047*recoil-.085*tuck-.102*loadCharge-.087*downCut-.143/HERO_SCALE*seated-.082*this.helm-.035*this.kite,.004-.266/HERO_SCALE*seated));
+  rot(r,'hips',2+amp*3-4*recoil-4*seated,6.8*osc+7*cut,2.5*wave*amp);
+  rot(r,'spine',6+7*amp+(guard?13-10*load:0)+7*Math.abs(cut)-22*recoil+22*tuck-8*loadCharge+21*downCut+20*seated+11*this.helm+16*this.kite, -8.2*osc+17*cut-16*loadCharge+8*downCut,-4*turn+3*wave*amp-9*turn*this.kite);
+  rot(r,'chest',2+4*amp+(guard?5-7*load:0)-11*recoil+17*tuck-12*seated+.9*br,-7.6*osc+24*cut,3.5*turn-4*recoil);
+  // A side glance (~17 degrees at full profile), physical aperture, and separate cheek keep the true E/W distinct from the back.
+  const glance=-Math.sign(Math.sin(this.yaw))*Math.abs(Math.sin(this.yaw))**3*(attack?6:18);
+  rot(r,'head',-5-7*amp-4*Math.abs(Math.sin(this.yaw))+10*tuck-10*recoil+8*seated-9*this.kite,glance-14*cut+5*osc+5*sip,4*turn-5*tuck+.8*br-4*sip);
+  rot(r,'capeShoulder',-4-10*amp-8*tuck-10*seated-18*this.kite,3*osc-7*cut,3*turn);rot(r,'capeMid',-3-13*amp-8*tuck-11*seated-22*this.kite+4*Math.sin(4*Math.PI*ph-.7)*amp,5*Math.sin(TAU*ph-.6)*amp-9*cut-7*turn,3*wave*amp);
+  rot(r,'capeTip',-2-6*amp+8*Math.sin(4*Math.PI*ph-1.3)*amp+2*br,5*Math.sin(TAU*ph-1.1)*amp-5*turn);for(const s of sides){
+   const g=sgn(s);rot(r,'cape'+s,-3-4*amp+g*5*wave*amp+2*br,g*(1+3*amp)+3*turn,g*(1+4*amp));rot(r,'lapel'+s,2+amp*5,5*g+4*cut,g*(2+4*amp));
+   rot(r,'arm'+s,(-8+g*(42*step+8*wave))*amp+(guard?-49+9*load:0)+(-68-9*g)*tuck+10*recoil,g*3*amp,g*(8+7*amp+8*tuck));
+   rot(r,'elbow'+s,-13-amp*(29-g*13*step)-(guard?56+21*load:0)-59*tuck-18*recoil,3*g*amp,0);
+   rot(r,'hand'+s,-3-4*amp-7*tuck,g*4*amp);
+  }
+  // Tail when moving +Z lifts toward -Z. Downward rear bone rotates about +X when trailing, hence inverted relative to the leg pitch.
+  for(const s of ['capeShoulder','capeMid','capeTip','capeL','capeR'])r.b[s].rotation.x*=-1;
+  r.world.updateMatrixWorld(true);
+  if(roll||dead||inAir){
+   for(const s of sides){const g=sgn(s);rot(r,'thigh'+s,-(79+13*g)*tuck-(30+g*13)*this.airMix+this.kite*(24+g*5),0,5*g*tuck+g*(5+9*this.kite)*this.airMix);rot(r,'shin'+s,(129+6*g)*tuck+(53+g*12)*this.airMix);rot(r,'boot'+s,-35*tuck-22*this.airMix)}
+   r.world.updateMatrixWorld(true);
+   if(roll){let minimum=Infinity;for(const [n,margin] of [['head',.17],['hips',.11],['shinL',.07],['shinR',.07],['bootL',.09],['bootR',.09]] as [string,number][]){minimum=Math.min(minimum,point(r.b[n]).y-margin*HERO_SCALE)}
+    const liftFix=Math.max(0,a.y-minimum);r.b.roll.position.y+=liftFix/HERO_SCALE;r.world.updateMatrixWorld(true)}
+  }else{
+   const goals:Record<string,{ank:T.Vector3,q:T.Quaternion,fw:T.Vector3}>={};let drop=0;
+   for(const s of sides){const f=this.ft[s],cy=(f.heel?-.099:.199),pivotLocal=new T.Vector3(.15*sgn(s),.008,cy),fq=qy(f.yaw).multiply(qx(f.pitch*RAD));if(!walks&&f.pitch===0)f.heel=false;
+    const pivot=f.p.clone().add(pivotLocal.clone().sub(center(s)).multiplyScalar(HERO_SCALE).applyAxisAngle(Y,f.yaw));pivot.y=a.y+f.lift;
+    const ank=pivot.add(v3(r.station['boot'+s]).sub(pivotLocal).multiplyScalar(HERO_SCALE).applyQuaternion(fq));
+    const upper=r.b['thigh'+s],up=point(upper),L=(v3(r.station['thigh'+s]).distanceTo(v3(r.station['shin'+s]))+v3(r.station['shin'+s]).distanceTo(v3(r.station['boot'+s])))*HERO_SCALE-.001;
+    const hd=(up.x-ank.x)**2+(up.z-ank.z)**2;if(f.mode==='plant'){drop=Math.max(drop,up.y-ank.y-Math.sqrt(Math.max(.001,L*L-hd)))}
+    goals[s]={ank,q:fq,fw:new T.Vector3(.085*sgn(s),0,1).applyAxisAngle(Y,this.yaw)};
+   }
+   this.suspension+=cl(cl(drop,0,.115)-this.suspension,-dt*1.28,dt*1.84);
+   if(this.suspension>.0001){r.b.hips.position.y-=this.suspension/HERO_SCALE;r.b.hips.updateWorldMatrix(true,true)}
+   for(const s of sides){const go=goals[s];chain(r,'thigh'+s,'shin'+s,'boot'+s,go.ank,go.fw);forceQ(r.b['boot'+s],go.q)}
+  }
+  if(attack&&!heavy){
+   const s='R',hand=vcurve([[0,[-.34,1.02,.17]],[.19,[-.44,1.26,-.054]],[.33,[-.06,1.15,.357]],[.49,[.055,1.08,.297]],[.69,[-.094,1.02,.225]],[1,[-.328,.89,.155]]],u);
+   if(a.variant){hand.x=-.25-(hand.x+.25)*.56;hand.z+=.025}
+   const age=u*24,sg=a.variant?1:-1,reg=sm((age-3.6)/2.4)*sm((15-age)/4);
+   // During the six damaging ticks the *real palm* places the grip at the solver's (.26m) origin.
+   // Solve the elbow to an attached wrist offset; never relocate the sword independently to chase an enemy.
+   const target=localToWorld(r,hand),pole=new T.Vector3(-.96,-.27,-.03).applyAxisAngle(Y,this.yaw);
+   const palmQ=qy(a.attackYaw+sg*(age-8)*.112).multiply(qx(-.38)).multiply(new T.Quaternion().setFromAxisAngle(ONE,sg*.12));
+   const desiredGrip=new T.Vector3(a.x+.26*Math.sin(a.attackYaw),a.y+1.038-.012*sm((age-7)/4),a.z+.26*Math.cos(a.attackYaw));
+   const wristOffset=v3(r.station.blade).sub(v3(r.station.handR)).multiplyScalar(HERO_SCALE).applyQuaternion(palmQ);
+   target.lerp(desiredGrip.sub(wristOffset),reg); chain(r,'arm'+s,'elbow'+s,'hand'+s,target,pole);
+   if(reg>.0001)forceQ(r.b.handR,worldq(r.b.handR).slerp(palmQ,reg));
+   const off=vcurve([[0,[.32,1.02,.18]],[.2,[.24,1.23,.24]],[.35,[.39,1.11,.07]],[.55,[.45,1.01,-.02]],[1,[.315,.88,.13]]],u);
+   chain(r,'armL','elbowL','handL',localToWorld(r,off),new T.Vector3(.96,-.2,-.1).applyAxisAngle(Y,this.yaw));
+  }
+  // Heavy release is physically different from the ordinary flat sweep. Both hands raise the same existing
+  // weapon, then converge on a steep chop toward the *stored ground* mark at tick 13. No damage is inferred here.
+  let heavyPoint:T.Vector3|null=null;
+  if(charging||heavy){const age=heavy?u*29:0;
+   for(let i=S.events.length-1;heavy&&i>=0;i--){const e=S.events[i];if(e.epoch!==S.epoch)break;if(e.kind==='heavy-start'&&S.tick-e.tick<34){heavyPoint=new T.Vector3(e.x,e.y+.014,e.z);break}}
+   const n=ONE.clone().applyAxisAngle(Y,a.attackYaw),baseMark=heavyPoint??new T.Vector3(a.x+.68*n.x,a.y+.055,a.z+.68*n.z),
+    endY=baseMark.y+Math.sqrt(1.1814**2-.42**2),impactGrip=new T.Vector3(baseMark.x-.42*n.x,endY,baseMark.z-.42*n.z),
+    wind=new T.Vector3(-.18,1.13+.10*loadCharge,.032).applyAxisAngle(Y,a.attackYaw).add(r.world.position),
+    strike=heavy?kc([[0,0],[6,0],[10,.58],[13,1],[15,.94],[20,.56],[29,.03]],age):0,
+    gp=wind.lerp(impactGrip,strike),qw=qy(a.attackYaw-.30+.30*strike).multiply(qx(-.95+.67*strike));
+   for(const s of ['R','L'] as const){const g=sgn(s),offset=new T.Vector3(g*.015,-.047,.038).multiplyScalar(HERO_SCALE).applyQuaternion(qw),
+    want=gp.clone().add(new T.Vector3(s==='L'?.056:0,s==='L'?-.021:0,s==='L'?-.062:0).applyAxisAngle(Y,a.attackYaw)).sub(offset);
+    chain(r,'arm'+s,'elbow'+s,'hand'+s,want,new T.Vector3(g*.88,-.16,-.26).applyAxisAngle(Y,a.attackYaw));forceQ(r.b['hand'+s],qw)}
+  }
+  if(seated>.005&&!attack){for(const s of sides){const g=sgn(s),wrist=r.b['hand'+s],idle=point(wrist),knee=point(r.b['shin'+s]);
+   const lap=knee.add(new T.Vector3(g*.018,.158+(.012*br),.015).applyAxisAngle(Y,this.yaw));
+   chain(r,'arm'+s,'elbow'+s,'hand'+s,idle.lerp(lap,seated),new T.Vector3(g*.82,-.35,-.50).applyAxisAngle(Y,this.yaw))}}
+  if(sip>.001){ // Only a successful, real tea use supplies drinkTick. Left-handed prop never alters the physical blade.
+   const mouth=r.b.head.localToWorld(new T.Vector3(.047,.117,.27)),joint=r.b.handL,near=mouth.add(new T.Vector3(.022,-.082,.038).applyAxisAngle(Y,this.yaw)),target=point(joint).lerp(near,sip);
+   chain(r,'armL','elbowL','handL',target,new T.Vector3(.94,-.20,.03).applyAxisAngle(Y,this.yaw));const qe=qy(this.yaw).multiply(qx(-.14-.45*sip));forceQ(joint,worldq(joint).slerp(qe,sip))}
+  // Both palms and the item sockets coincide, whether the boat is stopped or turning.
+  // Arms use true two-link geometry; no hull, wheel, sail, ropes or new hero is generated here.
+  if(vehicle){for(const s of sides){const g=sgn(s),weight=helm?this.helm:this.kite;
+   const localGrip=helm?new T.Vector3(g*.19,.83+g*.035*turn,.24+g*.030*turn):new T.Vector3(g*.29,1.19-g*.07*turn,.10);
+   const q=qy(this.yaw).multiply(qx(helm?-.85:-1.30)).multiply(new T.Quaternion().setFromAxisAngle(ONE,g*(helm?.27:.36)));
+   const palmOff=new T.Vector3(g*.015,-.047,.038).multiplyScalar(HERO_SCALE).applyQuaternion(q);
+   const wr=localGrip.applyAxisAngle(Y,this.yaw).add(r.world.position).sub(palmOff),joint=r.b['hand'+s],orig=point(joint);
+   chain(r,'arm'+s,'elbow'+s,'hand'+s,orig.lerp(wr,weight),new T.Vector3(g*(helm?.70:1),helm?-.40:.19,-.30).applyAxisAngle(Y,this.yaw));
+   forceQ(joint,worldq(joint).slerp(q,weight));}}
+  // The 6–11 tick damaging window uses the same signed sweep as the solver. No target seeking in this renderer.
+  let bladeYaw=this.yaw-.50,elev=58,unfold=0,bladeBank=-.20;
+  if(charging||heavy){const age=u*29,pointHeavy=heavyPoint??new T.Vector3(a.x+Math.sin(a.attackYaw)*.68,a.y+.055,a.z+Math.cos(a.attackYaw)*.68);
+   if(charging){unfold=sm((a.phaseT+2)/8);bladeYaw=a.attackYaw-.64;elev=le(63,89,loadCharge);bladeBank=.6}
+   else{const k=kc([[0,0],[6,0],[10,.53],[13,1],[15,.98],[18,.75],[24,.22],[29,0]],age),P=pointHeavy.sub(point(r.b.blade)),
+      targetYaw=Math.atan2(P.x,P.z),targetElev=Math.atan2(P.y,Math.hypot(P.x,P.z))/RAD;
+    bladeYaw=a.attackYaw-.64+angle(a.attackYaw-.64,targetYaw)*k;elev=le(82,targetElev,k);unfold=kc([[0,1],[18,1],[29,.0]],age);bladeBank=.61-.39*k}
+  }else if(attack){const age=u*24,sg=a.variant?1:-1;bladeYaw=a.attackYaw+sg*(age>=6&&age<=11?(age-8)*.29:kc([[0,-.32],[4,-1.16],[6,-.58],[11,.87],[14,1.16],[19,.62],[24,-.39]],age));
+   elev=kc([[0,49],[4,59],[6,6],[8,3],[11,4],[15,27],[20,42],[24,55]],age);unfold=kc([[0,0],[2,0],[5.8,1],[13.5,1],[20,.08],[24,0]],age);bladeBank=sg*kc([[0,.25],[5,.64],[8,-.27],[12,-.69],[24,-.15]],age)
+  }else if(seated>0){bladeYaw=this.yaw+le(-.50,1.24,seated);elev=le(58,18,seated);bladeBank=le(-.20,.5,seated)}else if(guard){bladeYaw=this.yaw-.66+.17*load;elev=69+11*load;unfold=.18}
+  else if(roll){bladeYaw=this.yaw-.46;elev=37;unfold=0}
+  rot(r,'bladeLeaf',0,169*(1-unfold),0);
+  if(vehicle){ // The one existing folded blade is carried at its actual sheath while both hands are occupied.
+   const t=helm?this.helm:this.kite,at=point(r.named['moss.hero.travel.sheath']),hand=r.b.handR;
+   const bound=hand.worldToLocal(at);r.b.blade.position.lerp(bound,t);bladeYaw=this.yaw-2.63;elev=39;bladeBank=.82;
+  }
+  if(!roll){const ori=qy(bladeYaw).multiply(qx(-elev*RAD)).multiply(new T.Quaternion().setFromAxisAngle(ONE,bladeBank)).multiply(bladeRestToForward);forceQ(r.b.blade,ori)}else rot(r,'blade',-18,-36,-17);
+  r.hit.value=cl(a.hitFlash/.12);r.brk.value=0;r.world.updateMatrixWorld(true);
+  r.world.userData.motion={phase:v,gait:mod(this.phase),heading:this.yaw,feet:sides.map(s=>({side:s,mode:inAir?'flight':helm?'deck':this.ft[s].mode,patch:this.ft[s].heel?'heel':'toe',ordinal:this.ft[s].serial,expected:p3(this.ft[s].p),lift:this.ft[s].lift})),fold:unfold,seated,sip,locomotion:mode};
+ }
+}
+export class WardenPose{
+ private epoch=-1;private tick=-1;private yaw=0;private ph=0;private x=0;private z=0;private torsoBase:T.Vector3;private hookRestQ=new T.Quaternion();private swing=0;private swingV=0;private lastHand=new T.Vector3();private lastHandV=new T.Vector3();private eventSeen=-1;private br=0;private hitSide=1;private lastDamage=false;private impact=0;private pushX=0;private pushZ=1;
+ constructor(public r:PaperRig){r.world.scale.setScalar(WARDEN_SCALE);this.torsoBase=base(r,'core')}
+ update(S:GameState,force=false){
+  const a=S.boss,r=this.r;if(!a){r.world.visible=false;this.epoch=-1;return}
+  if(this.epoch!==S.epoch||!r.world.visible){this.epoch=S.epoch;this.tick=-1;this.yaw=a.yaw;this.x=a.x;this.z=a.z;this.ph=0;this.swing=this.swingV=0;this.eventSeen=-1;this.lastDamage=false;this.impact=0;this.br=0;this.lastHand.set(0,0,0);this.lastHandV.set(0,0,0)}r.world.visible=true;
+  if(this.tick===S.tick&&!force)return;const dt=this.tick<0?1/60:cl((S.tick-this.tick)/60,0,.1);this.tick=S.tick;
+  for(const e of S.events){if(e.epoch===S.epoch&&e.id>this.eventSeen){if(e.target==='boss'&&e.source==='hero'){
+     if(e.kind==='parry'||e.kind==='interrupt'){this.br=1;this.hitSide=e.nx===0?1:Math.sign(e.nx)}
+     if(e.kind==='parry')this.lastDamage=false;
+     else if(e.kind==='hit'||e.kind==='interrupt'){this.lastDamage=true;this.impact=1;this.pushX=e.nx;this.pushZ=e.nz;r.hitAt.value.set(e.x,e.y,e.z)}
+    }this.eventSeen=e.id}}
+  this.br*=Math.exp(-dt*3.5);r.hit.value=this.lastDamage?cl(a.hitFlash/.14):0;r.brk.value=this.br;
+  const dirFixed=['windup','active'].includes(a.phase),old=this.yaw;this.yaw=chase(this.yaw,dirFixed?a.attackYaw:a.yaw,dt*(dirFixed?7:3.8));
+  r.world.position.set(a.x,a.y,a.z);r.world.rotation.y=this.yaw;const t=S.elapsed,u=cl(a.progress||0),pass=a.phase,slam=S.bossMove!=='sweep',pol=a.variant?-1:1;
+  const dist=Math.hypot(a.x-this.x,a.z-this.z);this.ph+=dist/.98;this.x=a.x;this.z=a.z;
+  let speed=cl(a.speed/2.48),float=Math.sin(t*2.18),wave=Math.sin(this.ph*Math.PI),gust=3.2*float+9*speed,coil=0,open=.28+speed*.17,shell=0,lampReach=.23,cross=0,lean=3.4+speed*10,knee=0,head=0,headYaw=0,roll=0,bodyYaw=0,drop=0,fold=0,tilt=0,dropLamp=0;
+  if(pass==='windup'){
+   coil=sm(u);if(slam){open=le(.38,.12,coil);shell=coil;lampReach=le(.30,-.59,coil);lean=le(5,-13,coil);knee=le(0,.11,coil);head=le(0,-9,coil);gust+=14*coil;bodyYaw=-13*coil;tilt=-5*coil;}
+   else{open=le(.4,.91,coil);shell=.34*coil;lampReach=le(.33,.65,coil);cross=-.84*coil*pol;lean=le(3,-6,coil);roll=6*coil*pol;headYaw=-21*coil*pol;bodyYaw=-25*coil*pol;gust+=22*coil}
+  }else if(pass==='active'&&slam){
+   const age=u*26;open=kc([[0,.13],[8,.89],[12,1],[18,.32],[23,.49],[26,.55]],age);shell=kc([[0,.76],[8,.22],[12,.09],[18,.56],[26,.31]],age);
+   lampReach=kc([[0,-.60],[8,-.76],[12,-.69],[16,.24],[18,1.08],[21,.98],[26,.63]],age);
+   lean=kc([[0,-13],[10,-19],[14,12],[18,41],[21,34],[26,19]],age);head=kc([[0,-7],[12,-13],[18,14],[26,9]],age);
+   gust+=kc([[0,12],[10,49],[17,52],[19,-36],[24,-13],[26,-4]],age);drop=kc([[0,0],[14,0],[18,-.16],[26,-.06]],age);tilt=8*Math.sin(Math.PI*u); 
+  }else if(pass==='active'){
+   const age=u*18;open=kc([[0,.91],[5,.98],[10,1.03],[15,.86],[18,.69]],age);
+   cross=pol*kc([[0,-.85],[4,-1],[8,0],[12,1.09],[15,1.14],[18,.86]],age);lean=12+7*Math.sin(Math.PI*u);bodyYaw=29*cross;roll=8*cross;headYaw=-10*cross;
+   gust+=12+13*Math.sin(Math.PI*u);lampReach=.69+.30*Math.sin(Math.PI*u);drop=-.043;
+  }else if(pass==='recover'){
+   const ease=sm(u);open=le(slam?.55:.74,.28,ease);shell=le(slam?.31:.08,0,ease);lampReach=le(slam?.65:.62,.23,ease);lean=le(slam?20:14,3.4,ease);cross=slam?0:pol*.79*(1-ease);bodyYaw=23*cross;roll=5*cross;gust+=10*Math.sin(Math.PI*u*2)*(1-ease);drop=le(slam?-.07:0,0,ease)
+  }else if(pass==='hurt'){
+   const h=kc([[0,.62],[.14,1],[.38,.77],[1,0]],u);lean=-23*h;bodyYaw=16*this.hitSide*h;roll=10*this.hitSide*h;open=.33+.81*h;lampReach=.13-.38*h;drop=-.19*h;head=-14*h;gust+=31*h;fold=.65*h;
+  }else if(pass==='dead'){
+   const h=sm(u);lean=39*h;roll=-26*h;open=le(.65,.12,h);lampReach=.24-.65*h;drop=-.68*h;head=21*h;gust+=16*Math.sin(Math.PI*u)-12*h;fold=.82*h;
+  }
+  // A damaging edge physically folds the struck torso/near mantle. The local bruise is not a substitute for this recoil;
+  // ordinary taps don't commandeer the actual AI clock or erase the shape of a simultaneous telegraph.
+  const hit=this.impact*(pass==='dead'?1-sm(u/.30):1),sideHit=this.pushX*Math.cos(this.yaw)-this.pushZ*Math.sin(this.yaw),
+    frontHit=this.pushX*Math.sin(this.yaw)+this.pushZ*Math.cos(this.yaw),over=pass==='dead'?sm(u):0;
+  lean-=12*frontHit*hit;bodyYaw-=9*sideHit*hit;roll+=9*sideHit*hit;head+=5*frontHit*hit;drop-=.035*hit;open+=.110*hit;
+  this.impact*=Math.exp(-dt*11.5);if(this.impact<.003)this.impact=0;
+  const drift=cl(angle(old,this.yaw)/(dt||1),-3.0,3.0);
+  r.b.core.position.copy(this.torsoBase).add(new T.Vector3(.031*wave*speed,drop+.038*float+.033*speed*Math.sin(this.ph*Math.PI*2)-knee,0));
+  rot(r,'core',lean*.35+42*over,bodyYaw*.29,roll*.48-8*over+2.7*wave*speed);rot(r,'waist',lean*.37,bodyYaw*.37,roll*.31+drift*.95);rot(r,'sternum',lean*.28,bodyYaw*.34,roll*.23-drift*.60);
+  rot(r,'neck',head*.65-lean*.28,headYaw*.33,-roll*.24);rot(r,'mask',head*.35-lean*.20,headYaw*.67+Math.sin(t*1.7)*1.8, -roll*.21);rot(r,'crown',-5+float*2,0,roll*.15);
+  rot(r,'hem',-5-speed*9-gust*.13,bodyYaw*-.2+drift*4,.9*float+roll*.22);rot(r,'train',speed*9+gust*.35,bodyYaw*-.28+drift*3,roll*.43);
+  for(const s of sides){const g=sgn(s);rot(r,'shoulderFold'+s,8+gust*.37,-g*(4+open*11-shell*6),g*(3+16*open-19*shell+Math.max(0,g*sideHit)*10*hit));rot(r,'mantle'+s,5+gust*.40+g*2*float,-g*(5+12*open-9*shell)+bodyYaw*-.17,g*(2+11*open-shell*15));rot(r,'outerWing'+s,3+gust*.40+5*Math.sin(t*3-.8+g*.24),g*open*14+drift*5,g*(5+open*12-fold*24));
+   rot(r,'locks'+s,-2-gust*.13,bodyYaw*-.25+5*Math.sin(t*2+.25*g),g*(3+open*5));rot(r,'longLock'+s,gust*.25+3*Math.sin(t*2-.6),bodyYaw*-.24+drift*4,g*(open*5-fold*12));
+   rot(r,'skirt'+s,8+gust*.31+g*4*wave*speed,bodyYaw*-.22+g*(3+open*8),g*(3+open*5+fold*8));rot(r,'skirtTail'+s,12+gust*.24+g*3*Math.sin(t*2.6+.7*g),g*(5+8*open)+drift*4.1,g*(4+6*open+11*fold));
+   rot(r,'shoulder'+s,-9-10*open,0,g*(8+open*12));rot(r,'forearm'+s,-16-8*open,0,0);rot(r,'palm'+s,-5);
+  }
+  r.world.updateMatrixWorld(true);
+  // Lamp wrist actually rises toward the head during the tell; then shoulder/elbow rotate the physical lantern from that stored pose into the strike.
+  const h0=P3(-.536,1.569,.39),hRaise=P3(-.548,2.365,.245),hStrike=P3(-.28,1.388,.684);
+  const lamp=lampReach>=0?v3(h0).lerp(v3(hStrike),cl(lampReach)):v3(h0).lerp(v3(hRaise),cl(-lampReach/.76));
+  lamp.x+=cross*.389;lamp.y+=cross*.05;lamp.z+=Math.abs(cross)*.09;lamp.y-=dropLamp;
+  chain(r,'shoulderR','forearmR','palmR',localToWorld(r,lamp),new T.Vector3(-.8,.17,-.3).applyAxisAngle(Y,this.yaw));
+  const left=v3(P3(.54+open*.18,1.55+open*.43-.06*fold,.17-.23*open+.09*cross));chain(r,'shoulderL','forearmL','palmL',localToWorld(r,left),new T.Vector3(.86,.13,-.19).applyAxisAngle(Y,this.yaw));
+  const hand=point(r.b.hook);if(this.lastHand.lengthSq()<1e-8)this.lastHand.copy(hand);
+  if(dt>.0002){const hv=hand.clone().sub(this.lastHand).multiplyScalar(1/dt),acc=hv.clone().sub(this.lastHandV).multiplyScalar(1/dt);
+   const tangent=new T.Vector3(Math.cos(this.yaw),0,-Math.sin(this.yaw));const impulse=cl(-acc.dot(tangent)*.16,-17,17);
+   this.swingV+=(impulse-31*this.swing-6.0*this.swingV)*dt;this.swing=cl(this.swing+this.swingV*dt,-.58,.58);this.lastHand.copy(hand);this.lastHandV.copy(hv)}
+  // Suspension remains globally downward. No light appears detached from its cage or follows a screen-space target.
+  this.hookRestQ.copy(qy(this.yaw+cross*.22)).multiply(qx(gust*.0018)).multiply(new T.Quaternion().setFromAxisAngle(ONE,this.swing));forceQ(r.b.hook,this.hookRestQ);r.world.updateMatrixWorld(true);if(this.br>.004)r.b.palmR.getWorldPosition(r.braceAt.value);
+  r.world.userData.motion={phase:pass,ability:S.bossMove,progress:u,shell,open,lanternPendulum:this.swing,clothLag:gust,damageFlash:r.hit.value};
+ }
+}
+function P3(x:number,y:number,z:number):P{return[x,y,z]}

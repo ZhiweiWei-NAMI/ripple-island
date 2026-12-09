@@ -1,0 +1,5 @@
+// Dev-only direct derivation from the central collision field. Fills a linear world-seabed R8 tile.
+import fs from'node:fs';import{ARCHIPELAGO,signedLand,SEA_BOUNDS as B,SEA_REEFS}from'../world.ts';const W=448,H=432,w=B.maxX-B.minX,h=B.maxZ-B.minZ,d=new Uint8Array(W*H);
+for(let j=0;j<H;j++)for(let i=0;i<W;i++){let p={x:B.minX+(i+.5)*w/W,z:B.minZ+(j+.5)*h/H},v=3.4;for(let a of Object.values(ARCHIPELAGO)){let b=a.bounds;if(p.x<b.minX-3.5||p.x>b.maxX+3.5||p.z<b.minZ-3.5||p.z>b.maxZ+3.5)continue;v=Math.min(v,signedLand(a,p));}for(let r of SEA_REEFS)v=Math.min(v,Math.hypot(p.x-r.x,p.z-r.z)-r.r);d[j*W+i]=Math.max(0,Math.min(255,Math.round(v*85)));}
+let bytes=[];for(let i=0;i<d.length;){let j=i+1;while(j<d.length&&j-i<255&&d[j]===d[i])j++;bytes.push(j-i,d[i]);i=j;}
+fs.writeFileSync(new URL('./sea-depth.ts',import.meta.url),'// Offshore depth, R8; generated from measured nav/shore geometry, not a painted sea image.\nexport const SEA_R8_W='+W+',SEA_R8_H='+H+';export const SEA_RLE="'+Buffer.from(bytes).toString('base64')+'";\n');

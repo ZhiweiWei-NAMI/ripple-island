@@ -1,0 +1,162 @@
+{
+  "ake": {
+    "source": "assets/source/harbor/ake-hermit-mender.blend",
+    "sha256": "aded66a9570a2109b6c57abcb54b60d08a2df7a64b383ed9f09f88d273e0d9f8",
+    "bones": 39,
+    "editableSubmeshes": 78,
+    "originalTriangles": 27177,
+    "vertices": 2105,
+    "triangles": 3810,
+    "multiplyWeightedVerts": 0,
+    "actions": {
+      "idle": {
+        "frames": 10,
+        "movingOrPosedBones": 28
+      }
+    },
+    "basis": "Blender +Z up / -Y forward -> Three +Y up / +Z forward",
+    "extent": [
+      [
+        -0.824,
+        0.823
+      ],
+      [
+        -0.01,
+        1.797
+      ],
+      [
+        -1.164,
+        1.733
+      ]
+    ],
+    "compressedBytes": 34916
+  },
+  "frog": {
+    "source": "assets/source/npc/dozy-frog.blend",
+    "sha256": "df5ce4b0361d54ea8cf3032f68d6c0839452bfcd1391bcd8e3fa0cb3d7817c35",
+    "bones": 23,
+    "editableSubmeshes": 61,
+    "originalTriangles": 18416,
+    "vertices": 1707,
+    "triangles": 3178,
+    "multiplyWeightedVerts": 37,
+    "actions": {
+      "idle": {
+        "frames": 12,
+        "movingOrPosedBones": 14
+      }
+    },
+    "basis": "Blender +Z up / -Y forward -> Three +Y up / +Z forward",
+    "extent": [
+      [
+        -0.773,
+        0.773
+      ],
+      [
+        0.06,
+        1.832
+      ],
+      [
+        -0.721,
+        0.857
+      ]
+    ],
+    "compressedBytes": 26588
+  },
+  "bell": {
+    "source": "assets/source/npc/tone-deaf-bell.blend",
+    "sha256": "2918c967809e116c7c831cd001619d7502f01b4267b6dc364f89d71678c9244b",
+    "bones": 28,
+    "editableSubmeshes": 61,
+    "originalTriangles": 16362,
+    "vertices": 1506,
+    "triangles": 2768,
+    "multiplyWeightedVerts": 0,
+    "actions": {
+      "idle": {
+        "frames": 12,
+        "movingOrPosedBones": 10
+      }
+    },
+    "basis": "Blender +Z up / -Y forward -> Three +Y up / +Z forward",
+    "extent": [
+      [
+        -0.793,
+        0.771
+      ],
+      [
+        -0.002,
+        2.101
+      ],
+      [
+        -0.843,
+        0.742
+      ]
+    ],
+    "compressedBytes": 24007
+  },
+  "fox": {
+    "source": "assets/source/npc/sugar-fox.blend",
+    "sha256": "4627e8ccc63d0751d94d0dd560d54a3a2e1eb6c56f8bea5b6e004423c33d7fe1",
+    "bones": 34,
+    "editableSubmeshes": 77,
+    "originalTriangles": 14230,
+    "vertices": 1624,
+    "triangles": 2944,
+    "multiplyWeightedVerts": 55,
+    "actions": {
+      "idle": {
+        "frames": 12,
+        "movingOrPosedBones": 14
+      }
+    },
+    "basis": "Blender +Z up / -Y forward -> Three +Y up / +Z forward",
+    "extent": [
+      [
+        -1.093,
+        0.648
+      ],
+      [
+        0.0,
+        1.992
+      ],
+      [
+        -0.969,
+        0.703
+      ]
+    ],
+    "compressedBytes": 25076
+  },
+  "apprentice": {
+    "source": "assets/source/npc/shell-apprentice.blend",
+    "sha256": "2540074508819a02525edd59f401f3de36e514143a00d1636cd6df009eeacb5b",
+    "bones": 40,
+    "editableSubmeshes": 54,
+    "originalTriangles": 21956,
+    "vertices": 1847,
+    "triangles": 3498,
+    "multiplyWeightedVerts": 0,
+    "actions": {
+      "idle": {
+        "frames": 12,
+        "movingOrPosedBones": 25
+      }
+    },
+    "basis": "Blender +Z up / -Y forward -> Three +Y up / +Z forward",
+    "extent": [
+      [
+        -0.881,
+        0.881
+      ],
+      [
+        0.0,
+        2.065
+      ],
+      [
+        -0.678,
+        0.985
+      ]
+    ],
+    "compressedBytes": 30239
+  }
+}

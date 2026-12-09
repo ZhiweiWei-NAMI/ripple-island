@@ -1,0 +1,41 @@
+import React,{useMemo,useEffect} from 'react';
+import {useFrame} from '@react-three/fiber';
+import * as T from 'three';
+import type {SceneProps,Pawn} from '../game/contract';
+import {groundHeight} from '../islands/world';import {StallKeepers} from './stallKeepers';
+import {makeCourier} from './courier';import {makeWarden} from './warden';import {CourierPose,WardenPose} from './pose';
+import {actorCatalog} from './creatures';import {CourierEquipment} from './wearables';import {defineActor,verifyActor,verifyHero,type ActorAdapter} from './assetAdapter';import {approvedCast,approvedHero} from './approvedOverrides';
+const cast=Object.freeze({...actorCatalog,...Object.fromEntries(approvedCast.map(entry=>[entry.look,defineActor(entry)]))});
+function contactShade(name:string){
+ const g=new T.PlaneGeometry(1,1);g.rotateX(-Math.PI/2);const m=new T.ShaderMaterial({transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,uniforms:{uOpacity:{value:.22}},
+ vertexShader:'varying vec2 v; void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+ fragmentShader:'varying vec2 v; uniform float uOpacity; void main(){vec2 k=(v-.5)*2.;float d=dot(k,k);float a=(1.-smoothstep(.08,1.,d))*uOpacity;if(a<.004)discard;gl_FragColor=vec4(.105,.118,.088,a);}'});
+ const mesh=new T.Mesh(g,m);mesh.name=name;mesh.renderOrder=1;return mesh;
+}
+type Slot={actor:ActorAdapter,look:string,shade:ReturnType<typeof contactShade>};
+const freeShade=(m:ReturnType<typeof contactShade>)=>{m.geometry.dispose();m.material.dispose()};
+export function MossActors({runtime}:SceneProps){
+ const kit=useMemo(()=>{const root=new T.Group();root.name='moss.articulated-cast';const hero:ActorAdapter=approvedHero?verifyHero(approvedHero):(()=>{const rig=makeCourier(),pose=new CourierPose(rig);return{world:rig.world,update:(s:Parameters<CourierPose['update']>[0])=>pose.update(s),dispose:()=>rig.dispose()}})(),trial=makeWarden(),B=new WardenPose(trial);
+  const hs=contactShade('moss.hero.contact'),bs=contactShade('moss.warden.contact'),slots=new Map<string,Slot>();const vendors=new StallKeepers();root.add(hs,hero.world,vendors.group);return{root,hero,vendors,gear:new CourierEquipment(hero),trial,B,hs,bs,slots}},[]);
+ useEffect(()=>()=>{kit.vendors.dispose();kit.gear.dispose();kit.hero.dispose();kit.trial.dispose();freeShade(kit.hs);freeShade(kit.bs);for(const i of kit.slots.values()){i.actor.dispose();freeShade(i.shade)}kit.slots.clear()},[kit]);
+ useFrame(()=>{const s=runtime.state,h=s.hero;kit.vendors.update(s);kit.hero.update(s,h);if(s.journey)kit.gear.update(s.journey.equipment);kit.gear.action(s);
+  const helm=h.locomotion==='helm',glide=h.locomotion==='glide';kit.hs.visible=!glide;
+  const ySupport=helm||h.grounded?h.y:s.journey?.region==='land'?groundHeight(s.journey.island,h):0;kit.hs.position.set(h.x,ySupport+.011,h.z);const gap=Math.max(0,h.y-ySupport);
+  kit.hs.scale.set(.64+gap*.08,1,.34+gap*.08);kit.hs.material.uniforms.uOpacity.value=.24/(1+gap*.73);
+  const regular:Pawn[]=[],b=s.boss;
+  // The reference-study Lamplighter is its own rig, not the formal story king.
+  // It is attached only when a deliberately unlabelled trial pawn exists; cached lamp searches cannot hit an invisible decoy.
+  if(b&&!b.look){if(!kit.trial.world.parent)kit.root.add(kit.trial.world,kit.bs);kit.B.update(s);kit.bs.position.set(b.x,.014,b.z);kit.bs.scale.set(1.54+b.y*.12,1,.78+b.y*.12);kit.bs.material.uniforms.uOpacity.value=.27/(1+Math.max(0,b.y)*.63)}
+  else{if(kit.trial.world.parent){kit.root.remove(kit.trial.world,kit.bs);kit.trial.world.visible=false}if(b)regular.push(b)}
+  regular.push(...(s.adds??[]));const used=new Set<string>();
+  for(const p of regular){const id=p.id||p.look||'unnamed-foe',look=p.look&&cast[p.look]?p.look:'moss-king';if(used.has(id))continue;used.add(id);
+   let o=kit.slots.get(id);if(o&&o.look!==look){kit.root.remove(o.actor.world,o.shade);o.actor.dispose();freeShade(o.shade);kit.slots.delete(id);o=undefined}
+   if(!o){let actor=verifyActor(cast[look].create(id),id);if(look!==p.look)actor.world.userData.surrogateFor=p.look||id;
+    const shade=contactShade('moss.foe.'+id+'.contact');o={actor,shade,look};kit.slots.set(id,o);kit.root.add(actor.world,shade)}
+   o.actor.update(s,p);const soft=look.startsWith('maple-')?.85:['moss-king','crab-king','great-bell','sea-lantern'].includes(look)?1.42:.68;const floor=s.journey?.region==='land'?groundHeight(s.journey.island,p):0,gap=Math.max(0,p.y-floor);o.shade.position.set(p.x,floor+.014,p.z);o.shade.scale.set(soft+gap*.11,1,soft*.59+gap*.09);o.shade.material.uniforms.uOpacity.value=.24/(1+gap*.7);
+  }
+  for(const [id,o] of kit.slots){if(!used.has(id)){kit.root.remove(o.actor.world,o.shade);o.actor.dispose();freeShade(o.shade);kit.slots.delete(id)}}
+ },-20);
+ return <primitive object={kit.root}/>;
+}
+export default MossActors;

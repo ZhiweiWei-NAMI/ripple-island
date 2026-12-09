@@ -1,0 +1,204 @@
+import { Canvas, useThree, useFrame } from "@react-three/fiber";
+import * as T from "three";
+import { useRef, useLayoutEffect } from "react";
+import { MossScene } from "../scene/MossScene";
+import { MossActors } from "../actors/MossActors";
+import { FieldFX } from "../fx/FieldFX";
+import type { createFieldAudio } from "../fx/audio";
+import { MossGame } from "./simulation";
+import { Controls } from "./input";
+import { hud } from "./ui-store";
+import { publishFieldProjection } from "../presentation/projection";
+import { clamp } from "./physics";
+export type AudioLayer = ReturnType<typeof createFieldAudio>;
+export interface Machine {
+  game: MossGame;
+  keys: Controls;
+  audio: AudioLayer;
+  softwareRenderer?: boolean;
+  save: () => void;
+  ready: () => void;
+  renderInfo: Record<string, unknown>;
+}
+function Loop({ machine: m }: { machine: Machine }) {
+  const epoch = useRef(-1),
+    target = useRef(new T.Vector3()),
+    vs = useRef(0);
+  const { gl, size, camera, scene } = useThree();
+  const cam = camera as T.OrthographicCamera;
+  useLayoutEffect(() => {
+    m.ready();
+    return () => {};
+  }, [m]);
+  useFrame((_s, dt) => {
+    const g = m.game,
+      s = g.state,
+      h = s.hero,
+      primary = s.boss,
+      secondary = s.adds?.find((q) => q.hp > 0),
+      foes = [primary, secondary].filter(
+        (q): q is NonNullable<typeof primary> => !!q && q.hp > 0,
+      ),
+      // A defeated primary must never hide the second independent combatant from the camera.
+      b = foes.length
+        ? {
+            x: foes.reduce((a, q) => a + q.x, 0) / foes.length,
+            z: foes.reduce((a, q) => a + q.z, 0) / foes.length,
+            hp: 1,
+          }
+        : null,
+      aspect = size.width / Math.max(1, size.height),
+      near = aspect < 0.83;
+    // Keep both threats in view where useful without paying the wide-shot cost in close combat.
+    const sep = b && b.hp > 0 ? Math.hypot(b.x - h.x, b.z - h.z) : 0;
+    const pull = b && b.hp > 0 ? clamp((sep - 1.4) * 0.11, 0.14, 0.45) : 0;
+    const tx =
+      s.mode === "approach"
+        ? h.x + (near ? 0.5 : 1.35)
+        : h.x + (b ? b.x - h.x : 0) * pull;
+    const tz =
+      s.mode === "approach" ? h.z - 0.2 : h.z + (b ? b.z - h.z : 0) * pull;
+    const hgt = s.mode === "arena" ? 1.11 : 0.46,
+      focus = new T.Vector3(tx, hgt, tz);
+    const minW = near
+      ? s.mode === "arena"
+        ? 7.4
+        : 7.3
+      : s.mode === "arena"
+        ? 11.8
+        : 12.1;
+    const wide =
+      b && b.hp > 0
+        ? Math.min(
+            near ? 10.8 : 16.5,
+            Math.max(h.x, ...foes.map((q) => q.x)) -
+              Math.min(h.x, ...foes.map((q) => q.x)) +
+              5.05,
+          )
+        : 0;
+    const want = Math.max(
+      minW,
+      wide,
+      aspect * (s.mode === "arena" ? 7.25 : 6.35),
+      s.journey?.region === "sea" ? (near ? 15.5 : 25.5) : 0,
+    );
+    if (
+      vs.current === 0 ||
+      (epoch.current !== s.epoch &&
+        (!s.journey ||
+          s.mode === "arena" ||
+          target.current.distanceTo(focus) > 14))
+    ) {
+      target.current.copy(focus);
+      vs.current = want;
+      epoch.current = s.epoch;
+    }
+    epoch.current = s.epoch;
+    const k = 1 - Math.exp(-Math.min(0.15, dt) * 5.7);
+    target.current.lerp(focus, k);
+    vs.current = T.MathUtils.lerp(vs.current, want, k * 0.72);
+    cam.left = -vs.current / 2;
+    cam.right = vs.current / 2;
+    cam.top = vs.current / (aspect * 2);
+    cam.bottom = -cam.top;
+    cam.zoom = 1;
+    cam.position.copy(target.current).add(new T.Vector3(0, 8.2, 11.15));
+    cam.lookAt(target.current);
+    cam.updateProjectionMatrix();
+    cam.updateMatrixWorld();
+    publishFieldProjection(cam, size, s);
+    if (location.hash === "#observe") {
+      const context = gl.getContext() as WebGL2RenderingContext;
+      let skins = 0,
+        bones = 0;
+      scene.traverse((n) => {
+        if ("isSkinnedMesh" in n) skins++;
+        if (n.type === "Bone") bones++;
+      });
+      const ri = gl.info.render;
+      m.renderInfo = {
+        frame: ri.frame,
+        calls: ri.calls,
+        triangles: ri.triangles,
+        webgl2:
+          typeof WebGL2RenderingContext !== "undefined" &&
+          context instanceof WebGL2RenderingContext,
+        renderer: context.getParameter(context.RENDERER),
+        skins,
+        bones,
+        camera: {
+          x: cam.position.x,
+          z: cam.position.z,
+          width: vs.current,
+          center: [target.current.x, target.current.y, target.current.z],
+        },
+        width: size.width,
+        height: size.height,
+        pixelRatio: gl.getPixelRatio(),
+        memory: gl.info.memory.geometries,
+      };
+    }
+  }, -90);
+  return null;
+}
+export function GameView({
+  machine,
+  quality,
+}: {
+  machine: Machine;
+  quality: "high" | "low";
+}) {
+  const g = machine.game;
+  return (
+    <Canvas
+      id="sea-canvas"
+      orthographic
+      camera={{ position: [0, 8.2, 11.15], near: 0.1, far: 110, zoom: 1 }}
+      shadows={quality === "high" ? { type: T.PCFSoftShadowMap } : false}
+      dpr={
+        quality === "low"
+          ? Math.min(machine.softwareRenderer ? 0.7 : 1, devicePixelRatio || 1)
+          : Math.min(1.4, devicePixelRatio || 1)
+      }
+      gl={(cfg) => {
+        const c = cfg.canvas as HTMLCanvasElement;
+        const gl = c.getContext("webgl2", {
+          alpha: false,
+          antialias: quality === "high",
+          powerPreference: "high-performance",
+          depth: true,
+          stencil: false,
+        });
+        if (!gl) throw new Error("未找到 WebGL 2。");
+        const r = new T.WebGLRenderer({
+          canvas: c,
+          context: gl,
+          alpha: false,
+          antialias: quality === "high",
+          powerPreference: "high-performance",
+        });
+        r.outputColorSpace = T.SRGBColorSpace;
+        r.toneMapping = T.ACESFilmicToneMapping;
+        r.toneMappingExposure = 1.04;
+        return r;
+      }}
+      onCreated={({ gl }) => {
+        const c = gl.domElement;
+        c.setAttribute("aria-label", "可操作的三维纸岛");
+        c.addEventListener("webglcontextlost", (e) => {
+          e.preventDefault();
+          g.pause(true);
+          hud.setState({
+            panel: "error",
+            error: "显卡连接已中断。重新打开这个文件即可从最近保存的岔路继续。",
+          });
+        });
+      }}
+    >
+      <Loop machine={machine} />
+      <MossScene runtime={g} />
+      <MossActors runtime={g} />
+      <FieldFX runtime={g} />
+    </Canvas>
+  );
+}

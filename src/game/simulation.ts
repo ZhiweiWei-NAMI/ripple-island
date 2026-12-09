@@ -1,0 +1,1089 @@
+import { savedJourney } from "./campaign-save.ts";
+import type { CampaignCommand, Journey, ItemSlot } from "./campaign-types.ts";
+import { World as ECS } from "miniplex";
+import {
+  WORLD,
+  FIELD,
+  RULE,
+  type GameState,
+  type Runtime,
+  type Pawn,
+  type Feedback,
+  type V2,
+  type Outcome,
+  type HeroPhase,
+  type FoePhase,
+  type WorldMode,
+  type CombatCue,
+} from "./contract.ts";
+import {
+  Surface,
+  clamp,
+  len,
+  unit,
+  wet,
+  isSugar,
+  floorLegal,
+  surfaceHeight,
+} from "./physics.ts";
+export const DT = 1 / 60;
+export type Cmd = "attack" | "dodge" | "guard" | "interact" | "tea" | "pause";
+export interface Frame {
+  x: number;
+  z: number;
+  run: boolean;
+  heldAttack: boolean;
+  heldGuard: boolean;
+  heldDodge?: boolean;
+  edges: ReadonlySet<Cmd>;
+}
+export const blank = (): Frame => ({
+  x: 0,
+  z: 0,
+  run: false,
+  heldAttack: false,
+  heldGuard: false,
+  edges: new Set(),
+});
+type Entity = {
+  pawn?: Pawn;
+  role?: "hero" | "boss";
+  heat?: number;
+  feedback?: Feedback;
+};
+export interface Diary {
+  version: 1 | 2;
+  island: "training-cove" | "archipelago";
+  journey?: Journey;
+  hero: { x: number; z: number; hp: number; stamina: number };
+  tea: number;
+  claimed: boolean;
+  defeated: boolean;
+  attempts: number;
+  quality: "low" | "high";
+  muted: boolean;
+  lookout: boolean;
+}
+export function validDiary(v: unknown): v is Diary {
+  if (!v || typeof v !== "object") return false;
+  const d = v as Diary;
+  return (
+    ((d.version === 1 && d.island === "training-cove") ||
+      (d.version === 2 &&
+        d.island === "archipelago" &&
+        savedJourney(d.journey))) &&
+    d.hero != null &&
+    Number.isFinite(d.hero.x) &&
+    Number.isFinite(d.hero.z) &&
+    (d.version === 2
+      ? Math.abs(d.hero.x) < 10000 && Math.abs(d.hero.z) < 10000
+      : floorLegal("approach", d.hero, 0.3)) &&
+    Number.isFinite(d.hero.hp) &&
+    d.hero.hp >= 1 &&
+    d.hero.hp <= 100 &&
+    Number.isFinite(d.hero.stamina) &&
+    d.hero.stamina >= 0 &&
+    d.hero.stamina <= 100 &&
+    Number.isInteger(d.tea) &&
+    d.tea >= 0 &&
+    d.tea <= (d.version === 2 ? d.journey!.teaMax : 2) &&
+    typeof d.claimed === "boolean" &&
+    typeof d.defeated === "boolean" &&
+    (!d.claimed || d.defeated) &&
+    Number.isInteger(d.attempts) &&
+    d.attempts >= 0 &&
+    d.attempts <= 999999 &&
+    ["high", "low"].includes(d.quality) &&
+    typeof d.muted === "boolean" &&
+    typeof d.lookout === "boolean"
+  );
+}
+export function pawn(p: V2, hp: number, yaw: number): Pawn {
+  return {
+    ...p,
+    y: 0,
+    yaw,
+    vx: 0,
+    vz: 0,
+    speed: 0,
+    drinkTick: -10000,
+    phase: "idle",
+    phaseT: 0,
+    phaseDuration: 1,
+    progress: 0,
+    hp,
+    maxHp: hp,
+    stamina: 100,
+    maxStamina: 100,
+    variant: 0,
+    actionId: 0,
+    hitFlash: 0,
+    poseHold: 0,
+    grounded: true,
+    attackYaw: yaw,
+  };
+}
+export function phase(
+  a: Pawn,
+  s: HeroPhase | FoePhase,
+  d: number,
+  variant = a.variant,
+) {
+  a.phase = s;
+  a.phaseT = 0;
+  a.phaseDuration = d;
+  a.progress = 0;
+  a.variant = variant;
+  a.actionId++;
+}
+const dir = (yaw: number) => ({ x: Math.sin(yaw), z: Math.cos(yaw) }),
+  ang = (a: V2, b: V2) => Math.atan2(b.x - a.x, b.z - a.z),
+  delta = (a: number, b: number) =>
+    Math.atan2(Math.sin(a - b), Math.cos(a - b)),
+  approach = (a: number, b: number, max: number) => a + clamp(b - a, -max, max);
+const approachYaw = (a: number, b: number, n: number) =>
+  a + clamp(delta(b, a), -n, n);
+const once = (v: ReadonlySet<Cmd>, i: Cmd) => v.has(i);
+const bodyGap = WORLD.metrics.heroRadius + WORLD.metrics.bossRadius + 0.035;
+// Dynamic pawns are not stairs. The grounded footprint constraint is swept before each
+// Rapier move, including the opponent's predicted descending footprint.
+function clearDisc(from: V2, dx: number, dz: number, center: V2, fallback: V2) {
+  const x = from.x + dx - center.x,
+    z = from.z + dz - center.z,
+    l = Math.hypot(x, z);
+  if (l >= bodyGap) return { x: dx, z: dz };
+  const n = l > 0.0001 ? { x: x / l, z: z / l } : fallback;
+  return {
+    x: center.x + n.x * bodyGap - from.x,
+    z: center.z + n.z * bodyGap - from.z,
+  };
+}
+
+export class MossGame implements Runtime {
+  readonly state: GameState;
+  quality: "low" | "high";
+  muted = false;
+  readonly ecs = new ECS<Entity>();
+  private entities = this.ecs.with("pawn", "role");
+  private heat = this.ecs.with("feedback", "heat");
+  protected body: Surface;
+  private heroEnt: Entity;
+  protected bossEnt: Entity | null = null;
+  protected restSeat: V2 | null = null;
+  tea = 2;
+  lookout = false;
+  message = "";
+  messageUntil = 0;
+  uiVersion = 0;
+  saveRevision = 1;
+  protected safe: V2 = { ...WORLD.approach.spawn };
+  protected ret: V2 = { ...WORLD.approach.spawn };
+  protected next = 0;
+  protected wait = 48;
+  protected aiTurn = 0;
+  protected strike = 0;
+  protected guardCool = 0;
+  protected regen = 0;
+  protected vfall = 0;
+  protected bx = 0;
+  private bz = 0;
+  private groundedTicks = 0;
+  private hy = 0;
+  protected hxz = { x: 0, z: 0 };
+  private slammed = false;
+  protected bossHit = false;
+  protected poise = 0;
+  private poiseOn = new WeakMap<Pawn, { id: number; count: number }>();
+  protected harmTick = -999;
+  private dashV: V2 = { x: 1, z: 0 };
+  protected jump: { from: V2; to: V2 } | null = null;
+  protected edgeAT = 0;
+  protected edgeDO = 0;
+  private zWind = 0;
+  constructor(quality: "low" | "high" = "high") {
+    this.quality = quality;
+    const hero = pawn(this.safe, 100, Math.PI / 2);
+    this.heroEnt = { pawn: hero, role: "hero" };
+    this.ecs.add(this.heroEnt);
+    this.body = new Surface("approach", hero);
+    this.state = {
+      tick: 0,
+      elapsed: 0,
+      epoch: 1,
+      mode: "approach",
+      playing: false,
+      paused: false,
+      hero,
+      boss: null,
+      bossMove: null,
+      cue: null,
+      events: [],
+      context: null,
+      claimed: false,
+      defeated: false,
+      attempts: 0,
+    };
+    this.syncCtx();
+  }
+  get physics() {
+    return {
+      engine: "Rapier3D WASM",
+      driver: "KinematicCharacterController",
+      steps: this.body.steps,
+      grounded: this.body.grounded,
+      contacts: this.body.contacts,
+      friction: this.body.lastFriction,
+      entities: this.ecs.size,
+      parryTicks: RULE.parry,
+      iframeTicks: [RULE.iframeFirst, RULE.iframeLast],
+    };
+  }
+  protected say(m: string, seconds = 2.9) {
+    this.message = m;
+    this.messageUntil = this.state.tick + seconds * 60;
+    this.uiVersion++;
+  }
+  start() {
+    this.state.playing = true;
+    this.state.paused = false;
+    this.uiVersion++;
+  }
+  pause(v = !this.state.paused) {
+    if (!this.state.playing) return;
+    this.state.paused = v;
+    this.edgeAT = this.edgeDO = 0;
+    this.uiVersion++;
+  }
+  setQuality(q: "low" | "high") {
+    this.quality = q;
+    this.saveRevision++;
+    this.uiVersion++;
+  }
+  setMuted(v: boolean) {
+    this.muted = v;
+    this.saveRevision++;
+    this.uiVersion++;
+  }
+  protected emit(
+    kind: Outcome,
+    source: Feedback["source"],
+    target: Feedback["target"],
+    p: V2,
+    y: number,
+    n: V2 = { x: 0, z: 1 },
+    variant = 0,
+  ) {
+    const s = this.state;
+    const e: Feedback = {
+      id: ++this.next,
+      tick: s.tick,
+      epoch: s.epoch,
+      kind,
+      source,
+      target,
+      x: p.x,
+      y,
+      z: p.z,
+      nx: n.x,
+      nz: n.z,
+      variant,
+    };
+    s.events.push(e);
+    if (s.events.length > 96) s.events.shift();
+    this.ecs.add({ feedback: e, heat: 64 });
+    this.uiVersion++;
+    return e;
+  }
+  protected makeSurface(mode: WorldMode, at: V2, foe: Pawn | null) {
+    return new Surface(mode, at, foe);
+  }
+  command(
+    _name: CampaignCommand,
+    _value?: string | number,
+    _slot?: ItemSlot,
+  ): boolean {
+    return false;
+  }
+  protected clearLayer(mode: WorldMode, at: V2) {
+    const s = this.state;
+    this.body.dispose();
+    s.epoch++;
+    s.events = [];
+    s.cue = null;
+    s.bossMove = null;
+    this.jump = null;
+    this.slammed = false;
+    this.bossHit = false;
+    this.poise = 0;
+    this.edgeAT = this.edgeDO = 0;
+    this.hxz = { x: 0, z: 0 };
+    this.vfall = 0;
+    this.zWind = 0;
+    this.harmTick = s.tick - 250;
+    this.guardCool = 0;
+    this.groundedTicks = 0;
+    this.wait = 46;
+    this.aiTurn = 0;
+    const old = s.hero;
+    const h = pawn(at, 100, mode === "arena" ? Math.PI / 2 : old.yaw);
+    h.hp = old.hp;
+    h.stamina = old.stamina;
+    Object.assign(old, h);
+    this.ecs.remove(this.heroEnt);
+    this.heroEnt = { pawn: old, role: "hero" };
+    this.ecs.add(this.heroEnt);
+    if (this.bossEnt) this.ecs.remove(this.bossEnt);
+    this.bossEnt = null;
+    for (const e of [...this.heat]) this.ecs.remove(e);
+    s.mode = mode;
+    s.boss =
+      mode === "arena" && !s.defeated
+        ? pawn(WORLD.arena.boss, 138, -Math.PI / 2)
+        : null;
+    if (s.boss) {
+      this.bossEnt = { pawn: s.boss, role: "boss" };
+      this.ecs.add(this.bossEnt);
+    }
+    this.body = this.makeSurface(mode, at, s.boss);
+    this.uiVersion++;
+    this.syncCtx();
+  }
+  protected enter() {
+    const s = this.state;
+    this.ret = floorLegal("approach", s.hero)
+      ? { x: s.hero.x, z: s.hero.z }
+      : { ...this.safe };
+    s.attempts++;
+    this.clearLayer("arena", WORLD.arena.spawn);
+    this.emit("enter", "world", "hero", s.hero, 0);
+    this.say("潮石试场 · 两盏石灯之间，可原路撤离。");
+    this.saveRevision++;
+  }
+  protected exit(defeat = false) {
+    const s = this.state,
+      was = { ...this.ret };
+    if (defeat) s.hero.hp = 1;
+    this.clearLayer("approach", was);
+    this.safe = was;
+    this.emit("retreat", "world", "hero", was, 0);
+    this.say(
+      defeat
+        ? "你退回了路牌旁。歇脚或喝茶，再决定要不要回去。"
+        : "潮音渐远。你回到了刚才的岔路。",
+    );
+    this.saveRevision++;
+  }
+  diary(): Diary {
+    const s = this.state,
+      h = s.hero;
+    const p =
+      s.mode === "arena" ? this.ret : floorLegal("approach", h) ? h : this.safe;
+    return {
+      version: 1,
+      island: "training-cove",
+      hero: {
+        x: p.x,
+        z: p.z,
+        hp: clamp(h.hp, 1, 100),
+        stamina: clamp(h.stamina, 0, 100),
+      },
+      tea: this.tea,
+      claimed: s.claimed,
+      defeated: s.defeated,
+      attempts: s.attempts,
+      quality: this.quality,
+      muted: this.muted,
+      lookout: this.lookout,
+    };
+  }
+  load(d: Diary) {
+    if (!validDiary(d) || d.version !== 1) return false;
+    const s = this.state;
+    s.claimed = d.claimed;
+    s.defeated = d.defeated;
+    s.attempts = d.attempts;
+    this.tea = d.tea;
+    this.quality = d.quality;
+    this.muted = d.muted;
+    this.lookout = d.lookout;
+    this.safe = { x: d.hero.x, z: d.hero.z };
+    this.ret = { ...this.safe };
+    this.clearLayer("approach", this.safe);
+    s.hero.hp = d.hero.hp;
+    s.hero.stamina = d.hero.stamina;
+    this.syncCtx();
+    this.uiVersion++;
+    return true;
+  }
+  syncCtx() {
+    const s = this.state,
+      h = s.hero;
+    s.context = null;
+    const eq = (
+      id: string,
+      label: string,
+      detail: string,
+      p: V2,
+      r: number,
+    ) => {
+      if (len(h, p) <= r) s.context = { id, label, detail, x: p.x, z: p.z };
+    };
+    if (s.mode === "approach") {
+      eq(
+        "trial",
+        s.claimed ? "重访试场" : "进入试场",
+        "岔路尽头 · 可随时撤离",
+        WORLD.approach.gate,
+        0.95,
+      );
+      if (h.phase !== "rest")
+        eq(
+          "rest",
+          this.lookout ? "再歇一会" : "坐下歇脚",
+          "望潮台 · 补生命与两口茶",
+          WORLD.approach.lookout,
+          1.38,
+        );
+    } else {
+      eq("return", "离开试场", "西岸双灯 · 返回原处", WORLD.arena.exit, 1.03);
+      if (
+        s.defeated &&
+        !s.claimed &&
+        (!s.boss || (s.boss.phase === "dead" && s.boss.phaseT > 32))
+      )
+        eq(
+          "reward",
+          "拾起潮纹石",
+          "本地试场纪念 · 非正篇钥印",
+          WORLD.arena.reward,
+          1.15,
+        );
+    }
+  }
+  interact() {
+    this.syncCtx();
+    const s = this.state;
+    switch (s.context?.id) {
+      case "trial":
+        this.enter();
+        break;
+      case "return":
+        this.exit();
+        break;
+      case "rest":
+        this.lookout = true;
+        phase(s.hero, "rest", 80);
+        s.hero.attackYaw = 0;
+        this.hxz = { x: 0, z: 0 };
+        s.hero.hp = s.hero.maxHp;
+        s.hero.stamina = 100;
+        this.tea = 2;
+        this.say("坐在望潮台歇脚。茶壶已满，沿岸游记添了一笔。");
+        this.saveRevision++;
+        break;
+      case "reward":
+        if (!s.claimed) {
+          s.claimed = true;
+          this.emit("claim", "world", "hero", WORLD.arena.reward, 0.45);
+          this.say("拾起一枚潮纹石。试场打过一次就会记住。");
+          this.saveRevision++;
+          this.syncCtx();
+        }
+        break;
+    }
+  }
+  drink() {
+    const h = this.state.hero;
+    if (h.hp >= 100 || !this.tea || h.phase === "dead") return;
+    this.tea--;
+    h.hp = Math.min(
+      100,
+      h.hp + 37 + (this.state.journey?.equipment.charm === 3 ? 6 : 0),
+    );
+    h.drinkTick = this.state.tick;
+    this.emit("drink", "hero", null, h, h.y + 0.97);
+    this.say("喝了口暖茶。生命恢复了。", 1.4);
+    this.saveRevision++;
+  }
+  protected setCue(m: "slam" | "sweep", b: Pawn, h: Pawn) {
+    const s = this.state,
+      dy = ang(b, h),
+      u = dir(dy),
+      dist = len(b, h);
+    b.attackYaw = dy;
+    b.yaw = dy;
+    s.bossMove = m;
+    this.slammed = false;
+    this.bossHit = false;
+    this.poise = 0;
+    let pts = { x: b.x, z: b.z };
+    if (m === "slam") {
+      const max = Math.min(2.65, Math.max(0, dist - bodyGap - 0.095)),
+        N = Math.ceil(max / 0.11);
+      for (let i = 1; i <= N; i++) {
+        const q = {
+          x: b.x + (u.x * max * i) / N,
+          z: b.z + (u.z * max * i) / N,
+        };
+        if (
+          !floorLegal("arena", q, WORLD.metrics.bossRadius) ||
+          q.x < FIELD.arenaSafeX + 0.86 ||
+          WORLD.arena.covers.some(
+            (o) => len(q, o) < o.r + WORLD.metrics.bossRadius + 0.03,
+          )
+        )
+          break;
+        pts = q;
+      }
+    }
+    this.jump = { from: { x: b.x, z: b.z }, to: pts };
+    s.cue = {
+      kind: m,
+      activeFirst: m === "slam" ? RULE.slamImpact : RULE.sweepFirst,
+      activeLast: m === "slam" ? RULE.slamImpact : RULE.sweepLast,
+      sweepDirection: (this.aiTurn + 1) % 2 ? 1 : -1,
+      origin: { x: b.x, z: b.z },
+      target: pts,
+      yaw: dy,
+      radius: m === "slam" ? RULE.slamRadius : RULE.sweepReach,
+      distance: m === "slam" ? len(b, pts) : RULE.sweepReach,
+      halfAngle: m === "slam" ? Math.PI : RULE.sweepHalf,
+      progress: 0,
+    };
+    phase(
+      b,
+      "windup",
+      m === "slam" ? RULE.slamTell : RULE.sweepTell,
+      ++this.aiTurn % 2,
+    );
+  }
+  protected heroAction(a: Pawn, fr: Frame) {
+    const s = this.state;
+    const wish = Math.hypot(fr.x, fr.z) > 0.15 ? Math.atan2(fr.x, fr.z) : a.yaw;
+    if (once(fr.edges, "attack")) this.edgeAT = 7;
+    if (once(fr.edges, "dodge")) this.edgeDO = 7;
+    if (
+      once(fr.edges, "guard") &&
+      this.guardCool <= 0 &&
+      ["walk", "idle", "attack"].includes(a.phase) &&
+      a.stamina >= 7
+    ) {
+      if (a.phase !== "attack" || a.phaseT > 14) {
+        phase(a, "guard", 90);
+        a.attackYaw = wish;
+        a.yaw = wish;
+        this.guardCool = 15;
+        this.edgeAT = 0;
+      }
+    }
+    if (a.phase === "guard" && !fr.heldGuard && a.phaseT > 3)
+      phase(a, "idle", 1);
+    if (
+      this.edgeDO > 0 &&
+      a.stamina >= 19 &&
+      !["hurt", "dead", "dodge", "rest"].includes(a.phase) &&
+      (a.phase !== "attack" || a.phaseT >= 13)
+    ) {
+      this.dashV = dir(wish);
+      phase(a, "dodge", RULE.dodge);
+      a.attackYaw = wish;
+      a.yaw = wish;
+      a.stamina -= this.state.journey?.tone === "wind" ? 16 : 19;
+      this.regen = 28;
+      this.edgeDO = 0;
+      this.emit("dodge", "hero", null, a, 0.08, this.dashV);
+    }
+    if (
+      (this.edgeAT > 0 || fr.heldAttack) &&
+      ["idle", "walk"].includes(a.phase) &&
+      a.stamina >= (s.mode === "arena" ? 8 : 0)
+    ) {
+      a.attackYaw = wish;
+      if (
+        s.boss &&
+        len(a, s.boss) < 1.64 &&
+        Math.abs(delta(ang(a, s.boss), wish)) < 0.56
+      )
+        a.attackYaw = ang(a, s.boss);
+      phase(a, "attack", RULE.heroAttack, ++this.strike % 2);
+      a.yaw = a.attackYaw;
+      this.bx = 0;
+      if (s.mode === "arena") {
+        a.stamina -= 8;
+        this.regen = 21;
+      }
+      this.edgeAT = 0;
+      this.emit("swing", "hero", null, a, 1.02, dir(a.yaw), a.variant);
+    }
+  }
+  protected sword(a: Pawn) {
+    const s = this.state,
+      b = this.outgoingTarget(a),
+      t = a.phaseT;
+    if (this.bx || a.phase !== "attack") return;
+    const n = dir(a.attackYaw);
+    if (
+      b &&
+      b.hp > 0 &&
+      b.y < 0.86 &&
+      t >= RULE.activeStart &&
+      t <= RULE.activeEnd
+    ) {
+      const curr = a.attackYaw + (a.variant ? 1 : -1) * ((t - 8) * 0.29),
+        u = dir(curr),
+        hx = a.x + n.x * 0.26,
+        hz = a.z + n.z * 0.26,
+        vx = b.x - hx,
+        vz = b.z - hz,
+        l = vx * u.x + vz * u.z,
+        edge = Math.hypot(vx - u.x * l, vz - u.z * l),
+        r = WORLD.metrics.bossRadius * 0.91;
+      if (
+        edge < r + 0.06 &&
+        l > 0 &&
+        l - Math.sqrt(Math.max(0, r * r - edge * edge)) < 1.18
+      ) {
+        const span = clamp(
+            l - Math.sqrt(Math.max(0, r * r - edge * edge)),
+            0.14,
+            1.18,
+          ),
+          contact = { x: hx + u.x * span, z: hz + u.z * span };
+        this.bx = 1;
+
+        const hit =
+          b.phase === "recover" || b.phase === "hurt"
+            ? 22
+            : b.phase === "active"
+              ? 8
+              : 12;
+        const damage = this.dealt(hit, b, contact);
+        if (damage <= 0) {
+          this.emit("block", "boss", "hero", contact, 1.1, n);
+          return;
+        }
+        b.hp = Math.max(0, b.hp - damage);
+        const p = this.poiseOn.get(b),
+          count =
+            b.phase === "windup" ? (p?.id === b.actionId ? p.count + 1 : 1) : 0;
+        this.poiseOn.set(b, { id: b.actionId, count });
+        const stopped = count >= 2;
+        b.hitFlash = 0.115;
+        b.poseHold = 2;
+        a.poseHold = 2;
+        const contactEvent = this.emit(
+          stopped ? "interrupt" : "hit",
+          "hero",
+          "boss",
+          contact,
+          1.1,
+          unit(contact.x - b.x, contact.z - b.z),
+          a.variant,
+        );
+        contactEvent.targetId = b.id;
+        if (b.hp <= 0) {
+          this.defeat(b);
+        } else if (stopped) {
+          this.stagger(b);
+        } else if (b.phase === "recover" && b.phaseT > 9) {
+          b.phaseT = Math.max(b.phaseT, b.phaseDuration - 24);
+        }
+      }
+    }
+    if (t === RULE.activeEnd && !this.bx) {
+      this.bx = 1;
+      this.emit(
+        "whiff",
+        "hero",
+        null,
+        { x: a.x + n.x * 1.27, z: a.z + n.z * 1.27 },
+        0.84,
+        n,
+        a.variant,
+      );
+    }
+  }
+  protected defeat(b: Pawn) {
+    const s = this.state;
+    b.hp = 0;
+    phase(b, "dead", 76);
+    s.defeated = true;
+    s.cue = null;
+    s.bossMove = null;
+    this.emit("clear", "hero", "boss", b, 0.68);
+    this.say("潮苔守卫伏下了。东坡的暖石上有一枚潮纹石。");
+    this.saveRevision++;
+  }
+  protected stagger(b: Pawn) {
+    this.state.cue = null;
+    this.jump = null;
+    phase(b, "hurt", RULE.stun);
+    this.bossHit = true;
+  }
+  protected dealt(hit: number, _target: Pawn, _point: V2) {
+    return hit;
+  }
+  protected outgoingTarget(a: Pawn): Pawn | null {
+    return this.state.boss;
+  }
+  protected received(amount: number) {
+    return amount;
+  }
+  protected wound(b: Pawn, c: CombatCue) {
+    const s = this.state,
+      h = s.hero;
+    if (this.bossHit || h.x < FIELD.arenaSafeX || h.phase === "dead") return;
+    this.bossHit = true;
+    const u = unit(h.x - b.x, h.z - b.z),
+      point = { x: h.x - u.x * 0.25, z: h.z - u.z * 0.25 },
+      facing = Math.abs(delta(h.yaw, ang(h, b))) < 1.5;
+    if (
+      h.phase === "dodge" &&
+      h.phaseT >= RULE.iframeFirst &&
+      h.phaseT <= RULE.iframeLast
+    ) {
+      this.emit("whiff", "boss", "world", point, 0.1, u, b.variant);
+      return;
+    }
+    if (h.phase === "guard" && h.phaseT < RULE.parry && facing) {
+      this.emit("parry", "hero", "boss", point, 0.98, u, h.variant);
+      phase(b, "hurt", RULE.stun);
+      b.hitFlash = 0.13;
+      b.poseHold = 3;
+      s.cue = null;
+      this.jump = null;
+      h.stamina = Math.min(100, h.stamina + 8);
+      this.say("架开了。现在可以反击。", 1.15);
+      return;
+    }
+    if (h.phase === "guard" && facing && h.stamina >= 13) {
+      h.stamina -= 13;
+      this.regen = 35;
+      this.emit("block", "hero", "boss", point, 0.98, u);
+      h.poseHold = 2;
+      return;
+    }
+    if (s.tick - this.harmTick < 28) return;
+    this.harmTick = s.tick;
+    h.hp = Math.max(
+      0,
+      h.hp - this.received(c.kind === "slam" ? (wet(h) ? 14 : 24) : 17),
+    );
+    h.hitFlash = 0.2;
+    h.poseHold = 2;
+    if (h.phase === "attack")
+      this.emit("interrupt", "boss", "hero", point, 0.86, u);
+    phase(h, h.hp ? "hurt" : "dead", h.hp ? 17 : 54);
+    this.hxz.x = u.x * 3.5;
+    this.hxz.z = u.z * 3.5;
+    this.emit("hurt", "boss", "hero", point, 0.95, u, b.variant);
+    this.saveRevision++;
+  }
+  protected bossStep(b: Pawn, h: Pawn) {
+    const s = this.state;
+    let dx = 0,
+      dz = 0,
+      dy = -0.065;
+    const d = len(b, h),
+      yaw = ang(b, h);
+    if (b.phase === "dead") {
+      dy = -0.065;
+    } else if (b.phase === "hurt") {
+      if (b.phaseT >= b.phaseDuration) {
+        phase(b, "idle", 1);
+        this.wait = 22;
+      }
+    } else if (b.phase === "recover") {
+      if (b.phaseT >= b.phaseDuration) {
+        phase(b, "idle", 1);
+        this.wait = 21;
+      }
+    } else if (b.phase === "windup") {
+      if (s.cue) s.cue.progress = clamp(b.phaseT / b.phaseDuration, 0, 1);
+      if (b.phaseT >= b.phaseDuration) {
+        phase(
+          b,
+          "active",
+          s.bossMove === "slam" ? RULE.slamActive : RULE.sweepActive,
+        );
+        if (s.cue) s.cue.progress = 1;
+      }
+    } else if (b.phase === "active") {
+      const c = s.cue;
+      if (c && c.kind === "slam" && this.jump) {
+        const u = clamp((b.phaseT + 1) / RULE.slamImpact, 0, 1),
+          k = u * u * (3 - 2 * u),
+          y = Math.sin(Math.PI * u) * 1.8,
+          xx = this.jump.from.x + (this.jump.to.x - this.jump.from.x) * k,
+          zz = this.jump.from.z + (this.jump.to.z - this.jump.from.z) * k;
+        dx = clamp(xx - b.x, -0.26, 0.26);
+        dz = clamp(zz - b.z, -0.26, 0.26);
+        dy = y - b.y - 0.005;
+      } else if (
+        c &&
+        b.phaseT >= RULE.sweepFirst &&
+        b.phaseT <= RULE.sweepLast
+      ) {
+        const pos =
+            (b.phaseT - RULE.sweepFirst) / (RULE.sweepLast - RULE.sweepFirst),
+          a = c.yaw + (b.variant ? 1 : -1) * (pos * 2 - 1) * c.halfAngle;
+        const margin = Math.asin(
+          Math.min(0.8, WORLD.metrics.heroRadius / Math.max(d, 0.45)),
+        );
+        if (
+          d <= c.distance + WORLD.metrics.heroRadius &&
+          Math.abs(delta(c.yaw, yaw)) <= c.halfAngle + margin &&
+          Math.abs(delta(a, yaw)) < 0.28 + margin
+        )
+          this.wound(b, c);
+      }
+      if (b.phase === "active" && b.phaseT >= b.phaseDuration) {
+        phase(
+          b,
+          "recover",
+          s.bossMove === "slam" ? RULE.slamRecover : RULE.sweepRecover,
+        );
+        s.cue = null;
+        this.jump = null;
+        this.slammed = false;
+        this.bossHit = false;
+      }
+    } else {
+      this.wait--;
+      b.yaw = approachYaw(b.yaw, yaw, 0.12);
+      if (h.x > FIELD.arenaSafeX && h.phase !== "dead") {
+        if (this.wait <= 0 && (d < 2.35 || (d < 3.9 && this.aiTurn % 2 === 0)))
+          this.setCue(this.aiTurn % 2 === 0 ? "slam" : "sweep", b, h);
+        else if (d > 1.63) {
+          let v = dir(yaw); // examine actual footprint ahead; sidestep rocky cylinders rather than walking through them
+          for (const o of WORLD.arena.covers) {
+            const ax = o.x - b.x,
+              az = o.z - b.z,
+              pr = ax * v.x + az * v.z,
+              side = ax * v.z - az * v.x;
+            if (
+              pr > -0.05 &&
+              pr < 2.3 &&
+              Math.abs(side) < o.r + WORLD.metrics.bossRadius + 0.18 &&
+              Math.hypot(ax, az) < o.r + WORLD.metrics.bossRadius + 0.86
+            ) {
+              const sg = side >= 0 ? 1 : -1;
+              v = unit(v.x * 0.25 - v.z * sg, v.z * 0.25 + v.x * sg);
+              break;
+            }
+          }
+          dx = v.x * (b.hp < 68 ? 2.25 : 1.85) * DT;
+          dz = v.z * (b.hp < 68 ? 2.25 : 1.85) * DT;
+          this.setWalk(b, true);
+        } else this.setWalk(b, false);
+      } else this.setWalk(b, false);
+    }
+    if (b.hp > 0) {
+      const safe = clearDisc(b, dx, dz, h, dir(b.yaw + Math.PI));
+      dx = safe.x;
+      dz = safe.z;
+    }
+    const pos = this.body.move("boss", dx, dz, dy);
+    b.vx = pos.dx / DT;
+    b.vz = pos.dz / DT;
+    b.speed = Math.hypot(b.vx, b.vz);
+    b.x = pos.x;
+    b.z = pos.z;
+    b.y = pos.y;
+    b.grounded = pos.grounded;
+    if (
+      !this.slammed &&
+      b.phase === "active" &&
+      s.cue?.kind === "slam" &&
+      b.phaseT >= RULE.slamImpact &&
+      b.y < 0.07 &&
+      b.grounded
+    ) {
+      this.slammed = true;
+      const c = s.cue;
+      if (len(b, c.target) < 0.19) {
+        this.emit("slam", "boss", "world", c.target, 0.04, dir(c.yaw));
+        if (len(c.target, h) <= c.radius + WORLD.metrics.heroRadius)
+          this.wound(b, c);
+      } else this.emit("whiff", "boss", "world", b, 0.04, dir(c.yaw));
+    }
+  }
+  protected setWalk(a: Pawn, m: boolean) {
+    if (a.phase !== "idle" && a.phase !== "walk") return;
+    if ((m ? "walk" : "idle") !== a.phase) phase(a, m ? "walk" : "idle", 60);
+  }
+  step(fr: Frame) {
+    const s = this.state;
+    if (!s.playing || s.paused) return;
+    const h = s.hero;
+    s.tick++;
+    s.elapsed = s.tick * DT;
+    for (const e of this.entities) {
+      const a = e.pawn;
+      a.phaseT++;
+      a.progress = clamp(a.phaseT / Math.max(1, a.phaseDuration), 0, 1);
+      a.hitFlash = Math.max(0, a.hitFlash - DT);
+      a.poseHold = Math.max(0, a.poseHold - 1);
+    }
+    for (const e of [...this.heat]) {
+      e.heat!--;
+      if (e.heat! <= 0) this.ecs.remove(e);
+    }
+    if (h.phase === "dead") {
+      if (h.phaseT >= h.phaseDuration) {
+        this.exit(true);
+        return;
+      }
+      this.body.step();
+      return;
+    }
+    if (once(fr.edges, "interact")) {
+      const epoch = s.epoch;
+      this.interact();
+      if (s.epoch !== epoch) return;
+    }
+    if (once(fr.edges, "tea")) this.drink();
+    if (
+      !["idle", "walk", "guard"].includes(h.phase) &&
+      h.phaseT >= h.phaseDuration
+    )
+      phase(h, "idle", 1);
+    this.edgeAT = Math.max(0, this.edgeAT - 1);
+    this.edgeDO = Math.max(0, this.edgeDO - 1);
+    this.regen = Math.max(0, this.regen - 1);
+    this.guardCool = Math.max(0, this.guardCool - 1);
+    if (!this.regen && !["guard", "attack", "dodge"].includes(h.phase))
+      h.stamina = Math.min(100, h.stamina + DT * 24);
+    this.heroAction(h, fr);
+    this.sword(h);
+    const i = unit(fr.x, fr.z),
+      mag = clamp(Math.hypot(fr.x, fr.z), 0, 1);
+    let walk = s.mode === "arena" ? 3.12 : fr.run ? 4.45 : 3.08;
+    if (s.mode === "arena" && wet(h)) walk *= 0.72;
+    let dx = 0,
+      dz = 0;
+    if (h.phase === "rest") {
+      const bench = this.restSeat ?? WORLD.approach.lookout,
+        d = len(bench, h),
+        u = unit(bench.x - h.x, bench.z - h.z),
+        v = Math.min(3.6, d / DT);
+      dx = u.x * v;
+      dz = u.z * v;
+      h.yaw = approachYaw(h.yaw, 0, 0.18);
+      h.attackYaw = 0;
+      if (mag > 0.09 && h.phaseT >= 30 && h.phaseT < 64) {
+        h.phaseT = 64;
+        h.progress = 0.8;
+      }
+      if (mag > 0.09 && h.phaseT >= 72) {
+        dx = (i.x * mag * walk * (h.phaseT - 72)) / 8;
+        dz = (i.z * mag * walk * (h.phaseT - 72)) / 8;
+      }
+    } else if (h.phase === "dodge") {
+      const v = 8.4 - (h.phaseT / RULE.dodge) * 3.3;
+      dx = this.dashV.x * v;
+      dz = this.dashV.z * v;
+    } else {
+      const moving = mag > 0.07 && h.phase !== "hurt";
+      const speed =
+        h.phase === "attack"
+          ? walk * 0.43
+          : h.phase === "guard"
+            ? walk * 0.35
+            : walk;
+      const gain =
+        (s.mode === "approach" &&
+        (this.body.terrain
+          ? this.body.terrain.surface(h) === "sugar"
+          : isSugar(h))
+          ? moving
+            ? 9.2
+            : 2.15
+          : moving
+            ? 33
+            : 41) * DT;
+      let wx = moving ? i.x * mag * speed : 0,
+        wz = moving ? i.z * mag * speed : 0;
+      if (
+        s.mode === "approach" &&
+        (this.body.terrain
+          ? this.body.terrain.surface(h) === "wind"
+          : len(h, FIELD.wind) < FIELD.wind.r)
+      ) {
+        wx += FIELD.wind.vx;
+        wz += FIELD.wind.vz;
+      }
+      this.hxz.x = approach(this.hxz.x, wx, gain);
+      this.hxz.z = approach(this.hxz.z, wz, gain);
+      dx = this.hxz.x;
+      dz = this.hxz.z;
+      if (moving && !["attack", "guard"].includes(h.phase))
+        h.yaw = approachYaw(h.yaw, Math.atan2(i.x, i.z), 0.28);
+      this.setWalk(h, mag > 0.075);
+    }
+    const up =
+      !s.journey &&
+      s.mode === "approach" &&
+      len(h, FIELD.updraft) < FIELD.updraft.r;
+    if (up && h.y < 1.35) {
+      this.vfall = approach(this.vfall, 1.55, 0.24);
+      this.zWind = 18;
+    } else {
+      this.zWind = Math.max(0, this.zWind - 1);
+      this.vfall = Math.max(-8, this.vfall - (this.zWind ? 3.6 : 11.5) * DT);
+    }
+    let hdx = dx * DT,
+      hdz = dz * DT;
+    const enemy = s.boss;
+    if (enemy && enemy.hp > 0) {
+      let next: V2 = enemy;
+      if (enemy.phase === "active" && s.bossMove === "slam" && this.jump) {
+        const u = clamp((enemy.phaseT + 1) / RULE.slamImpact, 0, 1),
+          k = u * u * (3 - 2 * u);
+        next = {
+          x: this.jump.from.x + (this.jump.to.x - this.jump.from.x) * k,
+          z: this.jump.from.z + (this.jump.to.z - this.jump.from.z) * k,
+        };
+      }
+      const safe = clearDisc(h, hdx, hdz, next, dir(enemy.attackYaw));
+      hdx = safe.x;
+      hdz = safe.z;
+    }
+    const pos = this.body.move("hero", hdx, hdz, this.vfall * DT - 0.002);
+    h.vx = pos.dx / DT;
+    h.vz = pos.dz / DT;
+    h.speed = Math.hypot(h.vx, h.vz);
+    h.x = pos.x;
+    h.z = pos.z;
+    h.y = pos.y;
+    h.grounded = this.body.grounded;
+    if (h.grounded && !up) {
+      if (this.groundedTicks === 0 && this.hy > 0.28)
+        this.emit("land", "hero", "world", h, 0.03, i);
+      this.groundedTicks++;
+      this.vfall = 0;
+      this.hy = 0;
+    } else {
+      this.groundedTicks = 0;
+      this.hy = Math.max(this.hy, h.y);
+    }
+    if (s.boss) {
+      this.body.foeCollapsed = s.boss.phase === "dead" && s.boss.phaseT > 32;
+      this.bossStep(s.boss, h);
+    }
+    this.body.step();
+    if (
+      !s.journey &&
+      s.mode === "approach" &&
+      len(h, WORLD.approach.gate) > 1.2 &&
+      floorLegal("approach", h)
+    )
+      this.safe = { x: h.x, z: h.z };
+    this.syncCtx();
+    if (s.tick % 15 === 0) this.uiVersion++;
+    if (s.tick % 120 === 0) this.saveRevision++;
+  }
+  dispose() {
+    this.body.dispose();
+  }
+}

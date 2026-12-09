@@ -1,0 +1,87 @@
+import {Howl,Howler,type HowlOptions} from 'howler';
+import type {Runtime,Feedback} from '../game/contract';
+import {MUSIC} from './music-inline';
+
+/* Original little score: a four-bar headland hum and a separate, metered lantern dance.
+   Notes and microfoley are synthesized into memory exactly once. Howler's Web Audio
+   data-WAV path decodes the base64 bytes directly: no assets, fetch, XHR or CDNs.
+   No Howl/AudioContext is created by this module before the caller's real gesture. */
+const TAU=Math.PI*2,FS=16000,SFX_FS=22050;
+const clamp=(v:number,a=0,b=1)=>Math.max(a,Math.min(b,v));
+const rng=(s:number)=>()=>{s^=s<<13;s^=s>>>17;s^=s<<5;return(s>>>0)/4294967296};
+const hz=(m:number)=>440*2**((m-69)/12);
+function waveURL(channels:Float32Array[],sampleRate:number){const samples=channels[0].length,ch=channels.length,b=new Uint8Array(44+samples*ch*2),v=new DataView(b.buffer);const word=(at:number,s:string)=>{for(let j=0;j<s.length;j++)b[at+j]=s.charCodeAt(j)};word(0,'RIFF');v.setUint32(4,b.length-8,true);word(8,'WAVE');word(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,ch,true);v.setUint32(24,sampleRate,true);v.setUint32(28,sampleRate*ch*2,true);v.setUint16(32,ch*2,true);v.setUint16(34,16,true);word(36,'data');v.setUint32(40,samples*ch*2,true);for(let j=0,k=44;j<samples;j++)for(let c=0;c<ch;c++,k+=2){const f=clamp(channels[c][j],-1,1);v.setInt16(k,(f<0?32768:32767)*f,true)}let binary='';for(let s=0;s<b.length;s+=8192)binary+=String.fromCharCode(...b.subarray(s,s+8192));return 'data:audio/wav;base64,'+btoa(binary)}
+type Instrument='felt'|'reed'|'thumb'|'drum'|'tick';
+export function score(mode:'approach'|'arena'){
+ const fight=mode==='arena',beat=fight?.52:.66,n=Math.round(16*beat*FS),L=new Float32Array(n),R=new Float32Array(n),rnd=rng(fight?81291:30091);let lp=0,deep=0;
+ for(let i=0;i<n;i++){const t=i/FS,w=i/n*TAU;lp+=.056*((rnd()*2-1)-lp);deep+=.0055*(lp-deep);const sea=(lp-deep*.8)*(.014+.018*(.5-.5*Math.cos(2*w)));const hum=(Math.sin(TAU*hz(38)*t)*.009+Math.sin(TAU*hz(45)*t)*.0045)*(.62-.22*Math.cos(w));const edge=clamp(i/48)*clamp((n-1-i)/52);L[i]=(hum+sea)*edge;R[i]=(hum+sea*.77)*edge;}
+ function note(at:number,midi:number,dur:number,amp:number,ins:Instrument,pan=0){const start=Math.floor(at*beat*FS),samples=Math.ceil(dur*beat*FS),f=hz(midi),l=.72-.27*pan,r=.72+.27*pan;let lo=0,ph=0;
+  for(let j=0;j<samples;j++){const t=j/FS,u=j/samples,env=Math.sin(Math.PI*.5*clamp((samples-j)/(.08*FS))),noise=rnd()*2-1;lo+=.28*(noise-lo);let a=0;
+    if(ins==='felt'){const damp=Math.exp(-t/(dur*beat*.24));ph+=TAU*f/FS;a=(Math.sin(ph)+.41*Math.sin(ph*2.003)*Math.exp(-t/.20)+.15*Math.sin(ph*3.014)*Math.exp(-t/.075))*damp*(1-Math.exp(-t/.004))+.12*lo*Math.exp(-t/.009)}
+    else if(ins==='reed'){ph+=TAU*f*(1+.0025*Math.sin(TAU*4.1*t))/FS;a=(Math.sin(ph)+.20*Math.sin(2*ph)+.075*Math.sin(3*ph))*(1-Math.exp(-t/.11))*Math.exp(-t/(dur*beat*.56))*(.92+.08*Math.sin(6*t))}
+    else if(ins==='thumb'){ph+=TAU*f*(1+.018*Math.exp(-t/.016))/FS;a=(Math.sin(ph)+.32*Math.sin(ph*1.98)*Math.exp(-t/.11))*(1-Math.exp(-t/.005))*Math.exp(-t/(dur*beat*.29))}
+    else if(ins==='drum'){ph+=TAU*(47+83*Math.exp(-t/.029))/FS;a=(.87*Math.sin(ph)*Math.exp(-t/.092)+.46*lo*Math.exp(-t/.017))*(1-Math.exp(-t/.003))}
+    else{ph+=TAU*f/FS;a=(lo+.28*Math.sin(ph)*Math.exp(-t/.008))*Math.exp(-t/.017)*(1-Math.exp(-t/.002))}
+    a*=amp*env;const k=(start+j)%n;L[k]+=a*l;R[k]+=a*r;if(ins==='felt'||ins==='reed'){const echo=(k+Math.round(.28*beat*FS))%n;L[echo]+=.12*a*r;R[echo]+=.16*a*l;}}
+ }
+ if(!fight){
+  // Call and space for the waves; answered one octave down at the fourth bar.
+  for(const [t,m,d,v,p] of [[0,62,1.8,.165,-.16],[1.5,69,1.35,.108,.27],[2.75,67,1.7,.104,-.08],[4.5,65,1.6,.14,.21],[6.25,69,.8,.076,.31],[7,72,1.55,.112,-.24],[8.5,69,1.45,.119,.24],[10,67,1.4,.108,-.28],[11,64,.80,.08,.2],[12,62,2.12,.145,-.18],[14.5,57,1.4,.084,.21]])note(t,m,d,v,'felt',p);
+  for(const [t,m,d] of [[.15,50,3.3],[4.08,53,2.9],[8.15,48,3.1],[12.08,50,3.1]])note(t,m,d,.056,'reed',-.20);
+  for(const [t,m] of [[0,38],[4,41],[8,36],[12,38],[14,45]])note(t,m,1.8,.108,'thumb',.02);
+ }else{
+  // The same D–A–G contour in a clipped 3+3+2 rowing rhythm, rather than a generic combat drone.
+  for(let bar=0;bar<4;bar++){const root=[38,41,36,38][bar];for(const [b,v] of [[0,.23],[1.5,.14],[3,.175]])note(bar*4+b,root,.56,v,'drum');for(const [b,v] of [[.5,.095],[2,.083],[2.75,.054],[3.5,.079]])note(bar*4+b,bar%2?77:74,.24,v,'tick',bar%2?.29:-.23);for(const [b,off,len] of [[0,0,1.12],[1.5,7,.6],[3,0,.63]])note(bar*4+b,root+off,len,.128,'thumb',-.18)}
+  for(const [t,m,d] of [[.74,62,.62],[1.5,69,.86],[2.75,67,.61],[4.0,65,1.22],[5.5,72,.85],[6.75,69,1.10],[8.75,67,.67],[9.5,62,.88],[11,60,.70],[12,62,1.12],[13.5,57,.62],[14.5,64,.67],[15.25,62,.75]])note(t,m,d,.112,'felt',.21);
+  note(6.9,53,1.6,.044,'reed',-.27);note(14.8,50,1.12,.047,'reed',-.29);
+ }
+ return {channels:[L,R],sampleRate:FS};
+}
+type Voice='swing'|'hit'|'parry'|'block'|'interrupt'|'hurt'|'slam'|'dodge'|'claim'|'warn'|'wind'|'breeze'|'tide'|'reflect'|'pearl'|'strain'|'heavy'|'shell'|'ember'|'wick'|'unfold'|'settle'|'updraft';
+const lengths:Record<Voice,number>={swing:.183,hit:.139,parry:.285,block:.139,interrupt:.236,hurt:.150,slam:.307,dodge:.143,claim:.440,warn:.202,wind:.290,breeze:.152,tide:.35,reflect:.19,pearl:.21,strain:.15,heavy:.32,shell:.27,ember:.35,wick:.19,unfold:.31,settle:.20,updraft:.31};
+export function voice(kind:Voice){const n=Math.ceil(SFX_FS*lengths[kind]),a=new Float32Array(n),r=rng((kind.charCodeAt(0)<<14)^(kind.length*96117));let low=0,mid=0,hi=0,ph=0;const env=(t:number,d:number,atk=.0012)=>t<0?0:(1-Math.exp(-t/atk))*Math.exp(-t/d);const tone=(t:number,f:number,d:number,atk=.001)=>t<0?0:Math.sin(TAU*f*t)*env(t,d,atk);
+ for(let i=0;i<n;i++){const t=i/SFX_FS,x=r()*2-1;low+=.10*(x-low);mid+=.37*(x-mid);hi+=.73*(x-hi);let v=0;
+  switch(kind){case 'swing':{const u=clamp((t-.051)/.125),edge=Math.sin(Math.PI*u)**1.7;ph+=TAU*(1570+1880*Math.sin(Math.PI*u))/SFX_FS;v=.145*(hi-low)*edge+.026*Math.sin(ph)*edge+.033*(mid-low)*env(t,.008);break}
+   case 'hit':ph+=TAU*(88+165*Math.exp(-t/.016))/SFX_FS;v=.49*Math.sin(ph)*env(t,.026)+.37*(hi-low)*env(t,.007,.00045)+.17*tone(t,612,.015);break;
+   case 'parry':v=.22*(hi-low)*env(t,.005,.0005)+.24*tone(t,1102,.060)+.16*tone(t,1875,.039)+.085*tone(t,2739,.028)+.09*tone(t-.018,892,.059);break;
+   case 'block':v=.26*(mid-low)*env(t,.019)+.18*tone(t,366,.026)+.079*tone(t,883,.014);break;
+   case 'interrupt':ph+=TAU*(65+100*Math.exp(-t/.022))/SFX_FS;v=.46*Math.sin(ph)*env(t,.035)+.28*(hi-low)*(env(t,.009)+.72*env(t-.025,.015))+.145*tone(t-.029,356,.036)+.064*tone(t-.045,511,.025);break;
+   case 'hurt':ph+=TAU*(66+124*Math.exp(-t/.020))/SFX_FS;v=.32*Math.sin(ph)*env(t,.032)+.23*(mid-low)*env(t,.017);break;
+   case 'slam':ph+=TAU*(42+72*Math.exp(-t/.038))/SFX_FS;v=.46*Math.sin(ph)*env(t,.064,.003)+.33*(mid-low)*(env(t,.025)+.37*env(t-.038,.025))+.08*low*env(t-.07,.055);break;
+   case 'dodge':{const u=clamp(t/.115);v=(.21*(mid-low)+.055*(hi-mid))*Math.sin(Math.PI*u)**1.3;break}
+   case 'claim':v=.18*tone(t,587.3,.088,.006)+.13*tone(t-.080,880,.09,.005)+.114*tone(t-.16,1174.6,.073,.004);break;
+   case 'wind':{const u=clamp(t/.274),w=Math.sin(Math.PI*u)**1.7;ph+=TAU*(1240+1350*Math.sin(Math.PI*u))/SFX_FS;v=.37*(mid-low)*w+.11*(hi-mid)*w+.033*Math.sin(ph)*w;break}
+   case 'breeze':v=.24*(mid-low)*env(t,.025)+.074*tone(t,756,.018);break;
+   case 'tide':v=.26*tone(t,862,.061)+.16*tone(t,1282,.048)+.12*tone(t-.028,1439,.079)+.088*tone(t-.041,1058,.062)+.16*(hi-low)*env(t,.008);break;
+   case 'reflect':v=.17*tone(t,1318.5,.043)+.105*tone(t-.020,1975.5,.052)+.095*(hi-mid)*env(t,.014);break;
+   case 'pearl':v=.16*(hi-low)*env(t,.015)+.18*tone(t,311,.034)+.14*tone(t-.013,1023,.051);break;
+   case 'strain':v=.13*tone(t,179,.046,.008)+.11*(mid-low)*env(t,.033,.006);break;
+   case 'heavy':ph+=TAU*(46+89*Math.exp(-t/.029))/SFX_FS;v=.40*Math.sin(ph)*env(t,.051)+.24*(mid-low)*env(t,.017)+.12*tone(t-.03,218,.028);break;
+   case 'shell':v=.31*(hi-low)*(env(t,.009)+.88*env(t-.019,.012)+.36*env(t-.046,.015))+.17*tone(t,203,.045)+.114*tone(t-.025,491,.041);break;
+   case 'ember':v=.25*(mid-low)*(env(t,.019)+.73*env(t-.047,.036))+.18*tone(t,293.7,.052)+.13*tone(t-.022,370,.069)+.11*tone(t-.045,440,.075);break;
+   case 'wick':v=.26*(hi-low)*env(t,.011)+.13*tone(t-.009,766,.035)+.065*(mid-low)*env(t-.024,.043);break;
+   case 'unfold':v=(.22*(mid-low)+.055*(hi-mid))*(env(t,.035,.008)+env(t-.068,.059,.012))+.075*tone(t-.095,527,.053,.012);break;
+   case 'settle':v=.22*(mid-low)*env(t,.031)+.09*tone(t,.5*329.6,.026);break;
+   case 'updraft':{const w=Math.sin(Math.PI*clamp(t/.302))**1.2;v=.16*(mid-low)*w+.043*tone(t,440,.15,.092);break;}
+   case 'warn':v=.11*tone(t,329.63,.072,.011)+.06*tone(t-.041,494,.050,.009);break;
+  }a[i]=Math.tanh(v)*clamp((n-1-i)/(SFX_FS*.006));
+ }return {channels:[a],sampleRate:SFX_FS};}
+const skillVoices:Partial<Record<Feedback['kind'],Voice>>={'wind-release':'wind','wind-contact':'breeze','tide-parry':'tide',reflect:'reflect','reflect-contact':'pearl','heavy-start':'strain','heavy-impact':'heavy',break:'shell','ember-start':'ember','ember-contact':'wick','glide-start':'unfold','glide-end':'settle',updraft:'updraft',pickup:'claim',landfall:'settle',sail:'unfold',ending:'claim'};
+export function createFieldAudio(){let open=false,dead=false,muted=false,epoch=-1,cursor=-1,mode='',volume=1,cueId=-1,lastSfx=-1;const music:Partial<Record<'approach'|'arena',Howl>>={},sounds:Partial<Record<Voice,Howl>>={};let pending=0;const problems:string[]=[];const starts:{id:number,tick:number,kind:string}[]=[];const heardTick=new Map<Voice,number>();
+ function make(w:{channels:Float32Array[];sampleRate:number},loop:boolean,volume:number){const opt:HowlOptions & {stereo:number}={src:[waveURL(w.channels,w.sampleRate)],format:['wav'],html5:false,preload:true,stereo:.00001,loop,volume,mute:muted,onloaderror:(_id,msg)=>{if(problems.length<4)problems.push(String(msg))},onplayerror:(_id,msg)=>{if(problems.length<4)problems.push(String(msg))}};return new Howl(opt)}
+ function unlock(){if(dead)return;if(!open){open=true;const basic:Voice[]=['swing','hit','parry','block','interrupt','hurt','slam','dodge','claim','warn'];for(const k of basic)sounds[k]=make(voice(k),false,.70);
+    // Hand-authored score() is encoded off the hot path. Loading these inline bytes does not fetch.
+    const track=(n:'approach'|'arena')=>new Howl({src:[MUSIC[n]],format:['mp3'],preload:true,html5:false,loop:true,volume:0,mute:muted,onloaderror:(_id,msg)=>{if(problems.length<4)problems.push(String(msg))}});
+    const jobs:(()=>void)[]=[()=>music.approach=track('approach'),()=>music.arena=track('arena'),...(Object.keys(lengths) as Voice[]).filter(k=>!basic.includes(k)).map(k=>()=>{sounds[k]=make(voice(k),false,.70)})];let loadedJobs=0;const run=()=>{if(dead)return;const j=jobs.shift();j?.();if(++loadedJobs<=2)mode='';if(jobs.length)pending=window.setTimeout(run,25)};pending=window.setTimeout(run,0);
+   }try{if(Howler.ctx?.state==='suspended')void Howler.ctx.resume().catch(()=>{})}catch{ /* no honest foley if the browser disallows playback */ }}
+ function setMuted(m:boolean){muted=!!m;for(const q of [...Object.values(music),...Object.values(sounds)])q?.mute(muted)}
+ function play(k:Voice,e:Feedback,heroX:number){const q=sounds[k];if(muted||volume<.001||!q||q.state()!=='loaded'||heardTick.get(k)===e.tick)return;heardTick.set(k,e.tick);if(['hit','parry','block','interrupt','hurt','shell','heavy'].includes(k)&&lastSfx>=0){sounds.swing?.fade(.60,0,11,lastSfx);lastSfx=-1}const id=q.play();q.volume(k==='warn'?.59:k==='swing'?.74:.77,id);q.rate(k==='claim'||k==='warn'?1:.98+(e.id%5)*.011,id);q.stereo(clamp((e.x-heroX)*.114,-.38,.38),id);if(k==='swing')lastSfx=id;starts.push({id:e.id,tick:e.tick,kind:k});if(starts.length>75)starts.shift();}
+ function sync(rt:Runtime){if(!open||dead)return;const s=rt.state,show=s.playing&&!s.paused,desired=show?(s.journey?(s.journey.region==='arena'?'arena':'approach'):s.mode):'rest';const requested=s.journey?.volume??1;if(Math.abs(volume-requested)>.001){volume=clamp(requested);Howler.volume(volume)}if(mode!==desired){mode=desired;for(const name of ['approach','arena'] as const){const m=music[name];if(!m)continue;const to=name===desired?(name==='arena'?.56:.64):0;if(to>0&&!m.playing()){m.volume(0);m.play()}const old=Number(m.volume())||0;m.fade(old,to,show?570:210)}}
+  if(epoch!==s.epoch){epoch=s.epoch;cursor=-1;cueId=-1;lastSfx=-1;heardTick.clear();for(const q of Object.values(sounds))q?.stop();}
+  for(const e of s.events){if(e.epoch!==epoch||e.id<=cursor)continue;cursor=e.id;if(!show||s.tick-e.tick>4)continue;if(e.kind==='hurt'&&s.events.some(q=>q.kind==='interrupt'&&q.epoch===e.epoch&&q.tick===e.tick&&q.source===e.source&&q.target===e.target))continue;const kind=e.kind;
+   if((kind==='parry'&&s.events.some(q=>q.tick===e.tick&&q.kind==='tide-parry'))||(kind==='reflect'&&s.events.some(q=>q.tick===e.tick&&q.kind==='tide-parry')))continue;
+   const special:Partial<Record<Feedback['kind'],Voice>>=skillVoices;const k=special[kind]??(kind in lengths?kind as Voice:undefined);if(k)play(k,e,s.hero.x);}
+  if(s.boss?.phase==='windup'&&s.cue&&s.boss.actionId!==cueId&&show){cueId=s.boss.actionId;play('warn',{id:cueId,tick:s.tick,epoch,kind:'swing',source:'boss',target:null,x:s.boss.x,y:s.boss.y,z:s.boss.z,nx:0,nz:1,variant:0},s.hero.x)}
+ }
+ function destroy(){dead=true;clearTimeout(pending);for(const q of [...Object.values(music),...Object.values(sounds)])q?.unload()}
+ return {unlock,sync,setMuted,destroy,inspect:()=>({unlocked:open,muted,mode,tracks:Object.fromEntries(Object.entries(music).map(([k,v])=>[k,{state:v?.state(),playing:v?.playing()}])),starts:starts.slice(),errors:problems.slice()})};}

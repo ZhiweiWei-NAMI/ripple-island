@@ -1,0 +1,241 @@
+import type { Journey } from "./campaign-types.ts";
+// XZ floor; Three.js +Y up, metres. Model faces +Z. World yaw = atan2(dx,dz).
+export interface V2 {
+  x: number;
+  z: number;
+}
+export type WorldMode = "approach" | "arena";
+export type HeroPhase =
+  | "idle"
+  | "charge"
+  | "rest"
+  | "walk"
+  | "attack"
+  | "dodge"
+  | "guard"
+  | "hurt"
+  | "dead";
+export type FoePhase =
+  | "idle"
+  | "walk"
+  | "windup"
+  | "active"
+  | "recover"
+  | "hurt"
+  | "dead";
+export type Ability = "slam" | "sweep";
+export type Outcome =
+  | "drink"
+  | "swing"
+  | "hit"
+  | "whiff"
+  | "parry"
+  | "block"
+  | "hurt"
+  | "interrupt"
+  | "slam"
+  | "land"
+  | "dodge"
+  | "enter"
+  | "retreat"
+  | "clear"
+  | "claim"
+  | "heavy-start"
+  | "heavy-impact"
+  | "wind-release"
+  | "reflect-contact"
+  | "wind-start"
+  | "wind-contact"
+  | "tide-parry"
+  | "reflect"
+  | "break"
+  | "ember-start"
+  | "ember-contact"
+  | "glide-start"
+  | "glide-end"
+  | "updraft"
+  | "pickup"
+  | "sail"
+  | "landfall"
+  | "ending";
+export interface Pawn extends V2 {
+  drinkTick?: number;
+  id?: string;
+  look?: string;
+  locomotion?: "ground" | "helm" | "glide";
+  y: number;
+  yaw: number;
+  vx: number;
+  vz: number;
+  speed: number;
+  phase: HeroPhase | FoePhase;
+  phaseT: number;
+  phaseDuration: number;
+  progress: number;
+  hp: number;
+  maxHp: number;
+  stamina: number;
+  maxStamina: number;
+  variant: number;
+  actionId: number;
+  hitFlash: number;
+  poseHold: number;
+  grounded: boolean;
+  attackYaw: number;
+}
+export interface CombatCue {
+  /** Inclusive damaging/contact ticks on the actor active phase; projectile paths are then rendered live. */
+  activeFirst?: number;
+  activeLast?: number;
+  sweepDirection?: 1 | -1;
+  kind: Ability;
+  origin: V2;
+  target: V2;
+  yaw: number;
+  radius: number;
+  distance: number;
+  halfAngle: number;
+  progress: number;
+}
+export interface Feedback {
+  radius?: number;
+  distance?: number;
+  halfAngle?: number;
+  sourceId?: string;
+  targetId?: string;
+  id: number;
+  tick: number;
+  epoch: number;
+  kind: Outcome;
+  source: "hero" | "boss" | "world";
+  target: "hero" | "boss" | "world" | null;
+  x: number;
+  y: number;
+  z: number;
+  nx: number;
+  nz: number;
+  variant: number;
+}
+export interface GameState {
+  journey?: Journey;
+  adds?: Pawn[];
+  addCues?: CombatCue[];
+  tick: number;
+  elapsed: number;
+  epoch: number;
+  mode: WorldMode;
+  playing: boolean;
+  paused: boolean;
+  hero: Pawn;
+  boss: Pawn | null;
+  bossMove: Ability | null;
+  cue: CombatCue | null;
+  events: Feedback[];
+  context: null | {
+    id: string;
+    label: string;
+    detail: string;
+    x: number;
+    z: number;
+  };
+  claimed: boolean;
+  defeated: boolean;
+  attempts: number;
+}
+export interface Runtime {
+  readonly state: GameState;
+  readonly quality: "high" | "low";
+}
+export type SceneProps = { runtime: Runtime };
+export const WORLD = {
+  approach: {
+    spawn: { x: -5.2, z: 1.65 },
+    path: [
+      [-7.8, 0.8],
+      [-5.2, 1.65],
+      [-2.5, 1.15],
+      [0.15, 1.05],
+      [3.1, 1.65],
+      [6.2, 1.25],
+    ] as readonly (readonly [number, number])[],
+    pathRadius: 1.53,
+    spur: [
+      [-2.5, 1.15],
+      [-1.92, -0.15],
+      [-1.55, -1.15],
+      [-1.65, -2.22],
+    ] as readonly (readonly [number, number])[],
+    spurRadius: 1.03,
+    gate: { x: -1.65, z: -2.22 },
+    sign: { x: -2.3, z: -0.32 },
+    lookout: { x: 6.28, z: 0.16 },
+  },
+  arena: {
+    outline: [
+      [-9.1, -1.9],
+      [-7.65, -4.55],
+      [-4.5, -6.05],
+      [-1.05, -5.75],
+      [1.55, -6.45],
+      [5.35, -5.75],
+      [8.22, -3.7],
+      [8.48, -0.7],
+      [8.08, 2.55],
+      [6.72, 4.75],
+      [3.65, 5.65],
+      [0.65, 5.32],
+      [-2.2, 5.75],
+      [-5.25, 4.7],
+      [-7.5, 3.1],
+      [-9.1, 1.5],
+    ] as readonly (readonly [number, number])[],
+    spawn: { x: -5.5, z: -0.15 },
+    boss: { x: 3.25, z: -0.1 },
+    exit: { x: -8.25, z: -0.05 },
+    reward: { x: 4.38, z: 1.88 },
+    covers: [
+      { id: "slate-north", x: -1.24, z: -2.5, r: 0.64, h: 1.12 },
+      { id: "stump-south", x: 1.43, z: 2.74, r: 0.71, h: 1.03 },
+    ] as const,
+    shallows: { x: -2.05, z: 2.95, rx: 2.3, rz: 1.08 },
+  },
+  metrics: {
+    heroRadius: 0.32,
+    bossRadius: 0.86,
+    heroHeight: 1.55,
+    bossHeight: 2.88,
+  },
+} as const;
+export const FIELD = {
+  steps: [
+    { x: -1.64, z: -1.64, h: 0.105, hw: 0.74, hz: 0.3 },
+    { x: -1.64, z: -2.14, h: 0.205, hw: 0.73, hz: 0.27 },
+  ],
+  sugar: { x: 1.9, z: 1.54, h: 0.12, hw: 1.06, hz: 0.66 },
+  wind: { x: -0.2, z: 1.1, r: 0.88, vx: 0.25, vz: -0.54 },
+  updraft: { x: 4.69, z: 1.41, r: 0.82 },
+  arenaSafeX: -7.17,
+} as const;
+export const RULE = {
+  hz: 60,
+  heroAttack: 24,
+  activeStart: 6,
+  activeEnd: 11,
+  dodge: 20,
+  iframeFirst: 3,
+  iframeLast: 12,
+  parry: 9,
+  slamTell: 46,
+  slamActive: 26,
+  slamImpact: 18,
+  slamRecover: 57,
+  sweepTell: 36,
+  sweepActive: 18,
+  sweepFirst: 4,
+  sweepLast: 12,
+  sweepRecover: 40,
+  stun: 50,
+  slamRadius: 1.68,
+  sweepReach: 2.45,
+  sweepHalf: 1.03,
+} as const;
