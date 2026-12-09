@@ -1,0 +1,29 @@
+{
+  "schema": "ripple.asset-manifest.v1",
+  "id": "frog-float",
+  "assetCode": "A042",
+  "displayName": "半干的青蛙泳圈",
+  "category": "trade-item",
+  "owner": "gemini-task-21",
+  "license": "Apache-2.0 (100% original procedural TypeScript/Three.js geometry + clean SVG vector icon; zero external assets)",
+  "sourceUrl": "https://github.com/ZhiweiWei-NAMI/ripple-island/tree/main/src/content/shared/items/frog-float",
+  "designReferences": [
+    "docs/asset-assignments-65-zh.md#task-21-A042",
+    "assets/concept/08a-trinkets-trades-and-tea.png (visual silhouette & palette study only; not embedded)",
+    "assets/concept/09-six-npc.png (Hermit Crab Apprentice post-trade float reference)"
+  ],
+  "verificationStatus": "local-webgl2-audited-awaiting-dario-game-html-integration",
+  "iconPath": "icon.svg",
+  "triangles": 264,
+  "bones": 2,
+  "materials": 2,
+  "runtimeBytes": 14812,
+  "sockets": [
+    "ground",
+    "waistMount",
+    "frontFace"
+  ],
+  "boundaryNotes": {
+    "attachmentOnly": "128x128 SVG icon + 3D frog swim-ring trade item & NPC waist wearable attachment; zero buoyancy physics or trade progression state embedded."
+  }
+}

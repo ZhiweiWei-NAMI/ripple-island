@@ -1,0 +1,69 @@
+{
+  "schema": "ripple.webgl-item-asset.v1",
+  "id": "frog-float",
+  "assetCode": "A042",
+  "displayName": "半干的青蛙泳圈",
+  "category": "trade-item",
+  "slotIndex": 0,
+  "palette": {
+    "paperWhiteEdge": "#FAF6EE",
+    "frogGreenBright": "#82AC4E",
+    "frogGreenShade": "#648D36",
+    "bellyCream": "#F1E7C8",
+    "spotDarkGreen": "#3D724C",
+    "eyeSclera": "#FAF6EE",
+    "eyePupil": "#27292C",
+    "tongueCoral": "#DF706C",
+    "telegraphRim": "#FF8826",
+    "hitFlashTint": "#FFFDF7"
+  },
+  "bones": [
+    {
+      "name": "root_ring",
+      "parent": null,
+      "position": [
+        0.0,
+        0.055,
+        0.0
+      ]
+    },
+    {
+      "name": "frog_head",
+      "parent": "root_ring",
+      "position": [
+        0.0,
+        0.042,
+        -0.152
+      ]
+    }
+  ],
+  "sockets": {
+    "ground": {
+      "bone": "root_ring",
+      "offset": [
+        0.0,
+        -0.055,
+        0.0
+      ],
+      "purpose": "地面摆放底部原点"
+    },
+    "waistMount": {
+      "bone": "root_ring",
+      "offset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "purpose": "寄居蟹学徒换物后腰部套圈挂点"
+    },
+    "frontFace": {
+      "bone": "frog_head",
+      "offset": [
+        0.0,
+        0.02,
+        0.04
+      ],
+      "purpose": "青蛙笑脸正面朝向参考点"
+    }
+  }
+}
