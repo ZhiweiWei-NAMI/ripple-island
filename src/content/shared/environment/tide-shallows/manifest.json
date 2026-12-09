@@ -1,0 +1,75 @@
+{
+  "schema": "ripple.asset-manifest.v1",
+  "id": "tide-shallows",
+  "assetId": "A067",
+  "code": "E03",
+  "displayName": "浅滩及潮线",
+  "island": "shared",
+  "category": "environment",
+  "owner": "gemini-collaborator",
+  "license": "Apache-2.0 (100% original procedural TypeScript/Three.js geometry; zero external textures, meshes, or reference pixels embedded)",
+  "sourceUrl": "https://github.com/ZhiweiWei-NAMI/ripple-island/tree/main/src/content/shared/environment/tide-shallows",
+  "designReferences": [
+    "docs/asset-assignments-65-zh.md#A067",
+    "docs/visual-production-spec-v2.1-zh.md",
+    "docs/webgl-asset-production-zh.md",
+    "assets/concept/01-connected-islands.png (visual proportion & palette study only; not embedded)",
+    "assets/concept/05-six-location-studies.png (visual proportion & palette study only; not embedded)"
+  ],
+  "verificationStatus": "local-webgl2-rework-verified-2026-12-09",
+  "triangles": 592,
+  "trianglesByVariant": {
+    "crescent-shore": 592,
+    "tidal-sandbar-ford": 580,
+    "reef-tide-pool": 651
+  },
+  "trianglesByVariantAndState": {
+    "crescent-shore": {
+      "low-tide": 592,
+      "mid-tide": 592,
+      "high-tide": 592
+    },
+    "tidal-sandbar-ford": {
+      "low-tide": 580,
+      "mid-tide": 580,
+      "high-tide": 564
+    },
+    "reef-tide-pool": {
+      "low-tide": 651,
+      "mid-tide": 651,
+      "high-tide": 651
+    }
+  },
+  "bones": 0,
+  "materials": 2,
+  "runtimeBytes": 21123,
+  "variants": [
+    "crescent-shore",
+    "tidal-sandbar-ford",
+    "reef-tide-pool"
+  ],
+  "themes": [
+    "morning-moss",
+    "moon-shell",
+    "purple-bell",
+    "red-maple",
+    "wind-lantern",
+    "lighthouse-center"
+  ],
+  "states": [
+    "low-tide",
+    "mid-tide",
+    "high-tide"
+  ],
+  "anchors": [
+    "shoreEdge",
+    "fordCenter",
+    "foamCrest",
+    "seawardEdge",
+    "rippleSpot"
+  ],
+  "boundaryNotes": {
+    "geometryAndMaterials": "100% procedural Three.js BufferGeometry in metres (XZ horizontal plane, +Y up, base flush at y = 0). Single merged THREE.Mesh with 2 material groups (vertex-colored flat-shaded 1.4-2.0 cm scalloped cardstock water terraces and #E9C477/#D5AE63 honey-gold sand terraces + #FAF6EE warm paper-white double tide-line foam lace ribbons, cut-edge walls, and non-overlapping teardrop foam cutouts), strictly THREE.FrontSide with onBeforeCompile paperAmbientFloor (0.32 surface / 0.44 #FAF6EE foam & cut-edge), explicit outward normal verification (0 degenerate faces, 0 flipped normals, 0 coplanar overlaps, 0 outer foam overhang) and unique customProgramCacheKey values (2 Draw Calls; 2 Draw Calls total for multi-tile batches via createTideShallowsBatch InstancedMesh).",
+    "worldTransformSafety": "setState('low-tide' | 'mid-tide' | 'high-tide') and update(dtSec) animate only local internal vertex tide-breathing offsets (keeping minY = 0) and update read-only getNavCollisionProxy() walkablePolygons/waterZones without mutating root.position or global gameplay state."
+  }
+}
