@@ -1,0 +1,41 @@
+{
+  "schema": "ripple.asset-manifest.v1",
+  "id": "sugar-fox",
+  "displayName": "偷糖小狐狸",
+  "island": "red-maple",
+  "category": "npc",
+  "owner": "gemini-collaborator",
+  "license": "Apache-2.0 (100% original procedural TypeScript/Three.js geometry; zero external textures, meshes, or reference pixels embedded)",
+  "sourceUrl": "https://github.com/ZhiweiWei-NAMI/ripple-island/tree/main/src/islands/red-maple/actors/sugar-fox",
+  "designReferences": [
+    "assets/concept/09-six-npc.png (bottom-center Sugar Fox visual silhouette & palette study only; not embedded)",
+    "docs/visual-production-spec-v2.1-zh.md",
+    "docs/webgl-asset-production-zh.md"
+  ],
+  "verificationStatus": "local-webgl2-audited",
+  "triangles": 820,
+  "bones": 16,
+  "materials": 2,
+  "runtimeBytes": 18571,
+  "clips": [
+    "idle",
+    "hold_jar",
+    "scurry",
+    "slip",
+    "interact",
+    "turn"
+  ],
+  "sockets": [
+    "ground",
+    "centerMass",
+    "headTop",
+    "jarCenter",
+    "pawL",
+    "pawR",
+    "tailTip"
+  ],
+  "boundaryNotes": {
+    "motion": "Articulated 16-bone papercraft fox NPC with ginger/cream fur, half-lidded sly eyes, plum scarf, brown leather satchel with red maple emblem, honey jar with pleated cloth lid & red bow, fluffy cream-tipped tail, and dark paw boots resting flush at y=0.",
+    "npcSeparation": "Distinct upright friendly NPC silhouette (with scarf, satchel, and honey jar) separated from Red/Gold Fox bosses; zero world-space translation, collision, damage, or state machine inside actor; passive uTelegraph and uHitFlash default to 0."
+  }
+}

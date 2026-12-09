@@ -1,0 +1,77 @@
+{
+  "schema": "ripple.webgl-actor-asset.v1",
+  "id": "tone-deaf-bell",
+  "displayName": "音痴钟壳兽",
+  "island": "purple-bell",
+  "category": "npc",
+  "coordinateSystem": {
+    "up": "+Y",
+    "forward": "+Z",
+    "right": "+X",
+    "groundY": 0,
+    "unit": "meter"
+  },
+  "palette": {
+    "paperWhiteEdge": "#FAF6EE",
+    "shellLavenderBright": "#B299C1",
+    "shellLavenderMid": "#9B82A8",
+    "shellLavenderShade": "#7B6389",
+    "shellScallopCream": "#EFE1C4",
+    "shellScallopShade": "#DEC9A4",
+    "skinLilacBright": "#BCA5CA",
+    "skinLilacMid": "#A48CB4",
+    "skinLilacShade": "#866E96",
+    "eyePlum": "#3B2846",
+    "mouthDark": "#682C3A",
+    "tongueCoral": "#C86B6C",
+    "cheekBlush": "#E3B89E",
+    "scarfCream": "#F3E7D2",
+    "vestPlum": "#6E3D4B",
+    "vestPlumDark": "#522B37",
+    "bellyBeige": "#E2CBA8",
+    "bellyBand": "#CCA982",
+    "goldBell": "#D5A34C",
+    "goldBellDark": "#8B6428",
+    "tuningForkGold": "#DCA952",
+    "telegraphRim": "#FF8826",
+    "hitFlashTint": "#FFFDF7"
+  },
+  "proportions": {
+    "totalHeight": 0.78,
+    "shellRadiusX": 0.25,
+    "shellRadiusZ": 0.24,
+    "shellHeight": 0.48,
+    "paperEdgeThickness": 0.009
+  },
+  "bones": [
+    { "name": "root_ground", "parent": null, "position": [0.0, 0.0, 0.0] },
+    { "name": "body_lift", "parent": "root_ground", "position": [0.0, 0.20, 0.0] },
+    { "name": "torso", "parent": "body_lift", "position": [0.0, 0.0, 0.0] },
+    { "name": "bell_shell", "parent": "torso", "position": [0.0, 0.16, -0.02] },
+    { "name": "mini_bells", "parent": "bell_shell", "position": [-0.21, -0.02, 0.06] },
+    { "name": "head", "parent": "torso", "position": [0.0, 0.17, 0.08] },
+    { "name": "arm_l", "parent": "torso", "position": [0.165, 0.09, 0.05] },
+    { "name": "tuning_fork", "parent": "arm_l", "position": [0.075, 0.11, 0.04] },
+    { "name": "arm_r", "parent": "torso", "position": [-0.165, 0.09, 0.05] },
+    { "name": "hip_l", "parent": "torso", "position": [-0.095, -0.10, 0.01] },
+    { "name": "foot_l", "parent": "hip_l", "position": [0.0, -0.10, 0.02] },
+    { "name": "hip_r", "parent": "torso", "position": [0.095, -0.10, 0.01] },
+    { "name": "foot_r", "parent": "hip_r", "position": [0.0, -0.10, 0.02] },
+    { "name": "tail", "parent": "torso", "position": [0.0, -0.06, -0.17] }
+  ],
+  "sockets": {
+    "ground": { "bone": "root_ground", "offset": [0.0, 0.0, 0.0], "purpose": "Foot ground anchor at y=0" },
+    "centerMass": { "bone": "torso", "offset": [0.0, 0.10, 0.0], "purpose": "Dialog/interaction focus" },
+    "headTop": { "bone": "bell_shell", "offset": [0.0, 0.36, 0.0], "purpose": "Emote bubble / off-key note VFX" },
+    "tuningForkTip": { "bone": "tuning_fork", "offset": [0.0, 0.16, 0.0], "purpose": "Tuning fork chime resonance VFX" },
+    "miniBells": { "bone": "mini_bells", "offset": [0.0, -0.06, 0.0], "purpose": "Side mini-bells jingle anchor" }
+  },
+  "clips": {
+    "idle": { "durationSec": 2.4, "loop": true, "swayRad": 0.08, "breathAmp": 0.012, "bellSwingRad": 0.14 },
+    "chime_react": { "durationSec": 1.6, "loop": false, "headTiltRad": 0.24, "forkRaiseRad": 0.55, "bellSwingRad": 0.36 },
+    "sing_offkey": { "durationSec": 2.0, "loop": true, "wobbleRad": 0.18, "headBobRad": 0.22, "armWaveRad": 0.42 },
+    "walk": { "durationSec": 0.9, "loop": true, "waddleRollRad": 0.12, "strideRad": 0.46, "hopAmp": 0.018 },
+    "interact": { "durationSec": 1.4, "loop": false, "bowRad": 0.16, "forkWaveRad": 0.45 },
+    "turn": { "durationSec": 0.5, "loop": false, "bankRollRad": 0.12, "stepLiftY": 0.025 }
+  }
+}
