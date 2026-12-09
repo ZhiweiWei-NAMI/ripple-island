@@ -1,0 +1,1396 @@
+{
+  "status": "PASS_DESIGN_GEOMETRY_ONLY",
+  "scope": "structure/geometry only; runtime/true device not verified",
+  "mapAudit": {
+    "moon-shell": {
+      "fullWorld": {
+        "width": 1780,
+        "height": 1300,
+        "yScale": 0.78,
+        "walkSpeed": 151,
+        "fixedHz": 60,
+        "playerRadius": 10
+      },
+      "formalRooms": 4,
+      "ordinaryCycleRank": 2,
+      "loops": {
+        "loopClockwise": {
+          "list": [
+            "market",
+            "tide-maze",
+            "echo-cave",
+            "market"
+          ],
+          "lengthU": 3049.676,
+          "idealSec": 20.197,
+          "steeringEstimateSec": [
+            22.62,
+            27.265
+          ],
+          "edges": 3
+        },
+        "loopCounterclockwise": {
+          "list": [
+            "market",
+            "echo-cave",
+            "tide-maze",
+            "market"
+          ],
+          "lengthU": 3049.676,
+          "idealSec": 20.197,
+          "steeringEstimateSec": [
+            22.62,
+            27.265
+          ],
+          "edges": 3
+        },
+        "alternateLoop": {
+          "list": [
+            "market",
+            "tide-maze",
+            "echo-cave",
+            "shell-terrace",
+            "market"
+          ],
+          "lengthU": 2681.666,
+          "idealSec": 17.759,
+          "steeringEstimateSec": [
+            19.891,
+            23.975
+          ],
+          "edges": 4
+        }
+      },
+      "corridors": {
+        "market--tide-maze": {
+          "lengthU": 689.329,
+          "idealWalkSec": 4.565,
+          "steeringEstimateSec": [
+            5.113,
+            6.163
+          ],
+          "nominalWidthU": 142,
+          "footCenterWidthU": 122,
+          "gate": null,
+          "type": "loop"
+        },
+        "tide-maze--echo-cave": {
+          "lengthU": 846.317,
+          "idealWalkSec": 5.605,
+          "steeringEstimateSec": [
+            6.277,
+            7.566
+          ],
+          "nominalWidthU": 130,
+          "footCenterWidthU": 110,
+          "gate": null,
+          "type": "loop"
+        },
+        "echo-cave--market": {
+          "lengthU": 1514.03,
+          "idealWalkSec": 10.027,
+          "steeringEstimateSec": [
+            11.23,
+            13.536
+          ],
+          "nominalWidthU": 132,
+          "footCenterWidthU": 112,
+          "gate": null,
+          "type": "loop"
+        },
+        "echo-cave--shell-terrace": {
+          "lengthU": 485.449,
+          "idealWalkSec": 3.215,
+          "steeringEstimateSec": [
+            3.601,
+            4.34
+          ],
+          "nominalWidthU": 100,
+          "footCenterWidthU": 80,
+          "gate": null,
+          "type": "loop"
+        },
+        "shell-terrace--market": {
+          "lengthU": 660.571,
+          "idealWalkSec": 4.375,
+          "steeringEstimateSec": [
+            4.9,
+            5.906
+          ],
+          "nominalWidthU": 100,
+          "footCenterWidthU": 80,
+          "gate": null,
+          "type": "loop"
+        },
+        "echo-cave--secret": {
+          "lengthU": 296.261,
+          "idealWalkSec": 1.962,
+          "steeringEstimateSec": [
+            2.197,
+            2.649
+          ],
+          "nominalWidthU": 68,
+          "footCenterWidthU": 48,
+          "gate": "optional-shell-fold",
+          "type": "secret-spur"
+        },
+        "tide-maze--duel": {
+          "lengthU": 1007.363,
+          "idealWalkSec": 6.671,
+          "steeringEstimateSec": [
+            7.472,
+            9.006
+          ],
+          "nominalWidthU": 112,
+          "footCenterWidthU": 92,
+          "gate": null,
+          "type": "arena-spur"
+        },
+        "echo-cave--optional-hunt": {
+          "lengthU": 381.176,
+          "idealWalkSec": 2.524,
+          "steeringEstimateSec": [
+            2.827,
+            3.408
+          ],
+          "nominalWidthU": 78,
+          "footCenterWidthU": 58,
+          "gate": null,
+          "type": "field-combat-spur"
+        }
+      },
+      "minCheckedGapRemainingU": 31.412,
+      "encounter": {
+        "gateNominalU": 112,
+        "footUsableU": 92,
+        "gateCenter": [
+          1270,
+          555
+        ],
+        "approachGapToNoncombatCorridorU": 168.0,
+        "retreatMinWorldPadClearanceU": 20.59,
+        "retreatToZoneU": 82.0,
+        "domain": [
+          1270,
+          340,
+          1700,
+          711
+        ],
+        "bodyInset": [
+          1305,
+          367.3,
+          1665,
+          683.7
+        ],
+        "testDamageRequiresRuntime": true
+      },
+      "sideSecret": {
+        "secret": {
+          "lengthU": 296.261,
+          "idealWalkSec": 1.962,
+          "steeringEstimateSec": [
+            2.197,
+            2.649
+          ],
+          "nominalWidthU": 68,
+          "footCenterWidthU": 48,
+          "gate": "optional-shell-fold",
+          "type": "secret-spur"
+        }
+      },
+      "optionalFieldCombat": {
+        "zone": {
+          "shape": "disk",
+          "radiusGround": 73,
+          "center": [
+            1144,
+            259
+          ]
+        },
+        "spawnPins": [
+          "encounter-clam",
+          "encounter-shear"
+        ],
+        "gapToAnyNonCombatCorridorU": 158.726,
+        "nonTransit": true
+      }
+    },
+    "purple-bell-outside": {
+      "fullWorld": {
+        "width": 1440,
+        "height": 1100,
+        "yScale": 0.78,
+        "walkSpeed": 151,
+        "fixedHz": 60,
+        "playerRadius": 10
+      },
+      "formalRooms": 2,
+      "ordinaryCycleRank": 2,
+      "loops": {
+        "loopClockwise": {
+          "list": [
+            "stairs",
+            "low-sign",
+            "entrance",
+            "terrace",
+            "stairs"
+          ],
+          "lengthU": 2966.833,
+          "idealSec": 19.648,
+          "steeringEstimateSec": [
+            22.006,
+            26.525
+          ],
+          "edges": 4
+        },
+        "loopCounterclockwise": {
+          "list": [
+            "stairs",
+            "terrace",
+            "entrance",
+            "low-sign",
+            "stairs"
+          ],
+          "lengthU": 2966.833,
+          "idealSec": 19.648,
+          "steeringEstimateSec": [
+            22.006,
+            26.525
+          ],
+          "edges": 4
+        },
+        "alternateLoop": {
+          "list": [
+            "stairs",
+            "entrance",
+            "terrace",
+            "stairs"
+          ],
+          "lengthU": 2384.559,
+          "idealSec": 15.792,
+          "steeringEstimateSec": [
+            17.687,
+            21.319
+          ],
+          "edges": 3
+        }
+      },
+      "corridors": {
+        "stairs--low-sign": {
+          "lengthU": 753.166,
+          "idealWalkSec": 4.988,
+          "steeringEstimateSec": [
+            5.586,
+            6.734
+          ],
+          "nominalWidthU": 142,
+          "footCenterWidthU": 122,
+          "gate": null,
+          "type": "loop"
+        },
+        "low-sign--entrance": {
+          "lengthU": 843.477,
+          "idealWalkSec": 5.586,
+          "steeringEstimateSec": [
+            6.256,
+            7.541
+          ],
+          "nominalWidthU": 142,
+          "footCenterWidthU": 122,
+          "gate": null,
+          "type": "loop"
+        },
+        "entrance--terrace": {
+          "lengthU": 747.395,
+          "idealWalkSec": 4.95,
+          "steeringEstimateSec": [
+            5.544,
+            6.682
+          ],
+          "nominalWidthU": 124,
+          "footCenterWidthU": 104,
+          "gate": null,
+          "type": "loop"
+        },
+        "terrace--stairs": {
+          "lengthU": 622.795,
+          "idealWalkSec": 4.124,
+          "steeringEstimateSec": [
+            4.619,
+            5.568
+          ],
+          "nominalWidthU": 128,
+          "footCenterWidthU": 108,
+          "gate": null,
+          "type": "loop"
+        },
+        "stairs--entrance": {
+          "lengthU": 1014.37,
+          "idealWalkSec": 6.718,
+          "steeringEstimateSec": [
+            7.524,
+            9.069
+          ],
+          "nominalWidthU": 120,
+          "footCenterWidthU": 100,
+          "gate": null,
+          "type": "loop"
+        }
+      },
+      "minCheckedGapRemainingU": 147.857,
+      "encounter": null,
+      "sideSecret": {},
+      "optionalFieldCombat": null
+    },
+    "purple-bell-interior": {
+      "fullWorld": {
+        "width": 1740,
+        "height": 1150,
+        "yScale": 0.78,
+        "walkSpeed": 151,
+        "fixedHz": 60,
+        "playerRadius": 10
+      },
+      "formalRooms": 4,
+      "ordinaryCycleRank": 2,
+      "loops": {
+        "loopClockwise": {
+          "list": [
+            "vestibule",
+            "resonance",
+            "middle-forge",
+            "echo-wing",
+            "vestibule"
+          ],
+          "lengthU": 2492.048,
+          "idealSec": 16.504,
+          "steeringEstimateSec": [
+            18.484,
+            22.28
+          ],
+          "edges": 4
+        },
+        "loopCounterclockwise": {
+          "list": [
+            "vestibule",
+            "echo-wing",
+            "middle-forge",
+            "resonance",
+            "vestibule"
+          ],
+          "lengthU": 2492.048,
+          "idealSec": 16.504,
+          "steeringEstimateSec": [
+            18.484,
+            22.28
+          ],
+          "edges": 4
+        },
+        "alternateLoop": {
+          "list": [
+            "vestibule",
+            "middle-forge",
+            "echo-wing",
+            "vestibule"
+          ],
+          "lengthU": 2149.825,
+          "idealSec": 14.237,
+          "steeringEstimateSec": [
+            15.946,
+            19.22
+          ],
+          "edges": 3
+        }
+      },
+      "corridors": {
+        "vestibule--resonance": {
+          "lengthU": 635.042,
+          "idealWalkSec": 4.206,
+          "steeringEstimateSec": [
+            4.71,
+            5.678
+          ],
+          "nominalWidthU": 138,
+          "footCenterWidthU": 118,
+          "gate": null,
+          "type": "loop"
+        },
+        "resonance--middle-forge": {
+          "lengthU": 496.785,
+          "idealWalkSec": 3.29,
+          "steeringEstimateSec": [
+            3.685,
+            4.441
+          ],
+          "nominalWidthU": 114,
+          "footCenterWidthU": 94,
+          "gate": null,
+          "type": "loop"
+        },
+        "middle-forge--echo-wing": {
+          "lengthU": 642.808,
+          "idealWalkSec": 4.257,
+          "steeringEstimateSec": [
+            4.768,
+            5.747
+          ],
+          "nominalWidthU": 136,
+          "footCenterWidthU": 116,
+          "gate": null,
+          "type": "loop"
+        },
+        "echo-wing--vestibule": {
+          "lengthU": 717.413,
+          "idealWalkSec": 4.751,
+          "steeringEstimateSec": [
+            5.321,
+            6.414
+          ],
+          "nominalWidthU": 132,
+          "footCenterWidthU": 112,
+          "gate": null,
+          "type": "loop"
+        },
+        "vestibule--middle-forge": {
+          "lengthU": 789.604,
+          "idealWalkSec": 5.229,
+          "steeringEstimateSec": [
+            5.857,
+            7.059
+          ],
+          "nominalWidthU": 96,
+          "footCenterWidthU": 76,
+          "gate": null,
+          "type": "loop"
+        },
+        "echo-wing--secret": {
+          "lengthU": 450.295,
+          "idealWalkSec": 2.982,
+          "steeringEstimateSec": [
+            3.34,
+            4.026
+          ],
+          "nominalWidthU": 70,
+          "footCenterWidthU": 50,
+          "gate": "optional-paper-wall",
+          "type": "secret-spur"
+        },
+        "middle-forge--bell-hall": {
+          "lengthU": 590.541,
+          "idealWalkSec": 3.911,
+          "steeringEstimateSec": [
+            4.38,
+            5.28
+          ],
+          "nominalWidthU": 112,
+          "footCenterWidthU": 92,
+          "gate": null,
+          "type": "arena-spur"
+        },
+        "middle-forge--optional-hunt": {
+          "lengthU": 498.904,
+          "idealWalkSec": 3.304,
+          "steeringEstimateSec": [
+            3.7,
+            4.46
+          ],
+          "nominalWidthU": 78,
+          "footCenterWidthU": 58,
+          "gate": null,
+          "type": "field-combat-spur"
+        }
+      },
+      "minCheckedGapRemainingU": 126.3,
+      "encounter": {
+        "gateNominalU": 112,
+        "footUsableU": 92,
+        "gateCenter": [
+          1270,
+          465
+        ],
+        "approachGapToNoncombatCorridorU": 241.0,
+        "retreatMinWorldPadClearanceU": 26.419,
+        "retreatToZoneU": 111.0,
+        "domain": [
+          1270,
+          266,
+          1670,
+          665
+        ],
+        "bodyInset": [
+          1308,
+          295.64,
+          1632,
+          635.36
+        ],
+        "testDamageRequiresRuntime": true
+      },
+      "sideSecret": {
+        "secret": {
+          "lengthU": 450.295,
+          "idealWalkSec": 2.982,
+          "steeringEstimateSec": [
+            3.34,
+            4.026
+          ],
+          "nominalWidthU": 70,
+          "footCenterWidthU": 50,
+          "gate": "optional-paper-wall",
+          "type": "secret-spur"
+        }
+      },
+      "optionalFieldCombat": {
+        "zone": {
+          "shape": "disk",
+          "radiusGround": 76,
+          "center": [
+            1039,
+            205
+          ]
+        },
+        "spawnPins": [
+          "encounter-bellbeast",
+          "encounter-bat"
+        ],
+        "gapToAnyNonCombatCorridorU": 260.238,
+        "nonTransit": true
+      }
+    },
+    "red-maple": {
+      "fullWorld": {
+        "width": 1850,
+        "height": 1380,
+        "yScale": 0.78,
+        "walkSpeed": 151,
+        "fixedHz": 60,
+        "playerRadius": 10
+      },
+      "formalRooms": 4,
+      "ordinaryCycleRank": 2,
+      "loops": {
+        "loopClockwise": {
+          "list": [
+            "bridge",
+            "maze",
+            "spring",
+            "bridge"
+          ],
+          "lengthU": 2909.681,
+          "idealSec": 19.269,
+          "steeringEstimateSec": [
+            21.582,
+            26.014
+          ],
+          "edges": 3
+        },
+        "loopCounterclockwise": {
+          "list": [
+            "bridge",
+            "spring",
+            "maze",
+            "bridge"
+          ],
+          "lengthU": 2909.681,
+          "idealSec": 19.269,
+          "steeringEstimateSec": [
+            21.582,
+            26.014
+          ],
+          "edges": 3
+        },
+        "alternateLoop": {
+          "list": [
+            "bridge",
+            "maze",
+            "pavilion",
+            "spring",
+            "bridge"
+          ],
+          "lengthU": 3194.315,
+          "idealSec": 21.154,
+          "steeringEstimateSec": [
+            23.693,
+            28.558
+          ],
+          "edges": 4
+        }
+      },
+      "corridors": {
+        "bridge--maze": {
+          "lengthU": 904.613,
+          "idealWalkSec": 5.991,
+          "steeringEstimateSec": [
+            6.71,
+            8.088
+          ],
+          "nominalWidthU": 136,
+          "footCenterWidthU": 116,
+          "gate": null,
+          "type": "loop"
+        },
+        "maze--spring": {
+          "lengthU": 963.487,
+          "idealWalkSec": 6.381,
+          "steeringEstimateSec": [
+            7.146,
+            8.614
+          ],
+          "nominalWidthU": 130,
+          "footCenterWidthU": 110,
+          "gate": null,
+          "type": "loop"
+        },
+        "spring--bridge": {
+          "lengthU": 1041.581,
+          "idealWalkSec": 6.898,
+          "steeringEstimateSec": [
+            7.726,
+            9.312
+          ],
+          "nominalWidthU": 140,
+          "footCenterWidthU": 120,
+          "gate": null,
+          "type": "loop"
+        },
+        "maze--pavilion": {
+          "lengthU": 607.439,
+          "idealWalkSec": 4.023,
+          "steeringEstimateSec": [
+            4.506,
+            5.431
+          ],
+          "nominalWidthU": 98,
+          "footCenterWidthU": 78,
+          "gate": null,
+          "type": "loop"
+        },
+        "pavilion--spring": {
+          "lengthU": 640.682,
+          "idealWalkSec": 4.243,
+          "steeringEstimateSec": [
+            4.752,
+            5.728
+          ],
+          "nominalWidthU": 100,
+          "footCenterWidthU": 80,
+          "gate": null,
+          "type": "loop"
+        },
+        "pavilion--secret": {
+          "lengthU": 439.193,
+          "idealWalkSec": 2.909,
+          "steeringEstimateSec": [
+            3.258,
+            3.927
+          ],
+          "nominalWidthU": 70,
+          "footCenterWidthU": 50,
+          "gate": "optional-dry-vine",
+          "type": "secret-spur"
+        },
+        "spring--arena": {
+          "lengthU": 841.669,
+          "idealWalkSec": 5.574,
+          "steeringEstimateSec": [
+            6.243,
+            7.525
+          ],
+          "nominalWidthU": 110,
+          "footCenterWidthU": 90,
+          "gate": null,
+          "type": "arena-spur"
+        },
+        "maze--optional-hunt": {
+          "lengthU": 340.123,
+          "idealWalkSec": 2.252,
+          "steeringEstimateSec": [
+            2.523,
+            3.041
+          ],
+          "nominalWidthU": 78,
+          "footCenterWidthU": 58,
+          "gate": null,
+          "type": "field-combat-spur"
+        }
+      },
+      "minCheckedGapRemainingU": 97.102,
+      "encounter": {
+        "gateNominalU": 110,
+        "footUsableU": 90,
+        "gateCenter": [
+          1324,
+          581
+        ],
+        "approachGapToNoncombatCorridorU": 185.0,
+        "retreatMinWorldPadClearanceU": 19.59,
+        "retreatToZoneU": 76.0,
+        "domain": [
+          1324,
+          381,
+          1755,
+          771
+        ],
+        "bodyInset": [
+          1355,
+          405.18,
+          1724,
+          746.82
+        ],
+        "testDamageRequiresRuntime": true
+      },
+      "sideSecret": {
+        "secret": {
+          "lengthU": 439.193,
+          "idealWalkSec": 2.909,
+          "steeringEstimateSec": [
+            3.258,
+            3.927
+          ],
+          "nominalWidthU": 70,
+          "footCenterWidthU": 50,
+          "gate": "optional-dry-vine",
+          "type": "secret-spur"
+        }
+      },
+      "optionalFieldCombat": {
+        "zone": {
+          "shape": "disk",
+          "radiusGround": 78,
+          "center": [
+            270,
+            156
+          ]
+        },
+        "spawnPins": [
+          "encounter-leaf-tanuki",
+          "encounter-lantern-spirit"
+        ],
+        "gapToAnyNonCombatCorridorU": 187.024,
+        "nonTransit": true
+      }
+    },
+    "wind-lantern": {
+      "fullWorld": {
+        "width": 1830,
+        "height": 1375,
+        "yScale": 0.78,
+        "walkSpeed": 151,
+        "fixedHz": 60,
+        "playerRadius": 10
+      },
+      "formalRooms": 4,
+      "ordinaryCycleRank": 2,
+      "loops": {
+        "loopClockwise": {
+          "list": [
+            "village",
+            "headwind",
+            "workshop",
+            "village"
+          ],
+          "lengthU": 2778.827,
+          "idealSec": 18.403,
+          "steeringEstimateSec": [
+            20.611,
+            24.844
+          ],
+          "edges": 3
+        },
+        "loopCounterclockwise": {
+          "list": [
+            "village",
+            "workshop",
+            "headwind",
+            "village"
+          ],
+          "lengthU": 2778.827,
+          "idealSec": 18.403,
+          "steeringEstimateSec": [
+            20.611,
+            24.844
+          ],
+          "edges": 3
+        },
+        "alternateLoop": {
+          "list": [
+            "village",
+            "headwind",
+            "runway",
+            "workshop",
+            "village"
+          ],
+          "lengthU": 3291.262,
+          "idealSec": 21.796,
+          "steeringEstimateSec": [
+            24.412,
+            29.425
+          ],
+          "edges": 4
+        }
+      },
+      "corridors": {
+        "village--headwind": {
+          "lengthU": 870.094,
+          "idealWalkSec": 5.762,
+          "steeringEstimateSec": [
+            6.454,
+            7.779
+          ],
+          "nominalWidthU": 130,
+          "footCenterWidthU": 110,
+          "gate": null,
+          "type": "loop"
+        },
+        "headwind--workshop": {
+          "lengthU": 887.084,
+          "idealWalkSec": 5.875,
+          "steeringEstimateSec": [
+            6.58,
+            7.931
+          ],
+          "nominalWidthU": 128,
+          "footCenterWidthU": 108,
+          "gate": null,
+          "type": "loop"
+        },
+        "workshop--village": {
+          "lengthU": 1021.649,
+          "idealWalkSec": 6.766,
+          "steeringEstimateSec": [
+            7.578,
+            9.134
+          ],
+          "nominalWidthU": 140,
+          "footCenterWidthU": 120,
+          "gate": null,
+          "type": "loop"
+        },
+        "headwind--runway": {
+          "lengthU": 604.2,
+          "idealWalkSec": 4.001,
+          "steeringEstimateSec": [
+            4.481,
+            5.402
+          ],
+          "nominalWidthU": 112,
+          "footCenterWidthU": 92,
+          "gate": null,
+          "type": "loop"
+        },
+        "runway--workshop": {
+          "lengthU": 795.318,
+          "idealWalkSec": 5.267,
+          "steeringEstimateSec": [
+            5.899,
+            7.11
+          ],
+          "nominalWidthU": 105,
+          "footCenterWidthU": 85,
+          "gate": null,
+          "type": "loop"
+        },
+        "headwind--secret": {
+          "lengthU": 360.059,
+          "idealWalkSec": 2.384,
+          "steeringEstimateSec": [
+            2.671,
+            3.219
+          ],
+          "nominalWidthU": 72,
+          "footCenterWidthU": 52,
+          "gate": "optional-lantern-array",
+          "type": "secret-spur"
+        },
+        "workshop--arena": {
+          "lengthU": 1043.734,
+          "idealWalkSec": 6.912,
+          "steeringEstimateSec": [
+            7.742,
+            9.331
+          ],
+          "nominalWidthU": 112,
+          "footCenterWidthU": 92,
+          "gate": null,
+          "type": "arena-spur"
+        },
+        "runway--optional-hunt": {
+          "lengthU": 446.174,
+          "idealWalkSec": 2.955,
+          "steeringEstimateSec": [
+            3.309,
+            3.989
+          ],
+          "nominalWidthU": 78,
+          "footCenterWidthU": 58,
+          "gate": null,
+          "type": "field-combat-spur"
+        }
+      },
+      "minCheckedGapRemainingU": 71.159,
+      "encounter": {
+        "gateNominalU": 112,
+        "footUsableU": 92,
+        "gateCenter": [
+          1327,
+          561
+        ],
+        "approachGapToNoncombatCorridorU": 169.624,
+        "retreatMinWorldPadClearanceU": 20.59,
+        "retreatToZoneU": 92.0,
+        "domain": [
+          1327,
+          376,
+          1738,
+          749
+        ],
+        "bodyInset": [
+          1367,
+          407.2,
+          1698,
+          717.8
+        ],
+        "testDamageRequiresRuntime": true
+      },
+      "sideSecret": {
+        "secret": {
+          "lengthU": 360.059,
+          "idealWalkSec": 2.384,
+          "steeringEstimateSec": [
+            2.671,
+            3.219
+          ],
+          "nominalWidthU": 72,
+          "footCenterWidthU": 52,
+          "gate": "optional-lantern-array",
+          "type": "secret-spur"
+        }
+      },
+      "optionalFieldCombat": {
+        "zone": {
+          "shape": "disk",
+          "radiusGround": 78,
+          "center": [
+            1405,
+            219
+          ]
+        },
+        "spawnPins": [
+          "encounter-paper-kite",
+          "encounter-wind-guard"
+        ],
+        "gapToAnyNonCombatCorridorU": 311.843,
+        "nonTransit": true
+      }
+    },
+    "lighthouse": {
+      "fullWorld": {
+        "width": 1500,
+        "height": 1050,
+        "yScale": 0.78,
+        "walkSpeed": 151,
+        "fixedHz": 60,
+        "playerRadius": 10
+      },
+      "formalRooms": 2,
+      "ordinaryCycleRank": 2,
+      "loops": {
+        "loopClockwise": {
+          "list": [
+            "square",
+            "rail",
+            "deck",
+            "ramp",
+            "square"
+          ],
+          "lengthU": 2606.341,
+          "idealSec": 17.261,
+          "steeringEstimateSec": [
+            19.332,
+            23.302
+          ],
+          "edges": 4
+        },
+        "loopCounterclockwise": {
+          "list": [
+            "square",
+            "ramp",
+            "deck",
+            "rail",
+            "square"
+          ],
+          "lengthU": 2606.341,
+          "idealSec": 17.261,
+          "steeringEstimateSec": [
+            19.332,
+            23.302
+          ],
+          "edges": 4
+        },
+        "alternateLoop": {
+          "list": [
+            "square",
+            "deck",
+            "ramp",
+            "square"
+          ],
+          "lengthU": 2103.322,
+          "idealSec": 13.929,
+          "steeringEstimateSec": [
+            15.601,
+            18.805
+          ],
+          "edges": 3
+        }
+      },
+      "corridors": {
+        "square--rail": {
+          "lengthU": 540.206,
+          "idealWalkSec": 3.578,
+          "steeringEstimateSec": [
+            4.007,
+            4.83
+          ],
+          "nominalWidthU": 131,
+          "footCenterWidthU": 111,
+          "gate": null,
+          "type": "loop"
+        },
+        "rail--deck": {
+          "lengthU": 694.442,
+          "idealWalkSec": 4.599,
+          "steeringEstimateSec": [
+            5.151,
+            6.209
+          ],
+          "nominalWidthU": 118,
+          "footCenterWidthU": 98,
+          "gate": null,
+          "type": "loop"
+        },
+        "deck--ramp": {
+          "lengthU": 684.177,
+          "idealWalkSec": 4.531,
+          "steeringEstimateSec": [
+            5.075,
+            6.117
+          ],
+          "nominalWidthU": 114,
+          "footCenterWidthU": 94,
+          "gate": null,
+          "type": "loop"
+        },
+        "ramp--square": {
+          "lengthU": 687.516,
+          "idealWalkSec": 4.553,
+          "steeringEstimateSec": [
+            5.099,
+            6.147
+          ],
+          "nominalWidthU": 136,
+          "footCenterWidthU": 116,
+          "gate": null,
+          "type": "loop"
+        },
+        "square--deck": {
+          "lengthU": 731.629,
+          "idealWalkSec": 4.845,
+          "steeringEstimateSec": [
+            5.427,
+            6.541
+          ],
+          "nominalWidthU": 117,
+          "footCenterWidthU": 97,
+          "gate": null,
+          "type": "loop"
+        },
+        "deck--postcard-nook": {
+          "lengthU": 433.429,
+          "idealWalkSec": 2.87,
+          "steeringEstimateSec": [
+            3.215,
+            3.875
+          ],
+          "nominalWidthU": 72,
+          "footCenterWidthU": 52,
+          "gate": null,
+          "type": "secret-spur"
+        }
+      },
+      "minCheckedGapRemainingU": 101.99,
+      "encounter": null,
+      "sideSecret": {
+        "postcard-nook": {
+          "lengthU": 433.429,
+          "idealWalkSec": 2.87,
+          "steeringEstimateSec": [
+            3.215,
+            3.875
+          ],
+          "nominalWidthU": 72,
+          "footCenterWidthU": 52,
+          "gate": null,
+          "type": "secret-spur"
+        }
+      },
+      "optionalFieldCombat": null
+    }
+  },
+  "oceanAudit": {
+    "morning-moss": {
+      "landPin": [
+        205,
+        929
+      ],
+      "shorePivot": [
+        1451,
+        3814
+      ],
+      "seaPivot": [
+        1524,
+        3884
+      ],
+      "berthFacingDegEastClockwise": 50.874,
+      "berthShoreClearanceU": 115.685
+    },
+    "moon-shell": {
+      "landPin": [
+        183,
+        1002
+      ],
+      "shorePivot": [
+        1291,
+        1584
+      ],
+      "seaPivot": [
+        1290,
+        1661
+      ],
+      "berthFacingDegEastClockwise": 90.58,
+      "berthShoreClearanceU": 87.46
+    },
+    "purple-bell": {
+      "landPin": [
+        207,
+        875
+      ],
+      "shorePivot": [
+        3201,
+        916
+      ],
+      "seaPivot": [
+        3239,
+        994
+      ],
+      "berthFacingDegEastClockwise": 69.193,
+      "berthShoreClearanceU": 106.977
+    },
+    "red-maple": {
+      "landPin": [
+        229,
+        1045
+      ],
+      "shorePivot": [
+        4866,
+        1698
+      ],
+      "seaPivot": [
+        4810,
+        1771
+      ],
+      "berthFacingDegEastClockwise": 120.894,
+      "berthShoreClearanceU": 109.064
+    },
+    "wind-lantern": {
+      "landPin": [
+        244,
+        1071
+      ],
+      "shorePivot": [
+        4720,
+        3819
+      ],
+      "seaPivot": [
+        4632,
+        3893
+      ],
+      "berthFacingDegEastClockwise": 132.848,
+      "berthShoreClearanceU": 129.401
+    },
+    "lighthouse": {
+      "landPin": [
+        463,
+        830
+      ],
+      "shorePivot": [
+        3185,
+        2514
+      ],
+      "seaPivot": [
+        3205,
+        2592
+      ],
+      "berthFacingDegEastClockwise": 78.69,
+      "berthShoreClearanceU": 101.98
+    },
+    "channels": [
+      {
+        "id": "morning-moss--moon-shell",
+        "clearanceU": 87.46,
+        "boatMarginU": 65.46,
+        "lengthU": 4163.382,
+        "idealBoatSecAt200": 20.817,
+        "steeringEstimateSec": [
+          23.315,
+          28.103
+        ],
+        "geometrySafeWidthAt12uBankMargin": 150.921,
+        "widthMetadataIsAdvisory": true,
+        "structuralOnly": true,
+        "gatingPolicyUnresolved": true
+      },
+      {
+        "id": "moon-shell--purple-bell",
+        "clearanceU": 87.46,
+        "boatMarginU": 65.46,
+        "lengthU": 2212.467,
+        "idealBoatSecAt200": 11.062,
+        "steeringEstimateSec": [
+          12.39,
+          14.934
+        ],
+        "geometrySafeWidthAt12uBankMargin": 150.921,
+        "widthMetadataIsAdvisory": true,
+        "structuralOnly": true,
+        "gatingPolicyUnresolved": true
+      },
+      {
+        "id": "purple-bell--red-maple",
+        "clearanceU": 73.076,
+        "boatMarginU": 51.076,
+        "lengthU": 2315.414,
+        "idealBoatSecAt200": 11.577,
+        "steeringEstimateSec": [
+          12.966,
+          15.629
+        ],
+        "geometrySafeWidthAt12uBankMargin": 122.152,
+        "widthMetadataIsAdvisory": true,
+        "structuralOnly": true,
+        "gatingPolicyUnresolved": true
+      },
+      {
+        "id": "red-maple--wind-lantern",
+        "clearanceU": 80.239,
+        "boatMarginU": 58.239,
+        "lengthU": 2747.589,
+        "idealBoatSecAt200": 13.738,
+        "steeringEstimateSec": [
+          15.386,
+          18.546
+        ],
+        "geometrySafeWidthAt12uBankMargin": 136.477,
+        "widthMetadataIsAdvisory": true,
+        "structuralOnly": true,
+        "gatingPolicyUnresolved": true
+      },
+      {
+        "id": "wind-lantern--morning-moss",
+        "clearanceU": 115.685,
+        "boatMarginU": 93.685,
+        "lengthU": 3448.579,
+        "idealBoatSecAt200": 17.243,
+        "steeringEstimateSec": [
+          19.312,
+          23.278
+        ],
+        "geometrySafeWidthAt12uBankMargin": 207.369,
+        "widthMetadataIsAdvisory": true,
+        "structuralOnly": true,
+        "gatingPolicyUnresolved": true
+      },
+      {
+        "id": "morning-moss--lighthouse",
+        "clearanceU": 101.98,
+        "boatMarginU": 79.98,
+        "lengthU": 2448.268,
+        "idealBoatSecAt200": 12.241,
+        "steeringEstimateSec": [
+          13.71,
+          16.526
+        ],
+        "geometrySafeWidthAt12uBankMargin": 179.961,
+        "widthMetadataIsAdvisory": true,
+        "structuralOnly": true,
+        "gatingPolicyUnresolved": true
+      },
+      {
+        "id": "red-maple--lighthouse",
+        "clearanceU": 101.98,
+        "boatMarginU": 79.98,
+        "lengthU": 2068.027,
+        "idealBoatSecAt200": 10.34,
+        "steeringEstimateSec": [
+          11.581,
+          13.959
+        ],
+        "geometrySafeWidthAt12uBankMargin": 179.961,
+        "widthMetadataIsAdvisory": true,
+        "structuralOnly": true,
+        "gatingPolicyUnresolved": true
+      },
+      {
+        "id": "wind-lantern--lighthouse",
+        "clearanceU": 101.98,
+        "boatMarginU": 79.98,
+        "lengthU": 2239.623,
+        "idealBoatSecAt200": 11.198,
+        "steeringEstimateSec": [
+          12.542,
+          15.117
+        ],
+        "geometrySafeWidthAt12uBankMargin": 179.961,
+        "widthMetadataIsAdvisory": true,
+        "structuralOnly": true,
+        "gatingPolicyUnresolved": true
+      }
+    ],
+    "outerRing": {
+      "length": 14887.431,
+      "idealSecAt200": 74.437,
+      "steeringEstimateSec": [
+        83.37,
+        100.49
+      ]
+    },
+    "glide": {
+      "id": "wind-cliff-to-lighthouse-deck",
+      "lengthForwardU": 2132.273,
+      "lengthBackU": 2159.477,
+      "idealForwardSecAt230": 9.271,
+      "hypotheticalOnly": true,
+      "threeRingCenters": [
+        [
+          4357,
+          3440
+        ],
+        [
+          3978,
+          3078
+        ],
+        [
+          3659,
+          2737
+        ]
+      ]
+    }
+  },
+  "roomCounts": {
+    "morning-moss": 4,
+    "moon-shell": 4,
+    "purple-bell": 6,
+    "red-maple": 4,
+    "wind-lantern": 4,
+    "lighthouse": 2
+  },
+  "errors": []
+}

@@ -1,0 +1,98 @@
+{
+  "schema": "ripple.archipelago-plan-index.v1",
+  "status": "design-candidate-not-runtime",
+  "sources": {
+    "v2_1": "visual-production-spec-v2.1-zh.md",
+    "mossBase": "morning-moss.m2.json",
+    "mossBaseSha256": "116caa66b8c0c1470e8171991e7db04df5d20ce5523d021c1507b787b4584004"
+  },
+  "defaults": {
+    "yScale": 0.78,
+    "walkSpeed": 151,
+    "fixedHz": 60,
+    "playerRadius": 10
+  },
+  "files": [
+    {
+      "id": "moon-shell",
+      "path": "moon-shell.design.json",
+      "roomCount": 4
+    },
+    {
+      "id": "purple-bell-outside",
+      "path": "purple-bell-outside.design.json",
+      "roomCount": 2
+    },
+    {
+      "id": "purple-bell-interior",
+      "path": "purple-bell-interior.design.json",
+      "roomCount": 4
+    },
+    {
+      "id": "red-maple",
+      "path": "red-maple.design.json",
+      "roomCount": 4
+    },
+    {
+      "id": "wind-lantern",
+      "path": "wind-lantern.design.json",
+      "roomCount": 4
+    },
+    {
+      "id": "lighthouse",
+      "path": "lighthouse.design.json",
+      "roomCount": 2
+    }
+  ],
+  "retainedBase": {
+    "id": "morning-moss",
+    "roomCount": 4,
+    "mode": "reference only, frozen file stays unchanged"
+  },
+  "ocean": "connected-sea.design.json",
+  "totalFormalRooms": 24,
+  "intendedBatches": {
+    "moon-shell": "Moon Shell surface, tide optional puzzle, optional fold-stair nook and single crab encounter",
+    "purple-bell": "outside and dungeon as one paired seam; two actual walking circuits; check current asset names and gate after encounter changes",
+    "red-maple": "valley loop, elevated lane, sugar bridge and dual fox single encounter",
+    "wind-lantern": "wind path braid, workshop, lantern encounter; register start/landing pivot only",
+    "lighthouse": "two routes, finale, post-card nook, no encounter",
+    "ocean": "independently build continuous boat controls and seam, use placeholder locked display until story rule confirmed; wait for scope before core glide production"
+  },
+  "canon": {
+    "phase": "M2 layout baseline is authoritative for walking units and encounter-gate logic. V2.1 older left/right art spec does not override current multiple directional rig contract.",
+    "items": {
+      "resources": [
+        "晨苔露珠",
+        "月贝母",
+        "紫音晶",
+        "赤枫琥珀",
+        "风灯砂"
+      ],
+      "skills": [
+        "回风斩",
+        "潮盾",
+        "破壳重击",
+        "余烬回响",
+        "滑翔"
+      ],
+      "tradeChain": [
+        "半干的青蛙泳圈",
+        "走音的小海螺",
+        "紫钟蜂糖罐",
+        "踩扁的砖红纸风车",
+        "海风午睡眼罩",
+        "晴雨草挂坠·真"
+      ],
+      "spiralCraft": "五片伞布累计、五枚钥印各只结算一次；奖励不等于交通门禁"
+    }
+  },
+  "pending": [
+    "普通外环航线的开放顺序与回访条件",
+    "中心岛可否先泊后点灯；五印只解锁奖励还是也影响中心泊位需产品决定",
+    "滑翔气流强度、体力、航程、天气和海面碰撞仍需实测",
+    "高低坡层和洞廊遮挡绘制细节",
+    "NPC 换物对话、外观、分布最终签字",
+    "Boss 数值、怪物寻路覆盖、机关触发、存档迁移以及任意手机真机操作均未开发"
+  ]
+}

@@ -1,0 +1,343 @@
+{
+  "schema": "ripple.world-layout.v1",
+  "status": "design-candidate-not-runtime",
+  "id": "purple-bell-outside",
+  "island": "purple-bell",
+  "surface": "outside",
+  "world": {
+    "width": 1440,
+    "height": 1100,
+    "yScale": 0.78,
+    "walkSpeed": 151,
+    "fixedHz": 60,
+    "playerRadius": 10
+  },
+  "palette": {
+    "shadow": "#866598",
+    "paper": "#AB8FA8",
+    "water": "#6D8490"
+  },
+  "regions": {
+    "stairs": {
+      "name": "古钟石阶",
+      "anchor": [
+        280,
+        845
+      ],
+      "walkPad": {
+        "shape": "disk",
+        "radius": 142
+      },
+      "countsToward24": true,
+      "classification": "landmark"
+    },
+    "entrance": {
+      "name": "地牢入口",
+      "anchor": [
+        1035,
+        325
+      ],
+      "walkPad": {
+        "shape": "disk",
+        "radius": 158
+      },
+      "countsToward24": true,
+      "classification": "landmark"
+    },
+    "low-sign": {
+      "name": "石阶脚风檐路台",
+      "anchor": [
+        947,
+        848
+      ],
+      "walkPad": {
+        "shape": "disk",
+        "radius": 121
+      },
+      "countsToward24": false,
+      "classification": "walk-braid"
+    },
+    "terrace": {
+      "name": "古钟西看台",
+      "anchor": [
+        427,
+        410
+      ],
+      "walkPad": {
+        "shape": "disk",
+        "radius": 110
+      },
+      "countsToward24": false,
+      "classification": "walk-braid"
+    }
+  },
+  "corridors": [
+    {
+      "id": "stairs--low-sign",
+      "a": "stairs",
+      "b": "low-sign",
+      "name": "海风脚道",
+      "width": 142,
+      "bidirectional": true,
+      "gate": null,
+      "type": "loop",
+      "points": [
+        [
+          280,
+          845
+        ],
+        [
+          470,
+          960
+        ],
+        [
+          705,
+          954
+        ],
+        [
+          947,
+          848
+        ]
+      ],
+      "mouthA": [
+        392.186,
+        912.902
+      ],
+      "mouthB": [
+        841.497,
+        894.212
+      ]
+    },
+    {
+      "id": "low-sign--entrance",
+      "a": "low-sign",
+      "b": "entrance",
+      "name": "外环登阶",
+      "width": 142,
+      "bidirectional": true,
+      "gate": null,
+      "type": "loop",
+      "points": [
+        [
+          947,
+          848
+        ],
+        [
+          1164,
+          720
+        ],
+        [
+          1225,
+          552
+        ],
+        [
+          1035,
+          325
+        ]
+      ],
+      "mouthA": [
+        1043.51,
+        791.072
+      ],
+      "mouthB": [
+        1121.374,
+        428.195
+      ]
+    },
+    {
+      "id": "entrance--terrace",
+      "a": "entrance",
+      "b": "terrace",
+      "name": "紫石上回廊",
+      "width": 124,
+      "bidirectional": true,
+      "gate": null,
+      "type": "loop",
+      "points": [
+        [
+          1035,
+          325
+        ],
+        [
+          827,
+          217
+        ],
+        [
+          646,
+          233
+        ],
+        [
+          427,
+          410
+        ]
+      ],
+      "mouthA": [
+        903.476,
+        256.709
+      ],
+      "mouthB": [
+        503.388,
+        348.262
+      ]
+    },
+    {
+      "id": "terrace--stairs",
+      "a": "terrace",
+      "b": "stairs",
+      "name": "铃塔西阶",
+      "width": 128,
+      "bidirectional": true,
+      "gate": null,
+      "type": "loop",
+      "points": [
+        [
+          427,
+          410
+        ],
+        [
+          294,
+          531
+        ],
+        [
+          231,
+          675
+        ],
+        [
+          280,
+          845
+        ]
+      ],
+      "mouthA": [
+        355.403,
+        475.137
+      ],
+      "mouthB": [
+        248.853,
+        736.937
+      ]
+    },
+    {
+      "id": "stairs--entrance",
+      "a": "stairs",
+      "b": "entrance",
+      "name": "中脊双向折阶",
+      "width": 120,
+      "bidirectional": true,
+      "gate": null,
+      "type": "loop",
+      "points": [
+        [
+          280,
+          845
+        ],
+        [
+          513,
+          687
+        ],
+        [
+          753,
+          554
+        ],
+        [
+          925,
+          447
+        ],
+        [
+          1035,
+          325
+        ]
+      ],
+      "mouthA": [
+        387.164,
+        772.331
+      ],
+      "mouthB": [
+        944.109,
+        425.807
+      ]
+    }
+  ],
+  "pins": {
+    "dock": {
+      "name": "古钟石码头岸锚",
+      "region": "stairs",
+      "xy": [
+        207,
+        875
+      ],
+      "kind": "dock"
+    },
+    "wind-sign": {
+      "name": "石阶路牌",
+      "region": "low-sign",
+      "xy": [
+        944,
+        836
+      ],
+      "kind": "landmark"
+    },
+    "dungeon-seam": {
+      "name": "实际徒步进门的门槛",
+      "region": "entrance",
+      "xy": [
+        1065,
+        317
+      ],
+      "kind": "walk-portal",
+      "facingXY": [
+        0,
+        -1
+      ]
+    },
+    "bell-rail": {
+      "name": "古钟看台",
+      "region": "terrace",
+      "xy": [
+        425,
+        389
+      ],
+      "kind": "landmark"
+    }
+  },
+  "acceptance": {
+    "loopClockwise": [
+      "stairs",
+      "low-sign",
+      "entrance",
+      "terrace",
+      "stairs"
+    ],
+    "loopCounterclockwise": [
+      "stairs",
+      "terrace",
+      "entrance",
+      "low-sign",
+      "stairs"
+    ],
+    "alternateLoop": [
+      "stairs",
+      "entrance",
+      "terrace",
+      "stairs"
+    ],
+    "requiredNonCombatRegions": [
+      "stairs",
+      "low-sign",
+      "entrance",
+      "terrace"
+    ],
+    "canWalkWithZeroAttacks": true,
+    "bossAndSecretsNonTransit": true
+  },
+  "contentRules": [
+    "古钟石阶与地牢入口是两间正式区域；西看台和脚道均为地标，不增加房间。",
+    "所有楼梯为连续可走坡道。外面有风，门槛内安静；进门时保留进入方向。"
+  ],
+  "porchToInterior": {
+    "pin": "dungeon-seam",
+    "toSurface": "purple-bell-interior",
+    "toPin": "outside-seam",
+    "bidirectional": true,
+    "input": "walk across physical door; no room card or wait for combat"
+  }
+}

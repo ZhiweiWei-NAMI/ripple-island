@@ -1,0 +1,772 @@
+{
+  "schema": "ripple.world-layout.v1",
+  "status": "design-candidate-not-runtime",
+  "id": "wind-lantern",
+  "island": "wind-lantern",
+  "surface": "land",
+  "world": {
+    "width": 1830,
+    "height": 1375,
+    "yScale": 0.78,
+    "walkSpeed": 151,
+    "fixedHz": 60,
+    "playerRadius": 10
+  },
+  "palette": {
+    "shadow": "#C38D44",
+    "paper": "#E2BB78",
+    "water": "#51A7AD"
+  },
+  "regions": {
+    "village": {
+      "name": "风车村",
+      "anchor": [
+        297,
+        1006
+      ],
+      "walkPad": {
+        "shape": "disk",
+        "radius": 156
+      },
+      "countsToward24": true,
+      "classification": "landmark"
+    },
+    "headwind": {
+      "name": "逆风走廊",
+      "anchor": [
+        478,
+        443
+      ],
+      "walkPad": {
+        "shape": "disk",
+        "radius": 153
+      },
+      "countsToward24": true,
+      "classification": "landmark"
+    },
+    "workshop": {
+      "name": "寄居蟹工坊终站",
+      "anchor": [
+        1080,
+        940
+      ],
+      "walkPad": {
+        "shape": "disk",
+        "radius": 172
+      },
+      "countsToward24": true,
+      "classification": "landmark"
+    },
+    "runway": {
+      "name": "峭壁跑道与起飞台",
+      "anchor": [
+        992,
+        350
+      ],
+      "walkPad": {
+        "shape": "disk",
+        "radius": 110
+      },
+      "countsToward24": false,
+      "classification": "walk-braid"
+    },
+    "arena": {
+      "name": "巡海灯台",
+      "anchor": [
+        1517,
+        557
+      ],
+      "walkPad": {
+        "shape": "rect",
+        "bounds": [
+          1327,
+          376,
+          1738,
+          749
+        ]
+      },
+      "countsToward24": true,
+      "classification": "encounter"
+    },
+    "secret": {
+      "name": "千灯梯小储室",
+      "anchor": [
+        513,
+        168
+      ],
+      "walkPad": {
+        "shape": "disk",
+        "radius": 68
+      },
+      "countsToward24": false,
+      "classification": "optional-secret"
+    },
+    "optional-hunt": {
+      "name": "吊灯外侧可选交手点",
+      "anchor": [
+        1405,
+        219
+      ],
+      "walkPad": {
+        "shape": "disk",
+        "radius": 78
+      },
+      "countsToward24": false,
+      "classification": "optional-field-combat"
+    }
+  },
+  "corridors": [
+    {
+      "id": "village--headwind",
+      "a": "village",
+      "b": "headwind",
+      "name": "风车村登千灯梯",
+      "width": 130,
+      "bidirectional": true,
+      "gate": null,
+      "type": "loop",
+      "points": [
+        [
+          297,
+          1006
+        ],
+        [
+          199,
+          809
+        ],
+        [
+          222,
+          614
+        ],
+        [
+          376,
+          470
+        ],
+        [
+          478,
+          443
+        ]
+      ],
+      "mouthA": [
+        240.568,
+        892.56
+      ],
+      "mouthB": [
+        343.713,
+        500.19
+      ]
+    },
+    {
+      "id": "headwind--workshop",
+      "a": "headwind",
+      "b": "workshop",
+      "name": "下风坡到寄居蟹工坊",
+      "width": 128,
+      "bidirectional": true,
+      "gate": null,
+      "type": "loop",
+      "points": [
+        [
+          478,
+          443
+        ],
+        [
+          608,
+          587
+        ],
+        [
+          721,
+          711
+        ],
+        [
+          869,
+          782
+        ],
+        [
+          1080,
+          940
+        ]
+      ],
+      "mouthA": [
+        566.089,
+        540.576
+      ],
+      "mouthB": [
+        955.923,
+        847.089
+      ]
+    },
+    {
+      "id": "workshop--village",
+      "a": "workshop",
+      "b": "village",
+      "name": "风车村下海岸石径",
+      "width": 140,
+      "bidirectional": true,
+      "gate": null,
+      "type": "loop",
+      "points": [
+        [
+          1080,
+          940
+        ],
+        [
+          917,
+          1138
+        ],
+        [
+          740,
+          1175
+        ],
+        [
+          478,
+          1167
+        ],
+        [
+          297,
+          1006
+        ]
+      ],
+      "mouthA": [
+        987.065,
+        1052.89
+      ],
+      "mouthB": [
+        399.853,
+        1097.488
+      ]
+    },
+    {
+      "id": "headwind--runway",
+      "a": "headwind",
+      "b": "runway",
+      "name": "逆风走廊上坡",
+      "width": 112,
+      "bidirectional": true,
+      "gate": null,
+      "type": "loop",
+      "points": [
+        [
+          478,
+          443
+        ],
+        [
+          637,
+          330
+        ],
+        [
+          798,
+          278
+        ],
+        [
+          992,
+          350
+        ]
+      ],
+      "mouthA": [
+        591.095,
+        362.624
+      ],
+      "mouthB": [
+        892.671,
+        313.136
+      ]
+    },
+    {
+      "id": "runway--workshop",
+      "a": "runway",
+      "b": "workshop",
+      "name": "跑道背面的双向台阶",
+      "width": 105,
+      "bidirectional": true,
+      "gate": null,
+      "type": "loop",
+      "points": [
+        [
+          992,
+          350
+        ],
+        [
+          1065,
+          489
+        ],
+        [
+          1035,
+          687
+        ],
+        [
+          1110,
+          786
+        ],
+        [
+          1080,
+          940
+        ]
+      ],
+      "mouthA": [
+        1033.698,
+        429.397
+      ],
+      "mouthB": [
+        1105.838,
+        807.362
+      ]
+    },
+    {
+      "id": "headwind--secret",
+      "a": "headwind",
+      "b": "secret",
+      "name": "千灯梯背风凹处",
+      "width": 72,
+      "bidirectional": true,
+      "gate": "optional-lantern-array",
+      "type": "secret-spur",
+      "points": [
+        [
+          478,
+          443
+        ],
+        [
+          489,
+          319
+        ],
+        [
+          525,
+          242
+        ],
+        [
+          513,
+          168
+        ]
+      ],
+      "mouthA": [
+        488.561,
+        323.945
+      ],
+      "mouthB": [
+        521.533,
+        220.621
+      ]
+    },
+    {
+      "id": "workshop--arena",
+      "a": "workshop",
+      "b": "arena",
+      "name": "工坊北上侧袋",
+      "width": 112,
+      "bidirectional": true,
+      "gate": null,
+      "type": "arena-spur",
+      "points": [
+        [
+          1080,
+          940
+        ],
+        [
+          1250,
+          993
+        ],
+        [
+          1303,
+          900
+        ],
+        [
+          1254,
+          783
+        ],
+        [
+          1235,
+          561
+        ],
+        [
+          1279,
+          561
+        ],
+        [
+          1327,
+          561
+        ],
+        [
+          1517,
+          561
+        ],
+        [
+          1517,
+          557
+        ]
+      ],
+      "mouthA": [
+        1239.715,
+        989.793
+      ],
+      "mouthB": [
+        1327.0,
+        561.0
+      ]
+    },
+    {
+      "id": "runway--optional-hunt",
+      "a": "runway",
+      "b": "optional-hunt",
+      "name": "可选挑战入口，不是主路",
+      "width": 78,
+      "bidirectional": true,
+      "gate": null,
+      "type": "field-combat-spur",
+      "points": [
+        [
+          992,
+          350
+        ],
+        [
+          1168,
+          287
+        ],
+        [
+          1405,
+          219
+        ]
+      ],
+      "mouthA": [
+        1091.975,
+        314.213
+      ],
+      "mouthB": [
+        1331.796,
+        240.004
+      ]
+    }
+  ],
+  "pins": {
+    "dock": {
+      "name": "风车村码头岸锚",
+      "region": "village",
+      "xy": [
+        244,
+        1071
+      ],
+      "kind": "dock"
+    },
+    "windmills": {
+      "name": "风车辨识地标",
+      "region": "village",
+      "xy": [
+        317,
+        974
+      ],
+      "kind": "landmark"
+    },
+    "lantern-array": {
+      "name": "可回看纸灯阵",
+      "region": "headwind",
+      "xy": [
+        450,
+        408
+      ],
+      "kind": "optional-puzzle"
+    },
+    "night-crab": {
+      "name": "摸鱼守夜蟹",
+      "region": "headwind",
+      "xy": [
+        466,
+        468
+      ],
+      "kind": "npc"
+    },
+    "wind-sand": {
+      "name": "风灯砂采集点",
+      "region": "headwind",
+      "xy": [
+        525,
+        482
+      ],
+      "kind": "finite-resource"
+    },
+    "crab-apprentice": {
+      "name": "寄居蟹学徒",
+      "region": "workshop",
+      "xy": [
+        1087,
+        915
+      ],
+      "kind": "npc"
+    },
+    "lamp": {
+      "name": "工坊主风灯",
+      "region": "workshop",
+      "xy": [
+        1137,
+        911
+      ],
+      "kind": "trade"
+    },
+    "cliff-launch": {
+      "name": "峭壁候风起飞口",
+      "region": "runway",
+      "xy": [
+        1021,
+        324
+      ],
+      "kind": "glide-launch",
+      "facingXY": [
+        -1,
+        -0.15
+      ]
+    },
+    "cliff-landing": {
+      "name": "跑道回岛踏步",
+      "region": "runway",
+      "xy": [
+        947,
+        350
+      ],
+      "kind": "glide-landing"
+    },
+    "optional-box": {
+      "name": "千灯梯可选储物",
+      "region": "secret",
+      "xy": [
+        514,
+        150
+      ],
+      "kind": "finite-reward"
+    },
+    "arena-safe": {
+      "name": "巡海灯台外回工坊退路",
+      "region": "workshop",
+      "xy": [
+        1235,
+        561
+      ],
+      "kind": "vestibule-recovery"
+    },
+    "arena-mouth": {
+      "name": "巡海灯台门槛",
+      "region": "arena",
+      "xy": [
+        1327,
+        561
+      ],
+      "kind": "boss-entry"
+    },
+    "boss": {
+      "name": "风灯守卫·巡海灯灵",
+      "region": "arena",
+      "xy": [
+        1533,
+        556
+      ],
+      "kind": "boss"
+    },
+    "seal": {
+      "name": "风灯钥印与滑翔布结算点",
+      "region": "arena",
+      "xy": [
+        1485,
+        595
+      ],
+      "kind": "earned-reward"
+    },
+    "encounter-paper-kite": {
+      "name": "paper-kite",
+      "region": "optional-hunt",
+      "xy": [
+        1366,
+        211
+      ],
+      "kind": "encounter-field-spawn",
+      "actorId": "paper-kite"
+    },
+    "encounter-wind-guard": {
+      "name": "wind-guard",
+      "region": "optional-hunt",
+      "xy": [
+        1444,
+        211
+      ],
+      "kind": "encounter-field-spawn",
+      "actorId": "wind-guard"
+    }
+  },
+  "acceptance": {
+    "loopClockwise": [
+      "village",
+      "headwind",
+      "workshop",
+      "village"
+    ],
+    "loopCounterclockwise": [
+      "village",
+      "workshop",
+      "headwind",
+      "village"
+    ],
+    "alternateLoop": [
+      "village",
+      "headwind",
+      "runway",
+      "workshop",
+      "village"
+    ],
+    "requiredNonCombatRegions": [
+      "village",
+      "headwind",
+      "workshop",
+      "runway"
+    ],
+    "canWalkWithZeroAttacks": true,
+    "bossAndSecretsNonTransit": true
+  },
+  "contentRules": [
+    "逆风、旗草与上升气流只提示方向，陡崖不是走路捷径；主路不会因风速、跑道权限或未学滑翔而关闭。",
+    "施工先把三处正式非首领地标和两条回路打通；起飞台是同坐标系的上坡，轴线不剪进巡海灯台。",
+    "风灯守卫在场内留左右绕行面，低悬纸鸢不能越水或切入码头。"
+  ],
+  "encounter": {
+    "id": "sea-lantern",
+    "zone": [
+      1327,
+      376,
+      1738,
+      749
+    ],
+    "region": "arena",
+    "bodyRadius": 40,
+    "groundEffectRadiusMax": 102,
+    "onlyGate": {
+      "side": "west",
+      "center": [
+        1327,
+        561
+      ],
+      "segment": [
+        [
+          1327,
+          517.32
+        ],
+        [
+          1327,
+          604.68
+        ]
+      ],
+      "nominalWidth": 112
+    },
+    "bodyCenterBounds": [
+      1367,
+      407.2,
+      1698,
+      717.8
+    ],
+    "wallSegments": [
+      [
+        [
+          1327,
+          376
+        ],
+        [
+          1738,
+          376
+        ]
+      ],
+      [
+        [
+          1738,
+          376
+        ],
+        [
+          1738,
+          749
+        ]
+      ],
+      [
+        [
+          1738,
+          749
+        ],
+        [
+          1327,
+          749
+        ]
+      ],
+      [
+        [
+          1327,
+          749
+        ],
+        [
+          1327,
+          604.68
+        ]
+      ],
+      [
+        [
+          1327,
+          517.32
+        ],
+        [
+          1327,
+          376
+        ]
+      ]
+    ],
+    "vestibuleSide": "west",
+    "safePin": "arena-safe",
+    "designActors": [
+      "sea-lantern"
+    ],
+    "theme": "灯灵短倾向与指向特效需在门内裁切。",
+    "clearFlags": [
+      "sea-lantern-cleared",
+      "sea-lantern-seal-paid"
+    ],
+    "threatRules": {
+      "policy": "enter only by walking across threshold; follow player only within own arena; defeated flag per island",
+      "exit": "both directions always open and not locked by combat; cancel encounter epoch before checking damage; disable projectiles/AOE/telegraphs; cannot follow through threshold",
+      "unearnedReset": "return to wind-workshop safe lane",
+      "persist": "after victory never respawn or award again; saving while active resumes at safePin",
+      "clip": "geometry against arena rect (including particles/rings); body and ground landing targets clamp with radius; damage requires active matching epoch and player footprint in zone",
+      "normalTransit": "does not route through this region; sea departure and map pivots elsewhere"
+    },
+    "safeTerrain": {
+      "retreatRect": [
+        1212,
+        540,
+        1258,
+        582
+      ],
+      "arenaLane": [
+        "脚座绕左或绕右",
+        "风线穿场",
+        "门外看台始终安全"
+      ]
+    },
+    "frozenCanonName": "风灯守卫·巡海灯灵"
+  },
+  "population": {
+    "ambientEnemies": [
+      "paper-kite",
+      "wind-guard"
+    ],
+    "assetSet": "maple-wind",
+    "fieldCombat": "上下运行道分开，起飞台无需击杀才可步行抵达"
+  },
+  "fieldEncounter": {
+    "region": "optional-hunt",
+    "footprint": {
+      "shape": "disk",
+      "radiusGround": 78,
+      "center": [
+        1405,
+        219
+      ]
+    },
+    "clearRequiredForTransit": false,
+    "policy": "can flee; begin only after crossing into field pad, damage requires same epoch and footprint in domain; no emit outside",
+    "spawnIds": [
+      "encounter-paper-kite",
+      "encounter-wind-guard"
+    ],
+    "previewOnly": true
+  }
+}

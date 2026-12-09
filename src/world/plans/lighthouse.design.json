@@ -1,0 +1,444 @@
+{
+  "schema": "ripple.world-layout.v1",
+  "status": "design-candidate-not-runtime",
+  "id": "lighthouse",
+  "island": "lighthouse",
+  "surface": "land",
+  "world": {
+    "width": 1500,
+    "height": 1050,
+    "yScale": 0.78,
+    "walkSpeed": 151,
+    "fixedHz": 60,
+    "playerRadius": 10
+  },
+  "palette": {
+    "shadow": "#9A8A51",
+    "paper": "#D8BD7B",
+    "water": "#73B6AB"
+  },
+  "regions": {
+    "square": {
+      "name": "灯塔广场",
+      "anchor": [
+        508,
+        761
+      ],
+      "walkPad": {
+        "shape": "disk",
+        "radius": 160
+      },
+      "countsToward24": true,
+      "classification": "landmark"
+    },
+    "deck": {
+      "name": "顶层观风台",
+      "anchor": [
+        977,
+        334
+      ],
+      "walkPad": {
+        "shape": "disk",
+        "radius": 140
+      },
+      "countsToward24": true,
+      "classification": "landmark"
+    },
+    "rail": {
+      "name": "观风木台低层栏杆",
+      "anchor": [
+        315,
+        442
+      ],
+      "walkPad": {
+        "shape": "disk",
+        "radius": 96
+      },
+      "countsToward24": false,
+      "classification": "walk-braid"
+    },
+    "ramp": {
+      "name": "灯塔外侧坡道",
+      "anchor": [
+        1075,
+        741
+      ],
+      "walkPad": {
+        "shape": "disk",
+        "radius": 98
+      },
+      "countsToward24": false,
+      "classification": "walk-braid"
+    },
+    "postcard-nook": {
+      "name": "漂流瓶与明信片小景",
+      "anchor": [
+        622,
+        161
+      ],
+      "walkPad": {
+        "shape": "disk",
+        "radius": 67
+      },
+      "countsToward24": false,
+      "classification": "optional-secret"
+    }
+  },
+  "corridors": [
+    {
+      "id": "square--rail",
+      "a": "square",
+      "b": "rail",
+      "name": "港畔长椅路",
+      "width": 131,
+      "bidirectional": true,
+      "gate": null,
+      "type": "loop",
+      "points": [
+        [
+          508,
+          761
+        ],
+        [
+          344,
+          697
+        ],
+        [
+          262,
+          590
+        ],
+        [
+          315,
+          442
+        ]
+      ],
+      "mouthA": [
+        364.91,
+        705.16
+      ],
+      "mouthB": [
+        289.173,
+        514.119
+      ]
+    },
+    {
+      "id": "rail--deck",
+      "a": "rail",
+      "b": "deck",
+      "name": "木台外环小径",
+      "width": 118,
+      "bidirectional": true,
+      "gate": null,
+      "type": "loop",
+      "points": [
+        [
+          315,
+          442
+        ],
+        [
+          499,
+          379
+        ],
+        [
+          684,
+          325
+        ],
+        [
+          825,
+          345
+        ],
+        [
+          977,
+          334
+        ]
+      ],
+      "mouthA": [
+        402.904,
+        411.903
+      ],
+      "mouthB": [
+        837.599,
+        344.088
+      ]
+    },
+    {
+      "id": "deck--ramp",
+      "a": "deck",
+      "b": "ramp",
+      "name": "背侧观风回坡",
+      "width": 114,
+      "bidirectional": true,
+      "gate": null,
+      "type": "loop",
+      "points": [
+        [
+          977,
+          334
+        ],
+        [
+          1191,
+          443
+        ],
+        [
+          1205,
+          616
+        ],
+        [
+          1075,
+          741
+        ]
+      ],
+      "mouthA": [
+        1094.221,
+        393.706
+      ],
+      "mouthB": [
+        1136.738,
+        681.636
+      ]
+    },
+    {
+      "id": "ramp--square",
+      "a": "ramp",
+      "b": "square",
+      "name": "灯塔海岸内环",
+      "width": 136,
+      "bidirectional": true,
+      "gate": null,
+      "type": "loop",
+      "points": [
+        [
+          1075,
+          741
+        ],
+        [
+          897,
+          876
+        ],
+        [
+          703,
+          877
+        ],
+        [
+          508,
+          761
+        ]
+      ],
+      "mouthA": [
+        1004.739,
+        794.288
+      ],
+      "mouthB": [
+        635.223,
+        836.681
+      ]
+    },
+    {
+      "id": "square--deck",
+      "a": "square",
+      "b": "deck",
+      "name": "灯塔正向上坡",
+      "width": 117,
+      "bidirectional": true,
+      "gate": null,
+      "type": "loop",
+      "points": [
+        [
+          508,
+          761
+        ],
+        [
+          630,
+          620
+        ],
+        [
+          808,
+          526
+        ],
+        [
+          977,
+          334
+        ]
+      ],
+      "mouthA": [
+        597.506,
+        657.555
+      ],
+      "mouthB": [
+        897.759,
+        424.025
+      ]
+    },
+    {
+      "id": "deck--postcard-nook",
+      "a": "deck",
+      "b": "postcard-nook",
+      "name": "观风台背侧留信路",
+      "width": 72,
+      "bidirectional": true,
+      "gate": null,
+      "type": "secret-spur",
+      "points": [
+        [
+          977,
+          334
+        ],
+        [
+          850,
+          235
+        ],
+        [
+          751,
+          178
+        ],
+        [
+          622,
+          161
+        ]
+      ],
+      "mouthA": [
+        877.975,
+        256.807
+      ],
+      "mouthB": [
+        688.064,
+        169.706
+      ]
+    }
+  ],
+  "pins": {
+    "dock": {
+      "name": "回声灯塔港岸锚",
+      "region": "square",
+      "xy": [
+        463,
+        830
+      ],
+      "kind": "dock"
+    },
+    "lighthouse": {
+      "name": "回声灯塔由暗到亮",
+      "region": "square",
+      "xy": [
+        532,
+        703
+      ],
+      "kind": "finale"
+    },
+    "red-boats": {
+      "name": "五艘砖红帆小船停泊",
+      "region": "square",
+      "xy": [
+        453,
+        807
+      ],
+      "kind": "finale"
+    },
+    "neighbors": {
+      "name": "既有邻居集合位",
+      "region": "square",
+      "xy": [
+        558,
+        790
+      ],
+      "kind": "finale"
+    },
+    "bench": {
+      "name": "长椅与纸飞机",
+      "region": "rail",
+      "xy": [
+        327,
+        464
+      ],
+      "kind": "finale"
+    },
+    "fireworks": {
+      "name": "纸灯烟火远景",
+      "region": "deck",
+      "xy": [
+        1061,
+        341
+      ],
+      "kind": "finale"
+    },
+    "cliff-launch": {
+      "name": "灯塔顶起飞口",
+      "region": "deck",
+      "xy": [
+        1026,
+        306
+      ],
+      "kind": "glide-launch",
+      "facingXY": [
+        1,
+        0.15
+      ]
+    },
+    "cliff-landing": {
+      "name": "风向台回岛踏步",
+      "region": "deck",
+      "xy": [
+        933,
+        354
+      ],
+      "kind": "glide-landing"
+    },
+    "postcard": {
+      "name": "暖纸白明信片",
+      "region": "postcard-nook",
+      "xy": [
+        612,
+        155
+      ],
+      "kind": "optional-finale"
+    },
+    "letter-bottle": {
+      "name": "漂流瓶",
+      "region": "postcard-nook",
+      "xy": [
+        649,
+        172
+      ],
+      "kind": "optional-finale"
+    }
+  },
+  "acceptance": {
+    "loopClockwise": [
+      "square",
+      "rail",
+      "deck",
+      "ramp",
+      "square"
+    ],
+    "loopCounterclockwise": [
+      "square",
+      "ramp",
+      "deck",
+      "rail",
+      "square"
+    ],
+    "alternateLoop": [
+      "square",
+      "deck",
+      "ramp",
+      "square"
+    ],
+    "requiredNonCombatRegions": [
+      "square",
+      "rail",
+      "deck",
+      "ramp"
+    ],
+    "canWalkWithZeroAttacks": true,
+    "bossAndSecretsNonTransit": true
+  },
+  "contentRules": [
+    "无首领、无战斗触发区。点亮前后两条步行路线保留；旗帜只改尾声视觉和选择权。",
+    "邻居集合用已有角色，不新增敌人或把 NPC 对话当唯一传送。离岛可以原路坐船，也可在有滑翔资格时从台顶离开。"
+  ],
+  "encounter": null,
+  "population": {
+    "ambientEnemies": [],
+    "npcPlan": "既有邻居按尾声编排，不计新 NPC；集合人数待确认"
+  }
+}
