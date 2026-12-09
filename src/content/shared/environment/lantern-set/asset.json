@@ -1,0 +1,133 @@
+{
+  "schema": "ripple.webgl-environment-prop.v1",
+  "id": "lantern-set",
+  "assetCode": "A076",
+  "envCode": "E12",
+  "displayName": "灯具群",
+  "island": "shared",
+  "category": "environment",
+  "coordinateSystem": {
+    "up": "+Y",
+    "forward": "+Z",
+    "right": "+X",
+    "groundY": 0,
+    "unit": "meter"
+  },
+  "defaults": {
+    "variant": "trio-set",
+    "lightState": "lit",
+    "windSway": 0.45
+  },
+  "palette": {
+    "paperWhiteEdge": "#FAF6EE",
+    "wickLitCore": "#FFF4CE",
+    "wickLitGold": "#FFE2A3",
+    "shadeLitAmber": "#FFD078",
+    "shadeLitWarm": "#F4B156",
+    "wickDimAmber": "#E59D4C",
+    "shadeDimOchre": "#C67E3B",
+    "wickUnlitParchment": "#C6BAA5",
+    "shadeUnlitPaper": "#D6CBB8",
+    "woodPostTop": "#A7734C",
+    "woodPostMid": "#8C5D3B",
+    "woodPostShadow": "#6B442A",
+    "capDarkWalnut": "#583E44",
+    "capDarkHighlight": "#6E4F56",
+    "capDarkShadow": "#422C31",
+    "reefStoneTop": "#7A6983",
+    "reefStoneShadow": "#584962",
+    "telegraphRim": "#FF8826",
+    "hitFlashTint": "#FFFDF7"
+  },
+  "proportions": {
+    "postHeight": 1.56,
+    "postArmReachZ": 0.44,
+    "postStoneRadius": 0.21,
+    "postStoneHeight": 0.18,
+    "hangingLanternHeight": 0.34,
+    "hangingLanternRadius": 0.118,
+    "stepLanternHeight": 0.65,
+    "stepLanternCapRadius": 0.215,
+    "stepLanternBaseRadius": 0.168,
+    "guideLeadHeight": 0.47,
+    "guideSubHeight": 0.37,
+    "paperCutThickness": 0.006
+  },
+  "bones": [
+    {
+      "name": "root_ground",
+      "parent": null,
+      "position": [0.0, 0.0, 0.0]
+    },
+    {
+      "name": "post_root",
+      "parent": "root_ground",
+      "position": [0.0, 0.0, -0.2]
+    },
+    {
+      "name": "hanging_lantern",
+      "parent": "post_root",
+      "position": [0.0, 1.41, 0.38]
+    },
+    {
+      "name": "step_lantern_root",
+      "parent": "root_ground",
+      "position": [-0.54, 0.0, 0.22]
+    },
+    {
+      "name": "guide_pair_root",
+      "parent": "root_ground",
+      "position": [0.52, 0.0, 0.22]
+    }
+  ],
+  "sockets": {
+    "ground": {
+      "bone": "root_ground",
+      "offset": [0.0, 0.0, 0.0],
+      "purpose": "灯具群世界地面脚底原点 (y = 0)"
+    },
+    "postHook": {
+      "bone": "post_root",
+      "offset": [0.0, 1.41, 0.38],
+      "purpose": "码头 L 形木悬臂挂环关节锚点"
+    },
+    "postLampWick": {
+      "bone": "hanging_lantern",
+      "offset": [0.0, -0.18, 0.0],
+      "purpose": "悬臂垂挂六角纸灯笼发光灯芯点光源挂点"
+    },
+    "stepLampWick": {
+      "bone": "step_lantern_root",
+      "offset": [0.0, 0.31, 0.0],
+      "purpose": "石阶六角落地暖纸灯中心折纸灯芯挂点"
+    },
+    "guideLampWick": {
+      "bone": "guide_pair_root",
+      "offset": [-0.08, 0.34, -0.05],
+      "purpose": "双联矮木桩引路小纸灯主灯芯挂点"
+    }
+  },
+  "motion": {
+    "swayPrimaryHz": 0.72,
+    "swaySecondaryHz": 1.18,
+    "maxSwingPitchRad": 0.16,
+    "maxSwingRollRad": 0.22,
+    "maxTwistYawRad": 0.14
+  },
+  "navigation": {
+    "postCylinder": {
+      "center": [0.0, 0.0, -0.2],
+      "radius": 0.24,
+      "height": 1.58
+    },
+    "stepCylinder": {
+      "center": [-0.54, 0.0, 0.22],
+      "radius": 0.23,
+      "height": 0.66
+    },
+    "guideBox": {
+      "center": [0.53, 0.24, 0.23],
+      "size": [0.38, 0.48, 0.34]
+    }
+  }
+}

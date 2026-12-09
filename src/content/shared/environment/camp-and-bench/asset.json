@@ -1,0 +1,146 @@
+{
+  "schema": "ripple.webgl-environment-prop.v1",
+  "id": "camp-and-bench",
+  "assetCode": "A075",
+  "envCode": "E11",
+  "displayName": "营火／长椅",
+  "island": "shared",
+  "category": "environment",
+  "coordinateSystem": {
+    "up": "+Y",
+    "forward": "+Z",
+    "right": "+X",
+    "groundY": 0,
+    "unit": "meter"
+  },
+  "defaults": {
+    "variant": "combo",
+    "campState": "lit",
+    "paperPlaneVisible": true
+  },
+  "palette": {
+    "paperWhiteEdge": "#FAF6EE",
+    "paperPlaneTop": "#FAF6EE",
+    "paperPlaneFoldShade": "#E9DFCE",
+    "woodWarmTop": "#CB905D",
+    "woodWarmMid": "#B67B4B",
+    "woodDeepShadow": "#8A5936",
+    "woodTenonEnd": "#DFAB79",
+    "stonePurpleTop": "#7C6A86",
+    "stonePurpleShadow": "#584862",
+    "stoneWarmTop": "#8F766B",
+    "stoneWarmShadow": "#68534B",
+    "logBarkDark": "#7A5543",
+    "logSplitHeart": "#CCA06E",
+    "ashUnlit": "#4F4A50",
+    "emberGlowMid": "#D84D2A",
+    "emberGlowBright": "#F78839",
+    "flameCoralOuter": "#E05A44",
+    "flameOrangeMid": "#F7943C",
+    "flameHoneyCore": "#FFE492",
+    "telegraphRim": "#FF8826",
+    "hitFlashTint": "#FFFDF7"
+  },
+  "proportions": {
+    "benchWidth": 1.32,
+    "benchSeatHeight": 0.42,
+    "benchSeatDepth": 0.38,
+    "benchBackHeight": 0.83,
+    "benchBackReclineRad": 0.22,
+    "benchLegSpanX": 1.04,
+    "paperCutThickness": 0.006,
+    "paperPlaneLength": 0.21,
+    "paperPlaneSpan": 0.145,
+    "campfireOuterRadius": 0.36,
+    "campfireStoneHeight": 0.135,
+    "campfireFlameHeight": 0.44
+  },
+  "bones": [
+    {
+      "name": "root_ground",
+      "parent": null,
+      "position": [0.0, 0.0, 0.0]
+    },
+    {
+      "name": "bench_root",
+      "parent": "root_ground",
+      "position": [0.0, 0.0, -0.48]
+    },
+    {
+      "name": "paper_plane",
+      "parent": "bench_root",
+      "position": [0.46, 0.434, 0.03]
+    },
+    {
+      "name": "campfire_root",
+      "parent": "root_ground",
+      "position": [0.0, 0.0, 0.36]
+    },
+    {
+      "name": "flame_outer",
+      "parent": "campfire_root",
+      "position": [0.0, 0.082, 0.0]
+    },
+    {
+      "name": "flame_core",
+      "parent": "campfire_root",
+      "position": [0.0, 0.095, 0.0]
+    }
+  ],
+  "sockets": {
+    "ground": {
+      "bone": "root_ground",
+      "offset": [0.0, 0.0, 0.0],
+      "purpose": "组件世界地面脚底原点 (y = 0)"
+    },
+    "seatCenter": {
+      "bone": "bench_root",
+      "offset": [0.0, 0.426, 0.02],
+      "purpose": "观海木长椅居中坐姿挂点"
+    },
+    "seatLeft": {
+      "bone": "bench_root",
+      "offset": [-0.36, 0.426, 0.02],
+      "purpose": "观海木长椅左侧双人同坐挂点"
+    },
+    "seatRight": {
+      "bone": "bench_root",
+      "offset": [0.36, 0.426, 0.02],
+      "purpose": "观海木长椅右侧坐姿或物件摆放挂点"
+    },
+    "paperPlane": {
+      "bone": "paper_plane",
+      "offset": [0.0, 0.012, 0.0],
+      "purpose": "长椅右端可复用折纸白飞机挂点"
+    },
+    "fireCore": {
+      "bone": "campfire_root",
+      "offset": [0.0, 0.18, 0.0],
+      "purpose": "石圈营火火焰核心点光源/粒子挂点"
+    },
+    "smokeTop": {
+      "bone": "campfire_root",
+      "offset": [0.0, 0.66, 0.0],
+      "purpose": "营火上方暖烟飘散起点挂点"
+    }
+  },
+  "motion": {
+    "flameFlickerHz": 2.35,
+    "flameSwayRad": 0.11,
+    "flameBreathAmp": 0.1,
+    "planeBreezeHz": 1.45,
+    "planeRockRad": 0.045,
+    "planeLiftAmp": 0.004
+  },
+  "navigation": {
+    "benchBox": {
+      "center": [0.0, 0.415, -0.48],
+      "size": [1.34, 0.83, 0.52]
+    },
+    "campfireCylinder": {
+      "center": [0.0, 0.0, 0.36],
+      "radius": 0.4,
+      "height": 0.52
+    }
+  }
+}

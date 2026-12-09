@@ -1,0 +1,41 @@
+{
+  "schema": "ripple.asset-manifest.v1",
+  "id": "camp-and-bench",
+  "assetCode": "A075",
+  "envCode": "E11",
+  "displayName": "营火／长椅",
+  "island": "shared",
+  "category": "environment",
+  "owner": "gemini-collaborator",
+  "license": "Apache-2.0 (100% original procedural TypeScript/Three.js geometry; zero external textures, meshes, or reference pixels embedded)",
+  "sourceUrl": "src/content/shared/environment/camp-and-bench",
+  "designReferences": [
+    "docs/asset-assignments-65-zh.md#task-38-A075",
+    "docs/visual-production-spec-v2.1-zh.md",
+    "docs/webgl-asset-production-zh.md#E11",
+    "assets/concept/05-six-location-studies.png (silhouette & palette study only; not embedded)",
+    "assets/concept/12-lighthouse-finale.png (silhouette & palette study only; not embedded)"
+  ],
+  "verificationStatus": "local-webgl2-audited-awaiting-dario-game-html-integration",
+  "triangles": 284,
+  "bones": 6,
+  "materials": 2,
+  "meshes": 5,
+  "drawCalls": 9,
+  "runtimeBytes": 26160,
+  "states": ["unlit", "ember", "lit"],
+  "variants": ["combo", "bench-only", "campfire-only"],
+  "sockets": [
+    "ground",
+    "seatCenter",
+    "seatLeft",
+    "seatRight",
+    "paperPlane",
+    "fireCore",
+    "smokeTop"
+  ],
+  "boundaryNotes": {
+    "visuals": "Sea-view origami timber bench with dual-slat seat, reclined dual-rail backrest, splayed A-frame legs, mortise-and-tenon ends, #FAF6EE warm paper-white cut edges, toggleable folded white paper dart airplane on paperPlane socket, and polyhedral stone-ring campfire with crossed split firewood logs, ember charcoal bed, and bone-animated multi-layer origami flame tongues.",
+    "systemSeparation": "Read-only getNavigationProxy() collision footprint; zero embedded save/checkpoint/healing game logic; uTelegraph and uHitFlash default to 0."
+  }
+}
