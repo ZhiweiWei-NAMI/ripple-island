@@ -1,0 +1,913 @@
+{
+  "scope": "WIP source structural acceptance only; not visual parity or game integration",
+  "characters": [
+    {
+      "file": "assets/source/harbor/ake-hermit-mender.blend",
+      "sha256": "81d5cf017e6c3feca55fa6dd9bce1805e27c2c8137a6c963af2a07fe539b284e",
+      "armatures": 1,
+      "bones": 39,
+      "skinnedMeshes": 78,
+      "weightedVertices": 13809,
+      "rigidMeshes": 0,
+      "actions": [
+        {
+          "name": "Ake / Dock stitch · 30 source-indexed samples",
+          "curves": 390,
+          "varyingCurves": 105
+        },
+        {
+          "name": "Ake / eight actual yaw holds",
+          "curves": 390,
+          "varyingCurves": 75
+        },
+        {
+          "name": "Ake / glance and idle breathing",
+          "curves": 390,
+          "varyingCurves": 105
+        }
+      ],
+      "active": [
+        "Ake / Dock stitch · 30 source-indexed samples"
+      ],
+      "externalImageFiles": [],
+      "pass": true
+    },
+    {
+      "file": "assets/source/maple-wind/gold-fox.blend",
+      "sha256": "b5bd2f5cc47d3dd8d88f05a67d5b02cd9a832eebef6b4a7288c299db1ffc1962",
+      "armatures": 1,
+      "bones": 35,
+      "skinnedMeshes": 59,
+      "weightedVertices": 1151,
+      "rigidMeshes": 0,
+      "actions": [
+        {
+          "name": "gold-fox • attack",
+          "curves": 225,
+          "varyingCurves": 42
+        },
+        {
+          "name": "gold-fox • break",
+          "curves": 225,
+          "varyingCurves": 38
+        },
+        {
+          "name": "gold-fox • hit",
+          "curves": 225,
+          "varyingCurves": 37
+        },
+        {
+          "name": "gold-fox • idle",
+          "curves": 225,
+          "varyingCurves": 30
+        },
+        {
+          "name": "gold-fox • recover",
+          "curves": 225,
+          "varyingCurves": 37
+        },
+        {
+          "name": "gold-fox • tell",
+          "curves": 225,
+          "varyingCurves": 41
+        },
+        {
+          "name": "gold-fox • walk",
+          "curves": 225,
+          "varyingCurves": 30
+        }
+      ],
+      "active": [
+        "gold-fox • idle"
+      ],
+      "externalImageFiles": [],
+      "pass": true
+    },
+    {
+      "file": "assets/source/maple-wind/lantern-spirit.blend",
+      "sha256": "157c41afcf7ae6ae29e5fce60c5f3fdcd182b04dc5ab85b0ab6da4965f423bc2",
+      "armatures": 1,
+      "bones": 17,
+      "skinnedMeshes": 24,
+      "weightedVertices": 556,
+      "rigidMeshes": 0,
+      "actions": [
+        {
+          "name": "lantern-spirit • attack",
+          "curves": 108,
+          "varyingCurves": 22
+        },
+        {
+          "name": "lantern-spirit • hit",
+          "curves": 108,
+          "varyingCurves": 19
+        },
+        {
+          "name": "lantern-spirit • idle",
+          "curves": 108,
+          "varyingCurves": 19
+        },
+        {
+          "name": "lantern-spirit • recover",
+          "curves": 108,
+          "varyingCurves": 19
+        },
+        {
+          "name": "lantern-spirit • tell",
+          "curves": 108,
+          "varyingCurves": 22
+        },
+        {
+          "name": "lantern-spirit • walk",
+          "curves": 108,
+          "varyingCurves": 19
+        }
+      ],
+      "active": [
+        "lantern-spirit • idle"
+      ],
+      "externalImageFiles": [],
+      "pass": true
+    },
+    {
+      "file": "assets/source/maple-wind/leaf-tanuki.blend",
+      "sha256": "5d04915b220221e1de6206cd53ed1307b34c30ef9c56ae9e5e82396c1d8deb4e",
+      "armatures": 1,
+      "bones": 28,
+      "skinnedMeshes": 30,
+      "weightedVertices": 729,
+      "rigidMeshes": 0,
+      "actions": [
+        {
+          "name": "leaf-tanuki • attack",
+          "curves": 189,
+          "varyingCurves": 39
+        },
+        {
+          "name": "leaf-tanuki • hit",
+          "curves": 189,
+          "varyingCurves": 34
+        },
+        {
+          "name": "leaf-tanuki • idle",
+          "curves": 189,
+          "varyingCurves": 34
+        },
+        {
+          "name": "leaf-tanuki • recover",
+          "curves": 189,
+          "varyingCurves": 34
+        },
+        {
+          "name": "leaf-tanuki • tell",
+          "curves": 189,
+          "varyingCurves": 39
+        },
+        {
+          "name": "leaf-tanuki • walk",
+          "curves": 189,
+          "varyingCurves": 34
+        }
+      ],
+      "active": [
+        "leaf-tanuki • idle"
+      ],
+      "externalImageFiles": [],
+      "pass": true
+    },
+    {
+      "file": "assets/source/maple-wind/paper-kite.blend",
+      "sha256": "3b7eff500a8012bf6483d27d4307af98289c4f062b6f0145c38dfa0001490df3",
+      "armatures": 1,
+      "bones": 12,
+      "skinnedMeshes": 11,
+      "weightedVertices": 185,
+      "rigidMeshes": 0,
+      "actions": [
+        {
+          "name": "paper-kite • attack",
+          "curves": 72,
+          "varyingCurves": 16
+        },
+        {
+          "name": "paper-kite • hit",
+          "curves": 72,
+          "varyingCurves": 15
+        },
+        {
+          "name": "paper-kite • idle",
+          "curves": 72,
+          "varyingCurves": 15
+        },
+        {
+          "name": "paper-kite • recover",
+          "curves": 72,
+          "varyingCurves": 15
+        },
+        {
+          "name": "paper-kite • tell",
+          "curves": 72,
+          "varyingCurves": 16
+        },
+        {
+          "name": "paper-kite • walk",
+          "curves": 72,
+          "varyingCurves": 15
+        }
+      ],
+      "active": [
+        "paper-kite • idle"
+      ],
+      "externalImageFiles": [],
+      "pass": true
+    },
+    {
+      "file": "assets/source/maple-wind/red-fox.blend",
+      "sha256": "2871f7de50547a0fa6e2024edc88928a597186b93178bdd3a9c9b7a53df0c140",
+      "armatures": 1,
+      "bones": 35,
+      "skinnedMeshes": 61,
+      "weightedVertices": 1176,
+      "rigidMeshes": 0,
+      "actions": [
+        {
+          "name": "red-fox • attack",
+          "curves": 225,
+          "varyingCurves": 42
+        },
+        {
+          "name": "red-fox • break",
+          "curves": 225,
+          "varyingCurves": 38
+        },
+        {
+          "name": "red-fox • hit",
+          "curves": 225,
+          "varyingCurves": 37
+        },
+        {
+          "name": "red-fox • idle",
+          "curves": 225,
+          "varyingCurves": 30
+        },
+        {
+          "name": "red-fox • recover",
+          "curves": 225,
+          "varyingCurves": 37
+        },
+        {
+          "name": "red-fox • tell",
+          "curves": 225,
+          "varyingCurves": 41
+        },
+        {
+          "name": "red-fox • walk",
+          "curves": 225,
+          "varyingCurves": 30
+        }
+      ],
+      "active": [
+        "red-fox • idle"
+      ],
+      "externalImageFiles": [],
+      "pass": true
+    },
+    {
+      "file": "assets/source/maple-wind/sea-lantern.blend",
+      "sha256": "b741f02d25991f707c5f9518c4dabc480f7cfcd623fec294a2e75e97074e7d11",
+      "armatures": 1,
+      "bones": 26,
+      "skinnedMeshes": 63,
+      "weightedVertices": 1035,
+      "rigidMeshes": 0,
+      "actions": [
+        {
+          "name": "sea-lantern • attack",
+          "curves": 180,
+          "varyingCurves": 48
+        },
+        {
+          "name": "sea-lantern • break",
+          "curves": 180,
+          "varyingCurves": 45
+        },
+        {
+          "name": "sea-lantern • hit",
+          "curves": 180,
+          "varyingCurves": 45
+        },
+        {
+          "name": "sea-lantern • idle",
+          "curves": 180,
+          "varyingCurves": 45
+        },
+        {
+          "name": "sea-lantern • recover",
+          "curves": 180,
+          "varyingCurves": 45
+        },
+        {
+          "name": "sea-lantern • tell",
+          "curves": 180,
+          "varyingCurves": 48
+        },
+        {
+          "name": "sea-lantern • walk",
+          "curves": 180,
+          "varyingCurves": 45
+        }
+      ],
+      "active": [
+        "sea-lantern • idle"
+      ],
+      "externalImageFiles": [],
+      "pass": true
+    },
+    {
+      "file": "assets/source/maple-wind/wind-guard.blend",
+      "sha256": "076d4ad45bad9ac6b963501f220c80f9b6194797e70de04b2e3ba583e3132701",
+      "armatures": 1,
+      "bones": 22,
+      "skinnedMeshes": 28,
+      "weightedVertices": 521,
+      "rigidMeshes": 0,
+      "actions": [
+        {
+          "name": "wind-guard • attack",
+          "curves": 153,
+          "varyingCurves": 37
+        },
+        {
+          "name": "wind-guard • hit",
+          "curves": 153,
+          "varyingCurves": 34
+        },
+        {
+          "name": "wind-guard • idle",
+          "curves": 153,
+          "varyingCurves": 34
+        },
+        {
+          "name": "wind-guard • recover",
+          "curves": 153,
+          "varyingCurves": 34
+        },
+        {
+          "name": "wind-guard • tell",
+          "curves": 153,
+          "varyingCurves": 37
+        },
+        {
+          "name": "wind-guard • walk",
+          "curves": 153,
+          "varyingCurves": 34
+        }
+      ],
+      "active": [
+        "wind-guard • idle"
+      ],
+      "externalImageFiles": [],
+      "pass": true
+    },
+    {
+      "file": "assets/source/moon-bell/bat.blend",
+      "sha256": "de0470fc6b707aa26daedcb8a2cd669029025f6ff9c91b9cb44fd9c850f78cfe",
+      "armatures": 1,
+      "bones": 16,
+      "skinnedMeshes": 20,
+      "weightedVertices": 860,
+      "rigidMeshes": 0,
+      "actions": [
+        {
+          "name": "回音蝠 • attack",
+          "curves": 140,
+          "varyingCurves": 44
+        },
+        {
+          "name": "回音蝠 • hit",
+          "curves": 140,
+          "varyingCurves": 53
+        },
+        {
+          "name": "回音蝠 • idle",
+          "curves": 140,
+          "varyingCurves": 22
+        },
+        {
+          "name": "回音蝠 • move",
+          "curves": 140,
+          "varyingCurves": 31
+        },
+        {
+          "name": "回音蝠 • recover",
+          "curves": 140,
+          "varyingCurves": 43
+        },
+        {
+          "name": "回音蝠 • telegraph",
+          "curves": 140,
+          "varyingCurves": 44
+        }
+      ],
+      "active": [
+        "回音蝠 • idle"
+      ],
+      "externalImageFiles": [],
+      "pass": true
+    },
+    {
+      "file": "assets/source/moon-bell/bellbeast.blend",
+      "sha256": "d50ef3eef7ddd10b53a3e93b2d3c9e3eb61c9e30dd43ecc47c60024e06375e89",
+      "armatures": 1,
+      "bones": 20,
+      "skinnedMeshes": 30,
+      "weightedVertices": 1232,
+      "rigidMeshes": 0,
+      "actions": [
+        {
+          "name": "钟壳兽 • attack",
+          "curves": 130,
+          "varyingCurves": 36
+        },
+        {
+          "name": "钟壳兽 • hit",
+          "curves": 130,
+          "varyingCurves": 34
+        },
+        {
+          "name": "钟壳兽 • idle",
+          "curves": 130,
+          "varyingCurves": 33
+        },
+        {
+          "name": "钟壳兽 • move",
+          "curves": 130,
+          "varyingCurves": 53
+        },
+        {
+          "name": "钟壳兽 • recover",
+          "curves": 130,
+          "varyingCurves": 34
+        },
+        {
+          "name": "钟壳兽 • telegraph",
+          "curves": 130,
+          "varyingCurves": 34
+        }
+      ],
+      "active": [
+        "钟壳兽 • idle"
+      ],
+      "externalImageFiles": [],
+      "pass": true
+    },
+    {
+      "file": "assets/source/moon-bell/clam.blend",
+      "sha256": "c3b8273d8dff8cd41877717608163cfe3d3305212934341df16974bb49fef02a",
+      "armatures": 1,
+      "bones": 11,
+      "skinnedMeshes": 140,
+      "weightedVertices": 3786,
+      "rigidMeshes": 0,
+      "actions": [
+        {
+          "name": "吐泡贝 • attack",
+          "curves": 80,
+          "varyingCurves": 17
+        },
+        {
+          "name": "吐泡贝 • hit",
+          "curves": 80,
+          "varyingCurves": 17
+        },
+        {
+          "name": "吐泡贝 • idle",
+          "curves": 80,
+          "varyingCurves": 11
+        },
+        {
+          "name": "吐泡贝 • move",
+          "curves": 80,
+          "varyingCurves": 16
+        },
+        {
+          "name": "吐泡贝 • recover",
+          "curves": 80,
+          "varyingCurves": 16
+        },
+        {
+          "name": "吐泡贝 • telegraph",
+          "curves": 80,
+          "varyingCurves": 16
+        }
+      ],
+      "active": [
+        "吐泡贝 • idle"
+      ],
+      "externalImageFiles": [],
+      "pass": true
+    },
+    {
+      "file": "assets/source/moon-bell/crabking.blend",
+      "sha256": "f7cc70b6ad16527ca1b61d0a4bbf0ea9dc98c74df0efc1aede9328393cf22b0a",
+      "armatures": 1,
+      "bones": 36,
+      "skinnedMeshes": 61,
+      "weightedVertices": 1603,
+      "rigidMeshes": 0,
+      "actions": [
+        {
+          "name": "潮壳王·拍浪蟹 • attack",
+          "curves": 260,
+          "varyingCurves": 39
+        },
+        {
+          "name": "潮壳王·拍浪蟹 • defeat",
+          "curves": 260,
+          "varyingCurves": 59
+        },
+        {
+          "name": "潮壳王·拍浪蟹 • hit",
+          "curves": 260,
+          "varyingCurves": 94
+        },
+        {
+          "name": "潮壳王·拍浪蟹 • idle",
+          "curves": 260,
+          "varyingCurves": 29
+        },
+        {
+          "name": "潮壳王·拍浪蟹 • move",
+          "curves": 260,
+          "varyingCurves": 72
+        },
+        {
+          "name": "潮壳王·拍浪蟹 • recover",
+          "curves": 260,
+          "varyingCurves": 35
+        },
+        {
+          "name": "潮壳王·拍浪蟹 • telegraph",
+          "curves": 260,
+          "varyingCurves": 35
+        },
+        {
+          "name": "潮壳王·拍浪蟹 • weak",
+          "curves": 260,
+          "varyingCurves": 52
+        }
+      ],
+      "active": [
+        "潮壳王·拍浪蟹 • idle"
+      ],
+      "externalImageFiles": [],
+      "pass": true
+    },
+    {
+      "file": "assets/source/moon-bell/greatbell.blend",
+      "sha256": "151ee4b8867499341d4036237234857e7d0a65de7d192a0cefa41478d09d0fac",
+      "armatures": 1,
+      "bones": 18,
+      "skinnedMeshes": 206,
+      "weightedVertices": 3452,
+      "rigidMeshes": 0,
+      "actions": [
+        {
+          "name": "紫钟守卫·大音钟 • attack",
+          "curves": 130,
+          "varyingCurves": 42
+        },
+        {
+          "name": "紫钟守卫·大音钟 • defeat",
+          "curves": 130,
+          "varyingCurves": 44
+        },
+        {
+          "name": "紫钟守卫·大音钟 • hit",
+          "curves": 130,
+          "varyingCurves": 40
+        },
+        {
+          "name": "紫钟守卫·大音钟 • idle",
+          "curves": 130,
+          "varyingCurves": 39
+        },
+        {
+          "name": "紫钟守卫·大音钟 • move",
+          "curves": 130,
+          "varyingCurves": 49
+        },
+        {
+          "name": "紫钟守卫·大音钟 • recover",
+          "curves": 130,
+          "varyingCurves": 40
+        },
+        {
+          "name": "紫钟守卫·大音钟 • telegraph",
+          "curves": 130,
+          "varyingCurves": 40
+        },
+        {
+          "name": "紫钟守卫·大音钟 • weak",
+          "curves": 130,
+          "varyingCurves": 44
+        }
+      ],
+      "active": [
+        "紫钟守卫·大音钟 • idle"
+      ],
+      "externalImageFiles": [],
+      "pass": true
+    },
+    {
+      "file": "assets/source/moon-bell/shear.blend",
+      "sha256": "2bcdb3827d7b3c83722232934c57a35f94f5a4e1f587d86e131e3b99f71b816f",
+      "armatures": 1,
+      "bones": 36,
+      "skinnedMeshes": 58,
+      "weightedVertices": 1381,
+      "rigidMeshes": 0,
+      "actions": [
+        {
+          "name": "横行剪蟹 • attack",
+          "curves": 260,
+          "varyingCurves": 39
+        },
+        {
+          "name": "横行剪蟹 • hit",
+          "curves": 260,
+          "varyingCurves": 94
+        },
+        {
+          "name": "横行剪蟹 • idle",
+          "curves": 260,
+          "varyingCurves": 29
+        },
+        {
+          "name": "横行剪蟹 • move",
+          "curves": 260,
+          "varyingCurves": 72
+        },
+        {
+          "name": "横行剪蟹 • recover",
+          "curves": 260,
+          "varyingCurves": 35
+        },
+        {
+          "name": "横行剪蟹 • telegraph",
+          "curves": 260,
+          "varyingCurves": 35
+        }
+      ],
+      "active": [
+        "横行剪蟹 • idle"
+      ],
+      "externalImageFiles": [],
+      "pass": true
+    },
+    {
+      "file": "assets/source/morning-moss/moss-hopper.blend",
+      "sha256": "0025ea34f40b1692a5551a1faf9cd98da3358caa6a0ac9184a0b3ea8b31c9c1a",
+      "armatures": 1,
+      "bones": 33,
+      "skinnedMeshes": 56,
+      "weightedVertices": 1380,
+      "rigidMeshes": 0,
+      "actions": [
+        {
+          "name": "苔跳怪 • attack",
+          "curves": 320,
+          "varyingCurves": 71
+        },
+        {
+          "name": "苔跳怪 • directions",
+          "curves": 320,
+          "varyingCurves": 2
+        },
+        {
+          "name": "苔跳怪 • hit",
+          "curves": 320,
+          "varyingCurves": 55
+        },
+        {
+          "name": "苔跳怪 • hop",
+          "curves": 320,
+          "varyingCurves": 63
+        }
+      ],
+      "active": [
+        "苔跳怪 • hop"
+      ],
+      "externalImageFiles": [],
+      "pass": true
+    },
+    {
+      "file": "assets/source/morning-moss/moss-king.blend",
+      "sha256": "bca480aeacb16e1a4519b12d198ecfe8bc6c9f8e63d987925ac754542134f70b",
+      "armatures": 1,
+      "bones": 33,
+      "skinnedMeshes": 87,
+      "weightedVertices": 2104,
+      "rigidMeshes": 0,
+      "actions": [
+        {
+          "name": "苔跳王 · 大团子 • attack",
+          "curves": 322,
+          "varyingCurves": 71
+        },
+        {
+          "name": "苔跳王 · 大团子 • combat-reference",
+          "curves": 322,
+          "varyingCurves": 126
+        },
+        {
+          "name": "苔跳王 · 大团子 • directions",
+          "curves": 322,
+          "varyingCurves": 2
+        },
+        {
+          "name": "苔跳王 · 大团子 • hit",
+          "curves": 322,
+          "varyingCurves": 55
+        }
+      ],
+      "active": [
+        "苔跳王 · 大团子 • combat-reference"
+      ],
+      "externalImageFiles": [],
+      "pass": true
+    },
+    {
+      "file": "assets/source/morning-moss/moss-roller.blend",
+      "sha256": "4ac62d77c2b84d74002f681f41346e5e9b357795fe322231e0068feb41c6c071",
+      "armatures": 1,
+      "bones": 33,
+      "skinnedMeshes": 50,
+      "weightedVertices": 1180,
+      "rigidMeshes": 0,
+      "actions": [
+        {
+          "name": "滚苔球 • attack",
+          "curves": 320,
+          "varyingCurves": 73
+        },
+        {
+          "name": "滚苔球 • directions",
+          "curves": 320,
+          "varyingCurves": 2
+        },
+        {
+          "name": "滚苔球 • hit",
+          "curves": 320,
+          "varyingCurves": 57
+        },
+        {
+          "name": "滚苔球 • roll",
+          "curves": 320,
+          "varyingCurves": 59
+        }
+      ],
+      "active": [
+        "滚苔球 • roll"
+      ],
+      "externalImageFiles": [],
+      "pass": true
+    },
+    {
+      "file": "assets/source/npc/dozy-frog.blend",
+      "sha256": "df5ce4b0361d54ea8cf3032f68d6c0839452bfcd1391bcd8e3fa0cb3d7817c35",
+      "armatures": 1,
+      "bones": 23,
+      "skinnedMeshes": 61,
+      "weightedVertices": 9326,
+      "rigidMeshes": 0,
+      "actions": [
+        {
+          "name": "dozy-frog | IDLE 01-12 + STORY 25-44 + FACING 50-57",
+          "curves": 230,
+          "varyingCurves": 60
+        }
+      ],
+      "active": [
+        "dozy-frog | IDLE 01-12 + STORY 25-44 + FACING 50-57"
+      ],
+      "externalImageFiles": [],
+      "pass": true
+    },
+    {
+      "file": "assets/source/npc/night-watch-crab.blend",
+      "sha256": "de3878fc78d9dc37df77957209d8d10bfef6b3546f666ac5a223963598243204",
+      "armatures": 1,
+      "bones": 40,
+      "skinnedMeshes": 69,
+      "weightedVertices": 9052,
+      "rigidMeshes": 0,
+      "actions": [
+        {
+          "name": "night-watch-crab | IDLE 01-12 + STORY 25-44 + FACING 50-57",
+          "curves": 400,
+          "varyingCurves": 81
+        }
+      ],
+      "active": [
+        "night-watch-crab | IDLE 01-12 + STORY 25-44 + FACING 50-57"
+      ],
+      "externalImageFiles": [],
+      "pass": true
+    },
+    {
+      "file": "assets/source/npc/shell-apprentice.blend",
+      "sha256": "2540074508819a02525edd59f401f3de36e514143a00d1636cd6df009eeacb5b",
+      "armatures": 1,
+      "bones": 40,
+      "skinnedMeshes": 54,
+      "weightedVertices": 11076,
+      "rigidMeshes": 0,
+      "actions": [
+        {
+          "name": "shell-apprentice | IDLE 01-12 + STORY 25-44 + FACING 50-57",
+          "curves": 400,
+          "varyingCurves": 93
+        }
+      ],
+      "active": [
+        "shell-apprentice | IDLE 01-12 + STORY 25-44 + FACING 50-57"
+      ],
+      "externalImageFiles": [],
+      "pass": true
+    },
+    {
+      "file": "assets/source/npc/sugar-fox.blend",
+      "sha256": "4627e8ccc63d0751d94d0dd560d54a3a2e1eb6c56f8bea5b6e004423c33d7fe1",
+      "armatures": 1,
+      "bones": 34,
+      "skinnedMeshes": 77,
+      "weightedVertices": 7267,
+      "rigidMeshes": 0,
+      "actions": [
+        {
+          "name": "sugar-fox | IDLE 01-12 + STORY 25-44 + FACING 50-57",
+          "curves": 340,
+          "varyingCurves": 102
+        }
+      ],
+      "active": [
+        "sugar-fox | IDLE 01-12 + STORY 25-44 + FACING 50-57"
+      ],
+      "externalImageFiles": [],
+      "pass": true
+    },
+    {
+      "file": "assets/source/npc/tone-deaf-bell.blend",
+      "sha256": "2918c967809e116c7c831cd001619d7502f01b4267b6dc364f89d71678c9244b",
+      "armatures": 1,
+      "bones": 28,
+      "skinnedMeshes": 61,
+      "weightedVertices": 8303,
+      "rigidMeshes": 0,
+      "actions": [
+        {
+          "name": "tone-deaf-bell | IDLE 01-12 + STORY 25-44 + FACING 50-57",
+          "curves": 280,
+          "varyingCurves": 45
+        }
+      ],
+      "active": [
+        "tone-deaf-bell | IDLE 01-12 + STORY 25-44 + FACING 50-57"
+      ],
+      "externalImageFiles": [],
+      "pass": true
+    },
+    {
+      "file": "assets/source/hero/tide-courier.blend",
+      "sha256": "6f5d053142d9bfe63656b0a09fc19986dd72178e51db1782848a1160b3db4fe4",
+      "armatures": 1,
+      "bones": 30,
+      "skinnedMeshes": 51,
+      "weightedVertices": 4636,
+      "rigidMeshes": 9,
+      "actions": [
+        {
+          "name": "Courier — Arena dodge return slash (60…89)",
+          "curves": 101,
+          "varyingCurves": 87
+        },
+        {
+          "name": "Courier — Dock turn (30 × 100 ms)",
+          "curves": 101,
+          "varyingCurves": 60
+        },
+        {
+          "name": "Courier — Eight facing holds (40…47)",
+          "curves": 101,
+          "varyingCurves": 2
+        }
+      ],
+      "active": [
+        "Courier — Dock turn (30 × 100 ms)"
+      ],
+      "externalImageFiles": [],
+      "pass": true
+    }
+  ]
+}
