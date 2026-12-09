@@ -1,0 +1,75 @@
+{
+  "schema": "ripple.asset-manifest.v1",
+  "id": "doorway-frame",
+  "assetId": "A073",
+  "code": "E09",
+  "displayName": "门框",
+  "island": "shared",
+  "category": "environment",
+  "owner": "gemini-collaborator",
+  "license": "Apache-2.0 (100% original procedural TypeScript/Three.js geometry; zero external textures, meshes, fonts, or reference pixels embedded)",
+  "sourceUrl": "https://github.com/ZhiweiWei-NAMI/ripple-island/tree/main/src/content/shared/environment/doorway-frame",
+  "designReferences": [
+    "docs/asset-assignments-65-zh.md#A073",
+    "docs/visual-production-spec-v2.1-zh.md",
+    "docs/webgl-asset-production-zh.md",
+    "assets/concept/01-connected-islands.png (visual proportion & cliff portal silhouette study only; not embedded)",
+    "assets/concept/05-six-location-studies.png (visual proportion & purple-bell/workshop frame study only; not embedded)"
+  ],
+  "verificationStatus": "local-webgl2-verified-2026-12-09",
+  "triangles": 576,
+  "trianglesByVariant": {
+    "arched-stone-portal": 576,
+    "trapezoid-cliff-portal": 416,
+    "timber-workshop-frame": 336
+  },
+  "trianglesByVariantAndState": {
+    "arched-stone-portal": {
+      "open": 576,
+      "ajar": 576,
+      "sealed": 612
+    },
+    "trapezoid-cliff-portal": {
+      "open": 416,
+      "ajar": 416,
+      "sealed": 424
+    },
+    "timber-workshop-frame": {
+      "open": 336,
+      "ajar": 336,
+      "sealed": 400
+    }
+  },
+  "bones": 0,
+  "materials": 2,
+  "runtimeBytes": 22898,
+  "variants": [
+    "arched-stone-portal",
+    "trapezoid-cliff-portal",
+    "timber-workshop-frame"
+  ],
+  "themes": [
+    "morning-moss",
+    "moon-shell",
+    "purple-bell",
+    "red-maple",
+    "wind-lantern",
+    "lighthouse-center"
+  ],
+  "states": [
+    "open",
+    "sealed",
+    "ajar"
+  ],
+  "anchors": [
+    "thresholdEntry",
+    "thresholdExit",
+    "archKeystone",
+    "jambSconceL",
+    "jambSconceR"
+  ],
+  "boundaryNotes": {
+    "geometryAndMaterials": "100% procedural Three.js BufferGeometry in metres (XZ horizontal plane, +Y up, base flush at y = 0). Single merged THREE.Mesh with 2 material groups (flat-shaded vertex-colored cardstock masonry/timber with paperAmbientFloor = 0.30 + crisp #FAF6EE warm paper-white cut edge with paperAmbientFloor = 0.42), strictly THREE.FrontSide with explicit outward normal verification (0 degenerate faces, 0 flipped normals, 0 open boundary edges, 0 coplanar overlapping faces) and unique customProgramCacheKey values (2 Draw Calls per doorway instance; 2 Draw Calls total for multi-portal batches via createDoorwayFrameBatch InstancedMesh).",
+    "navigationAndStateSafety": "Dual origami door leaves mount on back-exit hinge ears (hx = ±0.84 m, hZ = -0.46 / -0.50 / -0.25 m) so 'open' swings cleanly behind the jamb pillars with 0 jamb penetration and preserves a full 1.60 m wide x 2.15 m high clear KCC capsule envelope above the y = 0.05 m threshold sill. In 'sealed', stone portals use an independent cavity-fitted origami rune seal wall while timber-workshop-frame places a front crossbar on U-shaped brackets outside the posts. setState() never mutates root.position or root.rotation."
+  }
+}
