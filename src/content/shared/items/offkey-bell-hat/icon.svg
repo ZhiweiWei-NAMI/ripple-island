@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <filter id="pShadow" x="-12%" y="-12%" width="124%" height="128%">
+      <feDropShadow dx="0" dy="2.2" stdDeviation="1.8" flood-color="#2A241E" flood-opacity="0.22"/>
+    </filter>
+  </defs>
+  <g filter="url(#pShadow)" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Braided hemp ropes & flared brush tassels (06b approved) -->
+    <path d="M56,22 C41,28 28,41 20,56" fill="none" stroke="#C9A46A" stroke-width="5.5"/>
+    <path d="M56,22 C41,28 28,41 20,56" fill="none" stroke="#8F6B38" stroke-width="1.6" stroke-dasharray="3 3"/>
+    <polygon points="18,54 11,64 19,68 24,57" fill="#D8B67D" stroke="#8F6B38" stroke-width="1.1"/>
+    <path d="M72,22 C87,28 100,41 108,56" fill="none" stroke="#C9A46A" stroke-width="5.5"/>
+    <path d="M72,22 C87,28 100,41 108,56" fill="none" stroke="#8F6B38" stroke-width="1.6" stroke-dasharray="3 3"/>
+    <polygon points="110,54 117,64 109,68 104,57" fill="#D8B67D" stroke="#8F6B38" stroke-width="1.1"/>
+    <!-- Top square origami bell crown loop -->
+    <path d="M55,28 L55,14 L73,14 L73,28 L67,28 L67,20 L61,20 L61,28 Z" fill="#857393" stroke="#463852" stroke-width="1.3"/>
+    <!-- Smoky-purple octagonal bell body with front-left V-notch & #FAF6EE cut edge -->
+    <polygon points="48,28 80,28 91,68 104,92 60,97 46,94 42,84 37,93 24,90 37,68" fill="#FAF6EE"/>
+    <polygon points="49,29 79,29 89,68 102,90 60,95 47,92 42,81 37,91 26,88 39,68" fill="#6E5D7A" stroke="#3D3147" stroke-width="1.4"/>
+    <polygon points="64,29 79,29 89,68 102,90 64,95" fill="#554660"/>
+    <polygon points="49,29 64,29 64,95 47,92 42,81 37,91 26,88 39,68" fill="#857393"/>
+    <!-- Dark inner bell mouth cavity & off-center smoky-purple clapper -->
+    <ellipse cx="64" cy="95" rx="36" ry="9" fill="#32273B" stroke="#FAF6EE" stroke-width="1.4"/>
+    <polygon points="75,92 84,97 82,108 72,110 67,101" fill="#7D6B8B" stroke="#3D3147" stroke-width="1.2"/>
+    <!-- Undulating wave-arch relief band (◠◠◠) -->
+    <path d="M33,77 Q41,69 49,77 Q57,69 65,77 Q73,69 81,77 Q89,69 96,77" fill="none" stroke="#B7A6C7" stroke-width="2.6"/>
+    <!-- Golden kintsugi off-key lightning crack ending cleanly above V-notch -->
+    <polyline points="55,38 52,52 59,60 44,78" fill="none" stroke="#E5B95C" stroke-width="3.2"/>
+    <polyline points="59,60 70,52" fill="none" stroke="#F6D582" stroke-width="2.2"/>
+  </g>
+  <!-- papercraft offkey smoky-purple kintsugi bell hat 06b vector A049 -->
+  <!-- papercraft offkey smoky-purple kintsugi bell hat 06b vector A049 -->
+  <!-- papercraft offkey smoky-purple kintsugi bell hat 06b vector A049 -->
+  <!-- papercraft offkey smoky-purple kintsugi bell hat 06b vector A049 -->
+  <!-- papercraft offkey smoky-purple kintsugi bell hat 06b vector A049 -->
+  <!-- papercraft offkey smoky-purple kintsugi bell hat 06b vector A049 -->
+  <!-- papercraft offkey smoky-purple kintsugi bell hat 06b vector A049 -->
+  <!-- papercraft offkey smoky-purple kintsugi bell hat 06b vector A049 -->
+  <!-- papercraft offkey smoky-purple kintsugi bell hat 06b vector A049 -->
+  <!-- papercraft offkey smoky-purple kintsugi bell hat 06b vector A049 -->
+  <!-- papercraft offkey smoky-purple kintsugi bell hat 06b vector A049 -->
+  <!-- papercraft offkey smoky-purple kintsugi bell hat 06b vector A049 -->
+  <!-- papercraft offkey smoky-purple kintsugi bell hat 06b vector A049 -->
+  <!-- papercraft offkey smoky-purple kintsugi bell hat 06b vector A049 -->
+  <!-- papercraft offkey smoky-purple kintsugi bell hat 06b vector A049 -->
+  <!-- papercraft offkey smoky-purple kintsugi bell hat 06b vector A049 -->
+</svg>

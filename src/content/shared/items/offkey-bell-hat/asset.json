@@ -1,0 +1,108 @@
+{
+  "schema": "ripple.webgl-item-asset.v1",
+  "id": "offkey-bell-hat",
+  "assetCode": "A049",
+  "displayName": "走音小钟帽",
+  "category": "hat",
+  "slotIndex": 2,
+  "palette": {
+    "paperWhiteEdge": "#FAF6EE",
+    "smokyPurpleMid": "#6E5D7A",
+    "lilacBellLight": "#857393",
+    "bronzeBellShade": "#554660",
+    "bellInnerDark": "#382C42",
+    "kintsugiGold": "#E5B95C",
+    "hempRopeTan": "#C9A46A",
+    "telegraphRim": "#FF8826",
+    "hitFlashTint": "#FFFDF7"
+  },
+  "bones": [
+    {
+      "name": "root_head_mount",
+      "parent": null,
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "bell_body",
+      "parent": "root_head_mount",
+      "position": [
+        0.0,
+        0.02,
+        0.0
+      ]
+    },
+    {
+      "name": "clapper_pendulum",
+      "parent": "bell_body",
+      "position": [
+        0.048,
+        0.165,
+        0.036
+      ]
+    },
+    {
+      "name": "rope_tassel_l",
+      "parent": "bell_body",
+      "position": [
+        -0.028,
+        0.228,
+        0.0
+      ]
+    },
+    {
+      "name": "rope_tassel_r",
+      "parent": "bell_body",
+      "position": [
+        0.028,
+        0.228,
+        0.0
+      ]
+    }
+  ],
+  "sockets": {
+    "headMount": {
+      "bone": "root_head_mount",
+      "offset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "purpose": "主角头顶戴入基准点"
+    },
+    "bellCrownLoop": {
+      "bone": "bell_body",
+      "offset": [
+        0.0,
+        0.245,
+        0.0
+      ],
+      "purpose": "钟顶方环钟钮挂点"
+    },
+    "clapperTip": {
+      "bone": "clapper_pendulum",
+      "offset": [
+        0.0,
+        -0.195,
+        0.0
+      ],
+      "purpose": "歪斜多面体小钟舌底端"
+    },
+    "crackFront": {
+      "bone": "bell_body",
+      "offset": [
+        -0.045,
+        0.095,
+        0.132
+      ],
+      "purpose": "正面走音金缮裂纹中心"
+    }
+  },
+  "clips": [
+    "idle",
+    "offkey_chime"
+  ]
+}
