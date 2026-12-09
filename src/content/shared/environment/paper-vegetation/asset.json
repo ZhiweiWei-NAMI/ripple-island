@@ -1,0 +1,131 @@
+{
+  "schema": "ripple.webgl-environment-asset.v1",
+  "id": "paper-vegetation",
+  "assetId": "A071",
+  "code": "E07",
+  "displayName": "纸树／草",
+  "category": "environment",
+  "coordinateSystem": {
+    "up": "+Y",
+    "forward": "+Z",
+    "right": "+X",
+    "groundY": 0,
+    "unit": "meter"
+  },
+  "defaultTheme": "morning-moss",
+  "defaultVariant": "canopy-tree-with-grass",
+  "defaultState": "calm",
+  "palette": {
+    "cutEdgePaperWhite": "#FAF6EE",
+    "cutEdgePaperCore": "#EFE7D9",
+    "trunkBarkLight": "#8E7058",
+    "trunkBarkMain": "#725744",
+    "trunkBarkDeep": "#5A4233",
+    "themes": {
+      "morning-moss": {
+        "canopyTopBright": "#96C97E",
+        "canopyTopMain": "#77B06A",
+        "canopyUnder": "#5E9558",
+        "grassMain": "#71AA70",
+        "trunkMain": "#725744"
+      },
+      "moon-shell": {
+        "canopyTopBright": "#89D0C1",
+        "canopyTopMain": "#68B5A7",
+        "canopyUnder": "#4E968B",
+        "grassMain": "#5DAA9C",
+        "trunkMain": "#7F644F"
+      },
+      "purple-bell": {
+        "canopyTopBright": "#B09CC6",
+        "canopyTopMain": "#927CAA",
+        "canopyUnder": "#75618E",
+        "grassMain": "#86729D",
+        "trunkMain": "#65514B"
+      },
+      "red-maple": {
+        "canopyTopBright": "#EE8167",
+        "canopyTopMain": "#D9634E",
+        "canopyUnder": "#B1493A",
+        "grassMain": "#CA5C4A",
+        "trunkMain": "#6D4C3D"
+      },
+      "wind-lantern": {
+        "canopyTopBright": "#B7D689",
+        "canopyTopMain": "#97BC6D",
+        "canopyUnder": "#749B52",
+        "grassMain": "#8AB264",
+        "trunkMain": "#7B5F48"
+      },
+      "lighthouse-center": {
+        "canopyTopBright": "#8CC595",
+        "canopyTopMain": "#6DA97C",
+        "canopyUnder": "#528D65",
+        "grassMain": "#66A275",
+        "trunkMain": "#725744"
+      }
+    }
+  },
+  "dimensions": {
+    "treeHeightM": 2.74,
+    "weepingTreeHeightM": 2.68,
+    "canopyRadiusM": 1.24,
+    "canopyAspectRatio": 0.53,
+    "trunkForkPivotY": 1.2,
+    "trunkBaseRadiusM": 0.21,
+    "rootButtressSpanM": 0.43,
+    "canopyCutEdgeThicknessM": 0.044,
+    "grassClumpHeightM": 0.45,
+    "grassClumpRadiusM": 0.28
+  },
+  "variants": {
+    "canopy-tree-with-grass": {
+      "label": "多瓣圆拱折纸树冠与一体板根锁地纸草标准树",
+      "boundingBoxM": [2.22, 2.74, 2.34],
+      "targetTrianglesRange": [420, 760]
+    },
+    "weeping-moss-tree": {
+      "label": "斜倚多瓣圆拱纸冠与贴缘垂挂苔叶古树",
+      "boundingBoxM": [2.24, 2.68, 2.38],
+      "targetTrianglesRange": [420, 760]
+    },
+    "grass-tuft-clump": {
+      "label": "独立平底锁地V字中折立体厚卡纸草叶簇小件",
+      "boundingBoxM": [0.58, 0.41, 0.51],
+      "targetTrianglesRange": [84, 180]
+    }
+  },
+  "states": {
+    "calm": {
+      "canopyLeanRad": 0.004,
+      "canopySwayAmpRad": 0.011,
+      "grassSwayAmpRad": 0.022,
+      "frequencyRadPerSec": 1.15
+    },
+    "breeze": {
+      "canopyLeanRad": 0.02,
+      "canopySwayAmpRad": 0.034,
+      "grassSwayAmpRad": 0.062,
+      "frequencyRadPerSec": 2.25
+    },
+    "strong-wind": {
+      "canopyLeanRad": 0.052,
+      "canopySwayAmpRad": 0.066,
+      "grassSwayAmpRad": 0.115,
+      "frequencyRadPerSec": 3.65
+    }
+  },
+  "anchors": {
+    "trunkBase": [0, 0, 0],
+    "canopyCenter": [0.07, 2.06, -0.02],
+    "canopyApex": [0.08, 2.74, -0.03],
+    "fallingLeafOrigin": [0.68, 1.66, 0.52],
+    "grassBase": [0.28, 0, 0.2]
+  },
+  "navCollisionProxy": {
+    "treeWalkable": false,
+    "grassClumpWalkable": true,
+    "passThroughGrass": true,
+    "trunkObstacleRadiusM": 0.34
+  }
+}
