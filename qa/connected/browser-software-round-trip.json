@@ -1,0 +1,651 @@
+{
+  "status": "PASS",
+  "sha": "c2fbdd032ad426c5a5e985b195ebac221015544a7e077e944cb8e30e90ab0c48",
+  "renderer": "software",
+  "viewport": [
+    932,
+    430
+  ],
+  "actualFile": true,
+  "network": [],
+  "errors": [],
+  "consoleErrors": [],
+  "stages": [
+    {
+      "name": "same audited key boots real Morning with isolated Moon archive",
+      "wallMs": 922,
+      "position": [
+        258,
+        915
+      ],
+      "controls": "single-canvas-hud",
+      "legacyHealth": 73,
+      "legacyTea": 1
+    },
+    {
+      "name": "Morning real finite node consumed via shared touch",
+      "shards": 9,
+      "nodes": [
+        "n2",
+        "n1"
+      ]
+    },
+    {
+      "name": "physical walk, same action button and exact cast-off anchor",
+      "island": "morning-moss",
+      "foot": {
+        "x": 201.58220453117534,
+        "y": 929.9999679015747
+      },
+      "worldStart": {
+        "x": 1452.3430202018444,
+        "y": 3815.2020551127885
+      },
+      "castOff": [
+        1524,
+        3884
+      ],
+      "health": 0.73,
+      "tea": 1
+    },
+    {
+      "name": "steered through physical midwater",
+      "from": "morning-moss",
+      "to": "moon-shell",
+      "p": [
+        608.7973428224224,
+        3036.675765693463
+      ],
+      "distance": 6.045958357056037,
+      "worldTime": 15.36666666666701
+    },
+    {
+      "name": "actual land engine resumed after seam",
+      "from": "morning-moss",
+      "to": "moon-shell",
+      "position": [
+        183,
+        1002
+      ],
+      "enginePin": [
+        183,
+        1002
+      ],
+      "shore": {
+        "x": 1291,
+        "y": 1584
+      },
+      "turns": 11,
+      "waterDistance": 4226.304979205863,
+      "hud": "沙洲集市",
+      "hp": 73,
+      "tea": 1,
+      "shards": 7
+    },
+    {
+      "name": "real Moon finite node and tide board consumed via ordinary touch",
+      "tide": "low",
+      "waits": 1,
+      "shards": 9,
+      "nodes": [
+        "shell-node-upper",
+        "shell-node-west"
+      ]
+    },
+    {
+      "name": "physical walk, same action button and exact cast-off anchor",
+      "island": "moon-shell",
+      "foot": {
+        "x": 181.97529871212367,
+        "y": 1002.1561251904917
+      },
+      "worldStart": {
+        "x": 1290.9681855263989,
+        "y": 1584.4553730401071
+      },
+      "castOff": [
+        1290,
+        1661
+      ],
+      "health": 0.73,
+      "tea": 1
+    },
+    {
+      "name": "steered through physical midwater",
+      "from": "moon-shell",
+      "to": "morning-moss",
+      "p": [
+        608.8297651934757,
+        3034.0854870459584
+      ],
+      "distance": 2.7251288687083517,
+      "worldTime": 48.59999999999852
+    },
+    {
+      "name": "actual land engine resumed after seam",
+      "from": "moon-shell",
+      "to": "morning-moss",
+      "position": [
+        205,
+        929
+      ],
+      "enginePin": [
+        205,
+        929
+      ],
+      "shore": {
+        "x": 1451,
+        "y": 3814
+      },
+      "turns": 18,
+      "waterDistance": 4360.40566128211,
+      "hud": "码头营地",
+      "hp": 73,
+      "tea": 1,
+      "shards": 9
+    },
+    {
+      "name": "reopen exact file keeps both islands, actual dock, no refill or reward",
+      "point": [
+        205,
+        929
+      ],
+      "morning": {
+        "version": 2,
+        "room": "dock",
+        "x": 205,
+        "y": 929,
+        "teaCap": 2,
+        "shards": 9,
+        "nodes": [
+          "n2",
+          "n1"
+        ],
+        "grove": false,
+        "boss": false,
+        "clover": false,
+        "leaves": false,
+        "weapon": true,
+        "armor": false,
+        "talked": true,
+        "patch": false,
+        "assist": true,
+        "stacks": 1,
+        "cozy": false,
+        "seed": 17
+      },
+      "moon": {
+        "schema": "ripple.moon-shell.save.v1",
+        "version": 1,
+        "region": "market",
+        "x": 181.97529871212367,
+        "y": 1002.1561251904917,
+        "shards": 9,
+        "nodes": [
+          "shell-node-upper",
+          "shell-node-west"
+        ],
+        "bossCleared": false,
+        "sealEarned": false,
+        "guardUnlocked": false,
+        "secretSeen": false,
+        "secretOpened": false,
+        "tideFound": false,
+        "tideCacheOpened": false,
+        "fieldCleared": false,
+        "tidePhase": "low",
+        "tideRemaining": 28.083333333333556,
+        "tideEgress": false,
+        "usedWait": 1
+      },
+      "shared": {
+        "health": 0.73,
+        "stamina": 1,
+        "tea": 1,
+        "sound": false
+      }
+    }
+  ],
+  "continuity": {
+    "navSteps": 3041,
+    "legalWater": 2754,
+    "illegalWater": 0,
+    "maxSharedStep": 3.333333333334091,
+    "maxWaterStep": 3.333333333334091,
+    "modeChanges": 6
+  },
+  "events": [
+    {
+      "type": "restore",
+      "seq": 1,
+      "at": 0,
+      "owner": "morning-moss",
+      "surface": "morning-moss",
+      "global": null
+    },
+    {
+      "type": "land-to-gangway",
+      "seq": 2,
+      "at": 3.1666666666666603,
+      "owner": "sea",
+      "island": "morning-moss",
+      "local": {
+        "x": 201.58220453117534,
+        "y": 929.9999679015747
+      },
+      "world": {
+        "x": 1452.3430202018444,
+        "y": 3815.2020551127885
+      },
+      "after": {
+        "x": 1452.3430202018444,
+        "y": 3815.2020551127885
+      },
+      "worldError": 0,
+      "cleared": {
+        "activeEffects": 0,
+        "activeFighters": 0,
+        "before": {
+          "effects": 0,
+          "fighters": 0,
+          "action": false
+        }
+      }
+    },
+    {
+      "type": "seam-begin",
+      "seq": 3,
+      "at": 3.1666666666666603,
+      "owner": "sea",
+      "frame": 0,
+      "seconds": 0,
+      "x": 1452.3430202018444,
+      "y": 3815.2020551127885,
+      "direction": "launch",
+      "port": "morning-moss",
+      "transitionDelta": 0,
+      "localPin": [
+        205,
+        929
+      ],
+      "sharedShore": [
+        1451,
+        3814
+      ],
+      "sharedSea": [
+        1524,
+        3884
+      ]
+    },
+    {
+      "type": "shore-anchor-match",
+      "seq": 4,
+      "at": 3.1999999999999935,
+      "owner": "sea",
+      "frame": 2,
+      "seconds": 0.03333333333333333,
+      "x": 1451,
+      "y": 3814,
+      "port": "morning-moss",
+      "worldAnchorError": 0
+    },
+    {
+      "type": "sea-anchor-match",
+      "seq": 5,
+      "at": 4.29999999999999,
+      "owner": "sea",
+      "frame": 68,
+      "seconds": 1.1333333333333333,
+      "x": 1524,
+      "y": 3884,
+      "port": "morning-moss",
+      "worldAnchorError": 0
+    },
+    {
+      "type": "cast-off",
+      "seq": 6,
+      "at": 4.29999999999999,
+      "owner": "sea",
+      "frame": 68,
+      "seconds": 1.1333333333333333,
+      "x": 1524,
+      "y": 3884,
+      "port": "morning-moss",
+      "transitionDelta": 0
+    },
+    {
+      "type": "departure-cleared",
+      "seq": 7,
+      "at": 5.099999999999987,
+      "owner": "sea",
+      "frame": 116,
+      "seconds": 1.9333333333333333,
+      "x": 1457.1683435034606,
+      "y": 3911.103009994843,
+      "port": "morning-moss"
+    },
+    {
+      "type": "water-midpoint",
+      "seq": 8,
+      "at": 15.016666666666993,
+      "owner": "sea",
+      "frame": 711,
+      "seconds": 11.85,
+      "x": 608.628784101119,
+      "y": 3091.0871068491733,
+      "channel": "morning-moss--moon-shell",
+      "from": "morning-moss",
+      "to": "moon-shell",
+      "hitRadius": 76
+    },
+    {
+      "type": "seam-begin",
+      "seq": 9,
+      "at": 26.516666666666442,
+      "owner": "sea",
+      "frame": 1401,
+      "seconds": 23.35,
+      "x": 1314.0126082647723,
+      "y": 1680.7312962613319,
+      "direction": "moor",
+      "port": "moon-shell",
+      "transitionDelta": 0,
+      "localPin": [
+        183,
+        1002
+      ],
+      "sharedShore": [
+        1291,
+        1584
+      ],
+      "sharedSea": [
+        1290,
+        1661
+      ]
+    },
+    {
+      "type": "sea-anchor-match",
+      "seq": 10,
+      "at": 26.849999999999756,
+      "owner": "sea",
+      "frame": 1421,
+      "seconds": 23.683333333333334,
+      "x": 1290,
+      "y": 1661,
+      "port": "moon-shell",
+      "worldAnchorError": 0
+    },
+    {
+      "type": "shore-anchor-match",
+      "seq": 11,
+      "at": 27.783333333333037,
+      "owner": "sea",
+      "frame": 1477,
+      "seconds": 24.616666666666667,
+      "x": 1291,
+      "y": 1584,
+      "port": "moon-shell",
+      "worldAnchorError": 0
+    },
+    {
+      "type": "landed",
+      "seq": 12,
+      "at": 27.783333333333037,
+      "owner": "sea",
+      "frame": 1477,
+      "seconds": 24.616666666666667,
+      "x": 1291,
+      "y": 1584,
+      "port": "moon-shell",
+      "landPin": "dock",
+      "landedLocal": [
+        183,
+        1002
+      ],
+      "transitionDelta": 0,
+      "completedTrip": {
+        "from": "morning-moss",
+        "to": "moon-shell",
+        "seenMid": true,
+        "waterDistance": 4226.304979205863,
+        "turns": 11,
+        "lastTurn": 4.9993629702467075
+      }
+    },
+    {
+      "type": "gangway-to-land",
+      "seq": 13,
+      "at": 27.783333333333037,
+      "owner": "moon-shell",
+      "island": "moon-shell",
+      "world": {
+        "x": 1291,
+        "y": 1584
+      },
+      "local": {
+        "x": 183,
+        "y": 1002
+      },
+      "engineLocal": {
+        "x": 183,
+        "y": 1002
+      },
+      "worldError": 0
+    },
+    {
+      "type": "land-to-gangway",
+      "seq": 14,
+      "at": 36.54999999999921,
+      "owner": "sea",
+      "island": "moon-shell",
+      "local": {
+        "x": 181.97529871212367,
+        "y": 1002.1561251904917
+      },
+      "world": {
+        "x": 1290.9681855263989,
+        "y": 1584.4553730401071
+      },
+      "after": {
+        "x": 1290.9681855263989,
+        "y": 1584.4553730401071
+      },
+      "worldError": 0,
+      "cleared": {
+        "activeEffects": 0,
+        "activeFighters": 0,
+        "before": {
+          "effects": 0,
+          "fighters": 0,
+          "action": false
+        }
+      }
+    },
+    {
+      "type": "seam-begin",
+      "seq": 15,
+      "at": 36.54999999999921,
+      "owner": "sea",
+      "frame": 1477,
+      "seconds": 24.616666666666667,
+      "x": 1290.9681855263989,
+      "y": 1584.4553730401071,
+      "direction": "launch",
+      "port": "moon-shell",
+      "transitionDelta": 0,
+      "localPin": [
+        183,
+        1002
+      ],
+      "sharedShore": [
+        1291,
+        1584
+      ],
+      "sharedSea": [
+        1290,
+        1661
+      ]
+    },
+    {
+      "type": "shore-anchor-match",
+      "seq": 16,
+      "at": 36.566666666665874,
+      "owner": "sea",
+      "frame": 1478,
+      "seconds": 24.633333333333333,
+      "x": 1291,
+      "y": 1584,
+      "port": "moon-shell",
+      "worldAnchorError": 0
+    },
+    {
+      "type": "sea-anchor-match",
+      "seq": 17,
+      "at": 37.499999999999154,
+      "owner": "sea",
+      "frame": 1534,
+      "seconds": 25.566666666666666,
+      "x": 1290,
+      "y": 1661,
+      "port": "moon-shell",
+      "worldAnchorError": 0
+    },
+    {
+      "type": "cast-off",
+      "seq": 18,
+      "at": 37.499999999999154,
+      "owner": "sea",
+      "frame": 1534,
+      "seconds": 25.566666666666666,
+      "x": 1290,
+      "y": 1661,
+      "port": "moon-shell",
+      "transitionDelta": 0
+    },
+    {
+      "type": "departure-cleared",
+      "seq": 19,
+      "at": 38.14999999999912,
+      "owner": "sea",
+      "frame": 1573,
+      "seconds": 26.216666666666665,
+      "x": 1227.1139959952138,
+      "y": 1693.3413701960321,
+      "port": "moon-shell"
+    },
+    {
+      "type": "water-midpoint",
+      "seq": 20,
+      "at": 48.199999999998546,
+      "owner": "sea",
+      "frame": 2176,
+      "seconds": 36.266666666666666,
+      "x": 608.3296782210141,
+      "y": 2974.407327586987,
+      "channel": "morning-moss--moon-shell",
+      "from": "moon-shell",
+      "to": "morning-moss",
+      "hitRadius": 76
+    },
+    {
+      "type": "seam-begin",
+      "seq": 21,
+      "at": 61.18333333333114,
+      "owner": "sea",
+      "frame": 2955,
+      "seconds": 49.25,
+      "x": 1539.0851825151308,
+      "y": 3908.44694612241,
+      "direction": "moor",
+      "port": "morning-moss",
+      "transitionDelta": 0,
+      "localPin": [
+        205,
+        929
+      ],
+      "sharedShore": [
+        1451,
+        3814
+      ],
+      "sharedSea": [
+        1524,
+        3884
+      ]
+    },
+    {
+      "type": "sea-anchor-match",
+      "seq": 22,
+      "at": 61.516666666664456,
+      "owner": "sea",
+      "frame": 2975,
+      "seconds": 49.583333333333336,
+      "x": 1524,
+      "y": 3884,
+      "port": "morning-moss",
+      "worldAnchorError": 0
+    },
+    {
+      "type": "shore-anchor-match",
+      "seq": 23,
+      "at": 62.61666666666439,
+      "owner": "sea",
+      "frame": 3041,
+      "seconds": 50.68333333333333,
+      "x": 1451,
+      "y": 3814,
+      "port": "morning-moss",
+      "worldAnchorError": 0
+    },
+    {
+      "type": "landed",
+      "seq": 24,
+      "at": 62.61666666666439,
+      "owner": "sea",
+      "frame": 3041,
+      "seconds": 50.68333333333333,
+      "x": 1451,
+      "y": 3814,
+      "port": "morning-moss",
+      "landPin": "dock-sail",
+      "landedLocal": [
+        205,
+        929
+      ],
+      "transitionDelta": 0,
+      "completedTrip": {
+        "from": "moon-shell",
+        "to": "morning-moss",
+        "seenMid": true,
+        "waterDistance": 4360.40566128211,
+        "turns": 18,
+        "lastTurn": -2.5606552832898264
+      }
+    },
+    {
+      "type": "gangway-to-land",
+      "seq": 25,
+      "at": 62.61666666666439,
+      "owner": "morning-moss",
+      "island": "morning-moss",
+      "world": {
+        "x": 1451,
+        "y": 3814
+      },
+      "local": {
+        "x": 205,
+        "y": 929
+      },
+      "engineLocal": {
+        "x": 205,
+        "y": 929
+      },
+      "worldError": 0
+    }
+  ],
+  "sameHUD": true,
+  "wallSeconds": 68.18,
+  "lastRaf": {
+    "largest": 516.6,
+    "frames": 15
+  }
+}

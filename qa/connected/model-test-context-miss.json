@@ -1,0 +1,19 @@
+{
+  "status": "FAIL",
+  "sha": "c2fbdd032ad426c5a5e985b195ebac221015544a7e077e944cb8e30e90ab0c48",
+  "caveat": "Deterministic assembled game using scripted analog direction and unit sources; not real browser/phone",
+  "results": [
+    {
+      "name": "two real legacy codecs, only four shared fields; no legacy unlock propagation"
+    },
+    {
+      "name": "Morning real finite node consumed once",
+      "shards": 9,
+      "nodes": [
+        "n2",
+        "n1"
+      ]
+    }
+  ],
+  "error": "Error: Position missed [205,929] result {\"x\":334.43100309610406,\"y\":891.1153115324673,\"region\":\"dock\",\"mode\":\"dialog\",\"hp\":115,\"maxHp\":115,\"stamina\":100,\"tea\":3,\"shards\":9,\"spentNodes\":[\"n2\",\"n1\"],\"bossCleared\":false,\"gladeCleared\":false,\"clover\":false,\"weapon\":true,\"context\":{\"id\":\"fire\",\"text\":\"篝火 · 休整\",\"x\":321,\"y\":933},\"effects\":{\"particles\":9,\"rings\":0,\"labels\":1},\"boss\":false,\"time\":1.100000000000001}\n    at go (tools/verify_connected_model.cjs:80:9)\n    at board (tools/verify_connected_model.cjs:84:26)\n    at audit (tools/verify_connected_model.cjs:120:14)\n    at Object.<anonymous> (tools/verify_connected_model.cjs:156:5)\n    at Module._compile (node:internal/modules/cjs/loader:1929:14)\n    at Object..js (node:internal/modules/cjs/loader:2060:10)\n    at Module.load (node:internal/modules/cjs/loader:1651:32)\n    at Module._load (node:internal/modules/cjs/loader:1443:12)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)\n    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)"
+}

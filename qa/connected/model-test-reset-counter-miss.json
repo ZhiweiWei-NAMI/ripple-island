@@ -1,0 +1,124 @@
+{
+  "status": "FAIL",
+  "sha": "c2fbdd032ad426c5a5e985b195ebac221015544a7e077e944cb8e30e90ab0c48",
+  "caveat": "Deterministic assembled game using scripted analog direction and unit sources; not real browser/phone",
+  "results": [
+    {
+      "name": "two real legacy codecs, only four shared fields; no legacy unlock propagation"
+    },
+    {
+      "name": "Morning real finite node consumed once",
+      "shards": 9,
+      "nodes": [
+        "n2",
+        "n1"
+      ]
+    },
+    {
+      "name": "real land engine at port hands off a live action to inert gangway",
+      "from": "morning-moss",
+      "t": {
+        "id": "chart",
+        "text": "走近码头岸锚",
+        "x": 205,
+        "y": 929
+      },
+      "local": {
+        "x": 201.19413091315838,
+        "y": 928.9152649748327
+      },
+      "world": {
+        "x": 1451.6897686536524,
+        "y": 3815.5736493910385
+      },
+      "discardLegacyTiming": {
+        "activeEffects": 0,
+        "activeFighters": 0,
+        "before": {
+          "effects": 0,
+          "fighters": 0,
+          "action": true
+        }
+      }
+    },
+    {
+      "name": "water save reload at exact safe coordinates; malformed/out-of-water/foreign berth/archive-with-executable-like-fields rejected",
+      "offshore": {
+        "x": 1524,
+        "y": 3884
+      }
+    },
+    {
+      "name": "continuous berth-to-berth collision run with actual destination engine and render",
+      "from": "morning-moss",
+      "to": "moon-shell",
+      "world": {
+        "x": 1291,
+        "y": 1584
+      },
+      "foot": {
+        "x": 183,
+        "y": 1002
+      },
+      "region": "market",
+      "trip": {
+        "from": "morning-moss",
+        "to": "moon-shell",
+        "seenMid": true,
+        "waterDistance": 4152.966775017524,
+        "turns": 9,
+        "lastTurn": 5.01424533633477
+      }
+    },
+    {
+      "name": "real land engine at port hands off a live action to inert gangway",
+      "from": "moon-shell",
+      "t": {
+        "id": "dock",
+        "text": "看本地码头说明",
+        "x": 183,
+        "y": 1002
+      },
+      "local": {
+        "x": 186.7107000060776,
+        "y": 1001.087836541703
+      },
+      "world": {
+        "x": 1290.8738047675085,
+        "y": 1582.3034324068515
+      },
+      "discardLegacyTiming": {
+        "activeEffects": 0,
+        "activeFighters": 0,
+        "before": {
+          "effects": 0,
+          "fighters": 0,
+          "action": true
+        }
+      }
+    },
+    {
+      "name": "continuous berth-to-berth collision run with actual destination engine and render",
+      "from": "moon-shell",
+      "to": "morning-moss",
+      "world": {
+        "x": 1451,
+        "y": 3814
+      },
+      "foot": {
+        "x": 205,
+        "y": 929
+      },
+      "region": "dock",
+      "trip": {
+        "from": "moon-shell",
+        "to": "morning-moss",
+        "seenMid": true,
+        "waterDistance": 4188.373692734827,
+        "turns": 9,
+        "lastTurn": -1.31450215560174
+      }
+    }
+  ],
+  "error": "AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n\n  assert(back.router.counts.legalWater>2500)\n\n    at audit (tools/verify_connected_model.cjs:149:2)\n    at Object.<anonymous> (tools/verify_connected_model.cjs:158:5)\n    at Module._compile (node:internal/modules/cjs/loader:1929:14)\n    at Object..js (node:internal/modules/cjs/loader:2060:10)\n    at Module.load (node:internal/modules/cjs/loader:1651:32)\n    at Module._load (node:internal/modules/cjs/loader:1443:12)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)\n    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)\n    at node:internal/main/run_main_module:33:47"
+}

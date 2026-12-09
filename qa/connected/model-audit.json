@@ -1,0 +1,204 @@
+{
+  "status": "PASS",
+  "sha": "c2fbdd032ad426c5a5e985b195ebac221015544a7e077e944cb8e30e90ab0c48",
+  "caveat": "Deterministic assembled game using scripted analog direction and unit sources; not real browser/phone",
+  "results": [
+    {
+      "name": "two real legacy codecs, only four shared fields; no legacy unlock propagation"
+    },
+    {
+      "name": "Morning real finite node consumed once",
+      "shards": 9,
+      "nodes": [
+        "n2",
+        "n1"
+      ]
+    },
+    {
+      "name": "real land engine at port hands off a live action to inert gangway",
+      "from": "morning-moss",
+      "t": {
+        "id": "chart",
+        "text": "走近码头岸锚",
+        "x": 205,
+        "y": 929
+      },
+      "local": {
+        "x": 201.19413091315838,
+        "y": 928.9152649748327
+      },
+      "world": {
+        "x": 1451.6897686536524,
+        "y": 3815.5736493910385
+      },
+      "discardLegacyTiming": {
+        "activeEffects": 0,
+        "activeFighters": 0,
+        "before": {
+          "effects": 0,
+          "fighters": 0,
+          "action": true
+        }
+      }
+    },
+    {
+      "name": "water save reload at exact safe coordinates; malformed/out-of-water/foreign berth/archive-with-executable-like-fields rejected",
+      "offshore": {
+        "x": 1524,
+        "y": 3884
+      }
+    },
+    {
+      "name": "continuous berth-to-berth collision run with actual destination engine and render",
+      "from": "morning-moss",
+      "to": "moon-shell",
+      "world": {
+        "x": 1291,
+        "y": 1584
+      },
+      "foot": {
+        "x": 183,
+        "y": 1002
+      },
+      "region": "market",
+      "trip": {
+        "from": "morning-moss",
+        "to": "moon-shell",
+        "seenMid": true,
+        "waterDistance": 4152.966775017524,
+        "turns": 9,
+        "lastTurn": 5.01424533633477
+      }
+    },
+    {
+      "name": "Moon actual resource and tide menu change only local progress",
+      "nodes": [
+        "shell-node-upper",
+        "shell-node-west"
+      ],
+      "tide": "low",
+      "usedWait": 1,
+      "shards": 9
+    },
+    {
+      "name": "real land engine at port hands off a live action to inert gangway",
+      "from": "moon-shell",
+      "t": {
+        "id": "dock",
+        "text": "看本地码头说明",
+        "x": 183,
+        "y": 1002
+      },
+      "local": {
+        "x": 186.7861962815732,
+        "y": 1001.1100692135801
+      },
+      "world": {
+        "x": 1290.8996319011824,
+        "y": 1582.274507507544
+      },
+      "discardLegacyTiming": {
+        "activeEffects": 0,
+        "activeFighters": 0,
+        "before": {
+          "effects": 0,
+          "fighters": 0,
+          "action": true
+        }
+      }
+    },
+    {
+      "name": "continuous berth-to-berth collision run with actual destination engine and render",
+      "from": "moon-shell",
+      "to": "morning-moss",
+      "world": {
+        "x": 1451,
+        "y": 3814
+      },
+      "foot": {
+        "x": 205,
+        "y": 929
+      },
+      "region": "dock",
+      "trip": {
+        "from": "moon-shell",
+        "to": "morning-moss",
+        "seenMid": true,
+        "waterDistance": 4188.373692734827,
+        "turns": 10,
+        "lastTurn": -1.31450215560174
+      }
+    },
+    {
+      "name": "returned real Morning, island-only spends preserved and original keys unchanged; no heal, tea, cloud rights or resources minted",
+      "routerCounts": {
+        "navSteps": 3216,
+        "legalWater": 2928,
+        "illegalWater": 0,
+        "maxSharedStep": 3.3333333333341044,
+        "maxWaterStep": 3.3333333333341044,
+        "modeChanges": 6
+      },
+      "maxLandStep": 2.5166666666666777,
+      "samples": 3628,
+      "minMid": 0.2553309912906882,
+      "shared": {
+        "health": 0.6869565217391305,
+        "stamina": 1,
+        "tea": 3,
+        "sound": false
+      },
+      "morning": {
+        "version": 2,
+        "room": "dock",
+        "x": 205,
+        "y": 929,
+        "teaCap": 3,
+        "shards": 9,
+        "nodes": [
+          "n2",
+          "n1"
+        ],
+        "grove": false,
+        "boss": false,
+        "clover": false,
+        "leaves": false,
+        "weapon": true,
+        "armor": true,
+        "talked": true,
+        "patch": false,
+        "assist": true,
+        "stacks": 1,
+        "cozy": false,
+        "seed": 17
+      },
+      "moon": {
+        "schema": "ripple.moon-shell.save.v1",
+        "version": 1,
+        "region": "market",
+        "x": 186.7861962815732,
+        "y": 1001.1100692135801,
+        "shards": 9,
+        "nodes": [
+          "shell-node-upper",
+          "shell-node-west"
+        ],
+        "bossCleared": false,
+        "sealEarned": false,
+        "guardUnlocked": false,
+        "secretSeen": false,
+        "secretOpened": false,
+        "tideFound": false,
+        "tideCacheOpened": false,
+        "fieldCleared": false,
+        "tidePhase": "low",
+        "tideRemaining": 30.800000000000068,
+        "tideEgress": false,
+        "usedWait": 1
+      }
+    },
+    {
+      "name": "same file re-opened, both independent progress and landed position restored"
+    }
+  ]
+}

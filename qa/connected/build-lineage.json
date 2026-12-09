@@ -1,0 +1,17 @@
+{
+  "sources": {
+    "morning": "6dd22d9a4b3f2376e96717f63ad69cde2d93427465c9fe34ce9fc0e990f9b325",
+    "moon": "f937e5c6b55b18ee5d2c51eaf4ead6f4828da30d51c0a87d64260d05915bfedc",
+    "sea_html": "cad870fedb9c10c74cff01cc9f21c922b211a9ee1b3fb7a6e5ed036362a26343",
+    "sea_plan": "7561daf5eb3adf16cebd8e5133bb196a4bdb8582e6a78f8c50edd216efd0beb5",
+    "sea_engine": "80d6d9148f885e9dad57331f21b5726079e2cf7a62667a83e5245a29880ca233",
+    "sea_view": "34fe7821d0b96664ee3dd6ed4f43c5df8e025d323027c65f2462f164bda98e59"
+  },
+  "output": {
+    "file": "ripple-morning-moon-connected-qa.html",
+    "sha256": "c2fbdd032ad426c5a5e985b195ebac221015544a7e077e944cb8e30e90ab0c48",
+    "bytes": 1658337
+  },
+  "kind": "qa slice, no story rights",
+  "runtime": "Actual Morning and Moon engines; one shared Canvas and fixed-step loop; no iframe/network."
+}

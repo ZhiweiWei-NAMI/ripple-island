@@ -1,0 +1,38 @@
+{
+  "status": "PASS_COLD_PLAY_AND_WALK_ONLY",
+  "sha": "c2fbdd032ad426c5a5e985b195ebac221015544a7e077e944cb8e30e90ab0c48",
+  "renderer": "default",
+  "viewport": [
+    932,
+    430
+  ],
+  "actualFile": true,
+  "network": [],
+  "errors": [],
+  "consoleErrors": [],
+  "stages": [
+    {
+      "name": "same audited key boots real Morning with isolated Moon archive",
+      "wallMs": 2069,
+      "position": [
+        258,
+        915
+      ],
+      "controls": "single-canvas-hud",
+      "legacyHealth": 73,
+      "legacyTea": 1
+    },
+    {
+      "name": "Morning real finite node consumed via shared touch",
+      "shards": 9,
+      "nodes": [
+        "n2",
+        "n1"
+      ]
+    }
+  ],
+  "lastRaf": {
+    "largest": 850,
+    "frames": 70
+  }
+}
