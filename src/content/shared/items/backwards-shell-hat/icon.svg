@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <filter id="pShadow" x="-12%" y="-12%" width="124%" height="128%">
+      <feDropShadow dx="0" dy="2.2" stdDeviation="1.8" flood-color="#2A241E" flood-opacity="0.22"/>
+    </filter>
+  </defs>
+  <g filter="url(#pShadow)" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Chin paper ribbons & small bow (06b approved) -->
+    <path d="M40,84 C42,99 48,109 56,112" fill="none" stroke="#E8DEC8" stroke-width="4.5"/>
+    <path d="M82,86 C78,100 68,109 58,112" fill="none" stroke="#DFD2BA" stroke-width="4.5"/>
+    <polygon points="56,111 46,106 45,114 55,114" fill="#FAF6EE" stroke="#B7A387" stroke-width="1"/>
+    <polygon points="58,111 68,107 68,115 58,114" fill="#FAF6EE" stroke="#B7A387" stroke-width="1"/>
+    <polygon points="54,113 49,123 54,124 57,115" fill="#E8DEC8"/>
+    <polygon points="58,113 64,123 59,124 56,115" fill="#DFD2BA"/>
+    <!-- Backwards-worn nacre cream & coral-blush spiral conch shell canopy -->
+    <path d="M18,74 C22,45 48,26 76,25 L104,17 L107,32 L106,56 C108,74 96,90 78,92 C58,92 36,84 18,74 Z" fill="#FAF6EE"/>
+    <path d="M20,73 C24,47 49,28 76,27 L102,19 L105,33 L103,56 C105,72 94,88 77,89 C58,89 37,82 20,73 Z" fill="#FDF7EC" stroke="#B89E88" stroke-width="1.3"/>
+    <!-- Warm coral-peach & seafoam nacre radial ribs -->
+    <polygon points="20,73 34,47 52,35 42,79" fill="#F4BFA2" opacity="0.65"/>
+    <polygon points="42,79 52,35 72,28 62,85" fill="#F8E8D2"/>
+    <polygon points="62,85 72,28 89,25 80,88" fill="#DCE8E4"/>
+    <polygon points="80,88 89,25 103,20 103,56" fill="#C9DBD6"/>
+    <!-- Lateral spiral conch whorl on cheek + nacre pearl clasp -->
+    <polygon points="78,52 91,48 98,59 92,72 79,74 72,63" fill="#E5EFEA" stroke="#9AB0AA" stroke-width="1.2"/>
+    <polygon points="81,57 89,55 93,62 88,68 81,68 78,62" fill="#FDF7EC" stroke="#B89E88" stroke-width="1"/>
+    <!-- Underside shaded brim hollow -->
+    <path d="M20,73 C36,68 56,74 74,88 C54,90 34,84 20,73 Z" fill="#9E7E72"/>
+    <!-- Pearl nacre clasp on brim -->
+    <circle cx="55" cy="77" r="5.5" fill="#FAF6EE" stroke="#C5A888" stroke-width="1.2"/>
+    <circle cx="53.5" cy="75.5" r="2" fill="#FFFFFF"/>
+  </g>
+  <!-- papercraft backwards conch-shell hat 06b approved vector A048 -->
+  <!-- papercraft backwards conch-shell hat 06b approved vector A048 -->
+  <!-- papercraft backwards conch-shell hat 06b approved vector A048 -->
+  <!-- papercraft backwards conch-shell hat 06b approved vector A048 -->
+  <!-- papercraft backwards conch-shell hat 06b approved vector A048 -->
+  <!-- papercraft backwards conch-shell hat 06b approved vector A048 -->
+  <!-- papercraft backwards conch-shell hat 06b approved vector A048 -->
+  <!-- papercraft backwards conch-shell hat 06b approved vector A048 -->
+  <!-- papercraft backwards conch-shell hat 06b approved vector A048 -->
+  <!-- papercraft backwards conch-shell hat 06b approved vector A048 -->
+  <!-- papercraft backwards conch-shell hat 06b approved vector A048 -->
+  <!-- papercraft backwards conch-shell hat 06b approved vector A048 -->
+  <!-- papercraft backwards conch-shell hat 06b approved vector A048 -->
+  <!-- papercraft backwards conch-shell hat 06b approved vector A048 -->
+  <!-- papercraft backwards conch-shell hat 06b approved vector A048 -->
+  <!-- papercraft backwards conch-shell hat 06b approved vector A048 -->
+</svg>
