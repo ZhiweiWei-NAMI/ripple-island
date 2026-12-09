@@ -1,0 +1,345 @@
+{
+  "result": "FULL VISUAL HOLD / NOT PASSED",
+  "scaleLockAndRoutePreserved": true,
+  "scope": "fitted/cue points and held-out annotation checks separated",
+  "heldoutFromProtocol": "These are design-internal held-out screen observations not used as solver targets, not an independent test set. Same movies were visually observed during modeling; only the specified per-point coordinates were not used as fitting constraints. Report regressions, no proof of pixel equivalence.",
+  "heldOutByClip": {
+    "turn": [
+      {
+        "frame": 6,
+        "landmark": "cape-left-extreme",
+        "scanY": 258,
+        "sourcePx": 337,
+        "annotationErrorPx": 3,
+        "v2": 343.015,
+        "v3": 341.66,
+        "v2AbsErrorPx": 6.015,
+        "v3AbsErrorPx": 4.66,
+        "v3MinusV2AbsErrorPx": -1.355
+      },
+      {
+        "frame": 8,
+        "landmark": "cape-left-extreme",
+        "scanY": 270,
+        "sourcePx": 341,
+        "annotationErrorPx": 3,
+        "v2": 338.27,
+        "v3": 336.237,
+        "v2AbsErrorPx": 2.73,
+        "v3AbsErrorPx": 4.763,
+        "v3MinusV2AbsErrorPx": 2.033
+      },
+      {
+        "frame": 10,
+        "landmark": "cape-left-extreme",
+        "scanY": 258,
+        "sourcePx": 339,
+        "annotationErrorPx": 3,
+        "v2": 342.337,
+        "v3": 341.66,
+        "v2AbsErrorPx": 3.337,
+        "v3AbsErrorPx": 2.66,
+        "v3MinusV2AbsErrorPx": -0.677
+      },
+      {
+        "frame": 12,
+        "landmark": "cape-left-extreme",
+        "scanY": 258,
+        "sourcePx": 327,
+        "annotationErrorPx": 3,
+        "v2": 339.626,
+        "v3": 336.915,
+        "v2AbsErrorPx": 12.626,
+        "v3AbsErrorPx": 9.915,
+        "v3MinusV2AbsErrorPx": -2.711
+      },
+      {
+        "frame": 15,
+        "landmark": "cape-left-extreme",
+        "scanY": 270,
+        "sourcePx": 336,
+        "annotationErrorPx": 3,
+        "v2": 343.015,
+        "v3": 340.304,
+        "v2AbsErrorPx": 7.015,
+        "v3AbsErrorPx": 4.304,
+        "v3MinusV2AbsErrorPx": -2.711
+      },
+      {
+        "frame": 17,
+        "landmark": "cape-left-extreme",
+        "scanY": 258,
+        "sourcePx": 329,
+        "annotationErrorPx": 3,
+        "v2": 336.915,
+        "v3": 332.17,
+        "v2AbsErrorPx": 7.915,
+        "v3AbsErrorPx": 3.17,
+        "v3MinusV2AbsErrorPx": -4.745
+      },
+      {
+        "frame": 8,
+        "landmark": "hood-teal-right-boundary",
+        "scanY": 223,
+        "sourcePx": 378,
+        "annotationErrorPx": 3,
+        "v2": 369.451,
+        "v3": 370.806,
+        "v2AbsErrorPx": 8.549,
+        "v3AbsErrorPx": 7.194,
+        "v3MinusV2AbsErrorPx": -1.355
+      },
+      {
+        "frame": 16,
+        "landmark": "hood-teal-right-boundary",
+        "scanY": 223,
+        "sourcePx": 375,
+        "annotationErrorPx": 3,
+        "v2": 386.396,
+        "v3": 387.074,
+        "v2AbsErrorPx": 11.396,
+        "v3AbsErrorPx": 12.074,
+        "v3MinusV2AbsErrorPx": 0.678
+      }
+    ],
+    "arena": [
+      {
+        "frame": 15,
+        "landmark": "hood-teal-left-boundary",
+        "scanY": 210,
+        "sourcePx": 525,
+        "annotationErrorPx": 3,
+        "v2": 525.693,
+        "v3": 525.101,
+        "v2AbsErrorPx": 0.693,
+        "v3AbsErrorPx": 0.101,
+        "v3MinusV2AbsErrorPx": -0.592
+      },
+      {
+        "frame": 17,
+        "landmark": "hood-teal-left-boundary",
+        "scanY": 207,
+        "sourcePx": 504,
+        "annotationErrorPx": 3,
+        "v2": 502.101,
+        "v3": 501.509,
+        "v2AbsErrorPx": 1.899,
+        "v3AbsErrorPx": 2.491,
+        "v3MinusV2AbsErrorPx": 0.592
+      },
+      {
+        "frame": 21,
+        "landmark": "visible-rear-tip",
+        "sourceXY": [
+          453,
+          251
+        ],
+        "annotationErrorPx": 5,
+        "uncertainty": "tail toe visible; trailing glow touches boundary",
+        "v2": [
+          448.008,
+          252.59
+        ],
+        "v3": [
+          453.225,
+          254.668
+        ],
+        "v2AbsErrorPx": 5.239,
+        "v3AbsErrorPx": 3.675,
+        "v3MinusV2AbsErrorPx": -1.564
+      },
+      {
+        "frame": 27,
+        "landmark": "visible-left-knee",
+        "sourceXY": [
+          328,
+          244
+        ],
+        "annotationErrorPx": 6,
+        "uncertainty": "dark knee visible; cyan/white spill is not a foot or blade truth",
+        "v2": [
+          354.935,
+          247.824
+        ],
+        "v3": [
+          356.003,
+          245.582
+        ],
+        "v2AbsErrorPx": 27.205,
+        "v3AbsErrorPx": 28.048,
+        "v3MinusV2AbsErrorPx": 0.843
+      },
+      {
+        "frame": 29,
+        "landmark": "visible-right-knee",
+        "sourceXY": [
+          374,
+          250
+        ],
+        "annotationErrorPx": 5,
+        "uncertainty": "dark bend boundary approximate",
+        "v2": [
+          358.386,
+          258.269
+        ],
+        "v3": [
+          361.722,
+          256.58
+        ],
+        "v2AbsErrorPx": 17.668,
+        "v3AbsErrorPx": 13.93,
+        "v3MinusV2AbsErrorPx": -3.738
+      }
+    ]
+  },
+  "heldOutStats": {
+    "turn": {
+      "v2": {
+        "available": 8,
+        "medianAbsoluteErrorPx": 7.465
+      },
+      "v3": {
+        "available": 8,
+        "medianAbsoluteErrorPx": 4.712
+      }
+    },
+    "arena": {
+      "v2": {
+        "available": 5,
+        "medianAbsoluteErrorPx": 5.239
+      },
+      "v3": {
+        "available": 5,
+        "medianAbsoluteErrorPx": 3.675
+      }
+    }
+  },
+  "fitCuesNotValidation": {
+    "uncoilArenaF14to17": [
+      {
+        "frame": 14,
+        "sameGroundWorldOrigin": true,
+        "v2TopSignedPlatePx": 7.663,
+        "v3TopSignedPlatePx": -0.317,
+        "totalPredictedProjectionChangePx": -7.98,
+        "dueToPelvisHeightPx": -4.451,
+        "dueToUpperBodyAndHoodHeightPx": -3.112,
+        "dueToDepthProjectionPx": -0.417,
+        "headPivotShiftZWorld": 0.207,
+        "pelvisShiftZWorld": 0.125
+      },
+      {
+        "frame": 15,
+        "sameGroundWorldOrigin": true,
+        "v2TopSignedPlatePx": 7.513,
+        "v3TopSignedPlatePx": -0.13,
+        "totalPredictedProjectionChangePx": -7.642,
+        "dueToPelvisHeightPx": -4.344,
+        "dueToUpperBodyAndHoodHeightPx": -2.765,
+        "dueToDepthProjectionPx": -0.534,
+        "headPivotShiftZWorld": 0.193,
+        "pelvisShiftZWorld": 0.122
+      },
+      {
+        "frame": 16,
+        "sameGroundWorldOrigin": true,
+        "v2TopSignedPlatePx": 6.12,
+        "v3TopSignedPlatePx": -1.594,
+        "totalPredictedProjectionChangePx": -7.714,
+        "dueToPelvisHeightPx": -4.092,
+        "dueToUpperBodyAndHoodHeightPx": -3.084,
+        "dueToDepthProjectionPx": -0.538,
+        "headPivotShiftZWorld": 0.19191,
+        "pelvisShiftZWorld": 0.11491
+      },
+      {
+        "frame": 17,
+        "sameGroundWorldOrigin": true,
+        "v2TopSignedPlatePx": 4.835,
+        "v3TopSignedPlatePx": -2.678,
+        "totalPredictedProjectionChangePx": -7.513,
+        "dueToPelvisHeightPx": -4.413,
+        "dueToUpperBodyAndHoodHeightPx": -2.572,
+        "dueToDepthProjectionPx": -0.528,
+        "headPivotShiftZWorld": 0.18692,
+        "pelvisShiftZWorld": 0.12392
+      }
+    ],
+    "arenaF22VisibleStride": {
+      "sourceXStrideEstimatePx": 58,
+      "v2": {
+        "soleCentersPx": [
+          [
+            398.07,
+            253.824
+          ],
+          [
+            427.403,
+            249.05
+          ]
+        ],
+        "xStridePx": 29.333,
+        "newSourceAnchorMeanErrPx": 16.365,
+        "newSourceAnchorErrsPx": [
+          20.32,
+          12.41
+        ]
+      },
+      "v3": {
+        "soleCentersPx": [
+          [
+            378.402,
+            256.93
+          ],
+          [
+            431.423,
+            254.264
+          ]
+        ],
+        "xStridePx": 53.021,
+        "newSourceAnchorMeanErrPx": 3.158,
+        "newSourceAnchorErrsPx": [
+          0.408,
+          5.908
+        ]
+      }
+    },
+    "arenaF28ForearmVisible": {
+      "referenceBlade": null,
+      "v2": {
+        "elbowPx": [
+          367.087,
+          237.119
+        ],
+        "wristPx": [
+          366.125,
+          243.471
+        ],
+        "nearestForearmPointPx": [
+          366.125,
+          243.471
+        ],
+        "nearProjectedForearmDistPx": 8.969
+      },
+      "v3": {
+        "elbowPx": [
+          358.918,
+          242.65
+        ],
+        "wristPx": [
+          365.512,
+          249.054
+        ],
+        "nearestForearmPointPx": [
+          365.512,
+          249.054
+        ],
+        "nearProjectedForearmDistPx": 5.823
+      }
+    }
+  },
+  "samples": {
+    "dock": 30,
+    "arena": 30
+  }
+}

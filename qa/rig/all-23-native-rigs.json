@@ -1,5 +1,5 @@
 {
-  "scope": "WIP source structural acceptance, hero v2; not visual parity or game integration",
+  "scope": "WIP source structural acceptance, hero V3 re-opened; not visual parity or game integration",
   "characters": [
     {
       "file": "assets/source/harbor/ake-hermit-mender.blend",
@@ -34,7 +34,7 @@
     },
     {
       "file": "assets/source/hero/tide-courier.blend",
-      "sha256": "73c3e5cfcf646f8a398116b2c3ab900d9b155b2483edbf0ec371f48d9b4f14c6",
+      "sha256": "96defe58b34a61de311a3cd419ceecd62173cfafb363afe515b2ec7ca9e967bd",
       "armatures": 1,
       "bones": 30,
       "skinnedMeshes": 51,
@@ -61,7 +61,8 @@
         "Courier — Dock turn (30 × 100 ms)"
       ],
       "externalImageFiles": [],
-      "pass": true
+      "pass": true,
+      "recheck": "qa/rig/blender-audit.json"
     },
     {
       "file": "assets/source/maple-wind/gold-fox.blend",

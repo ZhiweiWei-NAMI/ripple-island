@@ -235,6 +235,11 @@ def mesh(name, vertices, faces, mats, group, *, indices=None, smooth=False, thic
         if len(mats) > 1:
             thick.material_offset = len(mats)-1
             thick.material_offset_rim = len(mats)-1
+    # Thick, sharply serrated folded cape corners must not use a miter
+    # normal correction — it can blow an acute corner into an antenna.
+    if thickness and ('Cape •' in name or 'cape fold' in name):
+        thick.use_even_offset = False
+        thick.use_quality_normals = True
     if bevel:
         v = obj.modifiers.new('Fold catchlight', 'BEVEL')
         v.width, v.segments, v.limit_method = bevel, 2, 'ANGLE'
@@ -375,7 +380,7 @@ def hoodpos(theta, a, expand=0):
     return (x,y,z)
 
 def aperture(a):
-    return q(56.2 + 14.0*max(0,math.cos(a)) + 3.0*abs(math.sin(a)) - 11*max(0,-math.cos(a)))
+    return q(51.3 + 13.5*max(0,math.cos(a)) + 2.5*abs(math.sin(a)) - 8.5*max(0,-math.cos(a)))
 
 N=24
 rows=[0,.076,.17,.29,.43,.58,.72,.84,.93,.975]
@@ -397,12 +402,12 @@ for i in range(N):
     faces.append(((len(rows)-1)*N+i,len(hood)-1,(len(rows)-1)*N+(i+1)%N))
     idx.append(0)
 mesh('Hood • open sculpted wrap',hood,faces,['Hood • jade outer','Hood • tide fold',
-     'Hood • dark underfold','Hood • deep liner'],HEAD,indices=idx,thickness=.032,smooth=True,bevel=.003)
+     'Hood • dark underfold','Hood • deep liner'],HEAD,indices=idx,thickness=.041,smooth=True,bevel=.004)
 lip=[hoodpos(aperture(a),a, .001) for a in [math.tau*i/(N*2) for i in range(N*2+1)]]
-tube('Hood • narrow deckled binding',lip,[.010+.002*math.cos(math.tau*i/(N*2)) for i in range(N*2+1)],
+tube('Hood • narrow deckled binding',lip,[.007+.0012*math.cos(math.tau*i/(N*2)) for i in range(N*2+1)],
      'Hood • deckled lip',HEAD,n=7)
 # Distinct folded note on the back. Polygonal crease is legible on the S/E and back frames.
-foldverts=[(-.275,.178,1.970),(-.047,.422,1.991),(-.149,.737,1.945),(-.301,.503,1.825),
+foldverts=[(-.275,.178,1.970),(-.047,.422,1.991),(-.155,.716,1.927),(-.309,.541,1.808),
            (-.236,.316,1.793),(-.070,.417,1.880)]
 mesh('Hood • pointed paper back fold',foldverts,[(0,1,2,5),(0,5,4),(2,3,4,5),(0,4,3)],
      ['Hood • tide fold','Hood • jade outer','Hood • dark underfold'],
@@ -462,7 +467,7 @@ bang('Hair • short opposite lock',[(.025,1.927,2.000),(.115,1.852,2.015),
 # The cape is a skin-weighted double-sided sheet, not an overlay of sprites.
 cape_angs=[-143,-129,-116,-102,-88,-74,-60,-45,-30,-14,0,14,30,45,60,74,88,102,116,129,143]
 bands = [(1.285,.226,.194,.015),(1.214,.327,.245,.031),(1.049,.377,.322,.095),
-         (.864,.424,.357,.131),(.650,.437,.473,.187),(.500,.447,.538,.216)]
+         (.860,.419,.405,.134),(.634,.439,.556,.218),(.500,.451,.641,.280)]
 verts=[];weights=[]
 for j,(z,xr,yr,ybias) in enumerate(bands):
     for i,angle in enumerate(cape_angs):
@@ -471,12 +476,12 @@ for j,(z,xr,yr,ybias) in enumerate(bands):
         b=abs(a)
         fold=(.56*math.cos(i*math.pi/2)+.47*math.sin(i*1.81))*max(0,(j-.5)/(len(bands)-1))
         ap=q(angle*(1-.146*max(0,(j-1)/(len(bands)-1))))
-        nx=(xr+fold*.048)*math.sin(ap)
-        ny=(yr+fold*.063)*math.cos(ap)+ybias
+        nx=(xr+fold*.040)*math.sin(ap)
+        ny=(yr+fold*.090)*math.cos(ap)+ybias
         nz=z+.079*(b/math.pi)**2+.061*fold
         if j==5:
             # Offset scalloped paper cut hem in alternating folded peaks.
-            nz += .060 if i%4==1 else .014 if i%4==2 else -.023
+            nz += .080 if i%4==1 else .006 if i%4==2 else -.033
             if i in (0, len(cape_angs)-1):
                 nz+=.068
         verts.append((nx,ny,nz))
@@ -499,11 +504,11 @@ for j in range(len(bands)-1):
         idx.append([0,0,2,2,0,0,0,1,1,0,0,0,0,2,2,0,0,1,1,0][i])
 mesh('Cape • six-lift hand-cut paper broadcloth',verts,faces,
      ['Coat • autumn straw','Coat • ochre fold','Coat • honey buff','Coat • umber liner'],
-     'cape.shoulder',indices=idx,thickness=.024,bevel=.011,weights=weights)
+     'cape.shoulder',indices=idx,thickness=.037,bevel=.007,weights=weights)
 # Full cowl across both shoulders, narrow front overlap. Independent weighted
 # cape folds are physical occluders for the arms rather than a recolor overlay.
-ring_body('Cape • continuous rounded golden yoke',[(1.213,-.008,.291,.192),
-          (1.260,-.002,.287,.174),(1.304,-.006,.224,.132),(1.331,-.002,.114,.091)],
+ring_body('Cape • continuous rounded golden yoke',[(1.207,-.012,.305,.212),
+          (1.259,-.004,.305,.184),(1.309,-.006,.229,.132),(1.331,-.002,.122,.097)],
           ['Coat • autumn straw'],'chest',18,phase=0,smooth=True,bevel=.006)
 for suffix,s in [('R',-1),('L',1)]:
     vs=[(.075*s,-.153,1.297),(.161*s,-.144,1.335),(.265*s,-.045,1.290),
@@ -678,11 +683,11 @@ def turn_pose(f, offset=0.0):
     rotation('spine',yaw=torso*.72,pitch=-.5,roll=roll*.38)
     rotation('chest',yaw=torso*.28,pitch=-1,roll=roll*.62)
     rotation('head.LOOK',yaw=head+2*min(1,-torso/14) if torso<0 else head,pitch=pitch-1,roll=-roll*.53)
-    rotation('cape.shoulder',yaw=wind*4,pitch=-2+wind*2,roll=-wind*2)
-    rotation('cape.drape',yaw=wind*6,pitch=-7+wind*14,roll=-wind*2.4)
-    rotation('cape.hem',yaw=wind*4,pitch=-6+wind*5,roll=wind*3.1)
-    rotation('cape.tip.L',yaw=wind*3,roll=wind*4,pitch=-4+wind*4)
-    rotation('cape.tip.R',yaw=-wind*3,roll=-wind*3,pitch=-5+wind*3)
+    rotation('cape.shoulder',yaw=wind*4,pitch=-4+wind*5,roll=-wind*3)
+    rotation('cape.drape',yaw=wind*7,pitch=-9+wind*15,roll=-wind*3)
+    rotation('cape.hem',yaw=wind*6,pitch=-8+wind*5,roll=wind*2)
+    rotation('cape.tip.L',yaw=wind*3,roll=wind*3,pitch=-4+wind*4)
+    rotation('cape.tip.R',yaw=-wind*6,roll=-wind*4,pitch=-7+wind*8)
     reveal=max(0,min(1,-torso/15))
     rotation('cape.lapel.R',yaw=3-27*reveal,pitch=-1+5*reveal,roll=2+5*reveal)
     rotation('cape.lapel.L',yaw=-2+18*reveal,pitch=-2+4*reveal,roll=-1-4*reveal)
@@ -728,7 +733,7 @@ def key_bound_pose(frame):
         if pb.name.startswith(('root.','anchor.','mount.')):
             continue
         pb.keyframe_insert('rotation_quaternion',frame=frame,group=pb.name)
-        if pb.name.startswith(('thigh.','hips.','spine','upper_arm.')):
+        if pb.name.startswith(('thigh.','hips.','spine','chest','head.LOOK','upper_arm.')):
             pb.keyframe_insert('location',frame=frame,group=pb.name)
         if pb.name in ('head.LOOK','cape.shoulder','hips.YAW') or pb.name.startswith(('thigh.','shin.','upper_arm.','forearm.')):
             pb.keyframe_insert('scale',frame=frame,group=pb.name)
@@ -804,14 +809,29 @@ def battle(i):
     dx,dy=row['headTweakPlatePx']
     hx=row['leanX']+max(-.15,min(.15,dx*.43/41))
     hy= -.164 if i==16 else -.102 if i==17 else 0
-    set_pos_world_axes('hips.YAW',(hx,hy,-row['pelvisDrop']))
+    # The unfolding spine and longer set of arena limbs gives a higher
+    # standing head without shifting the actor's fixed screen origin.
+    hiprise={12:.012,13:.043,14:.125,15:.122,16:.113,17:.116,18:.053,19:.017}.get(i,0)
+    axial={13:(.018,.007),14:(.036,.046),15:(.032,.039),16:(.038,.039),17:(.033,.030),18:(.021,.011)}.get(i,(0,0))
+    basez=-row['pelvisDrop']+hiprise
+    if i==22:
+        hx-=.014
+        hy=-.055
+        basez-=.054
+    if i==28:
+        hy=-.025
+    set_pos_world_axes('hips.YAW',(hx,hy,basez))
     bpy.context.view_layer.update()
-    shift_world('spine',Vector((max(-.087,min(.087,dx*.27/41)),0,0))+DOW*max(-.085,min(.085,dy*.38/41)))
-    B['head.LOOK'].scale=(.81,.76,.82)
-    B['cape.shoulder'].scale=(.74,.94,.80)
+    shift_world('spine',Vector((max(-.087,min(.087,dx*.27/41)),0,axial[0]))+DOW*max(-.085,min(.085,dy*.38/41)))
+    bpy.context.view_layer.update()
+    shift_world('head.LOOK',Vector((0,0,axial[1])))
+    B['head.LOOK'].scale=(.765,.787,.774)
+    B['cape.shoulder'].scale=(.74,.90,.74)
     for side in ('R','L'):
-        B['thigh.'+side].scale=(.86,1.14,.87)
-        B['shin.'+side].scale=(.86,1.12,.87)
+        # Arena silhouette has the same limb length on all 30 samples,
+        # not a per-frame rubber stretch. Decoupled lower-bone scaling.
+        B['thigh.'+side].scale=(.80,1.40,.80)
+        B['shin.'+side].scale=(.79,1.34,.79)
     bpy.context.view_layer.update()
     body=Quaternion(Vector((0,0,1)),q(row['yaw']))
     front=body@Vector((0,-1,0))
@@ -840,11 +860,16 @@ def battle(i):
         if z<.026:
             correction=max(correction,min(.112,dz))
     if correction>0:
-        set_pos_world_axes('hips.YAW',(hx,hy,-row['pelvisDrop']-correction))
+        set_pos_world_axes('hips.YAW',(hx,hy,basez-correction))
         bpy.context.view_layer.update()
     for side,z,angle,ank,wish in goals:
         foot='foot.'+side; anchor='anchor.sole.'+side
-        e=chain('thigh.'+side,'shin.'+side,ank,front)
+        bend=front
+        if i==22 and side=='R':
+            bend=front*.48+Vector((0,.29,.68))
+        if i==22 and side=='L':
+            bend=front*.90+Vector((-.18,-.16,.021))
+        e=chain('thigh.'+side,'shin.'+side,ank,bend)
         force_world(foot,angle@B[foot].bone.matrix_local.to_quaternion())
         bpy.context.view_layer.update()
         error[anchor]=round((B[anchor].head-wish).length,5)
@@ -854,6 +879,9 @@ def battle(i):
         # of simply drawing stretched forearms to every proposed image point.
         b=B['upper_arm.'+side].head
         wrist=Vector((x/ARENA_FIT_WUPX,b.y-(.12 if side=='R' else .20),z))
+        if i==28 and side=='R':
+            wrist.y-=.044
+            wrist.z-=.030
         lateral=body@Vector((-1 if side=='R' else 1,0,-.38))
         error['wrist.'+side]=chain('upper_arm.'+side,'forearm.'+side,wrist,lateral)
     # Blade is a rigid, genuinely attached mesh. Project its rest grip-to-tip
@@ -875,7 +903,7 @@ def battle(i):
                 'phase':row['phase'],'referenceFootPx':row['foot'],
                 'sourceFootKind':row['note'],'ikResidualWU':error,
                 'bladeProjectionDeg':blade,'handTargetPlateXOffset':[rx,lx],
-                'intendedFootTargetPlateOffsets':row['feet'],'pelvisSupportCorrectionWU':round(correction,5)}}
+                'intendedFootTargetPlateOffsets':row['feet'],'pelvisSupportCorrectionWU':round(correction,5),'uncoilPelvisRiseWU':hiprise,'neckSpineRiseWU':axial}}
 track, turn = action('Courier — Dock turn (30 × 100 ms)',enumerate(range(30),1),turn_pose)
 idle, atlas = action('Courier — Eight facing holds (40…47)',
                      enumerate((yaw for _,yaw in DIRS),40),direction_pose)
@@ -934,7 +962,8 @@ def feature_points():
         pts=[screen_point(ev.matrix_world@v.co) for v in me.vertices]
         ev.to_mesh_clear()
         results[name]={'bbox':[round(fn(p[k] for p in pts),4) for fn,k in ((min,0),(min,1),(max,0),(max,1))]}
-    results['Joint markers']={n:screen_point(RIG.matrix_world@B[n].head) for n in ('head.LOOK','chest','hips.YAW','forearm.L','forearm.R','hand.L','hand.R','shin.L','shin.R')}
+    results['Joint markers']={n:screen_point(RIG.matrix_world@B[n].head) for n in ('head.LOOK','chest','hips.YAW','forearm.L','forearm.R','hand.L','hand.R','shin.L','shin.R','upper_arm.L','upper_arm.R')}
+    results['World joint heights']={n:round((RIG.matrix_world@B[n].head).z,5) for n in ('root.GROUND','hips.YAW','spine','chest','head.LOOK','upper_arm.L','upper_arm.R','hand.L','hand.R')}
     return results
 
 def render(kind, idx, actual_frame, values, direction=None):

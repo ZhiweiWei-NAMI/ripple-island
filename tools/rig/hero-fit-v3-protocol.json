@@ -1,0 +1,32 @@
+{
+  "state": "pre-declared before V3 geometry and baking",
+  "transform": "use V2 tools/rig/plate-fit-lock.json bit-for-bit; fixed elevation + fixed scale + fixed route for each clip",
+  "fitCues": {
+    "turn": "F07/F14 brim/shoulder visual check, and range F06–10/F12–17; v2 far wrist, hood top and feet are fitted or prior reference, not held out.",
+    "arena": "F14/F16 head height and uncoiling, F22 front/rear shoe placement, F28 exposed shoulder/right forearm; true blade in F28 remains obscured. V2 sampled hood center/soles are fitted or prior reference, not held out."
+  },
+  "holdout": {
+    "turn": [
+      {"frame": 6, "landmark": "cape-left-extreme", "scanY": 258, "sourcePx": 337, "annotationErrorPx": 3},
+      {"frame": 8, "landmark": "cape-left-extreme", "scanY": 270, "sourcePx": 341, "annotationErrorPx": 3},
+      {"frame": 10, "landmark": "cape-left-extreme", "scanY": 258, "sourcePx": 339, "annotationErrorPx": 3},
+      {"frame": 12, "landmark": "cape-left-extreme", "scanY": 258, "sourcePx": 327, "annotationErrorPx": 3},
+      {"frame": 15, "landmark": "cape-left-extreme", "scanY": 270, "sourcePx": 336, "annotationErrorPx": 3},
+      {"frame": 17, "landmark": "cape-left-extreme", "scanY": 258, "sourcePx": 329, "annotationErrorPx": 3},
+      {"frame": 8, "landmark": "hood-teal-right-boundary", "scanY": 223, "sourcePx": 378, "annotationErrorPx": 3},
+      {"frame": 16, "landmark": "hood-teal-right-boundary", "scanY": 223, "sourcePx": 375, "annotationErrorPx": 3}
+    ],
+    "arena": [
+      {"frame": 15, "landmark": "hood-teal-left-boundary", "scanY": 210, "sourcePx": 525, "annotationErrorPx": 3},
+      {"frame": 17, "landmark": "hood-teal-left-boundary", "scanY": 207, "sourcePx": 504, "annotationErrorPx": 3},
+      {"frame": 21, "landmark": "visible-rear-tip", "sourceXY": [453, 251], "annotationErrorPx": 5, "uncertainty": "tail toe visible; trailing glow touches boundary"},
+      {"frame": 27, "landmark": "visible-left-knee", "sourceXY": [328, 244], "annotationErrorPx": 6, "uncertainty": "dark knee visible; cyan/white spill is not a foot or blade truth"},
+      {"frame": 29, "landmark": "visible-right-knee", "sourceXY": [374, 250], "annotationErrorPx": 5, "uncertainty": "dark bend boundary approximate"}
+    ]
+  },
+  "fitAnchorsV3": {
+    "arenaF22": {"nearSoleTargetPx": [378,257], "rearSoleTargetPx": [436,258], "annotationErrorPx": 4},
+    "arenaF28": {"exposedRightForearmTargetPx": [371,251], "referenceBlade": null}
+  },
+  "interpretation": "These are design-internal held-out screen observations not used as solver targets, not an independent test set. Same movies were visually observed during modeling; only the specified per-point coordinates were not used as fitting constraints. Report regressions, no proof of pixel equivalence."
+}
