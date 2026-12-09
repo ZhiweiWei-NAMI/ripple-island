@@ -1,0 +1,29 @@
+{
+  "schema": "ripple.asset-manifest.v1",
+  "id": "bell-honey-jar",
+  "assetCode": "A044",
+  "displayName": "紫钟蜂糖罐",
+  "category": "trade-item",
+  "owner": "gemini-task-22",
+  "license": "Apache-2.0 (100% original procedural TypeScript/Three.js geometry + clean SVG vector icon; zero external assets)",
+  "sourceUrl": "https://github.com/ZhiweiWei-NAMI/ripple-island/tree/main/src/content/shared/items/bell-honey-jar",
+  "designReferences": [
+    "docs/asset-assignments-65-zh.md#task-22-A044",
+    "assets/concept/08a-trinkets-trades-and-tea.png (visual silhouette & palette study only; not embedded)",
+    "src/game/campaign-types.ts#trade-2"
+  ],
+  "verificationStatus": "local-webgl2-audited-awaiting-dario-game-html-integration",
+  "iconPath": "icon.svg",
+  "triangles": 288,
+  "bones": 4,
+  "materials": 2,
+  "runtimeBytes": 15576,
+  "sockets": [
+    "ground",
+    "grip",
+    "corkTop"
+  ],
+  "boundaryNotes": {
+    "attachmentOnly": "128x128 SVG icon + 3D octagonal purple papercraft honey jar trade item prop; zero trade state mutation or gameplay buff logic embedded."
+  }
+}
