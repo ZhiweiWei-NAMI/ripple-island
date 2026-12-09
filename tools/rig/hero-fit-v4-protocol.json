@@ -1,0 +1,39 @@
+{
+  "version": "V4 targeted pass 1 of at most 2",
+  "priorVersionUntouched": true,
+  "priorScaleLock": "133482ae8102d03c01ab33d01371a179016568ab553aff8b3c129ee83cd3c8bc",
+  "confidence": {
+    "A": "clear distinct visible body boundary or verified geometry; threshold is not a perfect alpha mat",
+    "B": "coarse laid paper/wood contact or partially visible true silhouette, +/- 3–5 source pixels",
+    "C": "occluded nearby by cyan/white; appearance only, uncertain by perhaps +/- 8–12 source pixels",
+    "D": "occluded or unknown; no precision score"
+  },
+  "targetedCues": {
+    "dockF12NearCape": {"scanY": 258, "sourceLeftX": 327, "confidence": "B"},
+    "dockF16VisibleHoodRim": {"scanY": 223, "sourceRightX": 375, "confidence": "B"},
+    "arenaF27LeftKneeRough": {"sourceXY": [328,244], "confidence": "C", "noKeyToExact": true},
+    "arenaF29RightKneeRough": {"sourceXY": [374,250], "confidence": "B"},
+    "arenaF27F29Shoulder": {"confidence": "C", "solver": "restrained real shoulder-shift and nearby weight-transfer", "noExactHiddenTarget": true},
+    "arenaF27F29Blade": {"confidence": "D", "notFitted": true}
+  },
+  "independentChecks": {
+    "groundHeightEveryArenaFrame": "V3 and V4 true shoe anchors Z equal within 0.001 world units",
+    "strideF22": "actual shoes and shin joints equal (0.02 plate px max)",
+    "dockBlindNumeric": [
+      {"frame": 6,"scanY":227,"kind":"hood","confidence":"A","window":[350,392]},
+      {"frame": 9,"scanY":267,"kind":"cape","confidence":"B","sourceAnchorUnscoredPx":null,"window":[331,381]},
+      {"frame": 11,"scanY":264,"kind":"cape","confidence":"B","sourceAnchorUnscoredPx":null,"window":[321,378]},
+      {"frame": 13,"scanY":255,"kind":"cape","confidence":"B","sourceAnchorUnscoredPx":null,"window":[319,373]},
+      {"frame": 14,"scanY":227,"kind":"hood","confidence":"A","window":[350,392]},
+      {"frame": 18,"scanY":262,"kind":"cape","confidence":"B","sourceAnchorUnscoredPx":null,"window":[318,382]},
+      {"frame": 18,"scanY":219,"kind":"hood","confidence":"A","window":[350,393]},
+      {"frame": 23,"scanY":234,"kind":"hood","confidence":"B","window":[351,392]}
+    ],
+    "arenaBlindNumeric": [
+      {"frame":25,"kind":"knee-left", "sourceXY":[332,242],"confidence":"B"},
+      {"frame":26,"kind":"visible-forearm-right", "sourceXY":[351,241],"confidence":"C"},
+      {"frame":28,"kind":"visible-forearm-right", "sourceXY":[371,251],"confidence":"C", "sameAsV3Fit":true}
+    ]
+  },
+  "blindMeaning": "V4 does not use these numeric screen points or color-extraction outcomes as retarget/control values. The complete same source clips were already viewed. Hood numeric extraction is post-freeze; manual cape edge IDs are assigned from the source alone, without viewing candidate. None is an independent film or perceptual truth. C is separately tracked, not pooled as an equality pass."
+}

@@ -1,0 +1,157 @@
+{
+  "countTargetedPasses": 2,
+  "v3NotModified": true,
+  "state": "STOP / VISUAL HOLD",
+  "pass1": {
+    "evidence": "full 60 rebake and initially failed Blender shape key value validation; superseded not accepted",
+    "fitCues": [
+      {
+        "frame": 12,
+        "kind": "cape",
+        "confidence": "B",
+        "scanY": 258,
+        "sourcePx": 327,
+        "v3Px": 336.915,
+        "v4Px": 325.392,
+        "v3ErrorPx": 9.915,
+        "v4ErrorPx": 1.608,
+        "deltaErrorPx": -8.307
+      },
+      {
+        "frame": 16,
+        "kind": "hood",
+        "confidence": "B",
+        "scanY": 223,
+        "sourcePx": 375,
+        "v3Px": 387.074,
+        "v4Px": 363.35,
+        "v3ErrorPx": 12.074,
+        "v4ErrorPx": 11.65,
+        "deltaErrorPx": -0.424
+      },
+      {
+        "frame": 27,
+        "kind": "knee-left",
+        "confidence": "C",
+        "sourcePx": [
+          328,
+          244
+        ],
+        "v3Px": [
+          356.003,
+          245.582
+        ],
+        "v4Px": [
+          337.638,
+          244.934
+        ],
+        "v3ErrorPx": 28.048,
+        "v4ErrorPx": 9.683,
+        "deltaErrorPx": -18.365
+      },
+      {
+        "frame": 29,
+        "kind": "knee-right",
+        "confidence": "B",
+        "sourcePx": [
+          374,
+          250
+        ],
+        "v3Px": [
+          361.722,
+          256.58
+        ],
+        "v4Px": [
+          365.181,
+          250.355
+        ],
+        "v3ErrorPx": 13.93,
+        "v4ErrorPx": 8.826,
+        "deltaErrorPx": -5.104
+      }
+    ],
+    "heldOut": {
+      "count": 5,
+      "v3MedianErrPx": 5.652,
+      "v4MedianErrPx": 5.328,
+      "improved": 2,
+      "worsened": 0
+    }
+  },
+  "pass2": {
+    "evidence": "float-driven two-sided brim correction + all initial joint actions; no extra beyond the two passes",
+    "fitCues": [
+      {
+        "frame": 12,
+        "kind": "cape",
+        "confidence": "B",
+        "scanY": 258,
+        "sourcePx": 327,
+        "v3Px": 336.915,
+        "v4Px": 325.392,
+        "v3ErrorPx": 9.915,
+        "v4ErrorPx": 1.608,
+        "deltaErrorPx": -8.307
+      },
+      {
+        "frame": 16,
+        "kind": "hood",
+        "confidence": "B",
+        "scanY": 223,
+        "sourcePx": 375,
+        "v3Px": 387.074,
+        "v4Px": 372.162,
+        "v3ErrorPx": 12.074,
+        "v4ErrorPx": 2.838,
+        "deltaErrorPx": -9.236
+      },
+      {
+        "frame": 27,
+        "kind": "knee-left",
+        "confidence": "C",
+        "sourcePx": [
+          328,
+          244
+        ],
+        "v3Px": [
+          356.003,
+          245.582
+        ],
+        "v4Px": [
+          337.638,
+          244.934
+        ],
+        "v3ErrorPx": 28.048,
+        "v4ErrorPx": 9.683,
+        "deltaErrorPx": -18.365
+      },
+      {
+        "frame": 29,
+        "kind": "knee-right",
+        "confidence": "B",
+        "sourcePx": [
+          374,
+          250
+        ],
+        "v3Px": [
+          361.722,
+          256.58
+        ],
+        "v4Px": [
+          365.181,
+          250.355
+        ],
+        "v3ErrorPx": 13.93,
+        "v4ErrorPx": 8.826,
+        "deltaErrorPx": -5.104
+      }
+    ],
+    "heldOut": {
+      "count": 5,
+      "v3MedianErrPx": 5.652,
+      "v4MedianErrPx": 3.484,
+      "improved": 2,
+      "worsened": 0
+    }
+  }
+}

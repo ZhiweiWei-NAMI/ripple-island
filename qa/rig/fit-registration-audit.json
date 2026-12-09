@@ -166,9 +166,9 @@
           },
           "baselineSameStage": {
             "hoodRasterVisibleBBoxPx": [
-              334.881,
+              335.559,
               198.841,
-              383.007,
+              386.396,
               217.142
             ],
             "headYawDeg": 65.0,
@@ -300,9 +300,9 @@
           },
           "baselineSameStage": {
             "hoodRasterVisibleBBoxPx": [
-              334.203,
+              335.559,
               198.841,
-              383.007,
+              386.396,
               217.142
             ],
             "headYawDeg": 65.2593,
@@ -434,13 +434,13 @@
           },
           "baselineSameStage": {
             "hoodRasterVisibleBBoxPx": [
-              334.203,
-              198.841,
-              381.652,
-              217.142
+              334.881,
+              198.163,
+              385.718,
+              216.465
             ],
             "headYawDeg": 65.7407,
-            "hoodTopSignedPx": -0.159,
+            "hoodTopSignedPx": -0.837,
             "measureWarning": "baseline is rendered teal pixels; current is mesh projection, apples-to-oranges for width"
           }
         },
@@ -568,13 +568,13 @@
           },
           "baselineSameStage": {
             "hoodRasterVisibleBBoxPx": [
-              334.203,
-              198.841,
-              381.652,
-              217.142
+              334.881,
+              198.163,
+              385.718,
+              216.465
             ],
             "headYawDeg": 66.0,
-            "hoodTopSignedPx": -0.159,
+            "hoodTopSignedPx": -0.837,
             "measureWarning": "baseline is rendered teal pixels; current is mesh projection, apples-to-oranges for width"
           }
         },
@@ -705,13 +705,13 @@
           },
           "baselineSameStage": {
             "hoodRasterVisibleBBoxPx": [
-              334.203,
-              198.841,
-              382.329,
-              217.142
+              334.881,
+              198.163,
+              385.718,
+              216.465
             ],
             "headYawDeg": 66.7812,
-            "hoodTopSignedPx": -0.159,
+            "hoodTopSignedPx": -0.837,
             "measureWarning": "baseline is rendered teal pixels; current is mesh projection, apples-to-oranges for width"
           }
         },
@@ -839,13 +839,13 @@
           },
           "baselineSameStage": {
             "hoodRasterVisibleBBoxPx": [
-              333.526,
-              198.841,
-              380.974,
-              217.142
+              334.881,
+              198.163,
+              383.685,
+              216.465
             ],
             "headYawDeg": 68.5,
-            "hoodTopSignedPx": -0.159,
+            "hoodTopSignedPx": -0.837,
             "measureWarning": "baseline is rendered teal pixels; current is mesh projection, apples-to-oranges for width"
           }
         },
@@ -973,9 +973,9 @@
           },
           "baselineSameStage": {
             "hoodRasterVisibleBBoxPx": [
-              333.526,
+              334.203,
               198.841,
-              380.296,
+              383.007,
               217.142
             ],
             "headYawDeg": 70.2188,
@@ -1110,9 +1110,9 @@
           },
           "baselineSameStage": {
             "hoodRasterVisibleBBoxPx": [
-              332.848,
+              334.203,
               198.841,
-              380.296,
+              382.329,
               217.142
             ],
             "headYawDeg": 71.0,
@@ -1244,9 +1244,9 @@
           },
           "baselineSameStage": {
             "hoodRasterVisibleBBoxPx": [
-              333.526,
+              334.203,
               198.841,
-              380.974,
+              383.685,
               217.142
             ],
             "headYawDeg": 68.5,
@@ -1381,9 +1381,9 @@
           },
           "baselineSameStage": {
             "hoodRasterVisibleBBoxPx": [
-              333.526,
+              334.203,
               198.841,
-              381.652,
+              385.718,
               217.142
             ],
             "headYawDeg": 66.0,
@@ -1430,14 +1430,14 @@
             "hood": [
               345.554,
               199.366,
-              386.913,
-              240.047
+              385.629,
+              240.048
             ],
             "cape": [
-              333.424,
-              228.834,
-              387.455,
-              278.569
+              332.818,
+              228.833,
+              386.942,
+              278.322
             ],
             "dockFarWrist": [
               391.787,
@@ -1502,22 +1502,22 @@
             "bladeBBox": null
           },
           "poseResidual": {
-            "hoodCenterDistancePx": 1.746,
+            "hoodCenterDistancePx": 1.111,
             "hoodTopSignedPx": 0.366,
             "bothVisibleSolesMeanDistancePx": 1.009,
             "farWristDistancePx": null,
             "candidateHeadYawDeg": 59.5
           },
           "shapeResidual": {
-            "hoodVisibleWidthDeltaPx": 0.359,
-            "hoodVisibleHeightDeltaPx": -0.319,
+            "hoodVisibleWidthDeltaPx": -0.925,
+            "hoodVisibleHeightDeltaPx": -0.318,
             "interpretation": "projected whole skinned hood bounding vs measured teal visible portion only, not strict closed shape diff"
           },
           "baselineSameStage": {
             "hoodRasterVisibleBBoxPx": [
-              334.881,
+              335.559,
               198.841,
-              385.718,
+              387.074,
               217.142
             ],
             "headYawDeg": 59.5,
@@ -1564,14 +1564,14 @@
             "hood": [
               345.858,
               199.254,
-              387.498,
-              240.411
+              385.257,
+              240.401
             ],
             "cape": [
-              332.024,
-              228.95,
-              387.362,
-              278.33
+              329.139,
+              228.855,
+              384.904,
+              277.003
             ],
             "dockFarWrist": [
               391.998,
@@ -1636,26 +1636,26 @@
             "bladeBBox": null
           },
           "poseResidual": {
-            "hoodCenterDistancePx": 3.693,
+            "hoodCenterDistancePx": 2.578,
             "hoodTopSignedPx": 0.254,
             "bothVisibleSolesMeanDistancePx": 0.997,
             "farWristDistancePx": null,
             "candidateHeadYawDeg": 53.0
           },
           "shapeResidual": {
-            "hoodVisibleWidthDeltaPx": -0.36,
-            "hoodVisibleHeightDeltaPx": 0.157,
+            "hoodVisibleWidthDeltaPx": -2.601,
+            "hoodVisibleHeightDeltaPx": 0.147,
             "interpretation": "projected whole skinned hood bounding vs measured teal visible portion only, not strict closed shape diff"
           },
           "baselineSameStage": {
             "hoodRasterVisibleBBoxPx": [
-              336.237,
-              199.519,
-              387.074,
-              217.82
+              336.915,
+              198.841,
+              387.752,
+              217.142
             ],
             "headYawDeg": 53.0,
-            "hoodTopSignedPx": 0.519,
+            "hoodTopSignedPx": -0.159,
             "measureWarning": "baseline is rendered teal pixels; current is mesh projection, apples-to-oranges for width"
           }
         },
@@ -1700,15 +1700,15 @@
             ],
             "hood": [
               346.22,
-              199.265,
-              387.939,
-              240.701
+              199.264,
+              383.389,
+              240.691
             ],
             "cape": [
-              329.792,
-              228.833,
-              386.727,
-              277.842
+              322.029,
+              228.521,
+              380.152,
+              273.922
             ],
             "dockFarWrist": [
               391.998,
@@ -1773,22 +1773,22 @@
             "bladeBBox": null
           },
           "poseResidual": {
-            "hoodCenterDistancePx": 5.174,
-            "hoodTopSignedPx": 1.265,
+            "hoodCenterDistancePx": 2.97,
+            "hoodTopSignedPx": 1.264,
             "bothVisibleSolesMeanDistancePx": 1.653,
             "farWristDistancePx": 0.003,
             "candidateHeadYawDeg": 47.5
           },
           "shapeResidual": {
-            "hoodVisibleWidthDeltaPx": -0.281,
-            "hoodVisibleHeightDeltaPx": -0.564,
+            "hoodVisibleWidthDeltaPx": -4.831,
+            "hoodVisibleHeightDeltaPx": -0.573,
             "interpretation": "projected whole skinned hood bounding vs measured teal visible portion only, not strict closed shape diff"
           },
           "baselineSameStage": {
             "hoodRasterVisibleBBoxPx": [
-              337.593,
+              338.27,
               198.841,
-              387.752,
+              388.43,
               217.142
             ],
             "headYawDeg": 47.5,
@@ -1836,16 +1836,16 @@
               289.6633
             ],
             "hood": [
-              346.522,
+              346.521,
               199.352,
-              388.207,
-              240.935
+              382.041,
+              240.941
             ],
             "cape": [
-              327.967,
-              228.741,
-              386.33,
-              276.876
+              318.345,
+              228.329,
+              380.305,
+              271.536
             ],
             "dockFarWrist": [
               392.85,
@@ -1910,22 +1910,22 @@
             "bladeBBox": null
           },
           "poseResidual": {
-            "hoodCenterDistancePx": 5.485,
+            "hoodCenterDistancePx": 2.553,
             "hoodTopSignedPx": 1.352,
             "bothVisibleSolesMeanDistancePx": 1.63,
             "farWristDistancePx": 0.329,
             "candidateHeadYawDeg": 42.0
           },
           "shapeResidual": {
-            "hoodVisibleWidthDeltaPx": 1.685,
-            "hoodVisibleHeightDeltaPx": -0.417,
+            "hoodVisibleWidthDeltaPx": -4.48,
+            "hoodVisibleHeightDeltaPx": -0.411,
             "interpretation": "projected whole skinned hood bounding vs measured teal visible portion only, not strict closed shape diff"
           },
           "baselineSameStage": {
             "hoodRasterVisibleBBoxPx": [
-              338.948,
+              339.626,
               198.841,
-              387.752,
+              388.43,
               217.142
             ],
             "headYawDeg": 42.0,
@@ -1973,16 +1973,16 @@
               289.6633
             ],
             "hood": [
-              346.508,
+              346.507,
               199.134,
-              388.294,
-              240.755
+              381.507,
+              240.765
             ],
             "cape": [
-              327.178,
-              228.769,
-              385.973,
-              276.589
+              317.599,
+              228.351,
+              380.443,
+              271.202
             ],
             "dockFarWrist": [
               393.273,
@@ -2047,22 +2047,22 @@
             "bladeBBox": null
           },
           "poseResidual": {
-            "hoodCenterDistancePx": 4.991,
+            "hoodCenterDistancePx": 1.781,
             "hoodTopSignedPx": 1.134,
             "bothVisibleSolesMeanDistancePx": 1.633,
             "farWristDistancePx": 1.582,
             "candidateHeadYawDeg": 40.5
           },
           "shapeResidual": {
-            "hoodVisibleWidthDeltaPx": 0.786,
-            "hoodVisibleHeightDeltaPx": -0.379,
+            "hoodVisibleWidthDeltaPx": -6.0,
+            "hoodVisibleHeightDeltaPx": -0.369,
             "interpretation": "projected whole skinned hood bounding vs measured teal visible portion only, not strict closed shape diff"
           },
           "baselineSameStage": {
             "hoodRasterVisibleBBoxPx": [
               339.626,
               198.841,
-              387.752,
+              388.43,
               217.142
             ],
             "headYawDeg": 40.5,
@@ -2110,16 +2110,16 @@
               289.6633
             ],
             "hood": [
-              346.516,
+              346.514,
               198.921,
-              388.372,
-              240.57
+              381.187,
+              240.581
             ],
             "cape": [
-              326.419,
-              228.793,
-              385.589,
-              276.273
+              318.051,
+              228.425,
+              380.659,
+              271.482
             ],
             "dockFarWrist": [
               393.304,
@@ -2184,22 +2184,22 @@
             "bladeBBox": null
           },
           "poseResidual": {
-            "hoodCenterDistancePx": 5.0,
+            "hoodCenterDistancePx": 1.545,
             "hoodTopSignedPx": 0.921,
             "bothVisibleSolesMeanDistancePx": 1.636,
             "farWristDistancePx": 3.721,
             "candidateHeadYawDeg": 39.0
           },
           "shapeResidual": {
-            "hoodVisibleWidthDeltaPx": 0.856,
-            "hoodVisibleHeightDeltaPx": -0.351,
+            "hoodVisibleWidthDeltaPx": -6.327,
+            "hoodVisibleHeightDeltaPx": -0.34,
             "interpretation": "projected whole skinned hood bounding vs measured teal visible portion only, not strict closed shape diff"
           },
           "baselineSameStage": {
             "hoodRasterVisibleBBoxPx": [
               340.304,
               198.841,
-              387.752,
+              388.43,
               217.142
             ],
             "headYawDeg": 39.0,
@@ -2247,16 +2247,16 @@
               289.6633
             ],
             "hood": [
-              346.465,
+              346.464,
               198.837,
-              388.232,
-              240.338
+              381.366,
+              240.331
             ],
             "cape": [
-              326.64,
-              228.839,
-              385.577,
-              276.695
+              320.218,
+              228.559,
+              380.76,
+              273.136
             ],
             "dockFarWrist": [
               392.887,
@@ -2321,26 +2321,26 @@
             "bladeBBox": null
           },
           "poseResidual": {
-            "hoodCenterDistancePx": 3.849,
+            "hoodCenterDistancePx": 0.423,
             "hoodTopSignedPx": -0.163,
             "bothVisibleSolesMeanDistancePx": 1.645,
             "farWristDistancePx": 4.729,
             "candidateHeadYawDeg": 41.5
           },
           "shapeResidual": {
-            "hoodVisibleWidthDeltaPx": 0.767,
-            "hoodVisibleHeightDeltaPx": 0.501,
+            "hoodVisibleWidthDeltaPx": -6.098,
+            "hoodVisibleHeightDeltaPx": 0.494,
             "interpretation": "projected whole skinned hood bounding vs measured teal visible portion only, not strict closed shape diff"
           },
           "baselineSameStage": {
             "hoodRasterVisibleBBoxPx": [
-              338.948,
-              198.841,
-              387.752,
-              217.142
+              339.626,
+              198.163,
+              388.43,
+              216.465
             ],
             "headYawDeg": 41.5,
-            "hoodTopSignedPx": -0.159,
+            "hoodTopSignedPx": -0.837,
             "measureWarning": "baseline is rendered teal pixels; current is mesh projection, apples-to-oranges for width"
           }
         },
@@ -2381,16 +2381,16 @@
               289.6633
             ],
             "hood": [
-              346.287,
+              346.286,
               198.787,
-              388.036,
-              240.092
+              381.884,
+              240.067
             ],
             "cape": [
-              326.906,
-              228.881,
-              385.577,
-              277.071
+              322.262,
+              228.688,
+              381.535,
+              274.59
             ],
             "dockFarWrist": [
               393.196,
@@ -2455,26 +2455,26 @@
             "bladeBBox": null
           },
           "poseResidual": {
-            "hoodCenterDistancePx": 3.162,
+            "hoodCenterDistancePx": 0.112,
             "hoodTopSignedPx": -0.213,
             "bothVisibleSolesMeanDistancePx": 1.654,
             "farWristDistancePx": null,
             "candidateHeadYawDeg": 44.0
           },
           "shapeResidual": {
-            "hoodVisibleWidthDeltaPx": -0.251,
-            "hoodVisibleHeightDeltaPx": 0.305,
+            "hoodVisibleWidthDeltaPx": -6.402,
+            "hoodVisibleHeightDeltaPx": 0.28,
             "interpretation": "projected whole skinned hood bounding vs measured teal visible portion only, not strict closed shape diff"
           },
           "baselineSameStage": {
             "hoodRasterVisibleBBoxPx": [
               338.27,
-              198.841,
-              387.752,
-              217.142
+              198.163,
+              388.43,
+              216.465
             ],
             "headYawDeg": 44.0,
-            "hoodTopSignedPx": -0.159,
+            "hoodTopSignedPx": -0.837,
             "measureWarning": "baseline is rendered teal pixels; current is mesh projection, apples-to-oranges for width"
           }
         },
@@ -2519,15 +2519,15 @@
             ],
             "hood": [
               346.139,
-              198.821,
-              387.913,
-              239.99
+              198.819,
+              382.742,
+              239.963
             ],
             "cape": [
-              327.798,
-              228.933,
-              385.713,
-              277.733
+              324.653,
+              228.814,
+              382.988,
+              276.172
             ],
             "dockFarWrist": [
               393.464,
@@ -2592,26 +2592,26 @@
             "bladeBBox": null
           },
           "poseResidual": {
-            "hoodCenterDistancePx": 1.529,
-            "hoodTopSignedPx": -0.179,
+            "hoodCenterDistancePx": 1.065,
+            "hoodTopSignedPx": -0.181,
             "bothVisibleSolesMeanDistancePx": 0.992,
             "farWristDistancePx": 1.122,
             "candidateHeadYawDeg": 49.0
           },
           "shapeResidual": {
-            "hoodVisibleWidthDeltaPx": -1.226,
-            "hoodVisibleHeightDeltaPx": 0.169,
+            "hoodVisibleWidthDeltaPx": -6.397,
+            "hoodVisibleHeightDeltaPx": 0.144,
             "interpretation": "projected whole skinned hood bounding vs measured teal visible portion only, not strict closed shape diff"
           },
           "baselineSameStage": {
             "hoodRasterVisibleBBoxPx": [
-              336.915,
-              198.841,
-              387.752,
-              217.142
+              337.593,
+              198.163,
+              388.43,
+              216.465
             ],
             "headYawDeg": 49.0,
-            "hoodTopSignedPx": -0.159,
+            "hoodTopSignedPx": -0.837,
             "measureWarning": "baseline is rendered teal pixels; current is mesh projection, apples-to-oranges for width"
           }
         },
@@ -2653,15 +2653,15 @@
             ],
             "hood": [
               346.093,
-              198.852,
-              387.705,
-              239.846
+              198.851,
+              383.748,
+              239.818
             ],
             "cape": [
-              328.886,
-              228.937,
-              385.869,
-              278.206
+              326.994,
+              228.935,
+              384.228,
+              277.337
             ],
             "dockFarWrist": [
               392.939,
@@ -2726,26 +2726,26 @@
             "bladeBBox": null
           },
           "poseResidual": {
-            "hoodCenterDistancePx": 0.912,
-            "hoodTopSignedPx": -0.148,
+            "hoodCenterDistancePx": 1.092,
+            "hoodTopSignedPx": -0.149,
             "bothVisibleSolesMeanDistancePx": 1.009,
             "farWristDistancePx": null,
             "candidateHeadYawDeg": 54.0
           },
           "shapeResidual": {
-            "hoodVisibleWidthDeltaPx": -0.388,
-            "hoodVisibleHeightDeltaPx": -0.006,
+            "hoodVisibleWidthDeltaPx": -4.345,
+            "hoodVisibleHeightDeltaPx": -0.033,
             "interpretation": "projected whole skinned hood bounding vs measured teal visible portion only, not strict closed shape diff"
           },
           "baselineSameStage": {
             "hoodRasterVisibleBBoxPx": [
-              336.237,
-              198.841,
-              387.074,
-              217.142
+              336.915,
+              198.163,
+              387.752,
+              216.465
             ],
             "headYawDeg": 54.0,
-            "hoodTopSignedPx": -0.159,
+            "hoodTopSignedPx": -0.837,
             "measureWarning": "baseline is rendered teal pixels; current is mesh projection, apples-to-oranges for width"
           }
         },
@@ -2787,15 +2787,15 @@
             ],
             "hood": [
               345.96,
-              198.976,
-              387.229,
-              239.658
+              198.975,
+              385.199,
+              239.66
             ],
             "cape": [
-              330.131,
-              228.839,
-              385.922,
-              278.572
+              329.326,
+              228.838,
+              385.226,
+              278.234
             ],
             "dockFarWrist": [
               392.379,
@@ -2860,22 +2860,22 @@
             "bladeBBox": null
           },
           "poseResidual": {
-            "hoodCenterDistancePx": 0.445,
-            "hoodTopSignedPx": -0.024,
+            "hoodCenterDistancePx": 1.432,
+            "hoodTopSignedPx": -0.025,
             "bothVisibleSolesMeanDistancePx": 1.015,
             "farWristDistancePx": null,
             "candidateHeadYawDeg": 59.5
           },
           "shapeResidual": {
-            "hoodVisibleWidthDeltaPx": -0.731,
-            "hoodVisibleHeightDeltaPx": -0.318,
+            "hoodVisibleWidthDeltaPx": -2.761,
+            "hoodVisibleHeightDeltaPx": -0.315,
             "interpretation": "projected whole skinned hood bounding vs measured teal visible portion only, not strict closed shape diff"
           },
           "baselineSameStage": {
             "hoodRasterVisibleBBoxPx": [
-              334.881,
+              335.559,
               198.841,
-              385.718,
+              387.752,
               217.142
             ],
             "headYawDeg": 59.5,
@@ -3007,9 +3007,9 @@
           },
           "baselineSameStage": {
             "hoodRasterVisibleBBoxPx": [
-              334.203,
+              334.881,
               198.841,
-              383.007,
+              386.396,
               217.142
             ],
             "headYawDeg": 65.0,
@@ -3141,13 +3141,13 @@
           },
           "baselineSameStage": {
             "hoodRasterVisibleBBoxPx": [
-              334.203,
-              198.841,
-              381.652,
-              217.142
+              334.881,
+              198.163,
+              385.718,
+              216.465
             ],
             "headYawDeg": 67.5,
-            "hoodTopSignedPx": -0.159,
+            "hoodTopSignedPx": -0.837,
             "measureWarning": "baseline is rendered teal pixels; current is mesh projection, apples-to-oranges for width"
           }
         },
@@ -3278,13 +3278,13 @@
           },
           "baselineSameStage": {
             "hoodRasterVisibleBBoxPx": [
-              333.526,
-              198.841,
-              380.974,
-              217.142
+              334.881,
+              198.163,
+              383.007,
+              216.465
             ],
             "headYawDeg": 70.0,
-            "hoodTopSignedPx": -0.159,
+            "hoodTopSignedPx": -0.837,
             "measureWarning": "baseline is rendered teal pixels; current is mesh projection, apples-to-oranges for width"
           }
         },
@@ -3412,13 +3412,13 @@
           },
           "baselineSameStage": {
             "hoodRasterVisibleBBoxPx": [
-              334.203,
-              198.841,
-              381.652,
-              217.142
+              334.881,
+              198.163,
+              383.007,
+              216.465
             ],
             "headYawDeg": 69.0,
-            "hoodTopSignedPx": -0.159,
+            "hoodTopSignedPx": -0.837,
             "measureWarning": "baseline is rendered teal pixels; current is mesh projection, apples-to-oranges for width"
           }
         },
@@ -3546,13 +3546,13 @@
           },
           "baselineSameStage": {
             "hoodRasterVisibleBBoxPx": [
-              334.203,
-              198.841,
-              381.652,
-              217.142
+              334.881,
+              198.163,
+              384.363,
+              216.465
             ],
             "headYawDeg": 68.0,
-            "hoodTopSignedPx": -0.159,
+            "hoodTopSignedPx": -0.837,
             "measureWarning": "baseline is rendered teal pixels; current is mesh projection, apples-to-oranges for width"
           }
         },
@@ -3680,13 +3680,13 @@
           },
           "baselineSameStage": {
             "hoodRasterVisibleBBoxPx": [
-              334.203,
-              198.841,
-              382.329,
-              217.142
+              335.559,
+              198.163,
+              385.718,
+              216.465
             ],
             "headYawDeg": 66.5,
-            "hoodTopSignedPx": -0.159,
+            "hoodTopSignedPx": -0.837,
             "measureWarning": "baseline is rendered teal pixels; current is mesh projection, apples-to-oranges for width"
           }
         },
@@ -3814,9 +3814,9 @@
           },
           "baselineSameStage": {
             "hoodRasterVisibleBBoxPx": [
-              334.881,
+              335.559,
               198.841,
-              383.007,
+              386.396,
               217.142
             ],
             "headYawDeg": 65.0,
@@ -3951,9 +3951,9 @@
           },
           "baselineSameStage": {
             "hoodRasterVisibleBBoxPx": [
-              334.881,
+              335.559,
               198.841,
-              383.685,
+              386.396,
               217.142
             ],
             "headYawDeg": 65.0,
@@ -4088,9 +4088,9 @@
           },
           "baselineSameStage": {
             "hoodRasterVisibleBBoxPx": [
-              334.881,
+              335.559,
               198.841,
-              383.007,
+              386.396,
               217.142
             ],
             "headYawDeg": 65.0,
@@ -4273,13 +4273,13 @@
           },
           "baselineSameStage": {
             "hoodRasterVisibleBBoxPx": [
-              127.491,
-              164.481,
-              161.22,
-              180.458
+              129.266,
+              163.89,
+              161.812,
+              179.866
             ],
             "headYawDeg": 72,
-            "hoodTopSignedPx": -0.519,
+            "hoodTopSignedPx": -1.11,
             "measureWarning": "baseline is rendered teal pixels; current is mesh projection, apples-to-oranges for width"
           }
         },
@@ -4425,13 +4425,13 @@
           },
           "baselineSameStage": {
             "hoodRasterVisibleBBoxPx": [
-              125.716,
-              164.481,
-              159.445,
-              180.458
+              127.491,
+              163.89,
+              160.036,
+              179.866
             ],
             "headYawDeg": 71,
-            "hoodTopSignedPx": -0.519,
+            "hoodTopSignedPx": -1.11,
             "measureWarning": "baseline is rendered teal pixels; current is mesh projection, apples-to-oranges for width"
           }
         },
@@ -4577,13 +4577,13 @@
           },
           "baselineSameStage": {
             "hoodRasterVisibleBBoxPx": [
-              125.308,
-              165.073,
-              159.036,
-              181.05
+              127.083,
+              164.481,
+              159.628,
+              180.458
             ],
             "headYawDeg": 71,
-            "hoodTopSignedPx": 0.073,
+            "hoodTopSignedPx": -0.519,
             "measureWarning": "baseline is rendered teal pixels; current is mesh projection, apples-to-oranges for width"
           }
         },
@@ -4729,13 +4729,13 @@
           },
           "baselineSameStage": {
             "hoodRasterVisibleBBoxPx": [
-              123.308,
-              165.481,
-              157.036,
-              181.458
+              125.083,
+              164.89,
+              157.628,
+              180.866
             ],
             "headYawDeg": 72,
-            "hoodTopSignedPx": 0.481,
+            "hoodTopSignedPx": -0.11,
             "measureWarning": "baseline is rendered teal pixels; current is mesh projection, apples-to-oranges for width"
           }
         },
@@ -4881,13 +4881,13 @@
           },
           "baselineSameStage": {
             "hoodRasterVisibleBBoxPx": [
-              122.083,
-              164.481,
-              155.812,
-              180.458
+              123.858,
+              163.89,
+              156.403,
+              179.866
             ],
             "headYawDeg": 71,
-            "hoodTopSignedPx": -0.519,
+            "hoodTopSignedPx": -1.11,
             "measureWarning": "baseline is rendered teal pixels; current is mesh projection, apples-to-oranges for width"
           }
         },
@@ -5033,13 +5033,13 @@
           },
           "baselineSameStage": {
             "hoodRasterVisibleBBoxPx": [
-              122.083,
-              165.073,
-              156.403,
-              181.05
+              124.45,
+              164.481,
+              156.995,
+              180.458
             ],
             "headYawDeg": 72,
-            "hoodTopSignedPx": -0.927,
+            "hoodTopSignedPx": -1.519,
             "measureWarning": "baseline is rendered teal pixels; current is mesh projection, apples-to-oranges for width"
           }
         },
@@ -5185,13 +5185,13 @@
           },
           "baselineSameStage": {
             "hoodRasterVisibleBBoxPx": [
-              122.308,
-              164.848,
-              155.445,
-              180.825
+              124.083,
+              164.256,
+              156.036,
+              180.233
             ],
             "headYawDeg": 77,
-            "hoodTopSignedPx": -2.152,
+            "hoodTopSignedPx": -2.744,
             "measureWarning": "baseline is rendered teal pixels; current is mesh projection, apples-to-oranges for width"
           }
         },
@@ -5337,13 +5337,13 @@
           },
           "baselineSameStage": {
             "hoodRasterVisibleBBoxPx": [
-              124.083,
-              166.256,
-              156.628,
-              182.233
+              125.858,
+              165.665,
+              157.22,
+              181.642
             ],
             "headYawDeg": 78,
-            "hoodTopSignedPx": 0.256,
+            "hoodTopSignedPx": -0.335,
             "measureWarning": "baseline is rendered teal pixels; current is mesh projection, apples-to-oranges for width"
           }
         },
@@ -5489,9 +5489,9 @@
           },
           "baselineSameStage": {
             "hoodRasterVisibleBBoxPx": [
-              132.775,
+              134.551,
               167.623,
-              164.137,
+              164.729,
               183.6
             ],
             "headYawDeg": 81,
@@ -5642,12 +5642,12 @@
           "baselineSameStage": {
             "hoodRasterVisibleBBoxPx": [
               363.615,
-              225.825,
-              428.706,
-              241.802
+              222.866,
+              429.298,
+              238.843
             ],
             "headYawDeg": 102,
-            "hoodTopSignedPx": -1.175,
+            "hoodTopSignedPx": -4.134,
             "measureWarning": "baseline is rendered teal pixels; current is mesh projection, apples-to-oranges for width"
           }
         },
@@ -5793,9 +5793,9 @@
           },
           "baselineSameStage": {
             "hoodRasterVisibleBBoxPx": [
-              394.899,
+              394.308,
               221.825,
-              459.398,
+              460.582,
               237.802
             ],
             "headYawDeg": 103,
@@ -5945,9 +5945,9 @@
           },
           "baselineSameStage": {
             "hoodRasterVisibleBBoxPx": [
-              456.184,
+              455.0,
               223.499,
-              520.091,
+              521.274,
               239.476
             ],
             "headYawDeg": 102,
@@ -6097,9 +6097,9 @@
           },
           "baselineSameStage": {
             "hoodRasterVisibleBBoxPx": [
-              483.0,
+              481.225,
               223.132,
-              546.316,
+              546.907,
               239.109
             ],
             "headYawDeg": 107,
@@ -6249,13 +6249,13 @@
           },
           "baselineSameStage": {
             "hoodRasterVisibleBBoxPx": [
-              535.936,
-              217.256,
-              563.155,
-              233.233
+              536.527,
+              214.298,
+              563.747,
+              230.275
             ],
             "headYawDeg": 123,
-            "hoodTopSignedPx": 8.256,
+            "hoodTopSignedPx": 5.298,
             "measureWarning": "baseline is rendered teal pixels; current is mesh projection, apples-to-oranges for width"
           }
         },
@@ -6401,13 +6401,13 @@
           },
           "baselineSameStage": {
             "hoodRasterVisibleBBoxPx": [
-              533.835,
-              208.156,
-              563.422,
-              224.132
+              534.427,
+              200.463,
+              562.83,
+              216.44
             ],
             "headYawDeg": 152,
-            "hoodTopSignedPx": 7.156,
+            "hoodTopSignedPx": -0.537,
             "measureWarning": "baseline is rendered teal pixels; current is mesh projection, apples-to-oranges for width"
           }
         },
@@ -6553,13 +6553,13 @@
           },
           "baselineSameStage": {
             "hoodRasterVisibleBBoxPx": [
-              524.509,
-              202.38,
-              554.096,
-              218.357
+              525.101,
+              194.688,
+              553.504,
+              210.665
             ],
             "headYawDeg": 172,
-            "hoodTopSignedPx": 7.38,
+            "hoodTopSignedPx": -0.312,
             "measureWarning": "baseline is rendered teal pixels; current is mesh projection, apples-to-oranges for width"
           }
         },
@@ -6705,13 +6705,13 @@
           },
           "baselineSameStage": {
             "hoodRasterVisibleBBoxPx": [
-              511.101,
-              200.931,
-              541.279,
-              216.908
+              511.693,
+              193.238,
+              540.688,
+              209.215
             ],
             "headYawDeg": 181,
-            "hoodTopSignedPx": 5.931,
+            "hoodTopSignedPx": -1.762,
             "measureWarning": "baseline is rendered teal pixels; current is mesh projection, apples-to-oranges for width"
           }
         },
@@ -6857,13 +6857,13 @@
           },
           "baselineSameStage": {
             "hoodRasterVisibleBBoxPx": [
-              500.918,
-              198.747,
-              530.504,
-              214.724
+              501.509,
+              191.055,
+              529.912,
+              207.032
             ],
             "headYawDeg": 195,
-            "hoodTopSignedPx": 4.747,
+            "hoodTopSignedPx": -2.945,
             "measureWarning": "baseline is rendered teal pixels; current is mesh projection, apples-to-oranges for width"
           }
         },
@@ -7000,13 +7000,13 @@
           },
           "baselineSameStage": {
             "hoodRasterVisibleBBoxPx": [
-              465.266,
-              198.114,
-              498.403,
-              214.091
+              464.675,
+              192.789,
+              496.628,
+              208.766
             ],
             "headYawDeg": 256,
-            "hoodTopSignedPx": 5.114,
+            "hoodTopSignedPx": -0.211,
             "measureWarning": "baseline is rendered teal pixels; current is mesh projection, apples-to-oranges for width"
           }
         },
@@ -7145,9 +7145,9 @@
           },
           "baselineSameStage": {
             "hoodRasterVisibleBBoxPx": [
-              434.574,
+              433.39,
               200.44,
-              462.385,
+              461.202,
               216.417
             ],
             "headYawDeg": 269,
@@ -7288,13 +7288,13 @@
           },
           "baselineSameStage": {
             "hoodRasterVisibleBBoxPx": [
-              415.39,
-              198.215,
-              442.61,
-              214.192
+              414.207,
+              199.399,
+              441.427,
+              215.375
             ],
             "headYawDeg": 273,
-            "hoodTopSignedPx": -1.785,
+            "hoodTopSignedPx": -0.601,
             "measureWarning": "baseline is rendered teal pixels; current is mesh projection, apples-to-oranges for width"
           }
         },
@@ -7431,13 +7431,13 @@
           },
           "baselineSameStage": {
             "hoodRasterVisibleBBoxPx": [
-              388.923,
-              196.623,
-              416.142,
-              212.6
+              388.331,
+              197.807,
+              414.959,
+              213.784
             ],
             "headYawDeg": 273,
-            "hoodTopSignedPx": -1.377,
+            "hoodTopSignedPx": -0.193,
             "measureWarning": "baseline is rendered teal pixels; current is mesh projection, apples-to-oranges for width"
           }
         },
@@ -7576,13 +7576,13 @@
           },
           "baselineSameStage": {
             "hoodRasterVisibleBBoxPx": [
-              367.739,
-              194.215,
-              394.959,
-              210.192
+              365.964,
+              198.357,
+              393.184,
+              214.334
             ],
             "headYawDeg": 270,
-            "hoodTopSignedPx": -0.785,
+            "hoodTopSignedPx": 3.357,
             "measureWarning": "baseline is rendered teal pixels; current is mesh projection, apples-to-oranges for width"
           }
         },
@@ -7719,13 +7719,13 @@
           },
           "baselineSameStage": {
             "hoodRasterVisibleBBoxPx": [
-              338.065,
-              194.44,
-              366.468,
-              210.417
+              336.881,
+              195.623,
+              364.693,
+              211.6
             ],
             "headYawDeg": 272,
-            "hoodTopSignedPx": 2.44,
+            "hoodTopSignedPx": 3.623,
             "measureWarning": "baseline is rendered teal pixels; current is mesh projection, apples-to-oranges for width"
           }
         },
@@ -7864,13 +7864,13 @@
           },
           "baselineSameStage": {
             "hoodRasterVisibleBBoxPx": [
-              331.716,
-              198.665,
-              361.303,
-              214.642
+              330.532,
+              199.256,
+              359.527,
+              215.233
             ],
             "headYawDeg": 268,
-            "hoodTopSignedPx": 5.665,
+            "hoodTopSignedPx": 6.256,
             "measureWarning": "baseline is rendered teal pixels; current is mesh projection, apples-to-oranges for width"
           }
         },
@@ -8009,13 +8009,13 @@
           },
           "baselineSameStage": {
             "hoodRasterVisibleBBoxPx": [
-              320.45,
-              196.89,
-              351.812,
-              212.866
+              319.858,
+              196.298,
+              350.628,
+              212.275
             ],
             "headYawDeg": 247,
-            "hoodTopSignedPx": 3.89,
+            "hoodTopSignedPx": 3.298,
             "measureWarning": "baseline is rendered teal pixels; current is mesh projection, apples-to-oranges for width"
           }
         },
@@ -8052,86 +8052,86 @@
               264.7495
             ],
             "hood": [
-              343.102,
+              342.338,
               196.85,
-              370.973,
+              370.209,
               225.204
             ],
             "cape": [
-              324.307,
+              323.543,
               219.445,
-              362.176,
+              361.412,
               259.814
             ],
             "dockFarWrist": [
               340.105,
-              231.696
+              231.973
             ],
             "soles": [
               [
-                342.176,
+                338.035,
                 257.648
               ],
               [
-                365.984,
-                269.035
+                367.02,
+                268.0
               ]
             ],
             "joints": {
               "head.LOOK": [
-                353.451,
+                352.687,
                 221.063
               ],
               "chest": [
-                349.174,
+                348.41,
                 233.086
               ],
               "hips.YAW": [
-                348.583,
+                347.819,
                 248.71
               ],
               "forearm.L": [
-                336.041,
-                227.299
+                334.736,
+                228.927
               ],
               "forearm.R": [
-                351.279,
-                233.564
+                350.949,
+                233.971
               ],
               "hand.L": [
                 340.105,
-                231.696
+                231.973
               ],
               "hand.R": [
-                342.356,
-                236.64
+                342.029,
+                237.062
               ],
               "shin.L": [
-                351.421,
-                243.144
+                339.58,
+                238.339
               ],
               "shin.R": [
-                365.861,
-                251.676
+                365.08,
+                249.902
               ],
               "upper_arm.L": [
-                344.329,
-                222.111
+                342.632,
+                222.897
               ],
               "upper_arm.R": [
-                359.762,
-                227.632
+                359.422,
+                228.028
               ]
             },
             "bladeBBox": [
-              313.149,
-              238.782,
-              340.519,
-              251.414
+              312.821,
+              239.201,
+              340.191,
+              251.832
             ]
           },
           "poseResidual": {
-            "hoodCenterDistancePx": 10.332,
+            "hoodCenterDistancePx": 9.631,
             "hoodTopSignedPx": -6.15,
             "bothVisibleSolesMeanDistancePx": null,
             "farWristDistancePx": null,
@@ -8145,18 +8145,18 @@
           "authoredIKResidualWU": {
             "anchor.sole.R": 0.0,
             "anchor.sole.L": 0.0,
-            "wrist.R": 0.0322,
+            "wrist.R": 0.0236,
             "wrist.L": 0.0
           },
           "baselineSameStage": {
             "hoodRasterVisibleBBoxPx": [
-              342.468,
-              197.298,
+              343.06,
+              196.706,
               371.463,
-              213.275
+              212.683
             ],
             "headYawDeg": 193,
-            "hoodTopSignedPx": -5.702,
+            "hoodTopSignedPx": -6.294,
             "measureWarning": "baseline is rendered teal pixels; current is mesh projection, apples-to-oranges for width"
           }
         },
@@ -8198,93 +8198,93 @@
               270.7495
             ],
             "hood": [
-              348.86,
+              346.186,
               201.067,
-              376.697,
+              374.024,
               229.344
             ],
             "cape": [
-              331.898,
-              223.023,
-              368.489,
+              329.225,
+              223.024,
+              365.816,
               266.326
             ],
             "dockFarWrist": [
-              367.528,
-              238.785
+              364.301,
+              237.873
             ],
             "soles": [
               [
-                350.141,
+                336.684,
                 263.648
               ],
               [
-                376.02,
-                276.07
+                378.09,
+                274.0
               ]
             ],
             "joints": {
               "head.LOOK": [
-                360.729,
+                358.055,
                 225.123
               ],
               "chest": [
-                357.75,
+                355.076,
                 237.025
               ],
               "hips.YAW": [
-                358.113,
+                355.44,
                 253.214
               ],
               "forearm.L": [
-                359.569,
-                233.738
+                355.704,
+                234.087
               ],
               "forearm.R": [
-                375.35,
-                232.721
+                373.037,
+                235.503
               ],
               "hand.L": [
-                367.528,
-                238.785
+                364.301,
+                237.873
               ],
               "hand.R": [
                 374.984,
-                236.954
+                237.208
               ],
               "shin.L": [
-                356.003,
-                245.582
+                337.638,
+                244.934
               ],
               "shin.R": [
-                373.926,
-                260.209
+                375.025,
+                254.729
               ],
               "upper_arm.L": [
-                352.531,
-                226.166
+                347.566,
+                227.693
               ],
               "upper_arm.R": [
-                366.809,
-                231.716
+                365.324,
+                232.369
               ]
             },
             "bladeBBox": [
-              373.804,
-              204.489,
-              379.677,
-              234.153
+              373.699,
+              204.722,
+              379.614,
+              234.384
             ]
           },
           "poseResidual": {
-            "hoodCenterDistancePx": 3.951,
+            "hoodCenterDistancePx": 2.287,
             "hoodTopSignedPx": -0.933,
-            "bothVisibleSolesMeanDistancePx": 15.195,
+            "bothVisibleSolesMeanDistancePx": 9.341,
             "farWristDistancePx": null,
             "candidateHeadYawDeg": 172
           },
           "shapeResidual": {
-            "hoodVisibleWidthDeltaPx": -1.163,
+            "hoodVisibleWidthDeltaPx": -1.162,
             "hoodVisibleHeightDeltaPx": 6.277,
             "interpretation": "projected whole skinned hood bounding vs measured teal visible portion only, not strict closed shape diff"
           },
@@ -8292,17 +8292,17 @@
             "anchor.sole.R": 0.0,
             "anchor.sole.L": 0.0,
             "wrist.R": 0.0,
-            "wrist.L": 0.1021
+            "wrist.L": 0.1805
           },
           "baselineSameStage": {
             "hoodRasterVisibleBBoxPx": [
-              347.918,
-              201.523,
+              348.509,
+              200.931,
               375.729,
-              217.499
+              216.908
             ],
             "headYawDeg": 172,
-            "hoodTopSignedPx": -0.477,
+            "hoodTopSignedPx": -1.069,
             "measureWarning": "baseline is rendered teal pixels; current is mesh projection, apples-to-oranges for width"
           }
         },
@@ -8342,86 +8342,86 @@
               274.7495
             ],
             "hood": [
-              336.411,
+              335.562,
               205.719,
-              364.316,
+              363.467,
               233.819
             ],
             "cape": [
-              310.565,
+              309.716,
               227.376,
-              352.759,
+              351.91,
               266.091
             ],
             "dockFarWrist": [
               342.316,
-              246.305
+              246.582
             ],
             "soles": [
               [
-                335.07,
+                330.93,
                 270.754
               ],
               [
-                366.125,
-                279.216
+                369.231,
+                278.181
               ]
             ],
             "joints": {
               "head.LOOK": [
-                346.692,
+                345.843,
                 229.643
               ],
               "chest": [
-                340.869,
+                340.02,
                 240.943
               ],
               "hips.YAW": [
-                341.318,
+                340.469,
                 258.931
               ],
               "forearm.L": [
-                336.441,
-                239.303
+                335.425,
+                240.747
               ],
               "forearm.R": [
-                358.918,
-                242.65
+                359.804,
+                243.493
               ],
               "hand.L": [
                 342.316,
-                246.305
+                246.582
               ],
               "hand.R": [
-                365.512,
-                249.054
+                366.362,
+                249.972
               ],
               "shin.L": [
-                341.145,
-                255.298
+                326.703,
+                251.801
               ],
               "shin.R": [
-                359.745,
-                261.626
+                360.344,
+                258.988
               ],
               "upper_arm.L": [
-                338.933,
-                229.724
+                336.514,
+                230.858
               ],
               "upper_arm.R": [
-                350.479,
-                236.646
+                351.37,
+                237.484
               ]
             },
             "bladeBBox": [
-              367.449,
-              250.708,
-              392.529,
-              267.424
+              368.311,
+              251.607,
+              393.389,
+              268.325
             ]
           },
           "poseResidual": {
-            "hoodCenterDistancePx": 12.324,
+            "hoodCenterDistancePx": 11.545,
             "hoodTopSignedPx": 3.719,
             "bothVisibleSolesMeanDistancePx": null,
             "farWristDistancePx": null,
@@ -8435,18 +8435,18 @@
           "authoredIKResidualWU": {
             "anchor.sole.R": 0.0,
             "anchor.sole.L": 0.0,
-            "wrist.R": 0.1779,
+            "wrist.R": 0.1521,
             "wrist.L": 0.0
           },
           "baselineSameStage": {
             "hoodRasterVisibleBBoxPx": [
-              343.794,
-              207.298,
-              373.38,
-              223.275
+              336.101,
+              205.523,
+              364.504,
+              221.499
             ],
-            "headYawDeg": 153,
-            "hoodTopSignedPx": 5.298,
+            "headYawDeg": 149,
+            "hoodTopSignedPx": 3.523,
             "measureWarning": "baseline is rendered teal pixels; current is mesh projection, apples-to-oranges for width"
           }
         },
@@ -8488,93 +8488,93 @@
               269.7495
             ],
             "hood": [
-              336.791,
+              338.277,
               198.692,
-              364.684,
+              366.169,
               226.947
             ],
             "cape": [
-              319.871,
+              321.356,
               221.231,
-              357.04,
+              358.525,
               263.53
             ],
             "dockFarWrist": [
-              341.262,
-              243.414
+              341.339,
+              244.096
             ],
             "soles": [
               [
-                327.93,
+                324.824,
                 268.859
               ],
               [
-                363.125,
-                275.07
+                373.477,
+                268.859
               ]
             ],
             "joints": {
               "head.LOOK": [
-                347.938,
+                349.424,
                 222.809
               ],
               "chest": [
-                344.426,
+                345.912,
                 234.914
               ],
               "hips.YAW": [
-                344.491,
+                345.977,
                 252.285
               ],
               "forearm.L": [
-                339.2,
-                234.192
+                339.682,
+                234.79
               ],
               "forearm.R": [
-                361.955,
-                234.797
+                365.435,
+                237.397
               ],
               "hand.L": [
-                341.262,
-                243.414
+                341.339,
+                244.096
               ],
               "hand.R": [
                 357.949,
-                240.778
+                241.032
               ],
               "shin.L": [
-                337.018,
-                258.111
+                331.19,
+                253.186
               ],
               "shin.R": [
-                361.722,
-                256.58
+                365.181,
+                250.355
               ],
               "upper_arm.L": [
-                338.93,
-                224.167
+                339.864,
+                224.745
               ],
               "upper_arm.R": [
-                354.612,
-                229.195
+                358.771,
+                230.346
               ]
             },
             "bladeBBox": [
-              355.23,
-              243.355,
-              357.651,
-              273.319
+              354.205,
+              243.598,
+              357.161,
+              273.575
             ]
           },
           "poseResidual": {
-            "hoodCenterDistancePx": 5.09,
+            "hoodCenterDistancePx": 6.38,
             "hoodTopSignedPx": 1.692,
-            "bothVisibleSolesMeanDistancePx": 13.187,
+            "bothVisibleSolesMeanDistancePx": 6.571,
             "farWristDistancePx": null,
             "candidateHeadYawDeg": 190
           },
           "shapeResidual": {
-            "hoodVisibleWidthDeltaPx": 0.893,
+            "hoodVisibleWidthDeltaPx": 0.892,
             "hoodVisibleHeightDeltaPx": 2.255,
             "interpretation": "projected whole skinned hood bounding vs measured teal visible portion only, not strict closed shape diff"
           },
@@ -8582,17 +8582,17 @@
             "anchor.sole.R": 0.0,
             "anchor.sole.L": 0.0,
             "wrist.R": 0.0,
-            "wrist.L": 0.0246
+            "wrist.L": 0.0148
           },
           "baselineSameStage": {
             "hoodRasterVisibleBBoxPx": [
-              335.468,
-              198.747,
+              336.651,
+              198.156,
               365.055,
-              214.724
+              214.132
             ],
-            "headYawDeg": 194,
-            "hoodTopSignedPx": 1.747,
+            "headYawDeg": 190,
+            "hoodTopSignedPx": 1.156,
             "measureWarning": "baseline is rendered teal pixels; current is mesh projection, apples-to-oranges for width"
           }
         }

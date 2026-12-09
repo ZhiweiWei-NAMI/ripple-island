@@ -65,6 +65,23 @@ for frame in (60,71,76,82,88):
     v=(rig.pose.bones['chest'].matrix@before).to_quaternion()@Vector((0,0,1))
     tilts.append(round(math.degrees(math.acos(max(-1,min(1,v.z)))),2))
 assert max(tilts)-min(tilts)>28,tilts
+
+# Inspect saved paper control frames, not a proof from the generated shapes alone:
+# all three actions keep one rig; only dock cues deform the far brim.
+rig.animation_data.action=act[0]
+pkeys=[]
+wh=[]
+for sm in [0,7,12,16,23,29]:
+    scene.frame_set(sm+1)
+    deck=bpy.data.objects.get('Hood • open sculpted wrap').data.shape_keys.key_blocks['Far rim rolls behind face']
+    pkeys.append(round(deck.value,5))
+    wh.append(round(rig.pose.bones['cape.drape'].location.length,6))
+assert pkeys==[0,0,.44,.95,0,0],pkeys
+assert wh[2]>.10 and wh[3]>.09 and wh[0]==wh[-1]==0,wh
+rig.animation_data.action=are[0]
+scene.frame_set(76)
+assert deck.value==0,deck.value
+
 back_yaws=[]
 sole_heights=[]
 for index in range(14,18):
@@ -94,4 +111,4 @@ spans=[((v-u+360+180)%360)-180 for u,v in zip(blade_angles,blade_angles[1:])]
 assert min(spans)>20 and sum(spans)>150,(blade_angles,spans)
 print('RIPPLE_RIG_AUDIT '+json.dumps({'status':'PASS','blender':bpy.app.version_string,'bones':len(names),
    'skinnedMeshes':len(skinned),'accessoryMeshes':len(sockets),'capeWeightedBones':len(cape.vertex_groups),
-   'arenaFacingBackF14to17_deg':back_yaws,'arenaBothSolesF16F17_WU':sole_heights,'arenaSwordArcF26to29_deg':blade_angles,'dockActionFrames':30,'arenaActionFrames':30,'arenaTorsoTiltsF00_11_16_22_28_deg':tilts,'facingFrames':8,'headAnglesF07_F14_F23_deg':yaw,'soleDriftWorld':{'ground':eps,'soleR':fixed,'soleL':free}}))
+   'arenaFacingBackF14to17_deg':back_yaws,'arenaBothSolesF16F17_WU':sole_heights,'arenaSwordArcF26to29_deg':blade_angles,'dockBrimFoldF00_07_12_16_23_29':pkeys,'dockDrapeShiftNormF00_07_12_16_23_29':wh,'dockActionFrames':30,'arenaActionFrames':30,'arenaTorsoTiltsF00_11_16_22_28_deg':tilts,'facingFrames':8,'headAnglesF07_F14_F23_deg':yaw,'soleDriftWorld':{'ground':eps,'soleR':fixed,'soleL':free}}))

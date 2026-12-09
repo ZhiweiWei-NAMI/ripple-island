@@ -1,0 +1,311 @@
+{
+  "version": "hero-fit-v4",
+  "status": "HOLD",
+  "sameScaleAndRoute": true,
+  "shoePreserveAll30": true,
+  "maxSoleHeightDeltaWorld": 0.0,
+  "f22UnchangedShoePx": 0.0,
+  "f22UnchangedShinPx": 0.0,
+  "fitCuesNotValidation": [
+    {
+      "frame": 12,
+      "kind": "cape",
+      "confidence": "B",
+      "scanY": 258,
+      "sourcePx": 327,
+      "v3Px": 336.915,
+      "v4Px": 325.392,
+      "v3ErrorPx": 9.915,
+      "v4ErrorPx": 1.608,
+      "deltaErrorPx": -8.307
+    },
+    {
+      "frame": 16,
+      "kind": "hood",
+      "confidence": "B",
+      "scanY": 223,
+      "sourcePx": 375,
+      "v3Px": 387.074,
+      "v4Px": 372.162,
+      "v3ErrorPx": 12.074,
+      "v4ErrorPx": 2.838,
+      "deltaErrorPx": -9.236
+    },
+    {
+      "frame": 27,
+      "kind": "knee-left",
+      "confidence": "C",
+      "sourcePx": [
+        328,
+        244
+      ],
+      "v3Px": [
+        356.003,
+        245.582
+      ],
+      "v4Px": [
+        337.638,
+        244.934
+      ],
+      "v3ErrorPx": 28.048,
+      "v4ErrorPx": 9.683,
+      "deltaErrorPx": -18.365
+    },
+    {
+      "frame": 29,
+      "kind": "knee-right",
+      "confidence": "B",
+      "sourcePx": [
+        374,
+        250
+      ],
+      "v3Px": [
+        361.722,
+        256.58
+      ],
+      "v4Px": [
+        365.181,
+        250.355
+      ],
+      "v3ErrorPx": 13.93,
+      "v4ErrorPx": 8.826,
+      "deltaErrorPx": -5.104
+    }
+  ],
+  "heldOutCues": [
+    {
+      "frame": 6,
+      "kind": "hood",
+      "confidence": "A",
+      "scanY": 227,
+      "sourcePx": 375.0,
+      "v3Px": 372.84,
+      "v4Px": 372.84,
+      "v3ErrorPx": 2.16,
+      "v4ErrorPx": 2.16,
+      "deltaErrorPx": 0.0,
+      "mode": "pre-declared fixed source color sampling"
+    },
+    {
+      "frame": 9,
+      "kind": "cape",
+      "confidence": "D",
+      "scanY": 267,
+      "sourcePx": null,
+      "v3Px": 338.27,
+      "v4Px": 338.27,
+      "v3ErrorPx": null,
+      "v4ErrorPx": null,
+      "deltaErrorPx": null,
+      "mode": "pre-declared fixed source color sampling",
+      "reason": "color boundary ambiguous or touches predetermined window; no score"
+    },
+    {
+      "frame": 11,
+      "kind": "cape",
+      "confidence": "D",
+      "scanY": 264,
+      "sourcePx": null,
+      "v3Px": 335.559,
+      "v4Px": 331.492,
+      "v3ErrorPx": null,
+      "v4ErrorPx": null,
+      "deltaErrorPx": null,
+      "mode": "pre-declared fixed source color sampling",
+      "reason": "color boundary ambiguous or touches predetermined window; no score"
+    },
+    {
+      "frame": 13,
+      "kind": "cape",
+      "confidence": "D",
+      "scanY": 255,
+      "sourcePx": null,
+      "v3Px": 334.203,
+      "v4Px": 319.291,
+      "v3ErrorPx": null,
+      "v4ErrorPx": null,
+      "deltaErrorPx": null,
+      "mode": "pre-declared fixed source color sampling",
+      "reason": "color boundary ambiguous or touches predetermined window; no score"
+    },
+    {
+      "frame": 14,
+      "kind": "hood",
+      "confidence": "A",
+      "scanY": 227,
+      "sourcePx": 368.0,
+      "v3Px": 385.718,
+      "v4Px": 371.484,
+      "v3ErrorPx": 17.718,
+      "v4ErrorPx": 3.484,
+      "deltaErrorPx": -14.234,
+      "mode": "pre-declared fixed source color sampling"
+    },
+    {
+      "frame": 18,
+      "kind": "cape",
+      "confidence": "D",
+      "scanY": 262,
+      "sourcePx": null,
+      "v3Px": 330.814,
+      "v4Px": 326.07,
+      "v3ErrorPx": null,
+      "v4ErrorPx": null,
+      "deltaErrorPx": null,
+      "mode": "pre-declared fixed source color sampling",
+      "reason": "color boundary ambiguous or touches predetermined window; no score"
+    },
+    {
+      "frame": 18,
+      "kind": "hood",
+      "confidence": "A",
+      "scanY": 219,
+      "sourcePx": 375.0,
+      "v3Px": 387.074,
+      "v4Px": 370.128,
+      "v3ErrorPx": 12.074,
+      "v4ErrorPx": 4.872,
+      "deltaErrorPx": -7.202,
+      "mode": "pre-declared fixed source color sampling"
+    },
+    {
+      "frame": 23,
+      "kind": "hood",
+      "confidence": "B",
+      "scanY": 234,
+      "sourcePx": 376.0,
+      "v3Px": 381.652,
+      "v4Px": 381.652,
+      "v3ErrorPx": 5.652,
+      "v4ErrorPx": 5.652,
+      "deltaErrorPx": 0.0,
+      "mode": "pre-declared fixed source color sampling"
+    },
+    {
+      "frame": 25,
+      "kind": "knee-left",
+      "confidence": "B",
+      "sourcePx": [
+        332,
+        242
+      ],
+      "v3Px": [
+        329.219,
+        240.858
+      ],
+      "v4Px": [
+        329.219,
+        240.858
+      ],
+      "v3ErrorPx": 3.006,
+      "v4ErrorPx": 3.006,
+      "deltaErrorPx": 0.0
+    },
+    {
+      "frame": 26,
+      "kind": "visible-forearm-right",
+      "confidence": "C",
+      "sourcePx": [
+        351,
+        241
+      ],
+      "v3Px": [
+        348.739,
+        234.44
+      ],
+      "v4Px": [
+        348.82,
+        234.709
+      ],
+      "v3ErrorPx": 6.939,
+      "v4ErrorPx": 6.658,
+      "deltaErrorPx": -0.281
+    }
+  ],
+  "heldOutAorBStats": {
+    "count": 5,
+    "v3MedianErrPx": 5.652,
+    "v4MedianErrPx": 3.484,
+    "improved": 2,
+    "worsened": 0
+  },
+  "relativeMotionContinuity": {
+    "shin.L": {
+      "transitionsF24ToF29BeforePx": [
+        5.395,
+        13.264,
+        5.675,
+        6.01,
+        7.894
+      ],
+      "transitionsF24ToF29AfterPx": [
+        5.395,
+        3.773,
+        10.958,
+        3.533,
+        9.84
+      ],
+      "beforePeakPx": 13.264,
+      "afterPeakPx": 10.958
+    },
+    "shin.R": {
+      "transitionsF24ToF29BeforePx": [
+        9.328,
+        11.183,
+        2.7,
+        2.84,
+        4.977
+      ],
+      "transitionsF24ToF29AfterPx": [
+        9.328,
+        11.642,
+        1.506,
+        1.701,
+        8.638
+      ],
+      "beforePeakPx": 11.183,
+      "afterPeakPx": 11.642
+    },
+    "upper_arm.L": {
+      "transitionsF24ToF29BeforePx": [
+        2.645,
+        6.561,
+        2.102,
+        0.744,
+        3.048
+      ],
+      "transitionsF24ToF29AfterPx": [
+        2.645,
+        5.833,
+        4.241,
+        2.119,
+        6.447
+      ],
+      "beforePeakPx": 6.561,
+      "afterPeakPx": 6.447
+    },
+    "upper_arm.R": {
+      "transitionsF24ToF29BeforePx": [
+        9.513,
+        11.084,
+        2.736,
+        3.457,
+        7.542
+      ],
+      "transitionsF24ToF29AfterPx": [
+        9.513,
+        11.17,
+        3.514,
+        1.467,
+        10.618
+      ],
+      "beforePeakPx": 11.084,
+      "afterPeakPx": 11.17
+    }
+  },
+  "scopeNotes": [
+    "C is low-confidence contact/silhouette; do not pool C or D as acceptance points.",
+    "C/D is not precise sword trace; the original weapon/flash is not used in pose solve.",
+    "Sources remain private. All rescaling/camera/crop locks match V3. No original color plate baked into actor atlas."
+  ]
+}

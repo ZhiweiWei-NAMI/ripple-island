@@ -34,7 +34,7 @@ FOOT=[
  (15,6,-14,3,0,0),(13,5,-15,3,0,0),(13,4,-12,-5,.022,0),
  (21,-1,-9,-4,.033,0),(23,0,-20,-2,.057,0),(23,0,-25,-2,.066,0),
  (25,3,-32,2,.041,0),(24,2,-24,-2,.058,0),(23,3,-20,-3,.052,0),(15,4,-11,-6,.041,0),
- (13,5,-10,-6,0,0),(14,6,-11,-6,0,0),(17,6,-13,-3,.024,0),(17,6,-17,0,0,0)
+ (14,4,-14,-6,0,0),(16,4,-24,-6,0,0),(20,5,-17,-3,.024,0),(27,0,-20,0,0,0)
 ]
 # Right-hand and left wrist offsets in source *projected X* from ground, desired z body fractions,
 # blade angle in image x-right,y-down coordinates. Values guide an original mesh; not truth under flash.

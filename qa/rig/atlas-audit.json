@@ -4,15 +4,15 @@
   "arenaTimeSamples": 30,
   "realFacings": 8,
   "cellPx": [
-    122,
+    125,
     130
   ],
   "sha256": {
-    "turn": "80a3d7611a3681792064d08c0f4dd2ec35d73255446f3dcdbee062391d049fac",
-    "facing": "e11cc04eb9dd75dbc1f45272283ade2c6581e2a772a88fdbe18f2b2aa58156ca",
-    "arena": "4c4b526494faad8eab971cc76c7a4ab9116c7da2d98f53424694a412efb07232"
+    "turn": "b2c5837e57dffb06a75844e5a6948dc16ff621c98633985c97dc6f3ab4835a7a",
+    "facing": "a2bde8538ba2267030161219ee2bdea7126d93b2c581527c27baa98c421be6a8",
+    "arena": "7603df7e64a6a82403b51e2fab3e0c776abe8b931b39fe5f2d225084d2a68066"
   },
-  "atlasBytes": 258364,
+  "atlasBytes": 259290,
   "protectedPxGutter": 2,
   "keyHeadTorsoAnglesDeg": [
     [
@@ -29,12 +29,12 @@
     ]
   ],
   "plantedSoleMaxDriftPx": 0.0,
-  "startEndPerceptuallyDifferentPixels": 1,
-  "dockOpaquePixelsAtStart": 4842,
+  "startEndPerceptuallyDifferentPixels": 20,
+  "dockOpaquePixelsAtStart": 4843,
   "nonMirroredDifferentPixels": [
-    2668,
-    2200,
-    1772
+    3479,
+    2890,
+    2598
   ],
   "singleFileExactWebPBytes": true
 }

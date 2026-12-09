@@ -75,6 +75,7 @@ DATA = bpy.data.armatures.new('Courier — 30 bone paper rig')
 RIG = bpy.data.objects.new('Courier / edit or pose me', DATA)
 RIGC.objects.link(RIG)
 RIG.show_in_front = True
+RIG['hood_fold_v4'] = 0.0
 DATA.display_type = 'OCTAHEDRAL'
 bpy.context.view_layer.objects.active = RIG
 RIG.select_set(True)
@@ -538,6 +539,38 @@ for obj in SKIN.objects:
             v.co.z=1.383+(v.co.z-1.383)*.912
         obj.data.update()
 
+
+# A local wrap seam bows away from the far cheek as the head swings open.
+# A mesh shape control actually moves the outer cap and the lip; it does
+# not recolor visible pixels and is zero for the other authored actions.
+for name in ('Hood • open sculpted wrap','Hood • narrow deckled binding'):
+    hood_local=bpy.data.objects.get(name)
+    assert hood_local
+    basis=hood_local.shape_key_add(name='Bind paper')
+    folded=hood_local.shape_key_add(name='Far rim rolls behind face')
+    for v,k in zip(basis.data,folded.data):
+        px,py,pz=v.co
+        m=min(1,max(0,(px-.015)/.26))
+        c=min(1,max(0,(.16-py)/.30))
+        z=min(1,max(0,(.33-abs(pz-1.695))/.20))
+        w=m*c*z
+        k.co.x-=.208*w
+        k.co.y+=.135*w
+        k.co.z-=.010*w
+        # Second and last V4 brim pass. The front-visible cheek rim is
+        # extended toward the central face as the opposite lip tucks away.
+        # Both sides physically move; don't tune the near mask by recolor.
+        near=min(1,max(0,(-px-.018)/.204))*c*c*z
+        k.co.x+=.145*near
+        k.co.y-=.179*near
+        k.co.z+=.007*near
+    curve_driver=folded.driver_add('value').driver
+    curve_driver.type='SCRIPTED'
+    var=curve_driver.variables.new();var.name='fold';var.type='SINGLE_PROP'
+    var.targets[0].id=RIG
+    var.targets[0].data_path='["hood_fold_v4"]'
+    curve_driver.expression='fold'
+
 def bone_attach(obj, name):
     # A real rigid socket attachment, independent of chest/hat skin weighting.
     world = obj.matrix_world.copy()
@@ -663,6 +696,7 @@ def rotation(name,yaw=0,pitch=0,roll=0):
     pb.rotation_quaternion=inv @ rot @ inv.inverted()
 
 def reset():
+    RIG['hood_fold_v4']=0.0
     for pb in B:
         pb.rotation_quaternion=(1,0,0,0)
         pb.location=(0,0,0)
@@ -673,6 +707,13 @@ def stagger():
     for side,delta in (('L',-.061),('R',.048)):
         b=B['thigh.'+side]
         b.location=b.bone.matrix_local.to_quaternion().inverted() @ Vector((0,delta,0))
+
+def dock_flow(f):
+    # Tension gradually arrives from the same wind side. The weighted
+    # lower drape and near tip move at different phases.
+    gust=(0,0,0,0,0,0,0,0,0,0,.06,.29,.79,1,1,.88,.67,.48,.32,.19,.08,0,0,0,0,0,0,0,0,0)[f]
+    fold=(0,0,0,0,0,0,0,0,0,0,.12,.20,.44,.63,.76,.86,.95,.85,.70,.48,.19,0,0,0,0,0,0,0,0,0)[f]
+    return gust,fold
 
 def turn_pose(f, offset=0.0):
     reset()
@@ -696,6 +737,16 @@ def turn_pose(f, offset=0.0):
     rotation('forearm.L',pitch=-4+3*reveal,roll=-1+2*reveal)
     rotation('forearm.R',pitch=-2+follow*.17,roll=1)
     rotation('foot.L',pitch=-heel*.65)
+    gust,fold=dock_flow(f)
+    RIG['hood_fold_v4']=float(fold)
+    windbasis=Quaternion(Vector((0,0,1)),q(torso+68+offset))
+    bpy.context.view_layer.update()
+    shift_world('cape.drape',windbasis@Vector((-.052*gust,.156*gust,.080*gust)))
+    bpy.context.view_layer.update()
+    shift_world('cape.hem',windbasis@Vector((-.020*gust,.054*gust,.035*gust)))
+    bpy.context.view_layer.update()
+    shift_world('cape.tip.R',windbasis@Vector((-.040*gust,.041*gust,.012*gust)))
+    bpy.context.view_layer.update()
     # Far sleeve continues downward through the collar. Fit nearest plausible
     # 3-D wrist to the manually exposed 2-D one, with exact per-clip projection.
     B['upper_arm.L'].scale=(.94,1.56,.94)
@@ -711,7 +762,7 @@ def turn_pose(f, offset=0.0):
     wrist=wp+Vector((targetx-wp.x,0,0)) + DOW*(targety-DOW.dot(wp)) + DEPTH*(-.017)
     ww=chain('upper_arm.L','forearm.L',wrist,(.15,-.04,-1))
     rotation('hand.L',pitch=-7)
-    return {'farWristFitWU':ww,'hipsYawDeg':68+offset,'torsoYawDeg':round(torso+68+offset,4),'headYawDeg':round(head+torso+68+offset,4),
+    return {'capeGustV4':gust,'hoodFoldV4':fold,'farWristFitWU':ww,'hipsYawDeg':68+offset,'torsoYawDeg':round(torso+68+offset,4),'headYawDeg':round(head+torso+68+offset,4),
             'wind':round(wind,5)}
 
 def direction_pose(yaw):
@@ -729,11 +780,12 @@ def direction_pose(yaw):
     return {'hipsYawDeg':yaw,'torsoYawDeg':yaw,'headYawDeg':yaw,'wind':0.0}
 
 def key_bound_pose(frame):
+    RIG.keyframe_insert(data_path='["hood_fold_v4"]',frame=frame,group='Paper hood')
     for pb in B:
         if pb.name.startswith(('root.','anchor.','mount.')):
             continue
         pb.keyframe_insert('rotation_quaternion',frame=frame,group=pb.name)
-        if pb.name.startswith(('thigh.','hips.','spine','chest','head.LOOK','upper_arm.')):
+        if pb.name.startswith(('thigh.','hips.','spine','chest','head.LOOK','upper_arm.','cape.')):
             pb.keyframe_insert('location',frame=frame,group=pb.name)
         if pb.name in ('head.LOOK','cape.shoulder','hips.YAW') or pb.name.startswith(('thigh.','shin.','upper_arm.','forearm.')):
             pb.keyframe_insert('scale',frame=frame,group=pb.name)
@@ -820,6 +872,7 @@ def battle(i):
         basez-=.054
     if i==28:
         hy=-.025
+    hx+= {26:-.018,27:-.063,28:-.020,29:.035}.get(i,0)
     set_pos_world_axes('hips.YAW',(hx,hy,basez))
     bpy.context.view_layer.update()
     shift_world('spine',Vector((max(-.087,min(.087,dx*.27/41)),0,axial[0]))+DOW*max(-.085,min(.085,dy*.38/41)))
@@ -869,10 +922,27 @@ def battle(i):
             bend=front*.48+Vector((0,.29,.68))
         if i==22 and side=='L':
             bend=front*.90+Vector((-.18,-.16,.021))
+        if side=='L' and 26<=i<=29:
+            # Evidence is a dark turn in the front leg, not the exact
+            # source knee position. Guide the bending plane with a gentle arc.
+            left_k={26:.35,27:1.05,28:.50,29:.22}[i]
+            bend=front*.40+Vector((-left_k,.15,.025))
+        if side=='R' and 27<=i<=29:
+            right_k={27:.35,28:.67,29:1.08}[i]
+            bend=front*.39+Vector((right_k,-.16,.07))
         e=chain('thigh.'+side,'shin.'+side,ank,bend)
         force_world(foot,angle@B[foot].bone.matrix_local.to_quaternion())
         bpy.context.view_layer.update()
         error[anchor]=round((B[anchor].head-wish).length,5)
+    if 26<=i<=29:
+        left_shift={26:.022,27:.054,28:.037,29:.013}[i]
+        right_shift={26:.010,27:.028,28:.041,29:.063}[i]
+        # Bend shoulders from actual attachment stations. All weapon angles
+        # remain authored in V3; this is not a newly 'recovered' source blade.
+        shift_world('upper_arm.L',Vector((-left_shift,-.012,-left_shift*.65)))
+        bpy.context.view_layer.update()
+        shift_world('upper_arm.R',Vector((right_shift,-.011,-right_shift*.40)))
+        bpy.context.view_layer.update()
     rx,rz,lx,lz,blade=row['wrist']
     for side,x,z in [('R',rx,rz),('L',lx,lz)]:
         # A depth regularizer keeps occluded wrists near their own side instead
