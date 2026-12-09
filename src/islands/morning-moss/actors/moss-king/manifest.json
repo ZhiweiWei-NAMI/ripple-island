@@ -1,0 +1,77 @@
+{
+  "schema": "ripple.asset-manifest.v1",
+  "id": "moss-king",
+  "assetId": "A012",
+  "look": "moss-king",
+  "labelZh": "苔跳王·大团子",
+  "labelEn": "Moss King",
+  "island": "morning-moss",
+  "category": "boss",
+  "owner": "gemini-collaborator",
+  "license": "MIT / Project-Original (ZhiweiWei-NAMI/ripple-island)",
+  "sourceUrl": "https://github.com/ZhiweiWei-NAMI/ripple-island/tree/main/src/islands/morning-moss/actors/moss-king",
+  "entry": "./index.ts",
+  "adapterAbi": "ripple.actor/v1",
+  "triangles": 2658,
+  "surfaceTriangles": 1762,
+  "cutEdgeTriangles": 784,
+  "weakCoreTriangles": 112,
+  "vertices": 7974,
+  "bones": 27,
+  "boneBreakdown": {
+    "total": 27,
+    "groundRootBones": 1,
+    "deformSkinnedBones": 26,
+    "description": "27 根骨骼：1 根地面根骨 (ground) + 26 根变形蒙皮骨"
+  },
+  "materials": 3,
+  "drawCalls": 3,
+  "skinnedMeshes": 3,
+  "runtimeBytes": 48899,
+  "sourceBytes": 107861,
+  "dimensionsMeters": {
+    "width": 2.9165,
+    "height": 2.4113,
+    "depth": 1.9365
+  },
+  "clips": [
+    "idle",
+    "move",
+    "turn",
+    "chargeLeap",
+    "attackLeap",
+    "chargeSweep",
+    "attackSweep",
+    "hit",
+    "guardBreak",
+    "recover",
+    "defeat"
+  ],
+  "sockets": [
+    "ground",
+    "soleL",
+    "soleR",
+    "palmL",
+    "palmR",
+    "strike",
+    "weak",
+    "head",
+    "crownTop",
+    "bellyCenter"
+  ],
+  "engineAnchors": [
+    "moss.foe.<entityId>.strike",
+    "moss.foe.<entityId>.weak",
+    "moss.foe.<entityId>.head",
+    "moss.foe.<entityId>.ground"
+  ],
+  "verification": {
+    "verifyActorPassed": true,
+    "tscNoEmitPassed": true,
+    "interPartMeshIntersections": 0,
+    "coplanarOverlapPairs": 0,
+    "minSkinnedYAcrossAllClips": 0.0,
+    "maxUprightStanceSoleY": 0.0,
+    "bidirectionalSweepSupported": true
+  }
+}
