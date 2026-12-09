@@ -1,0 +1,505 @@
+{
+  "schema": "ripple.webgl-actor-asset.v1",
+  "id": "red-fox",
+  "displayName": "枫叶双灵·红狐",
+  "island": "red-maple",
+  "category": "boss",
+  "coordinateSystem": {
+    "up": "+Y",
+    "forward": "+Z",
+    "right": "+X",
+    "groundY": 0,
+    "unit": "meter"
+  },
+  "palette": {
+    "paperWhiteEdge": "#FAF6EE",
+    "crimsonPrimary": "#B84A39",
+    "crimsonBright": "#C85A48",
+    "crimsonShade": "#8F3326",
+    "crimsonDeepBract": "#9E382B",
+    "ankleBurgundy": "#78281E",
+    "ankleBurgundyDeep": "#631F17",
+    "mantleOrangeRed": "#DC6A40",
+    "mantleOrangeBright": "#EA7E52",
+    "mantleOrangeShade": "#B64D2A",
+    "creamCutout": "#F5ECD8",
+    "creamRuff": "#F4EAD5",
+    "creamRuffShade": "#E2D3B8",
+    "creamRightFrontPaw": "#F2E6CE",
+    "coralRedPaw": "#CC634D",
+    "coralPawShade": "#9E402E",
+    "mapleGoldEmblem": "#ECC053",
+    "mapleGoldShade": "#CA962E",
+    "eyeWarmIvory": "#FAF3DC",
+    "noseInkBrown": "#2D2726",
+    "weakCoreGoldBright": "#FFE394",
+    "weakCoreAmber": "#FFB636",
+    "weakCoreEmber": "#DF6E1E",
+    "telegraphRim": "#FF8826",
+    "hitFlashTint": "#FFFDF7"
+  },
+  "proportions": {
+    "shoulderHeight": 0.74,
+    "earTipHeight": 1.09,
+    "tailApexHeight": 1.32,
+    "bodyLength": 1.32,
+    "chestHalfWidth": 0.175,
+    "pelvisHalfWidth": 0.155,
+    "paperEdgeThickness": 0.011,
+    "foreUpperLength": 0.262,
+    "foreLowerLength": 0.252,
+    "hindUpperLength": 0.258,
+    "hindLowerLength": 0.246,
+    "pawAnkleHeight": 0.052,
+    "pawHalfWidth": 0.056,
+    "pawLength": 0.118,
+    "stanceFrontX": 0.152,
+    "stanceFrontZ": 0.245,
+    "stanceHindX": 0.146,
+    "stanceHindZ": -0.255
+  },
+  "bones": [
+    {
+      "name": "root_ground",
+      "parent": null,
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "body_pelvis",
+      "parent": "root_ground",
+      "position": [
+        0.0,
+        0.49,
+        -0.17
+      ]
+    },
+    {
+      "name": "spine_chest",
+      "parent": "body_pelvis",
+      "position": [
+        0.0,
+        0.055,
+        0.35
+      ]
+    },
+    {
+      "name": "neck",
+      "parent": "spine_chest",
+      "position": [
+        0.0,
+        0.125,
+        0.125
+      ]
+    },
+    {
+      "name": "head",
+      "parent": "neck",
+      "position": [
+        0.0,
+        0.105,
+        0.095
+      ]
+    },
+    {
+      "name": "jaw",
+      "parent": "head",
+      "position": [
+        0.0,
+        -0.052,
+        0.068
+      ]
+    },
+    {
+      "name": "ear_l",
+      "parent": "head",
+      "position": [
+        0.088,
+        0.118,
+        -0.018
+      ]
+    },
+    {
+      "name": "ear_r",
+      "parent": "head",
+      "position": [
+        -0.088,
+        0.118,
+        -0.018
+      ]
+    },
+    {
+      "name": "mantle_leaf_l",
+      "parent": "spine_chest",
+      "position": [
+        0.142,
+        0.142,
+        -0.015
+      ]
+    },
+    {
+      "name": "mantle_leaf_r",
+      "parent": "spine_chest",
+      "position": [
+        -0.142,
+        0.142,
+        -0.015
+      ]
+    },
+    {
+      "name": "dorsal_bract",
+      "parent": "spine_chest",
+      "position": [
+        0.0,
+        0.172,
+        -0.055
+      ]
+    },
+    {
+      "name": "weak_core",
+      "parent": "spine_chest",
+      "position": [
+        0.0,
+        0.112,
+        -0.065
+      ]
+    },
+    {
+      "name": "tail_base",
+      "parent": "body_pelvis",
+      "position": [
+        0.0,
+        0.105,
+        -0.165
+      ]
+    },
+    {
+      "name": "tail_mid",
+      "parent": "tail_base",
+      "position": [
+        0.0,
+        0.278,
+        -0.192
+      ]
+    },
+    {
+      "name": "tail_tip",
+      "parent": "tail_mid",
+      "position": [
+        0.0,
+        0.252,
+        0.078
+      ]
+    },
+    {
+      "name": "leg_fl_upper",
+      "parent": "spine_chest",
+      "position": [
+        0.148,
+        -0.048,
+        0.035
+      ]
+    },
+    {
+      "name": "leg_fl_lower",
+      "parent": "leg_fl_upper",
+      "position": [
+        0.0,
+        -0.262,
+        0.0
+      ]
+    },
+    {
+      "name": "paw_fl",
+      "parent": "leg_fl_lower",
+      "position": [
+        0.0,
+        -0.252,
+        0.0
+      ]
+    },
+    {
+      "name": "leg_fr_upper",
+      "parent": "spine_chest",
+      "position": [
+        -0.148,
+        -0.048,
+        0.035
+      ]
+    },
+    {
+      "name": "leg_fr_lower",
+      "parent": "leg_fr_upper",
+      "position": [
+        0.0,
+        -0.262,
+        0.0
+      ]
+    },
+    {
+      "name": "paw_fr",
+      "parent": "leg_fr_lower",
+      "position": [
+        0.0,
+        -0.252,
+        0.0
+      ]
+    },
+    {
+      "name": "leg_hl_upper",
+      "parent": "body_pelvis",
+      "position": [
+        0.142,
+        -0.015,
+        -0.045
+      ]
+    },
+    {
+      "name": "leg_hl_lower",
+      "parent": "leg_hl_upper",
+      "position": [
+        0.0,
+        -0.258,
+        0.0
+      ]
+    },
+    {
+      "name": "paw_hl",
+      "parent": "leg_hl_lower",
+      "position": [
+        0.0,
+        -0.246,
+        0.0
+      ]
+    },
+    {
+      "name": "leg_hr_upper",
+      "parent": "body_pelvis",
+      "position": [
+        -0.142,
+        -0.015,
+        -0.045
+      ]
+    },
+    {
+      "name": "leg_hr_lower",
+      "parent": "leg_hr_upper",
+      "position": [
+        0.0,
+        -0.258,
+        0.0
+      ]
+    },
+    {
+      "name": "paw_hr",
+      "parent": "leg_hr_lower",
+      "position": [
+        0.0,
+        -0.246,
+        0.0
+      ]
+    }
+  ],
+  "sockets": {
+    "ground": {
+      "bone": "root_ground",
+      "offset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "purpose": "稳定的世界地面脚底原点"
+    },
+    "pawFL": {
+      "bone": "paw_fl",
+      "offset": [
+        0.0,
+        -0.052,
+        0.016
+      ],
+      "purpose": "左前爪掌底触地挂点"
+    },
+    "pawFR": {
+      "bone": "paw_fr",
+      "offset": [
+        0.0,
+        -0.052,
+        0.016
+      ],
+      "purpose": "右前爪（暖米白特征爪）掌底触地挂点"
+    },
+    "pawHL": {
+      "bone": "paw_hl",
+      "offset": [
+        0.0,
+        -0.052,
+        0.012
+      ],
+      "purpose": "左后爪掌底触地挂点"
+    },
+    "pawHR": {
+      "bone": "paw_hr",
+      "offset": [
+        0.0,
+        -0.052,
+        0.012
+      ],
+      "purpose": "右后爪掌底触地挂点"
+    },
+    "chestHit": {
+      "bone": "spine_chest",
+      "offset": [
+        0.0,
+        0.02,
+        0.23
+      ],
+      "purpose": "正面胸鬃受击与命中反馈挂点"
+    },
+    "centerMass": {
+      "bone": "body_pelvis",
+      "offset": [
+        0.0,
+        0.05,
+        0.17
+      ],
+      "purpose": "碰撞体与锁定中心参考点"
+    },
+    "headTop": {
+      "bone": "head",
+      "offset": [
+        0.0,
+        0.31,
+        -0.01
+      ],
+      "purpose": "头顶双冠羽上方状态指示挂点"
+    },
+    "muzzleTip": {
+      "bone": "head",
+      "offset": [
+        0.0,
+        -0.036,
+        0.258
+      ],
+      "purpose": "尖锐狐吻鼻尖突刺撕咬判定参考点"
+    },
+    "weakPoint": {
+      "bone": "weak_core",
+      "offset": [
+        0.0,
+        0.045,
+        0.0
+      ],
+      "purpose": "破防掀叶后暴露的金珀余烬枫心弱点核挂点"
+    },
+    "tailTip": {
+      "bone": "tail_tip",
+      "offset": [
+        0.0,
+        0.135,
+        0.275
+      ],
+      "purpose": "锐利叶形暖米白巨尾尖端扫击轨迹挂点"
+    }
+  },
+  "clips": {
+    "idle": {
+      "durationSec": 1.6,
+      "loop": true,
+      "breathAmp": 0.018,
+      "tailSwayRad": 0.14,
+      "mantleFlutterRad": 0.045,
+      "earTwitchRad": 0.06
+    },
+    "move": {
+      "durationSec": 0.64,
+      "loop": true,
+      "strideZ": 0.115,
+      "stepHeight": 0.076,
+      "bodyBobAmp": 0.024,
+      "spinePitchRad": 0.055,
+      "tailBounceRad": 0.16,
+      "suggestedForwardStepMeters": 1.15
+    },
+    "turn": {
+      "durationSec": 0.52,
+      "loop": false,
+      "hopHeight": 0.055,
+      "bankRollRad": 0.15,
+      "spineBendYawRad": 0.24,
+      "tailDragYawRad": 0.42,
+      "stepLiftHeight": 0.048
+    },
+    "charge": {
+      "durationSec": 0.72,
+      "loop": false,
+      "chestDropY": -0.155,
+      "pelvisLiftY": 0.025,
+      "frontBraceWideX": 0.052,
+      "frontBraceForwardZ": 0.065,
+      "mantleFlareRad": 0.42,
+      "tailCoilPitchRad": 0.32,
+      "tremorHz": 24.0,
+      "tremorAmp": 0.0065
+    },
+    "attack": {
+      "durationSec": 0.68,
+      "loop": false,
+      "apexHeight": 0.22,
+      "lungeLocalZ": 0.17,
+      "airStart": 0.15,
+      "airEnd": 0.64,
+      "jawBiteRad": 0.56,
+      "landCrouchY": -0.075,
+      "suggestedLungeMeters": 2.4
+    },
+    "attackTailCleave": {
+      "durationSec": 0.84,
+      "loop": false,
+      "windupEnd": 0.34,
+      "cleaveEnd": 0.7,
+      "torsoTwistYawRad": 0.78,
+      "tailSweepYawRad": 1.48,
+      "tailFlattenPitchRad": 0.68,
+      "forepawStompHeight": 0.075
+    },
+    "hit": {
+      "durationSec": 0.46,
+      "loop": false,
+      "recoilPitchRad": -0.26,
+      "recoilYawRad": 0.2,
+      "recoilBackZ": -0.065,
+      "earPinRad": -0.38,
+      "tailWhipRad": 0.48
+    },
+    "guardBreak": {
+      "durationSec": 0.92,
+      "loop": false,
+      "collapseChestY": -0.185,
+      "collapsePelvisY": -0.095,
+      "foreSplayX": 0.078,
+      "mantleOpenRollRad": 1.24,
+      "dorsalOpenPitchRad": -1.08,
+      "weakCoreLiftY": 0.155,
+      "weakCoreOpenScale": 1.24
+    },
+    "recover": {
+      "durationSec": 0.68,
+      "loop": false,
+      "dampingHz": 4.8,
+      "dampingDecay": 4.4,
+      "initialShakeAmp": 0.18
+    },
+    "defeat": {
+      "durationSec": 0.86,
+      "loop": false,
+      "pelvisDropY": -0.265,
+      "chestDropY": -0.285,
+      "sideRollRad": 0.22,
+      "pawSplayX": 0.095,
+      "tailDroopPitchRad": -0.92
+    }
+  }
+}
