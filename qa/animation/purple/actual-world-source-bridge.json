@@ -1,0 +1,52 @@
+{
+  "verdict": "PASS",
+  "scope": "Read-only gameplay source, 60 Hz movement and interact input. Not browser, not final playtest.",
+  "sources": {
+    "purple-geometry.js": "552fda2c9ea1ee3091599e3a3d828979e19b7a3013f9de4ab301578955d74967",
+    "purple-mechanics.js": "54b370623bce9f63b3f9040195a3d57eb616949b38a6e246d64dc05f4d67488a",
+    "purple-rules.json": "78fdd5c7d796f666fc98416084e55c8d853fcf666eb4b901423b7f5db213cccb"
+  },
+  "door": {
+    "genuineInputCrossings": 2,
+    "interiorThenExterior": true,
+    "noAttacks": true,
+    "retainedSign": [
+      -1,
+      1
+    ],
+    "maxFootScreenPx": 5.684341886080802e-14
+  },
+  "bellsWall": {
+    "pitchesInActualOrder": [
+      220,
+      495,
+      330
+    ],
+    "npcStoryPoseFrame": 25,
+    "closedUntilActualUse": true,
+    "reloadNoEffects": true,
+    "validatedEvents": 1
+  },
+  "fight": {
+    "liveActorPhases": [
+      {
+        "phase": "chase",
+        "requestedDirection": "SW",
+        "sourceDirection": "S",
+        "atTick": 28
+      },
+      {
+        "phase": "telegraph",
+        "requestedDirection": "W",
+        "sourceDirection": "S",
+        "atTick": 43
+      }
+    ],
+    "firstEpoch": 1,
+    "nextEpoch": 2,
+    "attackUnloadsOnExit": true,
+    "staleEffectDeliberatelyFedOnReentry": 1,
+    "staleAccepted": 0,
+    "note": "World retains its own combat paint/damage. This test adapts a copy solely for the visual overlay proof."
+  }
+}

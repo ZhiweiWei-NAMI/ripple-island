@@ -1,0 +1,12 @@
+{
+  "schema": "ripple.purple-bell.slice-rules.v1",
+  "geometryStatus": "original-authored-layouts-unmodified",
+  "portal": {"halfWidth": 22, "jambExtent": 25, "transitionTicks": 18},
+  "bells": {"order": ["big-chime", "small-chime", "mid-chime"], "pitch": {"big-chime":220, "mid-chime":330,"small-chime":495}, "pulseTicks":25},
+  "boss": {
+    "maxHp": 120, "standOff": 82, "speed": 39, "turnRate": 3.4, "weakDistance": 37,
+    "brassChip": 2, "weakHit": 26, "lastHitFreezeTicks": 3, "retreatDepth": 50
+  },
+  "save": {"key":"ripple.m2.purple-bell.v1", "schema":"ripple.purple-bell.save.v1"},
+  "releaseScope": "standalone local purple-bell walking slice; no sea travel, no transfer of moon/moss save"
+}

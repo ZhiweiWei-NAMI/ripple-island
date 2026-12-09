@@ -1,0 +1,105 @@
+{
+  "cas": "optional",
+  "sha": "fde3d6bc4566781ceea8a72c439113302e4a0caa7e8f61be6188f0782cc5a6d4",
+  "viewport": {
+    "width": 844,
+    "height": 390
+  },
+  "emulatedTouch": true,
+  "realDevice": false,
+  "input": "Playwright trusted keyboard + CDP trusted touch; render clock untouched",
+  "browserFlags": [
+    "--no-sandbox",
+    "--disable-dev-shm-usage",
+    "--use-gl=angle",
+    "--use-angle=swiftshader",
+    "--disable-accelerated-2d-canvas"
+  ],
+  "passed": [
+    "actual interaction, three tone entities, optional wall transition, collection only once"
+  ],
+  "networkRequests": [],
+  "errors": [],
+  "notes": [
+    [
+      "mid-chime",
+      330,
+      0
+    ],
+    [
+      "small-chime",
+      495,
+      0
+    ],
+    [
+      "big-chime",
+      220,
+      1
+    ],
+    [
+      "small-chime",
+      495,
+      2
+    ],
+    [
+      "mid-chime",
+      330,
+      3
+    ]
+  ],
+  "observed": {
+    "trusted": {
+      "pointer": 67,
+      "key": 18
+    },
+    "frameCount": 488,
+    "rafP95Ms": 149.89999999999964,
+    "rafMaxMs": 1033.2999999999997,
+    "visual": {
+      "draws": 469,
+      "legacy": 0,
+      "hidden": 0,
+      "decoded": [
+        "tone-deaf-bell",
+        "bellbeast",
+        "bat",
+        "greatbell"
+      ]
+    },
+    "art": {
+      "outside": {
+        "constructCpuMs": 4.400000000372529,
+        "firstGroundCpuMs": 3.2000000001862645,
+        "lastGroundCpuMs": 0.5,
+        "built": 12,
+        "passes": 36,
+        "queuedTiles": 0,
+        "cacheTiles": 12,
+        "tileSize": 240,
+        "tilePassCpuP95Ms": 0.7000000001862645,
+        "tilePassCpuMaxMs": 0.7999999998137355,
+        "tileAggregateCpuP95Ms": 1.6000000005587935,
+        "cacheRgbaMaxBytes": 3456000,
+        "wholeWorldRasterAllocated": false
+      },
+      "interior": {
+        "constructCpuMs": 0.7999999998137355,
+        "firstGroundCpuMs": 0.40000000037252903,
+        "lastGroundCpuMs": 0.10000000055879354,
+        "built": 17,
+        "passes": 51,
+        "queuedTiles": 0,
+        "cacheTiles": 15,
+        "tileSize": 240,
+        "tilePassCpuP95Ms": 1.2000000001862645,
+        "tilePassCpuMaxMs": 2.400000000372529,
+        "tileAggregateCpuP95Ms": 2.599999999627471,
+        "cacheRgbaMaxBytes": 3456000,
+        "wholeWorldRasterAllocated": false
+      }
+    },
+    "realVisibleCanvas": true
+  },
+  "verdict": "PASS",
+  "durationWallMs": 21496
+}

@@ -1,0 +1,263 @@
+{
+  "cas": "seam-loops",
+  "sha": "fde3d6bc4566781ceea8a72c439113302e4a0caa7e8f61be6188f0782cc5a6d4",
+  "viewport": {
+    "width": 844,
+    "height": 390
+  },
+  "emulatedTouch": true,
+  "realDevice": false,
+  "input": "Playwright trusted keyboard + CDP trusted touch; render clock untouched",
+  "browserFlags": [
+    "--no-sandbox",
+    "--disable-dev-shm-usage",
+    "--use-gl=angle",
+    "--use-angle=swiftshader",
+    "--disable-accelerated-2d-canvas"
+  ],
+  "passed": [
+    "two actual map layers; walks north then reverses south before overlay completion, paired door axes/framing match"
+  ],
+  "networkRequests": [],
+  "errors": [],
+  "seam": {
+    "old": {
+      "surface": "outside",
+      "at": [
+        1065,
+        330
+      ],
+      "dir": [
+        0,
+        -1
+      ],
+      "tick": 4,
+      "mode": "play",
+      "boss": "off",
+      "focus": null,
+      "hp": 100
+    },
+    "out": {
+      "surface": "outside",
+      "at": [
+        1065,
+        318.22966773474224
+      ],
+      "dir": [
+        0,
+        1
+      ],
+      "tick": 135,
+      "mode": "play",
+      "boss": "off",
+      "focus": null,
+      "hp": 100
+    },
+    "events": [
+      {
+        "type": "portal-crossed",
+        "tick": 120,
+        "start": 120,
+        "direction": "north",
+        "fromSurface": "outside",
+        "toSurface": "interior",
+        "fromFoot": [
+          1065,
+          317
+        ],
+        "toFoot": [
+          259,
+          909
+        ],
+        "fromPin": "dungeon-seam",
+        "toPin": "outside-seam",
+        "facing": [
+          0,
+          -1
+        ],
+        "durationTicks": 18,
+        "footEnd": [
+          259,
+          908.2513320312501
+        ],
+        "relative": 0,
+        "viewSource": [
+          354.78728155339803,
+          184.07999999999998
+        ]
+      },
+      {
+        "type": "portal-crossed",
+        "tick": 135,
+        "start": 135,
+        "direction": "south",
+        "fromSurface": "interior",
+        "toSurface": "outside",
+        "fromFoot": [
+          259,
+          909
+        ],
+        "toFoot": [
+          1065,
+          317
+        ],
+        "fromPin": "outside-seam",
+        "toPin": "dungeon-seam",
+        "facing": [
+          0,
+          1
+        ],
+        "durationTicks": 18,
+        "footEnd": [
+          1065,
+          318.22966773474224
+        ],
+        "relative": 0,
+        "viewSource": [
+          354.78728155339803,
+          184.08000000000004
+        ]
+      }
+    ],
+    "screenAxis": [
+      {
+        "tick": 120,
+        "fromSurface": "outside",
+        "toSurface": "interior",
+        "old": [
+          354.78728155339803,
+          184.07999999999998
+        ],
+        "new": [
+          354.78728155339803,
+          184.08000000000004
+        ],
+        "delta": 5.684341886080802e-14,
+        "scale": 1.4134951456310678
+      },
+      {
+        "tick": 135,
+        "fromSurface": "interior",
+        "toSurface": "outside",
+        "old": [
+          354.78728155339803,
+          184.08000000000004
+        ],
+        "new": [
+          354.78728155339803,
+          184.07999999999998
+        ],
+        "delta": 5.684341886080802e-14,
+        "scale": 1.4134951456310678
+      }
+    ],
+    "actualTrustedReversal": {
+      "tick": 126,
+      "y": 345.21875,
+      "surface": "interior"
+    },
+    "relayAt": {
+      "tick": 120,
+      "surface": "interior",
+      "renderTick": 120
+    },
+    "deltaTicks": 15,
+    "readOnlyMap": true,
+    "eKeyNoPass": true
+  },
+  "loops": [
+    {
+      "surface": "outside",
+      "type": "loopClockwise",
+      "visited": [
+        "stairs",
+        "low-sign",
+        "entrance",
+        "terrace",
+        "stairs"
+      ],
+      "elapsedSimTicks": 1436,
+      "at": [
+        282.74350350596904,
+        853.2426355449253
+      ],
+      "zeroAttack": true,
+      "zeroDamage": true,
+      "source": "trusted touch"
+    },
+    {
+      "surface": "outside",
+      "type": "alternateLoop",
+      "visited": [
+        "stairs",
+        "entrance",
+        "terrace",
+        "stairs"
+      ],
+      "elapsedSimTicks": 1160,
+      "at": [
+        282.64545547494305,
+        853.1588606983252
+      ],
+      "zeroAttack": true,
+      "zeroDamage": true,
+      "source": "trusted touch"
+    },
+    {
+      "surface": "interior",
+      "type": "loopClockwise",
+      "visited": [
+        "vestibule",
+        "resonance",
+        "middle-forge",
+        "echo-wing",
+        "vestibule"
+      ],
+      "elapsedSimTicks": 1289,
+      "at": [
+        282.57198375623005,
+        871.1754220066123
+      ],
+      "zeroAttack": true,
+      "zeroDamage": true,
+      "source": "trusted touch"
+    },
+    {
+      "surface": "interior",
+      "type": "alternateLoop",
+      "visited": [
+        "vestibule",
+        "middle-forge",
+        "echo-wing",
+        "vestibule"
+      ],
+      "elapsedSimTicks": 1080,
+      "at": [
+        283.564107480705,
+        872.6824351880389
+      ],
+      "zeroAttack": true,
+      "zeroDamage": true,
+      "source": "trusted touch"
+    }
+  ],
+  "error": "Error: condition timed out {\"surface\":\"interior\",\"at\":[245.2520432532674,904.2503289298879],\"dir\":[0,1],\"tick\":6336,\"mode\":\"play\",\"boss\":\"off\",\"focus\":null,\"hp\":100}\n    at until (tools/world/verify_purple_input.cjs:42:8)\n    at async allLoops (tools/world/verify_purple_input.cjs:137:66)\n    at async tools/world/verify_purple_input.cjs:226:39",
+  "verdict": "FAIL",
+  "final": {
+    "surface": "interior",
+    "at": [
+      245.2520432532674,
+      904.2503289298879
+    ],
+    "dir": [
+      0,
+      1
+    ],
+    "tick": 6336,
+    "mode": "play",
+    "boss": "off",
+    "focus": null,
+    "hp": 100
+  },
+  "durationWallMs": 122567
+}

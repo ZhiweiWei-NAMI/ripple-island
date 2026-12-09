@@ -1,0 +1,436 @@
+{
+  "buildSha256": "fde3d6bc4566781ceea8a72c439113302e4a0caa7e8f61be6188f0782cc5a6d4",
+  "bytes": 1533038,
+  "functionalVerdict": "PASS: standalone two-surface walk/play slice across named independent and scoped cases",
+  "singleLongSequenceVerdict": "FAIL retained; all four tracked loop goals reached, extra off-axis egress hit the expected jamb. Same snapshot replayed and walked out; no code/threshold changes.",
+  "releaseVerdict": "HOLD for product smoothness/physical mobile QA; not a whole-archipelago release",
+  "sameBuildAndNoNetworkOrJsErrors": true,
+  "surfaceLoopCounts": {
+    "geometry": 6,
+    "fixedStep": 6,
+    "trustedInput": 4
+  },
+  "testCounts": {
+    "geometryTruePortals": 6,
+    "geometryArenaOffsets": 7
+  },
+  "trustedSeamTrials": [
+    {
+      "deltaTicks": 15,
+      "actualTrustedReversal": {
+        "tick": 126,
+        "y": 345.21875,
+        "surface": "interior"
+      },
+      "screenAxis": [
+        {
+          "tick": 120,
+          "fromSurface": "outside",
+          "toSurface": "interior",
+          "old": [
+            354.78728155339803,
+            184.07999999999998
+          ],
+          "new": [
+            354.78728155339803,
+            184.08000000000004
+          ],
+          "delta": 5.684341886080802e-14,
+          "scale": 1.4134951456310678
+        },
+        {
+          "tick": 135,
+          "fromSurface": "interior",
+          "toSurface": "outside",
+          "old": [
+            354.78728155339803,
+            184.08000000000004
+          ],
+          "new": [
+            354.78728155339803,
+            184.07999999999998
+          ],
+          "delta": 5.684341886080802e-14,
+          "scale": 1.4134951456310678
+        }
+      ]
+    },
+    {
+      "deltaTicks": 15,
+      "actualTrustedReversal": {
+        "tick": 133,
+        "y": 345.21875,
+        "surface": "interior"
+      },
+      "screenAxis": [
+        {
+          "tick": 127,
+          "fromSurface": "outside",
+          "toSurface": "interior",
+          "old": [
+            354.78728155339803,
+            184.07999999999998
+          ],
+          "new": [
+            354.78728155339803,
+            184.08000000000004
+          ],
+          "delta": 5.684341886080802e-14,
+          "scale": 1.4134951456310678
+        },
+        {
+          "tick": 142,
+          "fromSurface": "interior",
+          "toSurface": "outside",
+          "old": [
+            354.78728155339803,
+            184.08000000000004
+          ],
+          "new": [
+            354.78728155339803,
+            184.07999999999998
+          ],
+          "delta": 5.684341886080802e-14,
+          "scale": 1.4134951456310678
+        }
+      ]
+    }
+  ],
+  "trustedLoops": [
+    {
+      "surface": "outside",
+      "type": "loopClockwise",
+      "visited": [
+        "stairs",
+        "low-sign",
+        "entrance",
+        "terrace",
+        "stairs"
+      ],
+      "elapsedSimTicks": 1436,
+      "at": [
+        282.74350350596904,
+        853.2426355449253
+      ],
+      "zeroAttack": true,
+      "zeroDamage": true,
+      "source": "trusted touch"
+    },
+    {
+      "surface": "outside",
+      "type": "alternateLoop",
+      "visited": [
+        "stairs",
+        "entrance",
+        "terrace",
+        "stairs"
+      ],
+      "elapsedSimTicks": 1160,
+      "at": [
+        282.64545547494305,
+        853.1588606983252
+      ],
+      "zeroAttack": true,
+      "zeroDamage": true,
+      "source": "trusted touch"
+    },
+    {
+      "surface": "interior",
+      "type": "loopClockwise",
+      "visited": [
+        "vestibule",
+        "resonance",
+        "middle-forge",
+        "echo-wing",
+        "vestibule"
+      ],
+      "elapsedSimTicks": 1289,
+      "at": [
+        282.57198375623005,
+        871.1754220066123
+      ],
+      "zeroAttack": true,
+      "zeroDamage": true,
+      "source": "trusted touch"
+    },
+    {
+      "surface": "interior",
+      "type": "alternateLoop",
+      "visited": [
+        "vestibule",
+        "middle-forge",
+        "echo-wing",
+        "vestibule"
+      ],
+      "elapsedSimTicks": 1080,
+      "at": [
+        283.564107480705,
+        872.6824351880389
+      ],
+      "zeroAttack": true,
+      "zeroDamage": true,
+      "source": "trusted touch"
+    }
+  ],
+  "blockedThenWalkedRealExit": {
+    "savedInputSnapshot": [
+      245.2520432532674,
+      904.2503289298879
+    ],
+    "blocked": {
+      "surface": "interior",
+      "at": [
+        245.2520432532674,
+        904.4042281298879
+      ],
+      "dir": [
+        0,
+        1
+      ],
+      "tick": 74,
+      "mode": "play",
+      "boss": "off",
+      "focus": null,
+      "hp": 100
+    },
+    "recentered": {
+      "surface": "interior",
+      "at": [
+        257.1642435518575,
+        888.4574890545416
+      ],
+      "dir": [
+        -0.5034384745866283,
+        0.864031077164409
+      ],
+      "tick": 273,
+      "mode": "play",
+      "boss": "off",
+      "focus": null,
+      "hp": 100
+    },
+    "absoluteBlockedOffset": 13.747956746732598,
+    "projectedBodyGateHalfWidth": 12,
+    "sceneVisibleGateWidth": 44,
+    "pass": {
+      "surface": "outside",
+      "at": [
+        1063.1642435518575,
+        325.9025190075445
+      ],
+      "dir": [
+        0,
+        1
+      ],
+      "tick": 384,
+      "mode": "play",
+      "boss": "off",
+      "focus": null,
+      "hp": 100
+    },
+    "event": {
+      "type": "portal-crossed",
+      "tick": 380,
+      "start": 380,
+      "direction": "south",
+      "fromSurface": "interior",
+      "toSurface": "outside",
+      "fromFoot": [
+        257.1642435518575,
+        909
+      ],
+      "toFoot": [
+        1063.1642435518575,
+        317
+      ],
+      "fromPin": "outside-seam",
+      "toPin": "dungeon-seam",
+      "facing": [
+        0,
+        1
+      ],
+      "durationTicks": 18,
+      "footEnd": [
+        1063.1642435518575,
+        318.0509683025885
+      ],
+      "relative": -1.8357564481424902,
+      "viewSource": [
+        352.1924487253877,
+        184.08000000000004
+      ]
+    },
+    "axis": {
+      "tick": 380,
+      "fromSurface": "interior",
+      "toSurface": "outside",
+      "old": [
+        352.1924487253877,
+        184.08000000000004
+      ],
+      "new": [
+        352.1924487253876,
+        184.07999999999998
+      ],
+      "delta": 1.2710574864626038e-13,
+      "scale": 1.4134951456310678
+    },
+    "attackCount": 0,
+    "damage": 0
+  },
+  "bossRetiredWhileEffectLive": {
+    "armed": {
+      "surface": "interior",
+      "at": [
+        1286.7746126796774,
+        465
+      ],
+      "dir": [
+        1,
+        0
+      ],
+      "tick": 105,
+      "mode": "play",
+      "boss": "attack",
+      "focus": null,
+      "hp": 100
+    },
+    "live": [
+      {
+        "x": 1490.6948322313988,
+        "y": 446.9397690419983,
+        "kind": "ring",
+        "r": 70,
+        "band": 9,
+        "born": 68,
+        "live": 105,
+        "end": 130,
+        "epoch": 1,
+        "hit": false,
+        "cancel": false,
+        "scope": "boss"
+      }
+    ],
+    "exit": {
+      "type": "encounter-end",
+      "tick": 127,
+      "id": "greatbell",
+      "epoch": 1,
+      "reason": "walk",
+      "fromPhase": "attack",
+      "clearedEffects": 1,
+      "hp": 100,
+      "x": 1269.1481152838437,
+      "y": 465
+    },
+    "after": {
+      "surface": "interior",
+      "at": [
+        1250.6392567364815,
+        465
+      ],
+      "dir": [
+        -1,
+        0
+      ],
+      "tick": 220,
+      "mode": "play",
+      "boss": "off",
+      "focus": null,
+      "hp": 100
+    },
+    "sameOutsideHp": true
+  },
+  "victory": {
+    "attackStats": {
+      "attacks": 7,
+      "dashes": 0,
+      "guardToggles": 4,
+      "acts": 0,
+      "tea": 0,
+      "damage": 9,
+      "transfers": 0,
+      "bossEntries": 2,
+      "arenaExits": 1,
+      "awards": 1,
+      "regularHits": 1,
+      "weakHits": 5,
+      "blocked": 2,
+      "totalWalk": 846.9177511262754
+    },
+    "actualReward": {
+      "type": "seal-awarded",
+      "tick": 844,
+      "id": "greatbell-seal",
+      "epoch": 2,
+      "key": "紫钟钥印",
+      "skill": "破壳重击"
+    },
+    "survivesReload": true,
+    "noRespawn": true,
+    "secondAwardAbsent": true
+  },
+  "optionalNotes": [
+    [
+      "mid-chime",
+      330,
+      0
+    ],
+    [
+      "small-chime",
+      495,
+      0
+    ],
+    [
+      "big-chime",
+      220,
+      1
+    ],
+    [
+      "small-chime",
+      495,
+      2
+    ],
+    [
+      "mid-chime",
+      330,
+      3
+    ]
+  ],
+  "performanceBoundary": {
+    "hardware": "Headless Chromium plus mobile emulation and forced software 2D; native iOS/Android and sustained hardware frame pacing not tested",
+    "RAFSelection": "mixed full-case intervals, includes CDP coordination, cold load, and screen captures; not a controlled sample of only movement",
+    "mixedRAF": {
+      "seam": {
+        "frameCount": 232,
+        "rafP95Ms": 183.29999999999927,
+        "rafMaxMs": 1266.7
+      },
+      "egress": {
+        "frameCount": 220,
+        "rafP95Ms": 200.00000000000003,
+        "rafMaxMs": 449.89999999999964
+      },
+      "boss": {
+        "frameCount": 166,
+        "rafP95Ms": 100,
+        "rafMaxMs": 866.6000000000001
+      },
+      "optional": {
+        "frameCount": 488,
+        "rafP95Ms": 149.89999999999964,
+        "rafMaxMs": 1033.2999999999997
+      }
+    },
+    "gateFeel": "logical bidirectional opening meets authored dimensions. Door centre tolerance should be independently tested by a real mobile player before a polished release."
+  },
+  "sourceQA": {
+    "purple-geometry.json": "d7a21dab310f928214dd63656742d1fe3f1bb800113d2aa62736a82b79339161",
+    "purple-mechanics.json": "6f1030df4dcac5dcfb76278e00f631a5c205f0601cce6579a3bb0b06b96d221f",
+    "purple-input-seam.json": "c6c0dd4c8c34cb62df3d7e6fb6e13aa8bc8ba89d4d02187475d24cb5bb9665b5",
+    "purple-input-seam-loops.json": "af3bf02ce6bd3730ce7dbba1761ee86f6f1fa1c6bdb9c784cdae77317efd1fd2",
+    "purple-input-egress.json": "5a0fe44ed1409ba5b7ab3df790ff88053a6f9047a4dc5e61e709721f8bc51087",
+    "purple-input-boss.json": "16a545b810e2d42e36b9bcf97e831cc1f882e4d9b48e8956e07d0bbd6da89722",
+    "purple-input-optional.json": "40befecbfccdca9251d6815291add8c5abf6d8719b1440fe7df229cb4ad1431f"
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "format": "standalone local offline file; purple outer and dungeon only",
+  "releaseStatus": "CANDIDATE; input QA separately",
+  "baseSha256": "6dd22d9a4b3f2376e96717f63ad69cde2d93427465c9fe34ce9fc0e990f9b325",
+  "geometrySha256": {
+    "interior": "97cc9992d04107cb724c59687a8110151230247fbf9dd5d93394128b9f3dece2",
+    "outside": "49517e62236412ab0206ec3044d6ac680bd43e01e08f0508ede3e10f2216b53f"
+  },
+  "moduleSha256": {
+    "purple-bell-front.js": "d27f46367c4ea7a6208659611b414c55dbd5018f5a80c6611bb35f7df82f1c09",
+    "purple-bell-art.js": "f712e6b579a53e24008e16ef7bdbb2cfd4976d7b084f777acda0d78fe512afe3",
+    "purple-bell-visual-bridge.js": "953c0f56ec0a903ccbe673f9815eb8ff350e5349ba2662f5b81787f3150814ac",
+    "purple-geometry.js": "552fda2c9ea1ee3091599e3a3d828979e19b7a3013f9de4ab301578955d74967",
+    "purple-mechanics.js": "54b370623bce9f63b3f9040195a3d57eb616949b38a6e246d64dc05f4d67488a",
+    "purple-runtime.js": "289b4fe2550f9cf54cb6da31df547ff6d798087f5e2049e1e8245c7954f100c1"
+  },
+  "builtSha256": "fde3d6bc4566781ceea8a72c439113302e4a0caa7e8f61be6188f0782cc5a6d4",
+  "bytes": 1533038,
+  "sourceActorWebP": {
+    "greatbell": {
+      "bytes": 507486,
+      "sha256": "3cb3716808028698ae4439e3a608a1e2f16dac5ae2e2a15e8af807b3cd817f05"
+    },
+    "bellbeast": {
+      "bytes": 137574,
+      "sha256": "a1a5467dbecc3014d621fe1bce654de8369e2c216d07faea1bfdc1c84e1f4648"
+    },
+    "bat": {
+      "bytes": 120956,
+      "sha256": "d25f97e4eb7160233b07ed298fe629d60d36e4eb4a67b5d626c3fe106d6434ac"
+    },
+    "tone-deaf-bell": {
+      "bytes": 109834,
+      "sha256": "1d316ef62a304c21afb1561c62637614e64af03ae3df12d0ebe8e34f82c2da26"
+    }
+  },
+  "buttons": [
+    "guard",
+    "use",
+    "roll",
+    "atk"
+  ],
+  "networkExternalAssets": false,
+  "privateReferenceBundled": false
+}

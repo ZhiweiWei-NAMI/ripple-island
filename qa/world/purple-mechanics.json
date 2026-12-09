@@ -1,0 +1,215 @@
+{
+  "stage": "pure 60Hz simulation; generated control quantities, no real DOM",
+  "walks": [
+    {
+      "surface": "outside",
+      "loop": "loopClockwise",
+      "ticks": 1187,
+      "seconds": 19.783333333333335,
+      "zeroAttacks": true,
+      "zeroDamage": true,
+      "visited": [
+        "outside:stairs",
+        "outside:low-sign",
+        "outside:entrance",
+        "outside:terrace"
+      ]
+    },
+    {
+      "surface": "outside",
+      "loop": "loopCounterclockwise",
+      "ticks": 1188,
+      "seconds": 19.8,
+      "zeroAttacks": true,
+      "zeroDamage": true,
+      "visited": [
+        "outside:stairs",
+        "outside:terrace",
+        "outside:entrance",
+        "outside:low-sign"
+      ]
+    },
+    {
+      "surface": "outside",
+      "loop": "alternateLoop",
+      "ticks": 954,
+      "seconds": 15.9,
+      "zeroAttacks": true,
+      "zeroDamage": true,
+      "visited": [
+        "outside:stairs",
+        "outside:entrance",
+        "outside:terrace"
+      ]
+    },
+    {
+      "surface": "interior",
+      "loop": "loopClockwise",
+      "ticks": 998,
+      "seconds": 16.633333333333333,
+      "zeroAttacks": true,
+      "zeroDamage": true,
+      "visited": [
+        "interior:vestibule",
+        "interior:resonance",
+        "interior:middle-forge",
+        "interior:echo-wing"
+      ]
+    },
+    {
+      "surface": "interior",
+      "loop": "loopCounterclockwise",
+      "ticks": 998,
+      "seconds": 16.633333333333333,
+      "zeroAttacks": true,
+      "zeroDamage": true,
+      "visited": [
+        "interior:vestibule",
+        "interior:echo-wing",
+        "interior:middle-forge",
+        "interior:resonance"
+      ]
+    },
+    {
+      "surface": "interior",
+      "loop": "alternateLoop",
+      "ticks": 862,
+      "seconds": 14.366666666666667,
+      "zeroAttacks": true,
+      "zeroDamage": true,
+      "visited": [
+        "interior:vestibule",
+        "interior:middle-forge",
+        "interior:echo-wing"
+      ]
+    }
+  ],
+  "tests": {
+    "portal": {
+      "noClickCrossing": true,
+      "source": [
+        1066.8508959824978,
+        332.6858829296654
+      ],
+      "events": [
+        {
+          "type": "portal-crossed",
+          "tick": 474,
+          "start": 474,
+          "direction": "north",
+          "fromSurface": "outside",
+          "toSurface": "interior",
+          "fromFoot": [
+            1066.8508959824978,
+            317
+          ],
+          "toFoot": [
+            260.85089598249783,
+            909
+          ],
+          "fromPin": "dungeon-seam",
+          "toPin": "outside-seam",
+          "facing": [
+            0,
+            -1
+          ],
+          "durationTicks": 18,
+          "footEnd": [
+            260.85089598249783,
+            908.9780489452905
+          ],
+          "relative": 1.850895982497832
+        },
+        {
+          "type": "portal-crossed",
+          "tick": 499,
+          "start": 499,
+          "direction": "south",
+          "fromSurface": "interior",
+          "toSurface": "outside",
+          "fromFoot": [
+            262.1151611782243,
+            909
+          ],
+          "toFoot": [
+            1068.1151611782243,
+            317
+          ],
+          "fromPin": "outside-seam",
+          "toPin": "dungeon-seam",
+          "facing": [
+            0,
+            1
+          ],
+          "durationTicks": 18,
+          "footEnd": [
+            1068.1151704948243,
+            317.0618420325425
+          ],
+          "relative": 3.115161178224298
+        }
+      ],
+      "immediateReturnUnderTransition": true
+    },
+    "bells": {
+      "incorrectReset": true,
+      "threeFrequenciesHz": [
+        220,
+        330,
+        495
+      ],
+      "doorOnlyOnNearAction": true,
+      "lootNotDuplicated": true,
+      "saveReload": true
+    },
+    "retreat": [
+      {
+        "phaseBeforeRetreat": "chase",
+        "phaseOnActualExit": "chase",
+        "effectCountBefore": 0,
+        "clearedEffects": 0,
+        "hpHeldAfterExit": true,
+        "gateX": 1269.1317842983558
+      },
+      {
+        "phaseBeforeRetreat": "telegraph",
+        "phaseOnActualExit": "telegraph",
+        "effectCountBefore": 1,
+        "clearedEffects": 1,
+        "hpHeldAfterExit": true,
+        "gateX": 1268.8224692173183
+      },
+      {
+        "phaseBeforeRetreat": "attack",
+        "phaseOnActualExit": "attack",
+        "effectCountBefore": 1,
+        "clearedEffects": 1,
+        "hpHeldAfterExit": true,
+        "gateX": 1268.8224692173183
+      },
+      {
+        "phaseBeforeRetreat": "recover",
+        "phaseOnActualExit": "recover",
+        "effectCountBefore": 0,
+        "clearedEffects": 0,
+        "hpHeldAfterExit": true,
+        "gateX": 1268.8224692173183
+      }
+    ],
+    "victory": {
+      "initialBrassChip": 2,
+      "weakOpeningDamage": 26,
+      "hitWeak": 5,
+      "actualTicks": 342,
+      "reloadNoPay": true,
+      "reentryNoRespawn": true
+    },
+    "field": {
+      "optionalByActualFoot": true,
+      "groundConstrainedActors": true,
+      "visualZOnlyBat": true,
+      "clearedAtExit": true
+    }
+  },
+  "verdict": "PASS"
+}

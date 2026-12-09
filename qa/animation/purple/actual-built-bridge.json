@@ -1,0 +1,156 @@
+{
+  "verdict": "PASS",
+  "mode": "Read-only exact candidate bytes in isolated CPU VM + Canvas; no additional Chromium.",
+  "htmlSha256": "fde3d6bc4566781ceea8a72c439113302e4a0caa7e8f61be6188f0782cc5a6d4",
+  "bytes": 1533038,
+  "verifiedModules": {
+    "shared": "c5a7491ba5fb077c7d96339996e9b130db81e4b748eb831710aede846fb8ad11",
+    "front": "d27f46367c4ea7a6208659611b414c55dbd5018f5a80c6611bb35f7df82f1c09",
+    "scenery": "f712e6b579a53e24008e16ef7bdbb2cfd4976d7b084f777acda0d78fe512afe3",
+    "bridge": "953c0f56ec0a903ccbe673f9815eb8ff350e5349ba2662f5b81787f3150814ac",
+    "geometry": "552fda2c9ea1ee3091599e3a3d828979e19b7a3013f9de4ab301578955d74967",
+    "mechanics": "54b370623bce9f63b3f9040195a3d57eb616949b38a6e246d64dc05f4d67488a",
+    "runtime": "289b4fe2550f9cf54cb6da31df547ff6d798087f5e2049e1e8245c7954f100c1"
+  },
+  "sourceActors": {
+    "greatbell": {
+      "sha256": "3cb3716808028698ae4439e3a608a1e2f16dac5ae2e2a15e8af807b3cd817f05",
+      "width": 1525,
+      "height": 1605,
+      "byteCount": 507486
+    },
+    "bellbeast": {
+      "sha256": "a1a5467dbecc3014d621fe1bce654de8369e2c216d07faea1bfdc1c84e1f4648",
+      "width": 995,
+      "height": 599,
+      "byteCount": 137574
+    },
+    "bat": {
+      "sha256": "d25f97e4eb7160233b07ed298fe629d60d36e4eb4a67b5d626c3fe106d6434ac",
+      "width": 1016,
+      "height": 741,
+      "byteCount": 120956
+    },
+    "tone-deaf-bell": {
+      "sha256": "1d316ef62a304c21afb1561c62637614e64af03ae3df12d0ebe8e34f82c2da26",
+      "width": 1104,
+      "height": 780,
+      "byteCount": 109834
+    }
+  },
+  "actualFrontPortals": [
+    {
+      "viewport": [
+        932,
+        430
+      ],
+      "transfers": [
+        {
+          "tick": 13,
+          "from": "outside",
+          "to": "interior",
+          "facing": [
+            0,
+            -1
+          ],
+          "screenThresholdPx": 2.842170943040401e-14,
+          "screenNextGroundPx": 0.926346201053093
+        },
+        {
+          "tick": 15,
+          "from": "interior",
+          "to": "outside",
+          "facing": [
+            0,
+            1
+          ],
+          "screenThresholdPx": 2.842170943040401e-14,
+          "screenNextGroundPx": 0.6062124545912582
+        }
+      ]
+    },
+    {
+      "viewport": [
+        430,
+        932
+      ],
+      "transfers": [
+        {
+          "tick": 13,
+          "from": "outside",
+          "to": "interior",
+          "facing": [
+            0,
+            -1
+          ],
+          "screenThresholdPx": 1.1718571004216928e-13,
+          "screenNextGroundPx": 1.0562397643002441
+        },
+        {
+          "tick": 15,
+          "from": "interior",
+          "to": "outside",
+          "facing": [
+            0,
+            1
+          ],
+          "screenThresholdPx": 1.1718571004216928e-13,
+          "screenNextGroundPx": 0.6912164150136277
+        }
+      ]
+    }
+  ],
+  "realBellArtAfterOneNativeStrike": {
+    "big-chime": {
+      "actualPixelsMove": true
+    },
+    "mid-chime": {
+      "actualPixelsMove": false
+    },
+    "small-chime": {
+      "actualPixelsMove": false
+    }
+  },
+  "npcStory": {
+    "blenderSourceFrame": 25,
+    "alphaPixels": 1594
+  },
+  "greatbell": {
+    "activePhase": "telegraph",
+    "motionFrames": [
+      {
+        "tick": 43,
+        "index": 0,
+        "frame": 0,
+        "yaw": 0,
+        "requested": "W"
+      },
+      {
+        "tick": 47,
+        "index": 1,
+        "frame": 1,
+        "yaw": 0,
+        "requested": "W"
+      },
+      {
+        "tick": 51,
+        "index": 2,
+        "frame": 2,
+        "yaw": 0,
+        "requested": "W"
+      },
+      {
+        "tick": 55,
+        "index": 3,
+        "frame": 3,
+        "yaw": 0,
+        "requested": "W"
+      }
+    ],
+    "alphaWhilePresent": 10765,
+    "alphaAfterExitWithForcedOldBody": 0,
+    "nativeEffectsAfterExit": 0
+  },
+  "noForeignReference": true,
+  "untouched": true
+}

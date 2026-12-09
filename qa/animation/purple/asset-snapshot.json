@@ -1,0 +1,59 @@
+{
+  "maps": {
+    "outside": {
+      "sha256": "49517e62236412ab0206ec3044d6ac680bd43e01e08f0508ede3e10f2216b53f",
+      "dimensions": [
+        1440,
+        1100
+      ]
+    },
+    "interior": {
+      "sha256": "97cc9992d04107cb724c59687a8110151230247fbf9dd5d93394128b9f3dece2",
+      "dimensions": [
+        1740,
+        1150
+      ]
+    }
+  },
+  "atlases": {
+    "bellbeast": {
+      "manifestSha256": "7fcafca741da13d830d82ab3e6814cf5fdb77dcc89f2ca4216c163f6239f8c75",
+      "imageSha256": "a1a5467dbecc3014d621fe1bce654de8369e2c216d07faea1bfdc1c84e1f4648",
+      "imageBytes": 137574,
+      "bones": 20,
+      "gifVerification": "not-applicable"
+    },
+    "bat": {
+      "manifestSha256": "3f04844a1a28a4ad43826fea68e58d09a427546f96bcfe51bc6061e8e23e0a60",
+      "imageSha256": "d25f97e4eb7160233b07ed298fe629d60d36e4eb4a67b5d626c3fe106d6434ac",
+      "imageBytes": 120956,
+      "bones": 16,
+      "gifVerification": "not-applicable"
+    },
+    "greatbell": {
+      "manifestSha256": "5d912f2d70836a4f288463242206885cc8f54bd33252505c09c3caf6bd48d115",
+      "imageSha256": "3cb3716808028698ae4439e3a608a1e2f16dac5ae2e2a15e8af807b3cd817f05",
+      "imageBytes": 507486,
+      "bones": 18,
+      "gifVerification": "not-applicable"
+    },
+    "tone-deaf-bell": {
+      "manifestSha256": "c1c9659e57e30dc07fe8735cae1610c6f9f6b350ebd48e5b246689dd2043e95c",
+      "imageSha256": "1d316ef62a304c21afb1561c62637614e64af03ae3df12d0ebe8e34f82c2da26",
+      "imageBytes": 109834,
+      "bones": 28,
+      "gifVerification": "not-applicable"
+    }
+  },
+  "sceneArt": {
+    "sha256": "f712e6b579a53e24008e16ef7bdbb2cfd4976d7b084f777acda0d78fe512afe3",
+    "bytes": 30905
+  },
+  "worldRules": {
+    "sha256": "78fdd5c7d796f666fc98416084e55c8d853fcf666eb4b901423b7f5db213cccb",
+    "used": "preview fixture chime frequencies only"
+  },
+  "qaNotGame": true,
+  "bridgeSha256": "953c0f56ec0a903ccbe673f9815eb8ff350e5349ba2662f5b81787f3150814ac",
+  "labSha256": "5c91a69657b6c54cec74a289314b44cd2d5a22e6b7c2c660ef6dcf1b171eae1c"
+}

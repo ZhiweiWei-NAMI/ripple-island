@@ -1,0 +1,362 @@
+{
+  "moduleSha256": "f712e6b579a53e24008e16ef7bdbb2cfd4976d7b084f777acda0d78fe512afe3",
+  "outsideMapSha256": "49517e62236412ab0206ec3044d6ac680bd43e01e08f0508ede3e10f2216b53f",
+  "insideMapSha256": "97cc9992d04107cb724c59687a8110151230247fbf9dd5d93394128b9f3dece2",
+  "instrument": "Native Canvas software, isolated design silhouette and HUD placement. Not Chromium/fps nor portal traversal.",
+  "visualOnly": true,
+  "geometry": {
+    "outside": {
+      "sampled": 4930,
+      "maskMismatch": 0,
+      "largestMetricMismatch": 0,
+      "cycleRank": 2
+    },
+    "interior": {
+      "sampled": 6235,
+      "maskMismatch": 0,
+      "largestMetricMismatch": 0,
+      "cycleRank": 2
+    }
+  },
+  "wind": {
+    "outsideChanged": 2034,
+    "insideChanged": 0
+  },
+  "firstCompose": {
+    "outside": {
+      "drawIssueMs": 8.701680999999553,
+      "forceReadBackMs": 25.158502000000226
+    },
+    "interior": {
+      "drawIssueMs": 7.660370999999941,
+      "forceReadBackMs": 36.7283180000004
+    }
+  },
+  "cache": {
+    "outside": {
+      "constructCpuMs": 5.008476999999971,
+      "firstGroundCpuMs": 7.3831099999997605,
+      "lastGroundCpuMs": 11.012625999999727,
+      "built": 28,
+      "passes": 84,
+      "queuedTiles": 0,
+      "cacheTiles": 20,
+      "tileSize": 240,
+      "tilePassCpuP95Ms": 1.448127999999997,
+      "tilePassCpuMaxMs": 2.286095000000387,
+      "tileAggregateCpuP95Ms": 3.8879479999995965,
+      "cacheRgbaMaxBytes": 4608000,
+      "wholeWorldRasterAllocated": false
+    },
+    "interior": {
+      "constructCpuMs": 3.8305029999992257,
+      "firstGroundCpuMs": 6.086194000000432,
+      "lastGroundCpuMs": 2.825995999999577,
+      "built": 42,
+      "passes": 126,
+      "queuedTiles": 0,
+      "cacheTiles": 20,
+      "tileSize": 240,
+      "tilePassCpuP95Ms": 1.1346140000005107,
+      "tilePassCpuMaxMs": 5.314871000000494,
+      "tileAggregateCpuP95Ms": 3.2673949999998513,
+      "cacheRgbaMaxBytes": 4608000,
+      "wholeWorldRasterAllocated": false
+    }
+  },
+  "highCapacityQaCacheOnly": {
+    "outside": {
+      "constructCpuMs": 5.265660000000025,
+      "firstGroundCpuMs": 9.06745699999999,
+      "lastGroundCpuMs": 128.97810000000027,
+      "built": 30,
+      "passes": 90,
+      "queuedTiles": 0,
+      "cacheTiles": 30,
+      "tileSize": 240,
+      "tilePassCpuP95Ms": 1.7739890000000287,
+      "tilePassCpuMaxMs": 4.433819999999969,
+      "tileAggregateCpuP95Ms": 3.8267950000001747,
+      "cacheRgbaMaxBytes": 10368000,
+      "wholeWorldRasterAllocated": false
+    },
+    "interior": {
+      "constructCpuMs": 6.476772999999866,
+      "firstGroundCpuMs": 15.958596999999827,
+      "lastGroundCpuMs": 98.34137400000054,
+      "built": 40,
+      "passes": 120,
+      "queuedTiles": 0,
+      "cacheTiles": 40,
+      "tileSize": 240,
+      "tilePassCpuP95Ms": 1.1503210000000763,
+      "tilePassCpuMaxMs": 2.3032180000000153,
+      "tileAggregateCpuP95Ms": 2.80552200000011,
+      "cacheRgbaMaxBytes": 10368000,
+      "wholeWorldRasterAllocated": false
+    }
+  },
+  "surfaceInfo": {
+    "outside": {
+      "id": "purple-bell-outside",
+      "width": 1440,
+      "height": 1100,
+      "routeEdges": 5,
+      "liveWind": true,
+      "walkDoor": {
+        "xy": [
+          1065,
+          317
+        ],
+        "facing": [
+          0,
+          -1
+        ],
+        "visibleMouthWidth": 44
+      },
+      "chimes": [],
+      "closures": "read-only visual state"
+    },
+    "interior": {
+      "id": "purple-bell-interior",
+      "width": 1740,
+      "height": 1150,
+      "routeEdges": 8,
+      "liveWind": false,
+      "walkDoor": {
+        "xy": [
+          259,
+          909
+        ],
+        "facing": [
+          0,
+          1
+        ],
+        "visibleMouthWidth": 44
+      },
+      "chimes": [
+        {
+          "id": "big-chime",
+          "xy": [
+            372,
+            329
+          ],
+          "rimWidth": 35.34,
+          "height": 29.26
+        },
+        {
+          "id": "mid-chime",
+          "xy": [
+            406,
+            325
+          ],
+          "rimWidth": 24.18,
+          "height": 20.02
+        },
+        {
+          "id": "small-chime",
+          "xy": [
+            439,
+            325
+          ],
+          "rimWidth": 16.740000000000002,
+          "height": 13.86
+        }
+      ],
+      "closures": "read-only visual state"
+    }
+  },
+  "externalPropsFallbackSuppression": true,
+  "stageReports": [
+    {
+      "surface": "outside",
+      "name": "wind-overlook",
+      "pin": [
+        947,
+        848
+      ],
+      "crop": {
+        "x": 467,
+        "y": 560,
+        "w": 960,
+        "h": 540,
+        "externalRoofPass": true
+      },
+      "groundDistance": -121,
+      "label": "外岛风檐路台",
+      "representativeHud": true,
+      "notGameplay": true
+    },
+    {
+      "surface": "outside",
+      "name": "north-walk-door",
+      "pin": [
+        1065,
+        332
+      ],
+      "crop": {
+        "x": 480,
+        "y": 62,
+        "w": 960,
+        "h": 540,
+        "externalRoofPass": true
+      },
+      "groundDistance": -126.68643873653687,
+      "label": "外岛地牢实走门",
+      "representativeHud": true,
+      "notGameplay": true
+    },
+    {
+      "surface": "outside",
+      "name": "western-steps",
+      "pin": [
+        427,
+        410
+      ],
+      "crop": {
+        "x": 0,
+        "y": 140,
+        "w": 960,
+        "h": 540,
+        "externalRoofPass": true
+      },
+      "groundDistance": -110,
+      "label": "古钟西看台",
+      "representativeHud": true,
+      "notGameplay": true
+    },
+    {
+      "surface": "interior",
+      "name": "reverse-walk-door",
+      "pin": [
+        259,
+        899
+      ],
+      "crop": {
+        "x": 0,
+        "y": 610,
+        "w": 960,
+        "h": 540,
+        "externalRoofPass": true
+      },
+      "groundDistance": -81.51168351873467,
+      "label": "序厅南向回门",
+      "representativeHud": true,
+      "notGameplay": true
+    },
+    {
+      "surface": "interior",
+      "name": "three-real-chimes",
+      "pin": [
+        462,
+        397
+      ],
+      "crop": {
+        "x": 0,
+        "y": 127,
+        "w": 960,
+        "h": 540,
+        "externalRoofPass": true
+      },
+      "groundDistance": -78.3843806297374,
+      "label": "低中高三钟实体大小",
+      "representativeHud": true,
+      "notGameplay": true
+    },
+    {
+      "surface": "interior",
+      "name": "paper-wall-closed",
+      "pin": [
+        489,
+        313
+      ],
+      "crop": {
+        "x": 9,
+        "y": 43,
+        "w": 960,
+        "h": 540,
+        "externalRoofPass": true
+      },
+      "groundDistance": -41.31913870314811,
+      "label": "暖白纸墙 合拢",
+      "representativeHud": true,
+      "notGameplay": true
+    },
+    {
+      "surface": "interior",
+      "name": "paper-wall-open",
+      "pin": [
+        489,
+        313
+      ],
+      "crop": {
+        "x": 9,
+        "y": 43,
+        "w": 960,
+        "h": 540,
+        "externalRoofPass": true
+      },
+      "groundDistance": -41.31913870314811,
+      "label": "暖白纸墙 已开",
+      "representativeHud": true,
+      "notGameplay": true
+    },
+    {
+      "surface": "interior",
+      "name": "resonance-colonnade",
+      "pin": [
+        872,
+        929
+      ],
+      "crop": {
+        "x": 392,
+        "y": 610,
+        "w": 960,
+        "h": 540,
+        "externalRoofPass": true
+      },
+      "groundDistance": -97.66492221427531,
+      "label": "共振柱与安静石廊",
+      "representativeHud": true,
+      "notGameplay": true
+    },
+    {
+      "surface": "interior",
+      "name": "greatbell-entry",
+      "pin": [
+        1251,
+        465
+      ],
+      "crop": {
+        "x": 771,
+        "y": 195,
+        "w": 960,
+        "h": 540,
+        "externalRoofPass": true
+      },
+      "groundDistance": -56,
+      "label": "钟殿西口 门外",
+      "representativeHud": true,
+      "notGameplay": true
+    },
+    {
+      "surface": "interior",
+      "name": "greatbell-inside",
+      "pin": [
+        1367,
+        453
+      ],
+      "crop": {
+        "x": 780,
+        "y": 183,
+        "w": 960,
+        "h": 540,
+        "externalRoofPass": true
+      },
+      "groundDistance": -97,
+      "label": "钟殿地面预警读色",
+      "representativeHud": true,
+      "notGameplay": true
+    }
+  ]
+}

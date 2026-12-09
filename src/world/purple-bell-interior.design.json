@@ -1,0 +1,758 @@
+{
+  "schema": "ripple.world-layout.v1",
+  "status": "design-candidate-not-runtime",
+  "id": "purple-bell-interior",
+  "island": "purple-bell",
+  "surface": "dungeon",
+  "world": {
+    "width": 1740,
+    "height": 1150,
+    "yScale": 0.78,
+    "walkSpeed": 151,
+    "fixedHz": 60,
+    "playerRadius": 10
+  },
+  "palette": {
+    "shadow": "#624D7D",
+    "paper": "#9C849C",
+    "water": "#DBC187"
+  },
+  "regions": {
+    "vestibule": {
+      "name": "序厅",
+      "anchor": [
+        278,
+        860
+      ],
+      "walkPad": {
+        "shape": "disk",
+        "radius": 135
+      },
+      "countsToward24": true,
+      "classification": "landmark"
+    },
+    "echo-wing": {
+      "name": "回音左翼",
+      "anchor": [
+        407,
+        365
+      ],
+      "walkPad": {
+        "shape": "disk",
+        "radius": 147
+      },
+      "countsToward24": true,
+      "classification": "landmark"
+    },
+    "middle-forge": {
+      "name": "中段锻钟室",
+      "anchor": [
+        961,
+        565
+      ],
+      "walkPad": {
+        "shape": "disk",
+        "radius": 170
+      },
+      "countsToward24": true,
+      "classification": "landmark"
+    },
+    "resonance": {
+      "name": "共振柱连廊",
+      "anchor": [
+        870,
+        926
+      ],
+      "walkPad": {
+        "shape": "disk",
+        "radius": 102
+      },
+      "countsToward24": false,
+      "classification": "walk-braid"
+    },
+    "bell-hall": {
+      "name": "大音钟殿",
+      "anchor": [
+        1475,
+        452
+      ],
+      "walkPad": {
+        "shape": "rect",
+        "bounds": [
+          1270,
+          266,
+          1670,
+          665
+        ]
+      },
+      "countsToward24": true,
+      "classification": "encounter"
+    },
+    "secret": {
+      "name": "暖白折纸假墙后密室",
+      "anchor": [
+        757,
+        157
+      ],
+      "walkPad": {
+        "shape": "disk",
+        "radius": 75
+      },
+      "countsToward24": false,
+      "classification": "optional-secret"
+    },
+    "optional-hunt": {
+      "name": "北侧敲钟练习台",
+      "anchor": [
+        1039,
+        205
+      ],
+      "walkPad": {
+        "shape": "disk",
+        "radius": 76
+      },
+      "countsToward24": false,
+      "classification": "optional-field-combat"
+    }
+  },
+  "corridors": [
+    {
+      "id": "vestibule--resonance",
+      "a": "vestibule",
+      "b": "resonance",
+      "name": "静音拱道",
+      "width": 138,
+      "bidirectional": true,
+      "gate": null,
+      "type": "loop",
+      "points": [
+        [
+          278,
+          860
+        ],
+        [
+          504,
+          961
+        ],
+        [
+          701,
+          968
+        ],
+        [
+          870,
+          926
+        ]
+      ],
+      "mouthA": [
+        395.136,
+        912.348
+      ],
+      "mouthB": [
+        772.814,
+        950.153
+      ]
+    },
+    {
+      "id": "resonance--middle-forge",
+      "a": "resonance",
+      "b": "middle-forge",
+      "name": "后程拉梯侧的长坡",
+      "width": 114,
+      "bidirectional": true,
+      "gate": null,
+      "type": "loop",
+      "points": [
+        [
+          870,
+          926
+        ],
+        [
+          977,
+          806
+        ],
+        [
+          961,
+          565
+        ]
+      ],
+      "mouthA": [
+        928.24,
+        860.684
+      ],
+      "mouthB": [
+        969.792,
+        697.423
+      ]
+    },
+    {
+      "id": "middle-forge--echo-wing",
+      "a": "middle-forge",
+      "b": "echo-wing",
+      "name": "主回音廊",
+      "width": 136,
+      "bidirectional": true,
+      "gate": null,
+      "type": "loop",
+      "points": [
+        [
+          961,
+          565
+        ],
+        [
+          803,
+          461
+        ],
+        [
+          634,
+          365
+        ],
+        [
+          407,
+          365
+        ]
+      ],
+      "mouthA": [
+        831.079,
+        479.482
+      ],
+      "mouthB": [
+        554.0,
+        365.0
+      ]
+    },
+    {
+      "id": "echo-wing--vestibule",
+      "a": "echo-wing",
+      "b": "vestibule",
+      "name": "列钟西廊",
+      "width": 132,
+      "bidirectional": true,
+      "gate": null,
+      "type": "loop",
+      "points": [
+        [
+          407,
+          365
+        ],
+        [
+          257,
+          482
+        ],
+        [
+          196,
+          647
+        ],
+        [
+          278,
+          860
+        ]
+      ],
+      "mouthA": [
+        303.055,
+        446.077
+      ],
+      "mouthB": [
+        239.175,
+        759.149
+      ]
+    },
+    {
+      "id": "vestibule--middle-forge",
+      "a": "vestibule",
+      "b": "middle-forge",
+      "name": "共振柱无门禁副廊",
+      "width": 96,
+      "bidirectional": true,
+      "gate": null,
+      "type": "loop",
+      "points": [
+        [
+          278,
+          860
+        ],
+        [
+          492,
+          735
+        ],
+        [
+          660,
+          680
+        ],
+        [
+          815,
+          596
+        ],
+        [
+          961,
+          565
+        ]
+      ],
+      "mouthA": [
+        386.059,
+        796.881
+      ],
+      "mouthB": [
+        798.825,
+        604.766
+      ]
+    },
+    {
+      "id": "echo-wing--secret",
+      "a": "echo-wing",
+      "b": "secret",
+      "name": "裂纹暖白折纸假墙",
+      "width": 70,
+      "bidirectional": true,
+      "gate": "optional-paper-wall",
+      "type": "secret-spur",
+      "points": [
+        [
+          407,
+          365
+        ],
+        [
+          569,
+          222
+        ],
+        [
+          690,
+          180
+        ],
+        [
+          757,
+          157
+        ]
+      ],
+      "mouthA": [
+        504.338,
+        279.078
+      ],
+      "mouthB": [
+        688.357,
+        180.57
+      ]
+    },
+    {
+      "id": "middle-forge--bell-hall",
+      "a": "middle-forge",
+      "b": "bell-hall",
+      "name": "钟殿侧袋",
+      "width": 112,
+      "bidirectional": true,
+      "gate": null,
+      "type": "arena-spur",
+      "points": [
+        [
+          961,
+          565
+        ],
+        [
+          1089,
+          557
+        ],
+        [
+          1159,
+          473
+        ],
+        [
+          1210,
+          465
+        ],
+        [
+          1270,
+          465
+        ],
+        [
+          1475,
+          465
+        ],
+        [
+          1475,
+          452
+        ]
+      ],
+      "mouthA": [
+        1120.524,
+        519.171
+      ],
+      "mouthB": [
+        1270.0,
+        465.0
+      ]
+    },
+    {
+      "id": "middle-forge--optional-hunt",
+      "a": "middle-forge",
+      "b": "optional-hunt",
+      "name": "可选挑战入口，不是主路",
+      "width": 78,
+      "bidirectional": true,
+      "gate": null,
+      "type": "field-combat-spur",
+      "points": [
+        [
+          961,
+          565
+        ],
+        [
+          1036,
+          408
+        ],
+        [
+          1094,
+          318
+        ],
+        [
+          1039,
+          205
+        ]
+      ],
+      "mouthA": [
+        1020.357,
+        440.745
+      ],
+      "mouthB": [
+        1065.975,
+        260.42
+      ]
+    }
+  ],
+  "pins": {
+    "outside-seam": {
+      "name": "序厅外门槛",
+      "region": "vestibule",
+      "xy": [
+        259,
+        909
+      ],
+      "kind": "walk-portal",
+      "facingXY": [
+        0,
+        1
+      ]
+    },
+    "big-chime": {
+      "name": "大号低音钟",
+      "region": "echo-wing",
+      "xy": [
+        372,
+        329
+      ],
+      "kind": "puzzle-large"
+    },
+    "mid-chime": {
+      "name": "中号中音钟",
+      "region": "echo-wing",
+      "xy": [
+        406,
+        325
+      ],
+      "kind": "puzzle-middle"
+    },
+    "small-chime": {
+      "name": "小号高音钟",
+      "region": "echo-wing",
+      "xy": [
+        439,
+        325
+      ],
+      "kind": "puzzle-small"
+    },
+    "npc": {
+      "name": "音痴钟壳兽",
+      "region": "echo-wing",
+      "xy": [
+        483,
+        391
+      ],
+      "kind": "npc"
+    },
+    "secret-wall": {
+      "name": "写实裂纹与暖白假墙",
+      "region": "echo-wing",
+      "xy": [
+        484,
+        297
+      ],
+      "kind": "optional-puzzle"
+    },
+    "ore": {
+      "name": "紫音晶采集点",
+      "region": "middle-forge",
+      "xy": [
+        943,
+        627
+      ],
+      "kind": "finite-resource"
+    },
+    "pillar-group": {
+      "name": "可见共振柱",
+      "region": "resonance",
+      "xy": [
+        868,
+        899
+      ],
+      "kind": "environment"
+    },
+    "drop-ladder": {
+      "name": "后程捷径梯",
+      "region": "middle-forge",
+      "xy": [
+        1020,
+        614
+      ],
+      "kind": "optional-shortcut"
+    },
+    "optional-box": {
+      "name": "暖白折纸暗盒",
+      "region": "secret",
+      "xy": [
+        762,
+        149
+      ],
+      "kind": "finite-reward"
+    },
+    "arena-safe": {
+      "name": "钟殿门外退让侧袋",
+      "region": "middle-forge",
+      "xy": [
+        1159,
+        473
+      ],
+      "kind": "vestibule-recovery"
+    },
+    "arena-mouth": {
+      "name": "钟殿门槛",
+      "region": "bell-hall",
+      "xy": [
+        1270,
+        465
+      ],
+      "kind": "boss-entry"
+    },
+    "boss": {
+      "name": "紫钟守卫·大音钟",
+      "region": "bell-hall",
+      "xy": [
+        1512,
+        445
+      ],
+      "kind": "boss"
+    },
+    "seal": {
+      "name": "紫钟钥印与破壳重击结算点",
+      "region": "bell-hall",
+      "xy": [
+        1428,
+        446
+      ],
+      "kind": "earned-reward"
+    },
+    "encounter-bellbeast": {
+      "name": "bellbeast",
+      "region": "optional-hunt",
+      "xy": [
+        1001,
+        197
+      ],
+      "kind": "encounter-field-spawn",
+      "actorId": "bellbeast"
+    },
+    "encounter-bat": {
+      "name": "bat",
+      "region": "optional-hunt",
+      "xy": [
+        1077,
+        197
+      ],
+      "kind": "encounter-field-spawn",
+      "actorId": "bat"
+    }
+  },
+  "acceptance": {
+    "loopClockwise": [
+      "vestibule",
+      "resonance",
+      "middle-forge",
+      "echo-wing",
+      "vestibule"
+    ],
+    "loopCounterclockwise": [
+      "vestibule",
+      "echo-wing",
+      "middle-forge",
+      "resonance",
+      "vestibule"
+    ],
+    "alternateLoop": [
+      "vestibule",
+      "middle-forge",
+      "echo-wing",
+      "vestibule"
+    ],
+    "requiredNonCombatRegions": [
+      "vestibule",
+      "resonance",
+      "middle-forge",
+      "echo-wing"
+    ],
+    "canWalkWithZeroAttacks": true,
+    "bossAndSecretsNonTransit": true
+  },
+  "contentRules": [
+    "大、中、小三个钟用实体尺寸说明低中高，真假墙用暖白折纸与裂纹提示。后程捷径缩短回头路，不是任何基础闭环唯一边。",
+    "若隐藏墙/捷径依赖技能先后，绑定到最终剧情契约；这版不假定需要首先清钟殿。"
+  ],
+  "porchToExterior": {
+    "pin": "outside-seam",
+    "toSurface": "purple-bell-outside",
+    "toPin": "dungeon-seam",
+    "bidirectional": true
+  },
+  "encounter": {
+    "id": "greatbell",
+    "zone": [
+      1270,
+      266,
+      1670,
+      665
+    ],
+    "region": "bell-hall",
+    "bodyRadius": 38,
+    "groundEffectRadiusMax": 92,
+    "onlyGate": {
+      "side": "west",
+      "center": [
+        1270,
+        465
+      ],
+      "segment": [
+        [
+          1270,
+          421.32
+        ],
+        [
+          1270,
+          508.68
+        ]
+      ],
+      "nominalWidth": 112
+    },
+    "bodyCenterBounds": [
+      1308,
+      295.64,
+      1632,
+      635.36
+    ],
+    "wallSegments": [
+      [
+        [
+          1270,
+          266
+        ],
+        [
+          1670,
+          266
+        ]
+      ],
+      [
+        [
+          1670,
+          266
+        ],
+        [
+          1670,
+          665
+        ]
+      ],
+      [
+        [
+          1670,
+          665
+        ],
+        [
+          1270,
+          665
+        ]
+      ],
+      [
+        [
+          1270,
+          665
+        ],
+        [
+          1270,
+          508.68
+        ]
+      ],
+      [
+        [
+          1270,
+          421.32
+        ],
+        [
+          1270,
+          266
+        ]
+      ]
+    ],
+    "vestibuleSide": "west",
+    "safePin": "arena-safe",
+    "designActors": [
+      "greatbell"
+    ],
+    "theme": "共振柱只影响钟殿内，钟壳体积内缩；门外可回序厅。",
+    "clearFlags": [
+      "greatbell-cleared",
+      "greatbell-seal-paid"
+    ],
+    "threatRules": {
+      "policy": "enter only by walking across threshold; follow player only within own arena; defeated flag per island",
+      "exit": "both directions always open and not locked by combat; cancel encounter epoch before checking damage; disable projectiles/AOE/telegraphs; cannot follow through threshold",
+      "unearnedReset": "restore bell readiness without refunding costs",
+      "persist": "after victory never respawn or award again; saving while active resumes at safePin",
+      "clip": "geometry against arena rect (including particles/rings); body and ground landing targets clamp with radius; damage requires active matching epoch and player footprint in zone",
+      "normalTransit": "does not route through this region; sea departure and map pivots elsewhere"
+    },
+    "safeTerrain": {
+      "retreatRect": [
+        1139,
+        456,
+        1179,
+        490
+      ],
+      "arenaLane": [
+        "中柱边缘",
+        "左右干净地面",
+        "背后弱点可绕"
+      ]
+    },
+    "frozenCanonName": "紫钟守卫·大音钟"
+  },
+  "population": {
+    "ambientEnemies": [
+      "bellbeast",
+      "bat"
+    ],
+    "assetSet": "moon-bell",
+    "fieldCombat": "西廊或副廊常开，贴地回音蝠不能飞过墙或夹层"
+  },
+  "fieldEncounter": {
+    "region": "optional-hunt",
+    "footprint": {
+      "shape": "disk",
+      "radiusGround": 76,
+      "center": [
+        1039,
+        205
+      ]
+    },
+    "clearRequiredForTransit": false,
+    "policy": "can flee; begin only after crossing into field pad, damage requires same epoch and footprint in domain; no emit outside",
+    "spawnIds": [
+      "encounter-bellbeast",
+      "encounter-bat"
+    ],
+    "previewOnly": true
+  }
+}

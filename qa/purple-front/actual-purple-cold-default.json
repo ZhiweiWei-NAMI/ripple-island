@@ -1,0 +1,38 @@
+{
+  "scope": "Actual Purple Bell frontend. CDP touch on mobile emulation; no real-device or sustained-fps claim.",
+  "sourceSha256": "fde3d6bc4566781ceea8a72c439113302e4a0caa7e8f61be6188f0782cc5a6d4",
+  "software": false,
+  "graphicsFlags": [
+    "--use-gl=angle",
+    "--use-angle=swiftshader"
+  ],
+  "tests": [
+    {
+      "viewport": [
+        844,
+        390
+      ],
+      "domReadyMs": 369,
+      "entryMs": 442,
+      "firstDrawAtMs": 285.19999999925494,
+      "firstDrawCpuMs": 14.400000000372529,
+      "initialMaxDrawGapMs": 367.29999999981374,
+      "observedPaint": [
+        [
+          "first-paint",
+          304
+        ],
+        [
+          "first-contentful-paint",
+          740
+        ]
+      ],
+      "actualTitleTap": true,
+      "initialHeroReady": true,
+      "pageErrors": [],
+      "consoleErrors": [],
+      "network": []
+    }
+  ],
+  "verdict": "PASS"
+}

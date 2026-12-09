@@ -1,0 +1,3058 @@
+{
+  "schema": "ripple.npc-atlas.v1",
+  "rig": "tone-deaf-bell",
+  "nameZh": "音痴钟壳兽",
+  "camera": {
+    "projection": "orthographic",
+    "elevationDeg": 32.96629,
+    "worldUp": "+Z",
+    "front": "-Y",
+    "orthoScale": 3.380000114440918,
+    "pixelsPerWorldUnit": 54.43786797931373
+  },
+  "source": {
+    "reference": "Concept artwork; no confirmed reference GIF appearance",
+    "boneCount": 28,
+    "deformBoneCount": 23,
+    "meshCount": 61,
+    "storyMarkers": {
+      "25": "LIFT TUNING FORK",
+      "31": "OFFBEAT • BELLS SWING",
+      "37": "SECOND WRONG BEAT",
+      "44": "SETTLE"
+    }
+  },
+  "placement": {
+    "origin": "fixed authored world-ground point",
+    "axes": "x right, y down, pixels relative to frame rect",
+    "cellPx": [
+      132,
+      150
+    ],
+    "rawCropPx": [
+      35,
+      12,
+      167,
+      162
+    ],
+    "gutterPx": 3,
+    "anchorRule": "render at actorX - pivotPx[0] and actorY - pivotPx[1]",
+    "yawRule": "directions index 0 faces fixed camera (world -Y), +45 increments to screen-right"
+  },
+  "atlas": {
+    "file": "tone-deaf-bell.webp",
+    "width": 1104,
+    "height": 780,
+    "bytes": 109834,
+    "sha256": "1d316ef62a304c21afb1561c62637614e64af03ae3df12d0ebe8e34f82c2da26"
+  },
+  "frameMs": 100,
+  "clips": {
+    "facing": [
+      {
+        "clip": "facing",
+        "frame": 0,
+        "blenderFrame": 50,
+        "yawDeg": 0,
+        "durationMs": 100,
+        "anchors": {
+          "root.GROUND": {
+            "px": [
+              57.0,
+              127.0431
+            ],
+            "world": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "mount.hand.L": {
+            "px": [
+              30.271,
+              94.468
+            ],
+            "world": [
+              -0.491,
+              -0.473,
+              1.02
+            ]
+          },
+          "anchor.sole.L": {
+            "px": [
+              38.4911,
+              138.2747
+            ],
+            "world": [
+              -0.34,
+              -0.41,
+              0.02
+            ]
+          },
+          "mount.hand.R": {
+            "px": [
+              83.729,
+              75.8606
+            ],
+            "world": [
+              0.491,
+              -0.5014,
+              1.44582
+            ]
+          },
+          "anchor.sole.R": {
+            "px": [
+              75.5089,
+              138.2747
+            ],
+            "world": [
+              0.34,
+              -0.41,
+              0.02
+            ]
+          }
+        },
+        "evaluatedMeshSHA256": "5ed6e09ba7167693e34003c8eea91c4e59e7d11eb5120175d6be142e82b08cb2",
+        "pivotPx": [
+          57.0,
+          127.0431
+        ],
+        "rect": [
+          3,
+          3,
+          132,
+          150
+        ]
+      },
+      {
+        "clip": "facing",
+        "frame": 1,
+        "blenderFrame": 51,
+        "yawDeg": 45,
+        "durationMs": 100,
+        "anchors": {
+          "root.GROUND": {
+            "px": [
+              57.0,
+              127.0431
+            ],
+            "world": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "mount.hand.L": {
+            "px": [
+              56.3071,
+              100.6487
+            ],
+            "world": [
+              -0.01273,
+              -0.68165,
+              1.02
+            ]
+          },
+          "anchor.sole.L": {
+            "px": [
+              59.6945,
+              141.8392
+            ],
+            "world": [
+              0.0495,
+              -0.53033,
+              0.02
+            ]
+          },
+          "mount.hand.R": {
+            "px": [
+              95.2007,
+              61.2259
+            ],
+            "world": [
+              0.70173,
+              -0.00735,
+              1.44582
+            ]
+          },
+          "anchor.sole.R": {
+            "px": [
+              85.87,
+              127.5959
+            ],
+            "world": [
+              0.53033,
+              -0.0495,
+              0.02
+            ]
+          }
+        },
+        "evaluatedMeshSHA256": "7db26e6b0b14e985a7031bf9511ac42d8a132b489213f519795d0198f56f5044",
+        "pivotPx": [
+          57.0,
+          127.0431
+        ],
+        "rect": [
+          141,
+          3,
+          132,
+          150
+        ]
+      },
+      {
+        "clip": "facing",
+        "frame": 2,
+        "blenderFrame": 52,
+        "yawDeg": 90,
+        "durationMs": 100,
+        "anchors": {
+          "root.GROUND": {
+            "px": [
+              57.0,
+              127.0431
+            ],
+            "world": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "mount.hand.L": {
+            "px": [
+              82.7491,
+              95.0012
+            ],
+            "world": [
+              0.473,
+              -0.491,
+              1.02
+            ]
+          },
+          "anchor.sole.L": {
+            "px": [
+              79.3195,
+              136.2012
+            ],
+            "world": [
+              0.41,
+              -0.34,
+              0.02
+            ]
+          },
+          "mount.hand.R": {
+            "px": [
+              84.295,
+              46.4637
+            ],
+            "world": [
+              0.5014,
+              0.491,
+              1.44582
+            ]
+          },
+          "anchor.sole.R": {
+            "px": [
+              79.3195,
+              116.0581
+            ],
+            "world": [
+              0.41,
+              0.34,
+              0.02
+            ]
+          }
+        },
+        "evaluatedMeshSHA256": "9bc53d2d4f2e5ee6dc1540c5e01e41857e078a31b58ca6b6eeee046e31b98b71",
+        "pivotPx": [
+          57.0,
+          127.0431
+        ],
+        "rect": [
+          279,
+          3,
+          132,
+          150
+        ]
+      },
+      {
+        "clip": "facing",
+        "frame": 3,
+        "blenderFrame": 53,
+        "yawDeg": 135,
+        "durationMs": 100,
+        "anchors": {
+          "root.GROUND": {
+            "px": [
+              57.0,
+              127.0431
+            ],
+            "world": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "mount.hand.L": {
+            "px": [
+              94.1076,
+              80.8338
+            ],
+            "world": [
+              0.68165,
+              -0.01273,
+              1.02
+            ]
+          },
+          "anchor.sole.L": {
+            "px": [
+              85.87,
+              124.6634
+            ],
+            "world": [
+              0.53033,
+              0.0495,
+              0.02
+            ]
+          },
+          "mount.hand.R": {
+            "px": [
+              57.4002,
+              40.2214
+            ],
+            "world": [
+              0.00735,
+              0.70173,
+              1.44582
+            ]
+          },
+          "anchor.sole.R": {
+            "px": [
+              59.6945,
+              110.4202
+            ],
+            "world": [
+              0.0495,
+              0.53033,
+              0.02
+            ]
+          }
+        },
+        "evaluatedMeshSHA256": "817a02382953152edd4d44ad0e0424206b94080031f145fa4e4f97dd69cec6fb",
+        "pivotPx": [
+          57.0,
+          127.0431
+        ],
+        "rect": [
+          417,
+          3,
+          132,
+          150
+        ]
+      },
+      {
+        "clip": "facing",
+        "frame": 4,
+        "blenderFrame": 54,
+        "yawDeg": 180,
+        "durationMs": 100,
+        "anchors": {
+          "root.GROUND": {
+            "px": [
+              57.0,
+              127.0431
+            ],
+            "world": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "mount.hand.L": {
+            "px": [
+              83.729,
+              66.4455
+            ],
+            "world": [
+              0.491,
+              0.473,
+              1.02
+            ]
+          },
+          "anchor.sole.L": {
+            "px": [
+              75.5089,
+              113.9846
+            ],
+            "world": [
+              0.34,
+              0.41,
+              0.02
+            ]
+          },
+          "mount.hand.R": {
+            "px": [
+              30.271,
+              46.1557
+            ],
+            "world": [
+              -0.491,
+              0.5014,
+              1.44582
+            ]
+          },
+          "anchor.sole.R": {
+            "px": [
+              38.4911,
+              113.9846
+            ],
+            "world": [
+              -0.34,
+              0.41,
+              0.02
+            ]
+          }
+        },
+        "evaluatedMeshSHA256": "79a2f8e7f9595b22d06a8f07834e197a3aca5d1f27617d7f1c5d0a870df9bb2b",
+        "pivotPx": [
+          57.0,
+          127.0431
+        ],
+        "rect": [
+          555,
+          3,
+          132,
+          150
+        ]
+      },
+      {
+        "clip": "facing",
+        "frame": 5,
+        "blenderFrame": 55,
+        "yawDeg": 225,
+        "durationMs": 100,
+        "anchors": {
+          "root.GROUND": {
+            "px": [
+              57.0,
+              127.0431
+            ],
+            "world": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "mount.hand.L": {
+            "px": [
+              57.6929,
+              60.2649
+            ],
+            "world": [
+              0.01273,
+              0.68165,
+              1.02
+            ]
+          },
+          "anchor.sole.L": {
+            "px": [
+              54.3055,
+              110.4202
+            ],
+            "world": [
+              -0.0495,
+              0.53033,
+              0.02
+            ]
+          },
+          "mount.hand.R": {
+            "px": [
+              18.7993,
+              60.7904
+            ],
+            "world": [
+              -0.70173,
+              0.00735,
+              1.44582
+            ]
+          },
+          "anchor.sole.R": {
+            "px": [
+              28.13,
+              124.6634
+            ],
+            "world": [
+              -0.53033,
+              0.0495,
+              0.02
+            ]
+          }
+        },
+        "evaluatedMeshSHA256": "3588201097b292cee118e3513538a7ecfb4b307c4915c17ea4371a3183642b99",
+        "pivotPx": [
+          57.0,
+          127.0431
+        ],
+        "rect": [
+          693,
+          3,
+          132,
+          150
+        ]
+      },
+      {
+        "clip": "facing",
+        "frame": 6,
+        "blenderFrame": 56,
+        "yawDeg": 270,
+        "durationMs": 100,
+        "anchors": {
+          "root.GROUND": {
+            "px": [
+              57.0,
+              127.0431
+            ],
+            "world": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "mount.hand.L": {
+            "px": [
+              31.2509,
+              65.9123
+            ],
+            "world": [
+              -0.473,
+              0.491,
+              1.02
+            ]
+          },
+          "anchor.sole.L": {
+            "px": [
+              34.6805,
+              116.0581
+            ],
+            "world": [
+              -0.41,
+              0.34,
+              0.02
+            ]
+          },
+          "mount.hand.R": {
+            "px": [
+              29.705,
+              75.5526
+            ],
+            "world": [
+              -0.5014,
+              -0.491,
+              1.44582
+            ]
+          },
+          "anchor.sole.R": {
+            "px": [
+              34.6805,
+              136.2012
+            ],
+            "world": [
+              -0.41,
+              -0.34,
+              0.02
+            ]
+          }
+        },
+        "evaluatedMeshSHA256": "4f6851e1345552ac5d8822837eaf842aa9bf6e42d62e26e26158cbb655bcb8d1",
+        "pivotPx": [
+          57.0,
+          127.0431
+        ],
+        "rect": [
+          831,
+          3,
+          132,
+          150
+        ]
+      },
+      {
+        "clip": "facing",
+        "frame": 7,
+        "blenderFrame": 57,
+        "yawDeg": 315,
+        "durationMs": 100,
+        "anchors": {
+          "root.GROUND": {
+            "px": [
+              57.0,
+              127.0431
+            ],
+            "world": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "mount.hand.L": {
+            "px": [
+              19.8924,
+              80.0798
+            ],
+            "world": [
+              -0.68165,
+              0.01273,
+              1.02
+            ]
+          },
+          "anchor.sole.L": {
+            "px": [
+              28.13,
+              127.5959
+            ],
+            "world": [
+              -0.53033,
+              -0.0495,
+              0.02
+            ]
+          },
+          "mount.hand.R": {
+            "px": [
+              56.5998,
+              81.7949
+            ],
+            "world": [
+              -0.00735,
+              -0.70173,
+              1.44582
+            ]
+          },
+          "anchor.sole.R": {
+            "px": [
+              54.3055,
+              141.8392
+            ],
+            "world": [
+              -0.0495,
+              -0.53033,
+              0.02
+            ]
+          }
+        },
+        "evaluatedMeshSHA256": "5a92a67bd1270e69f3582dedfb4ea897b2e257f6816aa02f9a20bb0184682576",
+        "pivotPx": [
+          57.0,
+          127.0431
+        ],
+        "rect": [
+          969,
+          3,
+          132,
+          150
+        ]
+      }
+    ],
+    "idle": [
+      {
+        "clip": "idle",
+        "frame": 0,
+        "blenderFrame": 1,
+        "yawDeg": 20,
+        "durationMs": 100,
+        "anchors": {
+          "root.GROUND": {
+            "px": [
+              57.0,
+              127.0431
+            ],
+            "world": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "mount.hand.L": {
+            "px": [
+              40.6897,
+              98.5976
+            ],
+            "world": [
+              -0.29961,
+              -0.61241,
+              1.02
+            ]
+          },
+          "anchor.sole.L": {
+            "px": [
+              47.2411,
+              140.987
+            ],
+            "world": [
+              -0.17927,
+              -0.50156,
+              0.02
+            ]
+          },
+          "mount.hand.R": {
+            "px": [
+              91.4525,
+              69.9904
+            ],
+            "world": [
+              0.63288,
+              -0.30323,
+              1.44582
+            ]
+          },
+          "anchor.sole.R": {
+            "px": [
+              82.0264,
+              134.0976
+            ],
+            "world": [
+              0.45972,
+              -0.26899,
+              0.02
+            ]
+          }
+        },
+        "evaluatedMeshSHA256": "00e38eab06fa37f03a68514ddfdcab8879770007097bde8812c0f13fcbbac070",
+        "pivotPx": [
+          57.0,
+          127.0431
+        ],
+        "rect": [
+          3,
+          159,
+          132,
+          150
+        ]
+      },
+      {
+        "clip": "idle",
+        "frame": 1,
+        "blenderFrame": 2,
+        "yawDeg": 20,
+        "durationMs": 100,
+        "anchors": {
+          "root.GROUND": {
+            "px": [
+              57.0,
+              127.0431
+            ],
+            "world": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "mount.hand.L": {
+            "px": [
+              41.3716,
+              97.6672
+            ],
+            "world": [
+              -0.28709,
+              -0.60785,
+              1.03741
+            ]
+          },
+          "anchor.sole.L": {
+            "px": [
+              46.7156,
+              140.4456
+            ],
+            "world": [
+              -0.18892,
+              -0.50507,
+              0.03413
+            ]
+          },
+          "mount.hand.R": {
+            "px": [
+              91.7882,
+              70.1137
+            ],
+            "world": [
+              0.63904,
+              -0.30553,
+              1.44462
+            ]
+          },
+          "anchor.sole.R": {
+            "px": [
+              81.4913,
+              134.2899
+            ],
+            "world": [
+              0.44989,
+              -0.27256,
+              0.01811
+            ]
+          }
+        },
+        "evaluatedMeshSHA256": "312ee5341a6fadb6c3080ddd0ecab7bc8cc1854462eb7dc4cbb3ae5d296fbcfa",
+        "pivotPx": [
+          57.0,
+          127.0431
+        ],
+        "rect": [
+          141,
+          159,
+          132,
+          150
+        ]
+      },
+      {
+        "clip": "idle",
+        "frame": 2,
+        "blenderFrame": 3,
+        "yawDeg": 20,
+        "durationMs": 100,
+        "anchors": {
+          "root.GROUND": {
+            "px": [
+              57.0,
+              127.0431
+            ],
+            "world": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "mount.hand.L": {
+            "px": [
+              41.8794,
+              96.9937
+            ],
+            "world": [
+              -0.27776,
+              -0.60445,
+              1.04996
+            ]
+          },
+          "anchor.sole.L": {
+            "px": [
+              46.3372,
+              140.041
+            ],
+            "world": [
+              -0.19587,
+              -0.5076,
+              0.04463
+            ]
+          },
+          "mount.hand.R": {
+            "px": [
+              91.8837,
+              69.8228
+            ],
+            "world": [
+              0.6408,
+              -0.30034,
+              1.44762
+            ]
+          },
+          "anchor.sole.R": {
+            "px": [
+              81.0936,
+              134.4246
+            ],
+            "world": [
+              0.44259,
+              -0.27522,
+              0.01689
+            ]
+          }
+        },
+        "evaluatedMeshSHA256": "de65749c26e51ab85c25828f34347c2083d1b8457ad1c8941b5b5bad89e9c018",
+        "pivotPx": [
+          57.0,
+          127.0431
+        ],
+        "rect": [
+          279,
+          159,
+          132,
+          150
+        ]
+      },
+      {
+        "clip": "idle",
+        "frame": 3,
+        "blenderFrame": 4,
+        "yawDeg": 20,
+        "durationMs": 100,
+        "anchors": {
+          "root.GROUND": {
+            "px": [
+              57.0,
+              127.0431
+            ],
+            "world": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "mount.hand.L": {
+            "px": [
+              42.067,
+              96.7487
+            ],
+            "world": [
+              -0.27431,
+              -0.6032,
+              1.05451
+            ]
+          },
+          "anchor.sole.L": {
+            "px": [
+              46.2001,
+              139.8912
+            ],
+            "world": [
+              -0.19839,
+              -0.50852,
+              0.0485
+            ]
+          },
+          "mount.hand.R": {
+            "px": [
+              91.7135,
+              69.1886
+            ],
+            "world": [
+              0.63767,
+              -0.28888,
+              1.45407
+            ]
+          },
+          "anchor.sole.R": {
+            "px": [
+              80.9468,
+              134.4726
+            ],
+            "world": [
+              0.43989,
+              -0.27621,
+              0.01647
+            ]
+          }
+        },
+        "evaluatedMeshSHA256": "5eb8c35daa489fc9d7bee762c5c7f174d1c0dadff0d9af0a1659690653c68e7c",
+        "pivotPx": [
+          57.0,
+          127.0431
+        ],
+        "rect": [
+          417,
+          159,
+          132,
+          150
+        ]
+      },
+      {
+        "clip": "idle",
+        "frame": 4,
+        "blenderFrame": 5,
+        "yawDeg": 20,
+        "durationMs": 100,
+        "anchors": {
+          "root.GROUND": {
+            "px": [
+              57.0,
+              127.0431
+            ],
+            "world": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "mount.hand.L": {
+            "px": [
+              41.8794,
+              96.9937
+            ],
+            "world": [
+              -0.27776,
+              -0.60445,
+              1.04996
+            ]
+          },
+          "anchor.sole.L": {
+            "px": [
+              46.3372,
+              140.041
+            ],
+            "world": [
+              -0.19587,
+              -0.5076,
+              0.04463
+            ]
+          },
+          "mount.hand.R": {
+            "px": [
+              91.3298,
+              68.3903
+            ],
+            "world": [
+              0.63062,
+              -0.27383,
+              1.46179
+            ]
+          },
+          "anchor.sole.R": {
+            "px": [
+              81.0936,
+              134.4246
+            ],
+            "world": [
+              0.44259,
+              -0.27522,
+              0.01689
+            ]
+          }
+        },
+        "evaluatedMeshSHA256": "4ae4a8815ed55e535b7a4667fb246260e81923c95c5c2e6f66d41c23063b3a37",
+        "pivotPx": [
+          57.0,
+          127.0431
+        ],
+        "rect": [
+          555,
+          159,
+          132,
+          150
+        ]
+      },
+      {
+        "clip": "idle",
+        "frame": 5,
+        "blenderFrame": 6,
+        "yawDeg": 20,
+        "durationMs": 100,
+        "anchors": {
+          "root.GROUND": {
+            "px": [
+              57.0,
+              127.0431
+            ],
+            "world": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "mount.hand.L": {
+            "px": [
+              41.3716,
+              97.6672
+            ],
+            "world": [
+              -0.28709,
+              -0.60785,
+              1.03741
+            ]
+          },
+          "anchor.sole.L": {
+            "px": [
+              46.7156,
+              140.4456
+            ],
+            "world": [
+              -0.18892,
+              -0.50507,
+              0.03413
+            ]
+          },
+          "mount.hand.R": {
+            "px": [
+              90.8403,
+              67.6603
+            ],
+            "world": [
+              0.62163,
+              -0.25907,
+              1.4682
+            ]
+          },
+          "anchor.sole.R": {
+            "px": [
+              81.4913,
+              134.2899
+            ],
+            "world": [
+              0.44989,
+              -0.27256,
+              0.01811
+            ]
+          }
+        },
+        "evaluatedMeshSHA256": "49f5f36033a4825028817e7dba0eb8231a4f173dcb1e06e9cf15929935e172bd",
+        "pivotPx": [
+          57.0,
+          127.0431
+        ],
+        "rect": [
+          693,
+          159,
+          132,
+          150
+        ]
+      },
+      {
+        "clip": "idle",
+        "frame": 6,
+        "blenderFrame": 7,
+        "yawDeg": 20,
+        "durationMs": 100,
+        "anchors": {
+          "root.GROUND": {
+            "px": [
+              57.0,
+              127.0431
+            ],
+            "world": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "mount.hand.L": {
+            "px": [
+              40.6897,
+              98.5976
+            ],
+            "world": [
+              -0.29961,
+              -0.61241,
+              1.02
+            ]
+          },
+          "anchor.sole.L": {
+            "px": [
+              47.2411,
+              140.987
+            ],
+            "world": [
+              -0.17927,
+              -0.50156,
+              0.02
+            ]
+          },
+          "mount.hand.R": {
+            "px": [
+              90.3733,
+              67.2022
+            ],
+            "world": [
+              0.61305,
+              -0.24876,
+              1.47155
+            ]
+          },
+          "anchor.sole.R": {
+            "px": [
+              82.0264,
+              134.0976
+            ],
+            "world": [
+              0.45972,
+              -0.26899,
+              0.02
+            ]
+          }
+        },
+        "evaluatedMeshSHA256": "8b8da5a9e9f5de6a0b3b0c67042a1bc52fc565a70fc28e37b557b56afe970a13",
+        "pivotPx": [
+          57.0,
+          127.0431
+        ],
+        "rect": [
+          831,
+          159,
+          132,
+          150
+        ]
+      },
+      {
+        "clip": "idle",
+        "frame": 7,
+        "blenderFrame": 8,
+        "yawDeg": 20,
+        "durationMs": 100,
+        "anchors": {
+          "root.GROUND": {
+            "px": [
+              57.0,
+              127.0431
+            ],
+            "world": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "mount.hand.L": {
+            "px": [
+              40.0217,
+              99.5393
+            ],
+            "world": [
+              -0.31188,
+              -0.61687,
+              1.00228
+            ]
+          },
+          "anchor.sole.L": {
+            "px": [
+              47.7762,
+              141.5153
+            ],
+            "world": [
+              -0.16944,
+              -0.49798,
+              0.00611
+            ]
+          },
+          "mount.hand.R": {
+            "px": [
+              90.0481,
+              67.127
+            ],
+            "world": [
+              0.60708,
+              -0.24597,
+              1.47139
+            ]
+          },
+          "anchor.sole.R": {
+            "px": [
+              82.5518,
+              133.8962
+            ],
+            "world": [
+              0.46938,
+              -0.26547,
+              0.02213
+            ]
+          }
+        },
+        "evaluatedMeshSHA256": "f105d93af11f6c9fae802d7e42ff23850d215e7b053af8a7150b7f81320e177e",
+        "pivotPx": [
+          57.0,
+          127.0431
+        ],
+        "rect": [
+          969,
+          159,
+          132,
+          150
+        ]
+      },
+      {
+        "clip": "idle",
+        "frame": 8,
+        "blenderFrame": 9,
+        "yawDeg": 20,
+        "durationMs": 100,
+        "anchors": {
+          "root.GROUND": {
+            "px": [
+              57.0,
+              127.0431
+            ],
+            "world": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "mount.hand.L": {
+            "px": [
+              39.5418,
+              100.2358
+            ],
+            "world": [
+              -0.3207,
+              -0.62008,
+              0.98911
+            ]
+          },
+          "anchor.sole.L": {
+            "px": [
+              48.1739,
+              141.8937
+            ],
+            "world": [
+              -0.16213,
+              -0.49532,
+              -0.0039
+            ]
+          },
+          "mount.hand.R": {
+            "px": [
+              89.9497,
+              67.4353
+            ],
+            "world": [
+              0.60527,
+              -0.25159,
+              1.46828
+            ]
+          },
+          "anchor.sole.R": {
+            "px": [
+              82.9302,
+              133.743
+            ],
+            "world": [
+              0.47633,
+              -0.26294,
+              0.02385
+            ]
+          }
+        },
+        "evaluatedMeshSHA256": "94f85e63c2907f957f52bd7f8b5119a1298d74b0de5b8379264d443b1b73c93f",
+        "pivotPx": [
+          57.0,
+          127.0431
+        ],
+        "rect": [
+          3,
+          315,
+          132,
+          150
+        ]
+      },
+      {
+        "clip": "idle",
+        "frame": 9,
+        "blenderFrame": 10,
+        "yawDeg": 20,
+        "durationMs": 100,
+        "anchors": {
+          "root.GROUND": {
+            "px": [
+              57.0,
+              127.0431
+            ],
+            "world": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "mount.hand.L": {
+            "px": [
+              39.3681,
+              100.4921
+            ],
+            "world": [
+              -0.32389,
+              -0.62124,
+              0.98425
+            ]
+          },
+          "anchor.sole.L": {
+            "px": [
+              48.3207,
+              142.0304
+            ],
+            "world": [
+              -0.15944,
+              -0.49434,
+              -0.00753
+            ]
+          },
+          "mount.hand.R": {
+            "px": [
+              90.1065,
+              68.0391
+            ],
+            "world": [
+              0.60815,
+              -0.26398,
+              1.46309
+            ]
+          },
+          "anchor.sole.R": {
+            "px": [
+              83.0674,
+              133.6857
+            ],
+            "world": [
+              0.47885,
+              -0.26203,
+              0.0245
+            ]
+          }
+        },
+        "evaluatedMeshSHA256": "f725ae7f0b2e4242d1195fe0f36c5562035bb9d43ac3f3d464cdc5006c495253",
+        "pivotPx": [
+          57.0,
+          127.0431
+        ],
+        "rect": [
+          141,
+          315,
+          132,
+          150
+        ]
+      },
+      {
+        "clip": "idle",
+        "frame": 10,
+        "blenderFrame": 11,
+        "yawDeg": 20,
+        "durationMs": 100,
+        "anchors": {
+          "root.GROUND": {
+            "px": [
+              57.0,
+              127.0431
+            ],
+            "world": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "mount.hand.L": {
+            "px": [
+              39.5418,
+              100.2358
+            ],
+            "world": [
+              -0.3207,
+              -0.62008,
+              0.98911
+            ]
+          },
+          "anchor.sole.L": {
+            "px": [
+              48.1739,
+              141.8937
+            ],
+            "world": [
+              -0.16213,
+              -0.49532,
+              -0.0039
+            ]
+          },
+          "mount.hand.R": {
+            "px": [
+              90.4796,
+              68.7893
+            ],
+            "world": [
+              0.61501,
+              -0.27951,
+              1.45674
+            ]
+          },
+          "anchor.sole.R": {
+            "px": [
+              82.9302,
+              133.743
+            ],
+            "world": [
+              0.47633,
+              -0.26294,
+              0.02385
+            ]
+          }
+        },
+        "evaluatedMeshSHA256": "0a87d90e2fb8b1a9feed43768c8be0b8606286ea07968e340c01ff44fee49e80",
+        "pivotPx": [
+          57.0,
+          127.0431
+        ],
+        "rect": [
+          279,
+          315,
+          132,
+          150
+        ]
+      },
+      {
+        "clip": "idle",
+        "frame": 11,
+        "blenderFrame": 12,
+        "yawDeg": 20,
+        "durationMs": 100,
+        "anchors": {
+          "root.GROUND": {
+            "px": [
+              57.0,
+              127.0431
+            ],
+            "world": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "mount.hand.L": {
+            "px": [
+              40.0217,
+              99.5393
+            ],
+            "world": [
+              -0.31188,
+              -0.61687,
+              1.00228
+            ]
+          },
+          "anchor.sole.L": {
+            "px": [
+              47.7762,
+              141.5153
+            ],
+            "world": [
+              -0.16944,
+              -0.49798,
+              0.00611
+            ]
+          },
+          "mount.hand.R": {
+            "px": [
+              90.972,
+              69.5018
+            ],
+            "world": [
+              0.62405,
+              -0.29384,
+              1.45043
+            ]
+          },
+          "anchor.sole.R": {
+            "px": [
+              82.5518,
+              133.8962
+            ],
+            "world": [
+              0.46938,
+              -0.26547,
+              0.02213
+            ]
+          }
+        },
+        "evaluatedMeshSHA256": "e575b8cbcff52da3f3dc380a7dfe2ccce2ef44f6eda2603079c4a0da037291c8",
+        "pivotPx": [
+          57.0,
+          127.0431
+        ],
+        "rect": [
+          417,
+          315,
+          132,
+          150
+        ]
+      }
+    ],
+    "story": [
+      {
+        "clip": "story",
+        "frame": 0,
+        "blenderFrame": 25,
+        "yawDeg": 20,
+        "durationMs": 100,
+        "anchors": {
+          "root.GROUND": {
+            "px": [
+              57.0,
+              127.0431
+            ],
+            "world": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "mount.hand.L": {
+            "px": [
+              42.7597,
+              100.0792
+            ],
+            "world": [
+              -0.26159,
+              -0.65592,
+              1.01578
+            ]
+          },
+          "anchor.sole.L": {
+            "px": [
+              45.5913,
+              140.0839
+            ],
+            "world": [
+              -0.20957,
+              -0.51259,
+              0.04693
+            ]
+          },
+          "mount.hand.R": {
+            "px": [
+              93.1488,
+              73.9232
+            ],
+            "world": [
+              0.66404,
+              -0.36581,
+              1.40031
+            ]
+          },
+          "anchor.sole.R": {
+            "px": [
+              80.2773,
+              135.5591
+            ],
+            "world": [
+              0.42759,
+              -0.28068,
+              -0.00442
+            ]
+          }
+        },
+        "evaluatedMeshSHA256": "f82d07861da8f7bba640c8c24eaf95d758939922467ce573e35c2831c188df0d",
+        "pivotPx": [
+          57.0,
+          127.0431
+        ],
+        "rect": [
+          555,
+          315,
+          132,
+          150
+        ]
+      },
+      {
+        "clip": "story",
+        "frame": 1,
+        "blenderFrame": 26,
+        "yawDeg": 20,
+        "durationMs": 100,
+        "anchors": {
+          "root.GROUND": {
+            "px": [
+              57.0,
+              127.0431
+            ],
+            "world": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "mount.hand.L": {
+            "px": [
+              41.7709,
+              99.3408
+            ],
+            "world": [
+              -0.27975,
+              -0.6691,
+              1.0405
+            ]
+          },
+          "anchor.sole.L": {
+            "px": [
+              45.0613,
+              139.1582
+            ],
+            "world": [
+              -0.21931,
+              -0.51613,
+              0.06949
+            ]
+          },
+          "mount.hand.R": {
+            "px": [
+              95.9584,
+              78.1685
+            ],
+            "world": [
+              0.71565,
+              -0.42369,
+              1.3449
+            ]
+          },
+          "anchor.sole.R": {
+            "px": [
+              79.6695,
+              135.4339
+            ],
+            "world": [
+              0.41643,
+              -0.28475,
+              0.00096
+            ]
+          }
+        },
+        "evaluatedMeshSHA256": "84feb5feeff2ab224ee6133d6dce085dfcd839ce0c9df40ec4b2e4ff3d35be1c",
+        "pivotPx": [
+          57.0,
+          127.0431
+        ],
+        "rect": [
+          693,
+          315,
+          132,
+          150
+        ]
+      },
+      {
+        "clip": "story",
+        "frame": 2,
+        "blenderFrame": 27,
+        "yawDeg": 20,
+        "durationMs": 100,
+        "anchors": {
+          "root.GROUND": {
+            "px": [
+              57.0,
+              127.0431
+            ],
+            "world": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "mount.hand.L": {
+            "px": [
+              41.9906,
+              98.469
+            ],
+            "world": [
+              -0.27572,
+              -0.66813,
+              1.05896
+            ]
+          },
+          "anchor.sole.L": {
+            "px": [
+              44.7654,
+              138.4337
+            ],
+            "world": [
+              -0.22474,
+              -0.51811,
+              0.08664
+            ]
+          },
+          "mount.hand.R": {
+            "px": [
+              96.62,
+              78.6018
+            ],
+            "world": [
+              0.7278,
+              -0.42962,
+              1.33925
+            ]
+          },
+          "anchor.sole.R": {
+            "px": [
+              79.3194,
+              135.1658
+            ],
+            "world": [
+              0.41,
+              -0.28709,
+              0.00835
+            ]
+          }
+        },
+        "evaluatedMeshSHA256": "d15ece0a34851016144c878cdd858e6c357964079f72eabf7df58a7a5e2b7dd6",
+        "pivotPx": [
+          57.0,
+          127.0431
+        ],
+        "rect": [
+          831,
+          315,
+          132,
+          150
+        ]
+      },
+      {
+        "clip": "story",
+        "frame": 3,
+        "blenderFrame": 28,
+        "yawDeg": 20,
+        "durationMs": 100,
+        "anchors": {
+          "root.GROUND": {
+            "px": [
+              57.0,
+              127.0431
+            ],
+            "world": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "mount.hand.L": {
+            "px": [
+              43.4052,
+              97.5182
+            ],
+            "world": [
+              -0.24973,
+              -0.65312,
+              1.07004
+            ]
+          },
+          "anchor.sole.L": {
+            "px": [
+              44.7261,
+              137.9999
+            ],
+            "world": [
+              -0.22547,
+              -0.51838,
+              0.09631
+            ]
+          },
+          "mount.hand.R": {
+            "px": [
+              95.8461,
+              73.9284
+            ],
+            "world": [
+              0.71359,
+              -0.36729,
+              1.40115
+            ]
+          },
+          "anchor.sole.R": {
+            "px": [
+              79.2724,
+              134.7931
+            ],
+            "world": [
+              0.40913,
+              -0.2874,
+              0.01672
+            ]
+          }
+        },
+        "evaluatedMeshSHA256": "93b91ae9af108934a8757e1a95577532a3b108df60c46738b8151d1c02a85071",
+        "pivotPx": [
+          57.0,
+          127.0431
+        ],
+        "rect": [
+          969,
+          315,
+          132,
+          150
+        ]
+      },
+      {
+        "clip": "story",
+        "frame": 4,
+        "blenderFrame": 29,
+        "yawDeg": 20,
+        "durationMs": 100,
+        "anchors": {
+          "root.GROUND": {
+            "px": [
+              57.0,
+              127.0431
+            ],
+            "world": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "mount.hand.L": {
+            "px": [
+              45.2101,
+              97.0205
+            ],
+            "world": [
+              -0.21657,
+              -0.62945,
+              1.06558
+            ]
+          },
+          "anchor.sole.L": {
+            "px": [
+              44.9464,
+              137.9053
+            ],
+            "world": [
+              -0.22142,
+              -0.5169,
+              0.09742
+            ]
+          },
+          "mount.hand.R": {
+            "px": [
+              92.2006,
+              71.7557
+            ],
+            "world": [
+              0.64662,
+              -0.33421,
+              1.42727
+            ]
+          },
+          "anchor.sole.R": {
+            "px": [
+              79.5345,
+              134.3574
+            ],
+            "world": [
+              0.41395,
+              -0.28565,
+              0.02512
+            ]
+          }
+        },
+        "evaluatedMeshSHA256": "fdcb634a8e7c28445fe055916a0d805ac202be006cdebe6d423da191abec7fd9",
+        "pivotPx": [
+          57.0,
+          127.0431
+        ],
+        "rect": [
+          3,
+          471,
+          132,
+          150
+        ]
+      },
+      {
+        "clip": "story",
+        "frame": 5,
+        "blenderFrame": 30,
+        "yawDeg": 20,
+        "durationMs": 100,
+        "anchors": {
+          "root.GROUND": {
+            "px": [
+              57.0,
+              127.0431
+            ],
+            "world": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "mount.hand.L": {
+            "px": [
+              46.1867,
+              96.9464
+            ],
+            "world": [
+              -0.19863,
+              -0.60559,
+              1.05173
+            ]
+          },
+          "anchor.sole.L": {
+            "px": [
+              45.4096,
+              138.1517
+            ],
+            "world": [
+              -0.21291,
+              -0.51381,
+              0.09002
+            ]
+          },
+          "mount.hand.R": {
+            "px": [
+              89.122,
+              73.6711
+            ],
+            "world": [
+              0.59007,
+              -0.34683,
+              1.39351
+            ]
+          },
+          "anchor.sole.R": {
+            "px": [
+              80.0717,
+              133.899
+            ],
+            "world": [
+              0.42382,
+              -0.28206,
+              0.03283
+            ]
+          }
+        },
+        "evaluatedMeshSHA256": "a370d242de775b9fe71fb38e27c9f7759f06886a44bb97cc670e1bd80bbc64f4",
+        "pivotPx": [
+          57.0,
+          127.0431
+        ],
+        "rect": [
+          141,
+          471,
+          132,
+          150
+        ]
+      },
+      {
+        "clip": "story",
+        "frame": 6,
+        "blenderFrame": 31,
+        "yawDeg": 20,
+        "durationMs": 100,
+        "anchors": {
+          "root.GROUND": {
+            "px": [
+              57.0,
+              127.0431
+            ],
+            "world": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "mount.hand.L": {
+            "px": [
+              45.4695,
+              96.6443
+            ],
+            "world": [
+              -0.21181,
+              -0.58845,
+              1.04723
+            ]
+          },
+          "anchor.sole.L": {
+            "px": [
+              46.0784,
+              138.6974
+            ],
+            "world": [
+              -0.20062,
+              -0.50933,
+              0.07517
+            ]
+          },
+          "mount.hand.R": {
+            "px": [
+              86.1575,
+              73.2492
+            ],
+            "world": [
+              0.53561,
+              -0.34571,
+              1.40203
+            ]
+          },
+          "anchor.sole.R": {
+            "px": [
+              80.8153,
+              133.4553
+            ],
+            "world": [
+              0.43748,
+              -0.27708,
+              0.03931
+            ]
+          }
+        },
+        "evaluatedMeshSHA256": "0a4f1851bc242fe0ccbe0051e885c3f4f08c41748666fb3d75d3f0fa1170bbbf",
+        "pivotPx": [
+          57.0,
+          127.0431
+        ],
+        "rect": [
+          279,
+          471,
+          132,
+          150
+        ]
+      },
+      {
+        "clip": "story",
+        "frame": 7,
+        "blenderFrame": 32,
+        "yawDeg": 20,
+        "durationMs": 100,
+        "anchors": {
+          "root.GROUND": {
+            "px": [
+              57.0,
+              127.0431
+            ],
+            "world": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "mount.hand.L": {
+            "px": [
+              42.9217,
+              97.0242
+            ],
+            "world": [
+              -0.25861,
+              -0.59748,
+              1.04477
+            ]
+          },
+          "anchor.sole.L": {
+            "px": [
+              46.8924,
+              139.4674
+            ],
+            "world": [
+              -0.18567,
+              -0.50389,
+              0.05478
+            ]
+          },
+          "mount.hand.R": {
+            "px": [
+              83.6092,
+              68.566
+            ],
+            "world": [
+              0.4888,
+              -0.30691,
+              1.4794
+            ]
+          },
+          "anchor.sole.R": {
+            "px": [
+              81.6735,
+              133.063
+            ],
+            "world": [
+              0.45324,
+              -0.27135,
+              0.04418
+            ]
+          }
+        },
+        "evaluatedMeshSHA256": "99a9f40491c89adbd7df8904994f27329f11bf5d8f78e569a05001946fbf1fde",
+        "pivotPx": [
+          57.0,
+          127.0431
+        ],
+        "rect": [
+          417,
+          471,
+          132,
+          150
+        ]
+      },
+      {
+        "clip": "story",
+        "frame": 8,
+        "blenderFrame": 33,
+        "yawDeg": 20,
+        "durationMs": 100,
+        "anchors": {
+          "root.GROUND": {
+            "px": [
+              57.0,
+              127.0431
+            ],
+            "world": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "mount.hand.L": {
+            "px": [
+              39.3766,
+              98.4054
+            ],
+            "world": [
+              -0.32374,
+              -0.62119,
+              1.0299
+            ]
+          },
+          "anchor.sole.L": {
+            "px": [
+              47.7695,
+              140.3687
+            ],
+            "world": [
+              -0.16956,
+              -0.49803,
+              0.03125
+            ]
+          },
+          "mount.hand.R": {
+            "px": [
+              85.2267,
+              64.7817
+            ],
+            "world": [
+              0.51851,
+              -0.26431,
+              1.53463
+            ]
+          },
+          "anchor.sole.R": {
+            "px": [
+              82.5454,
+              132.7586
+            ],
+            "world": [
+              0.46926,
+              -0.26552,
+              0.04707
+            ]
+          }
+        },
+        "evaluatedMeshSHA256": "ea6d31ec5bf15d7db47a9505877e8404556ba26929e0ccc6c17c6ce3a7545846",
+        "pivotPx": [
+          57.0,
+          127.0431
+        ],
+        "rect": [
+          555,
+          471,
+          132,
+          150
+        ]
+      },
+      {
+        "clip": "story",
+        "frame": 9,
+        "blenderFrame": 34,
+        "yawDeg": 20,
+        "durationMs": 100,
+        "anchors": {
+          "root.GROUND": {
+            "px": [
+              57.0,
+              127.0431
+            ],
+            "world": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "mount.hand.L": {
+            "px": [
+              36.4571,
+              100.3563
+            ],
+            "world": [
+              -0.37736,
+              -0.64071,
+              0.99985
+            ]
+          },
+          "anchor.sole.L": {
+            "px": [
+              48.6128,
+              141.304
+            ],
+            "world": [
+              -0.15407,
+              -0.49239,
+              0.00711
+            ]
+          },
+          "mount.hand.R": {
+            "px": [
+              87.9325,
+              65.4726
+            ],
+            "world": [
+              0.56822,
+              -0.2719,
+              1.52442
+            ]
+          },
+          "anchor.sole.R": {
+            "px": [
+              83.3363,
+              132.5767
+            ],
+            "world": [
+              0.48379,
+              -0.26023,
+              0.04762
+            ]
+          }
+        },
+        "evaluatedMeshSHA256": "573656dbc8dc05e1d8b1495dbd42a8695fe12e61178cc737b9171c994c9f2de1",
+        "pivotPx": [
+          57.0,
+          127.0431
+        ],
+        "rect": [
+          693,
+          471,
+          132,
+          150
+        ]
+      },
+      {
+        "clip": "story",
+        "frame": 10,
+        "blenderFrame": 35,
+        "yawDeg": 20,
+        "durationMs": 100,
+        "anchors": {
+          "root.GROUND": {
+            "px": [
+              57.0,
+              127.0431
+            ],
+            "world": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "mount.hand.L": {
+            "px": [
+              35.4287,
+              101.761
+            ],
+            "world": [
+              -0.39626,
+              -0.64758,
+              0.97355
+            ]
+          },
+          "anchor.sole.L": {
+            "px": [
+              49.3221,
+              141.9723
+            ],
+            "world": [
+              -0.14104,
+              -0.48765,
+              -0.0106
+            ]
+          },
+          "mount.hand.R": {
+            "px": [
+              86.8835,
+              65.3287
+            ],
+            "world": [
+              0.54895,
+              -0.27029,
+              1.52653
+            ]
+          },
+          "anchor.sole.R": {
+            "px": [
+              83.9682,
+              132.3352
+            ],
+            "world": [
+              0.49539,
+              -0.256,
+              0.05017
+            ]
+          }
+        },
+        "evaluatedMeshSHA256": "596c575ec874764cd583d96386c9b320cfce247a4b5615388b03c17473c29de8",
+        "pivotPx": [
+          57.0,
+          127.0431
+        ],
+        "rect": [
+          831,
+          471,
+          132,
+          150
+        ]
+      },
+      {
+        "clip": "story",
+        "frame": 11,
+        "blenderFrame": 36,
+        "yawDeg": 20,
+        "durationMs": 100,
+        "anchors": {
+          "root.GROUND": {
+            "px": [
+              57.0,
+              127.0431
+            ],
+            "world": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "mount.hand.L": {
+            "px": [
+              36.3267,
+              102.2424
+            ],
+            "world": [
+              -0.37976,
+              -0.64158,
+              0.95912
+            ]
+          },
+          "anchor.sole.L": {
+            "px": [
+              49.8089,
+              142.318
+            ],
+            "world": [
+              -0.1321,
+              -0.48439,
+              -0.02028
+            ]
+          },
+          "mount.hand.R": {
+            "px": [
+              81.6409,
+              63.574
+            ],
+            "world": [
+              0.45264,
+              -0.24854,
+              1.55084
+            ]
+          },
+          "anchor.sole.R": {
+            "px": [
+              84.3852,
+              132.0711
+            ],
+            "world": [
+              0.50306,
+              -0.25322,
+              0.05414
+            ]
+          }
+        },
+        "evaluatedMeshSHA256": "e8a84bbe3d0b2beaefed39ce0481052ba15c7a888f36cb78034730c5f6c2803f",
+        "pivotPx": [
+          57.0,
+          127.0431
+        ],
+        "rect": [
+          969,
+          471,
+          132,
+          150
+        ]
+      },
+      {
+        "clip": "story",
+        "frame": 12,
+        "blenderFrame": 37,
+        "yawDeg": 20,
+        "durationMs": 100,
+        "anchors": {
+          "root.GROUND": {
+            "px": [
+              57.0,
+              127.0431
+            ],
+            "world": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "mount.hand.L": {
+            "px": [
+              38.1581,
+              102.4099
+            ],
+            "world": [
+              -0.34612,
+              -0.62933,
+              0.94751
+            ]
+          },
+          "anchor.sole.L": {
+            "px": [
+              50.0108,
+              142.5295
+            ],
+            "world": [
+              -0.12839,
+              -0.48304,
+              -0.02578
+            ]
+          },
+          "mount.hand.R": {
+            "px": [
+              76.0057,
+              65.1605
+            ],
+            "world": [
+              0.34913,
+              -0.26728,
+              1.52826
+            ]
+          },
+          "anchor.sole.R": {
+            "px": [
+              84.5544,
+              132.0331
+            ],
+            "world": [
+              0.50616,
+              -0.25209,
+              0.05424
+            ]
+          }
+        },
+        "evaluatedMeshSHA256": "d316696218748d85f046fa2011e1ee23859013519a03fc07d356bb2f6aa520f1",
+        "pivotPx": [
+          57.0,
+          127.0431
+        ],
+        "rect": [
+          3,
+          627,
+          132,
+          150
+        ]
+      },
+      {
+        "clip": "story",
+        "frame": 13,
+        "blenderFrame": 38,
+        "yawDeg": 20,
+        "durationMs": 100,
+        "anchors": {
+          "root.GROUND": {
+            "px": [
+              57.0,
+              127.0431
+            ],
+            "world": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "mount.hand.L": {
+            "px": [
+              39.5976,
+              102.4078
+            ],
+            "world": [
+              -0.31967,
+              -0.61971,
+              0.94131
+            ]
+          },
+          "anchor.sole.L": {
+            "px": [
+              49.9015,
+              142.591
+            ],
+            "world": [
+              -0.1304,
+              -0.48377,
+              -0.02666
+            ]
+          },
+          "mount.hand.R": {
+            "px": [
+              74.5277,
+              68.4191
+            ],
+            "world": [
+              0.32198,
+              -0.30658,
+              1.4824
+            ]
+          },
+          "anchor.sole.R": {
+            "px": [
+              84.4631,
+              132.2294
+            ],
+            "world": [
+              0.50448,
+              -0.2527,
+              0.05034
+            ]
+          }
+        },
+        "evaluatedMeshSHA256": "fb990a8aca95612dbca963a47882c321c3e9765c2524d73a80b2b9cbe0407465",
+        "pivotPx": [
+          57.0,
+          127.0431
+        ],
+        "rect": [
+          141,
+          627,
+          132,
+          150
+        ]
+      },
+      {
+        "clip": "story",
+        "frame": 14,
+        "blenderFrame": 39,
+        "yawDeg": 20,
+        "durationMs": 100,
+        "anchors": {
+          "root.GROUND": {
+            "px": [
+              57.0,
+              127.0431
+            ],
+            "world": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "mount.hand.L": {
+            "px": [
+              39.9301,
+              101.9694
+            ],
+            "world": [
+              -0.31357,
+              -0.61749,
+              0.94947
+            ]
+          },
+          "anchor.sole.L": {
+            "px": [
+              49.4952,
+              142.492
+            ],
+            "world": [
+              -0.13786,
+              -0.48649,
+              -0.02273
+            ]
+          },
+          "mount.hand.R": {
+            "px": [
+              76.4026,
+              68.9759
+            ],
+            "world": [
+              0.35642,
+              -0.31844,
+              1.4779
+            ]
+          },
+          "anchor.sole.R": {
+            "px": [
+              84.118,
+              132.6366
+            ],
+            "world": [
+              0.49815,
+              -0.255,
+              0.04292
+            ]
+          }
+        },
+        "evaluatedMeshSHA256": "501b81fe5f3ea6371abe668b16520dbcb1897967a413aea2e08d72b6a7923341",
+        "pivotPx": [
+          57.0,
+          127.0431
+        ],
+        "rect": [
+          279,
+          627,
+          132,
+          150
+        ]
+      },
+      {
+        "clip": "story",
+        "frame": 15,
+        "blenderFrame": 40,
+        "yawDeg": 20,
+        "durationMs": 100,
+        "anchors": {
+          "root.GROUND": {
+            "px": [
+              57.0,
+              127.0431
+            ],
+            "world": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "mount.hand.L": {
+            "px": [
+              39.3461,
+              101.1161
+            ],
+            "world": [
+              -0.32429,
+              -0.62139,
+              0.97068
+            ]
+          },
+          "anchor.sole.L": {
+            "px": [
+              48.8444,
+              142.2296
+            ],
+            "world": [
+              -0.14981,
+              -0.49084,
+              -0.01416
+            ]
+          },
+          "mount.hand.R": {
+            "px": [
+              80.7395,
+              67.8346
+            ],
+            "world": [
+              0.43609,
+              -0.31273,
+              1.49919
+            ]
+          },
+          "anchor.sole.R": {
+            "px": [
+              83.5459,
+              133.2023
+            ],
+            "world": [
+              0.48764,
+              -0.25883,
+              0.03301
+            ]
+          }
+        },
+        "evaluatedMeshSHA256": "c39dc0aadf315f35465d27c399d1d09ff20fb983467924c3ed301d49f697faac",
+        "pivotPx": [
+          57.0,
+          127.0431
+        ],
+        "rect": [
+          417,
+          627,
+          132,
+          150
+        ]
+      },
+      {
+        "clip": "story",
+        "frame": 16,
+        "blenderFrame": 41,
+        "yawDeg": 20,
+        "durationMs": 100,
+        "anchors": {
+          "root.GROUND": {
+            "px": [
+              57.0,
+              127.0431
+            ],
+            "world": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "mount.hand.L": {
+            "px": [
+              38.8234,
+              100.3068
+            ],
+            "world": [
+              -0.3339,
+              -0.62891,
+              0.99328
+            ]
+          },
+          "anchor.sole.L": {
+            "px": [
+              48.0311,
+              141.8151
+            ],
+            "world": [
+              -0.16475,
+              -0.49628,
+              -0.00156
+            ]
+          },
+          "mount.hand.R": {
+            "px": [
+              86.2464,
+              68.7335
+            ],
+            "world": [
+              0.53724,
+              -0.32656,
+              1.48848
+            ]
+          },
+          "anchor.sole.R": {
+            "px": [
+              82.7955,
+              133.8542
+            ],
+            "world": [
+              0.47385,
+              -0.26384,
+              0.02199
+            ]
+          }
+        },
+        "evaluatedMeshSHA256": "4a82305dba510bc5bd16011dbb25027035c64e1c1673612a7fedb418b8024ad4",
+        "pivotPx": [
+          57.0,
+          127.0431
+        ],
+        "rect": [
+          555,
+          627,
+          132,
+          150
+        ]
+      },
+      {
+        "clip": "story",
+        "frame": 17,
+        "blenderFrame": 42,
+        "yawDeg": 20,
+        "durationMs": 100,
+        "anchors": {
+          "root.GROUND": {
+            "px": [
+              57.0,
+              127.0431
+            ],
+            "world": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "mount.hand.L": {
+            "px": [
+              39.7196,
+              100.3934
+            ],
+            "world": [
+              -0.31743,
+              -0.64545,
+              1.00211
+            ]
+          },
+          "anchor.sole.L": {
+            "px": [
+              47.1535,
+              141.2803
+            ],
+            "world": [
+              -0.18088,
+              -0.50215,
+              0.01396
+            ]
+          },
+          "mount.hand.R": {
+            "px": [
+              89.8389,
+              71.066
+            ],
+            "world": [
+              0.60324,
+              -0.35109,
+              1.45332
+            ]
+          },
+          "anchor.sole.R": {
+            "px": [
+              81.9386,
+              134.512
+            ],
+            "world": [
+              0.45811,
+              -0.26957,
+              0.01131
+            ]
+          }
+        },
+        "evaluatedMeshSHA256": "17853afd88d8ae6f6b5878a3cbe3be027439a85b1ef49b19298f559412d372f3",
+        "pivotPx": [
+          57.0,
+          127.0431
+        ],
+        "rect": [
+          693,
+          627,
+          132,
+          150
+        ]
+      },
+      {
+        "clip": "story",
+        "frame": 18,
+        "blenderFrame": 43,
+        "yawDeg": 20,
+        "durationMs": 100,
+        "anchors": {
+          "root.GROUND": {
+            "px": [
+              57.0,
+              127.0431
+            ],
+            "world": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "mount.hand.L": {
+            "px": [
+              41.7191,
+              100.2888
+            ],
+            "world": [
+              -0.2807,
+              -0.65028,
+              1.00754
+            ]
+          },
+          "anchor.sole.L": {
+            "px": [
+              46.3111,
+              140.6792
+            ],
+            "world": [
+              -0.19635,
+              -0.50778,
+              0.03077
+            ]
+          },
+          "mount.hand.R": {
+            "px": [
+              91.1206,
+              72.3892
+            ],
+            "world": [
+              0.62678,
+              -0.35643,
+              1.42781
+            ]
+          },
+          "anchor.sole.R": {
+            "px": [
+              81.0657,
+              135.1003
+            ],
+            "world": [
+              0.44208,
+              -0.27541,
+              0.00221
+            ]
+          }
+        },
+        "evaluatedMeshSHA256": "f206a084e911b09c924915474afee2cbc204e5a9f317385a060c44f2f580fd5f",
+        "pivotPx": [
+          57.0,
+          127.0431
+        ],
+        "rect": [
+          831,
+          627,
+          132,
+          150
+        ]
+      },
+      {
+        "clip": "story",
+        "frame": 19,
+        "blenderFrame": 44,
+        "yawDeg": 20,
+        "durationMs": 100,
+        "anchors": {
+          "root.GROUND": {
+            "px": [
+              57.0,
+              127.0431
+            ],
+            "world": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "mount.hand.L": {
+            "px": [
+              44.0112,
+              100.2217
+            ],
+            "world": [
+              -0.2386,
+              -0.64755,
+              1.00724
+            ]
+          },
+          "anchor.sole.L": {
+            "px": [
+              45.5913,
+              140.0839
+            ],
+            "world": [
+              -0.20957,
+              -0.51259,
+              0.04693
+            ]
+          },
+          "mount.hand.R": {
+            "px": [
+              91.6215,
+              73.6707
+            ],
+            "world": [
+              0.63598,
+              -0.35527,
+              1.399
+            ]
+          },
+          "anchor.sole.R": {
+            "px": [
+              80.2773,
+              135.5591
+            ],
+            "world": [
+              0.42759,
+              -0.28068,
+              -0.00442
+            ]
+          }
+        },
+        "evaluatedMeshSHA256": "a4b7bebd123f6478a94d9afeb90837cde30d738b375bf557a1ccc168a2358bea",
+        "pivotPx": [
+          57.0,
+          127.0431
+        ],
+        "rect": [
+          969,
+          627,
+          132,
+          150
+        ]
+      }
+    ]
+  }
+}

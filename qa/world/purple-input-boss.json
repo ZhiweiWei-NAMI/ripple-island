@@ -1,0 +1,170 @@
+{
+  "cas": "boss",
+  "sha": "fde3d6bc4566781ceea8a72c439113302e4a0caa7e8f61be6188f0782cc5a6d4",
+  "viewport": {
+    "width": 844,
+    "height": 390
+  },
+  "emulatedTouch": true,
+  "realDevice": false,
+  "input": "Playwright trusted keyboard + CDP trusted touch; render clock untouched",
+  "browserFlags": [
+    "--no-sandbox",
+    "--disable-dev-shm-usage",
+    "--use-gl=angle",
+    "--use-angle=swiftshader",
+    "--disable-accelerated-2d-canvas"
+  ],
+  "passed": [
+    "leaves while matched-epoch effect live; no outside HP/effect; real-input weak-point fight pays once, preserved after reload"
+  ],
+  "networkRequests": [],
+  "errors": [],
+  "activeExit": {
+    "armed": {
+      "surface": "interior",
+      "at": [
+        1286.7746126796774,
+        465
+      ],
+      "dir": [
+        1,
+        0
+      ],
+      "tick": 105,
+      "mode": "play",
+      "boss": "attack",
+      "focus": null,
+      "hp": 100
+    },
+    "live": [
+      {
+        "x": 1490.6948322313988,
+        "y": 446.9397690419983,
+        "kind": "ring",
+        "r": 70,
+        "band": 9,
+        "born": 68,
+        "live": 105,
+        "end": 130,
+        "epoch": 1,
+        "hit": false,
+        "cancel": false,
+        "scope": "boss"
+      }
+    ],
+    "exit": {
+      "type": "encounter-end",
+      "tick": 127,
+      "id": "greatbell",
+      "epoch": 1,
+      "reason": "walk",
+      "fromPhase": "attack",
+      "clearedEffects": 1,
+      "hp": 100,
+      "x": 1269.1481152838437,
+      "y": 465
+    },
+    "after": {
+      "surface": "interior",
+      "at": [
+        1250.6392567364815,
+        465
+      ],
+      "dir": [
+        -1,
+        0
+      ],
+      "tick": 220,
+      "mode": "play",
+      "boss": "off",
+      "focus": null,
+      "hp": 100
+    },
+    "sameOutsideHp": true
+  },
+  "victory": {
+    "attackStats": {
+      "attacks": 7,
+      "dashes": 0,
+      "guardToggles": 4,
+      "acts": 0,
+      "tea": 0,
+      "damage": 9,
+      "transfers": 0,
+      "bossEntries": 2,
+      "arenaExits": 1,
+      "awards": 1,
+      "regularHits": 1,
+      "weakHits": 5,
+      "blocked": 2,
+      "totalWalk": 846.9177511262754
+    },
+    "actualReward": {
+      "type": "seal-awarded",
+      "tick": 844,
+      "id": "greatbell-seal",
+      "epoch": 2,
+      "key": "紫钟钥印",
+      "skill": "破壳重击"
+    },
+    "survivesReload": true,
+    "noRespawn": true,
+    "secondAwardAbsent": true
+  },
+  "observed": {
+    "trusted": {
+      "pointer": 30,
+      "key": 2
+    },
+    "frameCount": 166,
+    "rafP95Ms": 100,
+    "rafMaxMs": 866.6000000000001,
+    "visual": {
+      "draws": 0,
+      "legacy": 0,
+      "hidden": 0,
+      "decoded": [
+        "tone-deaf-bell",
+        "bellbeast",
+        "bat",
+        "greatbell"
+      ]
+    },
+    "art": {
+      "outside": {
+        "constructCpuMs": 2.1000000005587935,
+        "firstGroundCpuMs": 1.599999999627471,
+        "lastGroundCpuMs": 0.7000000001862645,
+        "built": 12,
+        "passes": 36,
+        "queuedTiles": 0,
+        "cacheTiles": 12,
+        "tileSize": 240,
+        "tilePassCpuP95Ms": 1.900000000372529,
+        "tilePassCpuMaxMs": 4.599999999627471,
+        "tileAggregateCpuP95Ms": 5.499999999068677,
+        "cacheRgbaMaxBytes": 3456000,
+        "wholeWorldRasterAllocated": false
+      },
+      "interior": {
+        "constructCpuMs": 1,
+        "firstGroundCpuMs": 0.7999999998137355,
+        "lastGroundCpuMs": 0.19999999925494194,
+        "built": 10,
+        "passes": 30,
+        "queuedTiles": 0,
+        "cacheTiles": 10,
+        "tileSize": 240,
+        "tilePassCpuP95Ms": 0.7999999998137355,
+        "tilePassCpuMaxMs": 2.2000000001862645,
+        "tileAggregateCpuP95Ms": 2.7000000001862645,
+        "cacheRgbaMaxBytes": 3456000,
+        "wholeWorldRasterAllocated": false
+      }
+    },
+    "realVisibleCanvas": true
+  },
+  "verdict": "PASS",
+  "durationWallMs": 26424
+}

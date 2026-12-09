@@ -1,0 +1,63 @@
+{
+  "verdict": "PASS",
+  "scope": "Node mathematical/drawing trace; no browser or complete gameplay",
+  "frontendSha256": "d27f46367c4ea7a6208659611b414c55dbd5018f5a80c6611bb35f7df82f1c09",
+  "sharedSha256": "c5a7491ba5fb077c7d96339996e9b130db81e4b748eb831710aede846fb8ad11",
+  "geometrySha256": "552fda2c9ea1ee3091599e3a3d828979e19b7a3013f9de4ab301578955d74967",
+  "worldRulesSha256": "78fdd5c7d796f666fc98416084e55c8d853fcf666eb4b901423b7f5db213cccb",
+  "frozenLayoutHashes": {
+    "outside": "49517e62236412ab0206ec3044d6ac680bd43e01e08f0508ede3e10f2216b53f",
+    "interior": "97cc9992d04107cb724c59687a8110151230247fbf9dd5d93394128b9f3dece2"
+  },
+  "cameraSamples": 144,
+  "identicalDoorScreenAndScale": 18,
+  "physicalPortalSamples": [
+    {
+      "surface": "outside",
+      "off": -11,
+      "to": "interior",
+      "facing": -1
+    },
+    {
+      "surface": "outside",
+      "off": 0,
+      "to": "interior",
+      "facing": -1
+    },
+    {
+      "surface": "outside",
+      "off": 11,
+      "to": "interior",
+      "facing": -1
+    },
+    {
+      "surface": "interior",
+      "off": -11,
+      "to": "outside",
+      "facing": 1
+    },
+    {
+      "surface": "interior",
+      "off": 0,
+      "to": "outside",
+      "facing": 1
+    },
+    {
+      "surface": "interior",
+      "off": 11,
+      "to": "outside",
+      "facing": 1
+    }
+  ],
+  "loopsPerSurface": 5,
+  "alwaysWalkableMouthsPerSurface": 10,
+  "drawChecks": [
+    "Chinese pitch labels + canonical sound identity",
+    "no secret before actual wall opens",
+    "exit readability at mini and overview sizes",
+    "boss side route distinct",
+    "no combat pixels outside arena",
+    "HUD only reflects active fight",
+    "optional pure canvas fade and reduced motion"
+  ]
+}

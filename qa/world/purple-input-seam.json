@@ -1,0 +1,223 @@
+{
+  "cas": "seam",
+  "sha": "fde3d6bc4566781ceea8a72c439113302e4a0caa7e8f61be6188f0782cc5a6d4",
+  "viewport": {
+    "width": 844,
+    "height": 390
+  },
+  "emulatedTouch": true,
+  "realDevice": false,
+  "input": "Playwright trusted keyboard + CDP trusted touch; render clock untouched",
+  "browserFlags": [
+    "--no-sandbox",
+    "--disable-dev-shm-usage",
+    "--use-gl=angle",
+    "--use-angle=swiftshader",
+    "--disable-accelerated-2d-canvas"
+  ],
+  "passed": [
+    "two actual map layers; walks north then reverses south before overlay completion, paired door axes/framing match"
+  ],
+  "networkRequests": [],
+  "errors": [],
+  "seam": {
+    "old": {
+      "surface": "outside",
+      "at": [
+        1065,
+        330
+      ],
+      "dir": [
+        0,
+        -1
+      ],
+      "tick": 4,
+      "mode": "play",
+      "boss": "off",
+      "focus": null,
+      "hp": 100
+    },
+    "out": {
+      "surface": "outside",
+      "at": [
+        1065,
+        320.1888338673711
+      ],
+      "dir": [
+        0,
+        1
+      ],
+      "tick": 143,
+      "mode": "play",
+      "boss": "off",
+      "focus": null,
+      "hp": 100
+    },
+    "events": [
+      {
+        "type": "portal-crossed",
+        "tick": 127,
+        "start": 127,
+        "direction": "north",
+        "fromSurface": "outside",
+        "toSurface": "interior",
+        "fromFoot": [
+          1065,
+          317
+        ],
+        "toFoot": [
+          259,
+          909
+        ],
+        "fromPin": "dungeon-seam",
+        "toPin": "outside-seam",
+        "facing": [
+          0,
+          -1
+        ],
+        "durationTicks": 18,
+        "footEnd": [
+          259,
+          908.2513320312501
+        ],
+        "relative": 0,
+        "viewSource": [
+          354.78728155339803,
+          184.07999999999998
+        ]
+      },
+      {
+        "type": "portal-crossed",
+        "tick": 142,
+        "start": 142,
+        "direction": "south",
+        "fromSurface": "interior",
+        "toSurface": "outside",
+        "fromFoot": [
+          259,
+          909
+        ],
+        "toFoot": [
+          1065,
+          317
+        ],
+        "fromPin": "outside-seam",
+        "toPin": "dungeon-seam",
+        "facing": [
+          0,
+          1
+        ],
+        "durationTicks": 18,
+        "footEnd": [
+          1065,
+          318.22966773474224
+        ],
+        "relative": 0,
+        "viewSource": [
+          354.78728155339803,
+          184.08000000000004
+        ]
+      }
+    ],
+    "screenAxis": [
+      {
+        "tick": 127,
+        "fromSurface": "outside",
+        "toSurface": "interior",
+        "old": [
+          354.78728155339803,
+          184.07999999999998
+        ],
+        "new": [
+          354.78728155339803,
+          184.08000000000004
+        ],
+        "delta": 5.684341886080802e-14,
+        "scale": 1.4134951456310678
+      },
+      {
+        "tick": 142,
+        "fromSurface": "interior",
+        "toSurface": "outside",
+        "old": [
+          354.78728155339803,
+          184.08000000000004
+        ],
+        "new": [
+          354.78728155339803,
+          184.07999999999998
+        ],
+        "delta": 5.684341886080802e-14,
+        "scale": 1.4134951456310678
+      }
+    ],
+    "actualTrustedReversal": {
+      "tick": 133,
+      "y": 345.21875,
+      "surface": "interior"
+    },
+    "relayAt": {
+      "tick": 127,
+      "surface": "interior",
+      "renderTick": 128
+    },
+    "deltaTicks": 15,
+    "readOnlyMap": true,
+    "eKeyNoPass": true
+  },
+  "observed": {
+    "trusted": {
+      "pointer": 19,
+      "key": 2
+    },
+    "frameCount": 232,
+    "rafP95Ms": 183.29999999999927,
+    "rafMaxMs": 1266.7,
+    "visual": {
+      "draws": 0,
+      "legacy": 0,
+      "hidden": 0,
+      "decoded": [
+        "tone-deaf-bell",
+        "bellbeast",
+        "bat",
+        "greatbell"
+      ]
+    },
+    "art": {
+      "outside": {
+        "constructCpuMs": 3.2999999998137355,
+        "firstGroundCpuMs": 2,
+        "lastGroundCpuMs": 0,
+        "built": 7,
+        "passes": 22,
+        "queuedTiles": 0,
+        "cacheTiles": 7,
+        "tileSize": 240,
+        "tilePassCpuP95Ms": 1.3999999994412065,
+        "tilePassCpuMaxMs": 1.900000000372529,
+        "tileAggregateCpuP95Ms": 2.8999999994412065,
+        "cacheRgbaMaxBytes": 3456000,
+        "wholeWorldRasterAllocated": false
+      },
+      "interior": {
+        "constructCpuMs": 0.7000000001862645,
+        "firstGroundCpuMs": 0.2999999998137355,
+        "lastGroundCpuMs": 0,
+        "built": 6,
+        "passes": 18,
+        "queuedTiles": 0,
+        "cacheTiles": 6,
+        "tileSize": 240,
+        "tilePassCpuP95Ms": 1.7999999998137355,
+        "tilePassCpuMaxMs": 1.7999999998137355,
+        "tileAggregateCpuP95Ms": 2.400000000372529,
+        "cacheRgbaMaxBytes": 3456000,
+        "wholeWorldRasterAllocated": false
+      }
+    },
+    "realVisibleCanvas": true
+  },
+  "verdict": "PASS",
+  "durationWallMs": 12878
+}
