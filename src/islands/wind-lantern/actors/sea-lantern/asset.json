@@ -1,0 +1,517 @@
+{
+  "schema": "ripple.webgl-actor-asset.v1",
+  "id": "sea-lantern",
+  "displayName": "风灯守卫·巡海灯灵",
+  "island": "wind-lantern",
+  "category": "boss",
+  "coordinateSystem": {
+    "up": "+Y",
+    "forward": "+Z",
+    "right": "+X",
+    "groundY": 0,
+    "unit": "meter"
+  },
+  "palette": {
+    "paperWhiteEdge": "#FAF6EE",
+    "paperIvoryBright": "#F5F0E5",
+    "paperIvoryWarm": "#EAE2D3",
+    "paperRockShadow": "#D8D1C5",
+    "paperSlateDeep": "#C4BDB0",
+    "faceShadowMask": "#36343E",
+    "faceShadowDeep": "#26242E",
+    "eyeOrigamiGlow": "#FFD670",
+    "crownBronzeGold": "#E3B258",
+    "innerRobeHoney": "#E9C477",
+    "innerRobeOchre": "#C99846",
+    "innerRobeShadow": "#9A7132",
+    "lanternBronzeDark": "#564336",
+    "lanternBronzeDeep": "#3E2F26",
+    "lanternBrassTrim": "#C2924A",
+    "lanternPaneGold": "#FFD269",
+    "lanternPaneAmber": "#EEA338",
+    "lanternFlameCore": "#FFF4C8",
+    "weakCoreBright": "#FFF0B8",
+    "weakCoreAmber": "#FFB636",
+    "tasselBrickRed": "#C85A48",
+    "tasselBrickShade": "#A24334",
+    "telegraphRim": "#FF8826",
+    "hitFlashTint": "#FFFDF7"
+  },
+  "proportions": {
+    "totalHeight": 1.65,
+    "hoverPelvisY": 0.86,
+    "baseForwardLeanRad": 0.36,
+    "paperEdgeThickness": 0.012,
+    "thinEdgeThickness": 0.009,
+    "torsoHeight": 0.32,
+    "hoodApexOffsetY": 0.29,
+    "lanternHeight": 0.432,
+    "lanternRadiusTop": 0.104,
+    "lanternRadiusBottom": 0.082,
+    "lanternEaveRadius": 0.128,
+    "tasselLength": 0.168
+  },
+  "bones": [
+    {
+      "name": "root_ground",
+      "parent": null,
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "body_hover",
+      "parent": "root_ground",
+      "position": [
+        0.0,
+        0.86,
+        0.03
+      ]
+    },
+    {
+      "name": "spine_chest",
+      "parent": "body_hover",
+      "position": [
+        0.0,
+        0.21,
+        0.06
+      ]
+    },
+    {
+      "name": "weak_core",
+      "parent": "spine_chest",
+      "position": [
+        0.0,
+        0.08,
+        0.11
+      ]
+    },
+    {
+      "name": "chest_gate_l",
+      "parent": "spine_chest",
+      "position": [
+        -0.112,
+        0.08,
+        0.142
+      ]
+    },
+    {
+      "name": "chest_gate_r",
+      "parent": "spine_chest",
+      "position": [
+        0.112,
+        0.08,
+        0.142
+      ]
+    },
+    {
+      "name": "neck_head",
+      "parent": "spine_chest",
+      "position": [
+        0.0,
+        0.265,
+        0.075
+      ]
+    },
+    {
+      "name": "hair_stream_l",
+      "parent": "neck_head",
+      "position": [
+        -0.098,
+        0.125,
+        -0.055
+      ]
+    },
+    {
+      "name": "hair_stream_c",
+      "parent": "neck_head",
+      "position": [
+        0.0,
+        0.165,
+        -0.095
+      ]
+    },
+    {
+      "name": "hair_stream_r",
+      "parent": "neck_head",
+      "position": [
+        0.098,
+        0.125,
+        -0.055
+      ]
+    },
+    {
+      "name": "shoulder_r",
+      "parent": "spine_chest",
+      "position": [
+        0.212,
+        0.205,
+        0.048
+      ]
+    },
+    {
+      "name": "forearm_r",
+      "parent": "shoulder_r",
+      "position": [
+        0.038,
+        -0.105,
+        0.19
+      ]
+    },
+    {
+      "name": "hand_r",
+      "parent": "forearm_r",
+      "position": [
+        -0.02,
+        -0.025,
+        0.245
+      ]
+    },
+    {
+      "name": "lantern_pivot",
+      "parent": "hand_r",
+      "position": [
+        0.0,
+        -0.015,
+        0.054
+      ]
+    },
+    {
+      "name": "lantern_tassel",
+      "parent": "lantern_pivot",
+      "position": [
+        0.0,
+        -0.432,
+        0.0
+      ]
+    },
+    {
+      "name": "shoulder_l",
+      "parent": "spine_chest",
+      "position": [
+        -0.212,
+        0.205,
+        0.02
+      ]
+    },
+    {
+      "name": "forearm_l",
+      "parent": "shoulder_l",
+      "position": [
+        -0.075,
+        -0.175,
+        -0.025
+      ]
+    },
+    {
+      "name": "hand_l",
+      "parent": "forearm_l",
+      "position": [
+        -0.035,
+        -0.135,
+        0.045
+      ]
+    },
+    {
+      "name": "mantle_upper_l",
+      "parent": "spine_chest",
+      "position": [
+        -0.155,
+        0.22,
+        -0.055
+      ]
+    },
+    {
+      "name": "mantle_upper_c",
+      "parent": "spine_chest",
+      "position": [
+        0.0,
+        0.235,
+        -0.095
+      ]
+    },
+    {
+      "name": "mantle_upper_r",
+      "parent": "spine_chest",
+      "position": [
+        0.155,
+        0.22,
+        -0.055
+      ]
+    },
+    {
+      "name": "ribbon_mid_l",
+      "parent": "spine_chest",
+      "position": [
+        -0.15,
+        0.125,
+        -0.115
+      ]
+    },
+    {
+      "name": "ribbon_mid_c",
+      "parent": "spine_chest",
+      "position": [
+        0.0,
+        0.135,
+        -0.145
+      ]
+    },
+    {
+      "name": "ribbon_mid_r",
+      "parent": "spine_chest",
+      "position": [
+        0.15,
+        0.125,
+        -0.115
+      ]
+    },
+    {
+      "name": "ribbon_tail_l",
+      "parent": "body_hover",
+      "position": [
+        -0.145,
+        0.04,
+        -0.145
+      ]
+    },
+    {
+      "name": "ribbon_tail_c",
+      "parent": "body_hover",
+      "position": [
+        0.0,
+        0.04,
+        -0.175
+      ]
+    },
+    {
+      "name": "ribbon_tail_r",
+      "parent": "body_hover",
+      "position": [
+        0.145,
+        0.04,
+        -0.145
+      ]
+    }
+  ],
+  "sockets": {
+    "ground": {
+      "bone": "root_ground",
+      "offset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "purpose": "世界地面脚底原点与贴地悬浮投影锚点"
+    },
+    "centerMass": {
+      "bone": "body_hover",
+      "offset": [
+        0.0,
+        0.15,
+        0.0
+      ],
+      "purpose": "碰撞体与镜头锁定中心参考点"
+    },
+    "chestHit": {
+      "bone": "spine_chest",
+      "offset": [
+        0.0,
+        0.08,
+        0.18
+      ],
+      "purpose": "正面受击与命中碎纸反馈挂点"
+    },
+    "weakCore": {
+      "bone": "weak_core",
+      "offset": [
+        0.0,
+        0.0,
+        0.045
+      ],
+      "purpose": "胸门敞开时的风灯灵核弱点判定与破防特效挂点"
+    },
+    "headTop": {
+      "bone": "neck_head",
+      "offset": [
+        0.0,
+        0.3,
+        -0.01
+      ],
+      "purpose": "风帽顶点与状态指示挂点"
+    },
+    "handR": {
+      "bone": "hand_r",
+      "offset": [
+        0.0,
+        -0.015,
+        0.054
+      ],
+      "purpose": "右掌紧握巡海风灯提环锚点"
+    },
+    "handL": {
+      "bone": "hand_l",
+      "offset": [
+        -0.01,
+        -0.04,
+        0.03
+      ],
+      "purpose": "左掌挥扫风刃投射物发射挂点"
+    },
+    "lanternFlame": {
+      "bone": "lantern_pivot",
+      "offset": [
+        0.0,
+        -0.254,
+        0.0
+      ],
+      "purpose": "巡海风灯中心明火芯与暖光特效挂点"
+    },
+    "lanternBottom": {
+      "bone": "lantern_tassel",
+      "offset": [
+        0.0,
+        -0.165,
+        0.0
+      ],
+      "purpose": "巡海风灯底座砖红风签流苏尾端挂点"
+    },
+    "ribbonTail": {
+      "bone": "ribbon_tail_c",
+      "offset": [
+        0.0,
+        -0.7,
+        -0.68
+      ],
+      "purpose": "背部下层纸条风带尾端气流拖尾挂点"
+    }
+  },
+  "clips": {
+    "idle": {
+      "durationSec": 1.8,
+      "loop": true,
+      "hoverAmpY": 0.036,
+      "breathPitchRad": 0.035,
+      "lanternSwayRad": 0.075,
+      "tasselSwayRad": 0.14,
+      "ribbonWaveRad": 0.088,
+      "hairWaveRad": 0.076
+    },
+    "move": {
+      "durationSec": 1.1,
+      "loop": true,
+      "cruiseBobY": 0.034,
+      "forwardPitchRad": 0.16,
+      "armLeadPitchRad": -0.12,
+      "lanternTrailRad": 0.22,
+      "ribbonStreamBackRad": 0.22,
+      "ribbonFlutterRad": 0.095,
+      "hairStreamBackRad": 0.18
+    },
+    "turn": {
+      "durationSec": 0.64,
+      "loop": false,
+      "liftArcY": 0.045,
+      "bankRollRad": 0.2,
+      "torsoTwistYawRad": 0.24,
+      "wristCentrifugalRollRad": 0.36,
+      "tasselWhipRollRad": 0.48,
+      "ribbonDragYawRad": 0.32
+    },
+    "charge": {
+      "durationSec": 0.72,
+      "loop": false,
+      "crouchDropY": -0.045,
+      "windupYawRad": -0.46,
+      "windupPitchRad": -0.08,
+      "rightArmPullYawRad": -0.34,
+      "rightArmLiftPitchRad": -0.34,
+      "leftArmBackRad": 0.48,
+      "wristLagRollRad": 0.32,
+      "ribbonFlareRad": 0.22,
+      "tremorHz": 22.0,
+      "tremorAmp": 0.007
+    },
+    "attack": {
+      "durationSec": 0.68,
+      "loop": false,
+      "slashApexEnd": 0.54,
+      "lungePitchRad": 0.22,
+      "slashYawRad": 0.56,
+      "rightArmSlashYawRad": 0.76,
+      "rightArmSlashPitchRad": 0.32,
+      "leftSleeveCounterRad": -0.58,
+      "lanternWhipPitchRad": -0.42,
+      "ribbonWhipRad": 0.34
+    },
+    "chargeSurge": {
+      "durationSec": 0.84,
+      "loop": false,
+      "ascendLiftY": 0.13,
+      "backArchPitchRad": -0.14,
+      "rightArmConvergeYawRad": -0.2,
+      "leftArmFrameYawRad": 0.32,
+      "armsRaisePitchRad": -0.48,
+      "lanternSteadyPitchRad": -0.24,
+      "ribbonBillowRad": 0.32,
+      "tremorHz": 24.0,
+      "tremorAmp": 0.008
+    },
+    "attackSurge": {
+      "durationSec": 0.76,
+      "loop": false,
+      "slamImpactAt": 0.32,
+      "slamDropY": -0.075,
+      "slamForwardPitchRad": 0.24,
+      "rightArmSlamPitchRad": 0.4,
+      "leftArmBlastYawRad": -0.56,
+      "lanternShockPitchRad": -0.34,
+      "ribbonRadialBurstRad": 0.46
+    },
+    "hit": {
+      "durationSec": 0.48,
+      "loop": false,
+      "recoilLiftY": 0.042,
+      "recoilPitchRad": -0.24,
+      "recoilYawRad": 0.26,
+      "recoilRollRad": 0.16,
+      "lanternJoltPitchRad": 0.38,
+      "wristJoltRollRad": 0.34,
+      "tasselSnapRad": 0.68,
+      "ribbonScatterRad": 0.32
+    },
+    "guardBreak": {
+      "durationSec": 0.92,
+      "loop": false,
+      "slumpDropY": -0.11,
+      "headDroopPitchRad": 0.32,
+      "armExhaustDropRad": 0.24,
+      "armOutwardClearYawRad": 0.08,
+      "gateOpenYawRad": 1.35,
+      "weakCoreProtrudeZ": 0.068,
+      "weakCoreScale": 1.24,
+      "ribbonFanBackRad": 0.18
+    },
+    "recover": {
+      "durationSec": 0.68,
+      "loop": false,
+      "gateCloseEnd": 0.46,
+      "dampingHz": 4.6,
+      "dampingDecay": 4.4,
+      "initialBounceAmp": 0.1
+    },
+    "defeat": {
+      "durationSec": 0.95,
+      "loop": false,
+      "collapseDropY": -0.305,
+      "forwardCollapsePitchRad": 0.25,
+      "wristRestRollRad": 0.42,
+      "lanternRestPitchRad": 0.12,
+      "gateAjarYawRad": 0.36,
+      "weakCoreDimScale": 0.55,
+      "ribbonSpreadRad": 0.34
+    }
+  }
+}
