@@ -103,7 +103,7 @@ export interface GrassFieldBatchBudgetStats {
   readonly instanceCount: number;
   readonly trianglesPerInstance: number;
   readonly totalRenderedTriangles: number;
-  readonly bones: 0,
+  readonly bones: 0;
   readonly materials: 2;
   readonly instancedMeshes: 1;
   readonly drawCalls: 2;
