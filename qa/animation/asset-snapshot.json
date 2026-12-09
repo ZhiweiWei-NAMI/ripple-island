@@ -1,0 +1,40 @@
+{
+  "worldLayoutSha256": "4f93bff643bf8fe53a1eb9e4efcf5769ec6421a98d3a732070649f5d50025a41",
+  "actors": [
+    {
+      "actor": "hero",
+      "index": "hero/hero-atlas.json",
+      "sha256": "f8638b0380ac0e2acf1da7c07db1dfc62dd7561a20f3a653a5991fe0cbe04f41",
+      "atlases": 3,
+      "bytes": 259114
+    },
+    {
+      "actor": "ake",
+      "index": "harbor/ake-atlas.json",
+      "sha256": "c5e6b882f3efb5fbe579dec1e80dd703fcd736e56698400605cd46a9c04b6f3d",
+      "atlases": 3,
+      "bytes": 289582
+    },
+    {
+      "actor": "moss-hopper",
+      "index": "morning-moss/moss-hopper-atlas.json",
+      "sha256": "afaa7baf6ad1593fcb06039f1768b754bff448be45898a1480f2a72da82274ff",
+      "atlases": 4,
+      "bytes": 146308
+    },
+    {
+      "actor": "moss-roller",
+      "index": "morning-moss/moss-roller-atlas.json",
+      "sha256": "5c1e7cbbc126ff942057ac472a09a959cc365f4cd970368d412ffb7abf01cf37",
+      "atlases": 4,
+      "bytes": 126176
+    },
+    {
+      "actor": "moss-king",
+      "index": "morning-moss/moss-king-atlas.json",
+      "sha256": "b8bf46168b0c978395448761524dc8a768d6554a4ed948b352b59aac622b6ffb",
+      "atlases": 4,
+      "bytes": 223112
+    }
+  ]
+}

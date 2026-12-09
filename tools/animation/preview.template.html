@@ -1,0 +1,228 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>涟漪群岛｜晨苔岛 M2 动画接合台</title><style>
+*{box-sizing:border-box}body{margin:0;background:#142b30;color:#f5e8cf;font:15px system-ui,sans-serif}main{max-width:1120px;margin:auto;padding:20px min(4vw,34px)}h1{font-size:clamp(1.5rem,4vw,2.2rem);margin:0;color:#f5e8cd}p{color:#c4d6c6;line-height:1.45;margin:5px 0 10px}canvas{display:block;width:100%;height:auto;border-radius:16px;border:1px solid #618888;background:#243d40}.row{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:8px}button,select{font:inherit;border-radius:7px;border:1px solid #78a094;height:38px;padding:0 .65em;background:#294449;color:#f5e8cf;touch-action:manipulation}button[aria-pressed=true]{background:#dae49b;border-color:#fdfebf;color:#2b4845}button:focus-visible{outline:2px solid #f3dc9a}input{min-width:120px;flex:1;accent-color:#e9ad65}output{color:#f1cd95;font-variant-numeric:tabular-nums}.pill{color:#b2d4be;font-size:12px;font-weight:bold;letter-spacing:.16em}small{color:#c4d5c6}
+@media (max-height:540px) and (orientation:landscape){
+ main{padding:7px 2vw 10px}.pill{display:none}h1{font-size:21px}p{margin:3px 0 6px;font-size:12px}
+ canvas{height:51vh;max-width:100%;object-fit:contain;background:#213d40}.row{gap:6px;margin-top:6px}
+ button,select{height:29px;font-size:12px}label,output{font-size:12px}
+}
+</style><main>
+<div class="pill">RIPPLE ISLAND / MORNING MOSS</div><h1>M2 骨骼接合台</h1>
+<p>离线审阅工程。这里不会改动 M1 发布版；参考同索引的烘焙也尚未全部达到逐帧验收。</p>
+<canvas id="stage" width="1020" height="490" aria-label="角色动画与晨苔岛天气接合"></canvas>
+<div class="row">
+<button id="review" aria-pressed="true">逐帧审阅</button>
+<button id="live" aria-pressed="false">游戏状态采样</button>
+<button id="replay" aria-pressed="false">M1 实测回放</button>
+<button id="world" aria-pressed="false">晨苔时序</button>
+<button id="play">暂停</button><button id="previous">前一步</button><button id="next">后一步</button>
+</div>
+<div class="row">
+<label>角色 <select id="actor"><option value="hero">主角</option><option value="ake">阿壳</option><option value="moss-hopper">苔跳怪</option><option value="moss-roller">滚苔球</option><option value="moss-king">苔跳王</option></select></label>
+<label>观测 <select id="clip"></select></label>
+<label>当前朝向 <select id="face"></select></label>
+<label><input type="checkbox" id="pivots" checked>脚底锚</label>
+</div>
+<div class="row"><input type="range" min="0" max="29" value="0" id="seek" aria-label="时间点"><output id="stageInfo">加载本地图集…</output></div>
+<p><small>参考轨迹位移只在「逐帧审阅」使用。「游戏状态采样」展示动作不齐时的保守降级，不是成品战斗；「M1 实测回放」以冻结的真实浏览器状态轨迹记录为输入。</small></p>
+</main><script>__ADAPTER__</script><script>__CUES__</script><script>
+'use strict';
+const P=__PACK__,A=RippleActorAnimation,C=RippleSceneCues;
+const $=id=>document.getElementById(id), cv=$('stage'), ctx=cv.getContext('2d');
+const roles={'hero':'潮汐信使','ake':'寄居蟹阿壳','moss-king':'苔跳王','moss-hopper':'苔跳怪','moss-roller':'滚苔球'};
+const pics={},normalized={}; let mode='review',frameI=0,run=true,lastAt=0,acc=0,pending=true,draws=0,lastRoles=[];
+const fill=(x,y,w,h,col)=>{ctx.fillStyle=col;ctx.fillRect(x,y,w,h)};
+const txt=(v,x,y,size=15,col='#d6e3cb')=>{ctx.fillStyle=col;ctx.font=size+'px system-ui';ctx.fillText(v,x,y)};
+const line=(a,b,c='#f5edc29a',w=1)=>{ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...b);ctx.stroke()};
+const dot=(a,r,c)=>{ctx.fillStyle=c;ctx.beginPath();ctx.arc(a[0],a[1],r,0,Math.PI*2);ctx.fill()};
+const box=(x,y,w,h,color)=>{ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,w,h,12);ctx.fill()};
+const selectOpt=(v,s)=>{const x=document.createElement('option');x.value=v;x.textContent=s;return x};
+const moods=['idle','move','tell','leap','roll','hit','recover'];
+const labels={turn:'码头转身',arena:'主角斗场片段',stitch:'阿壳缝补',idle:'待机',hop:'弹跳',roll:'翻滚',attack:'出招',hit:'受击','combat-reference':'斗场原时序'};
+for(const n of A.DIR)$('face').append(selectOpt(n,n));
+$('face').value='SW';
+function numFrames(){
+ if(mode==='review'){const g=normalized[$('actor').value];return g?g.clips[$('clip').value]?.frames.length||8:30}
+ if(mode==='replay')return P.replay?.samples.length||1;
+ return mode==='world'?300:90;
+}
+function updateInfo(){
+ $('seek').max=numFrames()-1;$('seek').value=frameI;
+ $('stageInfo').value=mode==='review'?'F'+String(frameI).padStart(2,'0')+' / '+numFrames()
+  :mode==='replay'?'记录 '+frameI+' / '+numFrames()
+  :'T'+frameI+' / '+numFrames()+' 固定步';
+ $('play').textContent=run?'暂停':'播放';
+}
+function choices(){
+ const v=$('clip'),old=v.value;v.replaceChildren();
+ if(mode==='review'){
+  const x=normalized[$('actor').value];
+  for(const k of Object.keys(x?.clips||{}))v.append(selectOpt(k,labels[k]||k));
+  v.append(selectOpt('directions','八个真实方向'));
+ } else if(mode==='live'){
+  for(const k of moods)v.append(selectOpt(k,k));
+ } else v.append(selectOpt(mode,mode==='world'?'组件时序':'真实状态序列'));
+ if([...v.options].some(o=>o.value===old))v.value=old;
+}
+function choose(name){
+ mode=name;frameI=0;acc=0;for(const k of ['review','live','replay','world'])$(k).setAttribute('aria-pressed',String(k===name));
+ choices();updateInfo();draw();
+}
+function jumpto(i){
+ frameI=((i%numFrames())+numFrames())%numFrames();updateInfo();draw();
+}
+for(const k of ['review','live','replay','world'])$(k).onclick=()=>choose(k);
+$('replay').disabled=!P.replay;
+$('next').onclick=()=>{run=false;jumpto(frameI+1)};
+$('previous').onclick=()=>{run=false;jumpto(frameI-1)};
+$('play').onclick=()=>{run=!run;updateInfo()};
+$('actor').onchange=()=>{choices();jumpto(0)};
+$('clip').onchange=()=>jumpto(0);
+$('face').onchange=()=>draw();
+$('pivots').onchange=()=>draw();
+$('seek').oninput=()=>{run=false;jumpto(+$('seek').value)};
+function shadow(ground,r=30) {
+ ctx.fillStyle='#18463c63';ctx.beginPath();ctx.ellipse(ground[0],ground[1],r,r*.27,0,0,Math.PI*2);ctx.fill();
+}
+function cross(g,scale=1){
+ if(!$('pivots').checked)return;
+ line([g[0]-8*scale,g[1]],[g[0]+8*scale,g[1]],'#ec6c41',1.25);
+ line([g[0],g[1]-6*scale],[g[0],g[1]+6*scale],'#ec6c41',1.25);dot(g,2,'#fff3aa');
+}
+function actor(id,pick,s,camera,opts={}){
+ const g=normalized[id],dp=A.drawPlan(g,pick,s,camera);
+ const pos=dp?dp.ground:[(s.x-(camera.x||0))*(camera.zoom||1)+(camera.ox||0),(s.y-(camera.y||0))*(camera.zoom||1)+(camera.oy||0)];
+ if(opts.shadow!==false)shadow(pos,opts.r||20);
+ const drew=A.paint(ctx,dp,pics[id]);
+ if(!drew){
+  if(opts.legacyAsStill){
+   const f=A.select(g,{...s,phase:'idle'},{allowFacingFallback:true});const pl=A.drawPlan(g,f,s,camera);
+   A.paint(ctx,pl,pics[id]);
+  }
+ }
+ cross(pos);
+ lastRoles.push({id,status:pick.status,frame:pick.frame?.index??null,clip:pick.clip??null,reason:pick.reason,
+   ground:pos,visualZ:pick.visualZ,sortY:s.y,mirrored:false,drew});
+}
+function backdrop(){
+ const g=ctx.createLinearGradient(0,0,0,490);g.addColorStop(0,'#233d42');g.addColorStop(.44,'#365958');g.addColorStop(1,'#162e33');fill(0,0,1020,490,g);
+}
+function rail(x,y,w,h){box(x,y,w,h,'#c6b187');for(let i=1;i<5;i++)line([x+10,y+h*i/5],[x+w-10,y+h*i/5],'#a98c62',.8);}
+function review(){
+ const id=$('actor').value, g=normalized[id],k=$('clip').value, direction=$('face').value;
+ txt('WIP / 仅供审阅 · '+roles[id],27,38,21,'#e9d6a9');
+ txt('图集来自可编辑骨骼；画面及参考同索引不等于通过复刻。',27,63,13);
+ rail(24,267,624,150);
+ const stage={id,x:320,y:336,z:0,simTick:frameI,dirX:0,dirY:0,direction,phase:'idle'};
+ let choice;
+ if(k==='directions'){stage.direction=A.DIR[frameI%8];choice=A.select(g,stage);}
+ else choice=A.exactReviewFrame(g,k,frameI);
+ if(choice.status==='review'){
+  const delta=A.reviewPlacement(g,choice,A.exactReviewFrame(g,k,0));
+  stage.x+=delta[0]*1.52;stage.y+=delta[1]*1.2;
+ }
+ actor(id,choice,stage,{x:0,y:0,zoom:1,actorScale:id==='moss-king'?2.34:id==='ake'?4.62:3.55},{r:44});
+ txt(k==='directions'?'按原角度渲染，每个面都是真实角度烘焙':'仅这里播放参考位移引导；不写入世界坐标。',34,445,14);
+ box(678,78,313,341,'#1b3538');
+ txt('可审参数',697,109,19,'#eed0a0');
+ txt('角色　　　　'+roles[id],697,139);txt('动作／朝向　'+(choice.clip||k),697,170);
+ txt('源帧　　　　F'+(choice.frame?.index??'--'),697,201);txt('朝向　　　　'+(choice.frame?.direction||choice.frame?.guideDirection||'未判定'),697,232);
+ txt('采样　　　　'+(choice.frame?.tMs??0)+' ms',697,263);
+ txt('地面基点　　'+stage.x.toFixed(1)+', '+stage.y.toFixed(1),697,294);
+ txt('伤害／位移　不由本页输出',697,325);
+}
+function live(){
+ const phase=$('clip').value,dir=$('face').value;
+ txt('固定模拟步 / 方向与动作独立调度',27,38,21,'#e9d6a9');
+ txt('此屏是状态输入演练。缺对应方向或动作时只降级，不合成、镜像或新增碰撞。',27,64,13);
+ for(const [i,id] of Object.keys(normalized).entries()){
+  const cx=29+i*199, cy=110;box(cx,cy,183,302,'#233e40');rail(cx+10,249,163,95);
+  const s={id,x:cx+90,y:288,simTick:frameI,phaseElapsedTicks:frameI,phaseDurationTicks:90,direction:dir,
+    phase:id==='ake'?'idle':phase,z:phase==='leap'?Math.max(0,Math.sin(Math.PI*frameI/90))*32:0};
+  const c=A.select(normalized[id],s,{allowFacingFallback:true});
+  actor(id,c,s,{actorScale:id==='moss-king'?1.17:1.7},{r:30});
+  txt(roles[id],cx+11,138,18,'#e5d5a8');
+  txt(c.status,cx+11,163,13,c.status==='motion'?'#c8e77c':'#efbd84');
+  txt('F'+(c.frame?.index??'--')+' / '+(c.frame?.direction||c.frame?.guideDirection||'--'),cx+11,370,12);
+  const info=c.reason==='simulation-clock'?'由当前阶段计时':c.status==='facing-only'?'当前朝向，无完整动作':c.status==='facing'?'真实静态朝向':'需要原绘制';
+  txt(info,cx+11,393,12);
+ }
+ txt('触控与伤害仍由游戏负责。本页可看渲染和回退理由。',33,449,14);
+}
+function replay(){
+ const d=P.replay?.samples[frameI];if(!d)return;
+ txt('M1 浏览器实测状态回放 / '+P.replay.hash.slice(0,12),28,34,20,'#efd2a1');
+ txt('保留记录的 x/y/z、Boss 阶段和计时；本页从未重写一项生命值。朝向为交战向量推导。',28,58,13);
+ rail(28,216,620,198);
+ const h=d.hero,b=d.boss;
+ const phase=h.dodge>0?'dodge':h.atk>0?'attack':h.moving>0?'move':'idle';
+ const bt=(b.phase==='leap'?.51:b.phase==='tell'?(b.chain?.61:.82):1)*60;
+ const one={id:'hero',...h,phase,simTick:d.simTick,phaseElapsedTicks:phase==='dodge'?(.36-h.dodge)*60:(.29-h.atk)*60,
+   phaseDurationTicks:(phase==='dodge'?.36:.29)*60,dirX:h.vx||b.x-h.x,dirY:h.vy||(b.y-h.y)/.78};
+ const two={id:'moss-king',...b,simTick:d.simTick,phaseDurationTicks:bt,phaseElapsedTicks:bt-b.stun*60,
+   dirX:h.x-b.x,dirY:(h.y-b.y)/.78};
+ const rows=[one,two].sort((a,b)=>a.y-b.y||a.id.localeCompare(b.id));
+ for(const v of rows){const g=normalized[v.id];const s=A.select(g,v,{allowFacingFallback:true});
+  actor(v.id,s,v,{x:335,y:190,ox:104,oy:210,zoom:1.26,actorScale:1.22},{r:v.id==='hero'?26:52});}
+ box(674,84,317,335,'#1b3538');
+ txt('来自冻结浏览器记录',692,119,18,'#ebd0a2');
+ txt('固定步 '+d.simTick+'  /  '+(d.simTick/60).toFixed(2)+' s',692,151);
+ txt('角色血量 '+d.hp+' / Boss 血量 '+b.h,692,181);
+ txt('主角 '+phase+' ／ Boss '+b.phase,692,210);
+ txt('Boss 实录高度 '+b.z.toFixed(2),692,240);
+ txt('视觉没该动作 → 用真朝向占位',692,269,13);
+ txt('此占位不构成 M1 动画替换',692,294,12,'#e5ad82');
+ txt('无碰撞、伤害、存档副作用',692,322,13);
+}
+function world(){
+ txt('晨苔岛 / 世界 pin 接合验收',26,36,21,'#f0d5a8');
+ txt('仅画布局骨架和原创新时序，不重画地形、不含正式玩法。',26,60,13);
+ const z=.31,cam={x:0,y:0,ox:30,oy:80,zoom:z,actorScale:.86};
+ const m=P.world,t=frameI,active=t>38&&t<223,state={fixedHz:60,simTick:t,region:'arena',flags:{coveRevealed:t>170,leaves:t>115},
+   activeEncounter:{active,epoch:2},events:[{epoch:2,type:'tell',xy:[1307,394],startTick:49,durationTicks:52,radius:70},
+    {epoch:2,type:'impact',xy:[1307,394],startTick:101,durationTicks:29,radius:70},
+    {epoch:2,type:'column-crack',xy:[1281,340],startTick:105,durationTicks:74,radius:26}]};
+ const f=C.sample(m,state);
+ box(20,75,540,393,'#335652');
+ ctx.save();ctx.translate(cam.ox,cam.oy);ctx.scale(z,z);
+ for(const line of m.corridors){ctx.lineJoin='round';ctx.lineCap='round';ctx.strokeStyle='#8e946f';ctx.lineWidth=line.width*.58;ctx.beginPath();for(const xy of line.points)ctx.lineTo(...xy);ctx.stroke();}
+ for(const node of Object.values(m.regions)){dot(node.anchor,node.walkPad.radius*.73,'#a6a981');}
+ for(const node of Object.values(m.regions)){txt(node.name,node.anchor[0]-56,node.anchor[1]+71,27,'#e0e0ad')}
+ C.draw(ctx,f,'back');ctx.restore();
+ const pins=[['ake','ake','SW'],['moss-hopper','hop-spawn','S'],['moss-roller','ball-spawn','NW'],['hero','bench','SE'],['moss-king','boss-spawn','NW']];
+ for(const [id,k,direction] of pins.sort((a,b)=>m.pins[a[1]].xy[1]-m.pins[b[1]].xy[1])){
+  const [x,y]=m.pins[k].xy, s={id,x,y,simTick:t,phase:'idle',phaseElapsedTicks:t,direction};actor(id,A.select(normalized[id],s),s,cam,{shadow:false});
+ }
+ ctx.save();ctx.translate(cam.ox,cam.oy);ctx.scale(z,z);C.draw(ctx,f,'front');ctx.restore();
+ box(581,89,403,366,'#203e42');
+ txt('针脚式场景事件 / 固定步 '+t,600,125,18,'#efd2a1');
+ txt('风：码头锚点 / 水帘：瀑布前锚点',600,161,14);
+ txt('斗场环和裂纹：当前遭遇 epoch 过滤',600,198,14);
+ txt('落叶状态：'+(f.clearLeaves?'已清':'未清'),600,238,14);
+ txt('水帘提示：'+(f.coveHint?'显露':'不出提示'),600,267,14);
+ txt('有效可见斗场事件：'+f.events.length,600,310,14);
+ txt('这些输入是时序演练，不能穿门、开箱或扣血。',600,359,13,'#e5be8b');
+ txt('地图锁 '+P.pinsSourceSha256.slice(0,12),600,400,12);
+}
+function draw(){
+ if(pending)return;
+ draws++;backdrop();lastRoles=[];
+ if(mode==='review')review();else if(mode==='live')live();else if(mode==='replay')replay();else world();
+}
+function loop(ts){
+ if(!lastAt)lastAt=ts;
+ acc+=Math.min(ts-lastAt,160);lastAt=ts;
+ const dt=mode==='review'?100:1000/60;
+ if(run&&acc>=dt){let step=Math.floor(acc/dt);acc%=dt;jumpto(frameI+step)}
+ if(!run)acc=0;
+ requestAnimationFrame(loop);
+}
+const loading=[];
+for(const [id,a] of Object.entries(P.assets)){
+ normalized[id]=A.normalize(id,a.raw);pics[id]={};
+ for(const [k,uri] of Object.entries(a.inline)){const im=new Image();loading.push(new Promise((u,v)=>{im.onload=u;im.onerror=v;im.src=uri}));pics[id][k]=im;}
+}
+Promise.all(loading).then(()=>{pending=false;choose('review');requestAnimationFrame(loop)}).catch(()=>{$('stageInfo').value='图集解码失败'});
+window.rippleLab=()=>({loaded:!pending,mode,frameI,draws,roles:lastRoles,
+  replayHash:P.replay?.hash??null,worldHash:P.pinsSourceSha256});
+</script></html>

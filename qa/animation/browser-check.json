@@ -1,0 +1,52 @@
+{
+  "testedMobileViewport": [
+    932,
+    430
+  ],
+  "offlineFileUrl": true,
+  "reviewSamples": {
+    "hero/turn": {
+      "frames": 30,
+      "frameChangeCount": 30,
+      "groundPinnedCamera": true
+    },
+    "hero/arena": {
+      "frames": 30,
+      "frameChangeCount": 30,
+      "groundPinnedCamera": true
+    },
+    "ake/stitch": {
+      "frames": 30,
+      "frameChangeCount": 30,
+      "groundPinnedCamera": true
+    },
+    "moss-king/combat-reference": {
+      "frames": 30,
+      "frameChangeCount": 30,
+      "groundPinnedCamera": true
+    }
+  },
+  "orientationSequences": {
+    "hero": 8,
+    "ake": 8,
+    "moss-hopper": 8,
+    "moss-roller": 8,
+    "moss-king": 8
+  },
+  "live": {
+    "roles": 5,
+    "availableHeadingMotion": true,
+    "missingHeadingFacingOnly": true
+  },
+  "replay": {
+    "hash": "f8d12a7a12832df9722674ccb37d53ec8503269cb01e91d3eb0b3c63d825d8ba",
+    "selectedRecord": 120,
+    "fromBrowserInputTrace": true
+  },
+  "world": {
+    "layoutSha256": "4f93bff643bf8fe53a1eb9e4efcf5769ec6421a98d3a732070649f5d50025a41",
+    "phaseChangeVisible": true
+  },
+  "http": [],
+  "errors": []
+}

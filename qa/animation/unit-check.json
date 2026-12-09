@@ -1,0 +1,16 @@
+{
+  "tests": 9,
+  "passed": [
+    "each registered schema validates every original clip, rect and ground pivot without mutating JSON",
+    "8 vector directions and exact frozen-facing correspondence; never mirror",
+    "true reference indexing, not interpolated pixels; no review path reachable via live actions",
+    "one available heading may animate; missing gait or heading stays legacy",
+    "same game clock yields identical pose under render-rate changes or duplicate paints",
+    "visual lift never duplicates engine z and review XY never becomes runtime position",
+    "same feet ground through all 30 source poses and 8 headings, also lifted foreground order",
+    "scene pins exactly reuse world lock; camera animation never changes unlock/collision",
+    "arena visuals reject wrong epoch, OUTSIDE, and stale effects; declared radii capped"
+  ],
+  "atlasActors": 5,
+  "noGameplayWrites": true
+}
