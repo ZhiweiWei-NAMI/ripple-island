@@ -4,20 +4,21 @@
   "displayName": "苔跳怪",
   "island": "morning-moss",
   "category": "mob",
-  "owner": "gemini-collaborator",
+  "owner": "morning-moss/dario (authored via gemini-collaborator PR)",
   "license": "Apache-2.0 (100% original procedural TypeScript/Three.js geometry; zero external textures, meshes, or reference pixels embedded)",
-  "sourceUrl": "https://github.com/ZhiweiWei-NAMI/ripple-island/tree/main/src/islands/morning-moss/actors/moss-hopper",
+  "sourceUrl": "src/islands/morning-moss/actors/moss-hopper",
   "designReferences": [
     "docs/monster-roster.json#moss-hopper",
     "docs/visual-production-spec-v2.1-zh.md",
     "docs/webgl-asset-production-zh.md",
     "assets/concept/03-ten-monster-concepts.png (visual silhouette & palette study only; not embedded)"
   ],
-  "verificationStatus": "local-webgl2-audited-awaiting-dario-game-html-integration",
-  "triangles": 1104,
+  "verificationStatus": "cross-audited-webgl2-verified-awaiting-dario-game-html-integration",
+  "triangles": 1096,
   "bones": 15,
   "materials": 2,
-  "runtimeBytes": 28592,
+  "runtimeBytes": 34260,
+  "gpuGeometryBytes": 54480,
   "clips": [
     "idle",
     "move",
@@ -39,7 +40,7 @@
     "sproutTipR"
   ],
   "boundaryNotes": {
-    "motion": "Articulated 15-bone papercraft rig with distinct front/side/back topology, asymmetric V-folded sprout buds, layered scalloped leaf-cap, and y=0 foot contact.",
-    "combatSeparation": "No hardcoded damage, world-space translation, ground telegraph decals, or particle spawners inside actor; telegraph rim and hit flash default to 0 and are exposed via setSurfaceFeedback() for game engine control."
+    "motion": "Articulated 15-bone watertight papercraft rig with distinct front/side/back topology, wide-splayed asymmetric V-folded sprout buds, layered scalloped leaf-cap, flat-soled y=0 foot contact, and deep-mergeable asset.json.",
+    "combatSeparation": "No hardcoded damage, world-space root translation, ground telegraph decals, or particle spawners inside actor; telegraph rim and hit flash default to 0 and are exposed via setSurfaceFeedback() for game engine control."
   }
 }

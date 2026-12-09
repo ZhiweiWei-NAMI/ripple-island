@@ -40,12 +40,33 @@ export type MossHopperBoneName =
   | 'hip_r'
   | 'foot_r';
 
+export interface MossHopperCoordinateSystem {
+  up: string;
+  forward: string;
+  right: string;
+  groundY: number;
+  unit: string;
+}
+
+export interface MossHopperBoneDef {
+  name: MossHopperBoneName;
+  parent: MossHopperBoneName | null;
+  position: [number, number, number];
+}
+
+export interface MossHopperSocketDef {
+  bone: MossHopperBoneName;
+  offset: [number, number, number];
+  purpose: string;
+}
+
 export interface MossHopperAssetSpec {
   schema: string;
   id: string;
   displayName: string;
   island: string;
   category: string;
+  coordinateSystem: MossHopperCoordinateSystem;
   palette: Record<string, string>;
   proportions: {
     bellyHeight: number;
@@ -64,19 +85,8 @@ export interface MossHopperAssetSpec {
     footSpacingX: number;
     footForwardZ: number;
   };
-  bones: Array<{
-    name: string;
-    parent: string | null;
-    position: [number, number, number];
-  }>;
-  sockets: Record<
-    MossHopperSocketName,
-    {
-      bone: MossHopperBoneName;
-      offset: [number, number, number];
-      purpose: string;
-    }
-  >;
+  bones: MossHopperBoneDef[];
+  sockets: Record<MossHopperSocketName, MossHopperSocketDef>;
   clips: {
     idle: {
       durationSec: number;
@@ -155,6 +165,16 @@ export interface MossHopperAssetSpec {
   };
 }
 
+export type DeepPartial<T> = {
+  [K in keyof T]?: T[K] extends Array<infer U>
+    ? Array<Partial<U>>
+    : T[K] extends ReadonlyArray<infer U>
+      ? ReadonlyArray<Partial<U>>
+      : T[K] extends object
+        ? DeepPartial<T[K]>
+        : T[K];
+};
+
 export interface PlayClipOptions {
   /** Turn or recoil direction sign (+1 left/CCW, -1 right/CW). Does not move world position. */
   turnSign?: 1 | -1;
@@ -190,12 +210,149 @@ export const COMPASS_YAW_RAD: Record<CompassDirection8, number> = {
 };
 
 const DEFAULT_SPEC = assetSpecJson as unknown as MossHopperAssetSpec;
+const BASE_RX = DEFAULT_SPEC.proportions.bellyRadiusX;
+const BASE_RY = DEFAULT_SPEC.proportions.bellyHeight;
+const BASE_RZ = DEFAULT_SPEC.proportions.bellyRadiusZ;
 
 interface SurfaceUniforms {
   uTelegraph: { value: number };
   uHitFlash: { value: number };
   uTelegraphColor: { value: THREE.Color };
   uHitFlashColor: { value: THREE.Color };
+}
+
+const _scratchLocal = new THREE.Vector3();
+const _scratchWorld = new THREE.Vector3();
+const _scratchRootInv = new THREE.Matrix4();
+
+/**
+ * Deeply merges any partial custom asset override without dropping sibling clips, sockets, or bones,
+ * and couples proportions.footSpacingX / footForwardZ into leg bone rest coordinates unless explicitly overridden.
+ */
+function resolveMossHopperSpec(custom?: DeepPartial<MossHopperAssetSpec>): MossHopperAssetSpec {
+  const proportions: MossHopperAssetSpec['proportions'] = {
+    ...DEFAULT_SPEC.proportions,
+    ...(custom?.proportions ?? {})
+  };
+
+  const explicitBoneOverrides = new Map<MossHopperBoneName, Partial<MossHopperBoneDef>>();
+  if (custom?.bones) {
+    for (const b of custom.bones) {
+      if (b && b.name) {
+        explicitBoneOverrides.set(b.name, b);
+      }
+    }
+  }
+
+  const hipZRatio = 0.066 / 0.082;
+  const footZRatio = 0.016 / 0.082;
+
+  const mergedBones: MossHopperBoneDef[] = DEFAULT_SPEC.bones.map((baseBone) => {
+    const ov = explicitBoneOverrides.get(baseBone.name);
+    const pos: [number, number, number] = ov?.position
+      ? [
+          ov.position[0] ?? baseBone.position[0],
+          ov.position[1] ?? baseBone.position[1],
+          ov.position[2] ?? baseBone.position[2]
+        ]
+      : [baseBone.position[0], baseBone.position[1], baseBone.position[2]];
+
+    if (!ov?.position) {
+      if (baseBone.name === 'hip_l') {
+        pos[0] = -proportions.footSpacingX;
+        pos[2] = proportions.footForwardZ * hipZRatio;
+      } else if (baseBone.name === 'hip_r') {
+        pos[0] = proportions.footSpacingX;
+        pos[2] = proportions.footForwardZ * hipZRatio;
+      } else if (baseBone.name === 'foot_l' || baseBone.name === 'foot_r') {
+        pos[2] = proportions.footForwardZ * footZRatio;
+      }
+    }
+
+    return {
+      name: baseBone.name,
+      parent: ov?.parent !== undefined ? ov.parent : baseBone.parent,
+      position: pos
+    };
+  });
+
+  const mergedSockets = {} as Record<MossHopperSocketName, MossHopperSocketDef>;
+  for (const key of Object.keys(DEFAULT_SPEC.sockets) as MossHopperSocketName[]) {
+    const baseSock = DEFAULT_SPEC.sockets[key];
+    const ovSock = custom?.sockets?.[key];
+    mergedSockets[key] = {
+      bone: (ovSock?.bone as MossHopperBoneName | undefined) ?? baseSock.bone,
+      offset: ovSock?.offset
+        ? [
+            ovSock.offset[0] ?? baseSock.offset[0],
+            ovSock.offset[1] ?? baseSock.offset[1],
+            ovSock.offset[2] ?? baseSock.offset[2]
+          ]
+        : [baseSock.offset[0], baseSock.offset[1], baseSock.offset[2]],
+      purpose: ovSock?.purpose ?? baseSock.purpose
+    };
+  }
+
+  const c = custom?.clips;
+  const mergedClips: MossHopperAssetSpec['clips'] = {
+    idle: { ...DEFAULT_SPEC.clips.idle, ...(c?.idle ?? {}) },
+    move: { ...DEFAULT_SPEC.clips.move, ...(c?.move ?? {}) },
+    turn: { ...DEFAULT_SPEC.clips.turn, ...(c?.turn ?? {}) },
+    charge: {
+      ...DEFAULT_SPEC.clips.charge,
+      ...(c?.charge ?? {}),
+      squashScale: (c?.charge?.squashScale as [number, number, number] | undefined) ?? [
+        ...DEFAULT_SPEC.clips.charge.squashScale
+      ]
+    },
+    attack: {
+      ...DEFAULT_SPEC.clips.attack,
+      ...(c?.attack ?? {}),
+      launchStretch: (c?.attack?.launchStretch as [number, number, number] | undefined) ?? [
+        ...DEFAULT_SPEC.clips.attack.launchStretch
+      ],
+      landSquash: (c?.attack?.landSquash as [number, number, number] | undefined) ?? [
+        ...DEFAULT_SPEC.clips.attack.landSquash
+      ]
+    },
+    hit: {
+      ...DEFAULT_SPEC.clips.hit,
+      ...(c?.hit ?? {}),
+      skewScale: (c?.hit?.skewScale as [number, number, number] | undefined) ?? [
+        ...DEFAULT_SPEC.clips.hit.skewScale
+      ]
+    },
+    recover: { ...DEFAULT_SPEC.clips.recover, ...(c?.recover ?? {}) },
+    defeat: {
+      ...DEFAULT_SPEC.clips.defeat,
+      ...(c?.defeat ?? {}),
+      flatScale: (c?.defeat?.flatScale as [number, number, number] | undefined) ?? [
+        ...DEFAULT_SPEC.clips.defeat.flatScale
+      ]
+    }
+  };
+
+  return {
+    schema: custom?.schema ?? DEFAULT_SPEC.schema,
+    id: custom?.id ?? DEFAULT_SPEC.id,
+    displayName: custom?.displayName ?? DEFAULT_SPEC.displayName,
+    island: custom?.island ?? DEFAULT_SPEC.island,
+    category: custom?.category ?? DEFAULT_SPEC.category,
+    coordinateSystem: {
+      ...DEFAULT_SPEC.coordinateSystem,
+      ...(custom?.coordinateSystem ?? {})
+    },
+    palette: Object.fromEntries(
+      Object.entries({
+        ...DEFAULT_SPEC.palette,
+        ...(custom?.palette ?? {})
+      }).filter((entry): entry is [string, string] => typeof entry[1] === 'string')
+    ),
+    proportions,
+    bones: mergedBones,
+    sockets: mergedSockets,
+    clips: mergedClips
+  };
 }
 
 function setVertexColorBuffer(
@@ -215,23 +372,20 @@ function setVertexColorBuffer(
   geom.setAttribute('color', new THREE.BufferAttribute(colors, 3));
 }
 
-function createPaperMaterial(
+function attachPaperShaderHooks(
+  mat: THREE.MeshStandardMaterial,
   uniforms: SurfaceUniforms,
-  opts: { flatShading: boolean; roughness: number }
-): THREE.MeshStandardMaterial {
-  const mat = new THREE.MeshStandardMaterial({
-    color: 0xffffff,
-    vertexColors: true,
-    flatShading: opts.flatShading,
-    roughness: opts.roughness,
-    metalness: 0.02
-  });
+  cacheKey: string
+): void {
+  mat.userData.surfaceUniforms = uniforms;
+  mat.customProgramCacheKey = () => cacheKey;
 
   mat.onBeforeCompile = (shader) => {
-    shader.uniforms.uTelegraph = uniforms.uTelegraph;
-    shader.uniforms.uHitFlash = uniforms.uHitFlash;
-    shader.uniforms.uTelegraphColor = uniforms.uTelegraphColor;
-    shader.uniforms.uHitFlashColor = uniforms.uHitFlashColor;
+    const u = (mat.userData.surfaceUniforms as SurfaceUniforms | undefined) ?? uniforms;
+    shader.uniforms.uTelegraph = u.uTelegraph;
+    shader.uniforms.uHitFlash = u.uHitFlash;
+    shader.uniforms.uTelegraphColor = u.uTelegraphColor;
+    shader.uniforms.uHitFlashColor = u.uHitFlashColor;
 
     shader.fragmentShader =
       `
@@ -257,17 +411,50 @@ function createPaperMaterial(
     );
   };
 
+  const baseClone = mat.clone.bind(mat);
+  mat.clone = () => {
+    const cloned = baseClone();
+    const srcU = (mat.userData.surfaceUniforms as SurfaceUniforms | undefined) ?? uniforms;
+    const clonedUniforms: SurfaceUniforms = {
+      uTelegraph: { value: srcU.uTelegraph.value },
+      uHitFlash: { value: srcU.uHitFlash.value },
+      uTelegraphColor: { value: srcU.uTelegraphColor.value.clone() },
+      uHitFlashColor: { value: srcU.uHitFlashColor.value.clone() }
+    };
+    attachPaperShaderHooks(cloned, clonedUniforms, cacheKey);
+    return cloned;
+  };
+}
+
+function createPaperMaterial(
+  uniforms: SurfaceUniforms,
+  opts: { flatShading: boolean; roughness: number }
+): THREE.MeshStandardMaterial {
+  const mat = new THREE.MeshStandardMaterial({
+    color: 0xffffff,
+    vertexColors: true,
+    flatShading: opts.flatShading,
+    roughness: opts.roughness,
+    metalness: 0.02
+  });
+
+  const cacheKey = opts.flatShading
+    ? 'moss-hopper-paper-surface-flat-v1'
+    : 'moss-hopper-paper-edge-smooth-v1';
+  attachPaperShaderHooks(mat, uniforms, cacheKey);
   return mat;
 }
 
-/**
- * Evaluates the plump pear-mochi dark moss body surface in local belly_squash space (origin at y = 0.22m world).
- */
-function getBoneRestY(spec: MossHopperAssetSpec, boneName: MossHopperBoneName, fallback: number): number {
+function getBoneRestVec(spec: MossHopperAssetSpec, boneName: MossHopperBoneName): THREE.Vector3 {
   const found = spec.bones.find((b) => b.name === boneName);
-  return found ? found.position[1] : fallback;
+  return found
+    ? new THREE.Vector3(found.position[0], found.position[1], found.position[2])
+    : new THREE.Vector3();
 }
 
+/**
+ * Evaluates the plump pear-mochi dark moss body surface in local belly_squash space.
+ */
 function evalBellyPoint(
   yawRad: number,
   vNorm: number,
@@ -291,7 +478,7 @@ function evalBellyPoint(
   const facet = facetRipple ? 1.0 + 0.015 * Math.cos(yawRad * 7.0) : 1.0;
   const rx = prop.bellyRadiusX * profile * facet + (profile > 0.02 ? radialAdd : 0);
   const rz = prop.bellyRadiusZ * profile * facet + (profile > 0.02 ? radialAdd : 0);
-  const zBias = Math.sin(vNorm * Math.PI) * 0.012;
+  const zBias = Math.sin(vNorm * Math.PI) * 0.012 * (prop.bellyRadiusZ / BASE_RZ);
 
   return new THREE.Vector3(
     Math.sin(yawRad) * rx,
@@ -300,38 +487,54 @@ function evalBellyPoint(
   );
 }
 
+/**
+ * Plump faceted dark-moss belly mesh (168 triangles, watertight closed).
+ */
 function buildBellyGeometry(spec: MossHopperAssetSpec): THREE.BufferGeometry {
   const radialSegs = 14;
   const rings = 7;
   const positions: number[] = [];
   const indices: number[] = [];
+  const liftY = getBoneRestVec(spec, 'body_lift').y;
 
   for (let r = 0; r <= rings; r++) {
     const v = r / rings;
     const twist = (r % 2) * (Math.PI / (radialSegs * 3.4));
     for (let s = 0; s < radialSegs; s++) {
       const yaw = (s / radialSegs) * Math.PI * 2 + twist;
-      const liftY = getBoneRestY(spec, 'body_lift', 0.22);
-      const p = evalBellyPoint(yaw, v, spec.proportions, 0, true, liftY);
-      positions.push(p.x, p.y, p.z);
+      if (r === 0 || r === rings) {
+        if (s === 0) {
+          const pole = evalBellyPoint(0, v, spec.proportions, 0, false, liftY);
+          positions.push(pole.x, pole.y, pole.z);
+        }
+      } else {
+        const p = evalBellyPoint(yaw, v, spec.proportions, 0, true, liftY);
+        positions.push(p.x, p.y, p.z);
+      }
     }
   }
 
-  for (let r = 0; r < rings; r++) {
+  // Vertex indexing: 0 = bottom pole; rings 1..(rings-1) start at 1 + (r-1)*radialSegs; last = top pole
+  const bottomPole = 0;
+  const ringStart = (r: number) => 1 + (r - 1) * radialSegs;
+  const topPole = 1 + (rings - 1) * radialSegs;
+
+  for (let s = 0; s < radialSegs; s++) {
+    const sn = (s + 1) % radialSegs;
+    indices.push(bottomPole, ringStart(1) + sn, ringStart(1) + s);
+  }
+  for (let r = 1; r < rings - 1; r++) {
+    const rA = ringStart(r);
+    const rB = ringStart(r + 1);
     for (let s = 0; s < radialSegs; s++) {
       const sn = (s + 1) % radialSegs;
-      const a = r * radialSegs + s;
-      const b = r * radialSegs + sn;
-      const c = (r + 1) * radialSegs + sn;
-      const d = (r + 1) * radialSegs + s;
-      if (r === 0) {
-        indices.push(a, c, d);
-      } else if (r === rings - 1) {
-        indices.push(a, b, d);
-      } else {
-        indices.push(a, b, c, a, c, d);
-      }
+      indices.push(rA + s, rA + sn, rB + sn, rA + s, rB + sn, rB + s);
     }
+  }
+  const lastRing = ringStart(rings - 1);
+  for (let s = 0; s < radialSegs; s++) {
+    const sn = (s + 1) % radialSegs;
+    indices.push(lastRing + s, lastRing + sn, topPole);
   }
 
   const geom = new THREE.BufferGeometry();
@@ -345,10 +548,13 @@ function buildBellyGeometry(spec: MossHopperAssetSpec): THREE.BufferGeometry {
   const colTop = new THREE.Color(spec.palette.bellyMossTop);
   const colMid = new THREE.Color(spec.palette.bellyMossMid);
   const colShadow = new THREE.Color(spec.palette.bellyMossShadow);
+  const minLocalY = spec.proportions.bellyBottomY - liftY;
+  const spanY = Math.max(0.05, spec.proportions.bellyHeight);
+  const spanZ = Math.max(0.05, spec.proportions.bellyRadiusZ * 1.5);
 
   setVertexColorBuffer(nonIndexed, (_i, pos) => {
-    const hNorm = THREE.MathUtils.clamp((pos.y + 0.19) / 0.45, 0, 1);
-    const backShade = THREE.MathUtils.clamp((-pos.z + 0.12) / 0.36, 0, 1) * 0.20;
+    const hNorm = THREE.MathUtils.clamp((pos.y - minLocalY) / spanY, 0, 1);
+    const backShade = THREE.MathUtils.clamp((-pos.z + spanZ * 0.3) / spanZ, 0, 1) * 0.20;
     const c = colShadow.clone().lerp(colMid, THREE.MathUtils.clamp(hNorm * 1.45, 0, 1));
     if (hNorm > 0.5) {
       c.lerp(colTop, (hNorm - 0.5) * 1.35);
@@ -361,26 +567,40 @@ function buildBellyGeometry(spec: MossHopperAssetSpec): THREE.BufferGeometry {
 }
 
 /**
- * Cohesive olive crown cap dome base sitting snugly over the upper head (yWorld ~ 0.35 to 0.49m)
- * so scalloped leaf lobes emerge seamlessly with zero gaps. (48 tris)
+ * Cohesive olive crown cap dome base anchored to proportions.capApexY (60 triangles).
  */
 function buildCrownDomeGeometry(spec: MossHopperAssetSpec): THREE.BufferGeometry {
   const radialSegs = 12;
-  const vLevels = [0.72, 0.84, 0.94, 1.0];
+  const vLevels = [0.72, 0.84, 0.94];
   const positions: number[] = [];
   const indices: number[] = [];
+
+  const liftY = getBoneRestVec(spec, 'body_lift').y;
+  const crownVec = getBoneRestVec(spec, 'crown_cap');
+  const bellyTopWorld = spec.proportions.bellyBottomY + spec.proportions.bellyHeight;
+  const rimWorldY = spec.proportions.bellyBottomY + 0.72 * spec.proportions.bellyHeight;
+  const heightSpan = Math.max(0.02, bellyTopWorld - rimWorldY);
+  const targetSpan = Math.max(0.02, spec.proportions.capApexY - rimWorldY);
+  const domeScaleY = targetSpan / heightSpan;
 
   for (let r = 0; r < vLevels.length; r++) {
     const v = vLevels[r];
     for (let s = 0; s < radialSegs; s++) {
       const yaw = (s / radialSegs) * Math.PI * 2;
-      const domePad = v >= 0.84 ? 0.020 : 0.013;
-      const liftY = getBoneRestY(spec, 'body_lift', 0.22);
-      const crownOffsetY = getBoneRestY(spec, 'crown_cap', 0.258);
+      const domePad = v >= 0.84 ? 0.018 : 0.012;
       const pBelly = evalBellyPoint(yaw, v, spec.proportions, domePad, false, liftY);
-      positions.push(pBelly.x, pBelly.y - crownOffsetY, pBelly.z);
+      const worldY = rimWorldY + (pBelly.y + liftY - rimWorldY) * domeScaleY;
+      positions.push(
+        pBelly.x - crownVec.x,
+        worldY - liftY - crownVec.y,
+        pBelly.z - crownVec.z
+      );
     }
   }
+
+  // Single sealed apex vertex anchored directly at proportions.capApexY
+  const apexIdx = vLevels.length * radialSegs;
+  positions.push(0, spec.proportions.capApexY - liftY - crownVec.y, 0);
 
   for (let r = 0; r < vLevels.length - 1; r++) {
     for (let s = 0; s < radialSegs; s++) {
@@ -389,12 +609,13 @@ function buildCrownDomeGeometry(spec: MossHopperAssetSpec): THREE.BufferGeometry
       const b = r * radialSegs + sn;
       const c = (r + 1) * radialSegs + sn;
       const d = (r + 1) * radialSegs + s;
-      if (r === vLevels.length - 2) {
-        indices.push(a, b, d);
-      } else {
-        indices.push(a, b, c, a, c, d);
-      }
+      indices.push(a, b, c, a, c, d);
     }
+  }
+  const topRingBase = (vLevels.length - 1) * radialSegs;
+  for (let s = 0; s < radialSegs; s++) {
+    const sn = (s + 1) % radialSegs;
+    indices.push(topRingBase + s, topRingBase + sn, apexIdx);
   }
 
   const geom = new THREE.BufferGeometry();
@@ -406,8 +627,9 @@ function buildCrownDomeGeometry(spec: MossHopperAssetSpec): THREE.BufferGeometry
 
   const colBright = new THREE.Color(spec.palette.capLeafBright);
   const colMid = new THREE.Color(spec.palette.capLeafMid);
+  const domeMinY = rimWorldY - liftY - crownVec.y;
   setVertexColorBuffer(nonIndexed, (_i, pos) => {
-    const t = THREE.MathUtils.clamp((pos.y + 0.14) / 0.16, 0, 1);
+    const t = THREE.MathUtils.clamp((pos.y - domeMinY) / targetSpan, 0, 1);
     return colMid.clone().lerp(colBright, t);
   });
 
@@ -415,7 +637,7 @@ function buildCrownDomeGeometry(spec: MossHopperAssetSpec): THREE.BufferGeometry
 }
 
 /**
- * Builds a two-material die-cut cardstock shape:
+ * Builds a two-material die-cut cardstock cutout without unused UV attributes:
  * Group 0 -> colored front/back paper face (surfaceMaterial)
  * Group 1 -> warm paper-white perimeter cut edge (cutEdgeMaterial)
  */
@@ -438,6 +660,7 @@ function buildCardstockCutout(
     bevelEnabled: false
   });
   extruded.translate(0, 0, -thickness * 0.5);
+  extruded.deleteAttribute('uv');
   extruded.computeVertexNormals();
 
   const edgeCol = new THREE.Color(edgeColorHex);
@@ -468,7 +691,8 @@ function buildCardstockCutout(
 
 /**
  * Builds a single 3D curved & center-creased scalloped leaf lobe for the crown leaf-cap.
- * Exact 32 triangles per lobe (16 surface + 16 warm paper-white cut edge).
+ * Upper root blends seamlessly into the crown dome; lower hanging scalloped margin exposes
+ * crisp warm paper-white die-cut edges. Exact 40 triangles per lobe (28 surface + 12 cut edge), watertight closed.
  */
 function buildCapLeafLobeGeometry(
   opts: {
@@ -496,11 +720,13 @@ function buildCapLeafLobeGeometry(
     return idx;
   };
 
-  const widthProfile = [0.0, 0.80, 1.0, 0.66, 0.0];
-  const sValues = [0.0, 0.25, 0.55, 0.80, 1.0];
+  const widthProfile = [0.0, 0.80, 1.0, 0.68, 0.0];
+  const sValues = [0.0, 0.28, 0.56, 0.80, 1.0];
 
   const outerRings: number[][] = [];
   const innerRings: number[][] = [];
+  const rootWallOut: number[][] = [];
+  const rootWallIn: number[][] = [];
   const edgeOuterRings: number[][] = [];
   const edgeInnerRings: number[][] = [];
 
@@ -508,7 +734,7 @@ function buildCapLeafLobeGeometry(
     const s = sValues[i];
     const theta = s * opts.droopAngleRad;
     const r = opts.archRadius;
-    const centerZ = Math.sin(theta) * r * 1.06 + s * opts.length * 0.34;
+    const centerZ = Math.sin(theta) * r * 1.04 + s * opts.length * 0.34;
     const centerY = -(1 - Math.cos(theta)) * r - Math.pow(s, 1.32) * opts.length * 0.50;
     const outNormal = new THREE.Vector3(0, Math.cos(theta * 0.85), Math.sin(theta * 0.85) + 0.36).normalize();
 
@@ -522,8 +748,17 @@ function buildCapLeafLobeGeometry(
       const pIn = pBase.clone().addScaledVector(outNormal, -opts.thickness * 0.5);
       outerRings.push([addV(pOut, cOuter)]);
       innerRings.push([addV(pIn, colInner)]);
-      edgeOuterRings.push([addV(pOut, colEdge)]);
-      edgeInnerRings.push([addV(pIn, colEdge)]);
+      if (i === 0) {
+        rootWallOut.push([addV(pOut, cOuter)]);
+        rootWallIn.push([addV(pIn, colInner)]);
+        edgeOuterRings.push([]);
+        edgeInnerRings.push([]);
+      } else {
+        rootWallOut.push([]);
+        rootWallIn.push([]);
+        edgeOuterRings.push([addV(pOut, colEdge)]);
+        edgeInnerRings.push([addV(pIn, colEdge)]);
+      }
     } else {
       const pC = new THREE.Vector3(0, centerY, centerZ).addScaledVector(outNormal, crease);
       const pL = new THREE.Vector3(-hw, centerY - hw * 0.10, centerZ - hw * 0.14);
@@ -537,9 +772,17 @@ function buildCapLeafLobeGeometry(
       const pCIn = pC.clone().addScaledVector(outNormal, -opts.thickness * 0.5);
       const pRIn = pR.clone().addScaledVector(outNormal, -opts.thickness * 0.5);
 
-      const midShade = cOuter.clone().offsetHSL(0, 0.01, 0.025);
+      const midShade = cOuter.clone().offsetHSL(0, 0.01, 0.03);
       outerRings.push([addV(pLOut, cOuter), addV(pCOut, midShade), addV(pROut, cOuter)]);
       innerRings.push([addV(pLIn, colInner), addV(pCIn, colInner), addV(pRIn, colInner)]);
+
+      if (i === 1) {
+        rootWallOut.push([addV(pLOut, cOuter), addV(pROut, cOuter)]);
+        rootWallIn.push([addV(pLIn, colInner), addV(pRIn, colInner)]);
+      } else {
+        rootWallOut.push([]);
+        rootWallIn.push([]);
+      }
       edgeOuterRings.push([addV(pLOut, colEdge), addV(pROut, colEdge)]);
       edgeInnerRings.push([addV(pLIn, colEdge), addV(pRIn, colEdge)]);
     }
@@ -576,18 +819,27 @@ function buildCapLeafLobeGeometry(
   stitchSurface(outerRings, false);
   stitchSurface(innerRings, true);
 
-  const leftChainOut = [edgeOuterRings[0][0], edgeOuterRings[1][0], edgeOuterRings[2][0], edgeOuterRings[3][0], edgeOuterRings[4][0]];
-  const leftChainIn = [edgeInnerRings[0][0], edgeInnerRings[1][0], edgeInnerRings[2][0], edgeInnerRings[3][0], edgeInnerRings[4][0]];
-  for (let i = 0; i < 4; i++) {
+  // Upper root side seal (i = 0 -> 1) uses olive leaf surface color so top dome has zero stray white lines
+  surfaceIndices.push(
+    rootWallOut[0][0], rootWallIn[0][0], rootWallIn[1][0],
+    rootWallOut[0][0], rootWallIn[1][0], rootWallOut[1][0],
+    rootWallOut[0][0], rootWallOut[1][1], rootWallIn[1][1],
+    rootWallOut[0][0], rootWallIn[1][1], rootWallIn[0][0]
+  );
+
+  // Lower overhanging scalloped margin (i = 1 -> 4) exposes crisp warm paper-white die-cut edges (12 tris)
+  const leftChainOut = [edgeOuterRings[1][0], edgeOuterRings[2][0], edgeOuterRings[3][0], edgeOuterRings[4][0]];
+  const leftChainIn = [edgeInnerRings[1][0], edgeInnerRings[2][0], edgeInnerRings[3][0], edgeInnerRings[4][0]];
+  for (let i = 0; i < 3; i++) {
     edgeIndices.push(
       leftChainOut[i], leftChainIn[i], leftChainIn[i + 1],
       leftChainOut[i], leftChainIn[i + 1], leftChainOut[i + 1]
     );
   }
 
-  const rightChainOut = [edgeOuterRings[0][0], edgeOuterRings[1][1], edgeOuterRings[2][1], edgeOuterRings[3][1], edgeOuterRings[4][0]];
-  const rightChainIn = [edgeInnerRings[0][0], edgeInnerRings[1][1], edgeInnerRings[2][1], edgeInnerRings[3][1], edgeInnerRings[4][0]];
-  for (let i = 0; i < 4; i++) {
+  const rightChainOut = [edgeOuterRings[1][1], edgeOuterRings[2][1], edgeOuterRings[3][1], edgeOuterRings[4][0]];
+  const rightChainIn = [edgeInnerRings[1][1], edgeInnerRings[2][1], edgeInnerRings[3][1], edgeInnerRings[4][0]];
+  for (let i = 0; i < 3; i++) {
     edgeIndices.push(
       rightChainOut[i], rightChainOut[i + 1], rightChainIn[i + 1],
       rightChainOut[i], rightChainIn[i + 1], rightChainIn[i]
@@ -606,8 +858,8 @@ function buildCapLeafLobeGeometry(
 }
 
 /**
- * Builds an upright V-folded asymmetric sprout leaf bud with petiole stem anchored deep into the knot,
- * distinct midrib valley crease, and warm paper-white die-cut edge border.
+ * Builds a watertight closed upright V-folded asymmetric sprout leaf bud with bright midrib vein
+ * and warm paper-white die-cut edge border (52 triangles per sprout, 0 open edges).
  */
 function buildSproutLeafGeometry(
   length: number,
@@ -617,14 +869,15 @@ function buildSproutLeafGeometry(
   colBase: THREE.Color,
   colMid: THREE.Color,
   colBright: THREE.Color,
+  colVein: THREE.Color,
   colEdge: THREE.Color
 ): THREE.BufferGeometry {
   const stations = [
-    { t: -0.06, w: 0.015, archZ: 0.002, fold: 0.0 },
+    { t: -0.05, w: 0.0, archZ: 0.002, fold: 0.0 },
     { t: 0.14, w: 0.024, archZ: -0.002, fold: 0.006 },
-    { t: 0.36, w: maxWidth * 0.44, archZ: -0.010, fold: foldDepth * 0.78 },
-    { t: 0.60, w: maxWidth * 0.52, archZ: -0.022, fold: foldDepth },
-    { t: 0.82, w: maxWidth * 0.35, archZ: -0.036, fold: foldDepth * 0.68 },
+    { t: 0.36, w: maxWidth * 0.45, archZ: -0.010, fold: foldDepth * 0.78 },
+    { t: 0.60, w: maxWidth * 0.53, archZ: -0.022, fold: foldDepth },
+    { t: 0.82, w: maxWidth * 0.36, archZ: -0.036, fold: foldDepth * 0.68 },
     { t: 1.0, w: 0.0, archZ: -0.048, fold: 0.0 }
   ];
 
@@ -649,24 +902,24 @@ function buildSproutLeafGeometry(
     const st = stations[i];
     const y = st.t * length;
     const tPos = THREE.MathUtils.clamp(st.t, 0, 1);
-    const leftBladeCol = colMid.clone().lerp(colBright, Math.pow(tPos, 0.85));
+    const leftBladeCol = colMid.clone().lerp(colBright, Math.pow(tPos, 0.82));
     const rightBladeCol = colBase.clone().lerp(colMid, Math.pow(tPos, 0.75));
-    const veinCol = colBase.clone();
+    const midVeinCol = colBase.clone().lerp(colVein, THREE.MathUtils.clamp(tPos * 1.35, 0, 1));
 
-    if (i === stations.length - 1) {
-      const f = addV(0, y, st.archZ + thickness * 0.5, leftBladeCol);
-      const b = addV(0, y, st.archZ - thickness * 0.5, rightBladeCol);
+    if (i === 0 || i === stations.length - 1) {
+      const f = addV(0, y, st.archZ + thickness * 0.5, i === 0 ? colBase : leftBladeCol);
+      const b = addV(0, y, st.archZ - thickness * 0.5, i === 0 ? colBase : rightBladeCol);
       frontRings.push([f]);
       backRings.push([b]);
       edgeFront.push([addV(0, y, st.archZ + thickness * 0.5, colEdge)]);
       edgeBack.push([addV(0, y, st.archZ - thickness * 0.5, colEdge)]);
     } else {
       const fL = addV(-st.w, y, st.archZ + st.fold + thickness * 0.5, leftBladeCol);
-      const fC = addV(0, y, st.archZ - st.fold * 0.42 + thickness * 0.5, veinCol);
+      const fC = addV(0, y, st.archZ - st.fold * 0.42 + thickness * 0.5, midVeinCol);
       const fR = addV(st.w, y, st.archZ + st.fold + thickness * 0.5, rightBladeCol);
 
       const bL = addV(-st.w, y, st.archZ + st.fold - thickness * 0.5, rightBladeCol);
-      const bC = addV(0, y, st.archZ - st.fold * 0.42 - thickness * 0.5, veinCol);
+      const bC = addV(0, y, st.archZ - st.fold * 0.42 - thickness * 0.5, colBase);
       const bR = addV(st.w, y, st.archZ + st.fold - thickness * 0.5, rightBladeCol);
 
       frontRings.push([fL, fC, fR]);
@@ -684,7 +937,15 @@ function buildSproutLeafGeometry(
   }
 
   const stitchFace = (rings: number[][], flip: boolean) => {
-    for (let b = 0; b < stations.length - 2; b++) {
+    const rootTip = rings[0][0];
+    const [firstL, firstC, firstR] = rings[1];
+    if (!flip) {
+      surfaceIndices.push(rootTip, firstC, firstL, rootTip, firstR, firstC);
+    } else {
+      surfaceIndices.push(rootTip, firstL, firstC, rootTip, firstC, firstR);
+    }
+
+    for (let b = 1; b < stations.length - 2; b++) {
       const [aL, aC, aR] = rings[b];
       const [bL, bC, bR] = rings[b + 1];
       if (!flip) {
@@ -695,6 +956,7 @@ function buildSproutLeafGeometry(
         surfaceIndices.push(aC, bR, aR, aC, bC, bR);
       }
     }
+
     const [lastL, lastC, lastR] = rings[stations.length - 2];
     const tip = rings[stations.length - 1][0];
     if (!flip) {
@@ -714,8 +976,8 @@ function buildSproutLeafGeometry(
     const lb1 = edgeBack[i + 1][0];
     edgeIndices.push(lf0, lf1, lb1, lf0, lb1, lb0);
 
-    const rf0 = edgeFront[i][1];
-    const rb0 = edgeBack[i][1];
+    const rf0 = i === 0 ? edgeFront[0][0] : edgeFront[i][1];
+    const rb0 = i === 0 ? edgeBack[0][0] : edgeBack[i][1];
     const rf1 = i + 1 === stations.length - 1 ? edgeFront[i + 1][0] : edgeFront[i + 1][1];
     const rb1 = i + 1 === stations.length - 1 ? edgeBack[i + 1][0] : edgeBack[i + 1][1];
     edgeIndices.push(rf0, rb1, rf1, rf0, rb0, rb1);
@@ -733,45 +995,64 @@ function buildSproutLeafGeometry(
 }
 
 /**
- * Builds a plump faceted papercraft foot with flat sole at y = 0 in local foot_l / foot_r bone space.
+ * Builds a watertight plump flat-soled papercraft foot with true planar sole resting flush on y = 0
+ * (60 triangles per foot, 0 open boundary edges).
  */
 function buildStubbyFootGeometry(spec: MossHopperAssetSpec): THREE.BufferGeometry {
   const { footRadiusX: rx, footRadiusY: ry, footRadiusZ: rz } = spec.proportions;
   const segs = 10;
-  const rings = 4;
   const positions: number[] = [];
   const indices: number[] = [];
 
-  for (let r = 0; r <= rings; r++) {
-    const v = r / rings;
-    const y = v === 0 ? 0 : Math.pow(v, 0.76) * (ry * 2.05);
-    const prof = v === 0 ? 0.001 : v === 1 ? 0.001 : Math.sin(Math.pow(v, 0.56) * Math.PI);
+  // Vertex 0: bottom sole center pole at (0, 0, 0)
+  positions.push(0, 0, 0);
+
+  // 3 profile rings: flat sole outer rim (y=0), plump mid-foot bulge, upper ankle dome
+  const ringSpecs = [
+    { y: 0.0, prof: 0.76, zShift: 0.004 },
+    { y: ry * 0.85, prof: 1.0, zShift: 0.012 },
+    { y: ry * 1.65, prof: 0.68, zShift: 0.006 }
+  ];
+
+  for (const rs of ringSpecs) {
     for (let s = 0; s < segs; s++) {
       const a = (s / segs) * Math.PI * 2;
       const forwardBias = Math.cos(a) > 0 ? 1.10 : 0.88;
       positions.push(
-        Math.sin(a) * rx * prof,
-        y,
-        Math.cos(a) * rz * prof * forwardBias + 0.012 * Math.sin(v * Math.PI)
+        Math.sin(a) * rx * rs.prof,
+        rs.y,
+        Math.cos(a) * rz * rs.prof * forwardBias + rs.zShift
       );
     }
   }
 
-  for (let r = 0; r < rings; r++) {
+  // Final vertex: top ankle center pole
+  const topPole = 1 + ringSpecs.length * segs;
+  positions.push(0, ry * 2.02, 0);
+
+  const ringBase = (rIdx: number) => 1 + rIdx * segs;
+
+  // Flat sole bottom fan (downward normal -Y)
+  for (let s = 0; s < segs; s++) {
+    const sn = (s + 1) % segs;
+    indices.push(0, ringBase(0) + sn, ringBase(0) + s);
+  }
+
+  // Side bands
+  for (let r = 0; r < ringSpecs.length - 1; r++) {
+    const rA = ringBase(r);
+    const rB = ringBase(r + 1);
     for (let s = 0; s < segs; s++) {
       const sn = (s + 1) % segs;
-      const a = r * segs + s;
-      const b = r * segs + sn;
-      const c = (r + 1) * segs + sn;
-      const d = (r + 1) * segs + s;
-      if (r === 0) {
-        indices.push(a, c, d);
-      } else if (r === rings - 1) {
-        indices.push(a, b, d);
-      } else {
-        indices.push(a, b, c, a, c, d);
-      }
+      indices.push(rA + s, rA + sn, rB + sn, rA + s, rB + sn, rB + s);
     }
+  }
+
+  // Top dome fan (upward normal +Y)
+  const lastRing = ringBase(ringSpecs.length - 1);
+  for (let s = 0; s < segs; s++) {
+    const sn = (s + 1) % segs;
+    indices.push(lastRing + s, lastRing + sn, topPole);
   }
 
   const geom = new THREE.BufferGeometry();
@@ -783,12 +1064,35 @@ function buildStubbyFootGeometry(spec: MossHopperAssetSpec): THREE.BufferGeometr
 
   const colLight = new THREE.Color(spec.palette.footMossLight);
   const colSole = new THREE.Color(spec.palette.footMossSole);
+  const spanY = Math.max(0.01, ry * 1.9);
   setVertexColorBuffer(nonIndexed, (_i, pos) => {
-    const t = THREE.MathUtils.clamp(pos.y / (ry * 1.9), 0, 1);
-    return colSole.clone().lerp(colLight, Math.pow(t, 0.68));
+    const t = THREE.MathUtils.clamp(pos.y / spanY, 0, 1);
+    return colSole.clone().lerp(colLight, Math.pow(t, 0.65));
   });
 
   return nonIndexed;
+}
+
+interface ClearanceSample {
+  mesh: THREE.Mesh;
+  localPoints: THREE.Vector3[];
+}
+
+function extractLowestVertices(mesh: THREE.Mesh, maxKeep: number): THREE.Vector3[] {
+  const posAttr = mesh.geometry.getAttribute('position');
+  const uniqueMap = new Map<string, THREE.Vector3>();
+  for (let i = 0; i < posAttr.count; i++) {
+    const x = posAttr.getX(i);
+    const y = posAttr.getY(i);
+    const z = posAttr.getZ(i);
+    const key = `${x.toFixed(4)},${y.toFixed(4)},${z.toFixed(4)}`;
+    if (!uniqueMap.has(key)) {
+      uniqueMap.set(key, new THREE.Vector3(x, y, z));
+    }
+  }
+  return Array.from(uniqueMap.values())
+    .sort((a, b) => a.y - b.y)
+    .slice(0, maxKeep);
 }
 
 export class MossHopperRig {
@@ -802,6 +1106,7 @@ export class MossHopperRig {
   private readonly restBonePositions: Record<MossHopperBoneName, THREE.Vector3>;
   private readonly uniforms: SurfaceUniforms;
   private readonly ownedGeometries: THREE.BufferGeometry[] = [];
+  private readonly clearanceSamples: ClearanceSample[] = [];
 
   private activeClip: MossHopperClipName = 'idle';
   private clipTimeSec = 0;
@@ -809,16 +1114,8 @@ export class MossHopperRig {
   private turnSign: 1 | -1 = 1;
   private applyVerticalArc = true;
 
-  constructor(customSpec?: Partial<MossHopperAssetSpec>) {
-    this.spec = customSpec
-      ? ({
-          ...DEFAULT_SPEC,
-          ...customSpec,
-          palette: { ...DEFAULT_SPEC.palette, ...(customSpec.palette ?? {}) },
-          proportions: { ...DEFAULT_SPEC.proportions, ...(customSpec.proportions ?? {}) },
-          clips: { ...DEFAULT_SPEC.clips, ...(customSpec.clips ?? {}) }
-        } as MossHopperAssetSpec)
-      : DEFAULT_SPEC;
+  constructor(customSpec?: DeepPartial<MossHopperAssetSpec>) {
+    this.spec = resolveMossHopperSpec(customSpec);
 
     this.root = new THREE.Group();
     this.root.name = this.spec.id;
@@ -840,7 +1137,7 @@ export class MossHopperRig {
     const restMap = {} as Record<MossHopperBoneName, THREE.Vector3>;
 
     for (const bDef of this.spec.bones) {
-      const bName = bDef.name as MossHopperBoneName;
+      const bName = bDef.name;
       const bone = new THREE.Bone();
       bone.name = bName;
       bone.position.set(bDef.position[0], bDef.position[1], bDef.position[2]);
@@ -848,7 +1145,7 @@ export class MossHopperRig {
       boneMap[bName] = bone;
 
       if (bDef.parent) {
-        boneMap[bDef.parent as MossHopperBoneName].add(bone);
+        boneMap[bDef.parent].add(bone);
       } else {
         this.root.add(bone);
       }
@@ -881,6 +1178,11 @@ export class MossHopperRig {
     const prop = this.spec.proportions;
     const twoMats = [this.surfaceMaterial, this.cutEdgeMaterial];
 
+    const rxScale = prop.bellyRadiusX / BASE_RX;
+    const ryScale = prop.bellyHeight / BASE_RY;
+    const rzScale = prop.bellyRadiusZ / BASE_RZ;
+    const avgHorizScale = (rxScale + rzScale) * 0.5;
+
     // 1. Plump dark-moss faceted pear-mochi belly
     const bellyMesh = new THREE.Mesh(this.trackGeometry(buildBellyGeometry(this.spec)), this.surfaceMaterial);
     bellyMesh.name = 'part_belly_core';
@@ -888,58 +1190,67 @@ export class MossHopperRig {
     bellyMesh.receiveShadow = true;
     this.bones.belly_squash.add(bellyMesh);
 
-    // 2. Front cut-paper cream oval eyes & continuous U-smile surface-projected cleanly onto belly front (+Z)
+    // 2. Front cut-paper cream oval eyes & gentle crescent smile in local face_panel coordinates
     const ovalEyePts: Array<[number, number]> = [];
     const eyeSegs = 12;
+    const eyeRx = 0.022 * avgHorizScale;
+    const eyeRy = 0.037 * ryScale;
     for (let i = 0; i < eyeSegs; i++) {
       const a = (i / eyeSegs) * Math.PI * 2;
-      ovalEyePts.push([Math.cos(a) * 0.023, Math.sin(a) * 0.038]);
+      ovalEyePts.push([Math.cos(a) * eyeRx, Math.sin(a) * eyeRy]);
     }
     const creamCol = new THREE.Color(p.faceCreamCutout);
+    const faceCutThickness = prop.paperEdgeThickness * 0.62;
     const eyeGeom = this.trackGeometry(
-      buildCardstockCutout(ovalEyePts, 0.007, () => creamCol, p.paperWhiteEdge)
+      buildCardstockCutout(ovalEyePts, faceCutThickness, () => creamCol, p.paperWhiteEdge)
     );
 
-    const faceOrigin = this.restBonePositions.face_panel;
+    // Reference anchor relative to default face_panel so translating bones.face_panel moves the face
+    const baseFaceRef = new THREE.Vector3(
+      0,
+      DEFAULT_SPEC.bones[3].position[1] * ryScale,
+      DEFAULT_SPEC.bones[3].position[2] * rzScale
+    );
     const liftY = this.restBonePositions.body_lift.y;
-    const eyeSurfL = evalBellyPoint(-0.27, 0.525, prop, 0.005, true, liftY);
-    const eyeSurfR = evalBellyPoint(0.27, 0.525, prop, 0.005, true, liftY);
+    const eyeSurfL = evalBellyPoint(-0.33, 0.515, prop, 0.0045, true, liftY).sub(baseFaceRef);
+    const eyeSurfR = evalBellyPoint(0.33, 0.515, prop, 0.0045, true, liftY).sub(baseFaceRef);
 
     const eyeL = new THREE.Mesh(eyeGeom, twoMats);
     eyeL.name = 'part_front_eye_l';
-    eyeL.position.copy(eyeSurfL).sub(faceOrigin);
-    eyeL.rotation.set(-0.14, -0.27, 0.03);
+    eyeL.position.copy(eyeSurfL);
+    eyeL.rotation.set(-0.12, -0.33, 0.03);
 
     const eyeR = new THREE.Mesh(eyeGeom, twoMats);
     eyeR.name = 'part_front_eye_r';
-    eyeR.position.copy(eyeSurfR).sub(faceOrigin);
-    eyeR.rotation.set(-0.14, 0.27, -0.03);
+    eyeR.position.copy(eyeSurfR);
+    eyeR.rotation.set(-0.12, 0.33, -0.03);
 
-    // Crisp continuous upward-curved U-smile cutout proud of the front lower-face surface
+    const sW = avgHorizScale;
+    const sH = ryScale;
     const smilePts: Array<[number, number]> = [
-      [-0.033, 0.013],
-      [-0.020, -0.006],
-      [0.0, -0.013],
-      [0.020, -0.006],
-      [0.033, 0.013],
-      [0.023, 0.020],
-      [0.011, 0.004],
-      [0.0, -0.001],
-      [-0.011, 0.004],
-      [-0.023, 0.020]
+      [-0.031 * sW, 0.008 * sH],
+      [-0.018 * sW, -0.005 * sH],
+      [0.0, -0.009 * sH],
+      [0.018 * sW, -0.005 * sH],
+      [0.031 * sW, 0.008 * sH],
+      [0.023 * sW, 0.014 * sH],
+      [0.011 * sW, 0.002 * sH],
+      [0.0, -0.001 * sH],
+      [-0.011 * sW, 0.002 * sH],
+      [-0.023 * sW, 0.014 * sH]
     ];
     const smileGeom = this.trackGeometry(
-      buildCardstockCutout(smilePts, 0.007, () => creamCol, p.paperWhiteEdge)
+      buildCardstockCutout(smilePts, faceCutThickness, () => creamCol, p.paperWhiteEdge)
     );
-    const smileSurf = evalBellyPoint(0.0, 0.462, prop, 0.0055, true, liftY);
+    const smileSurf = evalBellyPoint(0.0, 0.442, prop, 0.005, true, liftY).sub(baseFaceRef);
     const smileMesh = new THREE.Mesh(smileGeom, twoMats);
     smileMesh.name = 'part_front_smile';
-    smileMesh.position.copy(smileSurf).sub(faceOrigin);
-    smileMesh.rotation.x = -0.10;
+    smileMesh.position.copy(smileSurf);
+    smileMesh.rotation.x = -0.08;
 
     this.bones.face_panel.add(eyeL, eyeR, smileMesh);
 
-    // 3. Cohesive olive crown cap dome + 8 overlapping scalloped leaf lobes + dorsal overlap bract
+    // 3. Cohesive olive crown cap dome + scalloped leaf lobes hinged directly on their flap bones
     const crownDomeMesh = new THREE.Mesh(
       this.trackGeometry(buildCrownDomeGeometry(this.spec)),
       this.surfaceMaterial
@@ -957,11 +1268,11 @@ export class MossHopperRig {
     const frontLobeGeom = this.trackGeometry(
       buildCapLeafLobeGeometry(
         {
-          length: 0.162,
-          halfWidth: 0.092,
-          droopAngleRad: 0.90,
-          archRadius: 0.145,
-          creaseDepth: 0.009,
+          length: 0.142 * ryScale,
+          halfWidth: 0.090 * avgHorizScale,
+          droopAngleRad: 0.88,
+          archRadius: 0.122 * avgHorizScale,
+          creaseDepth: 0.009 * avgHorizScale,
           thickness: prop.paperEdgeThickness
         },
         colCapBright,
@@ -974,11 +1285,11 @@ export class MossHopperRig {
     const sideLobeGeom = this.trackGeometry(
       buildCapLeafLobeGeometry(
         {
-          length: 0.184,
-          halfWidth: 0.104,
-          droopAngleRad: 0.96,
-          archRadius: 0.152,
-          creaseDepth: 0.011,
+          length: 0.164 * ryScale,
+          halfWidth: 0.102 * avgHorizScale,
+          droopAngleRad: 0.94,
+          archRadius: 0.126 * avgHorizScale,
+          creaseDepth: 0.011 * avgHorizScale,
           thickness: prop.paperEdgeThickness
         },
         colCapBright,
@@ -991,11 +1302,11 @@ export class MossHopperRig {
     const backLobeGeom = this.trackGeometry(
       buildCapLeafLobeGeometry(
         {
-          length: 0.212,
-          halfWidth: 0.108,
-          droopAngleRad: 1.02,
-          archRadius: 0.156,
-          creaseDepth: 0.011,
+          length: 0.192 * ryScale,
+          halfWidth: 0.106 * avgHorizScale,
+          droopAngleRad: 1.00,
+          archRadius: 0.130 * avgHorizScale,
+          creaseDepth: 0.011 * avgHorizScale,
           thickness: prop.paperEdgeThickness
         },
         colCapMid,
@@ -1008,11 +1319,11 @@ export class MossHopperRig {
     const backUpperBractGeom = this.trackGeometry(
       buildCapLeafLobeGeometry(
         {
-          length: 0.145,
-          halfWidth: 0.088,
-          droopAngleRad: 0.80,
-          archRadius: 0.135,
-          creaseDepth: 0.009,
+          length: 0.132 * ryScale,
+          halfWidth: 0.086 * avgHorizScale,
+          droopAngleRad: 0.78,
+          archRadius: 0.114 * avgHorizScale,
+          creaseDepth: 0.009 * avgHorizScale,
           thickness: prop.paperEdgeThickness * 0.95
         },
         colCapBright,
@@ -1022,21 +1333,21 @@ export class MossHopperRig {
       )
     );
 
-    const attachLobe = (
+    // Pure local attachment relative to parent hinge bone (no parent-offset cancellation!)
+    const attachLocalLobe = (
       geom: THREE.BufferGeometry,
       parentBone: THREE.Bone,
-      crownOffset: [number, number, number],
+      localOffset: [number, number, number],
       yawRad: number,
       pitchAdjust = 0,
       name = 'part_cap_lobe'
     ) => {
       const m = new THREE.Mesh(geom, twoMats);
       m.name = name;
-      const parentPos = parentBone === this.bones.crown_cap ? new THREE.Vector3() : parentBone.position;
       m.position.set(
-        crownOffset[0] - parentPos.x,
-        crownOffset[1] - parentPos.y,
-        crownOffset[2] - parentPos.z
+        localOffset[0] * rxScale,
+        localOffset[1] * ryScale,
+        localOffset[2] * rzScale
       );
       m.rotation.order = 'YXZ';
       m.rotation.y = yawRad;
@@ -1046,55 +1357,64 @@ export class MossHopperRig {
       parentBone.add(m);
     };
 
-    // Front V-parted bangs framing the forehead above the two eyes
-    attachLobe(frontLobeGeom, this.bones.cap_flap_front, [-0.012, 0.006, 0.022], -0.42, 0.03, 'part_cap_front_l');
-    attachLobe(frontLobeGeom, this.bones.cap_flap_front, [0.012, 0.006, 0.022], 0.42, 0.03, 'part_cap_front_r');
+    // Front V-parted bangs hinged on cap_flap_front
+    attachLocalLobe(frontLobeGeom, this.bones.cap_flap_front, [-0.020, 0.004, -0.006], -0.42, 0.02, 'part_cap_front_l');
+    attachLocalLobe(frontLobeGeom, this.bones.cap_flap_front, [0.020, 0.004, -0.006], 0.42, 0.02, 'part_cap_front_r');
 
-    // Outer cheek/side lobes (2 per side for rich overlapping scalloped silhouette)
-    attachLobe(sideLobeGeom, this.bones.cap_flap_l, [-0.022, 0.004, 0.006], -1.16, 0.02, 'part_cap_side_front_l');
-    attachLobe(sideLobeGeom, this.bones.cap_flap_l, [-0.020, 0.004, -0.010], -1.92, 0.02, 'part_cap_side_back_l');
+    // Left & right cheek lobes hinged on cap_flap_l / cap_flap_r
+    attachLocalLobe(sideLobeGeom, this.bones.cap_flap_l, [0.004, 0.004, 0.018], -1.16, 0.02, 'part_cap_side_front_l');
+    attachLocalLobe(sideLobeGeom, this.bones.cap_flap_l, [0.006, 0.004, -0.018], -1.92, 0.02, 'part_cap_side_back_l');
 
-    attachLobe(sideLobeGeom, this.bones.cap_flap_r, [0.022, 0.004, 0.006], 1.16, 0.02, 'part_cap_side_front_r');
-    attachLobe(sideLobeGeom, this.bones.cap_flap_r, [0.020, 0.004, -0.010], 1.92, 0.02, 'part_cap_side_back_r');
+    attachLocalLobe(sideLobeGeom, this.bones.cap_flap_r, [-0.004, 0.004, 0.018], 1.16, 0.02, 'part_cap_side_front_r');
+    attachLocalLobe(sideLobeGeom, this.bones.cap_flap_r, [-0.006, 0.004, -0.018], 1.92, 0.02, 'part_cap_side_back_r');
 
-    // Dorsal layered leaf cape (3 lower lobes + 2 upper staggered dorsal bracts -> distinct back silhouette)
-    attachLobe(backLobeGeom, this.bones.cap_flap_back, [-0.016, 0.002, -0.018], -2.56, 0.03, 'part_cap_back_l');
-    attachLobe(backLobeGeom, this.bones.cap_flap_back, [0.016, 0.002, -0.018], 2.56, 0.03, 'part_cap_back_r');
-    attachLobe(backLobeGeom, this.bones.cap_flap_back, [0.0, 0.0, -0.024], Math.PI, 0.05, 'part_cap_back_center');
+    // Dorsal layered leaf cape hinged on cap_flap_back
+    attachLocalLobe(backLobeGeom, this.bones.cap_flap_back, [-0.022, 0.002, 0.006], -2.56, 0.03, 'part_cap_back_l');
+    attachLocalLobe(backLobeGeom, this.bones.cap_flap_back, [0.022, 0.002, 0.006], 2.56, 0.03, 'part_cap_back_r');
+    attachLocalLobe(backLobeGeom, this.bones.cap_flap_back, [0.0, 0.0, 0.002], Math.PI, 0.05, 'part_cap_back_center');
 
-    attachLobe(backUpperBractGeom, this.bones.cap_flap_back, [-0.010, 0.014, -0.014], -2.85, -0.02, 'part_cap_upper_back_l');
-    attachLobe(backUpperBractGeom, this.bones.cap_flap_back, [0.010, 0.014, -0.014], 2.85, -0.02, 'part_cap_upper_back_r');
+    attachLocalLobe(backUpperBractGeom, this.bones.cap_flap_back, [-0.014, 0.014, 0.010], -2.85, -0.02, 'part_cap_upper_back_l');
+    attachLocalLobe(backUpperBractGeom, this.bones.cap_flap_back, [0.014, 0.014, 0.010], 2.85, -0.02, 'part_cap_upper_back_r');
 
-    // Rolled stem collar at crown apex
-    const stemCollarGeom = this.trackGeometry(new THREE.CylinderGeometry(0.024, 0.044, 0.032, 8, 1));
+    // Rolled stem collar anchored directly to proportions.capApexY
+    const crownLocalApexY = prop.capApexY - liftY - this.restBonePositions.crown_cap.y;
+    const stemCollarGeom = this.trackGeometry(
+      new THREE.CylinderGeometry(0.024 * avgHorizScale, 0.044 * avgHorizScale, 0.030 * ryScale, 8, 1)
+    );
+    stemCollarGeom.deleteAttribute('uv');
     const colStem = new THREE.Color(p.sproutStem);
     setVertexColorBuffer(stemCollarGeom, () => colStem);
     const stemCollar = new THREE.Mesh(stemCollarGeom, this.surfaceMaterial);
     stemCollar.name = 'part_crown_stem_knot';
-    stemCollar.position.set(0, 0.014, 0);
+    stemCollar.position.set(0, crownLocalApexY - 0.004 * ryScale, 0);
     this.bones.crown_cap.add(stemCollar);
 
-    // 4. Two asymmetric V-folded sprout leaf buds ("两枚不对称叶芽") angled open for full 3D readability
+    // 4. Two wide-splayed asymmetric V-folded sprout leaf buds ("两枚不对称叶芽") with bright midrib vein
     const colSproutBase = new THREE.Color(p.sproutBladeBase);
     const colSproutMid = new THREE.Color(p.sproutBladeMid ?? p.capLeafMid);
     const colSproutBright = new THREE.Color(p.sproutBladeBright);
+    const colSproutVein = new THREE.Color(p.sproutMidribVein ?? p.capLeafBright);
+
+    const sproutAnchorDeltaY = crownLocalApexY - (DEFAULT_SPEC.proportions.capApexY - 0.22 - 0.258);
 
     const largeSproutGeom = this.trackGeometry(
       buildSproutLeafGeometry(
         prop.largeSproutLength,
         prop.largeSproutWidth,
         prop.paperEdgeThickness * 0.9,
-        0.024,
+        0.024 * avgHorizScale,
         colSproutBase,
         colSproutMid,
         colSproutBright,
+        colSproutVein,
         colEdge
       )
     );
     const largeSproutMesh = new THREE.Mesh(largeSproutGeom, twoMats);
     largeSproutMesh.name = 'part_sprout_large_l';
+    largeSproutMesh.position.y = sproutAnchorDeltaY;
     largeSproutMesh.rotation.order = 'YXZ';
-    largeSproutMesh.rotation.set(0.14, 0.34, 0.62);
+    largeSproutMesh.rotation.set(0.08, -0.18, 0.72);
     largeSproutMesh.castShadow = true;
     this.bones.sprout_large_l.add(largeSproutMesh);
 
@@ -1103,51 +1423,69 @@ export class MossHopperRig {
         prop.smallSproutLength,
         prop.smallSproutWidth,
         prop.paperEdgeThickness * 0.84,
-        0.015,
+        0.015 * avgHorizScale,
         colSproutBase,
         colSproutMid,
         colSproutBright,
+        colSproutVein,
         colEdge
       )
     );
     const smallSproutMesh = new THREE.Mesh(smallSproutGeom, twoMats);
     smallSproutMesh.name = 'part_sprout_small_r';
+    smallSproutMesh.position.y = sproutAnchorDeltaY;
     smallSproutMesh.rotation.order = 'YXZ';
-    smallSproutMesh.rotation.set(0.08, -0.32, -0.54);
+    smallSproutMesh.rotation.set(0.06, 0.16, -0.58);
     smallSproutMesh.castShadow = true;
     this.bones.sprout_small_r.add(smallSproutMesh);
 
-    // 5. Short articulated leg stems + plump stubby rounded olive feet (never floating/detached during hops)
-    const legStemGeom = this.trackGeometry(new THREE.CylinderGeometry(0.035, 0.026, 0.056, 6, 1));
+    // 5. Short articulated leg stems + watertight flat-soled rounded olive feet
+    const legStemGeom = this.trackGeometry(
+      new THREE.CylinderGeometry(
+        prop.footRadiusX * 0.52,
+        prop.footRadiusX * 0.38,
+        0.056 * ryScale,
+        6,
+        1
+      )
+    );
+    legStemGeom.deleteAttribute('uv');
     const colLeg = new THREE.Color(p.legStemMoss ?? p.bellyMossShadow);
     setVertexColorBuffer(legStemGeom, () => colLeg);
 
     const legL = new THREE.Mesh(legStemGeom, this.surfaceMaterial);
     legL.name = 'part_leg_stem_l';
-    legL.position.set(0, -0.014, 0.006);
+    legL.position.set(0, -0.014 * ryScale, 0.006 * rzScale);
     legL.rotation.x = 0.18;
     this.bones.hip_l.add(legL);
 
     const legR = new THREE.Mesh(legStemGeom, this.surfaceMaterial);
     legR.name = 'part_leg_stem_r';
-    legR.position.set(0, -0.014, 0.006);
+    legR.position.set(0, -0.014 * ryScale, 0.006 * rzScale);
     legR.rotation.x = 0.18;
     this.bones.hip_r.add(legR);
 
     const footGeom = this.trackGeometry(buildStubbyFootGeometry(this.spec));
     const footMeshL = new THREE.Mesh(footGeom, this.surfaceMaterial);
     footMeshL.name = 'part_foot_l';
-    footMeshL.rotation.y = -0.16;
+    footMeshL.rotation.y = -0.15;
     footMeshL.castShadow = true;
     footMeshL.receiveShadow = true;
     this.bones.foot_l.add(footMeshL);
 
     const footMeshR = new THREE.Mesh(footGeom, this.surfaceMaterial);
     footMeshR.name = 'part_foot_r';
-    footMeshR.rotation.y = 0.16;
+    footMeshR.rotation.y = 0.15;
     footMeshR.castShadow = true;
     footMeshR.receiveShadow = true;
     this.bones.foot_r.add(footMeshR);
+
+    // Pre-cache lowest boundary vertices on belly & both feet for zero-allocation ground clearance clamping
+    this.clearanceSamples.push(
+      { mesh: bellyMesh, localPoints: extractLowestVertices(bellyMesh, 16) },
+      { mesh: footMeshL, localPoints: extractLowestVertices(footMeshL, 12) },
+      { mesh: footMeshR, localPoints: extractLowestVertices(footMeshR, 12) }
+    );
   }
 
   private resetBonesToRest(): void {
@@ -1157,6 +1495,32 @@ export class MossHopperRig {
       bone.scale.set(1, 1, 1);
     }
     this.bones.root_ground.rotation.y = this.facingYawRad;
+  }
+
+  /**
+   * Ensures exact transformed lowest vertices never penetrate below coordinateSystem.groundY
+   * in any pose or under applyVerticalArc: false, without mutating this.root.
+   */
+  private enforceGroundClearance(): void {
+    const groundY = this.spec.coordinateSystem.groundY;
+    this.bones.root_ground.updateWorldMatrix(true, true);
+    _scratchRootInv.copy(this.bones.root_ground.matrixWorld).invert();
+
+    let minLocalY = Infinity;
+    for (const sample of this.clearanceSamples) {
+      for (const pt of sample.localPoints) {
+        _scratchWorld.copy(pt).applyMatrix4(sample.mesh.matrixWorld);
+        _scratchLocal.copy(_scratchWorld).applyMatrix4(_scratchRootInv);
+        if (_scratchLocal.y < minLocalY) {
+          minLocalY = _scratchLocal.y;
+        }
+      }
+    }
+
+    if (minLocalY < groundY) {
+      this.bones.body_lift.position.y += groundY - minLocalY;
+      this.bones.body_lift.updateWorldMatrix(false, true);
+    }
   }
 
   public setFacingYaw(yawRad: number): void {
@@ -1262,9 +1626,10 @@ export class MossHopperRig {
         const u = (((timeSec % cfg.durationSec) + cfg.durationSec) % cfg.durationSec) / cfg.durationSec;
         const hopSin = Math.max(0, Math.sin(u * Math.PI));
         const hopY = useVerticalArc ? hopSin * cfg.hopHeight : 0;
+        const pitch = Math.sin(u * Math.PI * 2) * cfg.pitchAmpRad;
 
         b.body_lift.position.y = rest.body_lift.y + hopY;
-        b.body_lift.rotation.x = Math.sin(u * Math.PI * 2) * cfg.pitchAmpRad;
+        b.body_lift.rotation.x = pitch;
 
         const squash = Math.cos(u * Math.PI * 2) * 0.065;
         b.belly_squash.scale.set(1 + squash * 0.65, 1 - squash, 1 + squash * 0.55);
@@ -1272,8 +1637,14 @@ export class MossHopperRig {
         const stride = Math.sin(u * Math.PI * 2) * cfg.strideZ;
         b.hip_l.position.z = rest.hip_l.z + stride;
         b.hip_r.position.z = rest.hip_r.z - stride;
-        b.foot_l.rotation.x = hopSin * 0.28;
-        b.foot_r.rotation.x = hopSin * 0.28;
+
+        if (useVerticalArc) {
+          b.foot_l.rotation.x = -hopSin * 0.22;
+          b.foot_r.rotation.x = -hopSin * 0.22;
+        } else {
+          b.hip_l.rotation.x = -pitch;
+          b.hip_r.rotation.x = -pitch;
+        }
 
         b.cap_flap_front.rotation.x = -hopSin * 0.10;
         b.cap_flap_back.rotation.x = hopSin * 0.14;
@@ -1287,9 +1658,10 @@ export class MossHopperRig {
         const u = THREE.MathUtils.clamp(timeSec / cfg.durationSec, 0, 1);
         const arc = Math.sin(u * Math.PI);
         const hopY = useVerticalArc ? arc * cfg.hopHeight : 0;
+        const bank = -sign * arc * cfg.bankTiltRad;
 
         b.body_lift.position.y = rest.body_lift.y + hopY;
-        b.body_lift.rotation.z = -sign * arc * cfg.bankTiltRad;
+        b.body_lift.rotation.z = bank;
         b.belly_squash.scale.set(1 - arc * 0.045, 1 + arc * 0.065, 1 - arc * 0.045);
 
         const stepL = Math.max(0, Math.sin(u * Math.PI * 2)) * cfg.footStepHeight;
@@ -1325,7 +1697,6 @@ export class MossHopperRig {
           THREE.MathUtils.lerp(1, sz, ease)
         );
 
-        // Counter-compensate hip rotation & vertical offset so feet stay planted flush at y = 0
         const pitchCompY = Math.sin(cfg.forwardPitchRad * ease) * rest.hip_l.z;
         b.hip_l.position.y = rest.hip_l.y - dropY + pitchCompY;
         b.hip_r.position.y = rest.hip_r.y - dropY + pitchCompY;
@@ -1347,14 +1718,17 @@ export class MossHopperRig {
       case 'attack': {
         const cfg = this.spec.clips.attack;
         const u = THREE.MathUtils.clamp(timeSec / cfg.durationSec, 0, 1);
+        const landPitchPeak = 0.12;
 
         if (u < cfg.airPhaseEnd) {
           const airU = u / cfg.airPhaseEnd;
           const arc = Math.sin(airU * Math.PI);
           const hopY = useVerticalArc ? arc * cfg.apexHeight : 0;
+          // C0-continuous pitch: 0 at u=0 -> upward launch tilt -> landPitchPeak at u=airPhaseEnd
+          const airPitch = -0.16 * Math.sin(airU * Math.PI) + Math.pow(airU, 1.6) * landPitchPeak;
 
           b.body_lift.position.y = rest.body_lift.y + hopY;
-          b.body_lift.rotation.x = THREE.MathUtils.lerp(-0.18, 0.28, airU);
+          b.body_lift.rotation.x = airPitch;
 
           const [lx, ly, lz] = cfg.launchStretch;
           b.belly_squash.scale.set(
@@ -1363,9 +1737,13 @@ export class MossHopperRig {
             THREE.MathUtils.lerp(1, lz, arc)
           );
 
-          const tuck = Math.pow(arc, 1.55) * cfg.footTuckPitchRad;
-          b.hip_l.rotation.x = tuck;
-          b.hip_r.rotation.x = tuck;
+          // Negative X rotation lifts forward (+Z) feet up cleanly in right-handed space
+          const pitchCompY = Math.max(0, Math.sin(airPitch)) * rest.hip_l.z;
+          b.hip_l.position.y = rest.hip_l.y + pitchCompY;
+          b.hip_r.position.y = rest.hip_r.y + pitchCompY;
+          const tuck = arc * cfg.footTuckPitchRad;
+          b.hip_l.rotation.x = -airPitch - (useVerticalArc ? tuck : 0);
+          b.hip_r.rotation.x = -airPitch - (useVerticalArc ? tuck : 0);
 
           b.sprout_large_l.rotation.x = cfg.sproutStreamBackRad * arc;
           b.sprout_small_r.rotation.x = cfg.sproutStreamBackRad * 0.88 * arc;
@@ -1376,7 +1754,7 @@ export class MossHopperRig {
           const landU = (u - cfg.airPhaseEnd) / (1 - cfg.airPhaseEnd);
           const settle = Math.sin(landU * Math.PI);
           const dropY = cfg.landDropY * settle;
-          const landPitch = 0.12 * (1 - landU);
+          const landPitch = landPitchPeak * (1 - landU);
 
           b.body_lift.position.y = rest.body_lift.y + dropY;
           b.body_lift.rotation.x = landPitch;
@@ -1434,10 +1812,13 @@ export class MossHopperRig {
 
       case 'recover': {
         const cfg = this.spec.clips.recover;
+        const u = THREE.MathUtils.clamp(timeSec / cfg.durationSec, 0, 1);
+        const envelope = Math.pow(1 - u, 1.5);
         const spring =
           Math.exp(-cfg.dampingDecay * timeSec) *
           Math.cos(cfg.dampingHz * Math.PI * 2 * timeSec) *
-          cfg.initialSquashAmp;
+          cfg.initialSquashAmp *
+          envelope;
 
         const dropY = -spring * 0.14;
         b.body_lift.position.y = rest.body_lift.y + dropY;
@@ -1499,6 +1880,8 @@ export class MossHopperRig {
         break;
       }
     }
+
+    this.enforceGroundClearance();
   }
 
   public getSocketWorldPosition(socket: MossHopperSocketName, target = new THREE.Vector3()): THREE.Vector3 {
@@ -1541,11 +1924,13 @@ export class MossHopperRig {
     for (const g of this.ownedGeometries) {
       g.dispose();
     }
+    this.ownedGeometries.length = 0;
+    this.clearanceSamples.length = 0;
     this.surfaceMaterial.dispose();
     this.cutEdgeMaterial.dispose();
   }
 }
 
-export function createMossHopperRig(customSpec?: Partial<MossHopperAssetSpec>): MossHopperRig {
+export function createMossHopperRig(customSpec?: DeepPartial<MossHopperAssetSpec>): MossHopperRig {
   return new MossHopperRig(customSpec);
 }
