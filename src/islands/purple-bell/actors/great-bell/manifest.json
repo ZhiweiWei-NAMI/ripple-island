@@ -1,0 +1,51 @@
+{
+  "schema": "ripple.asset-manifest.v1",
+  "id": "great-bell",
+  "displayName": "紫钟守卫·大音钟",
+  "island": "purple-bell",
+  "category": "boss",
+  "owner": "gemini-task-07",
+  "license": "Apache-2.0 (100% original procedural TypeScript/Three.js geometry; zero external textures, meshes, or reference pixels embedded)",
+  "sourceUrl": "https://github.com/ZhiweiWei-NAMI/ripple-island/tree/main/src/islands/purple-bell/actors/great-bell",
+  "designReferences": [
+    "docs/asset-assignments-65-zh.md#task-07-A014",
+    "docs/visual-production-spec-v2.1-zh.md",
+    "docs/webgl-asset-production-zh.md",
+    "docs/world-plans/purple-bell-interior.design.json#greatbell",
+    "assets/concept/04-five-boss-encounters.png (visual silhouette & weak-point study only; not embedded)"
+  ],
+  "verificationStatus": "local-webgl2-audited-awaiting-dario-game-html-integration",
+  "triangles": 3116,
+  "bones": 22,
+  "materials": 3,
+  "runtimeBytes": 34019,
+  "clips": [
+    "idle",
+    "move",
+    "turn",
+    "charge",
+    "attack",
+    "charge2",
+    "attack2",
+    "guardBreak",
+    "hit",
+    "recover",
+    "defeat"
+  ],
+  "sockets": [
+    "ground",
+    "shadowCenter",
+    "centerMass",
+    "chestHit",
+    "headTop",
+    "crownLoop",
+    "frontEmblem",
+    "bellRimFront",
+    "clapperTip",
+    "weakPoint"
+  ],
+  "boundaryNotes": {
+    "motion": "Articulated 22-bone levitating papercraft Temple Bell Boss rig featuring an ornate patina-teal double-cloud crown handle, smoky-lavender lotus dome with ruyi scroll collar, 4-valve split smoky-purple flared bell shell with cylindrically wrapped patina-teal panel frames, cloud-wave appliqués, and lower infinity wave-scrolls, front diamond cyan-jade crystal medallion vs. dorsal bronze-teal tuning seal, inner 2-joint bronze clapper, and outward radial shell fracture opening on guardBreak to expose the golden resonance weak-point core.",
+    "combatSeparation": "Zero hardcoded damage, hitboxes, world-space root translation, ground shockwave/shadow meshes, or internal state machine jumps; uTelegraph and uHitFlash default to 0 and are strictly driven by the game engine via setSurfaceFeedback() / setTelegraph() / setHitFlash()."
+  }
+}

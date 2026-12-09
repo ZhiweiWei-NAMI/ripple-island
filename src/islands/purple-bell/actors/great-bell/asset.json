@@ -1,0 +1,216 @@
+{
+  "schema": "ripple.webgl-actor-asset.v1",
+  "id": "great-bell",
+  "displayName": "紫钟守卫·大音钟",
+  "island": "purple-bell",
+  "category": "boss",
+  "coordinateSystem": {
+    "up": "+Y",
+    "forward": "+Z",
+    "right": "+X",
+    "groundY": 0,
+    "unit": "meter"
+  },
+  "palette": {
+    "paperWhiteEdge": "#FAF6EE",
+    "domeLavenderTop": "#CFC5DF",
+    "domeLavenderMid": "#B4A6C9",
+    "bellPurpleLight": "#9384A6",
+    "bellPurpleMid": "#77688A",
+    "bellPurpleDeep": "#5B4C6D",
+    "bellInteriorDark": "#352A44",
+    "patinaTealBright": "#49ABA3",
+    "patinaTealMid": "#338982",
+    "patinaTealDeep": "#22635E",
+    "frontCrystalBright": "#74EAE0",
+    "frontCrystalMid": "#39ABA2",
+    "backBronzeSeal": "#8F779B",
+    "fractureGoldSeam": "#F0BF59",
+    "clapperBronze": "#447C7A",
+    "weakCoreAmber": "#FFAE42",
+    "weakCoreBright": "#FFF2BF",
+    "telegraphRim": "#FF8826",
+    "hitFlashTint": "#FFFDF7"
+  },
+  "proportions": {
+    "hoverRestY": 0.18,
+    "bellBodyHeight": 1.12,
+    "topShoulderRadius": 0.325,
+    "waistRadius": 0.445,
+    "mouthOuterRadius": 0.585,
+    "wallThickness": 0.048,
+    "paperEdgeThickness": 0.013,
+    "crownHandleHeight": 0.28
+  },
+  "bones": [
+    { "name": "root_ground", "parent": null, "position": [0.0, 0.0, 0.0] },
+    { "name": "bell_levitate", "parent": "root_ground", "position": [0.0, 0.18, 0.0] },
+    { "name": "bell_tilt", "parent": "bell_levitate", "position": [0.0, 0.68, 0.0] },
+    { "name": "upper_dome", "parent": "bell_tilt", "position": [0.0, 0.44, 0.0] },
+    { "name": "crown_handle", "parent": "upper_dome", "position": [0.0, 0.17, 0.0] },
+    { "name": "handle_finial_l", "parent": "crown_handle", "position": [-0.165, 0.085, 0.0] },
+    { "name": "handle_finial_r", "parent": "crown_handle", "position": [0.165, 0.085, 0.0] },
+    { "name": "shell_valve_fl", "parent": "bell_tilt", "position": [-0.16, 0.42, 0.16] },
+    { "name": "shell_valve_fr", "parent": "bell_tilt", "position": [0.16, 0.42, 0.16] },
+    { "name": "shell_valve_bl", "parent": "bell_tilt", "position": [-0.16, 0.42, -0.16] },
+    { "name": "shell_valve_br", "parent": "bell_tilt", "position": [0.16, 0.42, -0.16] },
+    { "name": "front_medallion", "parent": "bell_tilt", "position": [0.0, -0.25, 0.436] },
+    { "name": "back_tuning_seal", "parent": "bell_tilt", "position": [0.0, -0.06, -0.402] },
+    { "name": "fracture_shard_l", "parent": "shell_valve_fl", "position": [0.13, -0.52, 0.24] },
+    { "name": "fracture_shard_r", "parent": "shell_valve_fr", "position": [-0.13, -0.52, 0.24] },
+    { "name": "clapper_mount", "parent": "bell_tilt", "position": [0.0, 0.40, 0.0] },
+    { "name": "clapper_rod", "parent": "clapper_mount", "position": [0.0, -0.16, 0.0] },
+    { "name": "clapper_striker", "parent": "clapper_rod", "position": [0.0, -0.48, 0.0] },
+    { "name": "weak_core", "parent": "bell_tilt", "position": [0.0, -0.14, 0.02] },
+    { "name": "weak_ring_inner", "parent": "weak_core", "position": [0.0, 0.0, 0.0] },
+    { "name": "weak_petal_l", "parent": "weak_core", "position": [-0.12, 0.0, 0.06] },
+    { "name": "weak_petal_r", "parent": "weak_core", "position": [0.12, 0.0, 0.06] }
+  ],
+  "sockets": {
+    "ground": {
+      "bone": "root_ground",
+      "offset": [0.0, 0.0, 0.0],
+      "purpose": "稳定的世界地面原点（不随悬浮升降跳变）"
+    },
+    "shadowCenter": {
+      "bone": "root_ground",
+      "offset": [0.0, 0.005, 0.0],
+      "purpose": "正下方地面实色阴影与环形预警贴花中心锚点"
+    },
+    "centerMass": {
+      "bone": "bell_tilt",
+      "offset": [0.0, -0.08, 0.0],
+      "purpose": "Boss 体积与锁定中心挂点"
+    },
+    "chestHit": {
+      "bone": "front_medallion",
+      "offset": [0.0, 0.0, 0.05],
+      "purpose": "正面受击闪白与碎纸反馈挂点"
+    },
+    "headTop": {
+      "bone": "crown_handle",
+      "offset": [0.0, 0.28, 0.0],
+      "purpose": "钟顶状态与 Boss 血条指示挂点"
+    },
+    "crownLoop": {
+      "bone": "crown_handle",
+      "offset": [0.0, 0.14, 0.0],
+      "purpose": "古铜青双云耳钟钮孔心挂点"
+    },
+    "frontEmblem": {
+      "bone": "front_medallion",
+      "offset": [0.0, 0.0, 0.04],
+      "purpose": "正面菱形青晶共鸣徽记音波发射挂点"
+    },
+    "bellRimFront": {
+      "bone": "bell_tilt",
+      "offset": [0.0, -0.66, 0.58],
+      "purpose": "钟口前缘低空震波扩散参考点"
+    },
+    "clapperTip": {
+      "bone": "clapper_striker",
+      "offset": [0.0, -0.18, 0.0],
+      "purpose": "内部重钟舌撞击点与鸣响声源挂点"
+    },
+    "weakPoint": {
+      "bone": "weak_core",
+      "offset": [0.0, 0.0, 0.14],
+      "purpose": "破防裂壳后暴露的金色共振音核弱点命中挂点"
+    }
+  },
+  "clips": {
+    "idle": {
+      "durationSec": 2.0,
+      "loop": true,
+      "hoverAmpY": 0.045,
+      "swayRollRad": 0.042,
+      "swayPitchRad": 0.028,
+      "clapperLagRad": 0.095
+    },
+    "move": {
+      "durationSec": 1.1,
+      "loop": true,
+      "hoverBobY": 0.052,
+      "glidePitchRad": 0.14,
+      "rollWaveRad": 0.06,
+      "clapperTrailRad": 0.24,
+      "suggestedGlideMeters": 1.15
+    },
+    "turn": {
+      "durationSec": 0.64,
+      "loop": false,
+      "riseHeight": 0.045,
+      "bankRollRad": 0.13,
+      "clapperSwingRad": 0.26
+    },
+    "charge": {
+      "durationSec": 0.86,
+      "loop": false,
+      "riseHeightY": 0.22,
+      "rearTiltPitchRad": -0.24,
+      "clapperCockRad": 0.46,
+      "valveSeamCrackRad": 0.04,
+      "tremorHz": 26.0,
+      "tremorAmp": 0.009
+    },
+    "attack": {
+      "durationSec": 0.84,
+      "loop": false,
+      "slamPhaseEnd": 0.36,
+      "slamDropY": -0.125,
+      "impactForwardPitchRad": 0.14,
+      "clapperStrikeRad": -0.52,
+      "ringVibrationHz": 18.0
+    },
+    "charge2": {
+      "durationSec": 0.78,
+      "loop": false,
+      "riseHeightY": 0.12,
+      "windupRollRad": 0.36,
+      "clapperCounterRad": -0.42,
+      "tremorHz": 22.0,
+      "tremorAmp": 0.008
+    },
+    "attack2": {
+      "durationSec": 0.96,
+      "loop": false,
+      "firstSwingEnd": 0.48,
+      "secondSwingEnd": 0.86,
+      "pendulumRollRad": 0.38,
+      "pendulumPitchRad": 0.12,
+      "clapperWhipRad": 0.56
+    },
+    "guardBreak": {
+      "durationSec": 1.25,
+      "loop": false,
+      "sinkDropY": -0.04,
+      "bellExposePitchRad": -0.20,
+      "valveOpenAngleRad": 0.52,
+      "medallionLiftY": 0.28,
+      "weakCoreForwardZ": 0.20
+    },
+    "hit": {
+      "durationSec": 0.52,
+      "loop": false,
+      "recoilPitchRad": -0.24,
+      "recoilRollRad": 0.18,
+      "recoilLiftY": 0.045,
+      "clapperRattleRad": 0.44
+    },
+    "recover": {
+      "durationSec": 0.76,
+      "loop": false,
+      "dampingHz": 5.5,
+      "dampingDecay": 4.0,
+      "initialValveAjarRad": 0.24
+    },
+    "defeat": {
+      "durationSec": 1.0,
+      "loop": false,
+      "groundDropY": -0.055,
+      "restTiltRollRad": 0.20,
+      "restTiltPitchRad": 0.10,
+      "valveCrackRad": 0.20
+    }
+  }
+}
