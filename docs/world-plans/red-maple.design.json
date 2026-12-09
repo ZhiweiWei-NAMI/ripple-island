@@ -1,0 +1,770 @@
+{
+  "schema": "ripple.world-layout.v1",
+  "status": "design-candidate-not-runtime",
+  "id": "red-maple",
+  "island": "red-maple",
+  "surface": "land",
+  "world": {
+    "width": 1850,
+    "height": 1380,
+    "yScale": 0.78,
+    "walkSpeed": 151,
+    "fixedHz": 60,
+    "playerRadius": 10
+  },
+  "palette": {
+    "shadow": "#B85E45",
+    "paper": "#E28B53",
+    "water": "#609E96"
+  },
+  "regions": {
+    "bridge": {
+      "name": "枫桥入口",
+      "anchor": [
+        294,
+        1010
+      ],
+      "walkPad": {
+        "shape": "disk",
+        "radius": 160
+      },
+      "countsToward24": true,
+      "classification": "landmark"
+    },
+    "maze": {
+      "name": "落叶迷廊",
+      "anchor": [
+        410,
+        395
+      ],
+      "walkPad": {
+        "shape": "disk",
+        "radius": 167
+      },
+      "countsToward24": true,
+      "classification": "landmark"
+    },
+    "spring": {
+      "name": "蒸汽枫泉",
+      "anchor": [
+        1080,
+        900
+      ],
+      "walkPad": {
+        "shape": "disk",
+        "radius": 176
+      },
+      "countsToward24": true,
+      "classification": "landmark"
+    },
+    "pavilion": {
+      "name": "悬空红叶亭",
+      "anchor": [
+        878,
+        464
+      ],
+      "walkPad": {
+        "shape": "disk",
+        "radius": 97
+      },
+      "countsToward24": false,
+      "classification": "walk-braid"
+    },
+    "arena": {
+      "name": "红叶擂台",
+      "anchor": [
+        1528,
+        559
+      ],
+      "walkPad": {
+        "shape": "rect",
+        "bounds": [
+          1324,
+          381,
+          1755,
+          771
+        ]
+      },
+      "countsToward24": true,
+      "classification": "encounter"
+    },
+    "secret": {
+      "name": "纸藤背后小储室",
+      "anchor": [
+        804,
+        170
+      ],
+      "walkPad": {
+        "shape": "disk",
+        "radius": 70
+      },
+      "countsToward24": false,
+      "classification": "optional-secret"
+    },
+    "optional-hunt": {
+      "name": "逆光枫叶练习角",
+      "anchor": [
+        270,
+        156
+      ],
+      "walkPad": {
+        "shape": "disk",
+        "radius": 78
+      },
+      "countsToward24": false,
+      "classification": "optional-field-combat"
+    }
+  },
+  "corridors": [
+    {
+      "id": "bridge--maze",
+      "a": "bridge",
+      "b": "maze",
+      "name": "枫桥到西侧树间坡道",
+      "width": 136,
+      "bidirectional": true,
+      "gate": null,
+      "type": "loop",
+      "points": [
+        [
+          294,
+          1010
+        ],
+        [
+          185,
+          841
+        ],
+        [
+          192,
+          649
+        ],
+        [
+          268,
+          465
+        ],
+        [
+          410,
+          395
+        ]
+      ],
+      "mouthA": [
+        222.094,
+        898.513
+      ],
+      "mouthB": [
+        268.83,
+        464.591
+      ]
+    },
+    {
+      "id": "maze--spring",
+      "a": "maze",
+      "b": "spring",
+      "name": "落叶至暖泉谷径",
+      "width": 130,
+      "bidirectional": true,
+      "gate": null,
+      "type": "loop",
+      "points": [
+        [
+          410,
+          395
+        ],
+        [
+          584,
+          529
+        ],
+        [
+          660,
+          685
+        ],
+        [
+          851,
+          759
+        ],
+        [
+          1080,
+          900
+        ]
+      ],
+      "mouthA": [
+        528.837,
+        486.518
+      ],
+      "mouthB": [
+        941.855,
+        814.941
+      ]
+    },
+    {
+      "id": "spring--bridge",
+      "a": "spring",
+      "b": "bridge",
+      "name": "下湾干石返回径",
+      "width": 140,
+      "bidirectional": true,
+      "gate": null,
+      "type": "loop",
+      "points": [
+        [
+          1080,
+          900
+        ],
+        [
+          923,
+          1115
+        ],
+        [
+          710,
+          1178
+        ],
+        [
+          490,
+          1161
+        ],
+        [
+          294,
+          1010
+        ]
+      ],
+      "mouthA": [
+        992.893,
+        1019.287
+      ],
+      "mouthB": [
+        407.835,
+        1097.699
+      ]
+    },
+    {
+      "id": "maze--pavilion",
+      "a": "maze",
+      "b": "pavilion",
+      "name": "悬亭上道",
+      "width": 98,
+      "bidirectional": true,
+      "gate": null,
+      "type": "loop",
+      "points": [
+        [
+          410,
+          395
+        ],
+        [
+          536,
+          294
+        ],
+        [
+          703,
+          317
+        ],
+        [
+          878,
+          464
+        ]
+      ],
+      "mouthA": [
+        526.464,
+        301.644
+      ],
+      "mouthB": [
+        811.996,
+        408.557
+      ]
+    },
+    {
+      "id": "pavilion--spring",
+      "a": "pavilion",
+      "b": "spring",
+      "name": "暖泉背面石阶坡道",
+      "width": 100,
+      "bidirectional": true,
+      "gate": null,
+      "type": "loop",
+      "points": [
+        [
+          878,
+          464
+        ],
+        [
+          1046,
+          576
+        ],
+        [
+          1089,
+          751
+        ],
+        [
+          1080,
+          900
+        ]
+      ],
+      "mouthA": [
+        951.737,
+        513.158
+      ],
+      "mouthB": [
+        1088.283,
+        762.872
+      ]
+    },
+    {
+      "id": "pavilion--secret",
+      "a": "pavilion",
+      "b": "secret",
+      "name": "沿纸藤显出储物岔路",
+      "width": 70,
+      "bidirectional": true,
+      "gate": "optional-dry-vine",
+      "type": "secret-spur",
+      "points": [
+        [
+          878,
+          464
+        ],
+        [
+          951,
+          351
+        ],
+        [
+          898,
+          260
+        ],
+        [
+          804,
+          170
+        ]
+      ],
+      "mouthA": [
+        921.649,
+        396.433
+      ],
+      "mouthB": [
+        848.212,
+        212.331
+      ]
+    },
+    {
+      "id": "spring--arena",
+      "a": "spring",
+      "b": "arena",
+      "name": "暖泉外侧退路",
+      "width": 110,
+      "bidirectional": true,
+      "gate": null,
+      "type": "arena-spur",
+      "points": [
+        [
+          1080,
+          900
+        ],
+        [
+          1210,
+          892
+        ],
+        [
+          1248,
+          764
+        ],
+        [
+          1248,
+          581
+        ],
+        [
+          1285,
+          581
+        ],
+        [
+          1324,
+          581
+        ],
+        [
+          1528,
+          581
+        ],
+        [
+          1528,
+          559
+        ]
+      ],
+      "mouthA": [
+        1229.231,
+        827.221
+      ],
+      "mouthB": [
+        1324.0,
+        581.0
+      ]
+    },
+    {
+      "id": "maze--optional-hunt",
+      "a": "maze",
+      "b": "optional-hunt",
+      "name": "可选挑战入口，不是主路",
+      "width": 78,
+      "bidirectional": true,
+      "gate": null,
+      "type": "field-combat-spur",
+      "points": [
+        [
+          410,
+          395
+        ],
+        [
+          314,
+          275
+        ],
+        [
+          270,
+          156
+        ]
+      ],
+      "mouthA": [
+        321.592,
+        284.49
+      ],
+      "mouthB": [
+        291.615,
+        214.457
+      ]
+    }
+  ],
+  "pins": {
+    "dock": {
+      "name": "枫桥海边码头岸锚",
+      "region": "bridge",
+      "xy": [
+        229,
+        1045
+      ],
+      "kind": "dock"
+    },
+    "sugar-bridge": {
+      "name": "紫钟蜂糖双状态桥面",
+      "region": "bridge",
+      "xy": [
+        334,
+        976
+      ],
+      "kind": "optional-puzzle"
+    },
+    "fox": {
+      "name": "偷糖小狐狸",
+      "region": "maze",
+      "xy": [
+        451,
+        346
+      ],
+      "kind": "npc"
+    },
+    "bench": {
+      "name": "纸灯盆",
+      "region": "maze",
+      "xy": [
+        384,
+        372
+      ],
+      "kind": "optional-puzzle"
+    },
+    "maple-resin": {
+      "name": "赤枫琥珀采集点",
+      "region": "spring",
+      "xy": [
+        1036,
+        920
+      ],
+      "kind": "finite-resource"
+    },
+    "workshop": {
+      "name": "枫糖工坊",
+      "region": "spring",
+      "xy": [
+        1100,
+        864
+      ],
+      "kind": "trade"
+    },
+    "mist": {
+      "name": "蒸汽暖泉",
+      "region": "spring",
+      "xy": [
+        1090,
+        935
+      ],
+      "kind": "environment"
+    },
+    "pavilion-sign": {
+      "name": "悬空红叶亭",
+      "region": "pavilion",
+      "xy": [
+        875,
+        464
+      ],
+      "kind": "landmark"
+    },
+    "vine": {
+      "name": "干纸藤提示",
+      "region": "pavilion",
+      "xy": [
+        913,
+        425
+      ],
+      "kind": "optional-puzzle"
+    },
+    "optional-box": {
+      "name": "纸藤后的可选宝箱",
+      "region": "secret",
+      "xy": [
+        810,
+        152
+      ],
+      "kind": "finite-reward"
+    },
+    "arena-safe": {
+      "name": "红叶擂台外无伤退路",
+      "region": "spring",
+      "xy": [
+        1248,
+        581
+      ],
+      "kind": "vestibule-recovery"
+    },
+    "arena-mouth": {
+      "name": "双灵擂台门槛",
+      "region": "arena",
+      "xy": [
+        1324,
+        581
+      ],
+      "kind": "boss-entry"
+    },
+    "fox-red": {
+      "name": "枫叶双灵红狐",
+      "region": "arena",
+      "xy": [
+        1475,
+        527
+      ],
+      "kind": "boss"
+    },
+    "fox-gold": {
+      "name": "枫叶双灵金狐",
+      "region": "arena",
+      "xy": [
+        1582,
+        562
+      ],
+      "kind": "boss"
+    },
+    "seal": {
+      "name": "赤枫钥印与余烬回响结算点",
+      "region": "arena",
+      "xy": [
+        1573,
+        631
+      ],
+      "kind": "earned-reward"
+    },
+    "encounter-leaf-tanuki": {
+      "name": "leaf-tanuki",
+      "region": "optional-hunt",
+      "xy": [
+        231,
+        148
+      ],
+      "kind": "encounter-field-spawn",
+      "actorId": "leaf-tanuki"
+    },
+    "encounter-lantern-spirit": {
+      "name": "lantern-spirit",
+      "region": "optional-hunt",
+      "xy": [
+        309,
+        148
+      ],
+      "kind": "encounter-field-spawn",
+      "actorId": "lantern-spirit"
+    }
+  },
+  "acceptance": {
+    "loopClockwise": [
+      "bridge",
+      "maze",
+      "spring",
+      "bridge"
+    ],
+    "loopCounterclockwise": [
+      "bridge",
+      "spring",
+      "maze",
+      "bridge"
+    ],
+    "alternateLoop": [
+      "bridge",
+      "maze",
+      "pavilion",
+      "spring",
+      "bridge"
+    ],
+    "requiredNonCombatRegions": [
+      "bridge",
+      "maze",
+      "spring",
+      "pavilion"
+    ],
+    "canWalkWithZeroAttacks": true,
+    "bossAndSecretsNonTransit": true
+  },
+  "contentRules": [
+    "桥面涂糖前后仍可通行，滑倒是偷糖小狐狸支线；路过主地标不依赖蜂糖交换进度。",
+    "枫糖工坊、红叶亭、纸灯盆、纸藤形成小谜题串；不截断主路。",
+    "双灵为一场但两角色独立标记；红狐叶形大尾、金狐圆尾，两模式都不能追出门槛。"
+  ],
+  "encounter": {
+    "id": "maple-twins",
+    "zone": [
+      1324,
+      381,
+      1755,
+      771
+    ],
+    "region": "arena",
+    "bodyRadius": 31,
+    "groundEffectRadiusMax": 102,
+    "onlyGate": {
+      "side": "west",
+      "center": [
+        1324,
+        581
+      ],
+      "segment": [
+        [
+          1324,
+          538.1
+        ],
+        [
+          1324,
+          623.9
+        ]
+      ],
+      "nominalWidth": 110
+    },
+    "bodyCenterBounds": [
+      1355,
+      405.18,
+      1724,
+      746.82
+    ],
+    "wallSegments": [
+      [
+        [
+          1324,
+          381
+        ],
+        [
+          1755,
+          381
+        ]
+      ],
+      [
+        [
+          1755,
+          381
+        ],
+        [
+          1755,
+          771
+        ]
+      ],
+      [
+        [
+          1755,
+          771
+        ],
+        [
+          1324,
+          771
+        ]
+      ],
+      [
+        [
+          1324,
+          771
+        ],
+        [
+          1324,
+          623.9
+        ]
+      ],
+      [
+        [
+          1324,
+          538.1
+        ],
+        [
+          1324,
+          381
+        ]
+      ]
+    ],
+    "vestibuleSide": "west",
+    "safePin": "arena-safe",
+    "designActors": [
+      "red-fox",
+      "gold-fox"
+    ],
+    "theme": "同一遭遇运动域；共享代次，两套预警不叠到门外。",
+    "clearFlags": [
+      "maple-twins-cleared",
+      "maple-twins-seal-paid"
+    ],
+    "threatRules": {
+      "policy": "enter only by walking across threshold; follow player only within own arena; defeated flag per island",
+      "exit": "both directions always open and not locked by combat; cancel encounter epoch before checking damage; disable projectiles/AOE/telegraphs; cannot follow through threshold",
+      "unearnedReset": "reset both actors as one encounter until clear; no second key seal",
+      "persist": "after victory never respawn or award again; saving while active resumes at safePin",
+      "clip": "geometry against arena rect (including particles/rings); body and ground landing targets clamp with radius; damage requires active matching epoch and player footprint in zone",
+      "normalTransit": "does not route through this region; sea departure and map pivots elsewhere"
+    },
+    "safeTerrain": {
+      "retreatRect": [
+        1225,
+        560,
+        1271,
+        602
+      ],
+      "arenaLane": [
+        "南北允许脱身",
+        "中场两狐交错",
+        "禁止合计攻击区盖满唯一门口"
+      ]
+    },
+    "frozenCanonName": "双招守卫·枫叶双灵"
+  },
+  "population": {
+    "ambientEnemies": [
+      "leaf-tanuki",
+      "lantern-spirit"
+    ],
+    "assetSet": "maple-wind",
+    "fieldCombat": "叶亭回路绕开谷底杂兵；红叶亭不是悬空跳跃门槛"
+  },
+  "fieldEncounter": {
+    "region": "optional-hunt",
+    "footprint": {
+      "shape": "disk",
+      "radiusGround": 78,
+      "center": [
+        270,
+        156
+      ]
+    },
+    "clearRequiredForTransit": false,
+    "policy": "can flee; begin only after crossing into field pad, damage requires same epoch and footprint in domain; no emit outside",
+    "spawnIds": [
+      "encounter-leaf-tanuki",
+      "encounter-lantern-spirit"
+    ],
+    "previewOnly": true
+  }
+}
