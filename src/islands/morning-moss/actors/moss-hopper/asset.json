@@ -1,0 +1,357 @@
+{
+  "schema": "ripple.webgl-actor-asset.v1",
+  "id": "moss-hopper",
+  "displayName": "苔跳怪",
+  "island": "morning-moss",
+  "category": "mob",
+  "coordinateSystem": {
+    "up": "+Y",
+    "forward": "+Z",
+    "right": "+X",
+    "groundY": 0,
+    "unit": "meter"
+  },
+  "palette": {
+    "paperWhiteEdge": "#FAF6EE",
+    "faceCreamCutout": "#F7F1DF",
+    "bellyMossTop": "#58794E",
+    "bellyMossMid": "#4A6843",
+    "bellyMossShadow": "#395234",
+    "capLeafBright": "#A3BE5F",
+    "capLeafMid": "#90AA50",
+    "capLeafShade": "#78923F",
+    "sproutBladeBright": "#9EB95B",
+    "sproutBladeMid": "#8AA54B",
+    "sproutBladeBase": "#748F3C",
+    "sproutStem": "#6B8438",
+    "footMossLight": "#92AD53",
+    "footMossSole": "#70893B",
+    "legStemMoss": "#3D5737",
+    "telegraphRim": "#FF8826",
+    "hitFlashTint": "#FFFDF7"
+  },
+  "proportions": {
+    "bellyHeight": 0.455,
+    "bellyRadiusX": 0.254,
+    "bellyRadiusZ": 0.242,
+    "bellyBottomY": 0.026,
+    "capApexY": 0.492,
+    "largeSproutLength": 0.315,
+    "largeSproutWidth": 0.192,
+    "smallSproutLength": 0.175,
+    "smallSproutWidth": 0.106,
+    "paperEdgeThickness": 0.01,
+    "footRadiusX": 0.066,
+    "footRadiusY": 0.046,
+    "footRadiusZ": 0.084,
+    "footSpacingX": 0.13,
+    "footForwardZ": 0.082
+  },
+  "bones": [
+    {
+      "name": "root_ground",
+      "parent": null,
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "body_lift",
+      "parent": "root_ground",
+      "position": [
+        0.0,
+        0.22,
+        0.0
+      ]
+    },
+    {
+      "name": "belly_squash",
+      "parent": "body_lift",
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "face_panel",
+      "parent": "belly_squash",
+      "position": [
+        0.0,
+        0.018,
+        0.246
+      ]
+    },
+    {
+      "name": "crown_cap",
+      "parent": "belly_squash",
+      "position": [
+        0.0,
+        0.258,
+        0.0
+      ]
+    },
+    {
+      "name": "cap_flap_front",
+      "parent": "crown_cap",
+      "position": [
+        0.0,
+        -0.018,
+        0.115
+      ]
+    },
+    {
+      "name": "cap_flap_back",
+      "parent": "crown_cap",
+      "position": [
+        0.0,
+        -0.018,
+        -0.115
+      ]
+    },
+    {
+      "name": "cap_flap_l",
+      "parent": "crown_cap",
+      "position": [
+        -0.125,
+        -0.018,
+        0.0
+      ]
+    },
+    {
+      "name": "cap_flap_r",
+      "parent": "crown_cap",
+      "position": [
+        0.125,
+        -0.018,
+        0.0
+      ]
+    },
+    {
+      "name": "sprout_large_l",
+      "parent": "crown_cap",
+      "position": [
+        -0.016,
+        0.012,
+        0.004
+      ]
+    },
+    {
+      "name": "sprout_small_r",
+      "parent": "crown_cap",
+      "position": [
+        0.018,
+        0.01,
+        -0.004
+      ]
+    },
+    {
+      "name": "hip_l",
+      "parent": "body_lift",
+      "position": [
+        -0.13,
+        -0.15,
+        0.066
+      ]
+    },
+    {
+      "name": "foot_l",
+      "parent": "hip_l",
+      "position": [
+        0.0,
+        -0.07,
+        0.016
+      ]
+    },
+    {
+      "name": "hip_r",
+      "parent": "body_lift",
+      "position": [
+        0.13,
+        -0.15,
+        0.066
+      ]
+    },
+    {
+      "name": "foot_r",
+      "parent": "hip_r",
+      "position": [
+        0.0,
+        -0.07,
+        0.016
+      ]
+    }
+  ],
+  "sockets": {
+    "ground": {
+      "bone": "root_ground",
+      "offset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "purpose": "稳定的世界地面脚底原点"
+    },
+    "soleL": {
+      "bone": "foot_l",
+      "offset": [
+        0.0,
+        0.0,
+        0.012
+      ],
+      "purpose": "左足底触地参考点"
+    },
+    "soleR": {
+      "bone": "foot_r",
+      "offset": [
+        0.0,
+        0.0,
+        0.012
+      ],
+      "purpose": "右足底触地参考点"
+    },
+    "chestHit": {
+      "bone": "belly_squash",
+      "offset": [
+        0.0,
+        0.02,
+        0.252
+      ],
+      "purpose": "正面受击与命中反馈挂点"
+    },
+    "centerMass": {
+      "bone": "belly_squash",
+      "offset": [
+        0.0,
+        0.04,
+        0.0
+      ],
+      "purpose": "碰撞体与锁定中心参考点"
+    },
+    "headTop": {
+      "bone": "crown_cap",
+      "offset": [
+        0.0,
+        0.045,
+        0.0
+      ],
+      "purpose": "头顶状态指示挂点"
+    },
+    "sproutTipL": {
+      "bone": "sprout_large_l",
+      "offset": [
+        -0.185,
+        0.245,
+        0.025
+      ],
+      "purpose": "左侧大叶芽尖端挂点"
+    },
+    "sproutTipR": {
+      "bone": "sprout_small_r",
+      "offset": [
+        0.098,
+        0.142,
+        -0.015
+      ],
+      "purpose": "右侧小叶芽尖端挂点"
+    }
+  },
+  "clips": {
+    "idle": {
+      "durationSec": 1.2,
+      "loop": true,
+      "breathAmp": 0.042,
+      "sproutSwayRad": 0.085,
+      "capFlutterRad": 0.032,
+      "footSettleAmp": 0.01
+    },
+    "move": {
+      "durationSec": 0.54,
+      "loop": true,
+      "hopHeight": 0.092,
+      "pitchAmpRad": 0.13,
+      "strideZ": 0.048,
+      "sproutBounceRad": 0.2,
+      "suggestedForwardStepMeters": 0.75
+    },
+    "turn": {
+      "durationSec": 0.48,
+      "loop": false,
+      "hopHeight": 0.075,
+      "bankTiltRad": 0.14,
+      "sproutDragRad": 0.28,
+      "footStepHeight": 0.034
+    },
+    "charge": {
+      "durationSec": 0.62,
+      "loop": false,
+      "crouchDropY": -0.028,
+      "squashScale": [
+        1.18,
+        0.74,
+        1.15
+      ],
+      "forwardPitchRad": 0.16,
+      "capFlareRad": 0.17,
+      "sproutFoldBackRad": -0.42,
+      "footBraceZ": -0.04,
+      "tremorHz": 24.0,
+      "tremorAmp": 0.007
+    },
+    "attack": {
+      "durationSec": 0.56,
+      "loop": false,
+      "apexHeight": 0.28,
+      "airPhaseEnd": 0.75,
+      "launchStretch": [
+        0.87,
+        1.2,
+        0.9
+      ],
+      "landSquash": [
+        1.22,
+        0.73,
+        1.18
+      ],
+      "landDropY": -0.014,
+      "footTuckPitchRad": 0.52,
+      "sproutStreamBackRad": -0.52,
+      "suggestedLungeMeters": 1.45
+    },
+    "hit": {
+      "durationSec": 0.44,
+      "loop": false,
+      "recoilPitchRad": -0.34,
+      "recoilYawRad": 0.24,
+      "recoilRollRad": 0.15,
+      "recoilLiftY": 0.042,
+      "skewScale": [
+        1.13,
+        0.86,
+        0.9
+      ],
+      "sproutWhipRad": 0.46
+    },
+    "recover": {
+      "durationSec": 0.6,
+      "loop": false,
+      "dampingHz": 5.5,
+      "dampingDecay": 4.6,
+      "initialSquashAmp": 0.12
+    },
+    "defeat": {
+      "durationSec": 0.68,
+      "loop": false,
+      "collapseDropY": -0.048,
+      "flatScale": [
+        1.24,
+        0.6,
+        1.2
+      ],
+      "sproutDroopRad": 0.76,
+      "footSplayX": 0.048
+    }
+  }
+}
