@@ -1,0 +1,40 @@
+{
+  "status": "PASS",
+  "dockTimeSamples": 30,
+  "arenaTimeSamples": 30,
+  "realFacings": 8,
+  "cellPx": [
+    102,
+    130
+  ],
+  "sha256": {
+    "turn": "533c37047b461e093d3f1d6132b191c4ebfd5016c789d56a07c5227f07654ba8",
+    "facing": "8029eddba97c58f8e6ece231050041e9fdb0c7a14686d2ab2261c3b7c95eb74c",
+    "arena": "8c33dc3b90fbe82102b6a49eb9f8e2b5c1e82548bae2a85001b70085e7aed9d8"
+  },
+  "atlasBytes": 259114,
+  "protectedPxGutter": 2,
+  "keyHeadTorsoAnglesDeg": [
+    [
+      71.0,
+      71.0
+    ],
+    [
+      40.5,
+      52.5
+    ],
+    [
+      70.0,
+      70.0
+    ]
+  ],
+  "plantedSoleMaxDriftPx": 0.0,
+  "startEndPerceptuallyDifferentPixels": 0,
+  "dockOpaquePixelsAtStart": 4683,
+  "nonMirroredDifferentPixels": [
+    2640,
+    2134,
+    1701
+  ],
+  "singleFileExactWebPBytes": true
+}

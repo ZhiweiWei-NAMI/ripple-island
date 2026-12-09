@@ -1,0 +1,40 @@
+{
+  "status": "PASS",
+  "browser": "Chromium",
+  "scenarios": [
+    {
+      "mode": "desktop, keyboard and pointer",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "exactLocalFile": true,
+      "offline": true,
+      "frameStep": true,
+      "scrubTo14": true,
+      "loopWrapped29To0": true,
+      "pause": true,
+      "arenaClip": true,
+      "eightDirections": true,
+      "anchors": true
+    },
+    {
+      "mode": "emulated phone, touch controls",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "exactLocalFile": true,
+      "offline": true,
+      "frameStep": true,
+      "scrubTo14": true,
+      "loopWrapped29To0": true,
+      "pause": true,
+      "arenaClip": true,
+      "eightDirections": true,
+      "anchors": true
+    }
+  ],
+  "httpRequests": [],
+  "pageErrors": []
+}

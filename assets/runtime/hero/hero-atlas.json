@@ -1,0 +1,4561 @@
+{
+  "schema": "ripple.hero-atlas.v1",
+  "rig": "tide-courier",
+  "frameMs": 100,
+  "cycleMs": 3000,
+  "source": {
+    "start": 1,
+    "fps": 10,
+    "cameraElevationDeg": 32.96629,
+    "orthoScale": 2.9000000953674316,
+    "renderSizePx": 208,
+    "samples": 68
+  },
+  "coordinateSystem": {
+    "world": "Blender +Z up, -Y is South / model front",
+    "angles": "degrees around +Z, 0 faces camera and 90 points screen-right",
+    "pivots": "image pixels local to rect, origin top-left",
+    "root": "fixed scene ground origin; subtract pivot at draw time, do not use alpha bbox bottom",
+    "yaw": "authored look angles, not estimated ground truth from the reference GIF"
+  },
+  "motionSpace": {
+    "type": "manual estimate, source plate 640x360",
+    "yDown": true,
+    "scaleToViewport": true,
+    "spriteBakesIncludeLocalDeformationAndLift": true,
+    "spriteBakesIncludeScreenTranslation": false,
+    "playback": "at end, hard cut to start"
+  },
+  "cellPx": [
+    102,
+    130
+  ],
+  "gutterPx": 3,
+  "atlases": {
+    "turn": {
+      "file": "hero-turn.webp",
+      "width": 612,
+      "height": 650,
+      "bytes": 105238,
+      "sha256": "533c37047b461e093d3f1d6132b191c4ebfd5016c789d56a07c5227f07654ba8",
+      "cellPx": [
+        102,
+        130
+      ]
+    },
+    "facing": {
+      "file": "hero-facing.webp",
+      "width": 408,
+      "height": 260,
+      "bytes": 29508,
+      "sha256": "8029eddba97c58f8e6ece231050041e9fdb0c7a14686d2ab2261c3b7c95eb74c",
+      "cellPx": [
+        102,
+        130
+      ]
+    },
+    "arena": {
+      "file": "hero-arena.webp",
+      "width": 744,
+      "height": 650,
+      "bytes": 124368,
+      "sha256": "8c33dc3b90fbe82102b6a49eb9f8e2b5c1e82548bae2a85001b70085e7aed9d8",
+      "cellPx": [
+        124,
+        130
+      ]
+    }
+  },
+  "turn": [
+    {
+      "frame": 0,
+      "sourceBlenderFrame": 1,
+      "hipsYawDeg": 68.0,
+      "torsoYawDeg": 68.0,
+      "headYawDeg": 65.0,
+      "wind": 0.42,
+      "worldSoles": {
+        "anchor.sole.L": [
+          0.237422,
+          0.113112,
+          0.018
+        ],
+        "anchor.sole.R": [
+          0.01199,
+          -0.153881,
+          0.018
+        ]
+      },
+      "tMs": 0,
+      "atlas": "turn",
+      "rect": [
+        0,
+        0,
+        102,
+        130
+      ],
+      "pivot": [
+        51.3721,
+        115.0407
+      ],
+      "anchors": {
+        "ground": [
+          51.3721,
+          115.0407
+        ],
+        "soleL": [
+          64.0448,
+          110.934
+        ],
+        "soleR": [
+          52.0121,
+          118.7178
+        ],
+        "hat": [
+          50.4025,
+          17.6927
+        ],
+        "umbrella": [
+          39.3065,
+          58.7528
+        ],
+        "handL": [
+          65.9428,
+          69.2412
+        ],
+        "handR": [
+          54.3799,
+          86.6287
+        ]
+      }
+    },
+    {
+      "frame": 1,
+      "sourceBlenderFrame": 2,
+      "hipsYawDeg": 68.0,
+      "torsoYawDeg": 68.0,
+      "headYawDeg": 65.2593,
+      "wind": 0.40704,
+      "worldSoles": {
+        "anchor.sole.L": [
+          0.237422,
+          0.113112,
+          0.018
+        ],
+        "anchor.sole.R": [
+          0.01199,
+          -0.153881,
+          0.018
+        ]
+      },
+      "tMs": 100,
+      "atlas": "turn",
+      "rect": [
+        102,
+        0,
+        102,
+        130
+      ],
+      "pivot": [
+        51.3721,
+        115.0407
+      ],
+      "anchors": {
+        "ground": [
+          51.3721,
+          115.0407
+        ],
+        "soleL": [
+          64.0448,
+          110.934
+        ],
+        "soleR": [
+          52.0121,
+          118.7178
+        ],
+        "hat": [
+          50.2978,
+          17.5686
+        ],
+        "umbrella": [
+          39.3243,
+          58.7288
+        ],
+        "handL": [
+          65.9049,
+          69.3509
+        ],
+        "handR": [
+          54.393,
+          86.5704
+        ]
+      }
+    },
+    {
+      "frame": 2,
+      "sourceBlenderFrame": 3,
+      "hipsYawDeg": 68.0,
+      "torsoYawDeg": 68.0,
+      "headYawDeg": 65.7407,
+      "wind": 0.38296,
+      "worldSoles": {
+        "anchor.sole.L": [
+          0.237422,
+          0.113112,
+          0.018
+        ],
+        "anchor.sole.R": [
+          0.01199,
+          -0.153881,
+          0.018
+        ]
+      },
+      "tMs": 200,
+      "atlas": "turn",
+      "rect": [
+        204,
+        0,
+        102,
+        130
+      ],
+      "pivot": [
+        51.3721,
+        115.0407
+      ],
+      "anchors": {
+        "ground": [
+          51.3721,
+          115.0407
+        ],
+        "soleL": [
+          64.0448,
+          110.934
+        ],
+        "soleR": [
+          52.0121,
+          118.7178
+        ],
+        "hat": [
+          50.104,
+          17.3442
+        ],
+        "umbrella": [
+          39.3575,
+          58.6844
+        ],
+        "handL": [
+          65.834,
+          69.5541
+        ],
+        "handR": [
+          54.4178,
+          86.4617
+        ]
+      }
+    },
+    {
+      "frame": 3,
+      "sourceBlenderFrame": 4,
+      "hipsYawDeg": 68.0,
+      "torsoYawDeg": 68.0,
+      "headYawDeg": 66.0,
+      "wind": 0.37,
+      "worldSoles": {
+        "anchor.sole.L": [
+          0.237422,
+          0.113112,
+          0.018
+        ],
+        "anchor.sole.R": [
+          0.01199,
+          -0.153881,
+          0.018
+        ]
+      },
+      "tMs": 300,
+      "atlas": "turn",
+      "rect": [
+        306,
+        0,
+        102,
+        130
+      ],
+      "pivot": [
+        51.3721,
+        115.0407
+      ],
+      "anchors": {
+        "ground": [
+          51.3721,
+          115.0407
+        ],
+        "soleL": [
+          64.0448,
+          110.934
+        ],
+        "soleR": [
+          52.0121,
+          118.7178
+        ],
+        "hat": [
+          49.9999,
+          17.2265
+        ],
+        "umbrella": [
+          39.3753,
+          58.6607
+        ],
+        "handL": [
+          65.7955,
+          69.6632
+        ],
+        "handR": [
+          54.4313,
+          86.4029
+        ]
+      }
+    },
+    {
+      "frame": 4,
+      "sourceBlenderFrame": 5,
+      "hipsYawDeg": 68.0,
+      "torsoYawDeg": 68.4688,
+      "headYawDeg": 66.7812,
+      "wind": 0.29344,
+      "worldSoles": {
+        "anchor.sole.L": [
+          0.237422,
+          0.113112,
+          0.018
+        ],
+        "anchor.sole.R": [
+          0.01199,
+          -0.153881,
+          0.018
+        ]
+      },
+      "tMs": 400,
+      "atlas": "turn",
+      "rect": [
+        408,
+        0,
+        102,
+        130
+      ],
+      "pivot": [
+        51.3721,
+        115.0407
+      ],
+      "anchors": {
+        "ground": [
+          51.3721,
+          115.0407
+        ],
+        "soleL": [
+          64.0448,
+          110.934
+        ],
+        "soleR": [
+          52.0121,
+          118.7178
+        ],
+        "hat": [
+          49.8472,
+          17.2759
+        ],
+        "umbrella": [
+          39.3238,
+          58.7291
+        ],
+        "handL": [
+          65.6959,
+          69.5488
+        ],
+        "handR": [
+          54.6011,
+          86.42
+        ]
+      }
+    },
+    {
+      "frame": 5,
+      "sourceBlenderFrame": 6,
+      "hipsYawDeg": 68.0,
+      "torsoYawDeg": 69.5,
+      "headYawDeg": 68.5,
+      "wind": 0.125,
+      "worldSoles": {
+        "anchor.sole.L": [
+          0.237422,
+          0.113112,
+          0.018
+        ],
+        "anchor.sole.R": [
+          0.01199,
+          -0.153881,
+          0.018
+        ]
+      },
+      "tMs": 500,
+      "atlas": "turn",
+      "rect": [
+        510,
+        0,
+        102,
+        130
+      ],
+      "pivot": [
+        51.3721,
+        115.0407
+      ],
+      "anchors": {
+        "ground": [
+          51.3721,
+          115.0407
+        ],
+        "soleL": [
+          64.0448,
+          110.934
+        ],
+        "soleR": [
+          52.0121,
+          118.7178
+        ],
+        "hat": [
+          49.5111,
+          17.3922
+        ],
+        "umbrella": [
+          39.2146,
+          58.8807
+        ],
+        "handL": [
+          65.4721,
+          69.2984
+        ],
+        "handR": [
+          54.9731,
+          86.4541
+        ]
+      }
+    },
+    {
+      "frame": 6,
+      "sourceBlenderFrame": 7,
+      "hipsYawDeg": 68.0,
+      "torsoYawDeg": 70.5312,
+      "headYawDeg": 70.2188,
+      "wind": -0.04344,
+      "worldSoles": {
+        "anchor.sole.L": [
+          0.237422,
+          0.113112,
+          0.018
+        ],
+        "anchor.sole.R": [
+          0.01199,
+          -0.153881,
+          0.018
+        ]
+      },
+      "tMs": 600,
+      "atlas": "turn",
+      "rect": [
+        0,
+        130,
+        102,
+        130
+      ],
+      "pivot": [
+        51.3721,
+        115.0407
+      ],
+      "anchors": {
+        "ground": [
+          51.3721,
+          115.0407
+        ],
+        "soleL": [
+          64.0448,
+          110.934
+        ],
+        "soleR": [
+          52.0121,
+          118.7178
+        ],
+        "hat": [
+          49.1755,
+          17.5192
+        ],
+        "umbrella": [
+          39.1112,
+          59.0339
+        ],
+        "handL": [
+          65.2419,
+          69.0499
+        ],
+        "handR": [
+          55.3428,
+          86.4837
+        ]
+      }
+    },
+    {
+      "frame": 7,
+      "sourceBlenderFrame": 8,
+      "hipsYawDeg": 68.0,
+      "torsoYawDeg": 71.0,
+      "headYawDeg": 71.0,
+      "wind": -0.12,
+      "worldSoles": {
+        "anchor.sole.L": [
+          0.237422,
+          0.113112,
+          0.018
+        ],
+        "anchor.sole.R": [
+          0.01199,
+          -0.153881,
+          0.018
+        ]
+      },
+      "tMs": 700,
+      "atlas": "turn",
+      "rect": [
+        102,
+        130,
+        102,
+        130
+      ],
+      "pivot": [
+        51.3721,
+        115.0407
+      ],
+      "anchors": {
+        "ground": [
+          51.3721,
+          115.0407
+        ],
+        "soleL": [
+          64.0448,
+          110.934
+        ],
+        "soleR": [
+          52.0121,
+          118.7178
+        ],
+        "hat": [
+          49.0232,
+          17.5806
+        ],
+        "umbrella": [
+          39.0661,
+          59.1041
+        ],
+        "handL": [
+          65.1352,
+          68.9376
+        ],
+        "handR": [
+          55.51,
+          86.4956
+        ]
+      }
+    },
+    {
+      "frame": 8,
+      "sourceBlenderFrame": 9,
+      "hipsYawDeg": 68.0,
+      "torsoYawDeg": 70.5,
+      "headYawDeg": 68.5,
+      "wind": -0.195,
+      "worldSoles": {
+        "anchor.sole.L": [
+          0.237422,
+          0.113112,
+          0.018
+        ],
+        "anchor.sole.R": [
+          0.01199,
+          -0.153881,
+          0.018
+        ]
+      },
+      "tMs": 800,
+      "atlas": "turn",
+      "rect": [
+        204,
+        130,
+        102,
+        130
+      ],
+      "pivot": [
+        51.3721,
+        115.0407
+      ],
+      "anchors": {
+        "ground": [
+          51.3721,
+          115.0407
+        ],
+        "soleL": [
+          64.0448,
+          110.934
+        ],
+        "soleR": [
+          52.0121,
+          118.7178
+        ],
+        "hat": [
+          48.9467,
+          17.7071
+        ],
+        "umbrella": [
+          39.0724,
+          59.0929
+        ],
+        "handL": [
+          65.3238,
+          68.7893
+        ],
+        "handR": [
+          55.3135,
+          86.6264
+        ]
+      }
+    },
+    {
+      "frame": 9,
+      "sourceBlenderFrame": 10,
+      "hipsYawDeg": 68.0,
+      "torsoYawDeg": 70.0,
+      "headYawDeg": 66.0,
+      "wind": -0.27,
+      "worldSoles": {
+        "anchor.sole.L": [
+          0.237422,
+          0.113112,
+          0.018
+        ],
+        "anchor.sole.R": [
+          0.01199,
+          -0.153881,
+          0.018
+        ]
+      },
+      "tMs": 900,
+      "atlas": "turn",
+      "rect": [
+        306,
+        130,
+        102,
+        130
+      ],
+      "pivot": [
+        51.3721,
+        115.0407
+      ],
+      "anchors": {
+        "ground": [
+          51.3721,
+          115.0407
+        ],
+        "soleL": [
+          64.0448,
+          110.934
+        ],
+        "soleR": [
+          52.0121,
+          118.7178
+        ],
+        "hat": [
+          48.882,
+          17.8365
+        ],
+        "umbrella": [
+          39.0785,
+          59.082
+        ],
+        "handL": [
+          65.5125,
+          68.6416
+        ],
+        "handR": [
+          55.1175,
+          86.7555
+        ]
+      }
+    },
+    {
+      "frame": 10,
+      "sourceBlenderFrame": 11,
+      "hipsYawDeg": 68.0,
+      "torsoYawDeg": 65.5,
+      "headYawDeg": 59.5,
+      "wind": -0.095,
+      "worldSoles": {
+        "anchor.sole.L": [
+          0.237908,
+          0.112916,
+          0.018362
+        ],
+        "anchor.sole.R": [
+          0.01199,
+          -0.153881,
+          0.018
+        ]
+      },
+      "tMs": 1000,
+      "atlas": "turn",
+      "rect": [
+        408,
+        130,
+        102,
+        130
+      ],
+      "pivot": [
+        51.3721,
+        115.0407
+      ],
+      "anchors": {
+        "ground": [
+          51.3721,
+          115.0407
+        ],
+        "soleL": [
+          64.0707,
+          110.9235
+        ],
+        "soleR": [
+          52.0121,
+          118.7178
+        ],
+        "hat": [
+          49.3099,
+          17.9889
+        ],
+        "umbrella": [
+          39.4203,
+          58.6038
+        ],
+        "handL": [
+          66.6064,
+          69.2923
+        ],
+        "handR": [
+          53.5726,
+          86.8966
+        ]
+      }
+    },
+    {
+      "frame": 11,
+      "sourceBlenderFrame": 12,
+      "hipsYawDeg": 68.0,
+      "torsoYawDeg": 61.0,
+      "headYawDeg": 53.0,
+      "wind": 0.08,
+      "worldSoles": {
+        "anchor.sole.L": [
+          0.238392,
+          0.11272,
+          0.018725
+        ],
+        "anchor.sole.R": [
+          0.01199,
+          -0.153881,
+          0.018
+        ]
+      },
+      "tMs": 1100,
+      "atlas": "turn",
+      "rect": [
+        510,
+        130,
+        102,
+        130
+      ],
+      "pivot": [
+        51.3721,
+        115.0407
+      ],
+      "anchors": {
+        "ground": [
+          51.3721,
+          115.0407
+        ],
+        "soleL": [
+          64.0965,
+          110.9128
+        ],
+        "soleR": [
+          52.0121,
+          118.7178
+        ],
+        "hat": [
+          49.6667,
+          18.2077
+        ],
+        "umbrella": [
+          39.826,
+          58.1397
+        ],
+        "handL": [
+          67.567,
+          69.991
+        ],
+        "handR": [
+          52.0745,
+          86.963
+        ]
+      }
+    },
+    {
+      "frame": 12,
+      "sourceBlenderFrame": 13,
+      "hipsYawDeg": 68.0,
+      "torsoYawDeg": 57.0,
+      "headYawDeg": 47.5,
+      "wind": 0.355,
+      "worldSoles": {
+        "anchor.sole.L": [
+          0.239317,
+          0.112346,
+          0.019427
+        ],
+        "anchor.sole.R": [
+          0.01199,
+          -0.153881,
+          0.018
+        ]
+      },
+      "tMs": 1200,
+      "atlas": "turn",
+      "rect": [
+        0,
+        260,
+        102,
+        130
+      ],
+      "pivot": [
+        51.3721,
+        115.0407
+      ],
+      "anchors": {
+        "ground": [
+          51.3721,
+          115.0407
+        ],
+        "soleL": [
+          64.1459,
+          110.8922
+        ],
+        "soleR": [
+          52.0121,
+          118.7178
+        ],
+        "hat": [
+          49.9285,
+          18.4946
+        ],
+        "umbrella": [
+          40.233,
+          57.7459
+        ],
+        "handL": [
+          68.3126,
+          70.5753
+        ],
+        "handR": [
+          50.7894,
+          86.999
+        ]
+      }
+    },
+    {
+      "frame": 13,
+      "sourceBlenderFrame": 14,
+      "hipsYawDeg": 68.0,
+      "torsoYawDeg": 53.0,
+      "headYawDeg": 42.0,
+      "wind": 0.63,
+      "worldSoles": {
+        "anchor.sole.L": [
+          0.240238,
+          0.111974,
+          0.020135
+        ],
+        "anchor.sole.R": [
+          0.01199,
+          -0.153881,
+          0.018
+        ]
+      },
+      "tMs": 1300,
+      "atlas": "turn",
+      "rect": [
+        102,
+        260,
+        102,
+        130
+      ],
+      "pivot": [
+        51.3721,
+        115.0407
+      ],
+      "anchors": {
+        "ground": [
+          51.3721,
+          115.0407
+        ],
+        "soleL": [
+          64.195,
+          110.8712
+        ],
+        "soleR": [
+          52.0121,
+          118.7178
+        ],
+        "hat": [
+          50.0977,
+          18.8284
+        ],
+        "umbrella": [
+          40.6858,
+          57.3666
+        ],
+        "handL": [
+          68.9569,
+          71.1893
+        ],
+        "handR": [
+          49.5437,
+          86.9838
+        ]
+      }
+    },
+    {
+      "frame": 14,
+      "sourceBlenderFrame": 15,
+      "hipsYawDeg": 68.0,
+      "torsoYawDeg": 52.5,
+      "headYawDeg": 40.5,
+      "wind": 0.71,
+      "worldSoles": {
+        "anchor.sole.L": [
+          0.240118,
+          0.112023,
+          0.020042
+        ],
+        "anchor.sole.R": [
+          0.01199,
+          -0.153881,
+          0.018
+        ]
+      },
+      "tMs": 1400,
+      "atlas": "turn",
+      "rect": [
+        204,
+        260,
+        102,
+        130
+      ],
+      "pivot": [
+        51.3721,
+        115.0407
+      ],
+      "anchors": {
+        "ground": [
+          51.3721,
+          115.0407
+        ],
+        "soleL": [
+          64.1887,
+          110.874
+        ],
+        "soleR": [
+          52.0121,
+          118.7178
+        ],
+        "hat": [
+          50.0455,
+          18.5084
+        ],
+        "umbrella": [
+          40.804,
+          57.2741
+        ],
+        "handL": [
+          68.9853,
+          71.462
+        ],
+        "handR": [
+          49.3451,
+          86.8671
+        ]
+      }
+    },
+    {
+      "frame": 15,
+      "sourceBlenderFrame": 16,
+      "hipsYawDeg": 68.0,
+      "torsoYawDeg": 52.0,
+      "headYawDeg": 39.0,
+      "wind": 0.79,
+      "worldSoles": {
+        "anchor.sole.L": [
+          0.239998,
+          0.112071,
+          0.019949
+        ],
+        "anchor.sole.R": [
+          0.01199,
+          -0.153881,
+          0.018
+        ]
+      },
+      "tMs": 1500,
+      "atlas": "turn",
+      "rect": [
+        306,
+        260,
+        102,
+        130
+      ],
+      "pivot": [
+        51.3721,
+        115.0407
+      ],
+      "anchors": {
+        "ground": [
+          51.3721,
+          115.0407
+        ],
+        "soleL": [
+          64.1822,
+          110.8767
+        ],
+        "soleR": [
+          52.0121,
+          118.7178
+        ],
+        "hat": [
+          50.0077,
+          18.186
+        ],
+        "umbrella": [
+          40.9242,
+          57.1829
+        ],
+        "handL": [
+          69.0095,
+          71.7335
+        ],
+        "handR": [
+          49.1472,
+          86.7488
+        ]
+      }
+    },
+    {
+      "frame": 16,
+      "sourceBlenderFrame": 17,
+      "hipsYawDeg": 68.0,
+      "torsoYawDeg": 53.5,
+      "headYawDeg": 41.5,
+      "wind": 0.715,
+      "worldSoles": {
+        "anchor.sole.L": [
+          0.239638,
+          0.112217,
+          0.019672
+        ],
+        "anchor.sole.R": [
+          0.01199,
+          -0.153881,
+          0.018
+        ]
+      },
+      "tMs": 1600,
+      "atlas": "turn",
+      "rect": [
+        408,
+        260,
+        102,
+        130
+      ],
+      "pivot": [
+        51.3721,
+        115.0407
+      ],
+      "anchors": {
+        "ground": [
+          51.3721,
+          115.0407
+        ],
+        "soleL": [
+          64.163,
+          110.8849
+        ],
+        "soleR": [
+          52.0121,
+          118.7178
+        ],
+        "hat": [
+          49.6902,
+          17.7698
+        ],
+        "umbrella": [
+          40.7732,
+          57.2949
+        ],
+        "handL": [
+          68.771,
+          71.5998
+        ],
+        "handR": [
+          49.5811,
+          86.706
+        ]
+      }
+    },
+    {
+      "frame": 17,
+      "sourceBlenderFrame": 18,
+      "hipsYawDeg": 68.0,
+      "torsoYawDeg": 55.0,
+      "headYawDeg": 44.0,
+      "wind": 0.64,
+      "worldSoles": {
+        "anchor.sole.L": [
+          0.239277,
+          0.112363,
+          0.019396
+        ],
+        "anchor.sole.R": [
+          0.01199,
+          -0.153881,
+          0.018
+        ]
+      },
+      "tMs": 1700,
+      "atlas": "turn",
+      "rect": [
+        510,
+        260,
+        102,
+        130
+      ],
+      "pivot": [
+        51.3721,
+        115.0407
+      ],
+      "anchors": {
+        "ground": [
+          51.3721,
+          115.0407
+        ],
+        "soleL": [
+          64.1438,
+          110.8931
+        ],
+        "soleR": [
+          52.0121,
+          118.7178
+        ],
+        "hat": [
+          49.3193,
+          17.3914
+        ],
+        "umbrella": [
+          40.6264,
+          57.4085
+        ],
+        "handL": [
+          68.5195,
+          71.4711
+        ],
+        "handR": [
+          50.0233,
+          86.6556
+        ]
+      }
+    },
+    {
+      "frame": 18,
+      "sourceBlenderFrame": 19,
+      "hipsYawDeg": 68.0,
+      "torsoYawDeg": 58.0,
+      "headYawDeg": 49.0,
+      "wind": 0.48,
+      "worldSoles": {
+        "anchor.sole.L": [
+          0.238593,
+          0.112639,
+          0.018877
+        ],
+        "anchor.sole.R": [
+          0.01199,
+          -0.153881,
+          0.018
+        ]
+      },
+      "tMs": 1800,
+      "atlas": "turn",
+      "rect": [
+        0,
+        390,
+        102,
+        130
+      ],
+      "pivot": [
+        51.3721,
+        115.0407
+      ],
+      "anchors": {
+        "ground": [
+          51.3721,
+          115.0407
+        ],
+        "soleL": [
+          64.1073,
+          110.9084
+        ],
+        "soleR": [
+          52.0121,
+          118.7178
+        ],
+        "hat": [
+          49.6085,
+          17.4091
+        ],
+        "umbrella": [
+          40.2994,
+          57.6821
+        ],
+        "handL": [
+          68.0149,
+          71.038
+        ],
+        "handR": [
+          50.9661,
+          86.6411
+        ]
+      }
+    },
+    {
+      "frame": 19,
+      "sourceBlenderFrame": 20,
+      "hipsYawDeg": 68.0,
+      "torsoYawDeg": 61.0,
+      "headYawDeg": 54.0,
+      "wind": 0.32,
+      "worldSoles": {
+        "anchor.sole.L": [
+          0.237908,
+          0.112916,
+          0.018362
+        ],
+        "anchor.sole.R": [
+          0.01199,
+          -0.153881,
+          0.018
+        ]
+      },
+      "tMs": 1900,
+      "atlas": "turn",
+      "rect": [
+        102,
+        390,
+        102,
+        130
+      ],
+      "pivot": [
+        51.3721,
+        115.0407
+      ],
+      "anchors": {
+        "ground": [
+          51.3721,
+          115.0407
+        ],
+        "soleL": [
+          64.0707,
+          110.9235
+        ],
+        "soleR": [
+          52.0121,
+          118.7178
+        ],
+        "hat": [
+          49.9325,
+          17.4065
+        ],
+        "umbrella": [
+          39.9964,
+          57.9634
+        ],
+        "handL": [
+          67.4507,
+          70.6229
+        ],
+        "handR": [
+          51.937,
+          86.5954
+        ]
+      }
+    },
+    {
+      "frame": 20,
+      "sourceBlenderFrame": 21,
+      "hipsYawDeg": 68.0,
+      "torsoYawDeg": 64.5,
+      "headYawDeg": 59.5,
+      "wind": 0.165,
+      "worldSoles": {
+        "anchor.sole.L": [
+          0.237665,
+          0.113014,
+          0.018181
+        ],
+        "anchor.sole.R": [
+          0.01199,
+          -0.153881,
+          0.018
+        ]
+      },
+      "tMs": 2000,
+      "atlas": "turn",
+      "rect": [
+        204,
+        390,
+        102,
+        130
+      ],
+      "pivot": [
+        51.3721,
+        115.0407
+      ],
+      "anchors": {
+        "ground": [
+          51.3721,
+          115.0407
+        ],
+        "soleL": [
+          64.0577,
+          110.9287
+        ],
+        "soleR": [
+          52.0121,
+          118.7178
+        ],
+        "hat": [
+          49.9065,
+          17.3956
+        ],
+        "umbrella": [
+          39.6485,
+          58.3299
+        ],
+        "handL": [
+          66.7356,
+          70.0382
+        ],
+        "handR": [
+          53.1234,
+          86.5724
+        ]
+      }
+    },
+    {
+      "frame": 21,
+      "sourceBlenderFrame": 22,
+      "hipsYawDeg": 68.0,
+      "torsoYawDeg": 68.0,
+      "headYawDeg": 65.0,
+      "wind": 0.01,
+      "worldSoles": {
+        "anchor.sole.L": [
+          0.237422,
+          0.113112,
+          0.018
+        ],
+        "anchor.sole.R": [
+          0.01199,
+          -0.153881,
+          0.018
+        ]
+      },
+      "tMs": 2100,
+      "atlas": "turn",
+      "rect": [
+        306,
+        390,
+        102,
+        130
+      ],
+      "pivot": [
+        51.3721,
+        115.0407
+      ],
+      "anchors": {
+        "ground": [
+          51.3721,
+          115.0407
+        ],
+        "soleL": [
+          64.0448,
+          110.934
+        ],
+        "soleR": [
+          52.0121,
+          118.7178
+        ],
+        "hat": [
+          49.8839,
+          17.3871
+        ],
+        "umbrella": [
+          39.3409,
+          58.7065
+        ],
+        "handL": [
+          65.9366,
+          69.4797
+        ],
+        "handR": [
+          54.3379,
+          86.5046
+        ]
+      }
+    },
+    {
+      "frame": 22,
+      "sourceBlenderFrame": 23,
+      "hipsYawDeg": 68.0,
+      "torsoYawDeg": 69.0,
+      "headYawDeg": 67.5,
+      "wind": -0.065,
+      "worldSoles": {
+        "anchor.sole.L": [
+          0.237422,
+          0.113112,
+          0.018
+        ],
+        "anchor.sole.R": [
+          0.01199,
+          -0.153881,
+          0.018
+        ]
+      },
+      "tMs": 2200,
+      "atlas": "turn",
+      "rect": [
+        408,
+        390,
+        102,
+        130
+      ],
+      "pivot": [
+        51.3721,
+        115.0407
+      ],
+      "anchors": {
+        "ground": [
+          51.3721,
+          115.0407
+        ],
+        "soleL": [
+          64.0448,
+          110.934
+        ],
+        "soleR": [
+          52.0121,
+          118.7178
+        ],
+        "hat": [
+          49.9139,
+          17.3365
+        ],
+        "umbrella": [
+          39.2724,
+          58.7992
+        ],
+        "handL": [
+          65.6776,
+          69.3525
+        ],
+        "handR": [
+          54.6889,
+          86.453
+        ]
+      }
+    },
+    {
+      "frame": 23,
+      "sourceBlenderFrame": 24,
+      "hipsYawDeg": 68.0,
+      "torsoYawDeg": 70.0,
+      "headYawDeg": 70.0,
+      "wind": -0.14,
+      "worldSoles": {
+        "anchor.sole.L": [
+          0.237422,
+          0.113112,
+          0.018
+        ],
+        "anchor.sole.R": [
+          0.01199,
+          -0.153881,
+          0.018
+        ]
+      },
+      "tMs": 2300,
+      "atlas": "turn",
+      "rect": [
+        510,
+        390,
+        102,
+        130
+      ],
+      "pivot": [
+        51.3721,
+        115.0407
+      ],
+      "anchors": {
+        "ground": [
+          51.3721,
+          115.0407
+        ],
+        "soleL": [
+          64.0448,
+          110.934
+        ],
+        "soleR": [
+          52.0121,
+          118.7178
+        ],
+        "hat": [
+          49.9471,
+          17.2865
+        ],
+        "umbrella": [
+          39.2064,
+          58.8924
+        ],
+        "handL": [
+          65.3333,
+          69.397
+        ],
+        "handR": [
+          55.122,
+          86.3399
+        ]
+      }
+    },
+    {
+      "frame": 24,
+      "sourceBlenderFrame": 25,
+      "hipsYawDeg": 68.0,
+      "torsoYawDeg": 69.5,
+      "headYawDeg": 69.0,
+      "wind": -0.025,
+      "worldSoles": {
+        "anchor.sole.L": [
+          0.237422,
+          0.113112,
+          0.018
+        ],
+        "anchor.sole.R": [
+          0.01199,
+          -0.153881,
+          0.018
+        ]
+      },
+      "tMs": 2400,
+      "atlas": "turn",
+      "rect": [
+        0,
+        520,
+        102,
+        130
+      ],
+      "pivot": [
+        51.3721,
+        115.0407
+      ],
+      "anchors": {
+        "ground": [
+          51.3721,
+          115.0407
+        ],
+        "soleL": [
+          64.0448,
+          110.934
+        ],
+        "soleR": [
+          52.0121,
+          118.7178
+        ],
+        "hat": [
+          50.1331,
+          17.3361
+        ],
+        "umbrella": [
+          39.2407,
+          58.8435
+        ],
+        "handL": [
+          65.5044,
+          69.3825
+        ],
+        "handR": [
+          54.9046,
+          86.3921
+        ]
+      }
+    },
+    {
+      "frame": 25,
+      "sourceBlenderFrame": 26,
+      "hipsYawDeg": 68.0,
+      "torsoYawDeg": 69.0,
+      "headYawDeg": 68.0,
+      "wind": 0.09,
+      "worldSoles": {
+        "anchor.sole.L": [
+          0.237422,
+          0.113112,
+          0.018
+        ],
+        "anchor.sole.R": [
+          0.01199,
+          -0.153881,
+          0.018
+        ]
+      },
+      "tMs": 2500,
+      "atlas": "turn",
+      "rect": [
+        102,
+        520,
+        102,
+        130
+      ],
+      "pivot": [
+        51.3721,
+        115.0407
+      ],
+      "anchors": {
+        "ground": [
+          51.3721,
+          115.0407
+        ],
+        "soleL": [
+          64.0448,
+          110.934
+        ],
+        "soleR": [
+          52.0121,
+          118.7178
+        ],
+        "hat": [
+          50.3165,
+          17.3905
+        ],
+        "umbrella": [
+          39.2757,
+          58.7946
+        ],
+        "handL": [
+          65.6753,
+          69.369
+        ],
+        "handR": [
+          54.6865,
+          86.4431
+        ]
+      }
+    },
+    {
+      "frame": 26,
+      "sourceBlenderFrame": 27,
+      "hipsYawDeg": 68.0,
+      "torsoYawDeg": 68.5,
+      "headYawDeg": 66.5,
+      "wind": 0.25,
+      "worldSoles": {
+        "anchor.sole.L": [
+          0.237422,
+          0.113112,
+          0.018
+        ],
+        "anchor.sole.R": [
+          0.01199,
+          -0.153881,
+          0.018
+        ]
+      },
+      "tMs": 2600,
+      "atlas": "turn",
+      "rect": [
+        204,
+        520,
+        102,
+        130
+      ],
+      "pivot": [
+        51.3721,
+        115.0407
+      ],
+      "anchors": {
+        "ground": [
+          51.3721,
+          115.0407
+        ],
+        "soleL": [
+          64.0448,
+          110.934
+        ],
+        "soleR": [
+          52.0121,
+          118.7178
+        ],
+        "hat": [
+          50.5518,
+          17.4742
+        ],
+        "umbrella": [
+          39.308,
+          58.7505
+        ],
+        "handL": [
+          65.7981,
+          69.387
+        ],
+        "handR": [
+          54.5205,
+          86.4876
+        ]
+      }
+    },
+    {
+      "frame": 27,
+      "sourceBlenderFrame": 28,
+      "hipsYawDeg": 68.0,
+      "torsoYawDeg": 68.0,
+      "headYawDeg": 65.0,
+      "wind": 0.41,
+      "worldSoles": {
+        "anchor.sole.L": [
+          0.237422,
+          0.113112,
+          0.018
+        ],
+        "anchor.sole.R": [
+          0.01199,
+          -0.153881,
+          0.018
+        ]
+      },
+      "tMs": 2700,
+      "atlas": "turn",
+      "rect": [
+        306,
+        520,
+        102,
+        130
+      ],
+      "pivot": [
+        51.3721,
+        115.0407
+      ],
+      "anchors": {
+        "ground": [
+          51.3721,
+          115.0407
+        ],
+        "soleL": [
+          64.0448,
+          110.934
+        ],
+        "soleR": [
+          52.0121,
+          118.7178
+        ],
+        "hat": [
+          50.7823,
+          17.5672
+        ],
+        "umbrella": [
+          39.3409,
+          58.7065
+        ],
+        "handL": [
+          65.9201,
+          69.4057
+        ],
+        "handR": [
+          54.3546,
+          86.5313
+        ]
+      }
+    },
+    {
+      "frame": 28,
+      "sourceBlenderFrame": 29,
+      "hipsYawDeg": 68.0,
+      "torsoYawDeg": 68.0,
+      "headYawDeg": 65.0,
+      "wind": 0.415,
+      "worldSoles": {
+        "anchor.sole.L": [
+          0.237422,
+          0.113112,
+          0.018
+        ],
+        "anchor.sole.R": [
+          0.01199,
+          -0.153881,
+          0.018
+        ]
+      },
+      "tMs": 2800,
+      "atlas": "turn",
+      "rect": [
+        408,
+        520,
+        102,
+        130
+      ],
+      "pivot": [
+        51.3721,
+        115.0407
+      ],
+      "anchors": {
+        "ground": [
+          51.3721,
+          115.0407
+        ],
+        "soleL": [
+          64.0448,
+          110.934
+        ],
+        "soleR": [
+          52.0121,
+          118.7178
+        ],
+        "hat": [
+          50.5923,
+          17.6296
+        ],
+        "umbrella": [
+          39.3237,
+          58.7296
+        ],
+        "handL": [
+          65.9315,
+          69.3235
+        ],
+        "handR": [
+          54.3672,
+          86.5802
+        ]
+      }
+    },
+    {
+      "frame": 29,
+      "sourceBlenderFrame": 30,
+      "hipsYawDeg": 68.0,
+      "torsoYawDeg": 68.0,
+      "headYawDeg": 65.0,
+      "wind": 0.42,
+      "worldSoles": {
+        "anchor.sole.L": [
+          0.237422,
+          0.113112,
+          0.018
+        ],
+        "anchor.sole.R": [
+          0.01199,
+          -0.153881,
+          0.018
+        ]
+      },
+      "tMs": 2900,
+      "atlas": "turn",
+      "rect": [
+        510,
+        520,
+        102,
+        130
+      ],
+      "pivot": [
+        51.3721,
+        115.0407
+      ],
+      "anchors": {
+        "ground": [
+          51.3721,
+          115.0407
+        ],
+        "soleL": [
+          64.0448,
+          110.934
+        ],
+        "soleR": [
+          52.0121,
+          118.7178
+        ],
+        "hat": [
+          50.4025,
+          17.6927
+        ],
+        "umbrella": [
+          39.3065,
+          58.7528
+        ],
+        "handL": [
+          65.9428,
+          69.2412
+        ],
+        "handR": [
+          54.3799,
+          86.6287
+        ]
+      }
+    }
+  ],
+  "directions": [
+    {
+      "frame": 0,
+      "sourceBlenderFrame": 40,
+      "hipsYawDeg": 0,
+      "torsoYawDeg": 0,
+      "headYawDeg": 0,
+      "wind": 0.0,
+      "worldSoles": {
+        "anchor.sole.L": [
+          0.166,
+          -0.159,
+          0.018
+        ],
+        "anchor.sole.R": [
+          -0.166,
+          -0.05,
+          0.018
+        ]
+      },
+      "direction": "S",
+      "atlas": "facing",
+      "rect": [
+        0,
+        0,
+        102,
+        130
+      ],
+      "pivot": [
+        51.3721,
+        115.0407
+      ],
+      "anchors": {
+        "ground": [
+          51.3721,
+          115.0407
+        ],
+        "soleL": [
+          60.2325,
+          118.8671
+        ],
+        "soleR": [
+          42.5117,
+          115.6893
+        ],
+        "hat": [
+          51.3721,
+          17.3553
+        ],
+        "umbrella": [
+          51.3721,
+          54.3077
+        ],
+        "handL": [
+          68.8974,
+          81.3222
+        ],
+        "handR": [
+          34.6684,
+          81.4635
+        ]
+      }
+    },
+    {
+      "frame": 1,
+      "sourceBlenderFrame": 41,
+      "hipsYawDeg": 45,
+      "torsoYawDeg": 45,
+      "headYawDeg": 45,
+      "wind": 0.0,
+      "worldSoles": {
+        "anchor.sole.L": [
+          0.251023,
+          0.013737,
+          0.018
+        ],
+        "anchor.sole.R": [
+          -0.060811,
+          -0.143948,
+          0.018
+        ]
+      },
+      "direction": "SE",
+      "atlas": "facing",
+      "rect": [
+        102,
+        0,
+        102,
+        130
+      ],
+      "pivot": [
+        51.3721,
+        115.0407
+      ],
+      "anchors": {
+        "ground": [
+          51.3721,
+          115.0407
+        ],
+        "soleL": [
+          64.7707,
+          113.8312
+        ],
+        "soleR": [
+          48.1262,
+          118.4283
+        ],
+        "hat": [
+          50.6156,
+          17.5264
+        ],
+        "umbrella": [
+          42.1704,
+          56.3895
+        ],
+        "handL": [
+          72.4867,
+          72.5803
+        ],
+        "handR": [
+          47.073,
+          86.2152
+        ]
+      }
+    },
+    {
+      "frame": 2,
+      "sourceBlenderFrame": 42,
+      "hipsYawDeg": 90,
+      "torsoYawDeg": 90,
+      "headYawDeg": 90,
+      "wind": 0.0,
+      "worldSoles": {
+        "anchor.sole.L": [
+          0.189,
+          0.196,
+          0.018
+        ],
+        "anchor.sole.R": [
+          0.08,
+          -0.136,
+          0.018
+        ]
+      },
+      "direction": "E",
+      "atlas": "facing",
+      "rect": [
+        204,
+        0,
+        102,
+        130
+      ],
+      "pivot": [
+        51.3721,
+        115.0407
+      ],
+      "anchors": {
+        "ground": [
+          51.3721,
+          115.0407
+        ],
+        "soleL": [
+          61.4602,
+          108.5175
+        ],
+        "soleR": [
+          55.6422,
+          118.1965
+        ],
+        "hat": [
+          50.3023,
+          17.9396
+        ],
+        "umbrella": [
+          38.3589,
+          61.4154
+        ],
+        "handL": [
+          63.7074,
+          65.0125
+        ],
+        "handR": [
+          61.9959,
+          84.7843
+        ]
+      }
+    },
+    {
+      "frame": 3,
+      "sourceBlenderFrame": 43,
+      "hipsYawDeg": 135,
+      "torsoYawDeg": 135,
+      "headYawDeg": 135,
+      "wind": 0.0,
+      "worldSoles": {
+        "anchor.sole.L": [
+          0.016263,
+          0.281023,
+          0.018
+        ],
+        "anchor.sole.R": [
+          0.173948,
+          -0.030811,
+          0.018
+        ]
+      },
+      "direction": "NE",
+      "atlas": "facing",
+      "rect": [
+        306,
+        0,
+        102,
+        130
+      ],
+      "pivot": [
+        51.3721,
+        115.0407
+      ],
+      "anchors": {
+        "ground": [
+          51.3721,
+          115.0407
+        ],
+        "soleL": [
+          52.2402,
+          106.0388
+        ],
+        "soleR": [
+          60.6568,
+          115.1299
+        ],
+        "hat": [
+          50.6156,
+          18.3528
+        ],
+        "umbrella": [
+          42.1704,
+          66.4413
+        ],
+        "handL": [
+          47.7022,
+          63.0521
+        ],
+        "handR": [
+          70.6956,
+          78.009
+        ]
+      }
+    },
+    {
+      "frame": 4,
+      "sourceBlenderFrame": 44,
+      "hipsYawDeg": 180,
+      "torsoYawDeg": 180,
+      "headYawDeg": 180,
+      "wind": 0.0,
+      "worldSoles": {
+        "anchor.sole.L": [
+          -0.166,
+          0.219,
+          0.018
+        ],
+        "anchor.sole.R": [
+          0.166,
+          0.11,
+          0.018
+        ]
+      },
+      "direction": "N",
+      "atlas": "facing",
+      "rect": [
+        0,
+        130,
+        102,
+        130
+      ],
+      "pivot": [
+        51.3721,
+        115.0407
+      ],
+      "anchors": {
+        "ground": [
+          51.3721,
+          115.0407
+        ],
+        "soleL": [
+          42.5117,
+          107.847
+        ],
+        "soleR": [
+          60.2325,
+          111.0247
+        ],
+        "hat": [
+          51.3721,
+          18.5239
+        ],
+        "umbrella": [
+          51.3721,
+          68.5231
+        ],
+        "handL": [
+          33.8468,
+          67.8473
+        ],
+        "handR": [
+          68.0758,
+          69.8581
+        ]
+      }
+    },
+    {
+      "frame": 5,
+      "sourceBlenderFrame": 45,
+      "hipsYawDeg": 225,
+      "torsoYawDeg": 225,
+      "headYawDeg": 225,
+      "wind": 0.0,
+      "worldSoles": {
+        "anchor.sole.L": [
+          -0.251023,
+          0.046264,
+          0.018
+        ],
+        "anchor.sole.R": [
+          0.060811,
+          0.203948,
+          0.018
+        ]
+      },
+      "direction": "NW",
+      "atlas": "facing",
+      "rect": [
+        102,
+        130,
+        102,
+        130
+      ],
+      "pivot": [
+        51.3721,
+        115.0407
+      ],
+      "anchors": {
+        "ground": [
+          51.3721,
+          115.0407
+        ],
+        "soleL": [
+          37.9735,
+          112.8829
+        ],
+        "soleR": [
+          54.618,
+          108.2858
+        ],
+        "hat": [
+          52.1286,
+          18.3528
+        ],
+        "umbrella": [
+          60.5738,
+          66.4413
+        ],
+        "handL": [
+          30.2575,
+          76.5892
+        ],
+        "handR": [
+          55.6712,
+          65.1064
+        ]
+      }
+    },
+    {
+      "frame": 6,
+      "sourceBlenderFrame": 46,
+      "hipsYawDeg": 270,
+      "torsoYawDeg": 270,
+      "headYawDeg": 270,
+      "wind": 0.0,
+      "worldSoles": {
+        "anchor.sole.L": [
+          -0.189,
+          -0.136,
+          0.018
+        ],
+        "anchor.sole.R": [
+          -0.08,
+          0.196,
+          0.018
+        ]
+      },
+      "direction": "W",
+      "atlas": "facing",
+      "rect": [
+        204,
+        130,
+        102,
+        130
+      ],
+      "pivot": [
+        51.3721,
+        115.0407
+      ],
+      "anchors": {
+        "ground": [
+          51.3721,
+          115.0407
+        ],
+        "soleL": [
+          41.284,
+          118.1965
+        ],
+        "soleR": [
+          47.102,
+          108.5175
+        ],
+        "hat": [
+          52.4419,
+          17.9396
+        ],
+        "umbrella": [
+          64.3853,
+          61.4154
+        ],
+        "handL": [
+          39.0368,
+          84.157
+        ],
+        "handR": [
+          40.7482,
+          66.5373
+        ]
+      }
+    },
+    {
+      "frame": 7,
+      "sourceBlenderFrame": 47,
+      "hipsYawDeg": 315,
+      "torsoYawDeg": 315,
+      "headYawDeg": 315,
+      "wind": 0.0,
+      "worldSoles": {
+        "anchor.sole.L": [
+          -0.016264,
+          -0.221023,
+          0.018
+        ],
+        "anchor.sole.R": [
+          -0.173948,
+          0.090811,
+          0.018
+        ]
+      },
+      "direction": "SW",
+      "atlas": "facing",
+      "rect": [
+        306,
+        130,
+        102,
+        130
+      ],
+      "pivot": [
+        51.3721,
+        115.0407
+      ],
+      "anchors": {
+        "ground": [
+          51.3721,
+          115.0407
+        ],
+        "soleL": [
+          50.504,
+          120.6753
+        ],
+        "soleR": [
+          42.0874,
+          111.5841
+        ],
+        "hat": [
+          52.1286,
+          17.5264
+        ],
+        "umbrella": [
+          60.5738,
+          56.3895
+        ],
+        "handL": [
+          55.042,
+          86.1174
+        ],
+        "handR": [
+          32.0486,
+          73.3126
+        ]
+      }
+    }
+  ],
+  "arena": [
+    {
+      "frame": 0,
+      "sourceBlenderFrame": 60,
+      "hipsYawDeg": 103,
+      "torsoYawDeg": 98,
+      "headYawDeg": 96,
+      "wind": 0.262,
+      "worldSoles": {
+        "anchor.sole.L": [
+          0.118957,
+          0.266766,
+          0.018
+        ],
+        "anchor.sole.R": [
+          -0.113218,
+          -0.207129,
+          0.01916
+        ]
+      },
+      "tMs": 0,
+      "motion": {
+        "phase": "ready",
+        "referenceFootPx": [
+          153,
+          231
+        ],
+        "sourceFootKind": "manual visual ground contact estimate",
+        "smallPredictedLift": 0
+      },
+      "atlas": "arena",
+      "rect": [
+        0,
+        0,
+        124,
+        130
+      ],
+      "pivot": [
+        63.879,
+        113.4652
+      ],
+      "anchors": {
+        "ground": [
+          63.879,
+          113.4652
+        ],
+        "soleL": [
+          70.2916,
+          104.8269
+        ],
+        "soleR": [
+          57.7757,
+          118.6739
+        ],
+        "hat": [
+          72.3891,
+          19.1944
+        ],
+        "umbrella": [
+          53.1847,
+          60.3629
+        ],
+        "handL": [
+          72.1991,
+          60.5668
+        ],
+        "handR": [
+          85.7692,
+          76.0317
+        ]
+      }
+    },
+    {
+      "frame": 1,
+      "sourceBlenderFrame": 61,
+      "hipsYawDeg": 103,
+      "torsoYawDeg": 98,
+      "headYawDeg": 96,
+      "wind": 0.262,
+      "worldSoles": {
+        "anchor.sole.L": [
+          0.118957,
+          0.266766,
+          0.018
+        ],
+        "anchor.sole.R": [
+          -0.113218,
+          -0.207129,
+          0.01916
+        ]
+      },
+      "tMs": 100,
+      "motion": {
+        "phase": "ready",
+        "referenceFootPx": [
+          153,
+          231
+        ],
+        "sourceFootKind": "manual visual ground contact estimate",
+        "smallPredictedLift": 0
+      },
+      "atlas": "arena",
+      "rect": [
+        124,
+        0,
+        124,
+        130
+      ],
+      "pivot": [
+        63.879,
+        113.4652
+      ],
+      "anchors": {
+        "ground": [
+          63.879,
+          113.4652
+        ],
+        "soleL": [
+          70.2916,
+          104.8269
+        ],
+        "soleR": [
+          57.7757,
+          118.6739
+        ],
+        "hat": [
+          72.3891,
+          19.1944
+        ],
+        "umbrella": [
+          53.1847,
+          60.3629
+        ],
+        "handL": [
+          72.1991,
+          60.5668
+        ],
+        "handR": [
+          85.7692,
+          76.0317
+        ]
+      }
+    },
+    {
+      "frame": 2,
+      "sourceBlenderFrame": 62,
+      "hipsYawDeg": 102,
+      "torsoYawDeg": 97,
+      "headYawDeg": 95,
+      "wind": 0.269,
+      "worldSoles": {
+        "anchor.sole.L": [
+          0.124068,
+          0.265225,
+          0.018
+        ],
+        "anchor.sole.R": [
+          -0.11707,
+          -0.205662,
+          0.018913
+        ]
+      },
+      "tMs": 200,
+      "motion": {
+        "phase": "ready",
+        "referenceFootPx": [
+          152,
+          231
+        ],
+        "sourceFootKind": "manual visual ground contact estimate",
+        "smallPredictedLift": 0
+      },
+      "atlas": "arena",
+      "rect": [
+        248,
+        0,
+        124,
+        130
+      ],
+      "pivot": [
+        63.879,
+        113.4652
+      ],
+      "anchors": {
+        "ground": [
+          63.879,
+          113.4652
+        ],
+        "soleL": [
+          70.5672,
+          104.8721
+        ],
+        "soleR": [
+          57.5681,
+          118.6421
+        ],
+        "hat": [
+          73.192,
+          19.3678
+        ],
+        "umbrella": [
+          53.3999,
+          60.0985
+        ],
+        "handL": [
+          72.5955,
+          60.7793
+        ],
+        "handR": [
+          85.4725,
+          76.5093
+        ]
+      }
+    },
+    {
+      "frame": 3,
+      "sourceBlenderFrame": 63,
+      "hipsYawDeg": 100,
+      "torsoYawDeg": 95,
+      "headYawDeg": 93,
+      "wind": 0.262,
+      "worldSoles": {
+        "anchor.sole.L": [
+          0.131185,
+          0.260216,
+          0.018
+        ],
+        "anchor.sole.R": [
+          -0.125474,
+          -0.200879,
+          0.01916
+        ]
+      },
+      "tMs": 300,
+      "motion": {
+        "phase": "ready",
+        "referenceFootPx": [
+          150,
+          232
+        ],
+        "sourceFootKind": "manual visual ground contact estimate",
+        "smallPredictedLift": 0
+      },
+      "atlas": "arena",
+      "rect": [
+        372,
+        0,
+        124,
+        130
+      ],
+      "pivot": [
+        63.879,
+        113.4652
+      ],
+      "anchors": {
+        "ground": [
+          63.879,
+          113.4652
+        ],
+        "soleL": [
+          70.9508,
+          105.019
+        ],
+        "soleR": [
+          57.115,
+          118.4906
+        ],
+        "hat": [
+          72.2698,
+          19.4352
+        ],
+        "umbrella": [
+          53.1041,
+          60.057
+        ],
+        "handL": [
+          73.4017,
+          60.821
+        ],
+        "handR": [
+          84.2887,
+          76.6343
+        ]
+      }
+    },
+    {
+      "frame": 4,
+      "sourceBlenderFrame": 64,
+      "hipsYawDeg": 100,
+      "torsoYawDeg": 94,
+      "headYawDeg": 92,
+      "wind": 0.262,
+      "worldSoles": {
+        "anchor.sole.L": [
+          0.131185,
+          0.260216,
+          0.018
+        ],
+        "anchor.sole.R": [
+          -0.125474,
+          -0.200879,
+          0.01916
+        ]
+      },
+      "tMs": 400,
+      "motion": {
+        "phase": "ready",
+        "referenceFootPx": [
+          147,
+          231
+        ],
+        "sourceFootKind": "manual visual ground contact estimate",
+        "smallPredictedLift": 0
+      },
+      "atlas": "arena",
+      "rect": [
+        496,
+        0,
+        124,
+        130
+      ],
+      "pivot": [
+        63.879,
+        113.4652
+      ],
+      "anchors": {
+        "ground": [
+          63.879,
+          113.4652
+        ],
+        "soleL": [
+          70.9508,
+          105.019
+        ],
+        "soleR": [
+          57.115,
+          118.4906
+        ],
+        "hat": [
+          71.3876,
+          19.4572
+        ],
+        "umbrella": [
+          52.842,
+          60.1319
+        ],
+        "handL": [
+          73.8383,
+          60.7559
+        ],
+        "handR": [
+          83.5695,
+          76.5779
+        ]
+      }
+    },
+    {
+      "frame": 5,
+      "sourceBlenderFrame": 65,
+      "hipsYawDeg": 100,
+      "torsoYawDeg": 94,
+      "headYawDeg": 92,
+      "wind": 0.269,
+      "worldSoles": {
+        "anchor.sole.L": [
+          0.132202,
+          0.260752,
+          0.018
+        ],
+        "anchor.sole.R": [
+          -0.125223,
+          -0.201433,
+          0.018913
+        ]
+      },
+      "tMs": 500,
+      "motion": {
+        "phase": "ready",
+        "referenceFootPx": [
+          147,
+          231
+        ],
+        "sourceFootKind": "manual visual ground contact estimate",
+        "smallPredictedLift": 0
+      },
+      "atlas": "arena",
+      "rect": [
+        620,
+        0,
+        124,
+        130
+      ],
+      "pivot": [
+        63.879,
+        113.4652
+      ],
+      "anchors": {
+        "ground": [
+          63.879,
+          113.4652
+        ],
+        "soleL": [
+          71.0056,
+          105.0033
+        ],
+        "soleR": [
+          57.1286,
+          118.518
+        ],
+        "hat": [
+          72.2301,
+          19.5626
+        ],
+        "umbrella": [
+          53.0843,
+          59.973
+        ],
+        "handL": [
+          73.8329,
+          60.8892
+        ],
+        "handR": [
+          84.004,
+          76.7242
+        ]
+      }
+    },
+    {
+      "frame": 6,
+      "sourceBlenderFrame": 66,
+      "hipsYawDeg": 96,
+      "torsoYawDeg": 91,
+      "headYawDeg": 89,
+      "wind": 0.276,
+      "worldSoles": {
+        "anchor.sole.L": [
+          0.149027,
+          0.251431,
+          0.018
+        ],
+        "anchor.sole.R": [
+          -0.14085,
+          -0.192704,
+          0.018665
+        ]
+      },
+      "tMs": 600,
+      "motion": {
+        "phase": "ready",
+        "referenceFootPx": [
+          149,
+          228
+        ],
+        "sourceFootKind": "manual visual ground contact estimate",
+        "smallPredictedLift": 0
+      },
+      "atlas": "arena",
+      "rect": [
+        0,
+        130,
+        124,
+        130
+      ],
+      "pivot": [
+        63.879,
+        113.4652
+      ],
+      "anchors": {
+        "ground": [
+          63.879,
+          113.4652
+        ],
+        "soleL": [
+          71.9126,
+          105.2767
+        ],
+        "soleR": [
+          56.2861,
+          118.2732
+        ],
+        "hat": [
+          73.7529,
+          20.0407
+        ],
+        "umbrella": [
+          53.5382,
+          59.3518
+        ],
+        "handL": [
+          74.9469,
+          61.4746
+        ],
+        "handR": [
+          82.3509,
+          78.049
+        ]
+      }
+    },
+    {
+      "frame": 7,
+      "sourceBlenderFrame": 67,
+      "hipsYawDeg": 96,
+      "torsoYawDeg": 92,
+      "headYawDeg": 90,
+      "wind": 0.276,
+      "worldSoles": {
+        "anchor.sole.L": [
+          0.149027,
+          0.251431,
+          0.018
+        ],
+        "anchor.sole.R": [
+          -0.14085,
+          -0.192704,
+          0.018665
+        ]
+      },
+      "tMs": 700,
+      "motion": {
+        "phase": "ready",
+        "referenceFootPx": [
+          149,
+          231
+        ],
+        "sourceFootKind": "manual visual ground contact estimate",
+        "smallPredictedLift": 0
+      },
+      "atlas": "arena",
+      "rect": [
+        124,
+        130,
+        124,
+        130
+      ],
+      "pivot": [
+        63.879,
+        113.4652
+      ],
+      "anchors": {
+        "ground": [
+          63.879,
+          113.4652
+        ],
+        "soleL": [
+          71.9126,
+          105.2767
+        ],
+        "soleR": [
+          56.2861,
+          118.2732
+        ],
+        "hat": [
+          75.4714,
+          20.1467
+        ],
+        "umbrella": [
+          54.0576,
+          59.1193
+        ],
+        "handL": [
+          74.4599,
+          61.6766
+        ],
+        "handR": [
+          82.762,
+          78.578
+        ]
+      }
+    },
+    {
+      "frame": 8,
+      "sourceBlenderFrame": 68,
+      "hipsYawDeg": 93,
+      "torsoYawDeg": 89,
+      "headYawDeg": 89,
+      "wind": 0.402,
+      "worldSoles": {
+        "anchor.sole.L": [
+          0.24712,
+          0.254155,
+          0.0517
+        ],
+        "anchor.sole.R": [
+          -0.117087,
+          -0.193729,
+          0.018
+        ]
+      },
+      "tMs": 800,
+      "motion": {
+        "phase": "coil",
+        "referenceFootPx": [
+          150,
+          230
+        ],
+        "sourceFootKind": "manual visual ground contact estimate",
+        "smallPredictedLift": 0
+      },
+      "atlas": "arena",
+      "rect": [
+        248,
+        130,
+        124,
+        130
+      ],
+      "pivot": [
+        63.879,
+        113.4652
+      ],
+      "anchors": {
+        "ground": [
+          63.879,
+          113.4652
+        ],
+        "soleL": [
+          77.2006,
+          103.6728
+        ],
+        "soleR": [
+          57.5672,
+          118.3334
+        ],
+        "hat": [
+          81.8149,
+          22.6209
+        ],
+        "umbrella": [
+          56.2026,
+          57.6344
+        ],
+        "handL": [
+          75.9092,
+          62.2822
+        ],
+        "handR": [
+          83.4095,
+          80.9509
+        ]
+      }
+    },
+    {
+      "frame": 9,
+      "sourceBlenderFrame": 69,
+      "hipsYawDeg": 95,
+      "torsoYawDeg": 87,
+      "headYawDeg": 87,
+      "wind": 0.857,
+      "worldSoles": {
+        "anchor.sole.L": [
+          0.1578,
+          0.278666,
+          0.018
+        ],
+        "anchor.sole.R": [
+          -0.050036,
+          -0.227103,
+          0.020529
+        ]
+      },
+      "tMs": 900,
+      "motion": {
+        "phase": "dodge-out",
+        "referenceFootPx": [
+          396,
+          274
+        ],
+        "sourceFootKind": "selected front solid pose among source overlap; rear silhouette remains reference-only",
+        "smallPredictedLift": 0
+      },
+      "atlas": "arena",
+      "rect": [
+        372,
+        130,
+        124,
+        130
+      ],
+      "pivot": [
+        63.879,
+        113.4652
+      ],
+      "anchors": {
+        "ground": [
+          63.879,
+          113.4652
+        ],
+        "soleL": [
+          72.3855,
+          104.4778
+        ],
+        "soleR": [
+          61.1817,
+          119.1979
+        ],
+        "hat": [
+          99.9237,
+          34.2935
+        ],
+        "umbrella": [
+          64.0044,
+          56.4575
+        ],
+        "handL": [
+          79.5925,
+          65.6496
+        ],
+        "handR": [
+          85.4579,
+          89.5483
+        ]
+      }
+    },
+    {
+      "frame": 10,
+      "sourceBlenderFrame": 70,
+      "hipsYawDeg": 95,
+      "torsoYawDeg": 86,
+      "headYawDeg": 83,
+      "wind": 0.9199999999999999,
+      "worldSoles": {
+        "anchor.sole.L": [
+          0.157725,
+          0.281822,
+          0.018
+        ],
+        "anchor.sole.R": [
+          -0.039739,
+          -0.230579,
+          0.022186
+        ]
+      },
+      "tMs": 1000,
+      "motion": {
+        "phase": "dodge-out",
+        "referenceFootPx": [
+          430,
+          277
+        ],
+        "sourceFootKind": "selected front solid pose among source overlap; rear silhouette remains reference-only",
+        "smallPredictedLift": 0
+      },
+      "atlas": "arena",
+      "rect": [
+        496,
+        130,
+        124,
+        130
+      ],
+      "pivot": [
+        63.879,
+        113.4652
+      ],
+      "anchors": {
+        "ground": [
+          63.879,
+          113.4652
+        ],
+        "soleL": [
+          72.3815,
+          104.3853
+        ],
+        "soleR": [
+          61.7368,
+          119.2249
+        ],
+        "hat": [
+          103.8214,
+          37.0796
+        ],
+        "umbrella": [
+          66.0185,
+          56.4178
+        ],
+        "handL": [
+          79.9727,
+          66.8317
+        ],
+        "handR": [
+          84.8887,
+          91.4757
+        ]
+      }
+    },
+    {
+      "frame": 11,
+      "sourceBlenderFrame": 71,
+      "hipsYawDeg": 93,
+      "torsoYawDeg": 85,
+      "headYawDeg": 82,
+      "wind": 0.9059999999999999,
+      "worldSoles": {
+        "anchor.sole.L": [
+          0.358477,
+          0.281849,
+          0.086149
+        ],
+        "anchor.sole.R": [
+          -0.254541,
+          -0.244121,
+          0.018
+        ]
+      },
+      "tMs": 1100,
+      "motion": {
+        "phase": "dodge-out",
+        "referenceFootPx": [
+          481,
+          285
+        ],
+        "sourceFootKind": "manual visual ground contact estimate",
+        "smallPredictedLift": 0
+      },
+      "atlas": "arena",
+      "rect": [
+        620,
+        130,
+        124,
+        130
+      ],
+      "pivot": [
+        63.879,
+        113.4652
+      ],
+      "anchors": {
+        "ground": [
+          63.879,
+          113.4652
+        ],
+        "soleL": [
+          83.2035,
+          101.3025
+        ],
+        "soleR": [
+          50.1573,
+          119.8114
+        ],
+        "hat": [
+          101.6389,
+          37.9809
+        ],
+        "umbrella": [
+          64.9545,
+          58.2626
+        ],
+        "handL": [
+          76.6719,
+          66.7837
+        ],
+        "handR": [
+          85.6511,
+          91.7768
+        ]
+      }
+    },
+    {
+      "frame": 12,
+      "sourceBlenderFrame": 72,
+      "hipsYawDeg": 91,
+      "torsoYawDeg": 85,
+      "headYawDeg": 81,
+      "wind": 0.9199999999999999,
+      "worldSoles": {
+        "anchor.sole.L": [
+          0.344223,
+          0.270024,
+          0.077459
+        ],
+        "anchor.sole.R": [
+          -0.235175,
+          -0.235119,
+          0.018
+        ]
+      },
+      "tMs": 1200,
+      "motion": {
+        "phase": "dodge-out",
+        "referenceFootPx": [
+          507,
+          285
+        ],
+        "sourceFootKind": "manual visual ground contact estimate",
+        "smallPredictedLift": 0
+      },
+      "atlas": "arena",
+      "rect": [
+        0,
+        260,
+        124,
+        130
+      ],
+      "pivot": [
+        63.879,
+        113.4652
+      ],
+      "anchors": {
+        "ground": [
+          63.879,
+          113.4652
+        ],
+        "soleL": [
+          82.4351,
+          102.0424
+        ],
+        "soleR": [
+          51.2013,
+          119.5473
+        ],
+        "hat": [
+          100.9563,
+          37.3774
+        ],
+        "umbrella": [
+          64.583,
+          57.9819
+        ],
+        "handL": [
+          77.4178,
+          66.3935
+        ],
+        "handR": [
+          84.9889,
+          91.4359
+        ]
+      }
+    },
+    {
+      "frame": 13,
+      "sourceBlenderFrame": 73,
+      "hipsYawDeg": 87,
+      "torsoYawDeg": 82,
+      "headYawDeg": 78,
+      "wind": 0.836,
+      "worldSoles": {
+        "anchor.sole.L": [
+          0.110668,
+          0.258298,
+          0.022
+        ],
+        "anchor.sole.R": [
+          -0.013004,
+          -0.217589,
+          0.049104
+        ]
+      },
+      "tMs": 1300,
+      "motion": {
+        "phase": "dodge-out",
+        "referenceFootPx": [
+          540,
+          285
+        ],
+        "sourceFootKind": "edge angle/foot partly difficult in reference",
+        "smallPredictedLift": 0.004
+      },
+      "atlas": "arena",
+      "rect": [
+        124,
+        260,
+        124,
+        130
+      ],
+      "pivot": [
+        63.879,
+        113.4652
+      ],
+      "anchors": {
+        "ground": [
+          63.879,
+          113.4652
+        ],
+        "soleL": [
+          69.8448,
+          104.8944
+        ],
+        "soleR": [
+          63.1779,
+          117.6266
+        ],
+        "hat": [
+          97.6643,
+          33.6612
+        ],
+        "umbrella": [
+          63.169,
+          55.4363
+        ],
+        "handL": [
+          82.669,
+          65.1921
+        ],
+        "handR": [
+          82.1734,
+          89.2866
+        ]
+      }
+    },
+    {
+      "frame": 14,
+      "sourceBlenderFrame": 74,
+      "hipsYawDeg": 73,
+      "torsoYawDeg": 69,
+      "headYawDeg": 65,
+      "wind": 0.696,
+      "worldSoles": {
+        "anchor.sole.L": [
+          0.236737,
+          0.193822,
+          0.018589
+        ],
+        "anchor.sole.R": [
+          -0.164306,
+          -0.170843,
+          0.018
+        ]
+      },
+      "tMs": 1400,
+      "motion": {
+        "phase": "dodge-out",
+        "referenceFootPx": [
+          542,
+          284
+        ],
+        "sourceFootKind": "edge angle/foot partly difficult in reference",
+        "smallPredictedLift": 0
+      },
+      "atlas": "arena",
+      "rect": [
+        248,
+        260,
+        124,
+        130
+      ],
+      "pivot": [
+        63.879,
+        113.4652
+      ],
+      "anchors": {
+        "ground": [
+          63.879,
+          113.4652
+        ],
+        "soleL": [
+          76.6408,
+          106.9397
+        ],
+        "soleR": [
+          55.0217,
+          117.6621
+        ],
+        "hat": [
+          86.6757,
+          32.7034
+        ],
+        "umbrella": [
+          59.5964,
+          56.3208
+        ],
+        "handL": [
+          84.4619,
+          66.6533
+        ],
+        "handR": [
+          73.5345,
+          88.4138
+        ]
+      }
+    },
+    {
+      "frame": 15,
+      "sourceBlenderFrame": 75,
+      "hipsYawDeg": 49,
+      "torsoYawDeg": 43,
+      "headYawDeg": 34,
+      "wind": 0.542,
+      "worldSoles": {
+        "anchor.sole.L": [
+          0.373845,
+          -0.007895,
+          0.050704
+        ],
+        "anchor.sole.R": [
+          -0.344131,
+          0.024413,
+          0.018
+        ]
+      },
+      "tMs": 1500,
+      "motion": {
+        "phase": "dodge-out",
+        "referenceFootPx": [
+          538,
+          284
+        ],
+        "sourceFootKind": "edge angle/foot partly difficult in reference",
+        "smallPredictedLift": 0
+      },
+      "atlas": "arena",
+      "rect": [
+        372,
+        260,
+        124,
+        130
+      ],
+      "pivot": [
+        63.879,
+        113.4652
+      ],
+      "anchors": {
+        "ground": [
+          63.879,
+          113.4652
+        ],
+        "soleL": [
+          84.032,
+          111.4038
+        ],
+        "soleR": [
+          45.3278,
+          111.9352
+        ],
+        "hat": [
+          72.794,
+          31.2744
+        ],
+        "umbrella": [
+          58.1782,
+          56.2674
+        ],
+        "handL": [
+          86.8585,
+          71.2132
+        ],
+        "handR": [
+          54.5929,
+          84.978
+        ]
+      }
+    },
+    {
+      "frame": 16,
+      "sourceBlenderFrame": 76,
+      "hipsYawDeg": 20,
+      "torsoYawDeg": 12,
+      "headYawDeg": -4,
+      "wind": 0.276,
+      "worldSoles": {
+        "anchor.sole.L": [
+          0.250906,
+          -0.061031,
+          0.018
+        ],
+        "anchor.sole.R": [
+          -0.250164,
+          0.112789,
+          0.018665
+        ]
+      },
+      "tMs": 1600,
+      "motion": {
+        "phase": "plant-and-pivot",
+        "referenceFootPx": [
+          522,
+          269
+        ],
+        "sourceFootKind": "manual visual ground contact estimate",
+        "smallPredictedLift": 0
+      },
+      "atlas": "arena",
+      "rect": [
+        496,
+        260,
+        124,
+        130
+      ],
+      "pivot": [
+        63.879,
+        113.4652
+      ],
+      "anchors": {
+        "ground": [
+          63.879,
+          113.4652
+        ],
+        "soleL": [
+          77.4046,
+          114.4413
+        ],
+        "soleR": [
+          50.3933,
+          109.313
+        ],
+        "hat": [
+          62.9231,
+          22.2679
+        ],
+        "umbrella": [
+          61.2675,
+          53.7154
+        ],
+        "handL": [
+          87.6244,
+          76.6796
+        ],
+        "handR": [
+          36.4229,
+          72.9864
+        ]
+      }
+    },
+    {
+      "frame": 17,
+      "sourceBlenderFrame": 77,
+      "hipsYawDeg": 320,
+      "torsoYawDeg": 314,
+      "headYawDeg": 303,
+      "wind": 0.276,
+      "worldSoles": {
+        "anchor.sole.L": [
+          0.046617,
+          -0.232807,
+          0.018
+        ],
+        "anchor.sole.R": [
+          -0.053384,
+          0.288043,
+          0.018665
+        ]
+      },
+      "tMs": 1700,
+      "motion": {
+        "phase": "plant-and-pivot",
+        "referenceFootPx": [
+          515,
+          270
+        ],
+        "sourceFootKind": "manual visual ground contact estimate",
+        "smallPredictedLift": 0
+      },
+      "atlas": "arena",
+      "rect": [
+        620,
+        260,
+        124,
+        130
+      ],
+      "pivot": [
+        63.879,
+        113.4652
+      ],
+      "anchors": {
+        "ground": [
+          63.879,
+          113.4652
+        ],
+        "soleL": [
+          66.392,
+          119.4795
+        ],
+        "soleR": [
+          61.0012,
+          104.1727
+        ],
+        "hat": [
+          57.1063,
+          19.2441
+        ],
+        "umbrella": [
+          71.7824,
+          55.3391
+        ],
+        "handL": [
+          70.6656,
+          85.7259
+        ],
+        "handR": [
+          30.4632,
+          54.6144
+        ]
+      }
+    },
+    {
+      "frame": 18,
+      "sourceBlenderFrame": 78,
+      "hipsYawDeg": 282,
+      "torsoYawDeg": 284,
+      "headYawDeg": 280,
+      "wind": 0.514,
+      "worldSoles": {
+        "anchor.sole.L": [
+          -0.158281,
+          -0.224902,
+          0.02656
+        ],
+        "anchor.sole.R": [
+          0.107717,
+          0.284489,
+          0.018
+        ]
+      },
+      "tMs": 1800,
+      "motion": {
+        "phase": "plant-and-pivot",
+        "referenceFootPx": [
+          486,
+          270
+        ],
+        "sourceFootKind": "manual visual ground contact estimate",
+        "smallPredictedLift": 0
+      },
+      "atlas": "arena",
+      "rect": [
+        0,
+        390,
+        124,
+        130
+      ],
+      "pivot": [
+        63.879,
+        113.4652
+      ],
+      "anchors": {
+        "ground": [
+          63.879,
+          113.4652
+        ],
+        "soleL": [
+          55.3465,
+          118.8606
+        ],
+        "soleR": [
+          69.6857,
+          104.307
+        ],
+        "hat": [
+          43.2664,
+          19.8575
+        ],
+        "umbrella": [
+          70.5128,
+          56.0639
+        ],
+        "handL": [
+          57.1252,
+          86.7605
+        ],
+        "handR": [
+          37.6241,
+          51.3406
+        ]
+      }
+    },
+    {
+      "frame": 19,
+      "sourceBlenderFrame": 79,
+      "hipsYawDeg": 280,
+      "torsoYawDeg": 284,
+      "headYawDeg": 281,
+      "wind": 0.843,
+      "worldSoles": {
+        "anchor.sole.L": [
+          -0.086739,
+          -0.222734,
+          0.018
+        ],
+        "anchor.sole.R": [
+          -0.016392,
+          0.280293,
+          0.035992
+        ]
+      },
+      "tMs": 1900,
+      "motion": {
+        "phase": "return-dash",
+        "referenceFootPx": [
+          467,
+          266
+        ],
+        "sourceFootKind": "manual visual ground contact estimate",
+        "smallPredictedLift": 0
+      },
+      "atlas": "arena",
+      "rect": [
+        124,
+        390,
+        124,
+        130
+      ],
+      "pivot": [
+        63.879,
+        113.4652
+      ],
+      "anchors": {
+        "ground": [
+          63.879,
+          113.4652
+        ],
+        "soleL": [
+          59.2031,
+          119.1841
+        ],
+        "soleR": [
+          62.9953,
+          103.6165
+        ],
+        "hat": [
+          27.8617,
+          25.1747
+        ],
+        "umbrella": [
+          64.2123,
+          53.8712
+        ],
+        "handL": [
+          53.3729,
+          87.3008
+        ],
+        "handR": [
+          35.0378,
+          59.748
+        ]
+      }
+    },
+    {
+      "frame": 20,
+      "sourceBlenderFrame": 80,
+      "hipsYawDeg": 279,
+      "torsoYawDeg": 283,
+      "headYawDeg": 280,
+      "wind": 0.9129999999999999,
+      "worldSoles": {
+        "anchor.sole.L": [
+          -0.111091,
+          -0.227691,
+          0.018
+        ],
+        "anchor.sole.R": [
+          -0.004602,
+          0.287155,
+          0.031962
+        ]
+      },
+      "tMs": 2000,
+      "motion": {
+        "phase": "return-dash",
+        "referenceFootPx": [
+          450,
+          263
+        ],
+        "sourceFootKind": "manual visual ground contact estimate",
+        "smallPredictedLift": 0
+      },
+      "atlas": "arena",
+      "rect": [
+        248,
+        390,
+        124,
+        130
+      ],
+      "pivot": [
+        63.879,
+        113.4652
+      ],
+      "anchors": {
+        "ground": [
+          63.879,
+          113.4652
+        ],
+        "soleL": [
+          57.8903,
+          119.3295
+        ],
+        "soleR": [
+          63.6309,
+          103.5975
+        ],
+        "hat": [
+          25.1252,
+          26.6438
+        ],
+        "umbrella": [
+          62.9085,
+          54.0242
+        ],
+        "handL": [
+          52.9014,
+          87.7603
+        ],
+        "handR": [
+          35.339,
+          61.1957
+        ]
+      }
+    },
+    {
+      "frame": 21,
+      "sourceBlenderFrame": 81,
+      "hipsYawDeg": 277,
+      "torsoYawDeg": 280,
+      "headYawDeg": 279,
+      "wind": 0.9199999999999999,
+      "worldSoles": {
+        "anchor.sole.L": [
+          -0.346394,
+          -0.247498,
+          0.093347
+        ],
+        "anchor.sole.R": [
+          0.240043,
+          0.32311,
+          0.022
+        ]
+      },
+      "tMs": 2100,
+      "motion": {
+        "phase": "return-dash",
+        "referenceFootPx": [
+          432,
+          260
+        ],
+        "sourceFootKind": "manual visual ground contact estimate",
+        "smallPredictedLift": 0.004
+      },
+      "atlas": "arena",
+      "rect": [
+        372,
+        390,
+        124,
+        130
+      ],
+      "pivot": [
+        63.879,
+        113.4652
+      ],
+      "anchors": {
+        "ground": [
+          63.879,
+          113.4652
+        ],
+        "soleL": [
+          45.2058,
+          116.503
+        ],
+        "soleR": [
+          76.8191,
+          102.9934
+        ],
+        "hat": [
+          24.7055,
+          27.9443
+        ],
+        "umbrella": [
+          62.6946,
+          56.1264
+        ],
+        "handL": [
+          56.398,
+          88.8033
+        ],
+        "handR": [
+          34.9577,
+          61.7252
+        ]
+      }
+    },
+    {
+      "frame": 22,
+      "sourceBlenderFrame": 82,
+      "hipsYawDeg": 275,
+      "torsoYawDeg": 279,
+      "headYawDeg": 278,
+      "wind": 0.9199999999999999,
+      "worldSoles": {
+        "anchor.sole.L": [
+          -0.310909,
+          -0.232453,
+          0.071168
+        ],
+        "anchor.sole.R": [
+          0.198316,
+          0.308924,
+          0.018
+        ]
+      },
+      "tMs": 2200,
+      "motion": {
+        "phase": "return-dash",
+        "referenceFootPx": [
+          412,
+          260
+        ],
+        "sourceFootKind": "manual visual ground contact estimate",
+        "smallPredictedLift": 0
+      },
+      "atlas": "arena",
+      "rect": [
+        496,
+        390,
+        124,
+        130
+      ],
+      "pivot": [
+        63.879,
+        113.4652
+      ],
+      "anchors": {
+        "ground": [
+          63.879,
+          113.4652
+        ],
+        "soleL": [
+          47.1187,
+          117.0647
+        ],
+        "soleR": [
+          74.5696,
+          103.5904
+        ],
+        "hat": [
+          25.4659,
+          26.4533
+        ],
+        "umbrella": [
+          63.0721,
+          55.5188
+        ],
+        "handL": [
+          54.9123,
+          88.2548
+        ],
+        "handR": [
+          35.8416,
+          60.744
+        ]
+      }
+    },
+    {
+      "frame": 23,
+      "sourceBlenderFrame": 83,
+      "hipsYawDeg": 275,
+      "torsoYawDeg": 280,
+      "headYawDeg": 279,
+      "wind": 0.864,
+      "worldSoles": {
+        "anchor.sole.L": [
+          -0.134443,
+          -0.217263,
+          0.018
+        ],
+        "anchor.sole.R": [
+          0.026535,
+          0.284842,
+          0.02841
+        ]
+      },
+      "tMs": 2300,
+      "motion": {
+        "phase": "return-dash",
+        "referenceFootPx": [
+          372,
+          263
+        ],
+        "sourceFootKind": "manual visual ground contact estimate",
+        "smallPredictedLift": 0
+      },
+      "atlas": "arena",
+      "rect": [
+        620,
+        390,
+        124,
+        130
+      ],
+      "pivot": [
+        63.879,
+        113.4652
+      ],
+      "anchors": {
+        "ground": [
+          63.879,
+          113.4652
+        ],
+        "soleL": [
+          56.6315,
+          119.0236
+        ],
+        "soleR": [
+          65.3094,
+          103.8259
+        ],
+        "hat": [
+          27.423,
+          24.185
+        ],
+        "umbrella": [
+          64.0433,
+          54.134
+        ],
+        "handL": [
+          52.1072,
+          87.1761
+        ],
+        "handR": [
+          36.3328,
+          59.5738
+        ]
+      }
+    },
+    {
+      "frame": 24,
+      "sourceBlenderFrame": 84,
+      "hipsYawDeg": 286,
+      "torsoYawDeg": 294,
+      "headYawDeg": 294,
+      "wind": 0.7589999999999999,
+      "worldSoles": {
+        "anchor.sole.L": [
+          -0.137378,
+          -0.247298,
+          0.026609
+        ],
+        "anchor.sole.R": [
+          0.045319,
+          0.298346,
+          0.018
+        ]
+      },
+      "tMs": 2400,
+      "motion": {
+        "phase": "return-dash",
+        "referenceFootPx": [
+          363,
+          266
+        ],
+        "sourceFootKind": "manual visual ground contact estimate",
+        "smallPredictedLift": 0
+      },
+      "atlas": "arena",
+      "rect": [
+        0,
+        520,
+        124,
+        130
+      ],
+      "pivot": [
+        63.879,
+        113.4652
+      ],
+      "anchors": {
+        "ground": [
+          63.879,
+          113.4652
+        ],
+        "soleL": [
+          56.4733,
+          119.5152
+        ],
+        "soleR": [
+          66.322,
+          103.9006
+        ],
+        "hat": [
+          32.0295,
+          26.1472
+        ],
+        "umbrella": [
+          65.6392,
+          54.5774
+        ],
+        "handL": [
+          59.524,
+          87.8155
+        ],
+        "handR": [
+          30.6133,
+          61.6497
+        ]
+      }
+    },
+    {
+      "frame": 25,
+      "sourceBlenderFrame": 85,
+      "hipsYawDeg": 297,
+      "torsoYawDeg": 309,
+      "headYawDeg": 304,
+      "wind": 0.619,
+      "worldSoles": {
+        "anchor.sole.L": [
+          -0.156208,
+          -0.297289,
+          0.048362
+        ],
+        "anchor.sole.R": [
+          0.091232,
+          0.341415,
+          0.018
+        ]
+      },
+      "tMs": 2500,
+      "motion": {
+        "phase": "return-dash",
+        "referenceFootPx": [
+          345,
+          267
+        ],
+        "sourceFootKind": "manual visual ground contact estimate",
+        "smallPredictedLift": 0
+      },
+      "atlas": "arena",
+      "rect": [
+        124,
+        520,
+        124,
+        130
+      ],
+      "pivot": [
+        63.879,
+        113.4652
+      ],
+      "anchors": {
+        "ground": [
+          63.879,
+          113.4652
+        ],
+        "soleL": [
+          55.4582,
+          119.9978
+        ],
+        "soleR": [
+          68.797,
+          102.6374
+        ],
+        "hat": [
+          40.8258,
+          26.599
+        ],
+        "umbrella": [
+          67.4192,
+          55.1074
+        ],
+        "handL": [
+          68.2866,
+          87.2524
+        ],
+        "handR": [
+          27.0863,
+          64.6648
+        ]
+      }
+    },
+    {
+      "frame": 26,
+      "sourceBlenderFrame": 86,
+      "hipsYawDeg": 311,
+      "torsoYawDeg": 339,
+      "headYawDeg": 319,
+      "wind": 0.486,
+      "worldSoles": {
+        "anchor.sole.L": [
+          -0.012576,
+          -0.265879,
+          0.025397
+        ],
+        "anchor.sole.R": [
+          -0.027214,
+          0.303457,
+          0.018
+        ]
+      },
+      "tMs": 2600,
+      "motion": {
+        "phase": "sweep",
+        "referenceFootPx": [
+          351,
+          268
+        ],
+        "sourceFootKind": "partial occlusion by impact flash/arc; approximate staging",
+        "smallPredictedLift": 0
+      },
+      "atlas": "arena",
+      "rect": [
+        248,
+        520,
+        124,
+        130
+      ],
+      "pivot": [
+        63.879,
+        113.4652
+      ],
+      "anchors": {
+        "ground": [
+          63.879,
+          113.4652
+        ],
+        "soleL": [
+          63.2011,
+          120.115
+        ],
+        "soleR": [
+          62.412,
+          103.7507
+        ],
+        "hat": [
+          52.1165,
+          26.3653
+        ],
+        "umbrella": [
+          65.409,
+          53.5742
+        ],
+        "handL": [
+          79.1945,
+          83.104
+        ],
+        "handR": [
+          36.9161,
+          74.2716
+        ]
+      }
+    },
+    {
+      "frame": 27,
+      "sourceBlenderFrame": 87,
+      "hipsYawDeg": 338,
+      "torsoYawDeg": 389,
+      "headYawDeg": 349,
+      "wind": 0.395,
+      "worldSoles": {
+        "anchor.sole.L": [
+          0.124147,
+          -0.224828,
+          0.021759
+        ],
+        "anchor.sole.R": [
+          -0.140696,
+          0.260275,
+          0.018
+        ]
+      },
+      "tMs": 2700,
+      "motion": {
+        "phase": "sweep",
+        "referenceFootPx": [
+          360,
+          271
+        ],
+        "sourceFootKind": "partial occlusion by impact flash/arc; approximate staging",
+        "smallPredictedLift": 0
+      },
+      "atlas": "arena",
+      "rect": [
+        372,
+        520,
+        124,
+        130
+      ],
+      "pivot": [
+        63.879,
+        113.4652
+      ],
+      "anchors": {
+        "ground": [
+          63.879,
+          113.4652
+        ],
+        "soleL": [
+          70.5714,
+          119.0755
+        ],
+        "soleR": [
+          56.2945,
+          105.0172
+        ],
+        "hat": [
+          64.698,
+          25.3266
+        ],
+        "umbrella": [
+          57.4343,
+          54.6748
+        ],
+        "handL": [
+          88.2265,
+          72.2585
+        ],
+        "handR": [
+          72.0755,
+          72.426
+        ]
+      }
+    },
+    {
+      "frame": 28,
+      "sourceBlenderFrame": 88,
+      "hipsYawDeg": 18,
+      "torsoYawDeg": 83,
+      "headYawDeg": 29,
+      "wind": 0.325,
+      "worldSoles": {
+        "anchor.sole.L": [
+          0.25226,
+          -0.076224,
+          0.019109
+        ],
+        "anchor.sole.R": [
+          -0.250708,
+          0.119195,
+          0.018
+        ]
+      },
+      "tMs": 2800,
+      "motion": {
+        "phase": "sweep",
+        "referenceFootPx": [
+          347,
+          277
+        ],
+        "sourceFootKind": "partial occlusion by impact flash/arc; approximate staging",
+        "smallPredictedLift": 0
+      },
+      "atlas": "arena",
+      "rect": [
+        496,
+        520,
+        124,
+        130
+      ],
+      "pivot": [
+        63.879,
+        113.4652
+      ],
+      "anchors": {
+        "ground": [
+          63.879,
+          113.4652
+        ],
+        "soleL": [
+          77.4776,
+          114.8367
+        ],
+        "soleR": [
+          50.364,
+          109.1552
+        ],
+        "hat": [
+          70.4572,
+          20.7408
+        ],
+        "umbrella": [
+          52.2362,
+          59.863
+        ],
+        "handL": [
+          78.1495,
+          61.2169
+        ],
+        "handR": [
+          84.9838,
+          51.9545
+        ]
+      }
+    },
+    {
+      "frame": 29,
+      "sourceBlenderFrame": 89,
+      "hipsYawDeg": 52,
+      "torsoYawDeg": 76,
+      "headYawDeg": 58,
+      "wind": 0.388,
+      "worldSoles": {
+        "anchor.sole.L": [
+          0.278116,
+          0.079486,
+          0.021488
+        ],
+        "anchor.sole.R": [
+          -0.259895,
+          -0.041222,
+          0.018
+        ]
+      },
+      "tMs": 2900,
+      "motion": {
+        "phase": "sweep",
+        "referenceFootPx": [
+          345,
+          270
+        ],
+        "sourceFootKind": "partial occlusion by impact flash/arc; approximate staging",
+        "smallPredictedLift": 0
+      },
+      "atlas": "arena",
+      "rect": [
+        620,
+        520,
+        124,
+        130
+      ],
+      "pivot": [
+        63.879,
+        113.4652
+      ],
+      "anchors": {
+        "ground": [
+          63.879,
+          113.4652
+        ],
+        "soleL": [
+          78.8715,
+          110.1621
+        ],
+        "soleR": [
+          49.8687,
+          113.8603
+        ],
+        "hat": [
+          77.0419,
+          24.05
+        ],
+        "umbrella": [
+          54.9399,
+          57.843
+        ],
+        "handL": [
+          80.5127,
+          63.4788
+        ],
+        "handR": [
+          90.5423,
+          70.4322
+        ]
+      }
+    }
+  ]
+}

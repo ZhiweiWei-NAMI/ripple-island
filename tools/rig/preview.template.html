@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>涟漪群岛 · 角色骨骼与朝向预览</title>
+<style>
+:root{color-scheme:dark;--ink:#eae8d5;--dim:#adc6c1;--sea:#0f292b;--line:#42615d;--gold:#f2cc84;--mint:#a3e0cb}
+*{box-sizing:border-box}
+body{margin:auto;max-width:1190px;padding:clamp(11px,3vw,42px);font:14px/1.5 system-ui,-apple-system,"Microsoft YaHei",sans-serif;background:radial-gradient(ellipse at 25% 0%,#1e3b3d 0,#0c2122 70%);color:var(--ink);min-height:100dvh}
+header{display:flex;align-items:end;justify-content:space-between;gap:16px;margin-bottom:15px}
+h1{font-weight:700;font-size:clamp(23px,4.3vw,42px);letter-spacing:.055em;margin:0;line-height:1.16}
+h2{font-size:15px;margin:0 0 11px;letter-spacing:.08em}
+.tag{font-size:11px;font-weight:700;letter-spacing:.22em;color:var(--gold);text-transform:uppercase;margin:0 0 7px}
+.badge{font-size:11px;letter-spacing:.1em;border:1px solid var(--line);border-radius:99px;padding:5px 12px;color:var(--dim);white-space:nowrap}
+main{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(240px,1fr);gap:14px}
+.view,.panel{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#142d2e;min-width:0}
+canvas{display:block;background:#85a9a1;width:100%;height:auto}
+.band{display:flex;align-items:center;justify-content:space-between;padding:10px 13px;gap:10px;color:var(--dim);font-size:12px}
+.band strong{color:var(--gold);font:700 16px/1.3 ui-monospace,monospace}
+.panel{padding:17px}
+p{margin:0 0 10px}
+button,input{touch-action:manipulation}
+button{font:inherit;min-height:43px;background:#243f3f;border:1px solid #4c6761;border-radius:8px;color:var(--ink);cursor:pointer;padding:5px;white-space:nowrap}
+button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+button.selected,button.em{background:#506659;border-color:#a7ba91;color:#fff8da}
+.clip-select{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:9px}
+.bar{display:grid;grid-template-columns:1fr 1.7fr 1fr;gap:6px;margin-bottom:10px}
+.scrub{display:flex;align-items:center;gap:10px;margin:9px 0 13px;color:var(--dim)}
+.scrub input{width:100%;min-height:28px;accent-color:var(--gold)}
+.directions{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.legend{font-size:12px;line-height:1.4;color:var(--dim);margin:9px 0}
+.legend b{color:var(--mint);font-weight:600}
+section+section{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+label.switch{font-size:12px;color:var(--dim);display:flex;align-items:center;gap:6px}
+footer{margin-top:12px;color:var(--dim);font-size:12px}
+@media(max-width:650px){header{margin-bottom:8px;align-items:start}main{grid-template-columns:minmax(0,1fr)}.badge{display:none}.panel{padding:13px}canvas{max-height:49dvh;object-fit:contain}}
+</style>
+</head>
+<body>
+<header><div><div class="tag">Ripple Island · Character Rig</div><h1>涟漪群岛　/　码头转身</h1></div><div class="badge">原创网格　·　固定机位　·　离线</div></header>
+<main>
+<div class="view"><canvas id="stage" width="704" height="450" aria-label="斜俯视纸雕角色"><p>此设备不支持 Canvas 2D。</p></canvas>
+<div class="band"><span id="debugMode">参考时序 · 10 fps</span><strong id="readout">F00　0.0s</strong><span id="yawReadout">头部 65°</span></div></div>
+<div class="panel">
+<section>
+<h2 id="cliptitle">30 帧转身对照</h2>
+<div class="clip-select"><button type="button" id="clip-turn" class="selected" aria-pressed="true">码头转身</button><button type="button" id="clip-arena" aria-pressed="false">斗场侧闪与回斩</button></div>
+<div class="bar"><button id="prev">上一帧</button><button id="play" class="em" aria-pressed="false">▶ 循环播放</button><button id="next">下一帧</button></div>
+<label class="scrub">F00<input id="slider" type="range" min="0" max="29" value="0" aria-label="转身帧号">F29</label>
+<p id="clipLegend" class="legend"><b>F07</b> 偏侧　→　<b>F14</b> 转向镜头　→　<b>F23</b> 回转。<br>帽沿、手、衣襟与披风会互相遮挡；没有翻转位图。</p>
+</section>
+<section>
+<h2>8 个真实烘焙方向</h2>
+<div id="directions" class="directions"></div>
+</section>
+<section>
+<label class="switch"><input type="checkbox" id="pivots">显示脚底与挂点</label>
+<p class="legend">左 / 右方向键单步，空格播放或暂停。</p>
+</section>
+</div></main>
+<footer>30 根可编辑骨骼 · 透明 WebP 图集 · 固定脚底原点。此文件可离线直接打开；仅验收主角姿态、方向和两段演练，不是游戏关卡。</footer>
+<script id="heroData" type="application/json">__HERO_DATA__</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),data=JSON.parse($('heroData').textContent);
+const stage=$('stage'),ctx=stage.getContext('2d'),W=stage.width,H=stage.height;
+let mode='turn',clip='turn',frame=0,dir=0,playing=false,nextAt=0,ready=false,rev=0;
+const pictures={};const pivot=$('pivots'),sld=$('slider');
+const dirNames=['南','东南','东','东北','北','西北','西','西南'];
+for(let i=0;i<8;i++){const b=document.createElement('button');b.textContent=dirNames[i];b.id='dir-'+i;b.title=data.directions[i].direction;b.addEventListener('click',()=>direction(i));$('directions').append(b);}
+function poly(c,points,fill,stroke,width=1) {
+  c.beginPath(); points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();
+  if(fill){c.fillStyle=fill;c.fill();}
+  if(stroke){c.strokeStyle=stroke;c.lineWidth=width;c.stroke();}
+}
+const bg=document.createElement('canvas'); bg.width=W;bg.height=H;
+{
+  const c=bg.getContext('2d');let g=c.createLinearGradient(0,0,W,H);
+  g.addColorStop(0,'#659b97');g.addColorStop(.59,'#54878b');g.addColorStop(1,'#375e68');
+  c.fillStyle=g;c.fillRect(0,0,W,H);
+  for(let i=0;i<17;i++){
+    const off=i*36-180;c.beginPath();c.moveTo(15+off,210);c.bezierCurveTo(135+off,227,216+off,325,343+off,353);
+    c.strokeStyle=i%3===0?'#bdd5c146':'#c9dfbd25';c.lineWidth=i%3===0?2:1;c.stroke();
+  }
+  const land=[[0,0],[704,0],[704,94],[658,110],[601,133],[534,92],[482,43],[383,51],[306,101],[236,115],[172,89],[102,57],[0,71]];
+  poly(c,land,'#eece8d');poly(c,[[0,0],[552,0],[442,24],[364,31],[309,57],[239,76],[179,51],[111,31],[0,56]],'#8f9c66');
+  const pts=[[154,202],[451,105],[638,243],[331,407]];
+  poly(c,[[154,202],[331,407],[638,243],[638,262],[331,429],[154,219]],'#704b3c');
+  poly(c,[[154,202],[451,105],[638,243],[331,407]],'#b38b64');
+  for(let i=0;i<12;i++){
+    const t=i/12,u=(i+1)/12,a=pts[0],b=pts[3],p=pts[1],q=pts[2];
+    const v=(x,y,r)=>[x[0]+(y[0]-x[0])*r,x[1]+(y[1]-x[1])*r];
+    poly(c,[v(a,b,t),v(p,q,t),v(p,q,u),v(a,b,u)],['#c4996e','#bb8d64','#c09a6b','#cca172'][i%4],'#987552',1.3);
+  }
+  for(const [x,y] of [[170,202],[459,111],[619,244],[330,391]]) {
+    poly(c,[[x-7,y-25],[x-7,y+8],[x+6,y+12],[x+10,y-23]],'#8d684d');
+    poly(c,[[x+4,y-22],[x+4,y+13],[x+11,y+9],[x+11,y-26]],'#71543f');
+    c.fillStyle='#dab48a';c.beginPath();c.ellipse(x+1,y-24,11,6,-.2,0,2*Math.PI);c.fill();
+  }
+  // Sparse paper pulp anchor, entirely generated, not a reference crop.
+  let seed=13;for(let i=0;i<3700;i++){seed=(1664525*seed+1013904223)>>>0;const x=seed%W;seed=(1664525*seed+1013904223)>>>0;const y=seed%H;
+    c.globalAlpha=(seed%13)/200;c.fillStyle=seed&64?'#fff2c6':'#193330';c.fillRect(x,y,1+(seed%3===0),1);}
+  c.globalAlpha=1;
+}
+const arenaBg=document.createElement('canvas');arenaBg.width=W;arenaBg.height=H;
+{
+  const c=arenaBg.getContext('2d');let g=c.createLinearGradient(0,0,W,H);
+  g.addColorStop(0,'#223337');g.addColorStop(.9,'#a89977');c.fillStyle=g;c.fillRect(0,0,W,H);
+  poly(c,[[0,103],[162,53],[463,51],[704,100],[704,450],[0,450]],'#b0a58a');
+  for(let row=0;row<10;row++){
+    for(let col=0;col<15;col++){
+      const x=col*55+(row%2)*27-20,y=108+row*36;
+      const tone=['#b4aa8a','#c0b697','#aa9f84','#a69e86','#b7ad92','#9fa291'][(row*3+col*11+Math.floor(col/3))%6];
+      poly(c,[[x-26,y],[x-22,y-13],[x,y-20],[x+25,y-14],[x+29,y+2],[x+19,y+16],[x-9,y+17]],
+           tone,'#7e785950',1.3);
+    }
+  }
+  const b=c.createLinearGradient(0,10,0,250);b.addColorStop(0,'#142923');b.addColorStop(.43,'#2d42394d');b.addColorStop(1,'#2d423900');
+  c.fillStyle=b;c.fillRect(0,0,W,H);
+  c.font='bold 20px system-ui';c.fillStyle='#fcf1d5';c.fillText('斗场姿态演练',31,45);
+  c.font='13px system-ui';c.fillStyle='#fff0cb';c.fillText('只显示可编辑角色的原始烘焙，未加入 Boss、残影和冲击特效。',32,70);
+}
+function draw(){
+  if(!ready)return;
+  const arena=mode==='turn' && clip==='arena';
+  const rec=mode==='turn'?data[clip][frame]:data.directions[dir],r=rec.rect,k=arena?.79:2.03;
+  ctx.drawImage(arena?arenaBg:bg,0,0);
+  const x=arena?rec.motion.referenceFootPx[0]*W/640:396,y=arena?rec.motion.referenceFootPx[1]*H/360:325;
+  ctx.save();ctx.translate(x,y);
+  const shade=ctx.createRadialGradient(0,0,1,0,0,50);
+  shade.addColorStop(0,'#311f176e');shade.addColorStop(1,'#311f1700');
+  ctx.scale(1,.33);ctx.fillStyle=shade;ctx.fillRect(-52,-51,105,103);ctx.restore();
+  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+  ctx.drawImage(pictures[rec.atlas],r[0],r[1],r[2],r[3],x-rec.pivot[0]*k,y-rec.pivot[1]*k,r[2]*k,r[3]*k);
+  if(pivot.checked){
+    ctx.font='12px system-ui';
+    for(const [name,pos] of Object.entries(rec.anchors)){
+      const dx=x+(pos[0]-rec.pivot[0])*k,dy=y+(pos[1]-rec.pivot[1])*k;
+      ctx.beginPath();ctx.arc(dx,dy,name==='ground'?5:4,0,2*Math.PI);ctx.strokeStyle=name.startsWith('sole')?'#fff2b2':'#92fbe7';ctx.lineWidth=2;ctx.stroke();
+      if(name==='hat'||name==='umbrella'||name==='ground'){ctx.fillStyle='#123e3e';ctx.fillRect(dx+8,dy-10,ctx.measureText(name).width+7,15);ctx.fillStyle='#fff2b2';ctx.fillText(name,dx+11,dy+1);}
+    }
+  }
+  $('debugMode').textContent=mode==='turn'?(arena?
+    ({ready:'架势',coil:'预备', 'dodge-out':'向右闪避', 'plant-and-pivot':'止步回身', 'return-dash':'向左反冲',sweep:'回旋斩'}[rec.motion.phase]):'参考时序 · 10 fps'):'独立方向 · 固定相机';
+  $('readout').textContent=mode==='turn'?'F'+String(frame).padStart(2,'0')+'　'+(rec.tMs/1000).toFixed(1)+'s':dirNames[dir]+'　'+rec.direction;
+  $('yawReadout').textContent='头部 '+rec.headYawDeg.toFixed(0)+'°';
+  $('play').textContent=playing?'Ⅱ 暂停播放':'▶ 循环播放';
+  $('play').setAttribute('aria-pressed',String(playing));
+  sld.value=frame;
+  for(let i=0;i<8;i++) {const b=$('dir-'+i);const yes=mode==='direction'&&i===dir;b.classList.toggle('selected',yes);b.setAttribute('aria-pressed',String(yes));}
+  rev++;
+}
+function jump(i){mode='turn';playing=false;frame=(i+30)%30;draw();}
+function setClip(name){
+  if(name!=='turn'&&name!=='arena')return;
+  clip=name;
+  const arena=clip==='arena';
+  $('cliptitle').textContent=arena?'30 帧斗场走位':'30 帧转身对照';
+  $('clipLegend').innerHTML=arena?
+    '<b>F09–15</b> 向右侧闪　→　<b>F16–18</b> 回身　→　<b>F19–29</b> 反冲与回斩。<br>位置按源画面估计；有重影或被闪光遮住的姿态不当作精确复原。':
+    '<b>F07</b> 偏侧　→　<b>F14</b> 转向镜头　→　<b>F23</b> 回转。<br>帽沿、手、衣襟与披风会互相遮挡；没有翻转位图。';
+  for(const key of ['turn','arena']){const b=$('clip-'+key);b.classList.toggle('selected',key===clip);b.setAttribute('aria-pressed',String(key===clip));}
+  jump(0);
+}
+$('clip-turn').onclick=()=>setClip('turn');$('clip-arena').onclick=()=>setClip('arena');
+function direction(i){mode='direction';playing=false;dir=i;draw();}
+function toggle(){
+  if(mode==='direction'){mode='turn';frame=0;}
+  playing=!playing;nextAt=performance.now()+100;draw();
+}
+$('prev').onclick=()=>jump(frame-1);$('next').onclick=()=>jump(frame+1);
+$('play').onclick=toggle;pivot.oninput=draw;sld.oninput=()=>jump(Number(sld.value));
+addEventListener('keydown',e=>{
+  if(e.target.matches('button,input'))return;
+  if(e.code==='Space'){e.preventDefault();toggle();}
+  if(e.code==='ArrowLeft'){e.preventDefault();jump(frame-1);}
+  if(e.code==='ArrowRight'){e.preventDefault();jump(frame+1);}
+  if(/^[1-8]$/.test(e.key))direction(Number(e.key)-1);
+});
+function loop(now) {
+  if(ready&&playing&&now>=nextAt){
+    const elapsed=1+Math.floor((now-nextAt)/100);frame=(frame+elapsed)%30;nextAt+=100*elapsed;draw();
+  }
+  requestAnimationFrame(loop);
+}
+window.rippleRig={state:()=>({mode,clip,frame,dir,playing,ready,rev,pivots:pivot.checked}),jump,direction,setClip,data};
+const ids=Object.keys(data.atlases);
+Promise.all(ids.map(id=>new Promise((resolve,reject)=>{
+  const im=new Image();im.onload=()=>{pictures[id]=im;resolve();};im.onerror=reject;im.src=data.atlases[id].uri;
+}))).then(()=>{ready=true;draw();}).catch(()=>{$('readout').textContent='内嵌图集未能解码';});
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
