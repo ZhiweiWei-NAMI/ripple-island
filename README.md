@@ -18,16 +18,16 @@
 
 ## 离线审阅版
 
-下面是可以下载试玩的固定版本。主分支上的 M1 文件未替换；审核中的新版本不等于全群岛发布。
+下面是固定版本。主分支 M1 文件未替换；审阅版不等于全群岛发布。
 
 | 候选 | 试玩与证据 | 边界 |
 | --- | --- | --- |
-| 晨苔 ⇄ 月贝合流 | [单文件和实测](${root}/tree/${load("ripple_connected_head").commit}) | 真开船与跨岛读档；只有两岛 |
-| 晨苔 M2 | [单文件和测试](${root}/tree/${load("ripple_m2_head").commit}) | 双向步行、Boss可撤；默认冷开仍有迟滞 |
-| 月贝 | [单文件和八项验证](${root}/tree/${load("ripple_moon_head").commit}) | 独立存档，软件 Chromium 功能测试 |
-| 紫钟 | [双层步行审阅](${root}/tree/${load("ripple_purple_head").commit}) | 实地过门与侧袋 Boss；详图和手机手感仍待验 |
-| 23 角色骨骼 | [源文件、图集、预览](${root}/tree/${load("ripple_review_head").commit}/qa/rig) | 骨骼/图集技术通过不是 GIF 复刻通过 |
-| 主角第四轮校正 | [逐帧差距](${root}/tree/${load("ripple_hero_fit_head").commit}/docs/hero-fit-v4-verdict.md) | 视觉仍未通过，未替换旧主角 |
-| 全群岛构想 | [地面与海图蓝图](${root}/tree/${load("ripple_design_head").commit}) | 通过几何审查，不表示每座岛都能玩 |
+| 晨苔 ⇄ 月贝合流 | [单文件和实测](https://github.com/ZhiweiWei-NAMI/ripple-island/tree/66f92a782da42553b1220c8074b5a516bf1ae495) | 真开船与跨岛读档；只有两岛 |
+| 晨苔 M2 | [单文件和测试](https://github.com/ZhiweiWei-NAMI/ripple-island/tree/98fca26c57d16690aeda669a1ac7980073dcc175) | 双向步行、Boss 可撤；默认冷开仍有迟滞 |
+| 月贝 | [单文件和八项验证](https://github.com/ZhiweiWei-NAMI/ripple-island/tree/22ea4a23d06f111d4a0a76a10f8faf7c8fc47c69) | 独立存档，软件 Chromium 功能测试 |
+| 紫钟 | [双层步行审阅](https://github.com/ZhiweiWei-NAMI/ripple-island/tree/3db18ea6ff5771de5b9dca7f9f15e46abeedc0e3) | 实地过门与侧袋 Boss；详图和手机手感仍待验 |
+| 23 角色骨骼 | [源文件、图集、预览](https://github.com/ZhiweiWei-NAMI/ripple-island/tree/cc6d5c1f08b21985e2eb9ac5eae1031c97667126/qa/rig) | 技术通过不是 GIF 复刻通过 |
+| 主角第四轮校正 | [逐帧差距](https://github.com/ZhiweiWei-NAMI/ripple-island/tree/12625112646c9486706fc4459b164d2a1a9310c7/docs/hero-fit-v4-verdict.md) | 视觉仍未通过，未替换旧主角 |
+| 全群岛构想 | [地面与海图蓝图](https://github.com/ZhiweiWei-NAMI/ripple-island/tree/36e8debece1cf6b948801bb8ddf6fff3e04079cb) | 通过几何审查，不表示每座岛都能玩 |
 
 真机流畅度尚未认证。下载 HTML 后用能执行本地 JavaScript 的浏览器打开。
