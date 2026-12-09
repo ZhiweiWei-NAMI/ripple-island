@@ -1,0 +1,41 @@
+{
+  "schema": "ripple.asset-manifest.v1",
+  "id": "shell-folding-stair",
+  "assetCode": "A082",
+  "elementCode": "E18",
+  "taskNumber": "41",
+  "displayName": "贝壳折梯",
+  "island": "moon-shell",
+  "category": "environment-mechanism",
+  "owner": "gemini-collaborator",
+  "license": "Apache-2.0 (100% original procedural TypeScript/Three.js papercraft geometry and 6-joint accordion stair kinematics; zero external textures, meshes, or reference pixels embedded)",
+  "sourceUrl": "src/islands/moon-shell/assets/environment/shell-folding-stair",
+  "designReferences": [
+    "docs/asset-assignments-65-zh.md#task-41-A082",
+    "docs/visual-production-spec-v2.1-zh.md",
+    "docs/webgl-contract.md",
+    "docs/world-plans/moon-shell.design.json#folded-back-stairs",
+    "assets/concept/05-six-location-studies.png (top-center Moon-Shell Island iridescent pearl/coral scallop shell & honey-gold terraced steps; palette/silhouette study only)"
+  ],
+  "verificationStatus": "local-webgl2-headless-rendered-and-audited-awaiting-integration",
+  "triangles": 526,
+  "bones": 8,
+  "materials": 2,
+  "meshes": 7,
+  "drawCalls": 14,
+  "runtimeBytes": 19807,
+  "states": [
+    "folded",
+    "deployed"
+  ],
+  "sockets": [
+    "groundBottom",
+    "topLanding",
+    "hingeBase",
+    "midStep"
+  ],
+  "boundaryNotes": {
+    "mechanism": "8-bone Moon-Shell Echo-Cave folding papercraft stair prop anchored at topLandingY=1.50m (radiating pearl/coral/lilac scallop-ribbed terrace, upright pleated seashell backrest + nacre pearl emblem, paired shell-ear guard pillars, ivory hinge pin, and 6 serially-hinged double-layer cardstock Z-accordion stair segments stair_seg_1..6 with pearl-white horizontal treads #F7EFE2, coral-nacre risers #E6C6B8, telescoping scalloped wing guards, and #FAF6EE cut edges). Supports setStairState('folded'|'deployed'), setDeployProgress(0..1), and update(dtSec) with minWorldY >= 0.0000m across all 0..1 progress values.",
+    "navigationSeparation": "Read-only getNavigationProxy() exposes traversable boolean (true when deployProgress >= 0.995, false when folded), bottomFootWorldY (0.000m when deployed), slopeAngleDeg, corridorWidthMeters, and rampSegmentLocal endpoints without embedding rigidbody physics or global state side effects."
+  }
+}

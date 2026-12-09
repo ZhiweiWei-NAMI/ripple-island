@@ -1,0 +1,183 @@
+{
+  "schema": "ripple.webgl-prop-asset.v1",
+  "id": "ebb-tide-path",
+  "assetCode": "A081",
+  "elementCode": "E17",
+  "displayName": "回潮浅滩通路",
+  "island": "moon-shell",
+  "category": "environment-mechanism",
+  "coordinateSystem": {
+    "up": "+Y",
+    "forward": "+Z",
+    "right": "+X",
+    "groundY": 0,
+    "unit": "meter"
+  },
+  "palette": {
+    "paperWhiteEdge": "#FAF6EE",
+    "drySandGold": "#F5D090",
+    "drySandWarm": "#E8BD73",
+    "wetSandAmber": "#D7A257",
+    "deepSeaTeal": "#2E7D8F",
+    "deepSeaShade": "#226373",
+    "shallowTurquoise": "#58B4C4",
+    "shallowTurquoiseShade": "#459EAE",
+    "tideFoamWhite": "#FAF6EE",
+    "tideFoamTint": "#E4F3F5",
+    "reefGreyPurple": "#8F838E",
+    "reefDarkPurple": "#746875",
+    "mooringWood": "#B8804A",
+    "mooringRope": "#EAD5AC",
+    "starfishCoral": "#E47158",
+    "telegraphRim": "#FF8826",
+    "hitFlashTint": "#FFFDF7"
+  },
+  "proportions": {
+    "totalSpanX": 4.4,
+    "totalDepthZ": 2.36,
+    "seaBedThickness": 0.03,
+    "bankTopY": 0.34,
+    "bankStepY": 0.19,
+    "causewayWetY": 0.115,
+    "causewayDryY": 0.176,
+    "steppingStoneTopY": 0.206,
+    "lowTideWaterY": 0.068,
+    "midTideWaterY": 0.156,
+    "highTideWaterY": 0.242,
+    "lowTideRetreatZ": 0.34,
+    "highTideAdvanceZ": -0.36,
+    "passableMaxTideLevel": 0.45,
+    "foamBreathAmpZ": 0.024,
+    "foamBreathAmpY": 0.004,
+    "foamBreathHz": 0.42
+  },
+  "bones": [
+    {
+      "name": "root",
+      "parent": null,
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "causeway_base",
+      "parent": "root",
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "tide_hub",
+      "parent": "root",
+      "position": [
+        0.0,
+        0.068,
+        0.0
+      ]
+    },
+    {
+      "name": "tide_sheet_north",
+      "parent": "tide_hub",
+      "position": [
+        0.0,
+        0.0,
+        -0.36
+      ]
+    },
+    {
+      "name": "foam_lace_north",
+      "parent": "tide_sheet_north",
+      "position": [
+        0.0,
+        0.008,
+        0.0
+      ]
+    },
+    {
+      "name": "tide_sheet_south",
+      "parent": "tide_hub",
+      "position": [
+        0.0,
+        0.003,
+        0.36
+      ]
+    },
+    {
+      "name": "foam_lace_south",
+      "parent": "tide_sheet_south",
+      "position": [
+        0.0,
+        0.008,
+        0.0
+      ]
+    }
+  ],
+  "sockets": {
+    "ground": {
+      "bone": "root",
+      "offset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "purpose": "浅滩海峡机关世界地面基准锚点（y = 0.000m）"
+    },
+    "bankStart": {
+      "bone": "causeway_base",
+      "offset": [
+        -1.72,
+        0.34,
+        0.06
+      ],
+      "purpose": "西侧高于高潮线的干燥蜜金沙岩起点岸台落脚锚点"
+    },
+    "causewayMid": {
+      "bone": "causeway_base",
+      "offset": [
+        0.02,
+        0.206,
+        0.04
+      ],
+      "purpose": "浅滩中段折线沙脊核心灰紫踏石中心挂点"
+    },
+    "bankEnd": {
+      "bone": "causeway_base",
+      "offset": [
+        1.72,
+        0.34,
+        -0.06
+      ],
+      "purpose": "东侧高于高潮线的干燥蜜金沙岩终点岸台落脚锚点"
+    },
+    "tideFoamEdge": {
+      "bone": "foam_lace_south",
+      "offset": [
+        0.0,
+        0.016,
+        -0.18
+      ],
+      "purpose": "前侧动态波浪暖纸白潮沫花边前沿特效与音效参考挂点"
+    }
+  },
+  "states": {
+    "low-tide": {
+      "tideLevel": 0.0,
+      "passable": true,
+      "description": "退潮通路：浅海绿松石纸层与暖白潮沫花边退落至沙洲两侧低位，完整显露干燥蜜金沙脊与灰紫踏石"
+    },
+    "mid-tide": {
+      "tideLevel": 0.5,
+      "passable": false,
+      "description": "半潮临界：海水漫过下层琥珀湿沙裙边并环绕主踏石，通路进入涨潮阻断临界态"
+    },
+    "high-tide": {
+      "tideLevel": 1.0,
+      "passable": false,
+      "description": "涨潮封路：南北浅海纸层与白色泡沫浪边抬升合拢淹没中段沙脊与低踏石，仅首尾高岸台与最高孤礁露顶"
+    }
+  }
+}

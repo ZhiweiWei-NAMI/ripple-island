@@ -1,0 +1,43 @@
+{
+  "schema": "ripple.asset-manifest.v1",
+  "id": "ebb-tide-path",
+  "assetCode": "A081",
+  "elementCode": "E17",
+  "taskNumber": "41",
+  "displayName": "回潮浅滩通路",
+  "island": "moon-shell",
+  "category": "environment-mechanism",
+  "owner": "gemini-collaborator",
+  "license": "Apache-2.0 (100% original procedural TypeScript/Three.js papercraft geometry and tidal kinematics; zero external textures, meshes, or reference pixels embedded)",
+  "sourceUrl": "src/islands/moon-shell/assets/environment/ebb-tide-path",
+  "designReferences": [
+    "docs/asset-assignments-65-zh.md#task-41-A081",
+    "docs/visual-production-spec-v2.1-zh.md",
+    "docs/webgl-contract.md",
+    "docs/world-plans/moon-shell.design.json#wet-pocket",
+    "assets/concept/05-six-location-studies.png (top-center Moon-Shell Island layered honey-gold sandbars, turquoise sea cutouts, scalloped white foam rims & stepping stones; palette/silhouette study only)"
+  ],
+  "verificationStatus": "local-webgl2-headless-rendered-and-audited-awaiting-integration",
+  "triangles": 691,
+  "bones": 7,
+  "materials": 2,
+  "meshes": 5,
+  "drawCalls": 10,
+  "runtimeBytes": 19005,
+  "states": [
+    "low-tide",
+    "mid-tide",
+    "high-tide"
+  ],
+  "sockets": [
+    "ground",
+    "bankStart",
+    "causewayMid",
+    "bankEnd",
+    "tideFoamEdge"
+  ],
+  "boundaryNotes": {
+    "mechanism": "7-bone Moon-Shell tidal shoal causeway prop with elevated dry honey-gold sandstone end banks (y=0.34m, grey-purple corner guard reefs & wooden mooring bollards), two-tier zigzag sandbar spine (y=0.115m/0.176m), 7 flat grey-purple stepping stones + coral starfish, deep-sea teal base bed (y=0.000m), and opposing North/South shallow turquoise sea cutout sheets + scalloped warm-white foam lace driven by setTideState('low-tide'|'mid-tide'|'high-tide'), setTideLevel(0..1), and update(dtSec).",
+    "navigationSeparation": "Read-only getNavigationProxy() exposes passable boolean (true when tideLevel <= 0.45, false when submerged at mid/high tide), waterSurfaceY, clearanceAboveWaterMeters, and local corridor waypoints without mutating external ECS/physics state or embedding damage triggers."
+  }
+}
