@@ -1,0 +1,220 @@
+{
+  "schema": "ripple.webgl-environment-asset.v1",
+  "id": "three-chimes",
+  "assetCode": "A084",
+  "codeTag": "E20",
+  "displayName": "大中小音钟套件",
+  "island": "purple-bell",
+  "category": "environment-mechanism",
+  "coordinateSystem": {
+    "up": "+Y",
+    "forward": "+Z",
+    "right": "+X",
+    "groundY": 0.0,
+    "unit": "meters"
+  },
+  "palette": {
+    "paperWhiteEdge": "#FAF6EE",
+    "pedestalDeepPurple": "#544461",
+    "pedestalMidPurple": "#6D5A7D",
+    "frameBeamPurpleWood": "#7B667B",
+    "frameBeamShade": "#5F4D63",
+    "frameBeamTop": "#968196",
+    "gildedBellLight": "#F0C56D",
+    "gildedBellMid": "#DAA64C",
+    "gildedBellShade": "#B78334",
+    "purpleBellLight": "#856E98",
+    "purpleBellMid": "#6D587F",
+    "purpleBellShade": "#534163",
+    "goldTrimBand": "#F4CA74",
+    "clapperBronze": "#9F7438",
+    "malletWoodHandle": "#7A5D52",
+    "malletCreamHead": "#F6ECDC",
+    "malletRedStripe": "#C85A48",
+    "harmonicGlow": "#FFE194",
+    "telegraphRim": "#FF8826",
+    "hitFlashTint": "#FFFDF7"
+  },
+  "proportions": {
+    "frameSpanX": 2.48,
+    "frameHeightY": 1.92,
+    "pedestalRadius": 0.3,
+    "pedestalHeight": 0.28,
+    "postThickness": 0.16,
+    "beamThicknessY": 0.17,
+    "beamDepthZ": 0.2,
+    "smallChimeX": -0.78,
+    "smallChimeHeight": 0.44,
+    "smallChimeRadius": 0.175,
+    "mediumChimeX": -0.05,
+    "mediumChimeHeight": 0.58,
+    "mediumChimeRadius": 0.245,
+    "largeChimeX": 0.76,
+    "largeChimeHeight": 0.74,
+    "largeChimeRadius": 0.335,
+    "paperEdgeThickness": 0.014
+  },
+  "bones": [
+    {
+      "name": "root_ground",
+      "parent": null,
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "frame_beam",
+      "parent": "root_ground",
+      "position": [
+        0.0,
+        1.84,
+        0.0
+      ]
+    },
+    {
+      "name": "chime_small_pivot",
+      "parent": "frame_beam",
+      "position": [
+        -0.78,
+        -0.08,
+        0.0
+      ]
+    },
+    {
+      "name": "clapper_small",
+      "parent": "chime_small_pivot",
+      "position": [
+        0.0,
+        -0.34,
+        0.0
+      ]
+    },
+    {
+      "name": "chime_medium_pivot",
+      "parent": "frame_beam",
+      "position": [
+        -0.05,
+        -0.08,
+        0.0
+      ]
+    },
+    {
+      "name": "clapper_medium",
+      "parent": "chime_medium_pivot",
+      "position": [
+        0.0,
+        -0.44,
+        0.0
+      ]
+    },
+    {
+      "name": "chime_large_pivot",
+      "parent": "frame_beam",
+      "position": [
+        0.76,
+        -0.08,
+        0.0
+      ]
+    },
+    {
+      "name": "clapper_large",
+      "parent": "chime_large_pivot",
+      "position": [
+        0.0,
+        -0.55,
+        0.0
+      ]
+    }
+  ],
+  "sockets": {
+    "ground": {
+      "bone": "root_ground",
+      "offset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "purpose": "地面安放基准原点"
+    },
+    "beamCenter": {
+      "bone": "frame_beam",
+      "offset": [
+        0.0,
+        0.08,
+        0.0
+      ],
+      "purpose": "门架横梁顶中心挂点"
+    },
+    "chimeSmallMouth": {
+      "bone": "chime_small_pivot",
+      "offset": [
+        0.0,
+        -0.52,
+        0.0
+      ],
+      "purpose": "高音小钟钟口声波锚点"
+    },
+    "chimeMediumMouth": {
+      "bone": "chime_medium_pivot",
+      "offset": [
+        0.0,
+        -0.66,
+        0.0
+      ],
+      "purpose": "中音中钟钟口声波锚点"
+    },
+    "chimeLargeMouth": {
+      "bone": "chime_large_pivot",
+      "offset": [
+        0.0,
+        -0.82,
+        0.0
+      ],
+      "purpose": "低音大钟钟口声波锚点"
+    },
+    "malletRest": {
+      "bone": "root_ground",
+      "offset": [
+        -0.18,
+        0.057,
+        0.46
+      ],
+      "purpose": "地面敲钟木槌陈列挂点"
+    }
+  },
+  "chimePhysics": {
+    "small": {
+      "pitchRank": 3,
+      "pitchLabel": "high",
+      "swingHz": 5.2,
+      "damping": 2.1,
+      "maxSwingRad": 0.34
+    },
+    "medium": {
+      "pitchRank": 2,
+      "pitchLabel": "mid",
+      "swingHz": 3.7,
+      "damping": 1.75,
+      "maxSwingRad": 0.28
+    },
+    "large": {
+      "pitchRank": 1,
+      "pitchLabel": "low",
+      "swingHz": 2.5,
+      "damping": 1.45,
+      "maxSwingRad": 0.23
+    }
+  },
+  "navigationProxy": {
+    "passableUnderBeam": false,
+    "footprintBox": {
+      "minX": -1.56,
+      "maxX": 1.56,
+      "minZ": -0.34,
+      "maxZ": 0.34,
+      "height": 1.98
+    }
+  }
+}

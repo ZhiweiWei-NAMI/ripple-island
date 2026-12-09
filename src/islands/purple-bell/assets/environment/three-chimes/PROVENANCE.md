@@ -1,0 +1,8 @@
+# Provenance & Zero-Infringement Declaration — A084 E20 大中小音钟套件 (`three-chimes`)
+
+- **Asset ID**: `A084` (`E20`, `three-chimes`)
+- **Target Path**: `src/islands/purple-bell/assets/environment/three-chimes/`
+- **Authoring Method**: 100% original procedural TypeScript / Three.js faceted papercraft geometry (`ThreeChimesProp.ts`) and declarative JSON parameters (`asset.json`).
+- **Visual Design Grounding**: Modeled directly after project-owned Purple Bell Island visual specs (`docs/visual-production-spec-v2.1-zh.md`, `11-interaction-states.png` bottom-right three-bell gantry + striped striker mallet resting flush on `y = 0`, and `05-six-location-studies.png` top-right). Strictly enforces V2.1 non-textual pitch encoding: Small (6-sided, 1 gold band, 1 lintel pitch pip, slender high-pitch silhouette), Medium (7-sided, 2 gold bands, 2 lintel pitch pips, mid-pitch silhouette), and Large (8-sided, 3 gold bands, 3 lintel pitch pips, broad low-pitch silhouette), each with an independent swing pivot bone and phase-lagged clapper bone. Zero external `.glb`/`.blend` files, textures, or reference images are embedded.
+- **Gameplay Boundary Compliance**: Pure articulated visual prop & read-only footprint proxy (`getNavigationProxy()`). Exposes `strikeChime('small' | 'medium' | 'large')`, `setStaticPose(...)`, `setTheme('gilded-bronze' | 'purple-bronze')`, `setMalletVisible(boolean)`, `setFacingYaw` / `getFacingYaw`, and game-driven `setTelegraph` / `setHitFlash` uniforms (defaulting to `0`). Contains zero puzzle order evaluation, audio playback side effects, save mutation, or world-space root drift.
+- **License**: Apache-2.0 (compatible with repository baseline).

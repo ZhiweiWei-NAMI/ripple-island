@@ -1,0 +1,31 @@
+{
+  "schema": "ripple.asset-manifest.v1",
+  "id": "resonance-pillar",
+  "assetCode": "A083",
+  "codeTag": "E19",
+  "displayName": "共振柱",
+  "island": "purple-bell",
+  "category": "environment-mechanism",
+  "owner": "task-42",
+  "license": "Apache-2.0",
+  "sourceUrl": "src/islands/purple-bell/assets/environment/resonance-pillar",
+  "verificationStatus": "webgl2-headless-verified",
+  "triangles": 456,
+  "bones": 4,
+  "materials": 2,
+  "meshes": 4,
+  "drawCalls": 8,
+  "runtimeBytes": 15587,
+  "states": [
+    "dormant",
+    "primed",
+    "resonating"
+  ],
+  "sockets": [
+    "ground",
+    "pillarBase",
+    "resonanceCore",
+    "waveEmitFront",
+    "capitalTop"
+  ]
+}

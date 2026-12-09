@@ -1,0 +1,38 @@
+{
+  "schema": "ripple.asset-manifest.v1",
+  "id": "three-chimes",
+  "assetCode": "A084",
+  "codeTag": "E20",
+  "displayName": "大中小音钟套件",
+  "island": "purple-bell",
+  "category": "environment-mechanism",
+  "owner": "task-42",
+  "license": "Apache-2.0",
+  "sourceUrl": "src/islands/purple-bell/assets/environment/three-chimes",
+  "verificationStatus": "webgl2-headless-verified",
+  "triangles": 944,
+  "bones": 8,
+  "materials": 2,
+  "meshes": 9,
+  "drawCalls": 14,
+  "runtimeBytes": 18760,
+  "states": [
+    "rest",
+    "small-ringing",
+    "medium-ringing",
+    "large-ringing",
+    "chord-all"
+  ],
+  "themes": [
+    "gilded-bronze",
+    "purple-bronze"
+  ],
+  "sockets": [
+    "ground",
+    "beamCenter",
+    "chimeSmallMouth",
+    "chimeMediumMouth",
+    "chimeLargeMouth",
+    "malletRest"
+  ]
+}

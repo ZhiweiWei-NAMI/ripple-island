@@ -1,0 +1,155 @@
+{
+  "schema": "ripple.webgl-environment-asset.v1",
+  "id": "resonance-pillar",
+  "assetCode": "A083",
+  "codeTag": "E19",
+  "displayName": "共振柱",
+  "island": "purple-bell",
+  "category": "environment-mechanism",
+  "coordinateSystem": {
+    "up": "+Y",
+    "forward": "+Z",
+    "right": "+X",
+    "groundY": 0.0,
+    "unit": "meters"
+  },
+  "palette": {
+    "paperWhiteEdge": "#FAF6EE",
+    "plinthDeepPurple": "#544461",
+    "plinthMidPurple": "#685578",
+    "shaftLightPurple": "#9380A3",
+    "shaftMidPurple": "#7C688A",
+    "shaftShadePurple": "#625071",
+    "bronzeClaspBright": "#E2B76B",
+    "bronzeClaspDark": "#B58842",
+    "grooveDormant": "#43354F",
+    "grooveResonantGold": "#FFD479",
+    "grooveResonantCyan": "#7FE3DF",
+    "telegraphRim": "#FF8826",
+    "hitFlashTint": "#FFFDF7"
+  },
+  "proportions": {
+    "totalHeight": 1.98,
+    "plinthOuterRadius": 0.44,
+    "plinthLowerHeight": 0.16,
+    "plinthUpperRadius": 0.36,
+    "plinthUpperHeight": 0.14,
+    "shaftRadius": 0.27,
+    "shaftHeight": 1.32,
+    "collarRadius": 0.325,
+    "collarHeight": 0.1,
+    "capitalLowerRadius": 0.37,
+    "capitalUpperRadius": 0.43,
+    "capitalHeight": 0.34,
+    "paperEdgeThickness": 0.016
+  },
+  "bones": [
+    {
+      "name": "root_ground",
+      "parent": null,
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "shaft_body",
+      "parent": "root_ground",
+      "position": [
+        0.0,
+        0.3,
+        0.0
+      ]
+    },
+    {
+      "name": "collar_ring",
+      "parent": "shaft_body",
+      "position": [
+        0.0,
+        0.96,
+        0.0
+      ]
+    },
+    {
+      "name": "capital_crown",
+      "parent": "shaft_body",
+      "position": [
+        0.0,
+        1.32,
+        0.0
+      ]
+    }
+  ],
+  "sockets": {
+    "ground": {
+      "bone": "root_ground",
+      "offset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "purpose": "地面安放接触原点"
+    },
+    "pillarBase": {
+      "bone": "root_ground",
+      "offset": [
+        0.0,
+        0.3,
+        0.0
+      ],
+      "purpose": "柱础上沿锚点"
+    },
+    "resonanceCore": {
+      "bone": "collar_ring",
+      "offset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "purpose": "音叉共鸣核心挂点"
+    },
+    "waveEmitFront": {
+      "bone": "collar_ring",
+      "offset": [
+        0.0,
+        0.0,
+        0.33
+      ],
+      "purpose": "正面音波反馈发射点"
+    },
+    "capitalTop": {
+      "bone": "capital_crown",
+      "offset": [
+        0.0,
+        0.34,
+        0.0
+      ],
+      "purpose": "柱头顶面承重/过梁锚点"
+    }
+  },
+  "states": {
+    "dormant": {
+      "resonance": 0.0,
+      "vibrationAmp": 0.0,
+      "vibrationHz": 0.0
+    },
+    "primed": {
+      "resonance": 0.42,
+      "vibrationAmp": 0.004,
+      "vibrationHz": 5.5
+    },
+    "resonating": {
+      "resonance": 1.0,
+      "vibrationAmp": 0.011,
+      "vibrationHz": 9.0
+    }
+  },
+  "navigationProxy": {
+    "shape": "octagon-cylinder",
+    "passable": false,
+    "blocksLineOfSight": true,
+    "radius": 0.45,
+    "height": 1.98
+  }
+}
