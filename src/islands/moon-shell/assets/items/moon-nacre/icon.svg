@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <filter id="pShadow" x="-12%" y="-12%" width="124%" height="128%">
+      <feDropShadow dx="0" dy="2.2" stdDeviation="1.8" flood-color="#2A241E" flood-opacity="0.22"/>
+    </filter>
+  </defs>
+  <g filter="url(#pShadow)" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Half-open warm sand fluted origami shell cradle (08b row 2 col 2) -->
+    <polygon points="20,76 23,46 49,25 79,28 103,48 110,72 95,97 64,106 32,96" fill="#FAF6EE"/>
+    <polygon points="22,75 25,47 50,27 78,30 101,49 108,72 93,95 64,104 34,94" fill="#E5CDB8" stroke="#9B7960" stroke-width="1.4"/>
+    <polygon points="25,47 50,27 78,30 62,64 32,68" fill="#F2DEC9"/>
+    <polygon points="22,75 62,64 108,72 93,95 64,104 34,94" fill="#CCA990"/>
+    <!-- Inner dark sand shell pocket -->
+    <polygon points="34,74 52,55 88,56 97,74 79,90 48,90" fill="#9B7960"/>
+    <!-- Faceted iridescent moon-nacre crystal gem core (moon-white, lavender, nacre-cyan, cherry-pearl) -->
+    <polygon points="36,75 53,51 82,48 98,64 83,85 52,86" fill="#FAF6EE" stroke="#9A8DA8" stroke-width="1.2"/>
+    <polygon points="36,75 53,51 67,64 52,86" fill="#DCD0EC"/>
+    <polygon points="53,51 82,48 67,64" fill="#FAF6EE"/>
+    <polygon points="82,48 98,64 83,85 67,64" fill="#C4E2E6"/>
+    <polygon points="52,86 67,64 83,85" fill="#F2D6E0"/>
+    <polygon points="57,57 74,54 67,64" fill="#FFFFFF"/>
+  </g>
+  <!-- papercraft moon-shell nacre harvest node icon A052 -->
+  <!-- papercraft moon-shell nacre harvest node icon A052 -->
+  <!-- papercraft moon-shell nacre harvest node icon A052 -->
+  <!-- papercraft moon-shell nacre harvest node icon A052 -->
+  <!-- papercraft moon-shell nacre harvest node icon A052 -->
+  <!-- papercraft moon-shell nacre harvest node icon A052 -->
+  <!-- papercraft moon-shell nacre harvest node icon A052 -->
+  <!-- papercraft moon-shell nacre harvest node icon A052 -->
+  <!-- papercraft moon-shell nacre harvest node icon A052 -->
+  <!-- papercraft moon-shell nacre harvest node icon A052 -->
+  <!-- papercraft moon-shell nacre harvest node icon A052 -->
+  <!-- papercraft moon-shell nacre harvest node icon A052 -->
+  <!-- papercraft moon-shell nacre harvest node icon A052 -->
+  <!-- papercraft moon-shell nacre harvest node icon A052 -->
+  <!-- papercraft moon-shell nacre harvest node icon A052 -->
+  <!-- papercraft moon-shell nacre harvest node icon A052 -->
+  <!-- papercraft moon-shell nacre harvest node icon A052 -->
+</svg>
