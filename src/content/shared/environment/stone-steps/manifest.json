@@ -1,0 +1,75 @@
+{
+  "schema": "ripple.asset-manifest.v1",
+  "id": "stone-steps",
+  "assetId": "A070",
+  "code": "E06",
+  "displayName": "石阶",
+  "island": "shared",
+  "category": "environment",
+  "owner": "gemini-collaborator",
+  "license": "Apache-2.0 (100% original procedural TypeScript/Three.js geometry; zero external textures, meshes, or reference pixels embedded)",
+  "sourceUrl": "https://github.com/ZhiweiWei-NAMI/ripple-island/tree/main/src/content/shared/environment/stone-steps",
+  "designReferences": [
+    "docs/asset-assignments-65-zh.md#A070",
+    "docs/visual-production-spec-v2.1-zh.md",
+    "docs/webgl-asset-production-zh.md",
+    "assets/concept/05-six-location-studies.png (visual proportion & palette study only; not embedded)",
+    "assets/concept/11-interaction-states.png (visual proportion & palette study only; not embedded)"
+  ],
+  "verificationStatus": "local-webgl2-verified-2026-12-09",
+  "triangles": 544,
+  "trianglesByVariant": {
+    "straight-flight-6": 544,
+    "wide-plaza-steps-4": 440,
+    "corner-landing-steps": 584
+  },
+  "trianglesByVariantAndState": {
+    "straight-flight-6": {
+      "standard": 544,
+      "moss-crevice": 586,
+      "shortcut-retracted": 544
+    },
+    "wide-plaza-steps-4": {
+      "standard": 440,
+      "moss-crevice": 482,
+      "shortcut-retracted": 440
+    },
+    "corner-landing-steps": {
+      "standard": 584,
+      "moss-crevice": 626,
+      "shortcut-retracted": 584
+    }
+  },
+  "bones": 0,
+  "materials": 2,
+  "runtimeBytes": 23109,
+  "variants": [
+    "straight-flight-6",
+    "wide-plaza-steps-4",
+    "corner-landing-steps"
+  ],
+  "themes": [
+    "morning-moss",
+    "moon-shell",
+    "purple-bell",
+    "red-maple",
+    "wind-lantern",
+    "lighthouse-center"
+  ],
+  "states": [
+    "standard",
+    "moss-crevice",
+    "shortcut-retracted"
+  ],
+  "anchors": [
+    "bottomEntry",
+    "topExit",
+    "midLanding",
+    "curbLeft",
+    "curbRight"
+  ],
+  "boundaryNotes": {
+    "geometryAndMaterials": "100% procedural Three.js BufferGeometry in metres (XZ horizontal plane, +Y up, base flush at y = 0, 0 open boundary edges, 0 non-manifold edges, 0 coplanar overlaps). Single merged THREE.Mesh with 2 material groups (vertex-colored flat-shaded watertight ashlar stone blocks, recessed mortar beds, stepped cheek curbs, and forward-offset proud entry piers + crisp #FAF6EE warm paper-white front nosing lips and curb trims), strictly THREE.FrontSide with paperAmbientFloor 0.30 and unique customProgramCacheKey values (2 Draw Calls per single flight; 2 Draw Calls total for multi-flight batches via createStoneStepsBatch InstancedMesh).",
+    "worldTransformSafety": "setState('shortcut-retracted') folds only the internal step geometry into a grounded low plinth (minY = 0) and updates getNavCollisionProxy() climbableRamps without mutating root.position or world-level gameplay state."
+  }
+}
