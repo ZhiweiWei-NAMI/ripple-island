@@ -1,0 +1,53 @@
+{
+  "schema": "ripple.asset-manifest.v1",
+  "id": "crab-king",
+  "displayName": "潮壳王·拍浪蟹",
+  "island": "moon-shell",
+  "category": "boss",
+  "owner": "gemini-task-07",
+  "license": "Apache-2.0 (100% original procedural TypeScript/Three.js geometry; zero external textures, meshes, or reference pixels embedded)",
+  "sourceUrl": "https://github.com/ZhiweiWei-NAMI/ripple-island/tree/main/src/islands/moon-shell/actors/crab-king",
+  "designReferences": [
+    "docs/asset-assignments-65-zh.md#task-07-A013",
+    "docs/visual-production-spec-v2.1-zh.md",
+    "docs/webgl-asset-production-zh.md",
+    "docs/world-plans/moon-shell.design.json#crabking",
+    "assets/concept/04-five-boss-encounters.png (visual silhouette & weak-point study only; not embedded)"
+  ],
+  "verificationStatus": "local-webgl2-audited-awaiting-dario-game-html-integration",
+  "triangles": 2004,
+  "bones": 26,
+  "materials": 3,
+  "runtimeBytes": 38184,
+  "clips": [
+    "idle",
+    "move",
+    "turn",
+    "charge",
+    "attack",
+    "charge2",
+    "attack2",
+    "guardBreak",
+    "hit",
+    "recover",
+    "defeat"
+  ],
+  "sockets": [
+    "ground",
+    "centerMass",
+    "chestHit",
+    "headTop",
+    "weakPoint",
+    "clawTipL",
+    "clawTipR",
+    "mouthFront",
+    "soleFrontL",
+    "soleFrontR",
+    "soleBackL",
+    "soleBackR"
+  ],
+  "boundaryNotes": {
+    "motion": "Articulated 26-bone papercraft Boss rig featuring a wide flattened hexagonal honey-sand layered carapace with 10 anterolateral sawtooth spines, angry V-brow & recessed obsidian eyes, chevron buccal plates, asymmetric 4-jointed serrated ivory-toothed chelipeds, 6 articulated walking legs grounded at y=0, and rear-hinged shell opening to expose the amber-nacre weak-point core on guardBreak.",
+    "combatSeparation": "Zero hardcoded damage, hitboxes, world-space root translation, ground telegraph decals, or internal state machine jumps; uTelegraph and uHitFlash default to 0 and are strictly driven by the game engine via setSurfaceFeedback() / setTelegraph() / setHitFlash()."
+  }
+}

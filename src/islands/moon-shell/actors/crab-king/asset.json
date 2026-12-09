@@ -1,0 +1,235 @@
+{
+  "schema": "ripple.webgl-actor-asset.v1",
+  "id": "crab-king",
+  "displayName": "潮壳王·拍浪蟹",
+  "island": "moon-shell",
+  "category": "boss",
+  "coordinateSystem": {
+    "up": "+Y",
+    "forward": "+Z",
+    "right": "+X",
+    "groundY": 0,
+    "unit": "meter"
+  },
+  "palette": {
+    "paperWhiteEdge": "#FAF6EE",
+    "carapaceTopLight": "#EFE0BA",
+    "carapaceMidSand": "#DEC188",
+    "carapaceWarmTan": "#C7A267",
+    "carapaceShade": "#9C7946",
+    "dorsalRidgeCream": "#F5E9CC",
+    "underbellyPlastron": "#B8935D",
+    "seamCreaseDark": "#4D3A27",
+    "clawArmTan": "#C9A166",
+    "clawCuffShade": "#A7804B",
+    "clawPalmLight": "#E4C792",
+    "clawBladeIvory": "#FAF5E8",
+    "legUpperTan": "#C39B61",
+    "legLowerShade": "#9B7643",
+    "legTipIvory": "#F3E6CA",
+    "eyeObsidian": "#231D1B",
+    "eyeBrowRidge": "#B99258",
+    "weakCoreAmber": "#FFAE42",
+    "weakCoreNacre": "#FFF0B8",
+    "telegraphRim": "#FF8826",
+    "hitFlashTint": "#FFFDF7"
+  },
+  "proportions": {
+    "chassisRestY": 0.235,
+    "carapaceHalfWidth": 0.575,
+    "carapaceHalfDepth": 0.365,
+    "carapaceDomeHeight": 0.235,
+    "paperEdgeThickness": 0.014,
+    "marginalTeethPerSide": 5,
+    "leftClawScale": 0.96,
+    "rightClawScale": 1.08,
+    "legSpanHalfWidth": 0.76
+  },
+  "bones": [
+    { "name": "root_ground", "parent": null, "position": [0.0, 0.0, 0.0] },
+    { "name": "body_chassis", "parent": "root_ground", "position": [0.0, 0.235, 0.0] },
+    { "name": "thorax_core", "parent": "body_chassis", "position": [0.0, 0.0, 0.0] },
+    { "name": "carapace_hinge", "parent": "thorax_core", "position": [0.0, 0.085, -0.285] },
+    { "name": "mouth_plate", "parent": "thorax_core", "position": [0.0, -0.025, 0.315] },
+    { "name": "weak_core", "parent": "thorax_core", "position": [0.0, 0.075, -0.015] },
+    { "name": "shoulder_l", "parent": "thorax_core", "position": [-0.34, -0.005, 0.205] },
+    { "name": "elbow_l", "parent": "shoulder_l", "position": [-0.19, -0.01, 0.165] },
+    { "name": "claw_palm_l", "parent": "elbow_l", "position": [-0.045, -0.02, 0.215] },
+    { "name": "claw_dactyl_l", "parent": "claw_palm_l", "position": [0.068, 0.022, 0.115] },
+    { "name": "shoulder_r", "parent": "thorax_core", "position": [0.35, -0.005, 0.21] },
+    { "name": "elbow_r", "parent": "shoulder_r", "position": [0.205, -0.01, 0.175] },
+    { "name": "claw_palm_r", "parent": "elbow_r", "position": [0.05, -0.022, 0.23] },
+    { "name": "claw_dactyl_r", "parent": "claw_palm_r", "position": [-0.074, 0.024, 0.125] },
+    { "name": "leg1_thigh_l", "parent": "body_chassis", "position": [-0.39, -0.035, 0.11] },
+    { "name": "leg1_shin_l", "parent": "leg1_thigh_l", "position": [-0.21, 0.015, 0.07] },
+    { "name": "leg2_thigh_l", "parent": "body_chassis", "position": [-0.42, -0.035, -0.03] },
+    { "name": "leg2_shin_l", "parent": "leg2_thigh_l", "position": [-0.225, 0.015, -0.01] },
+    { "name": "leg3_thigh_l", "parent": "body_chassis", "position": [-0.36, -0.035, -0.17] },
+    { "name": "leg3_shin_l", "parent": "leg3_thigh_l", "position": [-0.195, 0.015, -0.085] },
+    { "name": "leg1_thigh_r", "parent": "body_chassis", "position": [0.39, -0.035, 0.11] },
+    { "name": "leg1_shin_r", "parent": "leg1_thigh_r", "position": [0.21, 0.015, 0.07] },
+    { "name": "leg2_thigh_r", "parent": "body_chassis", "position": [0.42, -0.035, -0.03] },
+    { "name": "leg2_shin_r", "parent": "leg2_thigh_r", "position": [0.225, 0.015, -0.01] },
+    { "name": "leg3_thigh_r", "parent": "body_chassis", "position": [0.36, -0.035, -0.17] },
+    { "name": "leg3_shin_r", "parent": "leg3_thigh_r", "position": [0.195, 0.015, -0.085] }
+  ],
+  "sockets": {
+    "ground": {
+      "bone": "root_ground",
+      "offset": [0.0, 0.0, 0.0],
+      "purpose": "稳定的世界地面脚底锚点"
+    },
+    "centerMass": {
+      "bone": "thorax_core",
+      "offset": [0.0, 0.08, 0.0],
+      "purpose": "Boss 锁定与体积中心参考点"
+    },
+    "chestHit": {
+      "bone": "mouth_plate",
+      "offset": [0.0, 0.04, 0.06],
+      "purpose": "正面受击闪白与碎纸反馈挂点"
+    },
+    "headTop": {
+      "bone": "carapace_hinge",
+      "offset": [0.0, 0.24, 0.28],
+      "purpose": "头顶状态与 Boss 指示挂点"
+    },
+    "weakPoint": {
+      "bone": "weak_core",
+      "offset": [0.0, 0.09, 0.02],
+      "purpose": "破防掀壳后暴露的琥珀弱点核命中挂点"
+    },
+    "clawTipL": {
+      "bone": "claw_palm_l",
+      "offset": [0.11, -0.01, 0.30],
+      "purpose": "左侧剪螯尖端拍浪与挥击特效挂点"
+    },
+    "clawTipR": {
+      "bone": "claw_palm_r",
+      "offset": [-0.12, -0.01, 0.32],
+      "purpose": "右侧重螯尖端拍浪与挥击特效挂点"
+    },
+    "mouthFront": {
+      "bone": "mouth_plate",
+      "offset": [0.0, -0.01, 0.05],
+      "purpose": "口器泡沫与呼吸水汽挂点"
+    },
+    "soleFrontL": {
+      "bone": "leg1_shin_l",
+      "offset": [-0.11, -0.215, 0.04],
+      "purpose": "左前步足尖触地参考点"
+    },
+    "soleFrontR": {
+      "bone": "leg1_shin_r",
+      "offset": [0.11, -0.215, 0.04],
+      "purpose": "右前步足尖触地参考点"
+    },
+    "soleBackL": {
+      "bone": "leg3_shin_l",
+      "offset": [-0.10, -0.215, -0.04],
+      "purpose": "左后步足尖触地参考点"
+    },
+    "soleBackR": {
+      "bone": "leg3_shin_r",
+      "offset": [0.10, -0.215, -0.04],
+      "purpose": "右后步足尖触地参考点"
+    }
+  },
+  "clips": {
+    "idle": {
+      "durationSec": 1.6,
+      "loop": true,
+      "breathAmp": 0.020,
+      "clawSwayRad": 0.065,
+      "pincerIdleRad": 0.09,
+      "mouthPulseRad": 0.05
+    },
+    "move": {
+      "durationSec": 0.76,
+      "loop": true,
+      "bobAmp": 0.022,
+      "rollAmpRad": 0.05,
+      "legLiftRad": 0.28,
+      "legSwingRad": 0.24,
+      "suggestedSidestepMeters": 0.95
+    },
+    "turn": {
+      "durationSec": 0.56,
+      "loop": false,
+      "liftHeight": 0.032,
+      "bankTiltRad": 0.09,
+      "legStepRad": 0.24
+    },
+    "charge": {
+      "durationSec": 0.82,
+      "loop": false,
+      "rearBackPitchRad": -0.22,
+      "chassisLiftY": 0.055,
+      "clawRaisePitchRad": -0.76,
+      "clawSpreadYawRad": 0.40,
+      "pincerOpenRad": 0.56,
+      "tremorHz": 22.0,
+      "tremorAmp": 0.008
+    },
+    "attack": {
+      "durationSec": 0.72,
+      "loop": false,
+      "slamPhaseEnd": 0.42,
+      "slamDropY": -0.022,
+      "slamForwardPitchRad": 0.085,
+      "clawSlamPitchRad": 0.095,
+      "pincerSnapRad": 0.04
+    },
+    "charge2": {
+      "durationSec": 0.74,
+      "loop": false,
+      "crouchDropY": -0.024,
+      "windupYawRad": -0.28,
+      "clawWideYawRad": 0.62,
+      "pincerOpenRad": 0.62,
+      "tremorHz": 20.0,
+      "tremorAmp": 0.007
+    },
+    "attack2": {
+      "durationSec": 0.88,
+      "loop": false,
+      "firstSlashEnd": 0.46,
+      "secondSlashEnd": 0.84,
+      "torsoTwistYawRad": 0.34,
+      "clawSweepYawRad": 0.76,
+      "pincerSnapRad": 0.02
+    },
+    "guardBreak": {
+      "durationSec": 1.1,
+      "loop": false,
+      "collapseDropY": -0.028,
+      "shellOpenPitchRad": -0.72,
+      "weakCoreLiftY": 0.095,
+      "clawSplayYawRad": 0.56,
+      "clawDroopPitchRad": 0.12
+    },
+    "hit": {
+      "durationSec": 0.48,
+      "loop": false,
+      "recoilPitchRad": -0.24,
+      "recoilYawRad": 0.18,
+      "recoilRollRad": 0.11,
+      "recoilLiftY": 0.03
+    },
+    "recover": {
+      "durationSec": 0.68,
+      "loop": false,
+      "dampingHz": 5.0,
+      "dampingDecay": 4.2,
+      "initialShellOpenRad": -0.32
+    },
+    "defeat": {
+      "durationSec": 0.92,
+      "loop": false,
+      "collapseDropY": -0.068,
+      "shellAjarPitchRad": -0.22,
+      "clawFlatYawRad": 0.64,
+      "legSplayRad": 0.30
+    }
+  }
+}
