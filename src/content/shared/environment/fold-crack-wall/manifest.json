@@ -1,0 +1,48 @@
+{
+  "schema": "ripple.asset-manifest.v1",
+  "id": "fold-crack-wall",
+  "assetCode": "A077",
+  "moduleCode": "E13",
+  "taskNumber": "39",
+  "displayName": "可碎裂假墙",
+  "island": "shared",
+  "category": "environment-mechanism",
+  "owner": "gemini-collaborator",
+  "license": "Apache-2.0 (100% original procedural TypeScript/Three.js papercraft geometry, hinge kinematics, and navigation proxy; zero external textures, meshes, or reference pixels embedded)",
+  "sourceUrl": "src/content/shared/environment/fold-crack-wall",
+  "designReferences": [
+    "docs/visual-production-spec-v2.1-zh.md",
+    "docs/webgl-asset-production-zh.md",
+    "docs/asset-assignments-65-zh.md (Task 39 A077 E13)",
+    "assets/concept/11-interaction-states.png (bottom-left intact branched-crack purple rock wall -> breached arch corridor & flanking rubble; silhouette & palette study only, not embedded)",
+    "assets/concept/05-six-location-studies.png (top-right Purple Bell glowing cracked rock wall; silhouette & palette study only, not embedded)"
+  ],
+  "verificationStatus": "local-webgl2-headless-rendered-and-audited-awaiting-dario-game-html-integration",
+  "triangles": 566,
+  "bones": 8,
+  "materials": 2,
+  "meshes": 7,
+  "drawCalls": 13,
+  "runtimeBytes": 26388,
+  "themes": [
+    "purple-stone",
+    "origami-vellum",
+    "moss-rock"
+  ],
+  "states": [
+    "intact",
+    "cracked",
+    "breached"
+  ],
+  "sockets": [
+    "ground",
+    "crackCenter",
+    "passageEntry",
+    "passageExit",
+    "archCrown"
+  ],
+  "boundaryNotes": {
+    "mechanism": "8-bone articulated papercraft breakable cliff-arch wall with stepped sunlit crown, deep dark cave-arch reveal (aFeedbackMask=0.0), front & back branched Y-fold crack seams + #FAF6EE cut edges, warm amber inner fissure core in cracked state, and 5 polygonal origami rock shards that hinge outward into flanking ground rubble piles (worldY >= 0.004m across all progress in [0, 1]) to expose the central walkable archway.",
+    "gameplaySeparation": "Zero built-in skill collision, explosion triggers, or damage logic. Read-only getNavigationProxy() reports sealed barrier vs. flanking pillar+rubble blockers and open central corridor; uTelegraph and uHitFlash default strictly to 0."
+  }
+}

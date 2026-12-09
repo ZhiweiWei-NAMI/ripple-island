@@ -1,0 +1,42 @@
+{
+  "schema": "ripple.asset-manifest.v1",
+  "id": "waterfall-entry",
+  "assetCode": "A078",
+  "moduleCode": "E14",
+  "taskNumber": "39",
+  "displayName": "瀑布与水帘入口",
+  "island": "morning-moss",
+  "category": "environment-mechanism",
+  "owner": "gemini-collaborator",
+  "license": "Apache-2.0 (100% original procedural TypeScript/Three.js papercraft cliff-arch, skinned origami water curtain, foam geometry, and navigation proxy; zero external textures, meshes, or reference pixels embedded)",
+  "sourceUrl": "src/islands/morning-moss/assets/environment/waterfall-entry",
+  "designReferences": [
+    "docs/visual-production-spec-v2.1-zh.md",
+    "docs/webgl-asset-production-zh.md",
+    "docs/asset-assignments-65-zh.md (Task 39 A078 E14)",
+    "assets/concept/11-interaction-states.png (bottom-center mossy coastal cliff + cyan/white origami waterfall curtain & white foam clouds -> curtain parted left revealing hidden four-leaf clover alcove; silhouette & palette study only, not embedded)",
+    "assets/concept/05-six-location-studies.png (top-left Morning Moss waterfall cave arch & plunge pool; silhouette & palette study only, not embedded)"
+  ],
+  "verificationStatus": "local-webgl2-headless-rendered-and-audited-awaiting-dario-game-html-integration",
+  "triangles": 843,
+  "bones": 10,
+  "materials": 2,
+  "meshes": 5,
+  "drawCalls": 10,
+  "runtimeBytes": 29198,
+  "states": [
+    "closed",
+    "parted"
+  ],
+  "sockets": [
+    "ground",
+    "waterfallCrest",
+    "splashFoam",
+    "caveEntry",
+    "hiddenAlcove"
+  ],
+  "boundaryNotes": {
+    "mechanism": "10-bone articulated Morning Moss coastal cliff archway with hanging green moss turf drip skirts (#6FA86E/#4A7A4E + #FAF6EE cut edges), shallow turquoise plunge pool with cut-paper current ripples, recessed dark secret cave alcove (aFeedbackMask=0.0) with dry mossy pedestal & toggleable 4-leaf papercraft clover emblem, 4-strip layered cyan/teal/white (#58B4C4/#7FD0DC/#2E7D8F/#FAF6EE) SkinnedMesh origami waterfall curtain that parts diagonally left on setCurtainState('parted') / setPartProgress(1), and breathing rounded-arc white cut-paper splash foam clouds.",
+    "gameplaySeparation": "Zero built-in reward grant, trigger collision, or physics side effects. Read-only getNavigationProxy() reports cliff blockers, closed vs. left-diverted curtain blocker, and open secret-alcove corridor; uTelegraph and uHitFlash default strictly to 0."
+  }
+}

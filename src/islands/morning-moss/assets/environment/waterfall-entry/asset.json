@@ -1,0 +1,215 @@
+{
+  "schema": "ripple.environment-prop.v1",
+  "id": "waterfall-entry",
+  "assetCode": "A078",
+  "moduleCode": "E14",
+  "taskNumber": "39",
+  "displayName": "瀑布与水帘入口",
+  "island": "morning-moss",
+  "category": "environment-mechanism",
+  "coordinateSystem": {
+    "up": "+Y",
+    "forward": "+Z",
+    "right": "+X",
+    "groundY": 0,
+    "unit": "meter"
+  },
+  "palette": {
+    "cliffRockLight": "#A88F9C",
+    "cliffRockPrimary": "#85707F",
+    "cliffRockMid": "#6D5969",
+    "cliffRockShadow": "#544353",
+    "mossSunlit": "#8DB460",
+    "mossPrimary": "#6FA86E",
+    "mossDeep": "#4A7A4E",
+    "leafLight": "#96BA5B",
+    "leafDark": "#598347",
+    "caveVoid": "#261E2A",
+    "caveInnerWall": "#392D3D",
+    "alcoveFloor": "#87965F",
+    "alcovePedestal": "#6B7A4B",
+    "cloverLeafLight": "#A3C653",
+    "cloverLeafShade": "#7EA33D",
+    "cloverStem": "#557742",
+    "waterCyanMid": "#58B4C4",
+    "waterCyanLight": "#7FD0DC",
+    "waterTealDeep": "#2E7D8F",
+    "paperWhiteEdge": "#FAF6EE",
+    "foamWhite": "#FAF6EE",
+    "foamShadow": "#CFEAF0",
+    "poolTurquoise": "#54B0C0",
+    "poolDeep": "#37899B",
+    "shoreSand": "#9FAD73",
+    "shoreSide": "#7E8D58",
+    "telegraphRim": "#FF8826",
+    "hitFlashTint": "#FFFDF7"
+  },
+  "proportions": {
+    "cliffWidth": 2.58,
+    "cliffHeight": 2.22,
+    "cliffDepth": 1.82,
+    "archWidth": 1.04,
+    "archApexY": 1.54,
+    "alcoveDepth": 0.78,
+    "curtainTopY": 1.84,
+    "curtainFootY": 0.056,
+    "curtainClosedWidth": 0.98,
+    "curtainThickness": 0.048,
+    "poolSurfaceY": 0.054,
+    "minGroundClearanceY": 0.004
+  },
+  "bones": [
+    {
+      "name": "root_ground",
+      "parent": null,
+      "position": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "cliff_arch",
+      "parent": "root_ground",
+      "position": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "alcove_secret",
+      "parent": "cliff_arch",
+      "position": [
+        0.2,
+        0.11,
+        -0.24
+      ]
+    },
+    {
+      "name": "curtain_crest",
+      "parent": "cliff_arch",
+      "position": [
+        -0.03,
+        1.84,
+        0.16
+      ]
+    },
+    {
+      "name": "curtain_knee_l",
+      "parent": "cliff_arch",
+      "position": [
+        -0.46,
+        1.04,
+        0.3
+      ]
+    },
+    {
+      "name": "curtain_knee_r",
+      "parent": "cliff_arch",
+      "position": [
+        0.46,
+        1.04,
+        0.3
+      ]
+    },
+    {
+      "name": "curtain_foot_l",
+      "parent": "cliff_arch",
+      "position": [
+        -0.5,
+        0.056,
+        0.44
+      ]
+    },
+    {
+      "name": "curtain_foot_r",
+      "parent": "cliff_arch",
+      "position": [
+        0.46,
+        0.056,
+        0.44
+      ]
+    },
+    {
+      "name": "foam_left",
+      "parent": "root_ground",
+      "position": [
+        -0.38,
+        0.054,
+        0.54
+      ]
+    },
+    {
+      "name": "foam_right",
+      "parent": "root_ground",
+      "position": [
+        0.18,
+        0.054,
+        0.52
+      ]
+    }
+  ],
+  "sockets": {
+    "ground": {
+      "bone": "root_ground",
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "purpose": "World ground origin anchor at y=0"
+    },
+    "waterfallCrest": {
+      "bone": "curtain_crest",
+      "offset": [
+        0,
+        0.02,
+        0.04
+      ],
+      "purpose": "Upper waterfall lip & mist VFX anchor"
+    },
+    "splashFoam": {
+      "bone": "foam_left",
+      "offset": [
+        0.08,
+        0.12,
+        0.08
+      ],
+      "purpose": "Plunge pool cut-paper foam cloud & water splash audio/VFX anchor"
+    },
+    "caveEntry": {
+      "bone": "cliff_arch",
+      "offset": [
+        0.12,
+        0.06,
+        0.34
+      ],
+      "purpose": "Front entrance threshold of the waterfall cave mouth"
+    },
+    "hiddenAlcove": {
+      "bone": "alcove_secret",
+      "offset": [
+        0,
+        0.02,
+        0
+      ],
+      "purpose": "Inner dry pedestal anchor for hidden chest, key seal, or four-leaf clover collectible"
+    }
+  },
+  "states": {
+    "closed": {
+      "defaultProgress": 0,
+      "cavePassable": false
+    },
+    "parted": {
+      "defaultProgress": 1,
+      "cavePassable": true
+    },
+    "passableThreshold": 0.82,
+    "transitionSpeedPerSec": 2.1,
+    "flowPulseHz": 0.65,
+    "curtainShimmerAmp": 0.014,
+    "foamBreathAmp": 0.055
+  }
+}
