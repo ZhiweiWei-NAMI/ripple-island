@@ -1,0 +1,244 @@
+{
+  "setup": {
+    "viewport": [
+      844,
+      390
+    ],
+    "dpr": 2,
+    "diag": false,
+    "trials": 3,
+    "order": "AB then BA alternating",
+    "mode": "default, no forcing flags"
+  },
+  "summary": {
+    "ripple-island-m2-integrated-candidate.html cold": {
+      "sha": "6dd22d9a4b3f2376e96717f63ad69cde2d93427465c9fe34ce9fc0e990f9b325",
+      "metrics": {
+        "attempts": 3,
+        "ready": 3,
+        "failures": 0,
+        "stableTrialsPassed": 3,
+        "firstDrawMs": {
+          "samples": [
+            725.6000000005588,
+            504.20000000018626,
+            507.69999999925494
+          ],
+          "median": 507.69999999925494
+        },
+        "fcpMs": {
+          "samples": [
+            1236,
+            884,
+            812
+          ],
+          "median": 884
+        },
+        "firstDrawGapMs": {
+          "samples": [
+            1106.4000000003725,
+            1792.7999999998137,
+            1490.6000000005588
+          ],
+          "median": 1490.6000000005588
+        },
+        "earlyPlayDrawDelayMs": {
+          "samples": [
+            20.899999999441206,
+            15.799999999813735,
+            14.400000000372529
+          ],
+          "median": 15.799999999813735
+        },
+        "firstExactPlayableWorldAtMs": {
+          "samples": [
+            2084.2999999998137,
+            939.7999999998137,
+            866
+          ],
+          "median": 939.7999999998137
+        },
+        "coordinateTapToPlayMs": {
+          "samples": [
+            85,
+            54,
+            57
+          ],
+          "median": 57
+        }
+      }
+    },
+    "ripple-island-m2-integrated-candidate.html warm": {
+      "sha": "6dd22d9a4b3f2376e96717f63ad69cde2d93427465c9fe34ce9fc0e990f9b325",
+      "metrics": {
+        "attempts": 3,
+        "ready": 3,
+        "failures": 0,
+        "stableTrialsPassed": 3,
+        "firstDrawMs": {
+          "samples": [
+            1562.0999999996275,
+            651.8999999994412,
+            708.2000000001863
+          ],
+          "median": 708.2000000001863
+        },
+        "fcpMs": {
+          "samples": [
+            1636,
+            700,
+            752
+          ],
+          "median": 752
+        },
+        "firstDrawGapMs": {
+          "samples": [
+            1572.2999999998137,
+            662.7999999998137,
+            722.5999999996275
+          ],
+          "median": 722.5999999996275
+        },
+        "earlyPlayDrawDelayMs": {
+          "samples": [
+            13,
+            12.700000000186265,
+            13
+          ],
+          "median": 13
+        },
+        "firstExactPlayableWorldAtMs": {
+          "samples": [
+            1873.7000000001863,
+            791.5,
+            876
+          ],
+          "median": 876
+        },
+        "coordinateTapToPlayMs": {
+          "samples": [
+            52,
+            41,
+            46
+          ],
+          "median": 46
+        }
+      }
+    },
+    "ripple-m2-baked-candidate.html cold": {
+      "sha": "43adef919a703d575d35f7ed082dfe8f7354a96695577653baf869b4d78291bc",
+      "metrics": {
+        "attempts": 3,
+        "ready": 3,
+        "failures": 0,
+        "stableTrialsPassed": 3,
+        "firstDrawMs": {
+          "samples": [
+            16.199999999254942,
+            19.600000000558794,
+            29
+          ],
+          "median": 19.600000000558794
+        },
+        "fcpMs": {
+          "samples": [
+            492,
+            480,
+            508
+          ],
+          "median": 492
+        },
+        "firstDrawGapMs": {
+          "samples": [
+            1915.4000000003725,
+            2246.2000000001863,
+            1925.9000000003725
+          ],
+          "median": 1925.9000000003725
+        },
+        "earlyPlayDrawDelayMs": {
+          "samples": [
+            53,
+            16,
+            36.299999999813735
+          ],
+          "median": 36.299999999813735
+        },
+        "firstExactPlayableWorldAtMs": {
+          "samples": [
+            672.3999999994412,
+            626.8999999994412,
+            728.2000000001863
+          ],
+          "median": 672.3999999994412
+        },
+        "coordinateTapToPlayMs": {
+          "samples": [
+            106,
+            62,
+            136
+          ],
+          "median": 106
+        }
+      }
+    },
+    "ripple-m2-baked-candidate.html warm": {
+      "sha": "43adef919a703d575d35f7ed082dfe8f7354a96695577653baf869b4d78291bc",
+      "metrics": {
+        "attempts": 3,
+        "ready": 3,
+        "failures": 0,
+        "stableTrialsPassed": 3,
+        "firstDrawMs": {
+          "samples": [
+            12.5,
+            13.399999999441206,
+            11.700000000186265
+          ],
+          "median": 12.5
+        },
+        "fcpMs": {
+          "samples": [
+            248,
+            288,
+            256
+          ],
+          "median": 256
+        },
+        "firstDrawGapMs": {
+          "samples": [
+            35.60000000055879,
+            36.799999999813735,
+            41.59999999962747
+          ],
+          "median": 36.799999999813735
+        },
+        "earlyPlayDrawDelayMs": {
+          "samples": [
+            13.5,
+            14.5,
+            23.899999999441206
+          ],
+          "median": 14.5
+        },
+        "firstExactPlayableWorldAtMs": {
+          "samples": [
+            525.2999999998137,
+            589.0999999996275,
+            501.59999999962747
+          ],
+          "median": 525.2999999998137
+        },
+        "coordinateTapToPlayMs": {
+          "samples": [
+            55,
+            45,
+            40
+          ],
+          "median": 45
+        }
+      }
+    }
+  },
+  "decision": "Rejected: first meaningful render improved but longest cold active gap worsened; keep baseline."
+}

@@ -1,0 +1,50 @@
+[
+  {
+    "scene": "dock",
+    "pixels": 1316640,
+    "pixelMAEChannel": 0.10616,
+    "pixelRMSEChannel": 0.34428,
+    "maxChannelDifference99pct": 1.0,
+    "pixelsAnyChannelAbove6Pct": 0.00904
+  },
+  {
+    "scene": "grove",
+    "pixels": 1316640,
+    "pixelMAEChannel": 0.10907,
+    "pixelRMSEChannel": 0.3442,
+    "maxChannelDifference99pct": 1.0,
+    "pixelsAnyChannelAbove6Pct": 0.00828
+  },
+  {
+    "scene": "mist",
+    "pixels": 1316640,
+    "pixelMAEChannel": 0.10582,
+    "pixelRMSEChannel": 0.33849,
+    "maxChannelDifference99pct": 1.0,
+    "pixelsAnyChannelAbove6Pct": 0.00501
+  },
+  {
+    "scene": "cove",
+    "pixels": 1316640,
+    "pixelMAEChannel": 0.08146,
+    "pixelRMSEChannel": 0.29666,
+    "maxChannelDifference99pct": 1.0,
+    "pixelsAnyChannelAbove6Pct": 0.00516
+  },
+  {
+    "scene": "seam",
+    "pixels": 1316640,
+    "pixelMAEChannel": 0.11805,
+    "pixelRMSEChannel": 0.36707,
+    "maxChannelDifference99pct": 1.0,
+    "pixelsAnyChannelAbove6Pct": 0.012
+  },
+  {
+    "scene": "warning",
+    "pixels": 1316640,
+    "pixelMAEChannel": 0.06806,
+    "pixelRMSEChannel": 0.26782,
+    "maxChannelDifference99pct": 1.0,
+    "pixelsAnyChannelAbove6Pct": 0.00175
+  }
+]
