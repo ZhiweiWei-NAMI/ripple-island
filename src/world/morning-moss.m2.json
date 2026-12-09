@@ -1,0 +1,77 @@
+{
+  "schema": "ripple.world-layout.v1",
+  "id": "morning-moss",
+  "status": "frozen-m2-layout",
+  "world": {"width": 1600, "height": 1200, "yScale": 0.78, "walkSpeed": 151, "fixedHz": 60, "playerRadius": 10},
+  "regions": {
+    "dock":  {"name": "码头营地", "anchor": [270, 906], "walkPad": {"shape": "disk", "radius": 148}, "accent": "#d2aa6c"},
+    "grove": {"name": "苔林广场", "anchor": [1042, 935], "walkPad": {"shape": "disk", "radius": 173}, "accent": "#92ab71"},
+    "mist":  {"name": "纸雾小径", "anchor": [753, 326], "walkPad": {"shape": "disk", "radius": 146}, "accent": "#b3a2c3"},
+    "arena": {"name": "苔冠斗场", "anchor": [1350, 397], "walkPad": {"shape": "rect", "bounds": [1170, 237, 1540, 553]}, "accent": "#bb8067"},
+    "cove":  {"name": "瀑布密室", "anchor": [649, 174], "walkPad": {"shape": "disk", "radius": 69}, "accent": "#77ada7", "optional": true}
+  },
+  "corridors": [
+    {"id": "dock-grove", "a": "dock", "b": "grove", "bidirectional": true, "gate": null, "type": "loop", "width": 148,
+      "points": [[270,906],[440,925],[589,1008],[799,1029],[1042,935]],
+      "mouthA": [404,921], "mouthB": [904,988]},
+    {"id": "grove-mist", "a": "grove", "b": "mist", "bidirectional": true, "gate": null, "type": "loop", "width": 146,
+      "points": [[1042,935],[1176,766],[1060,583],[914,444],[753,326]],
+      "mouthA": [1129,825], "mouthB": [865,408]},
+    {"id": "mist-dock", "a": "mist", "b": "dock", "bidirectional": true, "gate": null, "type": "loop", "width": 144,
+      "points": [[753,326],[505,335],[342,435],[192,623],[270,906]],
+      "mouthA": [606,331.335], "mouthB": [235.2,779.738]},
+    {"id": "mist-arena", "a": "mist", "b": "arena", "bidirectional": true, "gate": null, "type": "arena-spur", "width": 102,
+      "points": [[753,326],[927,296],[1065,315],[1170,365],[1244,365],[1350,397]],
+      "mouthA": [890,302.379], "mouthB": [1170,365]},
+    {"id": "mist-cove", "a": "mist", "b": "cove", "bidirectional": true, "gate": null, "type": "secret-spur", "width": 86,
+      "points": [[753,326],[697,258],[666,223],[649,174]],
+      "mouthA": [688.143,248], "mouthB": [669,226.387]}
+  ],
+  "pins": {
+    "dock-spawn": {"region": "dock", "xy": [258, 915]},
+    "dock-sail": {"region": "dock", "xy": [205, 929]},
+    "ake": {"region": "dock", "xy": [253, 870]},
+    "n1": {"region": "dock", "xy": [338, 890]},
+    "fire": {"region": "dock", "xy": [321, 933]},
+    "n2": {"region": "grove", "xy": [972, 892]},
+    "n3": {"region": "grove", "xy": [1072, 987]},
+    "hop-spawn": {"region": "grove", "xy": [971, 866]},
+    "ball-spawn": {"region": "grove", "xy": [1024, 860]},
+    "n4": {"region": "mist", "xy": [728, 378]},
+    "bench": {"region": "mist", "xy": [775, 353]},
+    "leaves": {"region": "mist", "xy": [817, 383]},
+    "waterfall-front": {"region": "mist", "xy": [688.143, 248]},
+    "clover-chest": {"region": "cove", "xy": [650, 153]},
+    "arena-return-safe": {"region": "mist", "xy": [1110.2, 336.52]},
+    "arena-threshold": {"region": "arena", "xy": [1170, 365]},
+    "seal": {"region": "arena", "xy": [1376, 378]},
+    "boss-spawn": {"region": "arena", "xy": [1413, 395]}
+  },
+  "encounter": {
+    "id": "moss-king",
+    "zone": [1170, 237, 1540, 553],
+    "vestibuleSide": "x < 1170",
+    "onlyGate": {"segment": [[1170,325.22],[1170,404.78]], "center": [1170,365]},
+    "bodyRadius": 31,
+    "bodyCenterBounds": [1201, 261.18, 1509, 528.82],
+    "groundEffectRadiusMax": 89,
+    "terrain": {
+      "columns": [{"xy": [1281, 340], "radius": 18}, {"xy": [1422, 459], "radius": 20}],
+      "pools": [{"xy": [1301, 465], "rx": 46, "ry": 18}, {"xy": [1470, 332], "rx": 34, "ry": 14}]
+    },
+    "clearFlags": ["boss", "patch"],
+    "crossingPolicy": "walk crosses mouth for player only; boss body inset; targets clamped; damage requires current zone and encounter epoch; clip stale/overshooting visuals"
+  },
+  "migration": {
+    "oldKey": "ripple.archipelago.m1.v1", "newKey": "ripple.archipelago.m2.v2",
+    "legacyRoomAnchors": {"dock":"dock-spawn","grove":"n2","mist":"bench","arena-active":"arena-return-safe","arena-cleared":"seal"},
+    "legacyXYPolicy":"old XY belonged to separate room canvases; use safe anchor; keep fields and old save untouched"
+  },
+  "acceptance": {
+    "seed": 20261209,
+    "loopClockwise": ["dock", "grove", "mist", "dock"],
+    "loopCounterclockwise": ["dock", "mist", "grove", "dock"],
+    "attackCount": 0,
+    "bossSpurAndCoveAreNonTransit": true
+  }
+}

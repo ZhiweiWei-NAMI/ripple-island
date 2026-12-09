@@ -1,0 +1,77 @@
+{
+  "status": "PASS_LAYOUT_ONLY",
+  "world": {
+    "width": 1600,
+    "height": 1200,
+    "yScale": 0.78,
+    "walkSpeed": 151,
+    "fixedHz": 60,
+    "playerRadius": 10
+  },
+  "undirectedEdges": 5,
+  "nodeDegrees": {
+    "dock": 2,
+    "grove": 2,
+    "mist": 4,
+    "arena": 1,
+    "cove": 1
+  },
+  "ringMetricDistanceU": 2916.22,
+  "ringIdealWalkSeconds": 19.313,
+  "dockToMistSwimmingForbidden": true,
+  "coldActualRuntimeSeconds": null,
+  "encounterZone": [
+    1170,
+    237,
+    1540,
+    553
+  ],
+  "centerInsetForBossBody": [
+    1201,
+    261.18,
+    1509,
+    528.82
+  ],
+  "routes": [
+    {
+      "id": "dock-grove",
+      "metricWidthU": 148,
+      "minSampledCenterlineClearanceU": 74.0,
+      "minCorridorToBossZoneClearanceU": 432.19,
+      "centerlineDistanceU": 837.79,
+      "idealWalkSeconds": 5.548
+    },
+    {
+      "id": "grove-mist",
+      "metricWidthU": 146,
+      "minSampledCenterlineClearanceU": 73.0,
+      "minCorridorToBossZoneClearanceU": 42.65,
+      "centerlineDistanceU": 967.78,
+      "idealWalkSeconds": 6.409
+    },
+    {
+      "id": "mist-dock",
+      "metricWidthU": 144,
+      "minSampledCenterlineClearanceU": 72.0,
+      "minCorridorToBossZoneClearanceU": 345.0,
+      "centerlineDistanceU": 1110.65,
+      "idealWalkSeconds": 7.355
+    },
+    {
+      "id": "mist-arena",
+      "metricWidthU": 102,
+      "minSampledCenterlineClearanceU": 51.0,
+      "minCorridorToBossZoneClearanceU": null,
+      "centerlineDistanceU": 629.02,
+      "idealWalkSeconds": 4.166
+    },
+    {
+      "id": "mist-cove",
+      "metricWidthU": 86,
+      "minSampledCenterlineClearanceU": 43.0,
+      "minCorridorToBossZoneClearanceU": null,
+      "centerlineDistanceU": 223.23,
+      "idealWalkSeconds": 1.478
+    }
+  ]
+}
