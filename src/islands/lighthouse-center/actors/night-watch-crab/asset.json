@@ -1,0 +1,218 @@
+{
+  "schema": "ripple.webgl-actor-asset.v1",
+  "id": "night-watch-crab",
+  "displayName": "摸鱼守夜蟹",
+  "island": "lighthouse-center",
+  "category": "npc",
+  "coordinateSystem": {
+    "up": "+Y",
+    "forward": "+Z",
+    "right": "+X",
+    "groundY": 0,
+    "unit": "meter"
+  },
+  "palette": {
+    "paperWhiteEdge": "#FAF6EE",
+    "shellCaramelLight": "#C68C60",
+    "shellCaramelMid": "#B57B52",
+    "shellCaramelShadow": "#9A633F",
+    "shellUnderbelly": "#D9A87E",
+    "eyeWhite": "#FAF5E9",
+    "eyePupil": "#36231B",
+    "eyelidWarm": "#8E5938",
+    "mouthDeepRed": "#7A3434",
+    "mouthTongue": "#B86058",
+    "eyemaskBlue": "#6F99B0",
+    "eyemaskBlueShade": "#537A90",
+    "eyemaskWave": "#EFE8D8",
+    "eyemaskTrim": "#E5D8C0",
+    "cloakSmokePlum": "#6D5270",
+    "cloakDeepPlum": "#583F5B",
+    "cloakInnerCream": "#F2E5CE",
+    "cordWarmGold": "#E8D2A6",
+    "cordWarmGoldShade": "#C9AD79",
+    "clawMid": "#B57B52",
+    "clawTip": "#9A633F",
+    "legMid": "#A97049",
+    "legTip": "#865233",
+    "lanternWood": "#6B4A34",
+    "lanternWoodDark": "#4F3524",
+    "lanternGlowCore": "#FFF4B8",
+    "lanternPaperGold": "#F7D774",
+    "lanternPaperWarm": "#E4B84E",
+    "telegraphRim": "#FF8826",
+    "hitFlashTint": "#FFFDF7"
+  },
+  "proportions": {
+    "shellRadiusX": 0.242,
+    "shellRadiusY": 0.212,
+    "shellRadiusZ": 0.222,
+    "bodyCenterY": 0.30,
+    "paperEdgeThickness": 0.01,
+    "clawLength": 0.185,
+    "legLength": 0.155,
+    "lanternPoleLength": 0.195,
+    "lanternHeight": 0.155,
+    "lanternRadius": 0.058
+  },
+  "bones": [
+    {
+      "name": "root_ground",
+      "parent": null,
+      "position": [0.0, 0.0, 0.0]
+    },
+    {
+      "name": "body_lift",
+      "parent": "root_ground",
+      "position": [0.0, 0.275, 0.0]
+    },
+    {
+      "name": "shell_body",
+      "parent": "body_lift",
+      "position": [0.0, 0.025, 0.0]
+    },
+    {
+      "name": "eyemask_pivot",
+      "parent": "shell_body",
+      "position": [0.0, 0.055, 0.018]
+    },
+    {
+      "name": "mouth_jaw",
+      "parent": "shell_body",
+      "position": [0.0, -0.028, 0.236]
+    },
+    {
+      "name": "cloak_back",
+      "parent": "shell_body",
+      "position": [0.0, 0.015, -0.105]
+    },
+    {
+      "name": "claw_r",
+      "parent": "shell_body",
+      "position": [0.212, -0.032, 0.088]
+    },
+    {
+      "name": "claw_l",
+      "parent": "shell_body",
+      "position": [-0.212, -0.032, 0.088]
+    },
+    {
+      "name": "lantern_pole",
+      "parent": "claw_l",
+      "position": [-0.068, 0.024, 0.058]
+    },
+    {
+      "name": "lantern_swing",
+      "parent": "lantern_pole",
+      "position": [-0.148, 0.058, 0.038]
+    },
+    {
+      "name": "leg_fl",
+      "parent": "root_ground",
+      "position": [-0.132, 0.155, 0.072]
+    },
+    {
+      "name": "leg_fr",
+      "parent": "root_ground",
+      "position": [0.132, 0.155, 0.072]
+    },
+    {
+      "name": "leg_bl",
+      "parent": "root_ground",
+      "position": [-0.162, 0.155, -0.068]
+    },
+    {
+      "name": "leg_br",
+      "parent": "root_ground",
+      "position": [0.162, 0.155, -0.068]
+    }
+  ],
+  "sockets": {
+    "ground": {
+      "bone": "root_ground",
+      "offset": [0.0, 0.0, 0.0],
+      "purpose": "稳定的世界地面脚底原点"
+    },
+    "centerMass": {
+      "bone": "shell_body",
+      "offset": [0.0, 0.0, 0.0],
+      "purpose": "角色中心与交互锚点"
+    },
+    "headTop": {
+      "bone": "shell_body",
+      "offset": [0.0, 0.25, 0.0],
+      "purpose": "头顶气泡与对话提示挂点"
+    },
+    "eyemaskFront": {
+      "bone": "eyemask_pivot",
+      "offset": [0.0, 0.13, 0.19],
+      "purpose": "睡眼罩正面中心参考点"
+    },
+    "lanternLight": {
+      "bone": "lantern_swing",
+      "offset": [0.0, -0.105, 0.0],
+      "purpose": "守夜纸灯笼暖黄点光源挂点"
+    },
+    "clawTipR": {
+      "bone": "claw_r",
+      "offset": [0.08, -0.02, 0.12],
+      "purpose": "右螯尖端参考点"
+    },
+    "clawTipL": {
+      "bone": "claw_l",
+      "offset": [-0.08, -0.02, 0.12],
+      "purpose": "左螯握杆参考点"
+    }
+  },
+  "clips": {
+    "idle": {
+      "durationSec": 1.8,
+      "loop": true,
+      "breathAmp": 0.028,
+      "swayRad": 0.042,
+      "lanternSwingRad": 0.11,
+      "cloakSwayRad": 0.055
+    },
+    "drowsy": {
+      "durationSec": 2.4,
+      "loop": true,
+      "nodPitchRad": 0.22,
+      "sinkDropY": -0.022,
+      "eyemaskDropRad": 0.50,
+      "lanternDroopRad": 0.14
+    },
+    "yawn": {
+      "durationSec": 2.0,
+      "loop": false,
+      "leanBackRad": -0.14,
+      "mouthOpenScale": [1.34, 1.56, 1.0],
+      "rubRaiseRad": 1.05,
+      "eyemaskTiltRad": -0.12
+    },
+    "startle": {
+      "durationSec": 1.1,
+      "loop": false,
+      "jumpHeight": 0.135,
+      "eyemaskPopRad": -0.34,
+      "lanternRaiseRad": 0.68,
+      "lanternWhipRad": 0.45,
+      "cloakFlareRad": 0.34
+    },
+    "interact": {
+      "durationSec": 1.4,
+      "loop": false,
+      "bowPitchRad": 0.11,
+      "waveAmpRad": 0.38,
+      "lanternOfferRad": 0.32,
+      "eyemaskLiftRad": -0.18
+    },
+    "turn": {
+      "durationSec": 0.56,
+      "loop": false,
+      "stepLiftY": 0.034,
+      "bankTiltRad": 0.11,
+      "lanternDragRad": 0.25,
+      "cloakDragRad": 0.18
+    }
+  }
+}
