@@ -1,0 +1,589 @@
+{
+  "scope": "Offline local Moon Shell; actual Chromium input, not physical device",
+  "sha256": "f937e5c6b55b18ee5d2c51eaf4ead6f4828da30d51c0a87d64260d05915bfedc",
+  "layoutSha256": "e512e6f6e0b7798160ed13cc14116f6dc5b32b8d01f0d66c057db276d8c91884",
+  "status": "PASS_SOFTWARE_ONLY",
+  "notIncluded": [
+    "no interisland sailing",
+    "no campaign unlocks",
+    "no physical phone run or guaranteed frame rate",
+    "no new official combat economy",
+    "hero uses locked 6dd art and role-specific visual fallback if no true supported atlas action"
+  ],
+  "units": {
+    "geometry": true,
+    "mechanics": true,
+    "build": true
+  },
+  "cases": {
+    "dual": {
+      "pass": true,
+      "file": "moon-input-dual.json",
+      "evidence": [
+        "same viewport actual two simultaneous fingers: left rim moves while right attack, clean release"
+      ],
+      "error": null,
+      "captureNotes": null,
+      "worldTime": 1.5333333333333328,
+      "everyFixedStep": {
+        "steps": 92,
+        "finiteActorSamples": 92,
+        "maxFieldOwned": 0,
+        "phases": {
+          "hero": [
+            "idle",
+            "attack"
+          ]
+        },
+        "violations": []
+      },
+      "action": null
+    },
+    "high-main": {
+      "pass": true,
+      "file": "moon-input-high-main.json",
+      "evidence": [
+        "completed full loop in one tide; zero attack input/damage; no combat trigger, no warp"
+      ],
+      "error": null,
+      "captureNotes": null,
+      "worldTime": 23.33333333333329,
+      "everyFixedStep": {
+        "steps": 1400,
+        "finiteActorSamples": 1400,
+        "maxFieldOwned": 0,
+        "phases": {
+          "hero": [
+            "idle"
+          ]
+        },
+        "violations": []
+      },
+      "action": {
+        "tide": "high",
+        "plan": [
+          "market",
+          "tide-maze",
+          "echo-cave",
+          "market"
+        ],
+        "visited": [
+          "tide-maze",
+          "echo-cave",
+          "market"
+        ],
+        "elapsedGameSec": 22.93333333333329,
+        "attackInputFrames": 0,
+        "observable": true
+      }
+    },
+    "high-alt": {
+      "pass": true,
+      "file": "moon-input-high-alt.json",
+      "evidence": [
+        "completed full loop in one tide; zero attack input/damage; no combat trigger, no warp"
+      ],
+      "error": null,
+      "captureNotes": null,
+      "worldTime": 21.250000000000075,
+      "everyFixedStep": {
+        "steps": 1275,
+        "finiteActorSamples": 1275,
+        "maxFieldOwned": 0,
+        "phases": {
+          "hero": [
+            "idle"
+          ]
+        },
+        "violations": []
+      },
+      "action": {
+        "tide": "high",
+        "plan": [
+          "market",
+          "tide-maze",
+          "echo-cave",
+          "shell-terrace",
+          "market"
+        ],
+        "visited": [
+          "tide-maze",
+          "echo-cave",
+          "shell-terrace",
+          "market"
+        ],
+        "elapsedGameSec": 21.183333333333408,
+        "attackInputFrames": 0,
+        "observable": true
+      }
+    },
+    "low-main": {
+      "pass": true,
+      "file": "moon-input-low-main.json",
+      "evidence": [
+        "completed full loop in one tide; zero attack input/damage; no combat trigger, no warp"
+      ],
+      "error": null,
+      "captureNotes": null,
+      "worldTime": 23.383333333333287,
+      "everyFixedStep": {
+        "steps": 1403,
+        "finiteActorSamples": 1403,
+        "maxFieldOwned": 0,
+        "phases": {
+          "hero": [
+            "idle"
+          ]
+        },
+        "violations": []
+      },
+      "action": {
+        "tide": "low",
+        "plan": [
+          "market",
+          "tide-maze",
+          "echo-cave",
+          "market"
+        ],
+        "visited": [
+          "tide-maze",
+          "echo-cave",
+          "market"
+        ],
+        "elapsedGameSec": 22.566666666666624,
+        "attackInputFrames": 0,
+        "observable": true
+      }
+    },
+    "low-alt": {
+      "pass": true,
+      "file": "moon-input-low-alt.json",
+      "evidence": [
+        "completed full loop in one tide; zero attack input/damage; no combat trigger, no warp"
+      ],
+      "error": null,
+      "captureNotes": null,
+      "worldTime": 21.93333333333337,
+      "everyFixedStep": {
+        "steps": 1316,
+        "finiteActorSamples": 1316,
+        "maxFieldOwned": 0,
+        "phases": {
+          "hero": [
+            "idle"
+          ]
+        },
+        "violations": []
+      },
+      "action": {
+        "tide": "low",
+        "plan": [
+          "market",
+          "tide-maze",
+          "echo-cave",
+          "shell-terrace",
+          "market"
+        ],
+        "visited": [
+          "tide-maze",
+          "echo-cave",
+          "shell-terrace",
+          "market"
+        ],
+        "elapsedGameSec": 21.350000000000037,
+        "attackInputFrames": 0,
+        "observable": true
+      }
+    },
+    "tide": {
+      "pass": true,
+      "file": "moon-input-tide.json",
+      "evidence": [
+        "high branch physically blocked; low obtains one cache; natural rise blocks inward touch but permits actual egress, then closes"
+      ],
+      "error": null,
+      "captureNotes": null,
+      "worldTime": 52.249999999998316,
+      "everyFixedStep": {
+        "steps": 3135,
+        "finiteActorSamples": 3135,
+        "maxFieldOwned": 0,
+        "phases": {
+          "hero": [
+            "idle"
+          ]
+        },
+        "violations": []
+      },
+      "action": {
+        "from": [
+          1077.977286016744,
+          1172.1007989516247
+        ],
+        "reachableAtLow": [
+          1108.7007360710738,
+          1197.1681301468725
+        ],
+        "attemptedInward": [
+          1077.977286016744,
+          1172.1007989516247
+        ],
+        "inwardProgressUnits": 0,
+        "settled": [
+          896.0841028114081,
+          883.4891243312244
+        ],
+        "sameSave": true
+      }
+    },
+    "boss": {
+      "pass": true,
+      "file": "moon-input-boss.json",
+      "evidence": [
+        "real retreat on windup, active bubbles and active wave; same-tick epoch/volumes clear with no post-exit damage",
+        "actual fight clears once; E claims local seal and guard; retry/reload do not respawn or mint reward"
+      ],
+      "error": null,
+      "captureNotes": null,
+      "worldTime": 0.15,
+      "everyFixedStep": {
+        "steps": 2633,
+        "finiteActorSamples": 3911,
+        "maxFieldOwned": 0,
+        "phases": {
+          "hero": [
+            "idle",
+            "attack"
+          ],
+          "crabking": [
+            "idle",
+            "strut",
+            "windup",
+            "commit",
+            "recover"
+          ]
+        },
+        "violations": []
+      },
+      "action": {
+        "exits": [
+          {
+            "asked": "windup",
+            "activeCue": {
+              "x": 1280.816945707103,
+              "y": 554.9756185270943,
+              "t": 13.533333333333585,
+              "step": 812,
+              "epoch": 1,
+              "phase": "windup",
+              "variant": "pinch",
+              "body": {
+                "x": 1479.3548159452132,
+                "y": 542.723131180202
+              },
+              "shots": [],
+              "rings": [],
+              "rafLatestMs": 166.6999999999989,
+              "rafRecentMaxMs": 1416.5
+            },
+            "exit": {
+              "k": "arena-exit",
+              "t": 13.816666666666933,
+              "epoch": 1,
+              "x": 1268.2336123737698,
+              "y": 554.9756185270943,
+              "hp": 100,
+              "tea": 2,
+              "shards": 0,
+              "phase": "windup",
+              "variant": "pinch",
+              "cleared": false,
+              "ownedBefore": {
+                "shots": 0,
+                "rings": 0,
+                "marks": 0
+              },
+              "pendingAfter": {
+                "shots": 0,
+                "rings": 0,
+                "marks": 0
+              },
+              "lastBody": {
+                "x": 1479.3548159452132,
+                "y": 542.723131180202
+              },
+              "teleported": false
+            },
+            "reactedGameSec": 0.2833333333333474,
+            "postHp": 100
+          },
+          {
+            "asked": "bubble",
+            "activeCue": {
+              "x": 1282.4409606132444,
+              "y": 554.9992567573049,
+              "t": 20.71666666666677,
+              "step": 1243,
+              "epoch": 3,
+              "phase": "commit",
+              "variant": "bubbles",
+              "body": {
+                "x": 1361,
+                "y": 563.078930984981
+              },
+              "shots": [
+                0.13333333333333333,
+                0.13333333333333333,
+                0.13333333333333333,
+                0.13333333333333333,
+                0.13333333333333333
+              ],
+              "rings": [],
+              "rafLatestMs": 150.09999999999854,
+              "rafRecentMaxMs": 600
+            },
+            "exit": {
+              "k": "arena-exit",
+              "t": 20.900000000000095,
+              "epoch": 3,
+              "x": 1269.8576272799112,
+              "y": 554.9992567573049,
+              "hp": 100,
+              "tea": 2,
+              "shards": 0,
+              "phase": "recover",
+              "variant": "bubbles",
+              "cleared": false,
+              "ownedBefore": {
+                "shots": 5,
+                "rings": 0,
+                "marks": 0
+              },
+              "pendingAfter": {
+                "shots": 0,
+                "rings": 0,
+                "marks": 0
+              },
+              "lastBody": {
+                "x": 1361,
+                "y": 563.078930984981
+              },
+              "teleported": false
+            },
+            "reactedGameSec": 0.1833333333333229,
+            "postHp": 100
+          },
+          {
+            "asked": "wave",
+            "activeCue": {
+              "x": 1280.1552089578026,
+              "y": 554.9999980817485,
+              "t": 30.03333333333291,
+              "step": 1802,
+              "epoch": 5,
+              "phase": "commit",
+              "variant": "tidalWave",
+              "body": {
+                "x": 1361.497666586557,
+                "y": 550.467026619449
+              },
+              "shots": [],
+              "rings": [
+                0.016666666666666666
+              ],
+              "rafLatestMs": 16.599999999998545,
+              "rafRecentMaxMs": 333.3000000000029
+            },
+            "exit": {
+              "k": "arena-exit",
+              "t": 30.29999999999956,
+              "epoch": 5,
+              "x": 1267.5718756244694,
+              "y": 554.9999980817485,
+              "hp": 91,
+              "tea": 2,
+              "shards": 0,
+              "phase": "commit",
+              "variant": "tidalWave",
+              "cleared": false,
+              "ownedBefore": {
+                "shots": 0,
+                "rings": 1,
+                "marks": 1
+              },
+              "pendingAfter": {
+                "shots": 0,
+                "rings": 0,
+                "marks": 0
+              },
+              "lastBody": {
+                "x": 1361.497666586557,
+                "y": 550.467026619449
+              },
+              "teleported": false
+            },
+            "reactedGameSec": 0.2666666666666515,
+            "postHp": 91
+          }
+        ],
+        "victory": {
+          "shards": 8,
+          "guardUnlocked": true,
+          "persisted": true,
+          "tries": 9
+        }
+      }
+    },
+    "field": {
+      "pass": true,
+      "file": "moon-input-field.json",
+      "evidence": [
+        "entered optional field via real touch; both creatures move and attack; exit clears both enemies and all owned effects"
+      ],
+      "error": null,
+      "captureNotes": null,
+      "worldTime": 16.666666666667002,
+      "everyFixedStep": {
+        "steps": 1000,
+        "finiteActorSamples": 1278,
+        "maxFieldOwned": 3,
+        "phases": {
+          "hero": [
+            "idle"
+          ],
+          "clam": [
+            "idle",
+            "strut",
+            "windup",
+            "commit",
+            "recover"
+          ],
+          "shear": [
+            "idle",
+            "strut",
+            "windup",
+            "commit",
+            "recover"
+          ]
+        },
+        "violations": []
+      },
+      "action": {
+        "attackEvents": [
+          {
+            "k": "telegraph",
+            "t": 14.533333333333635,
+            "id": "clam",
+            "scope": "field",
+            "epoch": 10000001,
+            "variant": "bubbles",
+            "x": 1107,
+            "y": 251,
+            "tx": 1076.8686597482294,
+            "ty": 253.38977769993022,
+            "span": 0.82
+          },
+          {
+            "k": "telegraph",
+            "t": 14.533333333333635,
+            "id": "shear",
+            "scope": "field",
+            "epoch": 10000001,
+            "variant": "pinch",
+            "x": 1162.8286222693741,
+            "y": 243.32883845346245,
+            "tx": 1103.4929116126355,
+            "ty": 250.2736178897796,
+            "span": 0.7
+          },
+          {
+            "k": "projectile-spawn",
+            "t": 15.36666666666701,
+            "epoch": 10000001,
+            "scope": "field",
+            "variant": "bubbles",
+            "count": 1
+          }
+        ],
+        "exit": [
+          1044.5474275350252,
+          249.43415275599415
+        ],
+        "hpBefore": 89,
+        "hpAfter": 89,
+        "maxFieldOwned": 3,
+        "fieldPhases": {
+          "hero": [
+            "idle"
+          ],
+          "clam": [
+            "idle",
+            "strut",
+            "windup",
+            "commit"
+          ],
+          "shear": [
+            "idle",
+            "strut",
+            "windup",
+            "commit"
+          ]
+        }
+      }
+    }
+  },
+  "pendingOrFailed": [],
+  "pendingUnits": [],
+  "retainedAttemptNotes": [
+    {
+      "file": "4a68-boss-completed-other-gate-failed.json",
+      "sha256": "4a68512e1abd3ebb3e30065bb747326220928d4791fd32b23da80e19a4c58096",
+      "case": "boss",
+      "pass": true,
+      "negative": null
+    },
+    {
+      "file": "4a68-field-nonfinite.json",
+      "sha256": "4a68512e1abd3ebb3e30065bb747326220928d4791fd32b23da80e19a4c58096",
+      "case": "field",
+      "pass": false,
+      "negative": "field movement read absent radius instead of radiusGround"
+    },
+    {
+      "file": "boss-timeout-software.json",
+      "sha256": "4a68512e1abd3ebb3e30065bb747326220928d4791fd32b23da80e19a4c58096",
+      "case": "boss",
+      "pass": false,
+      "negative": "Error: timeout: {\"time\":21.26666666666674,\"xy\":[1282.8284822229398,554.7865607703517],\"phase\":\"high\",\"region\":\"duel\",\"crab\":\"windup\",\"var\":\"bubbles\",\"ctx\":null}\n    at seek (tools/world/verify_moon_gameplay.cjs:26:32)\n    at async battle (tools/world/verify_moon_gameplay.cjs:119:12)\n    at async tools/world/verify_moon_gameplay.cjs:190:24"
+    },
+    {
+      "file": "f937-boss-active-bubble-expired-before-exit-concurrent.json",
+      "sha256": "f937e5c6b55b18ee5d2c51eaf4ead6f4828da30d51c0a87d64260d05915bfedc",
+      "case": "boss",
+      "pass": false,
+      "negative": "AssertionError [ERR_ASSERTION]: [object Object]\n    at battle (tools/world/verify_moon_gameplay.cjs:164:25)\n    at async tools/world/verify_moon_gameplay.cjs:248:24"
+    },
+    {
+      "file": "f937-boss-preposition-overshoot-default.json",
+      "sha256": "f937e5c6b55b18ee5d2c51eaf4ead6f4828da30d51c0a87d64260d05915bfedc",
+      "case": "boss",
+      "pass": false,
+      "negative": "Error: timeout: {\"time\":15.266666666667005,\"xy\":[1294.69660995477,545.2212805574339],\"phase\":\"high\",\"region\":\"duel\",\"crab\":\"strut\",\"var\":\"pinch\",\"ctx\":null,\"analysis\":\"wall-deadline-before-phase\"}\n    at seek (tools/world/verify_moon_gameplay.cjs:72:8)\n    at async battle (tools/world/verify_moon_gameplay.cjs:189:6)\n    at async tools/world/verify_moon_gameplay.cjs:297:24"
+    },
+    {
+      "file": "moon-input-dual.json",
+      "sha256": "dc8b1fac12718601baa747f01f8077c78c67a142f6e13255dbe19841115d696f",
+      "case": "dual",
+      "pass": true,
+      "negative": "TimeoutError: page.screenshot: Timeout 8000ms exceeded.\nCall log:\n\u001b[2m  - taking page screenshot\u001b[22m\n\u001b[2m  - waiting for fonts to load...\u001b[22m\n\u001b[2m  - fonts loaded\u001b[22m\n"
+    },
+    {
+      "file": "moon-input-high-alt.json",
+      "sha256": "dc8b1fac12718601baa747f01f8077c78c67a142f6e13255dbe19841115d696f",
+      "case": "high-alt",
+      "pass": true,
+      "negative": "TimeoutError: page.screenshot: Timeout 8000ms exceeded.\nCall log:\n\u001b[2m  - taking page screenshot\u001b[22m\n\u001b[2m  - waiting for fonts to load...\u001b[22m\n\u001b[2m  - fonts loaded\u001b[22m\n"
+    }
+  ],
+  "timingCaveat": "Concurrent QA observed stalls; not a browser performance comparison. The f937 concurrent bubble attempt detected the attack but missed live-at-crossing. That is not proof of hazard leakage or a successful cancellation. Only actual active volumes at an exclusive-run doorway crossing count for the relevant final gate."
+}

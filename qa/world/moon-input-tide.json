@@ -1,0 +1,68 @@
+{
+  "pass": true,
+  "cas": "tide",
+  "sha256": "f937e5c6b55b18ee5d2c51eaf4ead6f4828da30d51c0a87d64260d05915bfedc",
+  "passed": [
+    "high branch physically blocked; low obtains one cache; natural rise blocks inward touch but permits actual egress, then closes"
+  ],
+  "details": {
+    "environment": {
+      "engine": "Chromium",
+      "canvas": "software 2d canvas flag",
+      "viewport": [
+        932,
+        430
+      ],
+      "deviceScaleFactor": 1
+    },
+    "highBlocked": [
+      948.2743893284902,
+      1014.5103126900698
+    ],
+    "heldEgress": {
+      "from": [
+        1077.977286016744,
+        1172.1007989516247
+      ],
+      "reachableAtLow": [
+        1108.7007360710738,
+        1197.1681301468725
+      ],
+      "attemptedInward": [
+        1077.977286016744,
+        1172.1007989516247
+      ],
+      "inwardProgressUnits": 0,
+      "settled": [
+        896.0841028114081,
+        883.4891243312244
+      ],
+      "sameSave": true
+    },
+    "everyFixedStep": {
+      "steps": 3135,
+      "finiteActorSamples": 3135,
+      "maxFieldOwned": 0,
+      "phases": {
+        "hero": [
+          "idle"
+        ]
+      },
+      "violations": []
+    }
+  },
+  "net": [],
+  "err": [],
+  "browser": "Chromium offline touch viewport, not a physical phone",
+  "actorLayer": {
+    "draws": 402,
+    "legacy": 1271,
+    "decoded": [
+      "dozy-frog",
+      "clam",
+      "shear",
+      "crabking"
+    ]
+  },
+  "worldTime": 52.249999999998316
+}

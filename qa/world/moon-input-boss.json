@@ -1,0 +1,239 @@
+{
+  "pass": true,
+  "cas": "boss",
+  "sha256": "f937e5c6b55b18ee5d2c51eaf4ead6f4828da30d51c0a87d64260d05915bfedc",
+  "passed": [
+    "real retreat on windup, active bubbles and active wave; same-tick epoch/volumes clear with no post-exit damage",
+    "actual fight clears once; E claims local seal and guard; retry/reload do not respawn or mint reward"
+  ],
+  "details": {
+    "environment": {
+      "engine": "Chromium",
+      "canvas": "software 2d canvas flag",
+      "viewport": [
+        932,
+        430
+      ],
+      "deviceScaleFactor": 1
+    },
+    "bossExits": [
+      {
+        "asked": "windup",
+        "activeCue": {
+          "x": 1280.816945707103,
+          "y": 554.9756185270943,
+          "t": 13.533333333333585,
+          "step": 812,
+          "epoch": 1,
+          "phase": "windup",
+          "variant": "pinch",
+          "body": {
+            "x": 1479.3548159452132,
+            "y": 542.723131180202
+          },
+          "shots": [],
+          "rings": [],
+          "rafLatestMs": 166.6999999999989,
+          "rafRecentMaxMs": 1416.5
+        },
+        "exit": {
+          "k": "arena-exit",
+          "t": 13.816666666666933,
+          "epoch": 1,
+          "x": 1268.2336123737698,
+          "y": 554.9756185270943,
+          "hp": 100,
+          "tea": 2,
+          "shards": 0,
+          "phase": "windup",
+          "variant": "pinch",
+          "cleared": false,
+          "ownedBefore": {
+            "shots": 0,
+            "rings": 0,
+            "marks": 0
+          },
+          "pendingAfter": {
+            "shots": 0,
+            "rings": 0,
+            "marks": 0
+          },
+          "lastBody": {
+            "x": 1479.3548159452132,
+            "y": 542.723131180202
+          },
+          "teleported": false
+        },
+        "reactedGameSec": 0.2833333333333474,
+        "postHp": 100
+      },
+      {
+        "asked": "bubble",
+        "activeCue": {
+          "x": 1282.4409606132444,
+          "y": 554.9992567573049,
+          "t": 20.71666666666677,
+          "step": 1243,
+          "epoch": 3,
+          "phase": "commit",
+          "variant": "bubbles",
+          "body": {
+            "x": 1361,
+            "y": 563.078930984981
+          },
+          "shots": [
+            0.13333333333333333,
+            0.13333333333333333,
+            0.13333333333333333,
+            0.13333333333333333,
+            0.13333333333333333
+          ],
+          "rings": [],
+          "rafLatestMs": 150.09999999999854,
+          "rafRecentMaxMs": 600
+        },
+        "exit": {
+          "k": "arena-exit",
+          "t": 20.900000000000095,
+          "epoch": 3,
+          "x": 1269.8576272799112,
+          "y": 554.9992567573049,
+          "hp": 100,
+          "tea": 2,
+          "shards": 0,
+          "phase": "recover",
+          "variant": "bubbles",
+          "cleared": false,
+          "ownedBefore": {
+            "shots": 5,
+            "rings": 0,
+            "marks": 0
+          },
+          "pendingAfter": {
+            "shots": 0,
+            "rings": 0,
+            "marks": 0
+          },
+          "lastBody": {
+            "x": 1361,
+            "y": 563.078930984981
+          },
+          "teleported": false
+        },
+        "reactedGameSec": 0.1833333333333229,
+        "postHp": 100
+      },
+      {
+        "asked": "wave",
+        "activeCue": {
+          "x": 1280.1552089578026,
+          "y": 554.9999980817485,
+          "t": 30.03333333333291,
+          "step": 1802,
+          "epoch": 5,
+          "phase": "commit",
+          "variant": "tidalWave",
+          "body": {
+            "x": 1361.497666586557,
+            "y": 550.467026619449
+          },
+          "shots": [],
+          "rings": [
+            0.016666666666666666
+          ],
+          "rafLatestMs": 16.599999999998545,
+          "rafRecentMaxMs": 333.3000000000029
+        },
+        "exit": {
+          "k": "arena-exit",
+          "t": 30.29999999999956,
+          "epoch": 5,
+          "x": 1267.5718756244694,
+          "y": 554.9999980817485,
+          "hp": 91,
+          "tea": 2,
+          "shards": 0,
+          "phase": "commit",
+          "variant": "tidalWave",
+          "cleared": false,
+          "ownedBefore": {
+            "shots": 0,
+            "rings": 1,
+            "marks": 1
+          },
+          "pendingAfter": {
+            "shots": 0,
+            "rings": 0,
+            "marks": 0
+          },
+          "lastBody": {
+            "x": 1361.497666586557,
+            "y": 550.467026619449
+          },
+          "teleported": false
+        },
+        "reactedGameSec": 0.2666666666666515,
+        "postHp": 91
+      }
+    ],
+    "bossTicks": 789,
+    "beforeLoadFixedSteps": {
+      "steps": 2624,
+      "finiteActorSamples": 3902,
+      "maxFieldOwned": 0,
+      "phases": {
+        "hero": [
+          "idle",
+          "attack"
+        ],
+        "crabking": [
+          "idle",
+          "strut",
+          "windup",
+          "commit",
+          "recover"
+        ]
+      },
+      "violations": []
+    },
+    "victory": {
+      "shards": 8,
+      "guardUnlocked": true,
+      "persisted": true,
+      "tries": 9
+    },
+    "everyFixedStep": {
+      "steps": 2633,
+      "finiteActorSamples": 3911,
+      "maxFieldOwned": 0,
+      "phases": {
+        "hero": [
+          "idle",
+          "attack"
+        ],
+        "crabking": [
+          "idle",
+          "strut",
+          "windup",
+          "commit",
+          "recover"
+        ]
+      },
+      "violations": []
+    }
+  },
+  "net": [],
+  "err": [],
+  "browser": "Chromium offline touch viewport, not a physical phone",
+  "actorLayer": {
+    "draws": 0,
+    "legacy": 18,
+    "decoded": [
+      "dozy-frog",
+      "clam",
+      "shear",
+      "crabking"
+    ]
+  },
+  "worldTime": 0.15
+}

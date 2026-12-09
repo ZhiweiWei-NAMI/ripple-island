@@ -1,0 +1,25 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><title>涟漪群岛 · 月贝岛本地试玩</title>
+<style>
+/* LOCKED_HUD_CSS_SLOT */
+canvas#game{object-fit:contain}
+#tideTag{position:absolute;left:50%;top:calc(1% + 28px);transform:translateX(-50%);padding:2px 9px;border-radius:12px;background:#225561e0;color:#fbefd5;font-size:clamp(9px,1.9vh,13px);white-space:nowrap}
+#tideTag[data-phase="low"],#tideTag[data-low="low"]{background:#674b2de2}
+#bossHud{top:calc(1% + 49px);background:#244c53e6;padding:4px 7px;border-radius:7px}
+#guard[data-locked="0"]{opacity:1}
+#overlay{position:absolute;z-index:5;inset:0;background:#183a4aa0;display:grid;place-content:center;pointer-events:auto}
+#overlay[hidden]{display:none}
+#pane{border:1px solid #f6eacf;border-radius:4px 28px 7px 18px;background:#f9edd2;color:#24434d;box-shadow:4px 5px #193e4d66;
+ width:min(92vw,550px);max-height:95vh;overflow:auto;padding:clamp(15px,4vw,29px);touch-action:pan-y}
+#eyebrow{font-size:11px;letter-spacing:.13em;font-weight:700;color:#547775}
+#title{font-size:clamp(25px,7vh,50px);font-family:Georgia,"Songti SC",serif;margin:4px 0 9px}
+#desc{line-height:1.55;margin:0 0 10px;font-size:clamp(13px,2.8vh,16px)}
+#menu{display:flex;flex-wrap:wrap;gap:7px}
+#notice{font-size:12px;color:#486e6a;margin-top:10px}
+#message:empty{display:none}
+#chartCanvas{width:100%;aspect-ratio:2.17;margin:2px 0 8px;border-radius:5px;background:#315b65;touch-action:none}
+@media(orientation:portrait){#tideTag{top:calc(11% + 26px)}#bossHud{top:calc(11% + 48px)}}
+</style></head><body><main id="stage"><canvas id="game" aria-label="月贝岛实时动作游戏"></canvas>
+<!-- LOCKED_HUD_MARKUP_SLOT -->
+<div id="overlay"><section id="pane" aria-label="本地试玩菜单"><small id="eyebrow"></small><h1 id="title"></h1><p id="desc"></p><canvas id="chartCanvas" width="460" height="210" hidden aria-label="只读月贝路线图"></canvas><div id="menu"></div><div id="notice"></div></section></div>
+<input id="load-save" hidden type="file" accept=".json,application/json">
+<script>/* MOON_RUNTIME_SLOT */</script></main></body></html>

@@ -1,0 +1,17 @@
+{
+  "pass": true,
+  "scope": "locked geometry and deliberate probes; not offline play",
+  "drySamplePointsAt6u": 17525,
+  "onlyExtraLowSamplePointsAt6u": 522,
+  "loops": {
+    "high:loopClockwise": 13,
+    "high:loopCounterclockwise": 13,
+    "high:alternateLoop": 13,
+    "low:loopClockwise": 13,
+    "low:loopCounterclockwise": 13,
+    "low:alternateLoop": 13
+  },
+  "bossRetreatBodyMin": 1361,
+  "bossGateClearance": 92,
+  "layoutSha256": "e512e6f6e0b7798160ed13cc14116f6dc5b32b8d01f0d66c057db276d8c91884"
+}

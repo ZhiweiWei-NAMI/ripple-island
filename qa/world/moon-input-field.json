@@ -1,0 +1,111 @@
+{
+  "pass": true,
+  "cas": "field",
+  "sha256": "f937e5c6b55b18ee5d2c51eaf4ead6f4828da30d51c0a87d64260d05915bfedc",
+  "passed": [
+    "entered optional field via real touch; both creatures move and attack; exit clears both enemies and all owned effects"
+  ],
+  "details": {
+    "field": {
+      "attackEvents": [
+        {
+          "k": "telegraph",
+          "t": 14.533333333333635,
+          "id": "clam",
+          "scope": "field",
+          "epoch": 10000001,
+          "variant": "bubbles",
+          "x": 1107,
+          "y": 251,
+          "tx": 1076.8686597482294,
+          "ty": 253.38977769993022,
+          "span": 0.82
+        },
+        {
+          "k": "telegraph",
+          "t": 14.533333333333635,
+          "id": "shear",
+          "scope": "field",
+          "epoch": 10000001,
+          "variant": "pinch",
+          "x": 1162.8286222693741,
+          "y": 243.32883845346245,
+          "tx": 1103.4929116126355,
+          "ty": 250.2736178897796,
+          "span": 0.7
+        },
+        {
+          "k": "projectile-spawn",
+          "t": 15.36666666666701,
+          "epoch": 10000001,
+          "scope": "field",
+          "variant": "bubbles",
+          "count": 1
+        }
+      ],
+      "exit": [
+        1044.5474275350252,
+        249.43415275599415
+      ],
+      "hpBefore": 89,
+      "hpAfter": 89,
+      "maxFieldOwned": 3,
+      "fieldPhases": {
+        "hero": [
+          "idle"
+        ],
+        "clam": [
+          "idle",
+          "strut",
+          "windup",
+          "commit"
+        ],
+        "shear": [
+          "idle",
+          "strut",
+          "windup",
+          "commit"
+        ]
+      }
+    },
+    "everyFixedStep": {
+      "steps": 1000,
+      "finiteActorSamples": 1278,
+      "maxFieldOwned": 3,
+      "phases": {
+        "hero": [
+          "idle"
+        ],
+        "clam": [
+          "idle",
+          "strut",
+          "windup",
+          "commit",
+          "recover"
+        ],
+        "shear": [
+          "idle",
+          "strut",
+          "windup",
+          "commit",
+          "recover"
+        ]
+      },
+      "violations": []
+    }
+  },
+  "net": [],
+  "err": [],
+  "browser": "Chromium offline touch viewport, not a physical phone",
+  "actorLayer": {
+    "draws": 170,
+    "legacy": 695,
+    "decoded": [
+      "dozy-frog",
+      "clam",
+      "shear",
+      "crabking"
+    ]
+  },
+  "worldTime": 16.666666666667002
+}

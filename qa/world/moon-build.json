@@ -1,0 +1,71 @@
+{
+  "lockedIntegratedM2": {
+    "file": "ripple-island-m2-review.html",
+    "bytes": 246373,
+    "sha256": "6dd22d9a4b3f2376e96717f63ad69cde2d93427465c9fe34ce9fc0e990f9b325"
+  },
+  "frozenM2Kernel": {
+    "file": "m2-kernel.js",
+    "bytes": 5698,
+    "sha256": "7a7e4eae979335ed27a51592f4b074ade171b8861aa89aef8f294f4767ade831",
+    "verbatimSourceExistsInHTML": true
+  },
+  "frozenM2Front": {
+    "file": "m2-front.js",
+    "bytes": 19368,
+    "sha256": "c5a7491ba5fb077c7d96339996e9b130db81e4b748eb831710aede846fb8ad11",
+    "verbatimSourceExistsInHTML": true
+  },
+  "moonLayoutInput": {
+    "file": "moon-shell.layout.json",
+    "bytes": 14026,
+    "sha256": "b8fd799969b3e6870363083a3d333cd27c9231d78ebd811d35a8b953b6a9168b"
+  },
+  "moonGeometry": {
+    "file": "moon-shell.working.json",
+    "bytes": 17296,
+    "sha256": "e512e6f6e0b7798160ed13cc14116f6dc5b32b8d01f0d66c057db276d8c91884"
+  },
+  "moonMechanics": {
+    "file": "moon-mechanics.js",
+    "bytes": 22765,
+    "sha256": "0d35d93d14a2bc1f5701b00ce7429c6b12657187386848ec38cde5252e2ed20b",
+    "verbatimSourceExistsInHTML": true
+  },
+  "moonRuntime": {
+    "file": "moon-runtime.js",
+    "bytes": 21981,
+    "sha256": "4d9b3e3819b9e34774264b2eb222a0b3342df98cc3d265fc23c030a3f7098106",
+    "verbatimSourceExistsInHTML": true
+  },
+  "moonHTMLShell": {
+    "file": "moon-shell.html",
+    "bytes": 2208,
+    "sha256": "93056726f17097eb29cd63253f96353dff90144602d2f752cd52f5778f88ca9d"
+  },
+  "visualBridge": {
+    "file": "moon-shell-visual-bridge.js",
+    "bytes": 187591,
+    "sha256": "76fd176721586cdad2d109973648f1740739042f55ffceabf7a70a36b8695eef",
+    "verbatimSourceExistsInHTML": true
+  },
+  "moonFront": {
+    "file": "moon-shell-front.js",
+    "bytes": 20876,
+    "sha256": "713324e61e4ff1e6f3974ec50f866a72cf3c167600a15633a55453dcff73b39c",
+    "verbatimSourceExistsInHTML": true
+  },
+  "moonArt": {
+    "file": "moon-shell-art.js",
+    "bytes": 31897,
+    "sha256": "72708f8d61aeb4f52edc5950b8492674496100be157d5fab23e66a36134b0bc4",
+    "verbatimSourceExistsInHTML": true
+  },
+  "output": {
+    "file": "ripple-moon-shell-fixed.html",
+    "bytes": 1459419,
+    "sha256": "f937e5c6b55b18ee5d2c51eaf4ead6f4828da30d51c0a87d64260d05915bfedc"
+  },
+  "oldRejectedSHA": "4a68512e1abd3ebb3e30065bb747326220928d4791fd32b23da80e19a4c58096",
+  "oldRejectedReason": "optional-hunt strut read radius instead of radiusGround; fixed-step #50 produced nonfinite x/y for clam/shear"
+}

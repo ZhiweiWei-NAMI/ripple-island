@@ -1,0 +1,48 @@
+{
+  "pass": true,
+  "caveat": "fixed-step model only using declared saved arena-safe position; no performance conclusion",
+  "orderedTelegraphs": [
+    [
+      "pinch",
+      1.2000000000000006,
+      0.7
+    ],
+    [
+      "bubbles",
+      3.649999999999992,
+      0.82
+    ],
+    [
+      "tidalWave",
+      6.283333333333316,
+      0.92
+    ]
+  ],
+  "effects": [
+    {
+      "k": "projectile-spawn",
+      "t": 4.483333333333323,
+      "epoch": 1,
+      "scope": "boss",
+      "variant": "bubbles",
+      "count": 5
+    },
+    {
+      "k": "wave-spawn",
+      "t": 7.216666666666646,
+      "x": 1361.7361344707217,
+      "y": 550.9853161570891,
+      "epoch": 1,
+      "scope": "boss",
+      "maxRadius": 100
+    }
+  ],
+  "checks": {
+    "fieldOptionalDispatchCleaned": true,
+    "insideTicks": 489,
+    "hpBeforeExit": 77,
+    "hpAfterExit": 77,
+    "allClean": true,
+    "ordinaryRouteHeld": true
+  }
+}

@@ -1,0 +1,941 @@
+{
+  "schema": "ripple.world-layout.v1",
+  "status": "moon-local-test-slice",
+  "id": "moon-shell",
+  "island": "moon-shell",
+  "surface": "land",
+  "world": {
+    "width": 1780,
+    "height": 1300,
+    "yScale": 0.78,
+    "walkSpeed": 151,
+    "fixedHz": 60,
+    "playerRadius": 10
+  },
+  "palette": {
+    "shadow": "#D7A257",
+    "paper": "#F5D090",
+    "water": "#53B2BC"
+  },
+  "regions": {
+    "market": {
+      "name": "沙洲集市",
+      "anchor": [
+        275,
+        980
+      ],
+      "walkPad": {
+        "shape": "disk",
+        "radius": 155
+      },
+      "countsToward24": true,
+      "classification": "landmark"
+    },
+    "tide-maze": {
+      "name": "涨落潮谜阵",
+      "anchor": [
+        900,
+        895
+      ],
+      "walkPad": {
+        "shape": "disk",
+        "radius": 171
+      },
+      "countsToward24": true,
+      "classification": "landmark"
+    },
+    "echo-cave": {
+      "name": "回音贝洞",
+      "anchor": [
+        806,
+        340
+      ],
+      "walkPad": {
+        "shape": "disk",
+        "radius": 132
+      },
+      "countsToward24": true,
+      "classification": "landmark"
+    },
+    "shell-terrace": {
+      "name": "巨贝拱廊｜折纸梯平台",
+      "anchor": [
+        430,
+        505
+      ],
+      "walkPad": {
+        "shape": "disk",
+        "radius": 92
+      },
+      "countsToward24": false,
+      "classification": "walk-braid"
+    },
+    "duel": {
+      "name": "拍浪浅滩",
+      "anchor": [
+        1480,
+        520
+      ],
+      "walkPad": {
+        "shape": "rect",
+        "bounds": [
+          1270,
+          340,
+          1700,
+          711
+        ]
+      },
+      "countsToward24": true,
+      "classification": "encounter"
+    },
+    "secret": {
+      "name": "贝背折纸梯小密室",
+      "anchor": [
+        780,
+        130
+      ],
+      "walkPad": {
+        "shape": "disk",
+        "radius": 72
+      },
+      "countsToward24": false,
+      "classification": "optional-secret"
+    },
+    "optional-hunt": {
+      "name": "外礁干地可选交手点",
+      "anchor": [
+        1144,
+        259
+      ],
+      "walkPad": {
+        "shape": "disk",
+        "radius": 73
+      },
+      "countsToward24": false,
+      "classification": "optional-field-combat"
+    },
+    "tide-hide": {
+      "name": "潮线下的隐滩",
+      "anchor": [
+        1074,
+        1169
+      ],
+      "walkPad": {
+        "shape": "disk",
+        "radius": 78
+      },
+      "countsToward24": false,
+      "classification": "optional-tide"
+    }
+  },
+  "corridors": [
+    {
+      "id": "market--tide-maze",
+      "a": "market",
+      "b": "tide-maze",
+      "name": "潮上堤",
+      "width": 142,
+      "bidirectional": true,
+      "gate": null,
+      "type": "loop",
+      "points": [
+        [
+          275,
+          980
+        ],
+        [
+          514,
+          1045
+        ],
+        [
+          711,
+          997
+        ],
+        [
+          900,
+          895
+        ]
+      ],
+      "mouthA": [
+        421.358,
+        1019.805
+      ],
+      "mouthB": [
+        759.378,
+        970.891
+      ]
+    },
+    {
+      "id": "tide-maze--echo-cave",
+      "a": "tide-maze",
+      "b": "echo-cave",
+      "name": "干岩高径",
+      "width": 130,
+      "bidirectional": true,
+      "gate": null,
+      "type": "loop",
+      "points": [
+        [
+          900,
+          895
+        ],
+        [
+          1029,
+          727
+        ],
+        [
+          1037,
+          516
+        ],
+        [
+          908,
+          400
+        ],
+        [
+          806,
+          340
+        ]
+      ],
+      "mouthA": [
+        987.863,
+        780.574
+      ],
+      "mouthB": [
+        910.843,
+        402.556
+      ]
+    },
+    {
+      "id": "echo-cave--market",
+      "a": "echo-cave",
+      "b": "market",
+      "name": "湾西海岸长径",
+      "width": 132,
+      "bidirectional": true,
+      "gate": null,
+      "type": "loop",
+      "points": [
+        [
+          806,
+          340
+        ],
+        [
+          623,
+          247
+        ],
+        [
+          455,
+          250
+        ],
+        [
+          258,
+          324
+        ],
+        [
+          128,
+          548
+        ],
+        [
+          118,
+          753
+        ],
+        [
+          275,
+          980
+        ]
+      ],
+      "mouthA": [
+        695.403,
+        283.795
+      ],
+      "mouthB": [
+        201.408,
+        873.596
+      ]
+    },
+    {
+      "id": "echo-cave--shell-terrace",
+      "a": "echo-cave",
+      "b": "shell-terrace",
+      "name": "巨贝背坡",
+      "width": 100,
+      "bidirectional": true,
+      "gate": null,
+      "type": "loop",
+      "points": [
+        [
+          806,
+          340
+        ],
+        [
+          697,
+          460
+        ],
+        [
+          554,
+          530
+        ],
+        [
+          430,
+          505
+        ]
+      ],
+      "mouthA": [
+        729.69,
+        424.011
+      ],
+      "mouthB": [
+        519.073,
+        522.958
+      ]
+    },
+    {
+      "id": "shell-terrace--market",
+      "a": "shell-terrace",
+      "b": "market",
+      "name": "集市内坡",
+      "width": 100,
+      "bidirectional": true,
+      "gate": null,
+      "type": "loop",
+      "points": [
+        [
+          430,
+          505
+        ],
+        [
+          468,
+          647
+        ],
+        [
+          422,
+          797
+        ],
+        [
+          275,
+          980
+        ]
+      ],
+      "mouthA": [
+        448.798,
+        575.246
+      ],
+      "mouthB": [
+        357.297,
+        877.549
+      ]
+    },
+    {
+      "id": "echo-cave--secret",
+      "a": "echo-cave",
+      "b": "secret",
+      "name": "从贝壳背后走上折纸梯",
+      "width": 68,
+      "bidirectional": true,
+      "gate": "optional-shell-fold",
+      "type": "secret-spur",
+      "points": [
+        [
+          806,
+          340
+        ],
+        [
+          854,
+          268
+        ],
+        [
+          823,
+          197
+        ],
+        [
+          780,
+          130
+        ]
+      ],
+      "mouthA": [
+        842.206,
+        240.989
+      ],
+      "mouthB": [
+        812.23,
+        180.219
+      ]
+    },
+    {
+      "id": "tide-maze--duel",
+      "a": "tide-maze",
+      "b": "duel",
+      "name": "看台向东到场门",
+      "width": 112,
+      "bidirectional": true,
+      "gate": null,
+      "type": "arena-spur",
+      "points": [
+        [
+          900,
+          895
+        ],
+        [
+          1113,
+          897
+        ],
+        [
+          1185,
+          798
+        ],
+        [
+          1188,
+          555
+        ],
+        [
+          1230,
+          555
+        ],
+        [
+          1270,
+          555
+        ],
+        [
+          1480,
+          555
+        ],
+        [
+          1480,
+          520
+        ]
+      ],
+      "mouthA": [
+        1070.988,
+        896.606
+      ],
+      "mouthB": [
+        1270.0,
+        555.0
+      ]
+    },
+    {
+      "id": "echo-cave--optional-hunt",
+      "a": "echo-cave",
+      "b": "optional-hunt",
+      "name": "可选挑战入口，不是主路",
+      "width": 78,
+      "bidirectional": true,
+      "gate": null,
+      "type": "field-combat-spur",
+      "points": [
+        [
+          806,
+          340
+        ],
+        [
+          974,
+          242
+        ],
+        [
+          1144,
+          259
+        ]
+      ],
+      "mouthA": [
+        911.708,
+        278.337
+      ],
+      "mouthB": [
+        1071.593,
+        251.759
+      ]
+    },
+    {
+      "id": "tide-maze--tide-hide",
+      "a": "tide-maze",
+      "b": "tide-hide",
+      "name": "潮线下的石脊",
+      "width": 76,
+      "bidirectional": true,
+      "gate": "low-tide-optional",
+      "type": "tide-spur",
+      "points": [
+        [
+          900,
+          895
+        ],
+        [
+          941,
+          1007
+        ],
+        [
+          992,
+          1073
+        ],
+        [
+          1044,
+          1143
+        ],
+        [
+          1074,
+          1169
+        ]
+      ],
+      "mouthA": [
+        952.536,
+        1021.929
+      ],
+      "mouthB": [
+        1027.171,
+        1120.345
+      ]
+    }
+  ],
+  "pins": {
+    "dock": {
+      "name": "沙洲码头岸锚",
+      "region": "market",
+      "xy": [
+        183,
+        1002
+      ],
+      "kind": "dock"
+    },
+    "frog": {
+      "name": "发呆青蛙",
+      "region": "market",
+      "xy": [
+        319,
+        923
+      ],
+      "kind": "npc"
+    },
+    "rope-stall": {
+      "name": "沙洲摊位",
+      "region": "market",
+      "xy": [
+        358,
+        970
+      ],
+      "kind": "trade"
+    },
+    "shell-arch": {
+      "name": "巨贝拱门",
+      "region": "shell-terrace",
+      "xy": [
+        428,
+        485
+      ],
+      "kind": "landmark"
+    },
+    "folded-back-stairs": {
+      "name": "贝背折纸梯",
+      "region": "echo-cave",
+      "xy": [
+        843,
+        287
+      ],
+      "kind": "optional-puzzle"
+    },
+    "far-bronze-bell": {
+      "name": "远端铜铃",
+      "region": "echo-cave",
+      "xy": [
+        746,
+        323
+      ],
+      "kind": "clue"
+    },
+    "fish-rod": {
+      "name": "半埋钓竿",
+      "region": "tide-maze",
+      "xy": [
+        850,
+        929
+      ],
+      "kind": "clue"
+    },
+    "moon-shell-node": {
+      "name": "月贝母采集",
+      "region": "tide-maze",
+      "xy": [
+        936,
+        933
+      ],
+      "kind": "finite-resource"
+    },
+    "wet-pocket": {
+      "name": "退潮浅滩",
+      "region": "tide-maze",
+      "xy": [
+        953,
+        857
+      ],
+      "kind": "optional-puzzle"
+    },
+    "secret-box": {
+      "name": "贝背可选宝箱",
+      "region": "secret",
+      "xy": [
+        780,
+        117
+      ],
+      "kind": "finite-reward"
+    },
+    "arena-safe": {
+      "name": "拍浪斗场外退路",
+      "region": "tide-maze",
+      "xy": [
+        1188,
+        555
+      ],
+      "kind": "vestibule-recovery"
+    },
+    "arena-mouth": {
+      "name": "拍浪浅滩入口",
+      "region": "duel",
+      "xy": [
+        1270,
+        555
+      ],
+      "kind": "boss-entry"
+    },
+    "boss": {
+      "name": "潮壳王·拍浪蟹",
+      "region": "duel",
+      "xy": [
+        1504,
+        555
+      ],
+      "kind": "boss"
+    },
+    "seal": {
+      "name": "月贝钥印与潮盾结算点",
+      "region": "duel",
+      "xy": [
+        1460,
+        535
+      ],
+      "kind": "earned-reward"
+    },
+    "encounter-clam": {
+      "name": "clam",
+      "region": "optional-hunt",
+      "xy": [
+        1107,
+        251
+      ],
+      "kind": "encounter-field-spawn",
+      "actorId": "clam"
+    },
+    "encounter-shear": {
+      "name": "shear",
+      "region": "optional-hunt",
+      "xy": [
+        1180,
+        251
+      ],
+      "kind": "encounter-field-spawn",
+      "actorId": "shear"
+    },
+    "start": {
+      "name": "本地切片起点",
+      "region": "market",
+      "xy": [
+        275,
+        980
+      ],
+      "kind": "start"
+    },
+    "tide-clock": {
+      "name": "看潮牌／候潮",
+      "region": "market",
+      "xy": [
+        284,
+        981
+      ],
+      "kind": "tide-control"
+    },
+    "encounter-safe": {
+      "name": "回音贝洞安全点",
+      "region": "echo-cave",
+      "xy": [
+        806,
+        340
+      ],
+      "kind": "field-recovery"
+    },
+    "low-cache": {
+      "name": "收潮汐暗袋",
+      "region": "tide-hide",
+      "xy": [
+        1084,
+        1177
+      ],
+      "kind": "tide-reward"
+    },
+    "shell-node-west": {
+      "name": "集市月贝母",
+      "region": "market",
+      "xy": [
+        235,
+        942
+      ],
+      "kind": "finite-resource"
+    },
+    "shell-node-upper": {
+      "name": "贝背月贝母",
+      "region": "shell-terrace",
+      "xy": [
+        446,
+        511
+      ],
+      "kind": "finite-resource"
+    },
+    "shell-node-cave": {
+      "name": "洞口月贝母",
+      "region": "echo-cave",
+      "xy": [
+        777,
+        366
+      ],
+      "kind": "finite-resource"
+    }
+  },
+  "acceptance": {
+    "loopClockwise": [
+      "market",
+      "tide-maze",
+      "echo-cave",
+      "market"
+    ],
+    "loopCounterclockwise": [
+      "market",
+      "echo-cave",
+      "tide-maze",
+      "market"
+    ],
+    "alternateLoop": [
+      "market",
+      "tide-maze",
+      "echo-cave",
+      "shell-terrace",
+      "market"
+    ],
+    "requiredNonCombatRegions": [
+      "market",
+      "tide-maze",
+      "echo-cave",
+      "shell-terrace"
+    ],
+    "canWalkWithZeroAttacks": true,
+    "bossAndSecretsNonTransit": true
+  },
+  "contentRules": [
+    "有标线的干岩高径不随潮封闭；退潮浅滩与孤礁是选做，不准把浮在水面的路片当可走地板。",
+    "短雨是画面层；踩中潮湿效果或潮泡伤害不能泄漏到干路。月贝母采空回访仍空；开宝箱独立存档。",
+    "回音贝洞入口由巨贝拱门固定辨认，遮挡层可拆；以连续同平面洞廊规划，不设选关按钮。"
+  ],
+  "encounter": {
+    "id": "crabking",
+    "zone": [
+      1270,
+      340,
+      1700,
+      711
+    ],
+    "region": "duel",
+    "bodyRadius": 35,
+    "groundEffectRadiusMax": 100,
+    "onlyGate": {
+      "side": "west",
+      "center": [
+        1270,
+        555
+      ],
+      "segment": [
+        [
+          1270,
+          511.32
+        ],
+        [
+          1270,
+          598.68
+        ]
+      ],
+      "nominalWidth": 112
+    },
+    "bodyCenterBounds": [
+      1305,
+      367.3,
+      1665,
+      683.7
+    ],
+    "wallSegments": [
+      [
+        [
+          1270,
+          340
+        ],
+        [
+          1700,
+          340
+        ]
+      ],
+      [
+        [
+          1700,
+          340
+        ],
+        [
+          1700,
+          711
+        ]
+      ],
+      [
+        [
+          1700,
+          711
+        ],
+        [
+          1270,
+          711
+        ]
+      ],
+      [
+        [
+          1270,
+          711
+        ],
+        [
+          1270,
+          598.68
+        ]
+      ],
+      [
+        [
+          1270,
+          511.32
+        ],
+        [
+          1270,
+          340
+        ]
+      ]
+    ],
+    "vestibuleSide": "west",
+    "safePin": "arena-safe",
+    "designActors": [
+      "crabking"
+    ],
+    "theme": "拍浪时只在场域内裁切；潮后留侧避难带。",
+    "clearFlags": [
+      "crabking-cleared",
+      "crabking-seal-paid"
+    ],
+    "threatRules": {
+      "policy": "enter only by walking across threshold; follow player only within own arena; defeated flag per island",
+      "exit": "both directions always open and not locked by combat; cancel encounter epoch before checking damage; disable projectiles/AOE/telegraphs; cannot follow through threshold",
+      "unearnedReset": "retain earned items only",
+      "persist": "after victory never respawn or award again; saving while active resumes at safePin",
+      "clip": "geometry against arena rect (including particles/rings); body and ground landing targets clamp with radius; damage requires active matching epoch and player footprint in zone",
+      "normalTransit": "does not route through this region; sea departure and map pivots elsewhere"
+    },
+    "safeTerrain": {
+      "retreatRect": [
+        1165,
+        534,
+        1211,
+        574
+      ],
+      "arenaLane": [
+        "外弧湿带可绕",
+        "中央反弹区",
+        "南角干礁安全区"
+      ]
+    },
+    "frozenCanonName": "潮壳王·拍浪蟹",
+    "retreatBuffer": {
+      "depth": 56,
+      "untilX": 1326,
+      "blocksBossBodiesOnly": true
+    }
+  },
+  "population": {
+    "ambientEnemies": [
+      "clam",
+      "shear"
+    ],
+    "assetSet": "moon-bell",
+    "fieldCombat": "可绕过；低潮谜阵和洞口交汇留干路宽 ≥ 100 u"
+  },
+  "fieldEncounter": {
+    "region": "optional-hunt",
+    "footprint": {
+      "shape": "disk",
+      "radiusGround": 73,
+      "center": [
+        1144,
+        259
+      ]
+    },
+    "clearRequiredForTransit": false,
+    "policy": "can flee; begin only after crossing into field pad, damage requires same epoch and footprint in domain; no emit outside",
+    "spawnIds": [
+      "encounter-clam",
+      "encounter-shear"
+    ],
+    "previewOnly": true
+  },
+  "tide": {
+    "highSec": 37,
+    "lowSec": 32,
+    "branchRegion": "tide-hide",
+    "gateId": "low-tide-optional",
+    "signPin": "tide-clock",
+    "area": {
+      "polygon": [
+        [
+          887,
+          1005
+        ],
+        [
+          943,
+          997
+        ],
+        [
+          1096,
+          1112
+        ],
+        [
+          1166,
+          1171
+        ],
+        [
+          1137,
+          1235
+        ],
+        [
+          1020,
+          1236
+        ],
+        [
+          986,
+          1165
+        ],
+        [
+          922,
+          1079
+        ]
+      ]
+    },
+    "policy": "No change to dry networks. If phase reverses inside the tide branch, permits retreat without teleport. Save retains tide and restoration safety."
+  },
+  "migration": {
+    "newKey": "ripple.m2.moon-shell.v1",
+    "oldKey": null,
+    "legacyRoomAnchors": {
+      "duel": "arena-safe",
+      "market": "start",
+      "secret": "secret-box",
+      "tide-hide": "low-cache"
+    },
+    "schema": "ripple.moon-shell.save.v1",
+    "crossIslandImport": false
+  }
+}

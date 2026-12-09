@@ -1,0 +1,347 @@
+{
+  "scope": "cold startup & actual touch only",
+  "sourceSha256": "f937e5c6b55b18ee5d2c51eaf4ead6f4828da30d51c0a87d64260d05915bfedc",
+  "software": false,
+  "graphicsFlags": [
+    "--use-gl=angle",
+    "--use-angle=swiftshader"
+  ],
+  "tests": [
+    {
+      "viewport": [
+        844,
+        390
+      ],
+      "domReady": 320,
+      "entryMs": 520,
+      "first": {
+        "s": {
+          "t": 0,
+          "x": 275,
+          "y": 980,
+          "region": "market",
+          "mode": "title",
+          "seen": [
+            "market"
+          ],
+          "dirX": 0.8,
+          "dirY": -0.6,
+          "hp": 100,
+          "maxHp": 100,
+          "tea": 2,
+          "shards": 0,
+          "bossActive": false,
+          "bossCleared": false,
+          "sealEarned": false,
+          "guardUnlocked": false,
+          "secretSeen": false,
+          "secretFound": false,
+          "secretOpened": false,
+          "tideFound": false,
+          "tideCacheOpened": false,
+          "fieldActive": false,
+          "fieldCleared": false,
+          "spentNodes": [],
+          "epoch": 0,
+          "stamina": 100,
+          "tide": {
+            "phase": "high",
+            "remaining": 37,
+            "egress": false,
+            "branchOpen": false,
+            "blend": 1,
+            "open": false,
+            "remainingSec": 37,
+            "level": 1,
+            "area": {
+              "polygon": [
+                [
+                  887,
+                  1005
+                ],
+                [
+                  943,
+                  997
+                ],
+                [
+                  1096,
+                  1112
+                ],
+                [
+                  1166,
+                  1171
+                ],
+                [
+                  1137,
+                  1235
+                ],
+                [
+                  1020,
+                  1236
+                ],
+                [
+                  986,
+                  1165
+                ],
+                [
+                  922,
+                  1079
+                ]
+              ]
+            },
+            "usedWait": 0
+          },
+          "storageMode": "browser",
+          "simTick": 0
+        },
+        "view": {
+          "x": 8,
+          "y": 774.9819905213269,
+          "left": 8,
+          "top": 774.9819905213269,
+          "right": 948,
+          "bottom": 1209.3421800947867,
+          "w": 940,
+          "h": 434.3601895734597,
+          "width": 940,
+          "height": 434.3601895734597,
+          "scale": 0.8978723404255319,
+          "sx": -7.182978723404255,
+          "sy": -695.8348936170212,
+          "cx": 478,
+          "cy": 992.1620853080568,
+          "screenW": 844,
+          "screenH": 390
+        },
+        "drawErr": false,
+        "cold": {
+          "firstDrawAt": 219.79999999981374,
+          "firstDrawMs": 30.299999999813735,
+          "maxGap": 90.90000000037253,
+          "lastDraw": 322.70000000018626,
+          "draws": 3
+        },
+        "p": {
+          "id": "hero",
+          "x": 275,
+          "y": 980,
+          "z": 0,
+          "dirX": 0.8,
+          "dirY": -0.6,
+          "vx": 0,
+          "vy": 0,
+          "moving": 0,
+          "stamina": 100,
+          "ifr": 0.65,
+          "regen": 0,
+          "rush": 0,
+          "dx": 0,
+          "dy": 0,
+          "attack": null,
+          "cool": 0,
+          "atkBuffer": 0,
+          "dashBuffer": 0,
+          "hurt": 0,
+          "guard": false,
+          "phase": "idle",
+          "action": "idle",
+          "actionProgress": 0,
+          "phaseProgress": 0,
+          "variant": "",
+          "powered": false
+        },
+        "acts": 0,
+        "context": {
+          "id": "tide-clock",
+          "text": "看潮牌／候潮",
+          "x": 284,
+          "y": 981
+        },
+        "notice": "",
+        "tideTag": "涨潮",
+        "msg": "",
+        "room": "",
+        "joy": false,
+        "attack": false,
+        "canvas": {
+          "w": 1283,
+          "h": 593,
+          "cw": 844,
+          "ch": 390
+        },
+        "titleHit": true,
+        "paint": []
+      },
+      "after": {
+        "s": {
+          "t": 0,
+          "x": 275,
+          "y": 980,
+          "region": "market",
+          "mode": "play",
+          "seen": [
+            "market"
+          ],
+          "dirX": 0.8,
+          "dirY": -0.6,
+          "hp": 100,
+          "maxHp": 100,
+          "tea": 2,
+          "shards": 0,
+          "bossActive": false,
+          "bossCleared": false,
+          "sealEarned": false,
+          "guardUnlocked": false,
+          "secretSeen": false,
+          "secretFound": false,
+          "secretOpened": false,
+          "tideFound": false,
+          "tideCacheOpened": false,
+          "fieldActive": false,
+          "fieldCleared": false,
+          "spentNodes": [],
+          "epoch": 0,
+          "stamina": 100,
+          "tide": {
+            "phase": "high",
+            "remaining": 37,
+            "egress": false,
+            "branchOpen": false,
+            "blend": 1,
+            "open": false,
+            "remainingSec": 37,
+            "level": 1,
+            "area": {
+              "polygon": [
+                [
+                  887,
+                  1005
+                ],
+                [
+                  943,
+                  997
+                ],
+                [
+                  1096,
+                  1112
+                ],
+                [
+                  1166,
+                  1171
+                ],
+                [
+                  1137,
+                  1235
+                ],
+                [
+                  1020,
+                  1236
+                ],
+                [
+                  986,
+                  1165
+                ],
+                [
+                  922,
+                  1079
+                ]
+              ]
+            },
+            "usedWait": 0
+          },
+          "storageMode": "browser",
+          "simTick": 0
+        },
+        "view": {
+          "x": 8,
+          "y": 774.9819905213269,
+          "left": 8,
+          "top": 774.9819905213269,
+          "right": 948,
+          "bottom": 1209.3421800947867,
+          "w": 940,
+          "h": 434.3601895734597,
+          "width": 940,
+          "height": 434.3601895734597,
+          "scale": 0.8978723404255319,
+          "sx": -7.182978723404255,
+          "sy": -695.8348936170212,
+          "cx": 478,
+          "cy": 992.1620853080568,
+          "screenW": 844,
+          "screenH": 390
+        },
+        "drawErr": false,
+        "cold": {
+          "firstDrawAt": 219.79999999981374,
+          "firstDrawMs": 30.299999999813735,
+          "maxGap": 555.5999999996275,
+          "lastDraw": 909.5999999996275,
+          "draws": 5
+        },
+        "p": {
+          "id": "hero",
+          "x": 275,
+          "y": 980,
+          "z": 0,
+          "dirX": 0.8,
+          "dirY": -0.6,
+          "vx": 0,
+          "vy": 0,
+          "moving": 0,
+          "stamina": 100,
+          "ifr": 0.65,
+          "regen": 0,
+          "rush": 0,
+          "dx": 0,
+          "dy": 0,
+          "attack": null,
+          "cool": 0,
+          "atkBuffer": 0,
+          "dashBuffer": 0,
+          "hurt": 0,
+          "guard": false,
+          "phase": "idle",
+          "action": "idle",
+          "actionProgress": 0,
+          "phaseProgress": 0,
+          "variant": "",
+          "powered": false
+        },
+        "acts": 0,
+        "context": {
+          "id": "tide-clock",
+          "text": "看潮牌／候潮",
+          "x": 284,
+          "y": 981
+        },
+        "notice": "",
+        "tideTag": "涨潮",
+        "msg": "",
+        "room": "",
+        "joy": false,
+        "attack": false,
+        "canvas": {
+          "w": 1283,
+          "h": 593,
+          "cw": 844,
+          "ch": 390
+        },
+        "titleHit": false,
+        "paint": [
+          [
+            "first-paint",
+            880
+          ],
+          [
+            "first-contentful-paint",
+            880
+          ]
+        ]
+      },
+      "pageErrors": [],
+      "renderErrors": [],
+      "network": []
+    }
+  ]
+}

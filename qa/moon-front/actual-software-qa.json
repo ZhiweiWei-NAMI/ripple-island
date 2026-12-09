@@ -1,0 +1,90 @@
+{
+  "scope": "integrated Moon front and actual input",
+  "sourceSha256": "f937e5c6b55b18ee5d2c51eaf4ead6f4828da30d51c0a87d64260d05915bfedc",
+  "software": true,
+  "graphicsFlags": [
+    "--use-gl=angle",
+    "--use-angle=swiftshader",
+    "--disable-accelerated-2d-canvas"
+  ],
+  "tests": [
+    {
+      "viewport": [
+        844,
+        390
+      ],
+      "domReady": 312,
+      "entryMs": 242,
+      "canvas": {
+        "w": 1283,
+        "h": 593,
+        "cw": 844,
+        "ch": 390
+      },
+      "tideBoardWaitFromHighAtSameXY": true,
+      "actualTouchBothAndIndependentRelease": true,
+      "actionButtons": [
+        "atk",
+        "guard",
+        "roll",
+        "use"
+      ],
+      "noMapWarp": true,
+      "gate": {
+        "entry": "拍浪浅滩是支路 · 进门才开战，西门可撤",
+        "exitX": 1253.433333333333,
+        "hp": 100
+      },
+      "tideHints": [
+        "涨潮 · 浅滩封闭，旱路可走",
+        "低潮 · 浅滩支路开放",
+        "回潮 · 沿岸撤出"
+      ],
+      "egressRetainedPosition": true,
+      "tideBoardOwnedByGame": true,
+      "errors": [],
+      "renderErrors": [],
+      "network": [],
+      "photoError": null
+    },
+    {
+      "viewport": [
+        390,
+        844
+      ],
+      "domReady": 195,
+      "entryMs": 297,
+      "canvas": {
+        "w": 593,
+        "h": 1283,
+        "cw": 390,
+        "ch": 844
+      },
+      "tideBoardWaitFromHighAtSameXY": true,
+      "actualTouchBothAndIndependentRelease": true,
+      "actionButtons": [
+        "atk",
+        "guard",
+        "roll",
+        "use"
+      ],
+      "noMapWarp": true,
+      "gate": {
+        "entry": "拍浪浅滩是支路 · 进门才开战，西门可撤",
+        "exitX": 1245.883333333333,
+        "hp": 100
+      },
+      "tideHints": [
+        "涨潮 · 浅滩封闭，旱路可走",
+        "低潮 · 浅滩支路开放",
+        "回潮 · 沿岸撤出"
+      ],
+      "egressRetainedPosition": true,
+      "tideBoardOwnedByGame": true,
+      "errors": [],
+      "renderErrors": [],
+      "network": [],
+      "photoError": null
+    }
+  ]
+}

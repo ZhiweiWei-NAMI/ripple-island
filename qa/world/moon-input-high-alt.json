@@ -1,0 +1,63 @@
+{
+  "pass": true,
+  "cas": "high-alt",
+  "sha256": "f937e5c6b55b18ee5d2c51eaf4ead6f4828da30d51c0a87d64260d05915bfedc",
+  "passed": [
+    "completed full loop in one tide; zero attack input/damage; no combat trigger, no warp"
+  ],
+  "details": {
+    "environment": {
+      "engine": "Chromium",
+      "canvas": "software 2d canvas flag",
+      "viewport": [
+        932,
+        430
+      ],
+      "deviceScaleFactor": 1
+    },
+    "loop": {
+      "tide": "high",
+      "plan": [
+        "market",
+        "tide-maze",
+        "echo-cave",
+        "shell-terrace",
+        "market"
+      ],
+      "visited": [
+        "tide-maze",
+        "echo-cave",
+        "shell-terrace",
+        "market"
+      ],
+      "elapsedGameSec": 21.183333333333408,
+      "attackInputFrames": 0,
+      "observable": true
+    },
+    "everyFixedStep": {
+      "steps": 1275,
+      "finiteActorSamples": 1275,
+      "maxFieldOwned": 0,
+      "phases": {
+        "hero": [
+          "idle"
+        ]
+      },
+      "violations": []
+    }
+  },
+  "net": [],
+  "err": [],
+  "browser": "Chromium offline touch viewport, not a physical phone",
+  "actorLayer": {
+    "draws": 262,
+    "legacy": 547,
+    "decoded": [
+      "dozy-frog",
+      "clam",
+      "shear",
+      "crabking"
+    ]
+  },
+  "worldTime": 21.250000000000075
+}

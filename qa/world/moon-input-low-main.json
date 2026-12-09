@@ -1,0 +1,52 @@
+{
+  "pass": true,
+  "cas": "low-main",
+  "sha256": "f937e5c6b55b18ee5d2c51eaf4ead6f4828da30d51c0a87d64260d05915bfedc",
+  "passed": [
+    "completed full loop in one tide; zero attack input/damage; no combat trigger, no warp"
+  ],
+  "details": {
+    "loop": {
+      "tide": "low",
+      "plan": [
+        "market",
+        "tide-maze",
+        "echo-cave",
+        "market"
+      ],
+      "visited": [
+        "tide-maze",
+        "echo-cave",
+        "market"
+      ],
+      "elapsedGameSec": 22.566666666666624,
+      "attackInputFrames": 0,
+      "observable": true
+    },
+    "everyFixedStep": {
+      "steps": 1403,
+      "finiteActorSamples": 1403,
+      "maxFieldOwned": 0,
+      "phases": {
+        "hero": [
+          "idle"
+        ]
+      },
+      "violations": []
+    }
+  },
+  "net": [],
+  "err": [],
+  "browser": "Chromium offline touch viewport, not a physical phone",
+  "actorLayer": {
+    "draws": 361,
+    "legacy": 799,
+    "decoded": [
+      "dozy-frog",
+      "clam",
+      "shear",
+      "crabking"
+    ]
+  },
+  "worldTime": 23.383333333333287
+}
