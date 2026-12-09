@@ -1,0 +1,588 @@
+{
+  "schema": "ripple.sea-berth-slice.v1",
+  "status": "QA only; no progression promise",
+  "sources": {
+    "ocean": "4d5910de341503cef6ea3c017fc2046d64599fd23b27b1a1c145ab96d4fa8e1d",
+    "morning": "116caa66b8c0c1470e8171991e7db04df5d20ce5523d021c1507b787b4584004",
+    "moon": "b8fd799969b3e6870363083a3d333cd27c9231d78ebd811d35a8b953b6a9168b"
+  },
+  "world": {
+    "width": 6400,
+    "height": 4800,
+    "yScale": 0.78,
+    "boatRadius": 22,
+    "boatSpeedAssumption": 200,
+    "glideSpeedAssumption": 230
+  },
+  "islands": {
+    "morning-moss": {
+      "name": "晨苔",
+      "center": [
+        1210,
+        3640
+      ],
+      "color": "#7FA764",
+      "landHull": [
+        [
+          865,
+          3688
+        ],
+        [
+          888,
+          3512
+        ],
+        [
+          1000,
+          3387
+        ],
+        [
+          1165,
+          3376
+        ],
+        [
+          1379,
+          3402
+        ],
+        [
+          1507,
+          3520
+        ],
+        [
+          1549,
+          3672
+        ],
+        [
+          1451,
+          3814
+        ],
+        [
+          1255,
+          3875
+        ],
+        [
+          991,
+          3841
+        ]
+      ],
+      "dock": {
+        "surface": "morning-moss",
+        "landPin": "dock-sail",
+        "shorePivot": [
+          1451,
+          3814
+        ],
+        "seaPivot": [
+          1524,
+          3884
+        ],
+        "facingXY": [
+          73,
+          70
+        ],
+        "alignment": "walk pin ↔ shore pivot overlays at same landmark; boat launches through authored gangway, no cross-sea teleport"
+      }
+    },
+    "moon-shell": {
+      "name": "月贝",
+      "center": [
+        1180,
+        1490
+      ],
+      "color": "#F2CB7B",
+      "landHull": [
+        [
+          842,
+          1553
+        ],
+        [
+          961,
+          1393
+        ],
+        [
+          1075,
+          1272
+        ],
+        [
+          1329,
+          1259
+        ],
+        [
+          1520,
+          1387
+        ],
+        [
+          1466,
+          1512
+        ],
+        [
+          1291,
+          1584
+        ],
+        [
+          1168,
+          1633
+        ],
+        [
+          1029,
+          1716
+        ],
+        [
+          896,
+          1644
+        ]
+      ],
+      "dock": {
+        "surface": "moon-shell",
+        "landPin": "dock",
+        "shorePivot": [
+          1291,
+          1584
+        ],
+        "seaPivot": [
+          1290,
+          1661
+        ],
+        "facingXY": [
+          -1,
+          77
+        ],
+        "alignment": "walk pin ↔ shore pivot overlays at same landmark; boat launches through authored gangway, no cross-sea teleport"
+      }
+    },
+    "purple-bell": {
+      "name": "紫钟",
+      "center": [
+        3110,
+        710
+      ],
+      "color": "#A088B6",
+      "landHull": [
+        [
+          2771,
+          702
+        ],
+        [
+          2835,
+          563
+        ],
+        [
+          2991,
+          482
+        ],
+        [
+          3223,
+          476
+        ],
+        [
+          3377,
+          556
+        ],
+        [
+          3466,
+          699
+        ],
+        [
+          3394,
+          848
+        ],
+        [
+          3201,
+          916
+        ],
+        [
+          2953,
+          895
+        ],
+        [
+          2784,
+          811
+        ]
+      ],
+      "dock": {
+        "surface": "purple-bell-outside",
+        "landPin": "dock",
+        "shorePivot": [
+          3201,
+          916
+        ],
+        "seaPivot": [
+          3239,
+          994
+        ],
+        "facingXY": [
+          38,
+          78
+        ],
+        "alignment": "walk pin ↔ shore pivot overlays at same landmark; boat launches through authored gangway, no cross-sea teleport"
+      }
+    },
+    "red-maple": {
+      "name": "赤枫",
+      "center": [
+        5100,
+        1530
+      ],
+      "color": "#DD895D",
+      "landHull": [
+        [
+          4727,
+          1572
+        ],
+        [
+          4812,
+          1410
+        ],
+        [
+          4948,
+          1301
+        ],
+        [
+          5181,
+          1293
+        ],
+        [
+          5353,
+          1363
+        ],
+        [
+          5428,
+          1524
+        ],
+        [
+          5393,
+          1642
+        ],
+        [
+          5224,
+          1721
+        ],
+        [
+          5043,
+          1768
+        ],
+        [
+          4866,
+          1698
+        ]
+      ],
+      "dock": {
+        "surface": "red-maple",
+        "landPin": "dock",
+        "shorePivot": [
+          4866,
+          1698
+        ],
+        "seaPivot": [
+          4810,
+          1771
+        ],
+        "facingXY": [
+          -56,
+          73
+        ],
+        "alignment": "walk pin ↔ shore pivot overlays at same landmark; boat launches through authored gangway, no cross-sea teleport"
+      }
+    },
+    "wind-lantern": {
+      "name": "风灯",
+      "center": [
+        5050,
+        3680
+      ],
+      "color": "#EEC385",
+      "landHull": [
+        [
+          4674,
+          3734
+        ],
+        [
+          4721,
+          3585
+        ],
+        [
+          4889,
+          3483
+        ],
+        [
+          5152,
+          3465
+        ],
+        [
+          5332,
+          3545
+        ],
+        [
+          5415,
+          3705
+        ],
+        [
+          5330,
+          3821
+        ],
+        [
+          5102,
+          3894
+        ],
+        [
+          4878,
+          3889
+        ],
+        [
+          4720,
+          3819
+        ]
+      ],
+      "dock": {
+        "surface": "wind-lantern",
+        "landPin": "dock",
+        "shorePivot": [
+          4720,
+          3819
+        ],
+        "seaPivot": [
+          4632,
+          3893
+        ],
+        "facingXY": [
+          -88,
+          74
+        ],
+        "alignment": "walk pin ↔ shore pivot overlays at same landmark; boat launches through authored gangway, no cross-sea teleport"
+      }
+    },
+    "lighthouse": {
+      "name": "中心灯塔",
+      "center": [
+        3130,
+        2350
+      ],
+      "color": "#CBD09B",
+      "landHull": [
+        [
+          2879,
+          2374
+        ],
+        [
+          2953,
+          2217
+        ],
+        [
+          3164,
+          2181
+        ],
+        [
+          3338,
+          2224
+        ],
+        [
+          3394,
+          2334
+        ],
+        [
+          3348,
+          2453
+        ],
+        [
+          3185,
+          2514
+        ],
+        [
+          3012,
+          2480
+        ],
+        [
+          2908,
+          2445
+        ]
+      ],
+      "dock": {
+        "surface": "lighthouse",
+        "landPin": "dock",
+        "shorePivot": [
+          3185,
+          2514
+        ],
+        "seaPivot": [
+          3205,
+          2592
+        ],
+        "facingXY": [
+          20,
+          78
+        ],
+        "alignment": "walk pin ↔ shore pivot overlays at same landmark; boat launches through authored gangway, no cross-sea teleport"
+      }
+    }
+  },
+  "reefs": [
+    {
+      "id": "moon-offshore-stack",
+      "name": "月贝海面孤礁",
+      "xy": [
+        1780,
+        1818
+      ],
+      "radiusGround": 62,
+      "blocking": true
+    },
+    {
+      "id": "north-water-marker",
+      "name": "北向航标暗礁",
+      "xy": [
+        3960,
+        687
+      ],
+      "radiusGround": 65,
+      "blocking": true
+    },
+    {
+      "id": "south-curlew-rocks",
+      "name": "南环纸屿群",
+      "xy": [
+        3060,
+        3930
+      ],
+      "radiusGround": 71,
+      "blocking": true
+    }
+  ],
+  "ports": {
+    "morning-moss": {
+      "name": "晨苔",
+      "landSurface": "morning-moss",
+      "landPinId": "dock-sail",
+      "landPinXY": [
+        205,
+        929
+      ],
+      "shorePivot": [
+        1451,
+        3814
+      ],
+      "seaPivot": [
+        1524,
+        3884
+      ],
+      "outwardXY": [
+        73,
+        70
+      ],
+      "localScaleAssumption": 0.56,
+      "role": "QA-only test platform; full terrain scene not connected"
+    },
+    "moon-shell": {
+      "name": "月贝",
+      "landSurface": "moon-shell",
+      "landPinId": "dock",
+      "landPinXY": [
+        183,
+        1002
+      ],
+      "shorePivot": [
+        1291,
+        1584
+      ],
+      "seaPivot": [
+        1290,
+        1661
+      ],
+      "outwardXY": [
+        -1,
+        77
+      ],
+      "localScaleAssumption": 0.56,
+      "role": "QA-only test platform; full terrain scene not connected"
+    }
+  },
+  "channel": {
+    "id": "morning-moss--moon-shell",
+    "a": "morning-moss",
+    "b": "moon-shell",
+    "width": 205,
+    "points": [
+      [
+        1524,
+        3884
+      ],
+      [
+        1127,
+        4045
+      ],
+      [
+        720,
+        3973
+      ],
+      [
+        610,
+        3525
+      ],
+      [
+        608,
+        2695
+      ],
+      [
+        680,
+        2110
+      ],
+      [
+        852,
+        1835
+      ],
+      [
+        1085,
+        1789
+      ],
+      [
+        1185,
+        1715
+      ],
+      [
+        1290,
+        1661
+      ]
+    ],
+    "bidirectional": true
+  },
+  "midWater": {
+    "center": [
+      608.811951643233,
+      3031.959931941677
+    ],
+    "radius": 76,
+    "distanceFromEndpoint": 2081.6908211306413,
+    "canonicalPathLength": 4163.381642261283,
+    "qaRequirement": "must observe actual boat center here before destination berth; not a story lock"
+  },
+  "seam": {
+    "crossfadeSeconds": 0.34,
+    "relativeScale": 0.5,
+    "dockRadiusGround": 36,
+    "minInwardDot": 0.08,
+    "landInputRadiusGround": 17,
+    "physicalGangwaySpeedUPerSec": 106
+  },
+  "rules": {
+    "scenario": "QA fixture",
+    "proofChannel": "morning-moss--moon-shell",
+    "boatEnabled": true,
+    "permittedBerths": [
+      "morning-moss",
+      "moon-shell"
+    ],
+    "centralBerthUnlocked": null,
+    "glideAbilityUnlocked": null,
+    "requiredFiveSealIds": [
+      "morning-moss",
+      "moon-shell",
+      "purple-bell",
+      "red-maple",
+      "wind-lantern"
+    ]
+  },
+  "unresolved": {
+    "ordinaryChannelOverlay": "whether a lane has mission gating is unresolved; grey/dotted only on design sheet",
+    "physicalDecision": "choose berth-authorization only (sail around but do not berth) OR impassable channel/reef barrier with no alternate gap; not both inconsistently. Until locked do not claim progression enforceable.",
+    "fiveSealFinale": "reserved reward/central epilogue condition. It does not automatically lock an ordinary inter-island channel. Whether central landing precedes reward is unresolved.",
+    "glideAbility": "V2.1 ties final umbrella sail to Wind Lantern reward; final prerequisites beyond this unknown. No unlock by walking around Wind boss."
+  }
+}

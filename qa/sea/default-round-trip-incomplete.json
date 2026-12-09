@@ -1,0 +1,40 @@
+{
+  "status": "FAIL",
+  "sha": "cad870fedb9c10c74cff01cc9f21c922b211a9ee1b3fb7a6e5ed036362a26343",
+  "viewport": [
+    932,
+    430
+  ],
+  "network": [],
+  "errors": [],
+  "stages": [
+    {
+      "name": "walk to anchor and cast off",
+      "port": "morning-moss",
+      "at": [
+        1524,
+        3884
+      ],
+      "simSeconds": 3.9499999999999997
+    },
+    {
+      "name": "continuous water midpoint",
+      "from": "morning-moss",
+      "to": "moon-shell",
+      "xy": [
+        608.7974170210916,
+        3026.9380606428117
+      ],
+      "distance": 6.438312943129983,
+      "wall": 1796809434074
+    }
+  ],
+  "touch": true,
+  "unavailableScreenshots": [
+    {
+      "name": "midwater-morning-moss",
+      "reason": "TimeoutError: page.screenshot: Timeout 8500ms exceeded.\nCall log:\n\u001b[2m  - taking page screenshot\u001b[22m\n\u001b[2m  - waiting for fonts to load...\u001b[22m\n\u001b[2m  - fonts loaded\u001b[22m\n"
+    }
+  ],
+  "error": "AssertionError [ERR_ASSERTION]: {\"stuck\":{\"x\":671.6454257372575,\"y\":2179.331388739046,\"mode\":\"sea\",\"block\":null,\"joy\":{\"id\":4,\"ox\":219.02000427246094,\"oy\":319.9200134277344,\"r\":23.217187499999998,\"x\":0.09357886003432264,\"y\":-0.9956113508647959}},\"target\":[680,2110]}\n    at go (tools/verify_browser.cjs:64:4)\n    at async voyage (tools/verify_browser.cjs:100:5)\n    at async tools/verify_browser.cjs:130:3"
+}
