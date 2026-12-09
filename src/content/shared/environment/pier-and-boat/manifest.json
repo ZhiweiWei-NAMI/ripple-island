@@ -1,0 +1,76 @@
+{
+  "schema": "ripple.asset-manifest.v1",
+  "id": "pier-and-boat",
+  "assetId": "A072",
+  "code": "E08",
+  "displayName": "码头及纸船",
+  "island": "shared",
+  "category": "environment",
+  "owner": "gemini-collaborator",
+  "license": "Apache-2.0 (100% original procedural TypeScript/Three.js geometry; zero external textures, meshes, or reference pixels embedded)",
+  "sourceUrl": "https://github.com/ZhiweiWei-NAMI/ripple-island/tree/main/src/content/shared/environment/pier-and-boat",
+  "designReferences": [
+    "docs/asset-assignments-65-zh.md#A072",
+    "docs/visual-production-spec-v2.1-zh.md",
+    "docs/webgl-asset-production-zh.md",
+    "assets/concept/01-connected-islands.png (visual proportion & palette study only; not embedded)",
+    "assets/concept/05-six-location-studies.png (visual proportion & palette study only; not embedded)"
+  ],
+  "verificationStatus": "local-webgl2-rework-verified-2026-12-09",
+  "triangles": 1102,
+  "trianglesByVariant": {
+    "pier-with-moored-boat": 1102,
+    "pier-only": 520,
+    "boat-only": 542
+  },
+  "trianglesByVariantAndState": {
+    "pier-with-moored-boat": {
+      "moored-calm": 1102,
+      "boarding-ready": 1102,
+      "sailing-trimmed": 1074
+    },
+    "pier-only": {
+      "moored-calm": 520,
+      "boarding-ready": 520,
+      "sailing-trimmed": 520
+    },
+    "boat-only": {
+      "moored-calm": 542,
+      "boarding-ready": 542,
+      "sailing-trimmed": 542
+    }
+  },
+  "bones": 0,
+  "materials": 2,
+  "runtimeBytes": 23164,
+  "variants": [
+    "pier-with-moored-boat",
+    "pier-only",
+    "boat-only"
+  ],
+  "themes": [
+    "morning-moss",
+    "moon-shell",
+    "purple-bell",
+    "red-maple",
+    "wind-lantern",
+    "lighthouse-center"
+  ],
+  "states": [
+    "moored-calm",
+    "boarding-ready",
+    "sailing-trimmed"
+  ],
+  "anchors": [
+    "pierLandEntry",
+    "pierBoardEdge",
+    "mooringPost",
+    "boatPassengerStand",
+    "boatBow",
+    "mastTop"
+  ],
+  "boundaryNotes": {
+    "geometryAndMaterials": "100% procedural Three.js BufferGeometry in metres (XZ horizontal plane, +Y up, waterline y = 0, pile bottom -0.35 m, deck top +0.32 m, 6 pilings flanking deck outer edges at px = +-0.90 m with 0 plank intersections). Strictly THREE.FrontSide across 2 materials with onBeforeCompile paperAmbientFloor (0.32 surface / 0.45 #FAF6EE cut-edge), watertight conformal hull & sails (0 degenerate faces, 0 flipped normals, 0 open boundary edges, 0 coplanar overlaps).",
+    "worldTransformSafety": "setState('moored-calm' | 'boarding-ready' | 'sailing-trimmed') and update(dtSec) animate local roll, pitch, and heave on boatPivot while dynamically locking the mooring rope child mesh endpoints to the pier bollard rope ring and boat bow T-cleat (0.000 m gap) and retracting/hiding the mooring line in 'sailing-trimmed', never mutating root.position or root.rotation."
+  }
+}
