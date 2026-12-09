@@ -51,6 +51,8 @@ metadata=dict(schema='ripple.hero-atlas.v1',rig='tide-courier',
                  'spriteBakesIncludeLocalDeformationAndLift':True,
                  'spriteBakesIncludeScreenTranslation':False,'playback':'at end, hard cut to start'},
               cellPx=[TW,TH],gutterPx=G,atlases={},turn=[],directions=[],arena=[])
+cal=(r/'tools'/'rig'/'plate-fit-lock.json')
+if cal.exists(): metadata['plateRegistration']=json.loads(cal.read_text())
 thumb={}
 for raw_name,name,cols in [('turn','turn',6),('directions','facing',4),('arena','arena',6)]:
     rows=raw[raw_name]
@@ -70,6 +72,7 @@ for raw_name,name,cols in [('turn','turn',6),('directions','facing',4),('arena',
             info['tMs']=i*100
         else:
             info['direction']=row['direction']
+        if 'farWristFitWU' in row: info['farWristFitWU']=row['farWristFitWU']
         if name=='arena':
             info['motion']=row['motion']
         metadata[raw_name].append(dict(info,atlas=name,rect=[x,y,w,h],pivot=anchors['ground'],anchors=anchors))
@@ -77,7 +80,7 @@ for raw_name,name,cols in [('turn','turn',6),('directions','facing',4),('arena',
     atlas.save(out/fname,format='WEBP',quality=87,alpha_quality=100,method=6,exact=True)
     blob=(out/fname).read_bytes()
     meta={'file':fname,'width':atlas.width,'height':atlas.height,'bytes':len(blob),
-          'sha256':hashlib.sha256(blob).hexdigest(),'cellPx':[w,h]}
+          'sha256':hashlib.sha256(blob).hexdigest(),'cellPx':[w,h],'tilePixelsPerRenderPixel':[fx,fy]}
     metadata['atlases'][name]=meta
 (out/'hero-atlas.json').write_text(json.dumps(metadata,indent=2,ensure_ascii=False)+'\n',encoding='utf-8')
 

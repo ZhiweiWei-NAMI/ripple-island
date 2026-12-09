@@ -11,7 +11,7 @@
 从仓库根开始。Blender 4.3.2，Python 3 和 Pillow 10.1+，Pillow 需有 WebP。
 
 ```sh
-blender -b -t 4 --python-exit-code 1 --python tools/rig/build_hero.py -- --root . --size 208 --samples 68
+blender -b -t 4 --python-exit-code 1 --python tools/rig/build_hero.py -- --root . --size 208 --samples 32
 python3 tools/rig/pack_hero.py --root .
 blender -b assets/source/hero/tide-courier.blend --python-exit-code 1 --python tools/rig/verify_blend.py
 python3 tools/rig/verify_atlas.py --root .
@@ -28,3 +28,5 @@ python3 tools/rig/verify_atlas.py --root .
 | 斗场 | 30 个时间点，架势、侧闪、回身、反冲与回旋斩；剑绑定手部；地面位移另记 | 原帧有重影、右侧裁切和特效遮挡。脚点和藏起部分只能估计；不把 Boss 或特效烘入主角 |
 
 参考 GIF 仅作内部参照，不公开，不进入运行时。渲染可以逐帧对照，不承诺像素完全一致。独立演练未整合进晨苔岛 M1。网页验证是 Chromium 桌面与手机触控模拟，不代表实体手机兼容性或性能。核心接口见 [角色资产契约](actor-rig-contract.md)。
+
+第二轮：实际骨骼与网格经过同尺校正，逐帧差距、缩放锁定、不可判说明见 [第二轮复核](hero-fit-verdict.md)。原有 30 帧码头、八向、30 帧斗场的索引不变。仍未通过严格逐帧一致性门槛。

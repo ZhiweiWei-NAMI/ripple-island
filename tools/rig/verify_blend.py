@@ -65,6 +65,33 @@ for frame in (60,71,76,82,88):
     v=(rig.pose.bones['chest'].matrix@before).to_quaternion()@Vector((0,0,1))
     tilts.append(round(math.degrees(math.acos(max(-1,min(1,v.z)))),2))
 assert max(tilts)-min(tilts)>28,tilts
+back_yaws=[]
+sole_heights=[]
+for index in range(14,18):
+    scene.frame_set(60+index)
+    h=rig.pose.bones['head.LOOK']
+    facing=(h.matrix @ h.bone.matrix_local.inverted()).to_quaternion()@Vector((0,-1,0))
+    theta=math.degrees(math.atan2(facing.x,-facing.y))%360
+    back_yaws.append(round(theta,3))
+    pair=[round((rig.matrix_world@rig.pose.bones['anchor.sole.'+side].head).z,5) for side in ('L','R')]
+    if index in (16,17):
+        assert max(abs(x-.025) for x in pair)<.01,(index,pair)
+        sole_heights.append(pair)
+assert all(130<y<225 for y in back_yaws),back_yaws
+assert bpy.data.actions.get('Courier — Arena dodge return slash (60…89)')
+weapon=bpy.data.objects.get('Blade • moon-card practice sword')
+assert weapon and weapon.parent_bone=='mount.hand.R'
+p=[Vector((0,0,0)),Vector((0,0,0))]
+blade_angles=[]
+for frame in range(86,90):
+    scene.frame_set(frame)
+    w0=weapon.matrix_world@weapon.data.vertices[0].co
+    w1=weapon.matrix_world@weapon.data.vertices[5].co
+    axis=w1-w0
+    theta=math.degrees(math.atan2(-(axis.y*math.sin(math.radians(32.96629))+axis.z*math.cos(math.radians(32.96629))),axis.x))
+    blade_angles.append(round(theta,3))
+spans=[((v-u+360+180)%360)-180 for u,v in zip(blade_angles,blade_angles[1:])]
+assert min(spans)>20 and sum(spans)>150,(blade_angles,spans)
 print('RIPPLE_RIG_AUDIT '+json.dumps({'status':'PASS','blender':bpy.app.version_string,'bones':len(names),
    'skinnedMeshes':len(skinned),'accessoryMeshes':len(sockets),'capeWeightedBones':len(cape.vertex_groups),
-   'dockActionFrames':30,'arenaActionFrames':30,'arenaTorsoTiltsF00_11_16_22_28_deg':tilts,'facingFrames':8,'headAnglesF07_F14_F23_deg':yaw,'soleDriftWorld':{'ground':eps,'soleR':fixed,'soleL':free}}))
+   'arenaFacingBackF14to17_deg':back_yaws,'arenaBothSolesF16F17_WU':sole_heights,'arenaSwordArcF26to29_deg':blade_angles,'dockActionFrames':30,'arenaActionFrames':30,'arenaTorsoTiltsF00_11_16_22_28_deg':tilts,'facingFrames':8,'headAnglesF07_F14_F23_deg':yaw,'soleDriftWorld':{'ground':eps,'soleR':fixed,'soleL':free}}))

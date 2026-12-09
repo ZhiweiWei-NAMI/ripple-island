@@ -19,7 +19,8 @@ P.add_argument('--frames-dir', type=Path)
 P.add_argument('--preview', action='store_true')
 P.add_argument('--source-only', action='store_true', help='Save editable Blender source without baking textures')
 P.add_argument('--size', type=int, default=192)
-P.add_argument('--samples', type=int, default=68)
+P.add_argument('--samples', type=int, default=28)
+P.add_argument('--group', choices=('turn','arena','all'),default='all')
 A = P.parse_args(sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else [])
 ROOT = A.root.resolve()
 FRAMES = (A.frames_dir or ROOT / 'build' / 'hero-frames').resolve()
@@ -94,14 +95,14 @@ bone('head.LOOK', (0, 0, 1.38), (0, 0, 1.91), 'chest')
 bone('cape.shoulder', (0, .20, 1.29), (0, .30, 1.03), 'chest')
 bone('cape.drape', (0, .30, 1.03), (0, .43, .75), 'cape.shoulder')
 bone('cape.hem', (0, .43, .75), (0, .61, .51), 'cape.drape')
-bone('mount.hat', (0, .02, 2.141), (0, .02, 2.27), 'head.LOOK', False)
+bone('mount.hat', (0, .02, 2.077), (0, .02, 2.21), 'head.LOOK', False)
 bone('mount.umbrella', (0, .269, 1.18), (0, .269, 1.41), 'chest', False)
 for side, sign in (('L', 1), ('R', -1)):
     s = sign
-    bone('upper_arm.' + side, (.197*s, .012, 1.285), (.296*s, -.015, 1.075), 'chest')
-    bone('forearm.' + side, (.296*s, -.015, 1.075), (.336*s, -.104, .887), 'upper_arm.' + side)
-    bone('hand.' + side, (.336*s, -.104, .887), (.352*s, -.127, .821), 'forearm.' + side)
-    bone('mount.hand.' + side, (.35*s, -.158, .856), (.35*s, -.23, .87), 'hand.' + side, False)
+    bone('upper_arm.' + side, (.197*s, .012, 1.285), (.274*s, -.015, 1.055), 'chest')
+    bone('forearm.' + side, (.274*s, -.015, 1.055), (.292*s, -.045, .835), 'upper_arm.' + side)
+    bone('hand.' + side, (.292*s, -.045, .835), (.327*s, -.071, .749), 'forearm.' + side)
+    bone('mount.hand.' + side, (.323*s, -.100, .798), (.323*s, -.173, .81), 'hand.' + side, False)
     bone('thigh.' + side, (.111*s, .015, .722), (.145*s, -.01, .465), 'hips.YAW')
     bone('shin.' + side, (.145*s, -.01, .465), (.159*s, .008, .172), 'thigh.' + side)
     bone('foot.' + side, (.159*s, .008, .172), (.165*s, -.154, .068), 'shin.' + side)
@@ -110,6 +111,9 @@ for side, sign in (('L', 1), ('R', -1)):
     bone('cape.lapel.' + side, (.226*s,-.087,1.267), (.333*s,-.204,.76), 'chest')
 bpy.ops.object.mode_set(mode='OBJECT')
 assert len(DATA.bones) == 30, len(DATA.bones)
+for b in DATA.bones:
+    if b.name.startswith(('shin.','foot.','anchor.sole.','forearm.','hand.','mount.hand.')):
+        b.inherit_scale='NONE'
 buckets = {
     'Root & body': ('root.', 'hips.', 'spine', 'chest', 'head.'),
     'Arms & feet': ('upper_arm.', 'forearm.', 'hand.', 'thigh.', 'shin.', 'foot.'),
@@ -155,10 +159,10 @@ def material(name, low, high=None, roughness=.79, bump=.060):
     return m
 
 M = {k: material(k, lo, hi, .77, strength) for k, lo, hi, strength in [
-    ('Hood • jade outer', '297782', '41969C', .16),
-    ('Hood • tide fold', '318591', '48A4A8', .14),
+    ('Hood • jade outer', '338C95', '49A4A9', .16),
+    ('Hood • tide fold', '38959B', '58AEB2', .14),
     ('Hood • dark underfold', '1B5259', '2E7178', .13),
-    ('Hood • deckled lip', '468D8C', '69AAA3', .11),
+    ('Hood • deckled lip', '2E6D71', '4D8E90', .11),
     ('Hood • deep liner', '193838', '294C4D', .11),
     ('Tunic • dark tidal teal', '245B60', '397B7D', .15),
     ('Tunic • second panel', '377B7D', '55A19C', .12),
@@ -183,8 +187,12 @@ M = {k: material(k, lo, hi, .77, strength) for k, lo, hi, strength in [
     ('Blade • folded moon edge', 'B3D0BF', 'E7EBCE', .06),
     ('Arena cape • sea outer', '287079', '4A9A9E', .12),
     ('Arena cape • dark roll', '1B525E', '346F79', .12),
+    ('Arena • charcoal trouser','221F22','3F3939',.08),
+    ('Arena • rust leather sleeve','563A2E','8C6142',.12),
+    ('Arena • chest wrap','2A382E','3E5C49',.11),
+    ('Arena • slate shoe','2F2724','5B463A',.10),
 ]}
-for variant in ('Arena cape • sea outer','Arena cape • dark roll'):
+for variant in [n for n in M if n.startswith('Arena')]:
     M[variant].use_fake_user=True
 M['Eye • roasted coffee'] = material('Eye • roasted coffee', '2F2422')
 M['Eye • glint'] = material('Eye • glint', 'F5DDB1')
@@ -314,17 +322,17 @@ ellipsoid('07 • Neck paper joint',(0,-.023,1.365),(.110,.102,.170),'Skin • p
 
 for side,s in [('L',1),('R',-1)]:
     def p(x,y,z): return (x*s,y,z)
-    tube('Sleeve • '+side,[p(.170,.012,1.273),p(.251,-.006,1.199),p(.300,-.020,1.064)],
-         [.108,.099,.072],'Tunic • second panel','upper_arm.'+side,n=14)
-    ellipsoid('Elbow paper join • '+side,p(.30,-.019,1.072),(.073,.076,.077),
+    tube('Sleeve • '+side,[p(.170,.012,1.273),p(.232,-.006,1.174),p(.274,-.018,1.051)],
+         [.095,.076,.056],'Tunic • second panel','upper_arm.'+side,n=14)
+    ellipsoid('Elbow paper join • '+side,p(.274,-.019,1.057),(.058,.059,.057),
               'Tunic • dark tidal teal','forearm.'+side,n=14,steps=9)
-    tube('Forearm sleeve • '+side,[p(.287,-.022,1.095),p(.320,-.064,.965),p(.336,-.103,.893)],
-         [.074,.065,.049],'Tunic • dark tidal teal','forearm.'+side,n=12)
-    tube('Folded cuff • '+side,[p(.327,-.079,.940),p(.337,-.102,.897)],
-         [.063,.067],'Paper • shell white','forearm.'+side,n=11)
-    ellipsoid('Paper mitten • '+side,p(.346,-.119,.861),(.057,.045,.064),
+    tube('Forearm sleeve • '+side,[p(.274,-.015,1.063),p(.284,-.027,.935),p(.292,-.044,.843)],
+         [.056,.049,.037],'Coat • ochre fold','forearm.'+side,n=12)
+    tube('Folded cuff • '+side,[p(.289,-.041,.866),p(.295,-.044,.844)],
+         [.043,.042],'Coat • ochre fold','forearm.'+side,n=11)
+    ellipsoid('Paper mitten • '+side,p(.305,-.059,.802),(.040,.032,.053),
               'Skin • peach card','hand.'+side,n=16,steps=9)
-    ellipsoid('Thumb • '+side,p(.322,-.150,.875),(.019,.024,.035),
+    ellipsoid('Thumb • '+side,p(.288,-.080,.815),(.015,.016,.026),
               'Skin • soft cheek','hand.'+side,n=12,steps=7)
     tube('Upper leg • '+side,[p(.113,.023,.712),p(.132,.004,.571),p(.145,-.01,.441)],
          [.105,.099,.086],'Clothing • espresso','thigh.'+side,n=13)
@@ -339,7 +347,7 @@ for side,s in [('L',1),('R',-1)]:
     verts = []
     for z, dx, dy, bias in [(.018,1,.99,0),(.056,1.00,1.0,0),(.112,.88,.83,.010),(.181,.58,.43,.048)]:
         for x,y in bottom:
-            verts.append((.164*s+x*dx,y*dy+bias,z+.014*max(0,-y/.225)*(z/.181)))
+            verts.append((.164*s+x*dx*.84,y*dy*.86+bias,z+.014*max(0,-y/.225)*(z/.181)))
     # bottom contour is clockwise from above; orient sides with recalc.
     faces = [tuple(range(8))]
     idx = [1]
@@ -362,7 +370,7 @@ def hoodpos(theta, a, expand=0):
     z = 1.720 + (.426+expand)*dz + .033*max(0,dz)**2
     # Peak travels toward BACK of hood for a recognizably folded side/back silhouette.
     peak = max(0,dy)**1.65 * max(0,dz+.36)**1.8
-    y = -.019 + (.436+expand)*dy + .22*peak
+    y = -.019 + (.436+expand)*dy + .17*peak
     x = (.461+expand)*dx*(1 - .10*max(0,-dz)**1.5)
     return (x,y,z)
 
@@ -394,7 +402,7 @@ lip=[hoodpos(aperture(a),a, .001) for a in [math.tau*i/(N*2) for i in range(N*2+
 tube('Hood • narrow deckled binding',lip,[.010+.002*math.cos(math.tau*i/(N*2)) for i in range(N*2+1)],
      'Hood • deckled lip',HEAD,n=7)
 # Distinct folded note on the back. Polygonal crease is legible on the S/E and back frames.
-foldverts=[(-.275,.178,1.970),(-.047,.422,1.991),(-.154,.697,1.963),(-.301,.514,1.825),
+foldverts=[(-.275,.178,1.970),(-.047,.422,1.991),(-.149,.737,1.945),(-.301,.503,1.825),
            (-.236,.316,1.793),(-.070,.417,1.880)]
 mesh('Hood • pointed paper back fold',foldverts,[(0,1,2,5),(0,5,4),(2,3,4,5),(0,4,3)],
      ['Hood • tide fold','Hood • jade outer','Hood • dark underfold'],
@@ -426,7 +434,7 @@ for s, eye_z in [(-1,1.690),(1,1.685)]:
     brow=[facepos(xp+.025*d,1.762+.009*(1-abs(d)),.006) for d in (-1,-.5,0,.5,1)]
     tube(f'Face • {"L" if s>0 else "R"} brow',brow,
          [.004,.005,.006,.005,.003],'Hair • warm side',HEAD,n=6)
-ellipsoid('Face • beveled button of nose',(.006,-.412,1.628),(.038,.035,.028),'Skin • soft cheek',HEAD,n=20,steps=13)
+ellipsoid('Face • beveled button of nose',(.006,-.412,1.628),(.027,.024,.023),'Skin • soft cheek',HEAD,n=20,steps=13)
 smile=[facepos(x,z,.006) for x,z in [(-.034,1.566),(-.017,1.560),(.011,1.560),(.032,1.566)]]
 tube('Face • tiny quiet smile',smile,[.003,.004,.004,.002],'Mouth • sepia ink',HEAD,n=6)
 # Sweep fringe separately from rear lining to retain accurate self-occlusion.
@@ -443,7 +451,7 @@ def bang(name, cols, mat, skew=.0):
     for a in range(len(cols)-1):
         for j in range(3):
             i=a*4+j;fs.append((i,i+4,i+5,i+1))
-    mesh(name,vs,fs,[mat],HEAD,thickness=.037,bevel=.011,smooth=True)
+    mesh(name,vs,fs,[mat],HEAD,thickness=.020,bevel=.006,smooth=True)
 bang('Hair • long swept lock',[(-.318,1.729,1.847),(-.289,1.723,1.925),(-.211,1.748,1.997),
      (-.112,1.801,2.024),(-.011,1.914,2.019),(.091,1.971,2.010)],'Hair • dark walnut',.010)
 bang('Hair • inner amber crease',[(-.254,1.754,1.940),(-.183,1.768,1.999),(-.114,1.810,2.005),
@@ -454,7 +462,7 @@ bang('Hair • short opposite lock',[(.025,1.927,2.000),(.115,1.852,2.015),
 # The cape is a skin-weighted double-sided sheet, not an overlay of sprites.
 cape_angs=[-143,-129,-116,-102,-88,-74,-60,-45,-30,-14,0,14,30,45,60,74,88,102,116,129,143]
 bands = [(1.285,.226,.194,.015),(1.214,.327,.245,.031),(1.049,.377,.322,.095),
-         (.879,.443,.386,.131),(.674,.487,.487,.169),(.580,.522,.561,.235)]
+         (.864,.424,.357,.131),(.650,.437,.473,.187),(.500,.447,.538,.216)]
 verts=[];weights=[]
 for j,(z,xr,yr,ybias) in enumerate(bands):
     for i,angle in enumerate(cape_angs):
@@ -468,9 +476,9 @@ for j,(z,xr,yr,ybias) in enumerate(bands):
         nz=z+.079*(b/math.pi)**2+.061*fold
         if j==5:
             # Offset scalloped paper cut hem in alternating folded peaks.
-            nz += .050 if i%4==1 else .027 if i%4==2 else -.019
+            nz += .060 if i%4==1 else .014 if i%4==2 else -.023
             if i in (0, len(cape_angs)-1):
-                nz+=.11
+                nz+=.068
         verts.append((nx,ny,nz))
         wing=min(.78,max(0,(b-.45)/1.52))*max(0,(j-1)/4)
         tip='cape.tip.'+('L' if side>0 else 'R')
@@ -500,7 +508,7 @@ ring_body('Cape • continuous rounded golden yoke',[(1.213,-.008,.291,.192),
 for suffix,s in [('R',-1),('L',1)]:
     vs=[(.075*s,-.153,1.297),(.161*s,-.144,1.335),(.265*s,-.045,1.290),
         (.302*s,.068,1.238),(.374*s,.077,1.041),(.421*s,.037,.838),
-        (.398*s,-.115,.731),(.342*s,-.219,.701),(.264*s,-.263,.823),
+        (.398*s,-.115,.731),(.315*s,-.202,.681),(.245*s,-.250,.818),
         (.206*s,-.223,1.055),(.141*s,-.185,1.213),(.303*s,-.184,1.058),
         (.360*s,-.169,.862)]
     m=[(0,1,2,10),(2,3,4,11,10),(4,5,12,11),(5,6,7,12),(12,7,8,9,11),(10,11,9)]
@@ -513,6 +521,17 @@ for suffix,s in [('R',-1),('L',1)]:
          'chest',indices=[0,0,0,1,0,2],thickness=.018,bevel=.010,weights=weight)
 ellipsoid('Cape • brass throat clasp',(0,-.181,1.273),(.022,.013,.025),
           'Button • brass','chest',n=14,steps=10)
+
+
+# Bind-space refined dock proportions; all facial surfaces/lip remain coherent.
+# Preserve neck articulation, tighten the hood, and make inner cheeks less puffy.
+for obj in SKIN.objects:
+    if obj.vertex_groups.get(HEAD):
+        for v in obj.data.vertices:
+            v.co.x*=.885
+            v.co.y*=.923
+            v.co.z=1.383+(v.co.z-1.383)*.912
+        obj.data.update()
 
 def bone_attach(obj, name):
     # A real rigid socket attachment, independent of chest/hat skin weighting.
@@ -560,7 +579,9 @@ for obj in [
          'Button • brass','chest',n=10,col=GEAR),
 ]:
     for vertex in obj.data.vertices:
-        vertex.co.x *= -1
+        vertex.co.x=-(vertex.co.x-.027)
+        vertex.co.y=-.065+(vertex.co.y+.111)*1.25
+        vertex.co.z-=.063
     obj.data.update()
     equip(obj,'mount.hand.R')
     blade_parts.append(obj)
@@ -616,6 +637,16 @@ def curve(f, j):
             return KEYS[a][j]*(1-s)+KEYS[b][j]*s
     return KEYS[ticks[-1]][j]
 
+# Once calibrated, carry a fixed source plate ground anchor, both clips.
+DOCK_WRIST={0:(392,264),4:(391,264),7:(392,267),9:(392,265),12:(392,263),13:(393,265),
+            14:(394,266),15:(395,268),16:(395,269),18:(394,265),23:(392,266),28:(393,266),29:(392,264)}
+def wr_goal(f):
+    kk=list(DOCK_WRIST)
+    for a,b in zip(kk,kk[1:]):
+        if a <= f <= b:
+            return [u+(v-u)*(f-a)/(b-a) for u,v in zip(DOCK_WRIST[a],DOCK_WRIST[b])]
+    return DOCK_WRIST[kk[-1]]
+
 B=RIG.pose.bones
 def rotation(name,yaw=0,pitch=0,roll=0):
     pb=B[name]
@@ -646,21 +677,36 @@ def turn_pose(f, offset=0.0):
     # Hip/front sole transforms do not drift as the torso follows the head.
     rotation('spine',yaw=torso*.72,pitch=-.5,roll=roll*.38)
     rotation('chest',yaw=torso*.28,pitch=-1,roll=roll*.62)
-    rotation('head.LOOK',yaw=head,pitch=pitch,roll=-roll*.53)
-    rotation('cape.shoulder',yaw=wind*6,pitch=.5+wind*4,roll=-wind*2)
-    rotation('cape.drape',yaw=wind*9,pitch=-2+wind*17.5,roll=-wind*2.4)
-    rotation('cape.hem',yaw=wind*5,pitch=-2+wind*7,roll=wind*3.6)
-    rotation('cape.tip.L',yaw=wind*4,roll=wind*6,pitch=wind*6)
-    rotation('cape.tip.R',yaw=-wind*3,roll=-wind*4,pitch=wind*3)
+    rotation('head.LOOK',yaw=head+2*min(1,-torso/14) if torso<0 else head,pitch=pitch-1,roll=-roll*.53)
+    rotation('cape.shoulder',yaw=wind*4,pitch=-2+wind*2,roll=-wind*2)
+    rotation('cape.drape',yaw=wind*6,pitch=-7+wind*14,roll=-wind*2.4)
+    rotation('cape.hem',yaw=wind*4,pitch=-6+wind*5,roll=wind*3.1)
+    rotation('cape.tip.L',yaw=wind*3,roll=wind*4,pitch=-4+wind*4)
+    rotation('cape.tip.R',yaw=-wind*3,roll=-wind*3,pitch=-5+wind*3)
     reveal=max(0,min(1,-torso/15))
     rotation('cape.lapel.R',yaw=3-27*reveal,pitch=-1+5*reveal,roll=2+5*reveal)
     rotation('cape.lapel.L',yaw=-2+18*reveal,pitch=-2+4*reveal,roll=-1-4*reveal)
-    rotation('upper_arm.L',pitch=2+follow*.09,roll=2+abs(follow)*.27)
+    rotation('upper_arm.L',pitch=-1+2*reveal,roll=3+6*reveal)
     rotation('upper_arm.R',pitch=1-follow*.24,roll=-4-abs(follow)*.28)
-    rotation('forearm.L',pitch=4+follow*.12,roll=1)
+    rotation('forearm.L',pitch=-4+3*reveal,roll=-1+2*reveal)
     rotation('forearm.R',pitch=-2+follow*.17,roll=1)
     rotation('foot.L',pitch=-heel*.65)
-    return {'hipsYawDeg':68+offset,'torsoYawDeg':round(torso+68+offset,4),'headYawDeg':round(head+torso+68+offset,4),
+    # Far sleeve continues downward through the collar. Fit nearest plausible
+    # 3-D wrist to the manually exposed 2-D one, with exact per-clip projection.
+    B['upper_arm.L'].scale=(.94,1.56,.94)
+    B['forearm.L'].scale=(.91,1.55,.91)
+    bpy.context.view_layer.update()
+    shift_world('upper_arm.L',Vector((.081,.001,-.026)))
+    bpy.context.view_layer.update()
+    pivot=(367.4171,289.6633)
+    measured=wr_goal(f)
+    wp=Vector(B['upper_arm.L'].head)
+    targetx=(measured[0]-pivot[0])/48.62
+    targety=(measured[1]-pivot[1])/48.62
+    wrist=wp+Vector((targetx-wp.x,0,0)) + DOW*(targety-DOW.dot(wp)) + DEPTH*(-.017)
+    ww=chain('upper_arm.L','forearm.L',wrist,(.15,-.04,-1))
+    rotation('hand.L',pitch=-7)
+    return {'farWristFitWU':ww,'hipsYawDeg':68+offset,'torsoYawDeg':round(torso+68+offset,4),'headYawDeg':round(head+torso+68+offset,4),
             'wind':round(wind,5)}
 
 def direction_pose(yaw):
@@ -682,8 +728,10 @@ def key_bound_pose(frame):
         if pb.name.startswith(('root.','anchor.','mount.')):
             continue
         pb.keyframe_insert('rotation_quaternion',frame=frame,group=pb.name)
-        if pb.name.startswith(('thigh.','hips.')):
+        if pb.name.startswith(('thigh.','hips.','spine','upper_arm.')):
             pb.keyframe_insert('location',frame=frame,group=pb.name)
+        if pb.name in ('head.LOOK','cape.shoulder','hips.YAW') or pb.name.startswith(('thigh.','shin.','upper_arm.','forearm.')):
+            pb.keyframe_insert('scale',frame=frame,group=pb.name)
 
 def action(name, pairs, fn):
     RIG.animation_data_create()
@@ -700,23 +748,137 @@ def action(name, pairs, fn):
     RIG.animation_data.action=None
     return act,out
 
-track, turn = action('Courier — Dock turn (30 × 100 ms)',enumerate(range(30),1),turn_pose)
-idle, atlas = action('Courier — Eight facing holds (40…47)',
-                     enumerate((yaw for _,yaw in DIRS),40),direction_pose)
+def set_pos_world_axes(name,v):
+    pb=B[name]
+    pb.location=pb.bone.matrix_local.to_3x3().inverted() @ Vector(v)
+
+def shift_world(name,dxyz):
+    pb=B[name]
+    qB=pb.bone.matrix_local.to_quaternion()
+    if pb.parent:
+        qB=pb.parent.matrix.to_quaternion() @ pb.parent.bone.matrix_local.to_quaternion().inverted() @ qB
+    pb.location += qB.inverted()@Vector(dxyz)
+
+def orient(name,target):
+    # Rotate the real bone; vector is in the fixed model world, not sprite space.
+    pb=B[name]
+    old=pb.matrix.to_quaternion()
+    delta=(old @ Vector((0,1,0))).rotation_difference(Vector(target).normalized())
+    pb.rotation_quaternion=pb.rotation_quaternion @ old.inverted() @ delta @ old
+
+def force_world(name,want):
+    pb=B[name]
+    old=pb.matrix.to_quaternion()
+    pb.rotation_quaternion=pb.rotation_quaternion @ old.inverted() @ want
+
+def chain(upper,lower,target,bend_direction):
+    A=Vector(B[upper].head)
+    D=Vector(target)-A
+    if D.length<1e-4:D=Vector((0,0,-.001))
+    axis=D.normalized()
+    l1=(B[upper].tail-B[upper].head).length
+    l2=(B[lower].tail-B[lower].head).length
+    dist=max(abs(l1-l2)+.002,min(l1+l2-.005,D.length))
+    guess=Vector(bend_direction)-axis*axis.dot(bend_direction)
+    if guess.length<1e-3:guess=Vector((0,1,0))-axis*axis.y
+    bend=guess.normalized()
+    along=(l1*l1-l2*l2+dist*dist)/(2*dist)
+    mid=A+axis*along+bend*math.sqrt(max(0,l1*l1-along*along))
+    dest=A+axis*dist
+    orient(upper,mid-A)
+    bpy.context.view_layer.update()
+    orient(lower,dest-B[lower].head)
+    bpy.context.view_layer.update()
+    return round((dest-Vector(target)).length,4)
+
+# Fixed 2.5D projection, e=32.97°. Placement is later registered to H/sole
+# with an independent, single scale solve against the source plate, not per frame.
+ARENA_FIT_WUPX=41
+ELEV=q(32.96629)
+DOW=Vector((0,-math.sin(ELEV),-math.cos(ELEV)))
+DEPTH=Vector((0,math.cos(ELEV),-math.sin(ELEV)))
+
 def battle(i):
-    # Hands/lower body are independently keyed. Ground translation is stored
-    # as reference-normalized metadata, not baked into a giant frame tile.
     row=arena_pose_table[i]
     apply_arena(row, reset, rotation)
+    dx,dy=row['headTweakPlatePx']
+    hx=row['leanX']+max(-.15,min(.15,dx*.43/41))
+    hy= -.164 if i==16 else -.102 if i==17 else 0
+    set_pos_world_axes('hips.YAW',(hx,hy,-row['pelvisDrop']))
     bpy.context.view_layer.update()
-    sols=[(RIG.matrix_world@B['anchor.sole.'+k].head).z for k in ('L','R')]
-    dz=.018-min(sols)+row['lift']
-    B['hips.YAW'].location=B['hips.YAW'].bone.matrix_local.to_quaternion().inverted() @ Vector((0,0,dz))
+    shift_world('spine',Vector((max(-.087,min(.087,dx*.27/41)),0,0))+DOW*max(-.085,min(.085,dy*.38/41)))
+    B['head.LOOK'].scale=(.81,.76,.82)
+    B['cape.shoulder'].scale=(.74,.94,.80)
+    for side in ('R','L'):
+        B['thigh.'+side].scale=(.86,1.14,.87)
+        B['shin.'+side].scale=(.86,1.12,.87)
+    bpy.context.view_layer.update()
+    body=Quaternion(Vector((0,0,1)),q(row['yaw']))
+    front=body@Vector((0,-1,0))
+    rX,rY,lX,lY,rZ,lZ=row['feet']
+    error={}
+    goals=[]
+    for side,dx,dy,z in [('R',rX,rY,rZ),('L',lX,lY,lZ)]:
+        foot='foot.'+side; anchor='anchor.sole.'+side
+        pitch=6+180*z if z>.02 else 0
+        angle=body@Quaternion(Vector((1,0,0)),q(pitch))
+        wish=Vector((dx/ARENA_FIT_WUPX,-dy/(ARENA_FIT_WUPX*math.sin(ELEV)),z+.025))
+        bvector=B[anchor].bone.head_local-B[foot].bone.head_local
+        ank=wish-angle@bvector
+        goals.append((side,z,angle,ank,wish))
+    # Place support sole first. The swing limb follows its target only within
+    # reach; residual from the inferred toe at the edge of the silhouette kept.
+    correction=0
+    for side,z,angle,ank,wish in goals:
+        hip=B['thigh.'+side].head
+        lim1=(B['thigh.'+side].tail-hip).length
+        lim2=(B['shin.'+side].tail-B['shin.'+side].head).length
+        h=math.hypot(ank.x-hip.x,ank.y-hip.y)
+        reach=lim1+lim2-.008
+        slack=max(0,reach*reach-h*h)
+        dz=hip.z-ank.z-math.sqrt(slack)
+        if z<.026:
+            correction=max(correction,min(.112,dz))
+    if correction>0:
+        set_pos_world_axes('hips.YAW',(hx,hy,-row['pelvisDrop']-correction))
+        bpy.context.view_layer.update()
+    for side,z,angle,ank,wish in goals:
+        foot='foot.'+side; anchor='anchor.sole.'+side
+        e=chain('thigh.'+side,'shin.'+side,ank,front)
+        force_world(foot,angle@B[foot].bone.matrix_local.to_quaternion())
+        bpy.context.view_layer.update()
+        error[anchor]=round((B[anchor].head-wish).length,5)
+    rx,rz,lx,lz,blade=row['wrist']
+    for side,x,z in [('R',rx,rz),('L',lx,lz)]:
+        # A depth regularizer keeps occluded wrists near their own side instead
+        # of simply drawing stretched forearms to every proposed image point.
+        b=B['upper_arm.'+side].head
+        wrist=Vector((x/ARENA_FIT_WUPX,b.y-(.12 if side=='R' else .20),z))
+        lateral=body@Vector((-1 if side=='R' else 1,0,-.38))
+        error['wrist.'+side]=chain('upper_arm.'+side,'forearm.'+side,wrist,lateral)
+    # Blade is a rigid, genuinely attached mesh. Project its rest grip-to-tip
+    # axis to the requested arc; while hidden behind effects this is authored.
+    hand=B['hand.R']
+    rotmat=hand.matrix.to_quaternion()
+    grip=Vector((-.329,-.110,.798))
+    tip=Vector((-.337,-.822,.781))
+    ref=(tip-grip).normalized()
+    current=rotmat@hand.bone.matrix_local.to_quaternion().inverted()@ref
+    th=q(blade)
+    want=(Vector((math.cos(th),0,0))+DOW*math.sin(th)+DEPTH*(.20 if i<26 else -.10)).normalized()
+    delta=current.rotation_difference(want)
+    hand.rotation_quaternion=hand.rotation_quaternion @ rotmat.inverted() @ delta @ rotmat
+    bpy.context.view_layer.update()
     return {'hipsYawDeg':row['yaw'], 'torsoYawDeg':row['yaw']+row['twist'],
             'headYawDeg':row['yaw']+row['twist']+row['head'],
             'wind':row['wind'],'motion':{
                 'phase':row['phase'],'referenceFootPx':row['foot'],
-                'sourceFootKind':row['note'],'smallPredictedLift':row['lift']}}
+                'sourceFootKind':row['note'],'ikResidualWU':error,
+                'bladeProjectionDeg':blade,'handTargetPlateXOffset':[rx,lx],
+                'intendedFootTargetPlateOffsets':row['feet'],'pelvisSupportCorrectionWU':round(correction,5)}}
+track, turn = action('Courier — Dock turn (30 × 100 ms)',enumerate(range(30),1),turn_pose)
+idle, atlas = action('Courier — Eight facing holds (40…47)',
+                     enumerate((yaw for _,yaw in DIRS),40),direction_pose)
 arena_action, arena=action('Courier — Arena dodge return slash (60…89)',
                        enumerate(range(30),60),battle)
 for act, markers in [
@@ -759,6 +921,22 @@ def screen_point(p):
     return [round(v.x*A.size,5),round((1-v.y)*A.size,5)]
 
 names=('root.GROUND','anchor.sole.L','anchor.sole.R','mount.hat','mount.umbrella','mount.hand.L','mount.hand.R')
+def feature_points():
+    deps=bpy.context.evaluated_depsgraph_get()
+    results={}
+    for name in ('Hood • open sculpted wrap','Hood • pointed paper back fold','Cape • six-lift hand-cut paper broadcloth',
+                 'Forearm sleeve • L','Paper mitten • L','Boot • grounded layered sole L','Boot • grounded layered sole R','Blade • moon-card practice sword'):
+        ob=bpy.data.objects.get(name)
+        if ob is None or ob.hide_render:
+            continue
+        ev=ob.evaluated_get(deps)
+        me=ev.to_mesh()
+        pts=[screen_point(ev.matrix_world@v.co) for v in me.vertices]
+        ev.to_mesh_clear()
+        results[name]={'bbox':[round(fn(p[k] for p in pts),4) for fn,k in ((min,0),(min,1),(max,0),(max,1))]}
+    results['Joint markers']={n:screen_point(RIG.matrix_world@B[n].head) for n in ('head.LOOK','chest','hips.YAW','forearm.L','forearm.R','hand.L','hand.R','shin.L','shin.R')}
+    return results
+
 def render(kind, idx, actual_frame, values, direction=None):
     scene.frame_set(actual_frame)
     name = f'{kind}_{idx:02d}.png'
@@ -768,6 +946,7 @@ def render(kind, idx, actual_frame, values, direction=None):
         worldSoles={n: [round(x,6) for x in (RIG.matrix_world@B[n].head)]
                     for n in ('anchor.sole.L','anchor.sole.R')})
     if direction: meta['direction']=direction
+    meta['features']=feature_points()
     bpy.ops.render.render(write_still=True)
     print('RIPPLE_RENDER',kind,idx,flush=True)
     return meta
@@ -782,8 +961,17 @@ def enable_arena_look():
     liner=M['Arena cape • dark roll']
     for obj in SKIN.objects:
         for slot in obj.material_slots:
-            if slot.material and slot.material.name.startswith('Coat • '):
-                slot.material=liner if any(x in slot.material.name for x in ('liner','ochre')) else outer
+            old=slot.material.name if slot.material else ''
+            if old.startswith('Coat • ') and 'Folded cuff' not in obj.name:
+                slot.material=liner if any(x in old for x in ('liner','ochre')) else outer
+            elif obj.name.startswith(('Sleeve','Forearm','Elbow','Folded cuff')):
+                slot.material=M['Arena • rust leather sleeve']
+            elif obj.name.startswith(('Upper leg','Lower leg','Boot rolled','01 • Under')):
+                slot.material=M['Arena • charcoal trouser']
+            elif obj.name.startswith(('Boot •','Boot upper')):
+                slot.material=M['Arena • slate shoe']
+            elif any(x in obj.name for x in ('02 • Skirt','03 • Shoulder tunic','06 • Front trim')):
+                slot.material=M['Arena • chest wrap']
 
 render_meta={'size':A.size,'orthoScale':camera_data.ortho_scale,
              'elevationDeg':round(math.degrees(math.atan2(5.62-1.08,7)),5),
@@ -796,16 +984,26 @@ if A.preview:
         render_meta['directions'].append(render('dir',i,40+i,atlas[i],DIRS[i][0]))
     enable_arena_look()
     RIG.animation_data.action=arena_action
-    for i in (0,11,16,22,28):
+    for i in (0,9,11,14,15,16,17,19,22,25,26,27,28,29):
         render_meta['arena'].append(render('arena',i,60+i,arena[i]))
 else:
-    for i in range(30):
-        render_meta['turn'].append(render('turn',i,i+1,turn[i]))
-    RIG.animation_data.action=idle
-    for i,(d,_) in enumerate(DIRS):
-        render_meta['directions'].append(render('dir',i,40+i,atlas[i],d))
-    enable_arena_look()
-    RIG.animation_data.action=arena_action
-    for i in range(30):
-        render_meta['arena'].append(render('arena',i,60+i,arena[i]))
+    if A.group!='all':
+        old_path=FRAMES/'raw-anchors.json'
+        assert old_path.exists(),'Group builds require one full baseline with the same render settings'
+        previous=json.loads(old_path.read_text())
+        assert (previous['size'],previous['samples'])==(A.size,A.samples)
+        for name in ('turn','directions','arena'):
+            if name!=A.group:render_meta[name]=previous[name]
+    if A.group in ('turn','all'):
+        for i in range(30):
+            render_meta['turn'].append(render('turn',i,i+1,turn[i]))
+    if A.group=='all':
+        RIG.animation_data.action=idle
+        for i,(d,_) in enumerate(DIRS):
+            render_meta['directions'].append(render('dir',i,40+i,atlas[i],d))
+    if A.group in ('arena','all'):
+        enable_arena_look()
+        RIG.animation_data.action=arena_action
+        for i in range(30):
+            render_meta['arena'].append(render('arena',i,60+i,arena[i]))
 (FRAMES/'raw-anchors.json').write_text(json.dumps(render_meta,indent=2)+'\n',encoding='utf-8')

@@ -1,0 +1,58 @@
+{
+  "turn": {
+    "scaleGifPxPerRenderPx": 0.67782878,
+    "renderPxToGifOffset": [
+      -1.5829,
+      0.6633
+    ],
+    "calibrationFrames": [
+      0,
+      4,
+      7,
+      21,
+      23
+    ],
+    "nativeSizePx": [
+      640,
+      360
+    ],
+    "scaleSamples": [
+      0.68623,
+      0.67733,
+      0.67911,
+      0.67783,
+      0.67736
+    ],
+    "semanticAccuracy": "manual nearest sole + visible color hood top; unknown original intrinsics/focal length",
+    "notPerFrameZoom": true
+  },
+  "arena": {
+    "scaleGifPxPerRenderPx": 0.5917333,
+    "renderPxToGifOffset": [
+      0.5274,
+      -0.2505
+    ],
+    "calibrationFrames": [
+      0,
+      2,
+      5,
+      7,
+      16,
+      17
+    ],
+    "nativeSizePx": [
+      640,
+      360
+    ],
+    "scaleSamples": [
+      0.58996,
+      0.59307,
+      0.58223,
+      0.5904,
+      0.64127,
+      0.64716
+    ],
+    "semanticAccuracy": "manual nearest sole + visible color hood top; unknown original intrinsics/focal length",
+    "notPerFrameZoom": true
+  }
+}

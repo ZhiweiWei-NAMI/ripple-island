@@ -1,5 +1,5 @@
 {
-  "scope": "WIP source structural acceptance only; not visual parity or game integration",
+  "scope": "WIP source structural acceptance, hero v2; not visual parity or game integration",
   "characters": [
     {
       "file": "assets/source/harbor/ake-hermit-mender.blend",
@@ -34,7 +34,7 @@
     },
     {
       "file": "assets/source/hero/tide-courier.blend",
-      "sha256": "6f5d053142d9bfe63656b0a09fc19986dd72178e51db1782848a1160b3db4fe4",
+      "sha256": "73c3e5cfcf646f8a398116b2c3ab900d9b155b2483edbf0ec371f48d9b4f14c6",
       "armatures": 1,
       "bones": 30,
       "skinnedMeshes": 51,
@@ -43,17 +43,17 @@
       "actions": [
         {
           "name": "Courier — Arena dodge return slash (60…89)",
-          "curves": 101,
-          "varyingCurves": 87
+          "curves": 143,
+          "varyingCurves": 84
         },
         {
           "name": "Courier — Dock turn (30 × 100 ms)",
-          "curves": 101,
-          "varyingCurves": 60
+          "curves": 143,
+          "varyingCurves": 63
         },
         {
           "name": "Courier — Eight facing holds (40…47)",
-          "curves": 101,
+          "curves": 143,
           "varyingCurves": 2
         }
       ],

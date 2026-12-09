@@ -8,11 +8,11 @@
     130
   ],
   "sha256": {
-    "turn": "533c37047b461e093d3f1d6132b191c4ebfd5016c789d56a07c5227f07654ba8",
-    "facing": "8029eddba97c58f8e6ece231050041e9fdb0c7a14686d2ab2261c3b7c95eb74c",
-    "arena": "8c33dc3b90fbe82102b6a49eb9f8e2b5c1e82548bae2a85001b70085e7aed9d8"
+    "turn": "06cc05744b026362a5898eaf5b57ad44d718c9386c40c74d73e799d0934fc609",
+    "facing": "8461004e36c50facbae0076ab81335c77a18cd9873ceb7c045701a5e2d84b94d",
+    "arena": "a4f573bd85df069bf4b8ec1a8f3cc2a8bbcccdbe88a14b7c42a78ed233d9a0c3"
   },
-  "atlasBytes": 259114,
+  "atlasBytes": 259098,
   "protectedPxGutter": 2,
   "keyHeadTorsoAnglesDeg": [
     [
@@ -30,11 +30,11 @@
   ],
   "plantedSoleMaxDriftPx": 0.0,
   "startEndPerceptuallyDifferentPixels": 0,
-  "dockOpaquePixelsAtStart": 4683,
+  "dockOpaquePixelsAtStart": 4462,
   "nonMirroredDifferentPixels": [
-    2640,
-    2134,
-    1701
+    2381,
+    1919,
+    1490
   ],
   "singleFileExactWebPBytes": true
 }
