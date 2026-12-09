@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="A037 退潮贝铃">
+  <title>A037 退潮贝铃</title>
+  <desc>Iridescent nacre 7-rib scalloped fan shell pendant with plum cord loop and dangling golden brass slit-bell.</desc>
+  <defs>
+    <filter id="paperShadow" x="-12%" y="-12%" width="128%" height="130%">
+      <feDropShadow dx="0" dy="3.2" stdDeviation="2.4" flood-color="#2A2B2E" flood-opacity="0.22"/>
+    </filter>
+    <filter id="layerLift" x="-10%" y="-10%" width="122%" height="124%">
+      <feDropShadow dx="0" dy="1.4" stdDeviation="1.1" flood-color="#2A2B2E" flood-opacity="0.16"/>
+    </filter>
+    <linearGradient id="paperEdgeRim" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFDF8"/>
+      <stop offset="55%" stop-color="#FAF6EE"/>
+      <stop offset="100%" stop-color="#E7DEC9"/>
+    </linearGradient>
+    <linearGradient id="goldBrass" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F7D98C"/>
+      <stop offset="48%" stop-color="#DFAF52"/>
+      <stop offset="100%" stop-color="#A87628"/>
+    </linearGradient>
+    <linearGradient id="warmPaperCream" x1="0%" y1="0%" x2="80%" y2="100%">
+      <stop offset="0%" stop-color="#FBF3E4"/>
+      <stop offset="60%" stop-color="#F1E2C6"/>
+      <stop offset="100%" stop-color="#DEC8A4"/>
+    </linearGradient>
+  </defs>
+  <g filter="url(#paperShadow)">
+    <!-- Top plum cord loop & gold eyelet -->
+    <path d="M64,34 C56,18 57,10 64,10 C71,10 72,18 64,34" fill="none" stroke="#7E5675" stroke-width="5.2" stroke-linecap="round"/>
+    <circle cx="64" cy="34" r="6.5" fill="url(#goldBrass)" stroke="#FAF6EE" stroke-width="1.5"/>
+    <!-- 7-ribbed iridescent nacre scalloped fan shell -->
+    <g stroke="#FAF6EE" stroke-width="1.5" stroke-linejoin="round" filter="url(#layerLift)">
+      <path d="M64,36 L26,64 C22,72 28,80 36,78 L64,36 Z" fill="#F0DFD8"/>
+      <path d="M64,36 L36,78 C35,86 43,92 50,87 L64,36 Z" fill="#EAD4DF"/>
+      <path d="M64,36 L50,87 C51,95 59,97 64,91 L64,36 Z" fill="#DCE9EA"/>
+      <path d="M64,36 L64,91 C69,97 77,95 78,87 L64,36 Z" fill="#F6EFE2"/>
+      <path d="M64,36 L78,87 C85,92 93,86 92,78 L64,36 Z" fill="#E3D9EC"/>
+      <path d="M64,36 L92,78 C100,80 106,72 102,64 L64,36 Z" fill="#EFE0D3"/>
+    </g>
+    <!-- Subtle nacre rib fold highlight lines -->
+    <g stroke="#FFFDF9" stroke-width="1.1" opacity="0.8" stroke-linecap="round">
+      <line x1="64" y1="39" x2="33" y2="71"/>
+      <line x1="64" y1="39" x2="45" y2="82"/>
+      <line x1="64" y1="39" x2="58" y2="88"/>
+      <line x1="64" y1="39" x2="70" y2="88"/>
+      <line x1="64" y1="39" x2="83" y2="82"/>
+      <line x1="64" y1="39" x2="95" y2="71"/>
+    </g>
+    <!-- Top shell hinge ears & gold bail clasp -->
+    <polygon points="56,35 72,35 68,42 60,42" fill="#F3E5D0" stroke="#FAF6EE" stroke-width="1.3"/>
+    <circle cx="64" cy="35" r="2.6" fill="#63405C"/>
+    <!-- Lower gold jump-ring & round brass slit-bell -->
+    <rect x="61" y="90" width="6" height="9" rx="3" fill="url(#goldBrass)" stroke="#FAF6EE" stroke-width="1.1"/>
+    <circle cx="64" cy="107" r="10.5" fill="url(#goldBrass)" stroke="#FAF6EE" stroke-width="1.6"/>
+    <path d="M54,106 Q64,109 74,106" fill="none" stroke="#8F5E1B" stroke-width="1.6"/>
+    <line x1="64" y1="108" x2="64" y2="117" stroke="#4D3310" stroke-width="2.4" stroke-linecap="round"/>
+    <circle cx="64" cy="109" r="2.4" fill="#4D3310"/>
+  </g>
+</svg>
