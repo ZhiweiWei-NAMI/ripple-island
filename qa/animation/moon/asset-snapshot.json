@@ -1,0 +1,38 @@
+{
+  "layoutInputSha256": "4a68512e1abd3ebb3e30065bb747326220928d4791fd32b23da80e19a4c58096",
+  "layoutInputType": "compiled-world-html",
+  "worldGeometryEmbeddedSha256": "333a356b3861ca02ee1d654d221a376684b10bbb842f50f08ccd995d17308170",
+  "actors": [
+    {
+      "id": "clam",
+      "atlasSha256": "c2e69c10ec323de752d09f47e10ee8a2552a9fe06603ece97ae90d3478ebfca0",
+      "indexSha256": "cabc9a6ca7a68332af9059dd43fb8789f7556ef996f30f46df2301f698ba67e4",
+      "compressedBytes": 168312,
+      "gifExactMatch": "N/A"
+    },
+    {
+      "id": "shear",
+      "atlasSha256": "20c99589a9fd4a3218f167e40b0a44673ab039e303f3891fa1d1361671bfb4a5",
+      "indexSha256": "5bdddb428276d836fef4a5579b64de0a115316a77bd73c4f80acbd46f0fc2719",
+      "compressedBytes": 196294,
+      "gifExactMatch": "N/A"
+    },
+    {
+      "id": "crabking",
+      "atlasSha256": "54bb0d517fbdb4f8e6bc8b3ce1172ff54049d72773b56b3e3eaaa9b64bec7089",
+      "indexSha256": "73bfc59ca3a60ddb3ecc377b61df21d6e6f490b8a7d24f3e4797389934ba0ea8",
+      "compressedBytes": 336040,
+      "gifExactMatch": "N/A"
+    },
+    {
+      "id": "dozy-frog",
+      "atlasSha256": "cac60f16fc9e8bab44b9218153798d59f469a51bfc0a5f896048f85892bf5bae",
+      "indexSha256": "8b72f79725fbbbfd9a62fe9cf9006fbbd1730b2b2c064cbe2aa22548d8c83d90",
+      "compressedBytes": 108340,
+      "gifExactMatch": "N/A"
+    }
+  ],
+  "m2KernelSha256": "7a7e4eae979335ed27a51592f4b074ade171b8861aa89aef8f294f4767ade831",
+  "moonKernelSha256": "08d587e4e492f5a63ee2d588af4f5c0134e260293a526ce9a018f521da799947",
+  "moonMechanicsSha256": "a3dfe89364d8b2d3cf137c630a0e16090bb88bd4f9796cf8186db33f77f1124a"
+}

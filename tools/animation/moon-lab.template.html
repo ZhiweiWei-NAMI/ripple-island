@@ -1,0 +1,223 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>涟漪群岛 · 月贝的两潮 / 动画验收</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#153539;color:#f9e7bc;font:15px system-ui,sans-serif}main{max-width:1250px;margin:auto;padding:3vw}h1{margin:0;font:700 clamp(24px,4vw,42px) system-ui;color:#f9e4b7}p{margin:.4rem 0 .6rem;color:#b7ded1;line-height:1.45}canvas{display:block;border-radius:18px;outline:1px solid #416164;width:100%;height:auto;background:#153f44}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}label{white-space:nowrap}button,select{border-radius:8px;background:#264a4b;border:1px solid #85a793;font:inherit;padding:5px 11px;color:#faebcb;min-height:34px;touch-action:manipulation}button[aria-pressed=true]{background:#d6dd9d;color:#274344}input[type=range]{flex:1;min-width:120px;accent-color:#eebb70}output{font-variant-numeric:tabular-nums;color:#f4cb94}small{color:#a0c5bd}@media(max-height:570px) and (orientation:landscape){main{padding:8px 2vw}h1{font-size:21px}p{font-size:12px;margin:4px 0}canvas{height:52vh;object-fit:contain}.row{margin-top:6px;gap:5px}button,select{min-height:27px;padding:3px 7px;font-size:12px}label,output{font-size:12px}}
+</style>
+<main><h1>月贝岛 · 一日两潮</h1><p>离线动画验收。潮纹读取世界时钟，绝不改路、碰撞或任何角色数值；四角色均为原创骨骼，并不对应参考 GIF。</p>
+<canvas id="plate" width="1200" height="546" aria-label="月贝潮汐和角色朝向"></canvas>
+<div class="row"><button id="run">播放两潮</button><button id="first-high">初涨</button><button id="first-low">初退</button><button id="second-high">二涨</button><button id="second-low">二退</button><button id="fight" aria-pressed="false">查看拍浪场测试</button><label>角色 <select id="who"></select></label><label>方向 <select id="dir"></select></label><label>动作 <select id="action"></select></label></div>
+<div class="row"><input id="day" aria-label="月贝日照时序" type="range" min="0" step="1" value="0"><output id="read">等待图集</output></div>
+<p><small>高低潮按钮示例使用世界的阶段长度。正式连续地图/斗场/转潮待整体运行版；台内可用方向键在只读几何核中移动浅绿标点。缺方向动作显示真实静态朝向、明确标“停帧”，不镜像。</small></p>
+</main>
+<script>__WORLD_KERNEL__</script><script>__VISUAL__</script><script>
+'use strict';
+const pkg=__DATA__, M=pkg.layout,A=MoonActor,V=MoonTide,
+  core=globalThis.createMoonShellKernel(M), c=V.createCompositor(M),
+  lock=c.lock, cv=document.getElementById('plate'),g=cv.getContext('2d'),$=id=>document.getElementById(id);
+const hz=M.world.fixedHz,H=M.tide.highSec*hz,L=M.tide.lowSec*hz,cycle=H+L,day=cycle*2;
+const dayRecords=[];
+const natural=[];let mechanicsAudit=null;
+if(typeof createMoonMechanics==='function'&&M.migration?.schema&&M.pins.start){
+ const sim=createMoonMechanics(M,{event:(name,payload)=>{if(name==='tide-flip')natural.push({t:payload.t,phase:payload.phase,open:payload.open,reason:payload.reason})}});
+ const origin=sim.stage();
+ for(let i=0;i<day;i++){dayRecords.push(sim.stage().tide);sim.step(1/hz,{})}
+ const ended=sim.stage();mechanicsAudit={steps:sim.actors().steps,actions:sim.actors().actionCount,origin:[origin.x,origin.y],end:[ended.x,ended.y],
+   hp:[origin.hp,ended.hp],natural};
+}
+const tideOf=tt=>{
+ if(dayRecords.length)return dayRecords[Math.max(0,Math.min(day-1,Math.floor(tt)))];
+ const x=(tt%cycle+cycle)%cycle, high=x<H, age=high?x:x-H, duration=high?H:L;
+ // Render-lab's ease only. The actual adapter accepts World blend and does not synthesize it.
+ const blend=high?Math.min(1,.16+age/(hz*2)) : Math.max(0,1-age/(hz*2.4));
+ return {phase:high?'high':'low',blend,branchOpen:!high,egress:false,remaining:(duration-age)/hz};
+};
+const actors={},images={},names={'dozy-frog':'发呆青蛙',clam:'吐泡贝',shear:'横行剪蟹',crabking:'潮壳王·拍浪蟹'},cn={idle:'待机',move:'移动',story:'支线打盹',telegraph:'预警',attack:'攻击',hit:'受击',recover:'恢复',weak:'弱点',defeat:'落败'};
+let tick=0,running=false,boss=false,loaded=false,prior=0,fields=[],last=0,modeFrames=0;const key=new Set(),p={x:M.pins.dock.xy[0],y:M.pins.dock.xy[1]};
+function opt(val,name){const o=document.createElement('option');o.value=val;o.textContent=name;return o}
+for(const [n,v] of Object.entries(pkg.atlas)){
+ const z=A.normalize(n,v);actors[n]=z;
+ const img=new Image();img.src=v.dataURI;images[n]=img;
+ $('who').append(opt(n,names[n]));
+}
+for(const d of A.dirs)$('dir').append(opt(d,d));
+$('who').value='dozy-frog';$('dir').value='S';
+function options(){
+ const was=$('action').value;$('action').replaceChildren();
+ for(const key of Object.keys(actors[$('who').value].sets))
+  if(key!=='facing')$('action').append(opt(key,cn[key]||key));
+ if([...$('action').options].some(o=>o.value===was))$('action').value=was;
+}
+options();
+$('day').max=day-1;
+function seek(v){tick=Math.max(0,Math.min(day-1,Math.round(v)));$('day').value=tick;draw()}
+$('day').oninput=()=>{running=false;seek(+$('day').value)};
+for(const [k,t] of [['first-high',H/2],['first-low',H+L/2],['second-high',cycle+H/2],['second-low',cycle+H+L/2]])
+ $(k).onclick=()=>{running=false;seek(t)};
+$('run').onclick=()=>{running=!running;draw()};
+$('fight').onclick=()=>{boss=!boss;$('fight').setAttribute('aria-pressed',String(boss));draw()};
+$('who').onchange=()=>{options();draw()};$('dir').onchange=$('action').onchange=()=>draw();
+for(const k of ['keydown','keyup'])addEventListener(k,e=>{
+ if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)||e.target.tagName==='SELECT'||e.target.tagName==='INPUT')return;
+ e.preventDefault();if(k==='keydown')key.add(e.key);else key.delete(e.key);
+});
+const box=(x,y,w,h,c)=>{g.fillStyle=c;g.beginPath();g.roundRect(x,y,w,h,12);g.fill()};
+const txt=(s,x,y,n=15,c='#ebd6a6')=>{g.fillStyle=c;g.font=n+'px system-ui';g.fillText(s,x,y)};
+const stroke=(p,q,c,w)=>{g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(...p);g.lineTo(...q);g.stroke()};
+function shadow(pos,r,sy){
+ g.fillStyle='#543e3a46';g.beginPath();g.ellipse(pos[0],pos[1],r,r*sy,0,0,2*Math.PI);g.fill()
+}
+function footprint(coords,col){
+ g.fillStyle=col;g.beginPath();for(const [i,p]of coords.entries())if(i)g.lineTo(...p);else g.moveTo(...p);g.closePath();g.fill()
+}
+function map(t,s){
+ const x=28,y=84,z=.352;
+ g.save();g.translate(x,y);g.scale(z,z);
+ // Neutral authored test map: actual corridor/region geometry, not scene replacement.
+ g.fillStyle='#2b777d';g.fillRect(0,0,M.world.width,M.world.height);
+ const sc=g.createLinearGradient(0,0,0,1280);sc.addColorStop(0,'#377a7b');sc.addColorStop(1,'#276b75');g.fillStyle=sc;g.fillRect(0,0,M.world.width,M.world.height);
+ footprint(M.tide.area.polygon,'#aeac79');
+ for(const [id,r] of Object.entries(M.regions)){
+  if(id==='tide-hide'&&!t.branchOpen)continue;
+  g.fillStyle=id==='duel'?'#d6ab82':'#e5c894';g.beginPath();
+  if(r.walkPad.shape==='rect'){const z=r.walkPad.bounds;g.rect(z[0],z[1],z[2]-z[0],z[3]-z[1]);}
+  else g.ellipse(r.anchor[0],r.anchor[1],r.walkPad.radius,r.walkPad.radius*M.world.yScale,0,0,2*Math.PI);
+  g.fill();
+ }
+ // All dry roads go down BEFORE the tide. This order exposes any incorrect watery overdraw.
+ g.strokeStyle=g.fillStyle='#e7c588';V.dryGeometry(g,lock);
+ const loop=M.corridors.find(e=>e.type==='arena-spur');
+ g.save();g.lineWidth=77;g.strokeStyle='#dec394';g.lineCap='round';g.lineJoin='round';g.beginPath();loop.points.forEach((x,j)=>j?g.lineTo(...x):g.moveTo(...x));g.stroke();g.restore();
+ if(t.branchOpen){
+  g.save();g.lineWidth=42;g.strokeStyle='#d3ac75';g.lineCap='round';g.beginPath();
+  M.corridors.find(e=>e.type==='tide-spur').points.forEach((x,j)=>j?g.lineTo(...x):g.moveTo(...x));g.stroke();g.restore();
+ }
+ c.paintBase(g,null,s);
+ for(const [id,r] of Object.entries(M.regions)){
+  if(id==='secret'||id==='optional-hunt'||id==='tide-hide')continue;
+  txt(r.name.split('｜')[0],r.anchor[0]-68,r.anchor[1]+60,29,'#354d40');
+ }
+ for(const [id,k,d] of [['dozy-frog','frog','S'],['clam','encounter-clam','SE'],['shear','encounter-shear','NW'],['crabking','boss','SW']]){
+  const xy=M.pins[k].xy,snap={id,x:xy[0],y:xy[1],z:0,direction:d,phase:'idle',phaseElapsedTicks:tick,simTick:tick,fixedHz:hz};
+  const f=A.sample(actors[id],snap,{allowFacingFallback:true});A.paint(g,A.plan(actors[id],f,snap,{actorScale:1.10}),images[id]);
+ }
+ g.beginPath();g.arc(p.x,p.y,12,0,2*Math.PI);g.fillStyle='#eaf1b8';g.fill();g.strokeStyle='#426e62';g.lineWidth=3;g.stroke();
+ c.paintCombat(g,s);
+ g.restore();
+}
+function state(){
+ const t=tideOf(tick);
+ // Voluntarily switch only the separate overlay proof; no world actor pursuit or damage runs here.
+ return {simTick:tick,tick,fixedHz:hz,tide:t,region:boss?'duel':'market',player:boss?{x:1370,y:552}:{x:p.x,y:p.y},
+ activeEncounter:{active:boss,epoch:9},events:boss?[
+  {type:'tell',epoch:9,xy:[1272,556],radius:100,startTick:tick-15,durationTicks:50},
+  {type:'splash',epoch:9,xy:[1640,680],radius:100,startTick:tick-12,durationTicks:29}]:[]};
+}
+function draw(){
+ if(!loaded)return;
+ modeFrames++; const sc=state(), t=sc.tide;
+ const grd=g.createLinearGradient(0,0,0,cv.height);
+ grd.addColorStop(0,'#224f51');grd.addColorStop(1,'#16373d');g.fillStyle=grd;g.fillRect(0,0,cv.width,cv.height);
+ txt('世界锚点与潮线 · 1780×1300',29,36,24);txt('沿岸主路、干岩高径与回程始终为主路；阴影只示浅水。',31,64,13,'#b8dcc6');
+ map(t,sc);
+ box(680,39,493,472,'#263f43');
+ txt('只按真实角度取骨骼样本',706,72,19,'#f9dcb0');
+ const id=$('who').value,phase=$('action').value,direction=$('dir').value;
+ const st={id,x:915,y:328,z:0,simTick:tick,fixedHz:hz,direction,phase,
+      phaseElapsedTicks:tick%92,phaseDurationTicks:92};
+ const selected=A.sample(actors[id],st,{allowFacingFallback:true});
+ const plan=A.plan(actors[id],selected,st,{actorScale:id==='crabking'?2.25:3.3});
+ box(706,198,439,170,'#bea579');for(let i=1;i<5;i++)stroke([710,200+i*30],[1140,200+i*30],'#ac916b',1);
+ shadow([915,328],47,.24);A.paint(g,plan,images[id]);
+ stroke([905,328],[925,328],'#ffad76',1.5);stroke([915,320],[915,336],'#ffad76',1.5);
+ txt(names[id]+' / '+direction,705,108,20);
+ const msg=selected.kind==='motion'?'按世界时钟采用本方向真动作':selected.kind==='facing-only'?'只有该方向站姿，动作需要回退':selected.kind==='facing'?'真实站姿（不是动作循环）':'尚无本方向，需要原绘制';
+ txt(msg,705,136,14,selected.kind==='motion'?'#c1e0a2':'#e9b694');
+ txt('采样 '+(selected.frame?'F'+selected.frame.index:'—')+'  /  根点固定  /  无镜像',706,393,14);
+ txt('潮位 '+(t.phase==='high'?'涨潮':'退潮')+'  第 '+(Math.floor(tick/cycle)+1)+' 轮    低潮仅开放可选支路',706,429,15);
+ txt(boss?'拍浪预警与泡沫仅裁在右上场内':'该页不创建伤害、推进掉落或进入战斗',706,461,14,'#c2d8bb');
+ $('read').value=(tick/hz).toFixed(1)+' / '+(day/hz)+' 秒 · '+(t.phase==='high'?'涨潮':'退潮')+' · '+msg;
+ $('run').textContent=running?'暂停':'播放两潮';
+ fields=[{id,phase,direction,kind:selected.kind,frame:selected.frame?.index??-1,ground:plan?.ground??null}];
+}
+function raf(now){
+ if(!prior)prior=now;const dt=Math.min(72,now-prior);prior=now;
+ const dx=+key.has('ArrowRight')-+key.has('ArrowLeft'),dy=+key.has('ArrowDown')-+key.has('ArrowUp');
+ if(dx||dy){core.movePlayer(p,dx*dt*.109,dy*dt*.109*M.world.yScale,tideOf(tick));draw()}
+ if(running){
+  last+=dt*hz/1000*8;
+  if(last>=1){const n=Math.floor(last);last-=n;tick=(tick+n)%day;$('day').value=tick;draw();}
+ }
+ requestAnimationFrame(raf);
+}
+function proof(){
+ const days=[0,Math.round(H*.67),H,H+Math.round(L*.68),cycle,cycle+Math.round(H*.67),cycle+H,cycle+H+Math.round(L*.68),day-1];
+ const t0=tideOf(0),t1=tideOf(H+Math.round(L*.66));
+ const low={simTick:120,fixedHz:hz,tide:t1},high={simTick:120,fixedHz:hz,tide:{...t0,blend:1}};
+ function imagePixels(s){
+  const k=c.overlay(s),cv=k.canvas;
+  return {x:k.x,y:k.y,w:cv.width,h:cv.height,a:cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data.slice()};
+ }
+ function verifyDry(a0,b0){
+  const wa=imagePixels(a0),wb=imagePixels(b0);
+  let dry=0,wetDiff=0,leak=0;
+  for(let j=0;j<wa.h;j++)for(let i=0;i<wa.w;i++){
+   const off=(j*wa.w+i)*4,px=wa.x+i+.5,py=wa.y+j+.5;
+   const diff=wa.a[off]!==wb.a[off]||wa.a[off+1]!==wb.a[off+1]||wa.a[off+2]!==wb.a[off+2]||wa.a[off+3]!==wb.a[off+3];
+   if(V.dryAt(lock,px,py)){
+    dry++;if(diff||wa.a[off+3]||wb.a[off+3])leak++;
+   }else if(diff)wetDiff++;
+  }
+  return {protectedPixels:dry,changedWetPixels:wetDiff,leaks:leak};
+ }
+ const actual=verifyDry(low,high);
+ // The authored polygon can be entirely clear of dry routes. Force a synthetic wet overlap
+ // in the visual QA only, to prove mask behavior is non-vacuous without moving any route.
+ const adversarial={xy:[973,841],rx:104,ry:74};
+ const stress=verifyDry({...low,wetFootprint:adversarial},{...high,wetFootprint:adversarial});
+ const off=document.createElement('canvas');off.width=M.world.width;off.height=M.world.height;
+ const z=off.getContext('2d',{willReadFrequently:true}),gates=lock.zone;
+ function scan(s){
+  z.clearRect(0,0,off.width,off.height);const accepted=c.paintCombat(z,s);
+  const d=z.getImageData(0,0,off.width,off.height).data;let outside=0,inside=0;
+  for(let j=0;j<off.height;j++)for(let i=0;i<off.width;i++){
+   if(!d[(j*off.width+i)*4+3])continue;
+   if(i<gates[0]||i>=gates[2]||j<gates[1]||j>=gates[3])outside++;else inside++;
+  }
+  return {accepted,outside,inside};
+ }
+ const valid={simTick:100,fixedHz:hz,tide:t0,region:'duel',player:{x:1272,y:555},activeEncounter:{active:true,epoch:13},
+  events:[{type:'tell',xy:[1271,555],epoch:13,startTick:80,durationTicks:30,radius:100},
+    {type:'wave',xy:[1697,709],epoch:13,startTick:88,durationTicks:20,radius:97},
+    {type:'bubble',xy:[1254,555],epoch:13,startTick:80,durationTicks:40,radius:70},
+    {type:'splash',xy:[1500,500],epoch:4,startTick:92,durationTicks:30,radius:70}]};
+ const active=scan(valid),outside=scan({...valid,region:'tide-maze',player:{x:1230,y:555}});
+ let routeSamples=0,changedLegal=0,blockedDry=0;
+ for(const path of lock.dryLinks)for(let i=1;i<path.xy.length;i++){
+  const a=path.xy[i-1],b=path.xy[i];
+  for(let j=0;j<=28;j++){
+   const q=j/28,xx=a[0]*(1-q)+b[0]*q,yy=a[1]*(1-q)+b[1]*q;routeSamples++;
+   const vals=days.map(o=>core.legal(xx,yy,tideOf(o)));
+   if(vals.some(v=>v!==vals[0]))changedLegal++;
+   if(vals.some(v=>!v))blockedDry++;
+  }
+ }
+ const optional=M.regions[M.tide.branchRegion].anchor;
+ const optionalHigh=core.legal(...optional,t0),optionalLow=core.legal(...optional,t1);
+ const phaseTimeline=[];let prev=null,changes=0;
+ for(let j=0;j<day;j++){
+  const q=tideOf(j).phase;
+  if(q!==prev){phaseTimeline.push({tick:j,side:q});if(prev)changes++;prev=q;}
+ }
+ const dryIds=new Set(lock.dryLinks.map(x=>x.id));
+ const drySubset=kernel=>JSON.stringify({corridors:kernel.layout.corridors.filter(x=>dryIds.has(x.id)),
+   regions:Object.fromEntries(lock.keep.map(x=>[x.id,kernel.layout.regions[x.id]]))});
+ const exactDryGraphEquality=drySubset(core.high)===drySubset(core.low);
+ return {worldGeometrySha256:pkg.meta.worldGeometryEmbeddedSha256,layoutInputType:pkg.meta.layoutInputType,exactDryGraphEquality,
+   sampledFixedTicks:day,cycles:2,worldMechanics:mechanicsAudit,phaseTimeline,changes,dryPixelsInsideWetTile:actual.protectedPixels,wetChangedPixels:actual.changedWetPixels,dryOverlayLeaks:actual.leaks,forcedOverlapMaskStress:stress,
+   dryRouteCenterlineSamples:routeSamples,dryRouteChecks:routeSamples*days.length,changedLegal,blockedDry,optionalHigh,optionalLow,
+   combatActive:active,combatAfterExit:outside};
+}
+Promise.all(Object.values(images).map(im=>im.decode())).then(()=>{loaded=true;draw();requestAnimationFrame(raf)}).catch(e=>{$('read').value=e.message});
+window.MoonLab=()=>({loaded,tick,frames:modeFrames,atlasActors:Object.keys(actors),sample:fields,day,phase:tideOf(tick).phase});
+window.MoonLabProof=proof;
+</script></html>

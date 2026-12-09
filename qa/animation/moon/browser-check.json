@@ -1,0 +1,134 @@
+{
+  "offlineFileUrl": true,
+  "viewport": [
+    932,
+    430
+  ],
+  "phases": [
+    {
+      "tick": 1110,
+      "phase": "high"
+    },
+    {
+      "tick": 3180,
+      "phase": "low"
+    },
+    {
+      "tick": 5250,
+      "phase": "high"
+    },
+    {
+      "tick": 7320,
+      "phase": "low"
+    }
+  ],
+  "visited": {
+    "dozy-frog": {
+      "trueFacings": 8,
+      "availableDirectionMotion": true,
+      "absentDirectionFallback": true
+    },
+    "clam": {
+      "trueFacings": 8,
+      "availableDirectionMotion": true,
+      "absentDirectionFallback": true
+    },
+    "shear": {
+      "trueFacings": 8,
+      "availableDirectionMotion": true,
+      "absentDirectionFallback": true
+    },
+    "crabking": {
+      "trueFacings": 8,
+      "availableDirectionMotion": true,
+      "absentDirectionFallback": true
+    }
+  },
+  "detail": {
+    "worldGeometrySha256": "a8df2513c3a02c34150b5523aa6f431131176493c67de0fac275106ec9b5d2b1",
+    "layoutInputType": "design-json-plus-World-builder-tide-literals",
+    "sampledFixedTicks": 8280,
+    "cycles": 2,
+    "worldMechanics": {
+      "steps": 8280,
+      "actions": 0,
+      "origin": [
+        275,
+        980
+      ],
+      "end": [
+        275,
+        980
+      ],
+      "hp": [
+        100,
+        100
+      ],
+      "natural": [
+        {
+          "t": 37.01666666666585,
+          "phase": "low",
+          "open": true,
+          "reason": "natural-clock"
+        },
+        {
+          "t": 69.0333333333307,
+          "phase": "high",
+          "open": false,
+          "reason": "natural-clock"
+        },
+        {
+          "t": 106.04999999999526,
+          "phase": "low",
+          "open": true,
+          "reason": "natural-clock"
+        }
+      ]
+    },
+    "phaseTimeline": [
+      {
+        "tick": 0,
+        "side": "high"
+      },
+      {
+        "tick": 2221,
+        "side": "low"
+      },
+      {
+        "tick": 4142,
+        "side": "high"
+      },
+      {
+        "tick": 6363,
+        "side": "low"
+      }
+    ],
+    "changes": 3,
+    "dryPixelsInsideWetTile": 0,
+    "wetChangedPixels": 31516,
+    "dryOverlayLeaks": 0,
+    "forcedOverlapMaskStress": {
+      "protectedPixels": 24704,
+      "changedWetPixels": 5514,
+      "leaks": 0
+    },
+    "dryRouteCenterlineSamples": 551,
+    "dryRouteChecks": 4959,
+    "changedLegal": 0,
+    "blockedDry": 0,
+    "optionalHigh": false,
+    "optionalLow": true,
+    "combatActive": {
+      "accepted": 2,
+      "outside": 0,
+      "inside": 1773
+    },
+    "combatAfterExit": {
+      "accepted": 0,
+      "outside": 0,
+      "inside": 0
+    }
+  },
+  "requests": [],
+  "errors": []
+}

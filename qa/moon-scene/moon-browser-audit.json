@@ -1,0 +1,120 @@
+{
+  "status": "CHROMIUM_ART_ONLY",
+  "viewport": [
+    960,
+    540
+  ],
+  "hasTouch": true,
+  "offline": true,
+  "software2DOnCloud": true,
+  "exactInput": "moon-shell.design.json",
+  "excludes": "No gameplay or movement; headless stance with depth pole, native hero and HUD references are separate.",
+  "pageErrors": 0,
+  "externalRequests": 0,
+  "positions": [
+    {
+      "id": "market",
+      "stance": [
+        275,
+        980,
+        "月贝岛 · 沙洲集市"
+      ],
+      "t": 0.16,
+      "depthItems": 8,
+      "firstSceneSetupCpuMs": 12.899999999906868,
+      "firstGroundCpuMs": 6.900000000372529,
+      "latestGroundCpuMs": 0.20000000018626451,
+      "queuedTiles": 0,
+      "cachetiles": 12,
+      "builtTileCount": 12,
+      "scheduledPasses": 36,
+      "tilePx": 256,
+      "tileBuildCpuP50Ms": 5.6000000005587935,
+      "tileBuildCpuP95Ms": 14.200000000186265,
+      "tileBuildCpuMaxMs": 14.200000000186265,
+      "tilePassCpuP95Ms": 8.300000000279397,
+      "tilePassCpuMaxMs": 9.100000000093132,
+      "estimatedTileRgbaBytes": 3145728,
+      "maxTileRgbaBytes": 5767168,
+      "wholeWorldRasterAllocated": false
+    },
+    {
+      "id": "echo",
+      "stance": [
+        806,
+        312,
+        "月贝岛 · 回音贝洞上盖"
+      ],
+      "t": 0.14,
+      "depthItems": 14,
+      "firstSceneSetupCpuMs": 12.899999999906868,
+      "firstGroundCpuMs": 6.900000000372529,
+      "latestGroundCpuMs": 0.10000000009313226,
+      "queuedTiles": 0,
+      "cachetiles": 22,
+      "builtTileCount": 24,
+      "scheduledPasses": 72,
+      "tilePx": 256,
+      "tileBuildCpuP50Ms": 4.399999999906868,
+      "tileBuildCpuP95Ms": 11.700000000651926,
+      "tileBuildCpuMaxMs": 14.200000000186265,
+      "tilePassCpuP95Ms": 5.2000000001862645,
+      "tilePassCpuMaxMs": 9.100000000093132,
+      "estimatedTileRgbaBytes": 5767168,
+      "maxTileRgbaBytes": 5767168,
+      "wholeWorldRasterAllocated": false
+    },
+    {
+      "id": "dry-high",
+      "stance": [
+        1029,
+        727,
+        "月贝岛 · 高潮干岩线"
+      ],
+      "t": 0.96,
+      "depthItems": 10,
+      "firstSceneSetupCpuMs": 12.899999999906868,
+      "firstGroundCpuMs": 6.900000000372529,
+      "latestGroundCpuMs": 0.10000000009313226,
+      "queuedTiles": 0,
+      "cachetiles": 22,
+      "builtTileCount": 27,
+      "scheduledPasses": 81,
+      "tilePx": 256,
+      "tileBuildCpuP50Ms": 4.2999999998137355,
+      "tileBuildCpuP95Ms": 11.700000000651926,
+      "tileBuildCpuMaxMs": 14.200000000186265,
+      "tilePassCpuP95Ms": 4.300000000279397,
+      "tilePassCpuMaxMs": 9.100000000093132,
+      "estimatedTileRgbaBytes": 5767168,
+      "maxTileRgbaBytes": 5767168,
+      "wholeWorldRasterAllocated": false
+    },
+    {
+      "id": "west-gate",
+      "stance": [
+        1245,
+        555,
+        "月贝岛 · 西口珊瑚桩"
+      ],
+      "t": 0.13,
+      "depthItems": 28,
+      "firstSceneSetupCpuMs": 12.899999999906868,
+      "firstGroundCpuMs": 6.900000000372529,
+      "latestGroundCpuMs": 0.20000000018626451,
+      "queuedTiles": 0,
+      "cachetiles": 22,
+      "builtTileCount": 30,
+      "scheduledPasses": 90,
+      "tilePx": 256,
+      "tileBuildCpuP50Ms": 3.7000000001862645,
+      "tileBuildCpuP95Ms": 11.700000000651926,
+      "tileBuildCpuMaxMs": 14.200000000186265,
+      "tilePassCpuP95Ms": 4.300000000279397,
+      "tilePassCpuMaxMs": 9.100000000093132,
+      "estimatedTileRgbaBytes": 5767168,
+      "maxTileRgbaBytes": 5767168,
+      "wholeWorldRasterAllocated": false
+    }
+  ]
+}

@@ -1,0 +1,256 @@
+{
+  "authority": "Design-plan geometry and art; no gameplay control, no true traversal proof.",
+  "engine": "@napi-rs/canvas software output, timings are CPU-only in Dot cloud.",
+  "mapSha256": "b8fd799969b3e6870363083a3d333cd27c9231d78ebd811d35a8b953b6a9168b",
+  "moduleSha256": "72708f8d61aeb4f52edc5950b8492674496100be157d5fab23e66a36134b0bc4",
+  "world": {
+    "id": "moon-shell",
+    "width": 1780,
+    "height": 1300,
+    "geometry": "art-only union of frozen world capsule/disk/rect footprint",
+    "regionCount": 7,
+    "corridors": 8,
+    "openLoops": 2,
+    "depthSprites": 39,
+    "removableTopShells": 3,
+    "gameStateAuthority": "runtime",
+    "viewBudget": "bounded asynchronous 256x256 tile decor; 22 cache default"
+  },
+  "wholeWorldPosterPx": [
+    1780,
+    1300
+  ],
+  "rasterizedMask": {
+    "confirmedChecked": 5967,
+    "mismatch": 0,
+    "maxMetricMismatch": 0
+  },
+  "dryLaneUnderDifferentTide": {
+    "pixels": 214,
+    "diff": 0
+  },
+  "firstScene": {
+    "firstComposeWithOutputCanvasMs": 8.238787999999658,
+    "forceReadbackMs": 57.92854999999963
+  },
+  "visibleTileSchedule": {
+    "firstSceneSetupCpuMs": 5.85294999999951,
+    "firstGroundCpuMs": 5.340973999999733,
+    "latestGroundCpuMs": 4.399688000001333,
+    "queuedTiles": 0,
+    "cachetiles": 22,
+    "builtTileCount": 40,
+    "scheduledPasses": 120,
+    "tilePx": 256,
+    "tileBuildCpuP50Ms": 6.3367669999997815,
+    "tileBuildCpuP95Ms": 12.085713999999825,
+    "tileBuildCpuMaxMs": 18.539675000000898,
+    "tilePassCpuP95Ms": 5.67279199999939,
+    "tilePassCpuMaxMs": 13.051363000000492,
+    "estimatedTileRgbaBytes": 5767168,
+    "maxTileRgbaBytes": 5767168,
+    "wholeWorldRasterAllocated": false
+  },
+  "fullProofCacheSetting": "48 subtiles for QA only",
+  "fullProofSchedule": {
+    "firstSceneSetupCpuMs": 14.909204999999929,
+    "firstGroundCpuMs": 21.296073999999976,
+    "latestGroundCpuMs": 432.58686499999976,
+    "queuedTiles": 0,
+    "cachetiles": 42,
+    "builtTileCount": 42,
+    "scheduledPasses": 126,
+    "tilePx": 256,
+    "tileBuildCpuP50Ms": 7.998775000000023,
+    "tileBuildCpuP95Ms": 20.803295999999932,
+    "tileBuildCpuMaxMs": 22.72708700000021,
+    "tilePassCpuP95Ms": 9.955590999999913,
+    "tilePassCpuMaxMs": 16.014376000000084,
+    "estimatedTileRgbaBytes": 11010048,
+    "maxTileRgbaBytes": 12582912,
+    "wholeWorldRasterAllocated": false
+  },
+  "stanceValidation": [
+    {
+      "name": "market",
+      "stance": [
+        275,
+        980
+      ],
+      "crop": {
+        "x": 0,
+        "y": 710,
+        "w": 960,
+        "h": 540
+      },
+      "label": "低潮集市",
+      "level": 0.12,
+      "groundDistance": -155,
+      "roofFadeTest": false,
+      "representativeHud": true,
+      "liveCombat": false,
+      "localDepthCount": 7
+    },
+    {
+      "name": "dry-lane",
+      "stance": [
+        1029,
+        727
+      ],
+      "crop": {
+        "x": 549,
+        "y": 457,
+        "w": 960,
+        "h": 540
+      },
+      "label": "高水位干岩路",
+      "level": 0.96,
+      "groundDistance": -65,
+      "roofFadeTest": false,
+      "representativeHud": true,
+      "liveCombat": false,
+      "localDepthCount": 9
+    },
+    {
+      "name": "shell-terrace",
+      "stance": [
+        428,
+        503
+      ],
+      "crop": {
+        "x": 0,
+        "y": 233,
+        "w": 960,
+        "h": 540
+      },
+      "label": "巨贝拱门脚底",
+      "level": 0.26,
+      "groundDistance": -88.74813561795118,
+      "roofFadeTest": true,
+      "representativeHud": true,
+      "liveCombat": false,
+      "localDepthCount": 9
+    },
+    {
+      "name": "echo-under-shell",
+      "stance": [
+        806,
+        312
+      ],
+      "crop": {
+        "x": 326,
+        "y": 42,
+        "w": 960,
+        "h": 540
+      },
+      "label": "回音贝洞壳下，透明层开启",
+      "level": 0.18,
+      "groundDistance": -96.10256410256414,
+      "roofFadeTest": true,
+      "representativeHud": true,
+      "liveCombat": false,
+      "localDepthCount": 16
+    },
+    {
+      "name": "secret-backfold",
+      "stance": [
+        825,
+        197
+      ],
+      "crop": {
+        "x": 345,
+        "y": 0,
+        "w": 960,
+        "h": 540
+      },
+      "label": "背折梯侧支",
+      "level": 0.07,
+      "groundDistance": -32.106779818951914,
+      "roofFadeTest": true,
+      "representativeHud": true,
+      "liveCombat": false,
+      "localDepthCount": 17
+    },
+    {
+      "name": "low-tide-pocket",
+      "stance": [
+        950,
+        861
+      ],
+      "crop": {
+        "x": 470,
+        "y": 591,
+        "w": 960,
+        "h": 540
+      },
+      "label": "低潮可选侧袋",
+      "level": 0.08,
+      "groundDistance": -104.66700861396649,
+      "roofFadeTest": false,
+      "representativeHud": true,
+      "liveCombat": false,
+      "localDepthCount": 7
+    },
+    {
+      "name": "high-tide-pocket",
+      "stance": [
+        950,
+        861
+      ],
+      "crop": {
+        "x": 470,
+        "y": 591,
+        "w": 960,
+        "h": 540
+      },
+      "label": "高水位对比，站位不变",
+      "level": 0.95,
+      "groundDistance": -104.66700861396649,
+      "roofFadeTest": false,
+      "representativeHud": true,
+      "liveCombat": false,
+      "localDepthCount": 7
+    },
+    {
+      "name": "arena-gate",
+      "stance": [
+        1245,
+        555
+      ],
+      "crop": {
+        "x": 765,
+        "y": 285,
+        "w": 960,
+        "h": 540
+      },
+      "label": "拍浪浅滩西门，与侧袋不同",
+      "level": 0.82,
+      "groundDistance": -56,
+      "roofFadeTest": false,
+      "representativeHud": true,
+      "liveCombat": false,
+      "localDepthCount": 28
+    },
+    {
+      "name": "arena-dry-refuge",
+      "stance": [
+        1518,
+        645
+      ],
+      "crop": {
+        "x": 820,
+        "y": 375,
+        "w": 960,
+        "h": 540
+      },
+      "label": "斗场南角",
+      "level": 0.38,
+      "groundDistance": -84.61538461538461,
+      "roofFadeTest": false,
+      "representativeHud": true,
+      "liveCombat": false,
+      "localDepthCount": 21
+    }
+  ],
+  "heroArtActuallyUsed": true
+}

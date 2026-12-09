@@ -1,0 +1,74 @@
+{
+  "dozy-frog": {
+    "trueViewPixels": 8,
+    "sameGroundPivotOnCanvas": [
+      165,
+      195
+    ],
+    "imageOnlyNoLabels": true,
+    "hashes": [
+      "d0c08ee603f4e2e7d2da269285bbcfaf01620fc46f06bcdcfa3511de8cef5403",
+      "592c9765682843f4ae6ed038a18b6e51ebd63317f68d054dcd0fac5a48dffee8",
+      "e682c0266fd81f16541e62456a2a7f9d8daa3487fd6b3696563d9191553dbade",
+      "55293a8063b0ccb5c3f4e24135762dfce125fec19b20e08f3008b35e46e0ac3d",
+      "4c8001f34f89b1bc7a2e7ecb245f1f323868ea8ac2b4b7b22d33b0b633f52687",
+      "df26036e711e5992105040a673334ee30903bb525e88594d7f362d6edfbd4570",
+      "569473e94cf9ca38cb2453b7847193ff93ce263b5a6cc7e9f2d8e5bb57c843a7",
+      "9e6b53e074631b66712a1f6ad556835e7131abe8842f7f2c7aac85ad51efc018"
+    ]
+  },
+  "clam": {
+    "trueViewPixels": 8,
+    "sameGroundPivotOnCanvas": [
+      165,
+      195
+    ],
+    "imageOnlyNoLabels": true,
+    "hashes": [
+      "e6eac0d4032945af764273baf841dfb25c468cf2fd534cc8a2ded4331be00e61",
+      "3691cddfda29db46ca243bfb0c834289ee3dd1232ea8aabdf9298f1b3b903f15",
+      "012c5d3f578577b4e793e5e3c90591b23a2c3b9f6a85e2c82cd58b50087b5332",
+      "d1cd424cb4dbb2309ad41b5cfa30a0846aee3168679fa34c51ebf60a6daf1a96",
+      "5d4a66b33f26fe9c18289c5e3126a143f8a58b18bf4e543c4b87b1d500c3716b",
+      "1d38708e22b55093214c83030d9a52b528a340a1963c5a80ec1bf1aa5528a8e2",
+      "3565b847578de322bce89cc53057f83b62222664cd86ffff363c98766415a56e",
+      "1be6afffceec030c3b98cd6cf975df0a9f96e8fe87e25f976da1a6d65e7332cb"
+    ]
+  },
+  "shear": {
+    "trueViewPixels": 8,
+    "sameGroundPivotOnCanvas": [
+      165,
+      195
+    ],
+    "imageOnlyNoLabels": true,
+    "hashes": [
+      "c89cda5d80e2a27daf98ab9a0db1ac839355d8e3a55c95be8bbcb3eee14209b1",
+      "0299c25e799e2111e5a1830a1493a1c0f9fb68721e5a4bc64a913fb4cd26ae3d",
+      "bafa74ad5604fc20f3c4d40ea137def6fe015fcefc6a08d81c33e8f82d25a44e",
+      "272f9a9a6006c6c9fb4162e2d589f828d94b8c102eccf4e946dc252aef1f186b",
+      "2381ea6bd4e5ab55c254f316e64dbce19b9db57435c01b6aff2bfb22b6625ab9",
+      "60150fed13fd1375dbae9278d8889a8007e3f43266f34bbf9c11c75f3edf20e9",
+      "760c64ec960fa1eae3d5a5b87cc9fb0e3dd01e87d931d4b275049c753f8a877b",
+      "e7ccf355c108dc699b5d48e9570b4544f27d2b9bd965228c28ba71dfca24475b"
+    ]
+  },
+  "crabking": {
+    "trueViewPixels": 8,
+    "sameGroundPivotOnCanvas": [
+      165,
+      195
+    ],
+    "imageOnlyNoLabels": true,
+    "hashes": [
+      "7248fd32c25aafafafd6cef856dd4fdbe0af1c6cf476a46fad23162e64aeb09a",
+      "a3d09c0611ca3f232028bb92637379d7c109df16e72439caff60561b58456313",
+      "b4f100fdf1be7a1a18d9479d596edd6b7bfd66aa86411aa6571d627c3b67e705",
+      "7f3ef241b7edb681ecfa6e4c7eebe1b2c57b2f9f0cb1708017bffbf51c7e27bd",
+      "6714f554fa253c2fda28a6930f5a46c54da3dc3bd076447ec48caa629af821d3",
+      "6170a9aa6d35f73cbe87aad7bf7da48d8e388eb0d645cf0a34f8866c89ecba92",
+      "f02f8969d6fc5ca0e1f800d299c7227bfe048e92f398e88f779021ecdd1b51a9",
+      "178c9498b7f206948eda84297391dee7e4eaf0a133fb7c793d0f3d41396ba69e"
+    ]
+  }
+}

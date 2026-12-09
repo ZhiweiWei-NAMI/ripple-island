@@ -1,0 +1,18 @@
+{
+  "candidateSha256": "4a68512e1abd3ebb3e30065bb747326220928d4791fd32b23da80e19a4c58096",
+  "mechanicsBytesEmbedded": true,
+  "visualModuleBytesEmbedded": true,
+  "adapterAgainstRealWorldStatus": {
+    "frogFoot": [
+      319,
+      923
+    ],
+    "phase": "motion",
+    "absentWestStory": "legacy-required",
+    "tide": 1,
+    "v": "world-polygon",
+    "original": 1,
+    "missing": []
+  },
+  "claim": "Node seam only; Chromium dry route and combat overlay tested separately"
+}
