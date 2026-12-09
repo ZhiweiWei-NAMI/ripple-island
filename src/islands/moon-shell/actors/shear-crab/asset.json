@@ -1,0 +1,417 @@
+{
+  "schema": "ripple.webgl-actor-asset.v1",
+  "id": "shear-crab",
+  "displayName": "横行剪蟹",
+  "island": "moon-shell",
+  "category": "mob",
+  "coordinateSystem": {
+    "up": "+Y",
+    "forward": "+Z",
+    "right": "+X",
+    "groundY": 0,
+    "unit": "meter"
+  },
+  "palette": {
+    "paperWhiteEdge": "#FAF6EE",
+    "shellCoralBright": "#E67E6C",
+    "shellCoralMid": "#D56858",
+    "shellCoralDeep": "#BD5648",
+    "shellCoralShadow": "#A4483C",
+    "underbellyShade": "#8E3D33",
+    "coralBranchBright": "#EA8876",
+    "coralBranchMid": "#D96F5E",
+    "coralBranchShadow": "#C85E4F",
+    "pincerIvoryBright": "#F3E5C8",
+    "pincerIvoryShade": "#E5D2AE",
+    "eyeCavityDark": "#3A2729",
+    "eyeAlmondCream": "#F6ECC9",
+    "weakSeamAmber": "#E89C6A",
+    "telegraphRim": "#FF8826",
+    "hitFlashTint": "#FFFDF7"
+  },
+  "proportions": {
+    "carapaceWidth": 0.515,
+    "carapaceHeight": 0.244,
+    "carapaceDepth": 0.385,
+    "bodyCenterY": 0.152,
+    "mainCoralHeight": 0.268,
+    "subCoralHeight": 0.174,
+    "majorClawLength": 0.292,
+    "majorClawWidth": 0.158,
+    "majorClawHeight": 0.176,
+    "minorClawLength": 0.224,
+    "minorClawWidth": 0.116,
+    "minorClawHeight": 0.13,
+    "legHipDropY": 0.112,
+    "legLateralSpan": 0.172,
+    "paperEdgeThickness": 0.0045
+  },
+  "bones": [
+    {
+      "name": "root_ground",
+      "parent": null,
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "body_carapace",
+      "parent": "root_ground",
+      "position": [
+        0.0,
+        0.152,
+        0.0
+      ]
+    },
+    {
+      "name": "abdomen_tail",
+      "parent": "body_carapace",
+      "position": [
+        0.0,
+        -0.02,
+        -0.184
+      ]
+    },
+    {
+      "name": "coral_main",
+      "parent": "body_carapace",
+      "position": [
+        0.014,
+        0.122,
+        -0.032
+      ]
+    },
+    {
+      "name": "coral_sub_l",
+      "parent": "body_carapace",
+      "position": [
+        -0.136,
+        0.086,
+        -0.082
+      ]
+    },
+    {
+      "name": "claw_arm_r",
+      "parent": "body_carapace",
+      "position": [
+        0.194,
+        -0.01,
+        0.074
+      ]
+    },
+    {
+      "name": "claw_palm_r",
+      "parent": "claw_arm_r",
+      "position": [
+        0.088,
+        -0.004,
+        0.082
+      ]
+    },
+    {
+      "name": "claw_upper_r",
+      "parent": "claw_palm_r",
+      "position": [
+        -0.057,
+        0.0042,
+        0.1094
+      ]
+    },
+    {
+      "name": "claw_arm_l",
+      "parent": "body_carapace",
+      "position": [
+        -0.186,
+        -0.014,
+        0.07
+      ]
+    },
+    {
+      "name": "claw_palm_l",
+      "parent": "claw_arm_l",
+      "position": [
+        -0.072,
+        -0.004,
+        0.07
+      ]
+    },
+    {
+      "name": "claw_upper_l",
+      "parent": "claw_palm_l",
+      "position": [
+        0.0412,
+        0.0028,
+        0.0852
+      ]
+    },
+    {
+      "name": "leg_l_0",
+      "parent": "body_carapace",
+      "position": [
+        -0.172,
+        -0.04,
+        0.072
+      ]
+    },
+    {
+      "name": "leg_l_1",
+      "parent": "body_carapace",
+      "position": [
+        -0.192,
+        -0.04,
+        -0.008
+      ]
+    },
+    {
+      "name": "leg_l_2",
+      "parent": "body_carapace",
+      "position": [
+        -0.168,
+        -0.04,
+        -0.088
+      ]
+    },
+    {
+      "name": "leg_r_0",
+      "parent": "body_carapace",
+      "position": [
+        0.172,
+        -0.04,
+        0.072
+      ]
+    },
+    {
+      "name": "leg_r_1",
+      "parent": "body_carapace",
+      "position": [
+        0.192,
+        -0.04,
+        -0.008
+      ]
+    },
+    {
+      "name": "leg_r_2",
+      "parent": "body_carapace",
+      "position": [
+        0.168,
+        -0.04,
+        -0.088
+      ]
+    }
+  ],
+  "sockets": {
+    "ground": {
+      "bone": "root_ground",
+      "offset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "purpose": "稳定的世界地面脚底原点"
+    },
+    "soleL0": {
+      "bone": "leg_l_0",
+      "offset": [
+        -0.152,
+        -0.112,
+        0.062
+      ],
+      "purpose": "左前平底楔形步足触地参考点"
+    },
+    "soleL1": {
+      "bone": "leg_l_1",
+      "offset": [
+        -0.168,
+        -0.112,
+        -0.004
+      ],
+      "purpose": "左中平底楔形步足触地参考点"
+    },
+    "soleL2": {
+      "bone": "leg_l_2",
+      "offset": [
+        -0.148,
+        -0.112,
+        -0.07
+      ],
+      "purpose": "左后平底楔形步足触地参考点"
+    },
+    "soleR0": {
+      "bone": "leg_r_0",
+      "offset": [
+        0.152,
+        -0.112,
+        0.062
+      ],
+      "purpose": "右前平底楔形步足触地参考点"
+    },
+    "soleR1": {
+      "bone": "leg_r_1",
+      "offset": [
+        0.168,
+        -0.112,
+        -0.004
+      ],
+      "purpose": "右中平底楔形步足触地参考点"
+    },
+    "soleR2": {
+      "bone": "leg_r_2",
+      "offset": [
+        0.148,
+        -0.112,
+        -0.07
+      ],
+      "purpose": "右后平底楔形步足触地参考点"
+    },
+    "clawMajorTip": {
+      "bone": "claw_upper_r",
+      "offset": [
+        -0.0774,
+        -0.0275,
+        0.1488
+      ],
+      "purpose": "右侧主剪巨钳象牙四棱锥尖端精确判定点"
+    },
+    "clawMinorTip": {
+      "bone": "claw_upper_l",
+      "offset": [
+        0.0559,
+        -0.0207,
+        0.1159
+      ],
+      "purpose": "左侧紧凑副钳象牙四棱锥尖端精确判定点"
+    },
+    "chestHit": {
+      "bone": "body_carapace",
+      "offset": [
+        0.0,
+        -0.004,
+        0.205
+      ],
+      "purpose": "正面受击与命中闪白反馈挂点"
+    },
+    "centerMass": {
+      "bone": "body_carapace",
+      "offset": [
+        0.0,
+        0.022,
+        0.0
+      ],
+      "purpose": "碰撞体与锁定中心参考点"
+    },
+    "headTop": {
+      "bone": "body_carapace",
+      "offset": [
+        0.0,
+        0.14,
+        0.012
+      ],
+      "purpose": "蟹壳顶状态指示挂点"
+    },
+    "coralApex": {
+      "bone": "coral_main",
+      "offset": [
+        -0.042,
+        0.268,
+        -0.056
+      ],
+      "purpose": "主珊瑚枝冠最高平切顶端挂点"
+    },
+    "weakPoint": {
+      "bone": "abdomen_tail",
+      "offset": [
+        0.0,
+        0.006,
+        -0.046
+      ],
+      "purpose": "后甲裙檐与腹尾折缝弱点参考点"
+    }
+  },
+  "clips": {
+    "idle": {
+      "durationSec": 1.4,
+      "loop": true,
+      "breathLiftAmp": 0.006,
+      "coralSwayRad": 0.052,
+      "pincerTwitchRad": 0.018,
+      "tailBreathRad": 0.042
+    },
+    "move": {
+      "durationSec": 0.64,
+      "loop": true,
+      "lateralSwayX": 0.026,
+      "bodyBobY": 0.009,
+      "bankRollRad": 0.05,
+      "stepLiftHeight": 0.04,
+      "legSwingYawRad": 0.21,
+      "coralLagRad": 0.105,
+      "suggestedLateralSpeedMetersPerSec": 1.45
+    },
+    "turn": {
+      "durationSec": 0.52,
+      "loop": false,
+      "stepLiftHeight": 0.035,
+      "bankTiltRad": 0.068,
+      "bodyTwistYawRad": 0.14,
+      "coralDragRad": 0.17
+    },
+    "charge": {
+      "durationSec": 0.68,
+      "loop": false,
+      "crouchDropY": -0.034,
+      "coilShiftX": -0.03,
+      "coilBackZ": -0.024,
+      "forwardPitchRad": 0.1,
+      "majorOpenRad": 0.82,
+      "minorOpenRad": 0.56,
+      "armSpreadYawRad": 0.42,
+      "coralFoldBackRad": -0.24,
+      "tremorHz": 26.0,
+      "tremorAmp": 0.0055
+    },
+    "attack": {
+      "durationSec": 0.64,
+      "loop": false,
+      "strikeEndNorm": 0.26,
+      "whiffHoldEndNorm": 0.68,
+      "lungeForwardZ": 0.082,
+      "shearShiftX": -0.036,
+      "strikeDropY": -0.016,
+      "majorSweepYawRad": 0.74,
+      "minorSweepYawRad": 0.68,
+      "coralWhipForwardRad": 0.28,
+      "suggestedShearStepMeters": 1.15
+    },
+    "hit": {
+      "durationSec": 0.46,
+      "loop": false,
+      "recoilPitchRad": -0.26,
+      "recoilYawRad": 0.2,
+      "recoilRollRad": 0.12,
+      "recoilLiftY": 0.02,
+      "recoilBackZ": -0.034,
+      "coralWhipBackRad": -0.44,
+      "guardFoldYawRad": 0.46
+    },
+    "recover": {
+      "durationSec": 0.58,
+      "loop": false,
+      "dampingHz": 5.2,
+      "dampingDecay": 4.8,
+      "initialLiftAmp": 0.018,
+      "initialPitchAmpRad": 0.12
+    },
+    "defeat": {
+      "durationSec": 0.74,
+      "loop": false,
+      "collapseDropY": -0.052,
+      "forwardDroopRad": 0.06,
+      "sideListRollRad": 0.04,
+      "coralDroopRad": 0.36,
+      "clawDropPitchRad": -0.04,
+      "pincerAjarRad": 0.22
+    }
+  }
+}

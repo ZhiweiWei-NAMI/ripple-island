@@ -1,0 +1,51 @@
+{
+  "schema": "ripple.asset-manifest.v1",
+  "id": "shear-crab",
+  "displayName": "横行剪蟹",
+  "island": "moon-shell",
+  "category": "mob",
+  "owner": "gemini-collaborator",
+  "license": "Apache-2.0 (100% original procedural TypeScript/Three.js geometry; zero external textures, meshes, or reference pixels embedded)",
+  "sourceUrl": "https://github.com/ZhiweiWei-NAMI/ripple-island/tree/main/src/islands/moon-shell/actors/shear-crab",
+  "designReferences": [
+    "docs/monster-roster.json#shell-shear-crab",
+    "docs/visual-production-spec-v2.1-zh.md",
+    "docs/webgl-asset-production-zh.md",
+    "assets/concept/03-ten-monster-concepts.png (top-row #4 visual silhouette & palette study only; not embedded)"
+  ],
+  "verificationStatus": "local-webgl2-audited-awaiting-dario-game-html-integration",
+  "triangles": 974,
+  "bones": 17,
+  "materials": 2,
+  "runtimeBytes": 42188,
+  "clips": [
+    "idle",
+    "move",
+    "turn",
+    "charge",
+    "attack",
+    "hit",
+    "recover",
+    "defeat"
+  ],
+  "sockets": [
+    "ground",
+    "soleL0",
+    "soleL1",
+    "soleL2",
+    "soleR0",
+    "soleR1",
+    "soleR2",
+    "clawMajorTip",
+    "clawMinorTip",
+    "chestHit",
+    "centerMass",
+    "headTop",
+    "coralApex",
+    "weakPoint"
+  ],
+  "boundaryNotes": {
+    "motion": "Articulated 17-bone papercraft rig (16 merged UV-free bone meshes, 974 tris) featuring a low-slung (bodyCenterY=0.152m) V-browed coral carapace without front white brow trim, recessed #3A2729 eye cavity with flush slanted #F6ECC9 almond eyes (0.7mm clearance), 3D fore-aft branching main/secondary corals (0.17m Z depth), plump flat-bottomed hexagonal olive-pit major/minor pincers with zero-gap v=0.000 4-sided warm-ivory pyramid tips, and 6 thickened flat-bottomed wedge feet grounded in [0.00013m, 0.00015m].",
+    "combatSeparation": "No hardcoded damage, collision volumes, world-space translation, ground telegraph decals, or particle spawners inside actor; uTelegraph (#FF8826) and uHitFlash (#FFFDF7) initialize to 0 with customProgramCacheKey and are controlled externally via setSurfaceFeedback(), setTelegraph(), and setHitFlash()."
+  }
+}
