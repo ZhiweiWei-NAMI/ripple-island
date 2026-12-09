@@ -1,0 +1,59 @@
+{
+  "schema": "ripple.asset-manifest.v1",
+  "id": "bellbeast",
+  "displayName": "钟壳兽",
+  "island": "purple-bell",
+  "category": "mob",
+  "owner": "gemini-collaborator",
+  "license": "Apache-2.0 (100% original procedural TypeScript/Three.js papercraft geometry; zero external textures, meshes, URLs, or reference pixels embedded)",
+  "sourceUrl": "src/islands/purple-bell/actors/bellbeast",
+  "designReferences": [
+    "docs/asset-assignments-65-zh.md#task-03-A006",
+    "docs/monster-roster.json#bellback",
+    "docs/visual-production-spec-v2.1-zh.md",
+    "docs/webgl-asset-production-zh.md",
+    "src/actors/assetAdapter.ts#ripple.actor/v1"
+  ],
+  "verificationStatus": "local-webgl2-audited-and-ripple-actor-v1-verified",
+  "triangles": 971,
+  "bones": 16,
+  "materials": 2,
+  "skinnedMeshes": 1,
+  "drawCallsPerInstance": 2,
+  "runtimeBytes": 36107,
+  "runtimeGeometryBytes": 104868,
+  "clips": [
+    "idle",
+    "move",
+    "turn",
+    "charge",
+    "attack",
+    "hit",
+    "recover",
+    "defeat"
+  ],
+  "sockets": [
+    "ground",
+    "soleFL",
+    "soleFR",
+    "soleBL",
+    "soleBR",
+    "headFront",
+    "chestHit",
+    "centerMass",
+    "weakPoint",
+    "waveMount"
+  ],
+  "campaignAnchors": [
+    "moss.foe.<entityId>.strike",
+    "moss.foe.<entityId>.weak",
+    "moss.foe.<entityId>.head",
+    "moss.foe.<entityId>.ground"
+  ],
+  "boundaryNotes": {
+    "motion": "Single dual-group THREE.SkinnedMesh bound to 16 articulated THREE.Bone joints (2 draw calls/instance): 5-ridge polyhedral smoky-purple bell carapace, flush 5-point honey-gold crown & inlaid crack veins, warm paper-white die-cut skirt rim, surface-conformed cream oval eyes on retractable dark-plum stone head, and four stout faceted stone feet with flush lavender toe scutes at y=0.",
+    "combatSeparation": "Zero hardcoded damage, world-space root translation, ground shockwave ring meshes, or automatic state transitions inside the actor rig; telegraph rim and sculpted facet-preserving hit flash default to 0 and are strictly driven by the game engine via setTelegraph(), setHitFlash(), setSurfaceFeedback(), or the exported ripple.actor/v1 bellbeastActor adapter."
+  },
+  "look": "bell-shell",
+  "actorSchema": "ripple.actor/v1"
+}
