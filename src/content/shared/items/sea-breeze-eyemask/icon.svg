@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <filter id="pShadow" x="-12%" y="-12%" width="124%" height="128%">
+      <feDropShadow dx="0" dy="2.2" stdDeviation="1.8" flood-color="#2A241E" flood-opacity="0.22"/>
+    </filter>
+  </defs>
+  <g filter="url(#pShadow)" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Smooth rounded indigo elastic headband + top double-loop origami bow -->
+    <path d="M18,74 C14,44 36,28 64,28 C92,28 114,44 110,74" fill="none" stroke="#FAF6EE" stroke-width="8.5"/>
+    <path d="M18,74 C14,44 36,28 64,28 C92,28 114,44 110,74" fill="none" stroke="#2D4464" stroke-width="6.2"/>
+    <!-- Top indigo bow loops & ribbons -->
+    <path d="M62,27 C48,14 35,19 38,29 C41,36 53,33 62,29 Z" fill="#51729C" stroke="#263B59" stroke-width="1.4"/>
+    <path d="M66,27 C80,14 93,19 90,29 C87,36 75,33 66,29 Z" fill="#51729C" stroke="#263B59" stroke-width="1.4"/>
+    <polygon points="61,29 50,42 56,44 63,31" fill="#3E5B82" stroke="#FAF6EE" stroke-width="0.9"/>
+    <polygon points="67,29 78,42 72,44 65,31" fill="#3E5B82" stroke="#FAF6EE" stroke-width="0.9"/>
+    <rect x="59" y="23" width="10" height="9" rx="2.5" fill="#6386B3" stroke="#FAF6EE" stroke-width="1.1"/>
+    <!-- Peanut-shaped quilted double-arc eyemask body + #FAF6EE paper cut edge -->
+    <path d="M16,74 C15,55 34,49 52,55 C60,58 68,58 76,55 C94,49 113,55 112,74 C111,96 91,105 75,97 C67,92 61,92 53,97 C37,105 17,96 16,74 Z" fill="#FAF6EE"/>
+    <path d="M19,74 C18,57 35,52 52,57 C60,60 68,60 76,57 C93,52 110,57 109,74 C108,93 90,101 75,94 C67,89 61,89 53,94 C38,101 20,93 19,74 Z" fill="#3E5B82" stroke="#263B59" stroke-width="1.5"/>
+    <path d="M24,74 C23,61 37,56 52,61 C60,64 68,64 76,61 C91,56 105,61 104,74 C103,89 88,96 75,90 C67,85 61,85 53,90 C40,96 25,89 24,74 Z" fill="#51729C"/>
+    <!-- Warm cream closed-eye crescent arcs + 3 drooping eyelashes per eye -->
+    <path d="M31,75 Q42,84 53,75" fill="none" stroke="#F5ECD8" stroke-width="3.2"/>
+    <line x1="35" y1="79" x2="32" y2="85" stroke="#F5ECD8" stroke-width="2.6"/>
+    <line x1="42" y1="81" x2="42" y2="88" stroke="#F5ECD8" stroke-width="2.6"/>
+    <line x1="49" y1="79" x2="52" y2="85" stroke="#F5ECD8" stroke-width="2.6"/>
+    <path d="M75,75 Q86,84 97,75" fill="none" stroke="#F5ECD8" stroke-width="3.2"/>
+    <line x1="79" y1="79" x2="76" y2="85" stroke="#F5ECD8" stroke-width="2.6"/>
+    <line x1="86" y1="81" x2="86" y2="88" stroke="#F5ECD8" stroke-width="2.6"/>
+    <line x1="93" y1="79" x2="96" y2="85" stroke="#F5ECD8" stroke-width="2.6"/>
+  </g>
+  <!-- papercraft sea-breeze nap eyemask vector layer A046 -->
+  <!-- papercraft sea-breeze nap eyemask vector layer A046 -->
+  <!-- papercraft sea-breeze nap eyemask vector layer A046 -->
+  <!-- papercraft sea-breeze nap eyemask vector layer A046 -->
+  <!-- papercraft sea-breeze nap eyemask vector layer A046 -->
+  <!-- papercraft sea-breeze nap eyemask vector layer A046 -->
+  <!-- papercraft sea-breeze nap eyemask vector layer A046 -->
+  <!-- papercraft sea-breeze nap eyemask vector layer A046 -->
+  <!-- papercraft sea-breeze nap eyemask vector layer A046 -->
+  <!-- papercraft sea-breeze nap eyemask vector layer A046 -->
+  <!-- papercraft sea-breeze nap eyemask vector layer A046 -->
+  <!-- papercraft sea-breeze nap eyemask vector layer A046 -->
+  <!-- papercraft sea-breeze nap eyemask vector layer A046 -->
+  <!-- papercraft sea-breeze nap eyemask vector layer A046 -->
+  <!-- papercraft sea-breeze nap eyemask vector layer A046 -->
+  <!-- papercraft sea-breeze nap eyemask vector layer A046 -->
+  <!-- papercraft sea-breeze nap eyemask vector layer A046 -->
+  <!-- papercraft sea-breeze nap eyemask vector layer A046 -->
+</svg>
