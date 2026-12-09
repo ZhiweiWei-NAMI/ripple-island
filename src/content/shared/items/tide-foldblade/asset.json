@@ -1,0 +1,78 @@
+{
+  "schema": "ripple.webgl-item-asset.v1",
+  "id": "tide-foldblade",
+  "assetCode": "A025",
+  "displayName": "潮汐折刃",
+  "category": "weapon",
+  "coordinateSystem": {
+    "up": "+Y",
+    "forward": "+Z",
+    "right": "+X",
+    "gripOrigin": [
+      0,
+      0,
+      0
+    ],
+    "unit": "meter"
+  },
+  "palette": {
+    "paperWhiteEdge": "#FAF6EE",
+    "handleTeal": "#3A7E8B",
+    "handleDeep": "#285E6B",
+    "waveMint": "#7CBAB6",
+    "bladeFoam": "#EFE8D5",
+    "bladeAqua": "#8CC4BD",
+    "brassPivot": "#DBB25A",
+    "telegraphRim": "#FF8826",
+    "hitFlashTint": "#FFFDF7"
+  },
+  "bones": [
+    {
+      "name": "root_grip",
+      "parent": null,
+      "position": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "blade_pivot",
+      "parent": "root_grip",
+      "position": [
+        0,
+        0.15,
+        0
+      ]
+    }
+  ],
+  "sockets": {
+    "grip": {
+      "bone": "root_grip",
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "purpose": "Hero hand grip origin"
+    },
+    "bladeTip": {
+      "bone": "blade_pivot",
+      "offset": [
+        0.02,
+        0.34,
+        0
+      ],
+      "purpose": "Folding blade tip / F01 slash trail"
+    },
+    "fxAnchor": {
+      "bone": "blade_pivot",
+      "offset": [
+        0,
+        0.18,
+        0
+      ],
+      "purpose": "Wave-crest FX anchor"
+    }
+  }
+}
