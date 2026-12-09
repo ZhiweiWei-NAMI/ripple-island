@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="A035 风铃羽衣">
+  <title>A035 风铃羽衣</title>
+  <desc>Layered warm-white and sky-mist papercraft feather capelet with golden bow knot and three brass windchime bells trailing coral paper strips.</desc>
+  <defs>
+    <filter id="paperShadow" x="-12%" y="-12%" width="128%" height="130%">
+      <feDropShadow dx="0" dy="3.2" stdDeviation="2.4" flood-color="#2A2B2E" flood-opacity="0.22"/>
+    </filter>
+    <filter id="layerLift" x="-10%" y="-10%" width="122%" height="124%">
+      <feDropShadow dx="0" dy="1.4" stdDeviation="1.1" flood-color="#2A2B2E" flood-opacity="0.16"/>
+    </filter>
+    <linearGradient id="paperEdgeRim" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFDF8"/>
+      <stop offset="55%" stop-color="#FAF6EE"/>
+      <stop offset="100%" stop-color="#E7DEC9"/>
+    </linearGradient>
+    <linearGradient id="goldBrass" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F7D98C"/>
+      <stop offset="48%" stop-color="#DFAF52"/>
+      <stop offset="100%" stop-color="#A87628"/>
+    </linearGradient>
+    <linearGradient id="warmPaperCream" x1="0%" y1="0%" x2="80%" y2="100%">
+      <stop offset="0%" stop-color="#FBF3E4"/>
+      <stop offset="60%" stop-color="#F1E2C6"/>
+      <stop offset="100%" stop-color="#DEC8A4"/>
+    </linearGradient>
+  </defs>
+  <g filter="url(#paperShadow)">
+    <!-- Back sky-mist under-feathers -->
+    <g stroke="#FAF6EE" stroke-width="1.6" stroke-linejoin="round">
+      <polygon points="46,34 16,86 28,92 52,48" fill="#B5CAD7"/>
+      <polygon points="82,34 112,86 100,92 76,48" fill="#B5CAD7"/>
+      <polygon points="50,38 24,104 38,108 57,52" fill="#C7D8E2"/>
+      <polygon points="78,38 104,104 90,108 71,52" fill="#C7D8E2"/>
+      <polygon points="56,40 42,110 56,104 62,48" fill="#D5E2E9"/>
+      <polygon points="72,40 86,110 72,104 66,48" fill="#D5E2E9"/>
+    </g>
+    <!-- Middle tier ivory-mist layered paper feathers -->
+    <g stroke="#FAF6EE" stroke-width="1.7" stroke-linejoin="round" filter="url(#layerLift)">
+      <polygon points="48,30 14,70 28,75 54,42" fill="#E8ECEC"/>
+      <polygon points="80,30 114,70 100,75 74,42" fill="#E8ECEC"/>
+      <polygon points="52,32 24,88 39,90 58,45" fill="#F2EFE7"/>
+      <polygon points="76,32 104,88 89,90 70,45" fill="#F2EFE7"/>
+      <polygon points="57,35 42,96 55,92 62,46" fill="#F7F4EC"/>
+      <polygon points="71,35 86,96 73,92 66,46" fill="#F7F4EC"/>
+    </g>
+    <!-- Upper shoulder warm-white paper feather mantle + quill crease lines -->
+    <g stroke="#FAF6EE" stroke-width="1.8" stroke-linejoin="round">
+      <polygon points="50,25 20,52 34,57 56,36" fill="#FAF7F0"/>
+      <polygon points="78,25 108,52 94,57 72,36" fill="#FAF7F0"/>
+      <polygon points="54,28 32,68 46,70 60,38" fill="#FFFDF8"/>
+      <polygon points="74,28 96,68 82,70 68,38" fill="#FFFDF8"/>
+    </g>
+    <g stroke="#D3DCE2" stroke-width="1.2" stroke-linecap="round">
+      <line x1="50" y1="34" x2="29" y2="83"/>
+      <line x1="78" y1="34" x2="99" y2="83"/>
+      <line x1="55" y1="38" x2="46" y2="91"/>
+      <line x1="73" y1="38" x2="82" y2="91"/>
+      <line x1="48" y1="31" x2="26" y2="52"/>
+      <line x1="80" y1="31" x2="102" y2="52"/>
+    </g>
+    <!-- Rolled paper collar ring -->
+    <ellipse cx="64" cy="24" rx="20" ry="8" fill="#D5D0C5" stroke="#FAF6EE" stroke-width="2"/>
+    <path d="M44,24 C44,31 54,35 64,35 C74,35 84,31 84,24 L80,32 C74,38 54,38 48,32 Z" fill="url(#warmPaperCream)" stroke="#FAF6EE" stroke-width="1.8"/>
+    <!-- Braided gold cords & 3 windchime bells with coral wind-strips -->
+    <g stroke="#C8963E" stroke-width="2.6" fill="none" stroke-linecap="round">
+      <path d="M62,36 Q53,56 49,78"/>
+      <path d="M64,36 Q65,52 65,67"/>
+      <path d="M66,36 Q75,58 78,80"/>
+    </g>
+    <!-- Coral wind-strips under bells -->
+    <g stroke="#FAF6EE" stroke-width="1.1" stroke-linejoin="round">
+      <polygon points="48,92 43,112 50,114 52,92" fill="#D6654F"/>
+      <polygon points="64,80 61,99 68,100 68,80" fill="#D6654F"/>
+      <polygon points="77,94 74,114 81,115 82,94" fill="#D6654F"/>
+    </g>
+    <!-- Three faceted golden windchime bells -->
+    <g stroke="#FAF6EE" stroke-width="1.3" stroke-linejoin="round" filter="url(#layerLift)">
+      <path d="M43,90 L45,80 C46,76 52,76 53,80 L55,90 Z" fill="url(#goldBrass)"/>
+      <ellipse cx="49" cy="90" rx="6.5" ry="2.3" fill="#9E6D20"/>
+      <circle cx="49" cy="91" r="2" fill="#F7D98C" stroke="none"/>
+      <path d="M59,78 L61,68 C62,64 68,64 69,68 L71,78 Z" fill="url(#goldBrass)"/>
+      <ellipse cx="65" cy="78" rx="6.5" ry="2.3" fill="#9E6D20"/>
+      <circle cx="65" cy="79" r="2" fill="#F7D98C" stroke="none"/>
+      <path d="M72,92 L74,82 C75,78 81,78 82,82 L84,92 Z" fill="url(#goldBrass)"/>
+      <ellipse cx="78" cy="92" rx="6.5" ry="2.3" fill="#9E6D20"/>
+      <circle cx="78" cy="93" r="2" fill="#F7D98C" stroke="none"/>
+    </g>
+    <!-- Golden straw bow knot at throat -->
+    <g stroke="#FAF6EE" stroke-width="1.4" stroke-linejoin="round">
+      <path d="M64,35 C54,28 50,35 55,40 C58,42 62,38 64,36 Z" fill="url(#goldBrass)"/>
+      <path d="M64,35 C74,28 78,35 73,40 C70,42 66,38 64,36 Z" fill="url(#goldBrass)"/>
+      <circle cx="64" cy="35.5" r="3.8" fill="#F4CF7B"/>
+    </g>
+  </g>
+</svg>

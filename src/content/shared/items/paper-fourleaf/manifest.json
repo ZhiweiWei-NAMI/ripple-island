@@ -1,0 +1,29 @@
+{
+  "schema": "ripple.asset-manifest.v1",
+  "id": "paper-fourleaf",
+  "assetCode": "A036",
+  "displayName": "四叶草纸签",
+  "category": "trinket",
+  "owner": "gemini-task-18",
+  "license": "Apache-2.0 (100% original procedural TypeScript/Three.js geometry + clean SVG vector icon; zero external assets)",
+  "sourceUrl": "https://github.com/ZhiweiWei-NAMI/ripple-island/tree/main/src/content/shared/items/paper-fourleaf",
+  "designReferences": [
+    "docs/asset-assignments-65-zh.md#task-18-A036",
+    "assets/concept/08a-trinkets-trades-and-tea.png (visual silhouette & palette study only; not embedded)",
+    "src/game/campaign-types.ts#charm-0"
+  ],
+  "verificationStatus": "local-webgl2-audited-awaiting-dario-game-html-integration",
+  "iconPath": "icon.svg",
+  "triangles": 176,
+  "bones": 4,
+  "materials": 2,
+  "runtimeBytes": 14144,
+  "sockets": [
+    "charmMount",
+    "tagCenter",
+    "ribbonTip"
+  ],
+  "boundaryNotes": {
+    "attachmentOnly": "128x128 SVG icon + 3D swallowtail four-leaf clover bookmark charm attachment; zero combat or movement logic."
+  }
+}

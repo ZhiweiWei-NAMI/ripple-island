@@ -1,0 +1,86 @@
+{
+  "schema": "ripple.webgl-item-asset.v1",
+  "id": "paper-fourleaf",
+  "assetCode": "A036",
+  "displayName": "四叶草纸签",
+  "category": "trinket",
+  "slotIndex": 0,
+  "palette": {
+    "paperWhiteEdge": "#FAF6EE",
+    "tagCreamOuter": "#F6ECD8",
+    "tagCreamInner": "#EAD8B8",
+    "ribbonRose": "#9E5A65",
+    "ribbonShade": "#7B414B",
+    "cloverBright": "#82A84D",
+    "cloverShade": "#638735",
+    "telegraphRim": "#FF8826",
+    "hitFlashTint": "#FFFDF7"
+  },
+  "bones": [
+    {
+      "name": "root_bail",
+      "parent": null,
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "tag_body",
+      "parent": "root_bail",
+      "position": [
+        0.0,
+        -0.015,
+        0.0
+      ]
+    },
+    {
+      "name": "clover_emblem",
+      "parent": "tag_body",
+      "position": [
+        0.0,
+        -0.075,
+        0.008
+      ]
+    },
+    {
+      "name": "ribbon_tail",
+      "parent": "root_bail",
+      "position": [
+        0.005,
+        0.005,
+        0.0
+      ]
+    }
+  ],
+  "sockets": {
+    "charmMount": {
+      "bone": "root_bail",
+      "offset": [
+        0.0,
+        0.015,
+        0.0
+      ],
+      "purpose": "主角饰品挂扣原点"
+    },
+    "tagCenter": {
+      "bone": "clover_emblem",
+      "offset": [
+        0.0,
+        0.0,
+        0.008
+      ],
+      "purpose": "四叶草中心微光锚点"
+    },
+    "ribbonTip": {
+      "bone": "ribbon_tail",
+      "offset": [
+        0.075,
+        -0.025,
+        0.0
+      ],
+      "purpose": "丝带尾端风动参考点"
+    }
+  }
+}
