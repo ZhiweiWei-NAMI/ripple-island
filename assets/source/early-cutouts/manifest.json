@@ -1,0 +1,496 @@
+{
+  "title": "涟漪群岛",
+  "version": "visual-assets-v1",
+  "license_note": "Original AI-generated game art; no third-party asset pack included.",
+  "palette": {
+    "sea": "#316F73",
+    "fern": "#87965B",
+    "sand": "#E7BD78",
+    "stone": "#756B89",
+    "sail": "#B95042",
+    "paper": "#F3E3BC"
+  },
+  "sprite_format": "RGBA PNG, transparent background; anchor [x,y] in pixels",
+  "sprites": [
+    {
+      "file": "characters/hero_idle.png",
+      "label_zh": "主角 · 待机",
+      "category": "characters",
+      "canvas_px": [
+        256,
+        256
+      ],
+      "anchor_px": [
+        128,
+        224
+      ],
+      "frame_alpha_bbox": [
+        74,
+        75,
+        183,
+        224
+      ],
+      "sha256": "38df2c10c4a3a45e5f1d0a13adcd4f4d26a1ebe5fe40d75ca24e518fdd1fba82"
+    },
+    {
+      "file": "characters/hero_run.png",
+      "label_zh": "主角 · 奔跑",
+      "category": "characters",
+      "canvas_px": [
+        256,
+        256
+      ],
+      "anchor_px": [
+        128,
+        224
+      ],
+      "frame_alpha_bbox": [
+        56,
+        82,
+        202,
+        224
+      ],
+      "sha256": "0e4a2241dacdc655d9daf33fd5ed8938488d977f2b151057fad25fa7bbf600f6"
+    },
+    {
+      "file": "characters/hero_attack.png",
+      "label_zh": "主角 · 出招",
+      "category": "characters",
+      "canvas_px": [
+        256,
+        256
+      ],
+      "anchor_px": [
+        128,
+        224
+      ],
+      "frame_alpha_bbox": [
+        24,
+        90,
+        232,
+        224
+      ],
+      "sha256": "e0fcebc765506bdde1ff1fd722db383fa300d6fdba263f77522e86c9f79503cf"
+    },
+    {
+      "file": "characters/moss_idle.png",
+      "label_zh": "苔跳怪 · 待机",
+      "category": "characters",
+      "canvas_px": [
+        256,
+        256
+      ],
+      "anchor_px": [
+        128,
+        224
+      ],
+      "frame_alpha_bbox": [
+        36,
+        18,
+        221,
+        223
+      ],
+      "sha256": "43d035e8c444bd60044b5dcb143e775bc5ea8e5641999ad156f5d908d82cb8bc"
+    },
+    {
+      "file": "characters/moss_windup.png",
+      "label_zh": "苔跳怪 · 蓄力",
+      "category": "characters",
+      "canvas_px": [
+        256,
+        256
+      ],
+      "anchor_px": [
+        128,
+        224
+      ],
+      "frame_alpha_bbox": [
+        27,
+        57,
+        231,
+        223
+      ],
+      "sha256": "2ef91d0fd711e18c6a74e5d82eeb3fb590d6f6c8817027bc2bba0e0bfd99f73b"
+    },
+    {
+      "file": "characters/moss_leap.png",
+      "label_zh": "苔跳怪 · 扑跃",
+      "category": "characters",
+      "canvas_px": [
+        256,
+        256
+      ],
+      "anchor_px": [
+        128,
+        224
+      ],
+      "frame_alpha_bbox": [
+        32,
+        24,
+        224,
+        223
+      ],
+      "sha256": "fbe6b23b09cefba9e56e7c82fa8fa14dab83395584c675adaadeed22e6bb89ed"
+    },
+    {
+      "file": "characters/bell_idle.png",
+      "label_zh": "钟壳兽 · 待机",
+      "category": "characters",
+      "canvas_px": [
+        256,
+        256
+      ],
+      "anchor_px": [
+        128,
+        224
+      ],
+      "frame_alpha_bbox": [
+        29,
+        62,
+        227,
+        224
+      ],
+      "sha256": "d929064f9b4292355336c8ea844d7828757f7124529fb914754b2fb9c6d8ecc4"
+    },
+    {
+      "file": "characters/bell_windup.png",
+      "label_zh": "钟壳兽 · 蓄力",
+      "category": "characters",
+      "canvas_px": [
+        256,
+        256
+      ],
+      "anchor_px": [
+        128,
+        224
+      ],
+      "frame_alpha_bbox": [
+        26,
+        52,
+        230,
+        224
+      ],
+      "sha256": "4c4e2e15191e842b9406e9bc0500a3316b2808c47e76ba9d350e3d94f1011165"
+    },
+    {
+      "file": "characters/bell_recovery.png",
+      "label_zh": "钟壳兽 · 收招",
+      "category": "characters",
+      "canvas_px": [
+        256,
+        256
+      ],
+      "anchor_px": [
+        128,
+        224
+      ],
+      "frame_alpha_bbox": [
+        24,
+        65,
+        232,
+        224
+      ],
+      "sha256": "220cd7a1c9a0ab65518851ad2f9d0853319f4187d6d7aef9359f392a04feb8c1"
+    },
+    {
+      "file": "props/boat_red_sail.png",
+      "label_zh": "红帆小船",
+      "category": "props",
+      "canvas_px": [
+        256,
+        256
+      ],
+      "anchor_px": [
+        128,
+        228
+      ],
+      "frame_alpha_bbox": [
+        33,
+        12,
+        223,
+        228
+      ],
+      "sha256": "e5ba924d18abf2b16dc5ae7f5ce5899469892739d11b47420e07adb5c5d62e75"
+    },
+    {
+      "file": "props/dock.png",
+      "label_zh": "木码头",
+      "category": "props",
+      "canvas_px": [
+        256,
+        256
+      ],
+      "anchor_px": [
+        128,
+        228
+      ],
+      "frame_alpha_bbox": [
+        20,
+        38,
+        236,
+        228
+      ],
+      "sha256": "c890d363be50835a62cbe043263e8db050db412274916cde503735ffaa4d2b7a"
+    },
+    {
+      "file": "props/dungeon_arch.png",
+      "label_zh": "紫石地牢入口",
+      "category": "props",
+      "canvas_px": [
+        256,
+        256
+      ],
+      "anchor_px": [
+        128,
+        228
+      ],
+      "frame_alpha_bbox": [
+        20,
+        61,
+        236,
+        228
+      ],
+      "sha256": "8eb95fda25e517ac2e9758f789545d57ef37269019a7ac6f603a9201429d9c8b"
+    },
+    {
+      "file": "props/campfire.png",
+      "label_zh": "营火",
+      "category": "props",
+      "canvas_px": [
+        256,
+        256
+      ],
+      "anchor_px": [
+        128,
+        228
+      ],
+      "frame_alpha_bbox": [
+        30,
+        12,
+        226,
+        228
+      ],
+      "sha256": "b159705f5700ca9bc46a30cb223d6ffcdf3ef59142a49ca043b5bd6f04cbfb9c"
+    },
+    {
+      "file": "props/stall.png",
+      "label_zh": "休息摊位",
+      "category": "props",
+      "canvas_px": [
+        256,
+        256
+      ],
+      "anchor_px": [
+        128,
+        228
+      ],
+      "frame_alpha_bbox": [
+        20,
+        16,
+        236,
+        228
+      ],
+      "sha256": "37ebc2f0a7624233822af542f6ead20082d0862e7b17bf56da44a51c729d3451"
+    },
+    {
+      "file": "props/lantern.png",
+      "label_zh": "灯柱",
+      "category": "props",
+      "canvas_px": [
+        256,
+        256
+      ],
+      "anchor_px": [
+        128,
+        228
+      ],
+      "frame_alpha_bbox": [
+        70,
+        12,
+        186,
+        228
+      ],
+      "sha256": "9ddb644569a1bb260f13db0e9487f13fab6cda5c4c3aec012f937aa666085841"
+    },
+    {
+      "file": "props/berry_bush.png",
+      "label_zh": "浆果灌木",
+      "category": "props",
+      "canvas_px": [
+        256,
+        256
+      ],
+      "anchor_px": [
+        128,
+        228
+      ],
+      "frame_alpha_bbox": [
+        20,
+        76,
+        236,
+        228
+      ],
+      "sha256": "8443666aa214ff25681c947187d0ac0a9121ae3406f95fd2e3bdf8e72d4aac80"
+    },
+    {
+      "file": "props/ore_rock.png",
+      "label_zh": "矿石",
+      "category": "props",
+      "canvas_px": [
+        256,
+        256
+      ],
+      "anchor_px": [
+        128,
+        228
+      ],
+      "frame_alpha_bbox": [
+        20,
+        63,
+        236,
+        228
+      ],
+      "sha256": "7e0277624510d663f882060765b1505b2efed18c9eeb7034dbb5a3d02003e749"
+    },
+    {
+      "file": "props/four_leaf_clover.png",
+      "label_zh": "四叶草",
+      "category": "props",
+      "canvas_px": [
+        256,
+        256
+      ],
+      "anchor_px": [
+        128,
+        228
+      ],
+      "frame_alpha_bbox": [
+        45,
+        49,
+        211,
+        225
+      ],
+      "sha256": "bb2ca5bd4d67416b502652ef40e78615501e9ba727aac6199c0cc7db64e16b5e"
+    },
+    {
+      "file": "effects/slash.png",
+      "label_zh": "斩击",
+      "category": "effects",
+      "canvas_px": [
+        256,
+        256
+      ],
+      "anchor_px": [
+        128,
+        128
+      ],
+      "frame_alpha_bbox": [
+        42,
+        18,
+        215,
+        238
+      ],
+      "sha256": "1575b74e1361af669885fca6bf0f491eff9fb623888a913e2bd7dae48b57f4f9"
+    },
+    {
+      "file": "effects/hit_spark.png",
+      "label_zh": "命中火花",
+      "category": "effects",
+      "canvas_px": [
+        256,
+        256
+      ],
+      "anchor_px": [
+        128,
+        128
+      ],
+      "frame_alpha_bbox": [
+        28,
+        18,
+        228,
+        238
+      ],
+      "sha256": "f42cb2e91e2c9ed1ef52b6dd4511ddf8c097ca030c6eecb56afefe0326274a35"
+    },
+    {
+      "file": "effects/dash.png",
+      "label_zh": "闪避拖影",
+      "category": "effects",
+      "canvas_px": [
+        256,
+        256
+      ],
+      "anchor_px": [
+        128,
+        128
+      ],
+      "frame_alpha_bbox": [
+        18,
+        49,
+        238,
+        208
+      ],
+      "sha256": "f73d9a7cc45a1b176e139a546aed7901608737e30dc5f284a71026e16e2819a9"
+    },
+    {
+      "file": "effects/shockwave.png",
+      "label_zh": "踩地冲击波",
+      "category": "effects",
+      "canvas_px": [
+        256,
+        256
+      ],
+      "anchor_px": [
+        128,
+        128
+      ],
+      "frame_alpha_bbox": [
+        18,
+        79,
+        238,
+        177
+      ],
+      "sha256": "e7daa1342eee1a4ea689e9a56edbe481e3348eaa097f33e972ff6afb6e945417"
+    },
+    {
+      "file": "effects/warning_ring.png",
+      "label_zh": "攻击预警圈",
+      "category": "effects",
+      "canvas_px": [
+        256,
+        256
+      ],
+      "anchor_px": [
+        128,
+        128
+      ],
+      "frame_alpha_bbox": [
+        18,
+        82,
+        238,
+        176
+      ],
+      "sha256": "e01bc73944eab2597084fd4c7884b95ee75e4337510ac1fe257b26006d33113a"
+    },
+    {
+      "file": "effects/shield_flash.png",
+      "label_zh": "护盾闪光",
+      "category": "effects",
+      "canvas_px": [
+        256,
+        256
+      ],
+      "anchor_px": [
+        128,
+        128
+      ],
+      "frame_alpha_bbox": [
+        18,
+        69,
+        238,
+        187
+      ],
+      "sha256": "07ae12704e6357c1b8b14c9aa85225038a4499c20c762c4cec4b17dd3b74501d"
+    }
+  ]
+}

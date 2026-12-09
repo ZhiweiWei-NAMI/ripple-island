@@ -1,0 +1,10 @@
+{
+  "name": "ripple-island",
+  "private": true,
+  "scripts": {
+    "build": "python3 tools/build.py",
+    "qa:gameplay": "node qa/qa-gameplay.cjs dist/ripple-island-m1.html",
+    "qa:save": "node qa/qa-storage.cjs dist/ripple-island-m1.html && node qa/qa-reopen.cjs dist/ripple-island-m1.html"
+  },
+  "devDependencies": { "playwright": "1.62.1" }
+}
