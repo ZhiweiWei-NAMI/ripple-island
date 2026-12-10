@@ -1,5 +1,5 @@
 import {createLocalWaterSprites} from './localWaterSprites';
-import {createLiveWash,inWetMesh} from './liveWash';
+import {createLiveWash,wetReceivers} from './liveWash';
 import {MossCoveClasp} from './MossCoveClasp';
 import {PostcardBottle} from './PostcardBottle';
 import {MooringLine} from "./MooringLine";
@@ -91,7 +91,7 @@ function StateMechanism({id,s,runtime}:{id:IslandId;s:WorldSite;runtime:Runtime}
  useEffect(()=>()=>{bridge?.dispose()},[bridge]);
  useFrame(()=>{let j=runtime.state.journey;if(!j)return;let solved=j.flags.includes('puzzle:'+id),breach=j.flags.includes('purple-wall-open'),stage=outer(id)?j.puzzles[id]??0:0;const opened=id==='purple-bell'?breach:solved;
  if(closed.current)closed.current.visible=!opened;if(open.current)open.current.visible=opened;if(glass.current)glass.current.visible=j.flags.includes('sugar:red-maple');if(lever.current)lever.current.rotation.x=solved?-.97:.14;if(gauge.current){let f=runtime.state.tick%220;gauge.current.position.y=(f<118?.156:.540)+.012*Math.sin(runtime.state.elapsed*1.5);}if(color.current)color.current.color.set(s.order&&stage>=s.order?'#ffd598':'#726858');
- });
+ },-3);
  const h=groundHeight(id,s),bell=id==='purple-bell'?chimeBody(s,s.order as 1|2|3):null,wall=bridge?foldWallRoot(s):null;if(id==='purple-bell'&&bell)return <>{bridge&&wall&&<><group ref={open} visible={false}><mesh ref={spanRef} geometry={bridge} receiveShadow><meshLambertMaterial side={T.DoubleSide} vertexColors/></mesh></group><group ref={closed} name="purple.fold-wall" position={[wall.x,h,wall.z]} rotation={[0,PURPLE_FOLD_WALL.yaw,0]}><mesh position={[0,PURPLE_FOLD_WALL.midY,0]}><boxGeometry args={[PURPLE_FOLD_WALL.width,PURPLE_FOLD_WALL.height,PURPLE_FOLD_WALL.depth]}/><meshLambertMaterial color="#9e91a1"/></mesh><mesh position={[-.07,.28,.078]} rotation={[0,0,.36]}><boxGeometry args={[.023,.41,.012]}/><meshLambertMaterial color="#645d73"/></mesh></group><RealFoldResponse runtime={runtime} site={s} baseY={h} spanRef={spanRef}/></>}
  <mesh position={[bell.x+.17,bell.crown+.075,bell.z+.055]}><octahedronGeometry args={[.039,0]}/><meshBasicMaterial ref={color} color="#726858"/></mesh></>;
  if(id==='red-maple')return <group position={[s.x,h,s.z]}><mesh ref={glass} visible={false} position={[0,.058,0]} rotation={[0,-.12,0]}><boxGeometry args={[1.50,.013,1.02]}/><meshStandardMaterial color="#ad965b" roughness={.21} metalness={.10}/></mesh><mesh position={[.21,.17,-.08]}><cylinderGeometry args={[.17,.11,.25,7]}/><meshLambertMaterial color="#9c7663"/></mesh><group ref={closed}><mesh position={[.2,.36,-.07]} rotation={[.40,.18,.62]}><torusGeometry args={[.15,.025,4,8,.99*Math.PI*2]}/><meshLambertMaterial color="#766249"/></mesh></group><group ref={open} visible={false}><mesh position={[.21,.44,-.08]}><octahedronGeometry args={[.13,1]}/><meshBasicMaterial color="#ffd489"/></mesh></group></group>;
@@ -113,14 +113,14 @@ function BeaconGlass({material}:{material:T.Material}) {
  return <mesh name="central-beacon.glazed-faces" geometry={geometry} material={material}/>;
 }
 function ActiveSite({s,id,runtime,geo,mat,emission}:{s:WorldSite;id:IslandId;runtime:Runtime;geo:ReturnType<typeof proceduralProps>;mat:T.Material;emission:T.Material}){const x=useRef<T.Group>(null),xx=useRef<T.Group>(null);
- useFrame(()=>{let j=runtime.state.journey;if(!x.current||!j)return;let solved=j.flags.includes('puzzle:'+id);if(s.kind==='resource')x.current.visible=!j.gathered.includes(id);if(s.kind==='chest'){x.current.position.y=groundHeight(id,s);x.current.rotation.x=j.flags.includes('chest:'+id)?-.96:0;}if(s.kind==='puzzle'){x.current.visible=(!solved&&['morning-moss','purple-bell','red-maple'].includes(id))||(solved&&id==='wind-lantern');}if(s.kind==='lighthouse')x.current.visible=j.ending!=='unlit';if(s.kind==='updraft')x.current.rotation.y=-runtime.state.elapsed*.49;if(xx.current)xx.current.rotation.y=runtime.state.elapsed*.33;});
+ useFrame(()=>{let j=runtime.state.journey;if(!x.current||!j)return;let solved=j.flags.includes('puzzle:'+id);if(s.kind==='resource')x.current.visible=!j.gathered.includes(id);if(s.kind==='chest'){x.current.position.y=groundHeight(id,s);x.current.rotation.x=j.flags.includes('chest:'+id)?-.96:0;}if(s.kind==='puzzle'){x.current.visible=(!solved&&['morning-moss','purple-bell','red-maple'].includes(id))||(solved&&id==='wind-lantern');}if(s.kind==='lighthouse')x.current.visible=j.ending!=='unlit';if(s.kind==='updraft')x.current.rotation.y=-runtime.state.elapsed*.49;if(xx.current)xx.current.rotation.y=runtime.state.elapsed*.33;},-3);
  const t=groundHeight(id,s),col=id==='purple-bell'?'#99829f':id==='red-maple'?'#c68c67':'#a1cab4';
  if(s.kind==='postcard'&&id==='lighthouse-center')return <PostcardBottle runtime={runtime} x={s.x} y={t} z={s.z}/>;
  if(s.kind==='resource')return <group ref={x} position={[s.x,t+.067,s.z]}><mesh geometry={geo.resource} material={mat}/></group>;
  if(s.kind==='chest'&&id==='morning-moss')return <MossCoveClasp runtime={runtime} material={mat}/>;
  if(s.kind==='chest')return <group ref={x} position={[s.x,t,s.z]}><mesh geometry={geo.lid} material={mat}/></group>;
  if(s.kind==='updraft')return <group ref={x} position={[s.x,t+.15,s.z]}><mesh geometry={geo.ring} material={mat}/></group>;
- if(s.kind==='lighthouse'){const q=towerAnchor(s),px=q.x,pz=q.z,py=groundHeight(id,{x:px,z:pz})+2.82*1.21;return <group ref={x} position={[px,py,pz]} visible={false}><BeaconGlass material={emission}/><pointLight distance={4.2} intensity={6.0} color="#ffca69"/><group ref={xx}><mesh position={[1.06,0,0]} rotation={[0,0,-1.5708]}><coneGeometry args={[.34,2.22,9,1,true]}/><meshBasicMaterial color="#ffe3a9" transparent opacity={.14} depthWrite={false} side={T.DoubleSide}/></mesh></group></group>}
+ if(s.kind==='lighthouse'){const q=towerAnchor(s),px=q.x,pz=q.z,py=groundHeight(id,{x:px,z:pz})+2.82*1.21;return <group ref={x} position={[px,py,pz]} visible={false}><BeaconGlass material={emission}/><pointLight distance={4.2} intensity={6.0} color="#ffca69"/><group ref={xx} name="moving-lighthouse-light"><mesh position={[1.06,0,0]} rotation={[0,0,-1.5708]}><coneGeometry args={[.34,2.22,9,1,true]}/><meshBasicMaterial color="#ffe3a9" transparent opacity={.14} depthWrite={false} side={T.DoubleSide}/></mesh></group></group>}
  if(s.kind==='puzzle'&&['red-maple','moon-shell','purple-bell'].includes(id))return <StateMechanism id={id} s={s} runtime={runtime}/>;
  if(s.kind==='puzzle'&&id==='purple-bell')return <group ref={x} position={[s.x,t+.28,s.z]}><mesh><octahedronGeometry args={[.066,0]}/><meshBasicMaterial color={col}/></mesh></group>;
  if(s.kind==='puzzle'&&id==='red-maple')return <group ref={x} position={[s.x,t+.04,s.z]} rotation={[0,-.17,0]}><mesh><boxGeometry args={[.81,.041,.29]}/><meshLambertMaterial color="#8a745c"/></mesh></group>;
@@ -128,30 +128,69 @@ function ActiveSite({s,id,runtime,geo,mat,emission}:{s:WorldSite;id:IslandId;run
  return null;
 }
 function seaTex(){let s=atob(SEA_RLE),raw=new Uint8Array(SEA_R8_W*SEA_R8_H),i=0;for(let j=0;j<s.length;j+=2){let n=s.charCodeAt(j),v=s.charCodeAt(j+1);raw.fill(v,i,i+n);i+=n;}const t=new T.DataTexture(raw,SEA_R8_W,SEA_R8_H,T.RedFormat);t.magFilter=t.minFilter=T.LinearFilter;t.needsUpdate=true;t.unpackAlignment=1;return t;}
+type MirrorCard={x:number,z:number,y:number,cy:number,w:number,h:number,scene:string,ending:string,epoch:number,paper:number,resources:number,texture:T.Texture|undefined,direction:T.Quaternion};
+function mirrorCoverage(k:MirrorCard,c:T.OrthographicCamera){
+ const x=Math.abs(c.position.x-k.x),y=Math.abs(c.position.y-k.cy),z=Math.abs(c.position.z-k.z),e=c.matrixWorld.elements;
+ const w=c.right-c.left,h=c.top-c.bottom;
+ // Orthographic clipping in the actual camera's right and up axes. A wider
+ // view inside the already cached card needs no expensive scene replay.
+ return Math.abs(c.quaternion.dot(k.direction))>.9998&&
+    x*Math.abs(e[0])+y*Math.abs(e[1])+z*Math.abs(e[2])+w*.5+.025<k.w*.5&&
+    x*Math.abs(e[4])+y*Math.abs(e[5])+z*Math.abs(e[6])+h*.5+.025<k.h*.5;
+}
+function emptyMirrorCard():MirrorCard{return{x:1e5,z:1e5,y:1e5,cy:1e5,w:0,h:0,scene:'',ending:'',epoch:-1,paper:-1,resources:-1,texture:undefined,direction:new T.Quaternion()};}
 function planeTarget(){return new T.WebGLRenderTarget(160,96,{stencilBuffer:false,depthBuffer:true,minFilter:T.LinearFilter,magFilter:T.LinearFilter,generateMipmaps:false});}
 function IslandWaters({runtime,tier,models}:{runtime:Runtime;tier:Tier;models:[IslandId,IslandMesh][]}){
- const local=useMemo(()=>tier==='low'?createLocalWaterSprites():null,[tier]),floors=useMemo(()=>models.map(([,m])=>m.wet).filter(g=>g.attributes.position.count),[models]);useEffect(()=>()=>local?.dispose(),[local]);
- const wash=useMemo(createLiveWash,[]),contains=useMemo(()=>(x:number,z:number)=>{for(const [,m]of models)if(m.wet.attributes.position.count&&inWetMesh(m.wet,x,z))return true;return false},[models]);
- const {gl}=useThree(),water=useRef<T.Group>(null),last=useRef({step:-10,epoch:-1,id:-1,reflect:-20,seq:0,x:1e5,z:1e5,t:-1}),virtual=useRef(new T.OrthographicCamera()),up=useRef(new T.Vector3()),at=useRef(new T.Vector3()),clp=useRef(new T.Plane(new T.Vector3(0,1,0),0));
- const mats=useMemo(()=>{let dep=seaTex(),empty=new T.DataTexture(new Uint8Array([65,91,97,255]),1,1);empty.needsUpdate=true;let map=new T.Vector4(B.minX,B.minZ,B.maxX-B.minX,B.maxZ-B.minZ),b:Vec=[1e4,1,1e4],s=waterMat(false,false,dep,map,empty,b),w=waterMat(true,false,dep,map,empty,b);w.uniforms.pulses=s.uniforms.pulses;w.uniforms.beacon=s.uniforms.beacon;if(tier==='low'){simplifyWater(w);simplifyWater(s);}return{s,w,dep,empty,rts:tier==='high'?[planeTarget(),planeTarget()]:[]};},[tier]);useEffect(()=>()=>{mats.dep.dispose();mats.s.dispose();mats.w.dispose();mats.empty.dispose();mats.rts.forEach(x=>x.dispose())},[mats]);
+ const local=useMemo(()=>tier==='low'?createLocalWaterSprites(true):null,[tier]),floors=useMemo(()=>models.map(([,m])=>m.wet).filter(g=>g.attributes.position.count),[models]);useEffect(()=>()=>local?.dispose(),[local]);
+ const modelKey=useMemo(()=>models.map(([id])=>id).join('/'),[models]);
+ const wash=useMemo(()=>createLiveWash(true),[]),contains=useMemo(()=>wetReceivers(floors),[floors]);
+ const {gl}=useThree(),water=useRef<T.Group>(null),last=useRef({step:-10,epoch:-1,id:-1,seq:0,cache:[emptyMirrorCard(),emptyMirrorCard()]}),virtual=useRef(new T.OrthographicCamera()),up=useRef(new T.Vector3()),at=useRef(new T.Vector3()),clp=useRef(new T.Plane(new T.Vector3(0,1,0),0));
+ const mats=useMemo(()=>{let dep=seaTex(),empty=new T.DataTexture(new Uint8Array([65,91,97,255]),1,1);empty.needsUpdate=true;let map=new T.Vector4(B.minX,B.minZ,B.maxX-B.minX,B.maxZ-B.minZ),b:Vec=[1e4,1,1e4],s=waterMat(false,false,dep,map,empty,b,true),w=waterMat(true,false,dep,map,empty,b,true);w.uniforms.pulses=s.uniforms.pulses;w.uniforms.beacon=s.uniforms.beacon;if(tier==='low'){simplifyWater(w);simplifyWater(s);}return{s,w,dep,empty,rts:tier==='high'?[planeTarget(),planeTarget()]:[]};},[tier]);useEffect(()=>()=>{mats.dep.dispose();mats.s.dispose();mats.w.dispose();mats.empty.dispose();mats.rts.forEach(x=>x.dispose())},[mats]);
  useFrame(({camera,scene})=>{let st=runtime.state,j=st.journey;if(!j)return;let u=last.current,t=st.elapsed,h=st.hero;mats.w.uniforms.time.value=mats.s.uniforms.time.value=t; // A dormant lighthouse cannot throw a lens-glimmer onto this one continuous sea.
  let lens=mats.s.uniforms.beacon.value as T.Vector3;if(j.ending==='unlit'){if(lens.x<1e3)lens.set(1e4,1,1e4);}else if(lens.x>1e3){let lamp=ARCHIPELAGO['lighthouse-center'].sites.find(s=>s.kind==='lighthouse')!,q=towerAnchor(lamp);lens.set(q.x,2.85,q.z);}
 
  const sea=j.region==='sea',surf=sea?null:surfaceAt(j.island,h,j.flags);const pulse=(x:number,z:number,k:number)=>{let ps=mats.s.uniforms.pulses.value as T.Vector4[];ps[(u.seq++)%4].set(x,z,t,k);};
- if(st.epoch!==u.epoch){u.epoch=st.epoch;u.id=-1;u.step=t-.5;u.reflect=-100;for(let p of mats.s.uniforms.pulses.value as T.Vector4[])p.set(500,500,-100,0);}
+ if(st.epoch!==u.epoch){u.epoch=st.epoch;u.id=-1;u.step=t-.5;for(let p of mats.s.uniforms.pulses.value as T.Vector4[])p.set(500,500,-100,0);}
  if((j.travel==='boat'&&Math.abs(j.boat.speed)>.2||h.speed>.35&&surf==='shallows')&&t-u.step>.30){let dy=j.travel==='boat'?.6:0;pulse(h.x-Math.sin(h.yaw)*dy,h.z-Math.cos(h.yaw)*dy,j.travel==='boat'?1:.70);u.step=t;}
  for(let e of st.events)if(e.epoch===st.epoch&&e.id>u.id){u.id=e.id;if(['land','swing','dodge','parry'].includes(e.kind))pulse(e.x,e.z,.70);}
  wash.update(scene,camera,st,mats.s,mats.w,contains);if(local)local.update(mats.s,mats.w,floors,(water.current?.children[0] as T.Mesh)||null,t);
  if(!mats.rts.length||!water.current||!(camera instanceof T.OrthographicCamera))return;
- // No offscreen pass over open water without nearby mesh, inland floor or a stationary paused camera.
- let now=performance.now()*.001;if(now-u.reflect<.37)return;let distCamera=Math.hypot(camera.position.x-u.x,camera.position.z-u.z);if(distCamera<.045&&(!st.playing||st.paused||t-u.t<.95))return;
- let nearCoast=false;for(let [id] of models){let b=ARCHIPELAGO[id].bounds,bx=Math.max(b.minX-h.x,0,h.x-b.maxX),bz=Math.max(b.minZ-h.z,0,h.z-b.maxZ);if(bx*bx+bz*bz<8*8)nearCoast=true;}
+ // Full renders contain *only* terrain and use a padded world-space cache.
+ // The actor and skiff wash above is refreshed at every displayed frame
+ // even when this cached architecture has not moved. No timed re-renders.
+ let nearCoast=false;for(const [id] of models){const b=ARCHIPELAGO[id].bounds,bx=Math.max(b.minX-h.x,0,h.x-b.maxX),bz=Math.max(b.minZ-h.z,0,h.z-b.maxZ);if(bx*bx+bz*bz<8*8)nearCoast=true;}
  if(!nearCoast){mats.s.uniforms.useMirror.value=mats.w.uniforms.useMirror.value=0;return;}
- let active=ARCHIPELAGO[j.island],wetSites=active.sites.filter(s=>s.kind==='puzzle'&&['moon-shell','red-maple'].includes(j.island)),wp=wetSites.find(s=>dist(h,s)<4.2),slot=wp&&Math.floor(now*2)%2===0?1:0,sy=slot&&wp?groundHeight(j.island,wp)+.026:OCEAN_Y,mat=slot?mats.w:mats.s,rt=mats.rts[slot];
- u.x=camera.position.x;u.z=camera.position.z;u.t=t;u.reflect=now;
- let c=virtual.current;c.copy(camera,false);c.position.y=2*sy-c.position.y;camera.getWorldDirection(up.current);up.current.y*=-1;c.up.set(0,1,0).applyQuaternion(camera.quaternion);c.up.y*=-1;at.current.copy(c.position).add(up.current);c.lookAt(at.current);c.updateMatrixWorld();mat.uniforms.mirrorMatrix.value.copy(bias).multiply(c.projectionMatrix).multiply(c.matrixWorldInverse);
+ const wetSite=(j.island==='moon-shell'||j.island==='red-maple')?ARCHIPELAGO[j.island].sites.find(s=>s.kind==='puzzle'&&dist(h,s)<4.2):undefined;
+ const wetY=wetSite?groundHeight(j.island,wetSite)+.026:undefined;
+ const sh=camera.top-camera.bottom,sw=camera.right-camera.left;
+ // These are discrete deformations of the real terrain paper: flags raise
+ // latches, open bridges/chests and light glass. A high/low tide step rather
+ // than animated wave wrinkles dirties the physical pool card.
+ const tide=j.island==='moon-shell'&&wetSite?Number(st.tick%220>=118):0,
+   paper=16*j.flags.length+2*(outer(j.island)?j.puzzles[j.island]??0:0)+tide,
+   store=j.gathered.length;
+
+ const usable=(i:number,receiverY:number)=>{const card=u.cache[i];return card.texture===mats.rts[i].texture&&card.y===receiverY&&
+   card.scene===modelKey&&card.ending===j.ending&&card.epoch===st.epoch&&card.paper===paper&&card.resources===store&&mirrorCoverage(card,camera);};
+ const keepSea=usable(0,OCEAN_Y),keepWet=usable(1,wetY??u.cache[1].y);
+ mats.s.uniforms.useMirror.value=Number(keepSea);mats.w.uniforms.useMirror.value=Number(keepWet);
+ // A tide pool and the sea can occupy the very same view. Prioritize the
+ // nearby pool after a true change, then fill an uncovered sea card on the
+ // next submitted frame. Never bake two layers in one frame or disable a
+ // valid other receiver just because the smaller pool is in the foreground.
+ const needWet=wetY!==undefined&&!keepWet;
+ if(!needWet&&keepSea)return;
+ const slot=needWet?1:0,sy=needWet?wetY!:OCEAN_Y,mat=slot?mats.w:mats.s,rt=mats.rts[slot],k=u.cache[slot];
+ // Embarkation eases from the land lens to a 25.5m marine lens. Cache for
+ // that known destination immediately rather than rerendering on every
+ // intermediate zoom frame or letting the card's edge show.
+ const expansion=sea?1.54*Math.max(1,25.5/sw):1.55;
+ k.x=camera.position.x;k.z=camera.position.z;k.y=sy;k.w=sw*expansion;k.h=sh*expansion;
+ k.scene=modelKey;k.ending=j.ending;k.epoch=st.epoch;k.paper=paper;k.resources=store;k.cy=camera.position.y;k.texture=rt.texture;k.direction.copy(camera.quaternion);
+ const c=virtual.current;c.copy(camera,false);c.left*=expansion;c.right*=expansion;c.top*=expansion;c.bottom*=expansion;c.updateProjectionMatrix();
+ c.position.y=2*sy-c.position.y;camera.getWorldDirection(up.current);up.current.y*=-1;c.up.set(0,1,0).applyQuaternion(camera.quaternion);c.up.y*=-1;at.current.copy(c.position).add(up.current);c.lookAt(at.current);c.updateMatrixWorld();mat.uniforms.mirrorMatrix.value.copy(bias).multiply(c.projectionMatrix).multiply(c.matrixWorldInverse);
  let old=gl.getRenderTarget(),clips=gl.clippingPlanes,shadow=gl.shadowMap.autoUpdate,xr=gl.xr.enabled;water.current.visible=false;clp.current.constant=-sy+.012;try{wash.hideMoving(scene);gl.clippingPlanes=[clp.current];gl.shadowMap.autoUpdate=false;gl.xr.enabled=false;gl.setRenderTarget(rt);gl.clear();gl.render(scene,c);mat.uniforms.mirrorSurface.value=rt.texture;mat.uniforms.useMirror.value=1;}finally{wash.restore();water.current.visible=true;gl.setRenderTarget(old);gl.clippingPlanes=clips;gl.shadowMap.autoUpdate=shadow;gl.xr.enabled=xr;}
- },-4);
+ },-2);
  return <group ref={water} name="one-continuous-navigable-sea"><mesh position={[(B.minX+B.maxX)/2,OCEAN_Y,(B.minZ+B.maxZ)/2]} rotation={[-Math.PI/2,0,0]} material={mats.s}><planeGeometry args={[B.maxX-B.minX+65,B.maxZ-B.minZ+55,tier==='high'?32:12,tier==='high'?30:10]}/></mesh>{models.filter(([,g])=>g.wet.attributes.position.count>0).map(([id,g])=><mesh key={id} geometry={g.wet} material={mats.w}/>)}{local&&<primitive object={local.mesh}/>}</group>;
 }
 function IslandMist({runtime,data,id,tier}:{runtime:Runtime;data:IslandMesh;id:IslandId;tier:Tier}){
