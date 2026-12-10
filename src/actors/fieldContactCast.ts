@@ -1,10 +1,12 @@
 import {Vector3,Ray,Matrix4} from 'three';
 import type {GameState,Pawn} from '../game/contract.ts';
 import {NativeCreature} from './creatures.ts';
-/** Fixed-step native skin for the two practice actors only. Physics and rendering borrow
- * the same posed originals. No renderer, framebuffer, browser pause or frame readback. */
+import {KiteContactSurface,type KiteSheetTouch} from './kiteContactSurface.ts';
+/** Fixed-step native skin for individually supported practice actors. Physics and rendering borrow
+ * the same posed originals. The Wind practice kite also borrows its own native
+ * paper-body surface; no renderer, framebuffer or browser frame readback. */
 type Segment={x:number;y:number;z:number;dx:number;dy:number;dz:number};
-type Unit={actor:NativeCreature;surface?:ReturnType<typeof skinSurface>};
+type Unit={actor:NativeCreature;surface?:ReturnType<typeof skinSurface>;kite?:KiteContactSurface;poseTick?:number};
 type Counts={queries:number;triangles:number;mixedVerts:number;maxFaces:number;maxVerts:number};
 type Pool={epoch:number;units:Map<string,Unit>;stats:Counts};
 const pools=new WeakMap<GameState,Pool>(),origin=new Vector3(),dir=new Vector3(),P=new Vector3(),ray=new Ray();
@@ -13,8 +15,31 @@ export function releaseFieldCast(s:GameState){const p=pools.get(s);if(!p)return;
 function unit(s:GameState,b:Pawn){const p=pool(s),id=b.id!;let u=p.units.get(id);if(!u){u={actor:new NativeCreature(b.look!,id)};p.units.set(id,u);}return u;}
 export function fieldLook(b:Pawn){return b.look==='moss-hopper'||b.look==='moss-roller';}
 export function advanceFieldCast(s:GameState){for(const b of [s.boss,...(s.adds??[])])if(b&&b.id&&fieldLook(b))unit(s,b).actor.update(s,b);}
-export function displayFieldCast(s:GameState,b:Pawn){const a=unit(s,b).actor;a.update(s,b);return {world:a.world,update:()=>{},setHitWhite:(w:number)=>a.setHitWhite(w),dispose:()=>{}};}
+export function displayFieldCast(s:GameState,b:Pawn){const a=unit(s,b).actor;
+ if(!isPaperKiteField(s,b))a.update(s,b); // rendering only lends the already-committed kite pose.
+ return {world:a.world,update:()=>{},setHitWhite:(w:number)=>a.setHitWhite(w),dispose:()=>{}};}
 export function fieldNarrowStats(s:GameState){const v=pools.get(s)?.stats;return v?{...v}:null;}
+/** Exactly one original rig in the Wind optional practice. Formal Boss,
+ * arrows/skills/shields and all generic ordinary hurtboxes stay as authored. */
+export function isPaperKiteField(s:GameState,b=s.boss){
+ return !!b&&b.look==='paper-kite'&&b.id==='paper-kite'&&s.journey?.island==='wind-lantern'&&s.journey.region==='arena'&&s.journey.encounter==='field';
+}
+export function releasePaperKite(s:GameState){
+ const p=pools.get(s),u=p?.units.get('paper-kite');if(!p||!u)return;
+ u.actor.dispose();p.units.delete('paper-kite');if(!p.units.size)pools.delete(s);
+}
+export function advancePaperKite(s:GameState){
+ if(!isPaperKiteField(s))return;
+ const b=s.boss!,u=unit(s,b);u.actor.update(s,b);u.poseTick=s.tick;
+}
+export function paperKiteContact(s:GameState,b:Pawn,l:Segment,limit:number,visible:(p:Point3)=>boolean):KiteSheetTouch|null{
+ if(!isPaperKiteField(s,b))return null;
+ const u=unit(s,b);
+ // Ordinary melee resolves before physics. Use the pose of the last committed
+ // body positions (also rendered), not an interpolated future wing or root.
+ return (u.kite??=new KiteContactSurface(u.actor)).touch(u.poseTick??-1,l,limit,b,visible);
+}
+
 type Box={min:number[];max:number[];a?:Box;b?:Box;ids?:number[]};
 type Point3={x:number;y:number;z:number};
 const templates=new Map<string,ReturnType<typeof buildTemplate>>(),M=new Matrix4(),L=new Vector3(),Q=new Vector3(),D=new Vector3(),local=new Ray(),lp=new Vector3();

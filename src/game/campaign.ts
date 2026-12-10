@@ -5,7 +5,7 @@ import {trackWorldInteraction,trackFieldAward} from './pickup-receipt.ts';
 import {speakAtTrade,closeKeeperSpeech,keeperSpeech,consumeKeeperPage,advanceKeeperSpeech,protectKeeperInput,keeperApproach,type KeeperSpeech} from "./npc-dialogue.ts";
 import {skillRange,skillHalf,skillIntersects,intactMask,clearReach,exposed} from './player-reach.ts';
 import { WIND_VISUAL_TICKS,windStrokeContact } from "./wind-contract.ts";
-import {advanceFieldCast,releaseFieldCast} from '../actors/fieldContactCast.ts';
+import {advanceFieldCast,advancePaperKite,isPaperKiteField,releaseFieldCast,releasePaperKite} from '../actors/fieldContactCast.ts';
 import {isMossPractice} from "./moss-field-cut.ts";
 import {foldTouch, PURPLE_FOLD_WALL} from "../islands/world-data/purple-fold-wall.ts";
 import { chimeContact, CHIME_BEATS, type ChimeResult } from "./chimes.ts";
@@ -999,6 +999,11 @@ export class CampaignGame extends MossGame {
     this.saveRevision++;
     this.syncCtx();
   }
+  protected override clearLayer(mode: WorldMode, at: V2) {
+    // Release before changing epoch, including same-island re-entry and save import.
+    releasePaperKite(this.state);
+    super.clearLayer(mode, at);
+  }
   private enterField(id: OuterId) {
     const s = this.state,
       j = this.journey,
@@ -1028,6 +1033,7 @@ export class CampaignGame extends MossGame {
     this.extraEnt = { pawn: q, role: "boss" };
     this.ecs.add(this.extraEnt);
     if(isMossPractice(s))advanceFieldCast(s);
+    else advancePaperKite(s);
     s.hero.locomotion = "ground";
     this.emit("enter", "world", "hero", s.hero, 0);
     this.say(
@@ -2156,7 +2162,7 @@ export class CampaignGame extends MossGame {
   step(fr: Frame) {
     const s = this.state,
       j = s.journey;
-    if(!isMossPractice(s))releaseFieldCast(s);
+    if(!isMossPractice(s)&&!isPaperKiteField(s))releaseFieldCast(s);
     if (!j) return super.step(fr);
     if (!s.playing || s.paused) return;
     if (j.region === "sea") {
@@ -2299,6 +2305,7 @@ export class CampaignGame extends MossGame {
     }
     this.tickSkills();
     this.tickChimes();
+    advancePaperKite(s);
     // A lost charge (dodge / interrupt / teleport) has no pending impact.
     s.chargeAim =
       this.charged && h.phase === "charge" && h.grounded
