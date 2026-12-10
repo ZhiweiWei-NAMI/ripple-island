@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import {test} from "node:test";
 import {createPickupInbox,pickupLandingShelf,PICKUP_FLIGHT_MS,PICKUP_HOLD_MS} from "../src/presentation/pickup-flow.ts";
+import {pickupProvisional,pickupAt,pickupVector,type PickupPocketLayout} from "../src/presentation/pickup-placement.ts";
 import type {Receipt} from "../src/game/pickup-receipt.ts";
 const receipt=(id:number,epoch=4):Receipt=>({id,epoch,tick:120+id,verb:"采集",lines:[{item:{kind:"material",island:"morning-moss"},quantity:12}]});
 
@@ -46,4 +47,18 @@ test("short safe shelf fits between existing HUD controls with a real gap",()=>{
  assert.ok(p.x+111<=413||p.y>=83);
  assert.ok(p.x-111>=227||p.y+75<=93||p.y>=180);
  assert.ok(p.x-111>=35&&p.x+111<=533);
+});
+
+
+test("cached pickup placement keeps the narrow safe shelf and computes the actual bag flight without a geometry read",()=>{
+ const f:PickupPocketLayout={area:{left:38,top:14,right:606,bottom:334,width:568,height:320},safe:{left:35,right:35,top:14},
+  blocks:[{left:12,right:169,top:12,bottom:62},{left:420,right:552,top:12,bottom:76},{left:11,right:220,top:100,bottom:173}],target:{x:499,y:46}};
+ const a={w:222,h:75},v=pickupAt(f,a),dx=pickupVector(f,v,a)!;
+ assert.deepEqual(v,pickupLandingShelf(568,320,222,75,f.blocks,f.safe));
+ assert.deepEqual([v.x+f.area.left+dx.x,v.y+f.area.top+a.h/2+dx.y],[499,46]);
+ const c=pickupProvisional(f,2);assert.ok(Number.isFinite(c.x+c.y));
+ const moved={...f,area:{...f.area,left:0,top:0},target:{x:451,y:25}};
+ const newPlace=pickupAt(moved,a),newDelta=pickupVector(moved,newPlace,a)!;
+ assert.deepEqual([newPlace.x+newDelta.x,newPlace.y+a.h/2+newDelta.y],[451,25]);
+ assert.equal(pickupVector({...moved,target:null},newPlace,a),null);
 });

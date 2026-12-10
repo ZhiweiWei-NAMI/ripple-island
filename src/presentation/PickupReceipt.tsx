@@ -1,14 +1,14 @@
-import {useLayoutEffect,useRef,useSyncExternalStore,type RefObject} from "react";
+import {useEffect,useLayoutEffect,useRef,useSyncExternalStore,type RefObject} from "react";
 import type {GameState} from "../game/contract";
 import {listenSimulationBatch} from "../game/scheduler";
 import {readReceipt} from "../game/pickup-receipt";
 import {InventoryGlyph,itemName} from "./item-symbol";
-import {PICKUP_FLIGHT_MS,PICKUP_HOLD_MS,pickupLandingShelf,type PickupInbox} from "./pickup-flow";
+import {PICKUP_FLIGHT_MS,PICKUP_HOLD_MS,type PickupInbox} from "./pickup-flow";
+import {pickupAt,pickupProvisional,pickupVector,watchPickupPockets,type PickupPocketLayout,type PickupSize} from "./pickup-placement";
 import "./pickup-receipt.css";
 
 type Entry=RefObject<HTMLButtonElement|null>;
 const prefersQuiet=()=>window.matchMedia("(prefers-reduced-motion: reduce)");
-const blockSelector=".pf-vitals,.pf-money,.pf-tools > button,[data-avoid]";
 
 export function PackPickupMark({inbox}:{inbox:PickupInbox}){
  const cue=useSyncExternalStore(inbox.subscribe,inbox.cue,inbox.cue);
@@ -45,7 +45,18 @@ export function PackPickupMark({inbox}:{inbox:PickupInbox}){
 }
 export function PickupReceipt({state,inbox,playing,reading,entry}:{state:GameState;inbox:PickupInbox;playing:boolean;reading:boolean;entry:Entry}){
  const gift=useSyncExternalStore(inbox.subscribe,inbox.card,inbox.card);
- const node=useRef<HTMLElement>(null);
+ const node=useRef<HTMLElement>(null),gutters=useRef<HTMLSpanElement>(null);
+ const layout=useRef<PickupPocketLayout|null>(null), refresh=useRef<((fromResize:boolean)=>void)|null>(null);
+ useEffect(()=>{
+   const shim=gutters.current,stage=shim?.parentElement;if(!playing||!shim||!stage)return;
+   const cleanup=watchPickupPockets(stage,shim,()=>entry.current,v=>{
+     const prior=layout.current;
+     const moved=!!prior&&(prior.area.width!==v.area.width||prior.area.height!==v.area.height||
+       prior.target?.x!==v.target?.x||prior.target?.y!==v.target?.y);
+     layout.current=v;refresh.current?.(moved);
+   });
+   return ()=>{cleanup();layout.current=null;};
+ },[playing,entry]);
  const last=useRef({e:state.epoch,island:state.journey?.island,region:state.journey?.region,transfer:state.journey?.transition?.kind});
  useLayoutEffect(()=>{
    const quiet=prefersQuiet();
@@ -67,46 +78,39 @@ export function PickupReceipt({state,inbox,playing,reading,entry}:{state:GameSta
  },[state,playing,reading,inbox]);
 
  useLayoutEffect(()=>{
-   const el=node.current, stage=el?.parentElement;
-   if(!playing||!el||!stage||!gift)return;
+   const el=node.current;
+   if(!playing||!el||!gift)return;
    const id=gift.id, quiet=prefersQuiet();
-   let flight:Animation|null=null;
-   function place(){
-     if(!stage||!el)return;
-     if(flight){inbox.finish(id,false);return;}
-     const r=stage.getBoundingClientRect(), box=el.getBoundingClientRect();
-     const blocks=Array.from(stage.querySelectorAll<HTMLElement>(blockSelector)).flatMap(k=>{
-       if(k===el||k.getAttribute("aria-hidden")==="true")return [];
-       const b=k.getBoundingClientRect();
-       return b.width>1&&b.height>1&&b.width<r.width*.97?[{left:b.left-r.left,right:b.right-r.left,top:b.top-r.top,bottom:b.bottom-r.top}]:[];
-     });
-     const gutters=getComputedStyle(el,"::before");
-     const safe={left:parseFloat(gutters.left)||12,right:parseFloat(gutters.right)||12,top:parseFloat(gutters.top)||12};
-     const next=pickupLandingShelf(r.width,r.height,box.width,box.height,blocks,safe);
-     el.style.setProperty("--pickup-x",next.x+"px");el.style.setProperty("--pickup-y",next.y+"px");
+   let flight:Animation|null=null,size:PickupSize|null=null,position:{x:number;y:number}|null=null;
+   function place(moved=false){
+     if(flight){if(moved)inbox.finish(id,false);return;}
+     const view=layout.current;if(!view||!el)return;
+     position=size?pickupAt(view,size):pickupProvisional(view,gift!.lines.length);
+     el.style.setProperty("--pickup-x",position.x+"px");el.style.setProperty("--pickup-y",position.y+"px");
    }
+   // The real card size is delivered after layout, not forced with getBoundingClientRect during insertion.
+   const resize=new ResizeObserver(entries=>{
+     const e=entries[0];if(!e)return;
+     const box=e.borderBoxSize?.[0];size={w:box?.inlineSize??e.contentRect.width,h:box?.blockSize??e.contentRect.height};
+     place();
+   });
+   resize.observe(el);
+   refresh.current=place;
    const adapt=()=>{
      if(!quiet.matches)return;
      inbox.quiet();
      if(flight)inbox.finish(id,false);
    };
    place();
-   const resized=()=>place();
-   const modality=new MutationObserver(resized);
-   modality.observe(stage,{attributes:true,attributeFilter:["data-input"]});
-   window.addEventListener("resize",resized,{passive:true});
    quiet.addEventListener("change",adapt);
    const started=performance.now();
    const timer=window.setTimeout(()=>{
-     const button=entry.current, mark=button?.querySelector<HTMLElement>("[data-pickup-anchor]");
      if(!el.isConnected||inbox.card()?.id!==id)return;
-     const target=mark?.getBoundingClientRect();
-     if(quiet.matches||!target?.width||!target.height||document.hidden||typeof el.animate!=="function"){
+     const view=layout.current,target=view&&position&&size?pickupVector(view,position,size):null;
+     if(quiet.matches||!target||!entry.current?.isConnected||document.hidden||typeof el.animate!=="function"){
        inbox.finish(id,false);return;
      }
-     const start=el.getBoundingClientRect();
-     const dx=target.left+target.width/2-start.left-start.width/2,
-       dy=target.top+target.height/2-start.top-start.height/2;
+     const {x:dx,y:dy}=target;
      el.dataset.pickupPhase="flight";
      el.dataset.pickupHoldMs=String(Math.round(performance.now()-started));
      flight=el.animate([
@@ -117,16 +121,16 @@ export function PickupReceipt({state,inbox,playing,reading,entry}:{state:GameSta
      flight.onfinish=()=>inbox.finish(id,true);
    },PICKUP_HOLD_MS);
    return ()=>{
-     modality.disconnect();
+     resize.disconnect();
+     if(refresh.current===place)refresh.current=null;
      window.clearTimeout(timer);
-     window.removeEventListener("resize",resized);
      quiet.removeEventListener("change",adapt);
      if(flight){flight.onfinish=null;flight.cancel();}
    };
  },[gift,playing,entry,inbox]);
 
- if(!playing||!gift)return null;
- return <aside ref={node} key={gift.epoch+":"+gift.id} className="pf-pocket-receipt" role="status" aria-live="polite"
+ if(!playing)return null;
+ return <><span className="pf-pickup-gutters" aria-hidden="true" ref={gutters}/>{gift&&<aside ref={node} key={gift.epoch+":"+gift.id} className="pf-pocket-receipt" role="status" aria-live="polite"
     data-avoid="" data-ripple-pickup={gift.verb} data-pickup-id={gift.id} data-pickup-phase="hold">
    <div className="pf-pocket-slip">
      <div className="pf-pocket-letter"><span>{gift.verb}</span><small>收进行囊</small></div>
@@ -137,5 +141,5 @@ export function PickupReceipt({state,inbox,playing,reading,entry}:{state:GameSta
        </div>)}
      </div>
    </div>
- </aside>;
+ </aside>}</>;
 }
