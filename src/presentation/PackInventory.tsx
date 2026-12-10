@@ -4,6 +4,7 @@ import type { Modality } from "./pointers";
 import type { Journey,CampaignCommand,ItemSlot } from "../game/campaign-types";
 import { InventoryGlyph } from "./item-symbol";
 import { Satchel } from "./Journal";
+import { GearComparison } from "./GearComparison";
 import { PACK_GROUPS,readPack,type PackGroup } from "./pack-ledger";
 import "./pack-layout.css";
 type PackProps={input:Modality;j:Journey;tea:number;canDrink:boolean;drink:()=>void;workbench:boolean;close:()=>void;call:(op:CampaignCommand,value?:number|string,slot?:ItemSlot)=>boolean;};
@@ -22,9 +23,9 @@ export function PackInventory({input,j,tea,canDrink,drink,workbench,close,call}:
      {visible.length===0?<p className="pack-empty">{group==="材料"?"还没有岛上材料。岛上的采集点可以取得。":group==="钥印"?"还没有钥印。先去晨苔岛挑战苔跳王，胜利后拾取。":"这一栏目前没有物品。"}</p>:<div className="pack-layout">
        <div className="pack-items" aria-label={group+"物品清单"}>{visible.map(row=><button type="button" className="pack-tile" data-pack-item={row.key} key={row.key} aria-pressed={chosen?.key===row.key} aria-label={row.name+"，"+row.count+row.unit+(row.equipped?"，已装备":"")} onClick={()=>setPick(row.key)}><span className="pack-art"><InventoryGlyph item={row.ref}/></span><span className="pack-tile-caption"><b>{row.name}</b><small>{row.equipped?"佩戴中 · ":""}{row.count}{row.unit}</small></span></button>)}</div>
        {chosen&&<article className="pack-detail" data-pack-detail={chosen.key} aria-live="polite" aria-label="所选物品详情"><header><span className="pack-detail-art"><InventoryGlyph item={chosen.ref}/></span><div><small>{chosen.group} · 已持有</small><h3>{chosen.name}</h3><strong data-pack-count>{chosen.count} {chosen.unit}</strong></div></header>
-         <p>{chosen.use}</p><p className="pack-origin">{chosen.where}</p>
+         {equip?<GearComparison j={j} slot={equip.slot} index={equip.index} compact/>:<p>{chosen.use}</p>}<p className="pack-origin">{chosen.where}</p>
          {chosen.key==="tea"&&<button type="button" className="pack-use" disabled={!canDrink} onClick={drink}>{!tea?"已喝完":!canDrink?"目前不能饮用":"喝一口并回到游戏"}</button>}
-         {equip&&<button type="button" className="pack-use" disabled={!!chosen.equipped&&equip.slot!=="hat"} onClick={()=>call(equip.slot==="hat"?"hat":"equip",chosen.equipped&&equip.slot==="hat"?-1:equip.index,equip.slot)}>{chosen.equipped?equip.slot==="hat"?"摘下纸帽":"当前已装备":"装备此物"}</button>}
+         {equip&&<button type="button" className="pack-use gear-equip-button" disabled={!!chosen.equipped&&equip.slot!=="hat"} onClick={()=>call(equip.slot==="hat"?"hat":"equip",chosen.equipped&&equip.slot==="hat"?-1:equip.index,equip.slot)}>{chosen.equipped?equip.slot==="hat"?"摘下纸帽":"当前已装备":"装备此物"}</button>}
          {chosen.ref.kind==="material"&&<button type="button" className="pack-use" onClick={()=>setGroup("制作")}>查看制作配方</button>}
        </article>}
      </div>}

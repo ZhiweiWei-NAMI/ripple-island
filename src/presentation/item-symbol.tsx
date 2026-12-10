@@ -17,7 +17,8 @@ export function itemName(item:ItemRef):string{
   switch(item.kind){case "material":return RESOURCES[OUTER.indexOf(item.island)];case "seal":return NAMES[item.island]+"钥印";case "crystal":return "涟漪晶";case "tea":return "海盐柠檬茶";case "trade":return TRADES[item.step]??"交换物";case "gear":return ITEMS[item.slot][item.index]??"装备";}
 }
 export function InventoryGlyph({item}:{item:ItemRef}){
-  if(item.kind==="gear"&&!(item.slot==="charm"&&item.index===5))return <EquipmentIcon slot={item.slot} index={item.index}/>;
-  const key=item.kind==="material"?mats[OUTER.indexOf(item.island)] :item.kind==="seal"?seals[OUTER.indexOf(item.island)] :item.kind==="crystal"?"ripple-crystal":item.kind==="tea"?"sea-salt-lemon-tea":item.kind==="trade"?trades[item.step]:"weatherleaf-pendant";
+  if(item.kind==="gear")return <EquipmentIcon slot={item.slot} index={item.index}/>;
+  const key=item.kind==="material"?mats[OUTER.indexOf(item.island)] :item.kind==="seal"?seals[OUTER.indexOf(item.island)] :item.kind==="crystal"?"ripple-crystal":item.kind==="tea"?"sea-salt-lemon-tea":item.kind==="trade"?trades[item.step]:undefined;
+  if(!key||!art[key])return null;
   return <svg aria-hidden="true" focusable="false" data-item-art={key} viewBox="0 0 128 128" preserveAspectRatio="xMidYMid meet"><image href={art[key]} width="128" height="128" preserveAspectRatio="xMidYMid meet"/></svg>;
 }

@@ -1,0 +1,55 @@
+/* The craft book uses one catalogue column and one parchment for the selected object.
+ * No independent modal, fullscreen takeover, or input handling changes. */
+.gear-workshop{--ink:#345447;--brass:#8f6f43;--edge:#cebf98;--paper:#fff5db;--shadow:#ded3b2}
+.pf-sheet .gear-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:0 0 7px}
+.pf-sheet .gear-workshop .gear-tabs button,.pf-sheet .gear-option,.pf-sheet .gear-actions button{min-height:44px}
+.gear-studio{display:grid;grid-template-columns:minmax(140px,.85fr) minmax(0,1.4fr);gap:9px;align-items:start}
+.gear-catalog{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;align-content:start;padding:4px;background:#e6ebd0;border-radius:10px;border:1px solid #bac4a9;overscroll-behavior:contain}
+.pf-sheet .gear-option{display:flex;align-items:center;gap:5px;padding:5px;min-width:0;border:1px solid #bdc3a7;border-radius:8px;color:#344f43;background:#f5eed4;text-align:left}
+.pf-sheet .gear-option[aria-pressed=true]{background:#fff1cb;border-color:#987e50;outline:1px solid #987e50;outline-offset:-2px}
+.gear-option>.pf-item-art{width:26px;height:26px;flex:none}
+.gear-option>span,.gear-pair>div>span{min-width:0;display:grid;gap:1px}
+.gear-option b{font-size:12px;line-height:1.15;overflow-wrap:anywhere}
+.gear-option small,.gear-pair small,.gear-supply-head small,.gear-ingredient small{color:#59705e;font-size:11px;line-height:1.1}
+.gear-work-card{border:1px solid var(--edge);border-radius:12px;background:repeating-linear-gradient(-8deg,#fff2 0px 1px,transparent 1px 5px),var(--paper);box-shadow:inset 0 -3px 0 var(--shadow);padding:9px;text-align:left;color:var(--ink)}
+.gear-compare{min-width:0;color:#365548}
+.gear-compact{margin-top:7px}
+.gear-pair{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.gear-pair>div{display:flex;align-items:center;gap:5px;min-width:0;min-height:35px;border:1px solid #c6cea8;border-radius:8px;padding:3px 7px 3px 5px;background:#edf0d8}
+.gear-pair>.gear-target{background:#fff3cf;border-color:#c7b485;padding-left:10px}
+.gear-pair strong{font-size:12px;line-height:1.2;overflow-wrap:anywhere}
+.gear-pair .pf-item-art,.gear-pair .gear-bare{width:25px;height:25px;flex:none}
+.gear-pair .gear-bare{font-size:18px;text-align:center}
+.gear-to{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);box-sizing:border-box;width:18px;height:18px;border-radius:50%;font-style:normal;font-weight:700;text-align:center;font-size:13px;line-height:16px;background:#fff5d7;color:#7e5a3b;border:1px solid #c7b78d}
+.gear-values{display:grid;grid-template-columns:1.8fr 1fr auto 1fr;gap:4px;align-items:center;border-bottom:1px dashed #cdb990;padding:5px 0;color:#365b4a;line-height:1.15}
+.gear-values span,.gear-hit span{font-size:12px}
+.gear-values b{font-size:19px;text-align:center;font-variant-numeric:tabular-nums}
+.gear-values i{font-style:normal;color:#8e7250}
+.gear-hit{display:flex;justify-content:space-between;gap:4px;font-size:13px;line-height:1.2;padding-top:5px}
+.gear-hit strong{white-space:nowrap;font-variant-numeric:tabular-nums}
+.pf-sheet p.gear-note{margin:4px 0 5px;color:#68654a;font-size:11px;line-height:1.25}
+.gear-charms{display:grid;gap:5px;margin:5px 0}
+.gear-charms div{display:grid;grid-template-columns:auto 1fr;gap:6px;font-size:12px;line-height:1.25}
+.gear-charms dt{font-weight:700}
+.gear-charms dd{margin:0;color:#4f6358}
+.gear-supply{margin-top:4px;border-top:1px solid #dccca4;padding-top:4px}
+.gear-supply-head{display:flex;justify-content:space-between;font-size:12px}
+.gear-supply[data-recipe-ready=false] .gear-supply-head small{color:#964c35}
+.gear-ingredient{display:grid;grid-template-columns:20px 1fr auto;align-items:center;gap:5px;font-size:12px;margin:2px 0;line-height:1.1;min-height:24px}
+.gear-ingredient svg{width:19px;height:19px}
+.gear-ingredient small{margin-left:5px}
+.gear-lacking{color:#9a4630;white-space:nowrap}
+.gear-enough{color:#486b51;white-space:nowrap}
+.gear-actions{display:flex;gap:5px;margin-top:6px}
+.pf-sheet .gear-actions button{font-size:13px;flex:1;min-width:0;background:#3c6551;color:#fff6dd;border:1px solid #315b48;border-radius:9px;padding:4px 8px;font-weight:700}
+.pf-sheet .gear-actions button:disabled{background:#eae7d0;color:#6b6b53;border-color:#c6c4aa}
+.pf-sheet .gear-actions button.gear-secondary{background:#e8edd5;color:#435f4c;border-color:#b4c3a8}
+.gear-tea summary{min-height:44px}
+@media(max-height:440px) and (orientation:landscape){
+ .gear-catalog{max-height:calc(100dvh - 154px);overflow:auto}
+ .gear-work-card{padding:6px}
+ .gear-pair>div{min-height:33px}
+}
+@media(max-width:580px) and (orientation:portrait){.gear-studio{grid-template-columns:1fr}.gear-catalog{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.pf-sheet .pack-detail .gear-equip-button{min-width:44px;min-height:44px}
+.pf-sheet .gear-tea>button{min-width:44px;min-height:44px}

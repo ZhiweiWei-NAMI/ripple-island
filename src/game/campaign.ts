@@ -1,3 +1,4 @@
+import {dealtDamage,receivedDamage} from "./equipment-stats.ts";
 import { stampHealth } from './health-receipt.ts';
 import {trackWorldInteraction,trackFieldAward} from './pickup-receipt.ts';
 import {speakAtTrade,closeKeeperSpeech,keeperSpeech,consumeKeeperPage,advanceKeeperSpeech,protectKeeperInput,keeperApproach,type KeeperSpeech} from "./npc-dialogue.ts";
@@ -1136,24 +1137,11 @@ export class CampaignGame extends MossGame {
       Math.abs(diff(b.yaw, angle(b, h))) < 0.95
     )
       return 0;
-    return Math.max(
-      1,
-      Math.round(
-        d * (1 + 0.07 * j.equipment.weapon + (j.tone === "wind" ? 0.03 : 0)),
-      ),
-    );
+    return dealtDamage(d,j.equipment.weapon,j.tone);
   }
   protected received(n: number) {
     const j = this.journey;
-    return Math.max(
-      4,
-      Math.round(
-        n *
-          (1 - j.equipment.armor * 0.055) *
-          (j.tone === "tide" ? 0.9 : 1) *
-          (j.assist ? 1 - Math.min(3, j.blessing) * 0.17 : 1),
-      ),
-    );
+    return receivedDamage(n,j.equipment.armor,j.tone,j.assist,j.blessing);
   }
   protected defeat(b: Pawn) {
     const s = this.state,

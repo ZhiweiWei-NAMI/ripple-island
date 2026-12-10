@@ -4,14 +4,16 @@ import svgA027 from "../content/shared/items/bell-toneblade/icon.svg?raw";
 import svgA032 from "../content/shared/items/nacre-shoulders/icon.svg?raw";
 import svgA036 from "../content/shared/items/paper-fourleaf/icon.svg?raw";
 import svgA039 from "../content/shared/items/warm-maple-clasp/icon.svg?raw";
-// Only these four approved slots replace their existing sheet icon. Embed the
-// exact SVG bytes as an image so its filters/gradients stay local to that icon.
+import pendant from "../content/shared/item-symbols/weatherleaf-pendant.svg?raw";
+// Four previously approved gear sheets plus the exact same earned pendant
+// rendered on the trade receipt. No unapproved draft or second pendant disguise.
 const iconURL = (svg: string) =>
   "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
-const approvedIcon: Partial<Record<ItemSlot, Partial<Record<number, string>>>> = {
-  weapon: { 3: iconURL(svgA027) },
-  armor: { 2: iconURL(svgA032) },
-  charm: { 0: iconURL(svgA036), 3: iconURL(svgA039) },
+const approvedIcon: Partial<Record<ItemSlot, Partial<Record<number, {key:string;url:string}>>>> = {
+  weapon: { 3: {key:"bell-toneblade",url:iconURL(svgA027)} },
+  armor: { 2: {key:"nacre-shoulders",url:iconURL(svgA032)} },
+  charm: { 0: {key:"paper-fourleaf",url:iconURL(svgA036)}, 3: {key:"warm-maple-clasp",url:iconURL(svgA039)},
+    5: {key:"weatherleaf-pendant",url:iconURL(pendant)} },
 };
 interface Art {
   color: string;
@@ -144,8 +146,8 @@ export function EquipmentIcon({
   const approved = approvedIcon[slot]?.[index];
   if (approved)
     return (
-      <svg className="pf-item-art" aria-hidden="true" viewBox="0 0 128 128">
-        <image href={approved} width="128" height="128" />
+      <svg className="pf-item-art" data-item-art={approved.key} aria-hidden="true" focusable="false" viewBox="0 0 128 128">
+        <image href={approved.url} width="128" height="128" />
       </svg>
     );
   const s = ({ weapon, armor: coat, charm, hat } as const)[slot],
@@ -158,7 +160,9 @@ export function EquipmentIcon({
   return (
     <svg
       className="pf-item-art"
+      data-item-art={"ink-" + slot + "-" + index}
       aria-hidden="true"
+      focusable="false"
       viewBox="0 0 28 28"
       fill={a.color}
       stroke={a.edge}
