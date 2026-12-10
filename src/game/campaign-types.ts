@@ -74,8 +74,9 @@ export const ITEMS = {
   ],
   hat: ["苔跳怪伪装帽", "反戴大贝壳帽", "走音小钟帽", "枫叶茶杯帽"],
 } as const;
+export const CLOVER_FORAGE_BONUS = 0.6;
 export const CHARM_EFFECTS = [
-  "旅途的第一枚纸签。",
+  `特产采集距离 +${CLOVER_FORAGE_BONUS} 米。`,
   "潮盾反弹时额外回 4 点体力。",
   "落地重击对敌额外造成 3 点伤害。",
   "佩戴时饮茶多回 6 点生命；永久觉醒后茶壶上限为 3。",

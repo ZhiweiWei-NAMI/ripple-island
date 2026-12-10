@@ -38,15 +38,21 @@ export class CourierEquipment{
  if(collar||bone.startsWith('cape')||bone.startsWith('lapel'))kind[i]=1;
  else if(bone==='bladeLeaf'||bone==='blade'&&p.getZ(i)>.24)kind[i]=2;}}
  }
- private mount(group:'hat'|'charm',id:number){const slot='moss.hero.gear.'+group,parent=this.owner.world.getObjectByName(slot);if(!parent)return;
- if(this.selected[group]===id)return;for(const [k,w]of this.objects)if(k.startsWith(group+':'))w.visible=false;
- if(id<0||group==='charm'&&this.selectedGear.overridesCharm(id))return;const key=group+':'+id;let mesh=this.objects.get(key);if(!mesh){mesh=new T.Mesh(group==='hat'?hat(id):charm(id),this.mats);mesh.name=slot+'.'+id;mesh.castShadow=true;mesh.receiveShadow=true;
+ // Preview and field use the very same cached mesh, material and head socket.
+ // A catalogue selection can instantiate an invisible hat without equipping it.
+ private piece(group:'hat'|'charm',id:number){const slot='moss.hero.gear.'+group,parent=this.owner.world.getObjectByName(slot);if(!parent||id<0||group==='charm'&&this.selectedGear.overridesCharm(id))return;
+ const key=group+':'+id;let mesh=this.objects.get(key);if(!mesh){mesh=new T.Mesh(group==='hat'?hat(id):charm(id),this.mats);mesh.name=slot+'.'+id;mesh.castShadow=true;mesh.receiveShadow=true;mesh.visible=false;
  if(group==='charm'){mesh.position.set(.018,-.060,.061);mesh.rotation.set(-.06,0,.09)}
- // The child's wide sewn hood has a 0.46 m half-width below the old hat socket;
- // seat the unchanged earned moss cap around the crown, keeping the face and hood mouth.
- if(group==='hat'&&id===0&&this.mesh&&gearSurfaces(this.mesh)?.kind==='labelled'){
-  mesh.position.set(0,.10,.014);mesh.scale.set(1.22,1,1.22);
- }parent.add(mesh);this.objects.set(key,mesh)}mesh.visible=true;}
+ if(group==='hat'&&this.mesh&&gearSurfaces(this.mesh)?.kind==='labelled'){
+  // The old moss fit is unchanged. Lift only the small bell's flared lip over
+  // the sewn hood; the bell shell and its original brass loop are not reshaped.
+  if(id===0){mesh.position.set(0,.10,.014);mesh.scale.set(1.22,1,1.22)}
+  if(id===2){mesh.position.set(0,.145,-.016);mesh.scale.set(1.40,1,1.39)}
+ }parent.add(mesh);this.objects.set(key,mesh)}return mesh;}
+ fittingHat(id:number){return Number.isInteger(id)&&id>=0&&id<4?this.piece('hat',id):undefined;}
+ private mount(group:'hat'|'charm',id:number){
+ if(this.selected[group]===id)return;for(const [k,w]of this.objects)if(k.startsWith(group+':'))w.visible=false;
+ const mesh=this.piece(group,id);if(mesh)mesh.visible=true;}
  update(eq:CachedSlots){if(this.selected.hat===eq.hat&&this.selected.charm===eq.charm&&this.selected.armor===eq.armor&&this.selected.weapon===eq.weapon)return;
  this.selectedGear.update(eq);this.mount('hat',eq.hat);this.mount('charm',eq.charm);
  if(this.original&&this.cols&&this.categories&&(eq.armor!==this.selected.armor||eq.weapon!==this.selected.weapon)){

@@ -1,3 +1,4 @@
+import { forageWalkway } from "./forage-reach.ts";
 import {dealtDamage,receivedDamage} from "./equipment-stats.ts";
 import { stampHealth } from './health-receipt.ts';
 import { chipFoeArmor, newFoeArmor } from "./foe-armor.ts";
@@ -65,6 +66,7 @@ import {
 } from "../islands/world.ts";
 import {
   OUTER,
+  CLOVER_FORAGE_BONUS,
   SKILLS,
   BOSS_NAMES,
   SKILL_NAMES,
@@ -777,11 +779,21 @@ export class CampaignGame extends MossGame {
         (p) =>
           !(p.kind === "puzzle" && j.island === "wind-lantern" &&
             (j.keys.length !== 5 || j.flags.includes("puzzle:wind-lantern"))) &&
-          !(p.kind === "resource" && j.gathered.includes(j.island)) &&
+          !(p.kind === "resource" && (j.gathered.includes(j.island) ||
+            j.equipment.charm === 0 && !forageWalkway(j.island,h,p,j.flags))) &&
           !(p.kind === "chest" && j.flags.includes("chest:" + j.island)),
       );
     arr.sort((a, b) => len(a, h) / a.reach - len(b, h) / b.reach);
-    return arr[0] || null;
+    if (arr.length) return arr[0];
+    // Only fall back to the longer gather reach: never steal another site's
+    // ordinary E/touch action or an active reader's page button.
+    if (j.equipment.charm !== 0 || !outer(j.island) || j.gathered.includes(j.island) ||
+        !h.grounded || j.transition || j.travel !== "foot") return null;
+    const r = siteOf(j.island, "resource");
+    if (!r) return null;
+    const d = len(h,r);
+    return d > r.reach && d <= r.reach+CLOVER_FORAGE_BONUS &&
+      forageWalkway(j.island,h,r,j.flags) && !keeperSpeech(this.state) ? r : null;
   }
   syncCtx() {
     const s = this.state;

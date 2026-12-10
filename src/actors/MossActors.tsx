@@ -1,3 +1,4 @@
+import {paintHatMirror} from './hat-mirror';
 import {FoeHitWhite} from './FoeHitWhite';
 import {skiffCatch} from '../scene/skiffCatch';
 import {SprintDust} from "../fx/SprintDust";
@@ -33,10 +34,11 @@ export function MossActors({runtime}:SceneProps){
   document.addEventListener('visibilitychange',visibility);
   return()=>{window.removeEventListener('blur',drop);document.removeEventListener('visibilitychange',visibility);};
  },[kit,runtime]);
- useFrame(({camera,scene,size})=>{const s=runtime.state,h=s.hero;kit.vendors.update(s);publishSpeakerScreen(s,kit.vendors.speakerAnchor(),camera,scene,size);
+ useFrame(({camera,scene,size,gl})=>{const s=runtime.state,h=s.hero;kit.vendors.update(s);publishSpeakerScreen(s,kit.vendors.speakerAnchor(),camera,scene,size);
   const landing=skiffCatch(s);
   if(landing){const visualHero={...h,y:landing.y};kit.hero.update({...s,hero:visualHero},visualHero);}else kit.hero.update(s,h);
   kit.dust.sync(s,kit.courier?.sprintFootfalls??null);if(s.journey)kit.gear.update(s.journey.equipment);kit.gear.action(s);
+  paintHatMirror(gl,kit.hero.world,kit.gear);
   const helm=h.locomotion==='helm',glide=h.locomotion==='glide';kit.hs.visible=!glide;
   const ySupport=helm||h.grounded?h.y:s.journey?.region==='land'?groundHeight(s.journey.island,h):0;kit.hs.position.set(h.x,ySupport+.011,h.z);const gap=Math.max(0,(landing?.y??h.y)-ySupport);
   kit.hs.scale.set(.64+gap*.08,1,.34+gap*.08);kit.hs.material.uniforms.uOpacity.value=.24/(1+gap*.73);

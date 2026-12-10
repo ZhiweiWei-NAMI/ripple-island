@@ -1,4 +1,4 @@
-import {ITEMS,NAMES,OUTER,RESOURCES,type ItemSlot,type Journey} from "../game/campaign-types.ts";
+import {CHARM_EFFECTS,ITEMS,NAMES,OUTER,RESOURCES,type ItemSlot,type Journey} from "../game/campaign-types.ts";
 import {recipe} from "../game/progression.ts";
 import {armorFactor,dealtDamage,receivedDamage,weaponFactor} from "../game/equipment-stats.ts";
 
@@ -7,7 +7,7 @@ export const gearLabels: Record<ItemSlot,string> = {weapon:"武器",armor:"护�
 export const gearTitle = (slot:ItemSlot,index:number) => ITEMS[slot][index] ?? (slot==="hat"?"未戴纸帽":"未装备");
 // Descriptions of the actual worn-item conditions, not promises of new effects.
 const charmEffect = [
- "纪念纸签。佩戴只换外观，没有数值加成。",
+ CHARM_EFFECTS[0]+"不能隔着障碍采集，产量不变。",
  "用潮盾反弹泡泡、风刃等飞行弹体时额外回 4 点体力；大音钟的环波和近战弹反不加这一项。",
  "破壳重击的基础伤害 +3，实际扣血仍按招式结算。",
  "佩戴时每口茶多回 6 点生命；另可永久觉醒到 3 口，摘下饰品不失去觉醒。",
