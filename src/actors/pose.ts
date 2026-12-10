@@ -4,6 +4,7 @@ import {fieldGrip,fieldPitch} from '../game/moss-field-cut.ts';
 import * as T from 'three';
 import type {Pawn,GameState} from '../game/contract';
 import {PaperRig,type P,p3,v3} from './PaperRig.ts';
+import {CourierHandoff,type CourierBand} from './courierHandoff.ts';
 import {ChildContact} from './courierChildContact.ts';import {HERO_SCALE} from './courier.ts';import {WARDEN_SCALE} from './warden.ts';
 const Y=new T.Vector3(0,1,0),X=new T.Vector3(1,0,0),ONE=new T.Vector3(0,0,1),TAU=Math.PI*2,RAD=Math.PI/180;
 const cl=(x:number,l=0,h=1)=>Math.min(h,Math.max(l,x)),sm=(x:number)=>{x=cl(x);return x*x*(3-2*x)},le=(a:number,b:number,t:number)=>a+(b-a)*t;
@@ -36,10 +37,11 @@ const center=(s:Side)=>new T.Vector3(sgn(s)*.15,.008,.045);
 type Foot={p:T.Vector3;start:T.Vector3;goal:T.Vector3;mode:'plant'|'swing'|'settle';yaw:number;lift:number;pitch:number;u0:number;age:number;initialLift:number;heel:boolean;serial:number};
 export class CourierPose{
  private ft:Record<Side,Foot>={} as Record<Side,Foot>;private epoch=-1;private tick=-1;private x=0;private z=0;private yaw=0;private phase=0;private speed=0;private walking=false;private prev='idle';private born=0;private hipBase:T.Vector3;private rollBase:T.Vector3;private lockedYaw=0;private bank=0;private heldEvent=-1;private heldYaw=0;private sitting=0;private suspension=0;private airborne=false;private airMix=0;private travel:'ground'|'helm'|'glide'='ground';private bladeRest:T.Vector3;private helm=0;private kite=0;private guardContact=-1000;private guardAction=-1;private guardEvent=-1;
- private child:ChildContact|null;
- constructor(public r:PaperRig){this.child=ChildContact.for(r);this.hipBase=base(r,'hips');this.rollBase=base(r,'roll');this.bladeRest=base(r,'blade');r.world.scale.setScalar(HERO_SCALE)}
+ private child:ChildContact|null;private handoff:CourierHandoff;
+ constructor(public r:PaperRig){this.child=ChildContact.for(r);this.handoff=new CourierHandoff(r);this.hipBase=base(r,'hips');this.rollBase=base(r,'roll');this.bladeRest=base(r,'blade');r.world.scale.setScalar(HERO_SCALE)}
  private neutral(a:Pawn,s:Side,yaw=this.yaw){const p=center(s).multiplyScalar(HERO_SCALE);p.z+=.085*this.sitting;return p.applyAxisAngle(Y,yaw).add(new T.Vector3(a.x,a.y-HERO_SCALE*.008,a.z))}
- private init(a:Pawn,S:GameState){
+ private init(a:Pawn,S:GameState,carry=false){
+  if(!carry)this.handoff.reset();
   this.x=a.x;this.z=a.z;this.epoch=S.epoch;this.yaw=a.yaw;this.phase=.02;this.walking=false;this.speed=0;this.prev='idle';this.tick=-1;this.bank=0;this.heldEvent=-1;this.sitting=0;this.suspension=this.airMix=this.helm=this.kite=0;this.airborne=false;this.travel='ground';this.guardContact=-1000;this.guardAction=-1;this.guardEvent=-1;
   for(const s of sides){const p=this.neutral(a,s);this.ft[s]={p,start:p.clone(),goal:p.clone(),mode:'plant',yaw:this.yaw,lift:0,pitch:0,u0:0,age:0,initialLift:0,heel:false,serial:0}}
  }
@@ -101,13 +103,19 @@ export class CourierPose{
   this.walking=moving;if(!Number.isFinite(this.phase))this.phase=ph0;
  }
  update(S:GameState,force=false){
-  const a=S.hero;if(this.epoch!==S.epoch||Math.hypot(a.x-this.x,a.z-this.z)>1.8)this.init(a,S);
+  const a=S.hero,change=Math.hypot(a.x-this.x,a.z-this.z);
+  if(this.epoch!==S.epoch||change>1.8){
+   // A real nearby take-off opens a new movement region but the camera and
+   // courier are continuous. A load/respawn or a jump across the map is not.
+   const carry=this.epoch>=0&&change<.42&&S.journey?.travel==='glide'&&
+    S.events.some(e=>e.kind==='glide-start'&&e.epoch===S.epoch&&S.tick-e.tick<9);
+   this.init(a,S,carry);
+  }
   if(this.tick===S.tick&&!force)return;const dt=this.tick<0?1/60:cl((S.tick-this.tick)/60,0,.10);this.tick=S.tick;
   const r=this.r,t=S.elapsed,v=a.phase,was=this.prev,dist=Math.hypot(a.x-this.x,a.z-this.z);this.x=a.x;this.z=a.z;
   // Optional v1 travel extension. Root altitude already *includes* the deck or glider height.
   const mode=(a as Pawn&{locomotion?:'ground'|'helm'|'glide'}).locomotion??'ground',helm=mode==='helm',glide=mode==='glide',vehicle=helm||glide,disembark=this.travel!=='ground'&&!vehicle;
   this.travel=mode;this.helm=le(this.helm,helm?1:0,1-Math.exp(-dt*18));this.kite=le(this.kite,glide?1:0,1-Math.exp(-dt*20));
-  r.b.blade.position.copy(this.bladeRest);
   if(was!==v)this.born=0;else this.born+=dt;this.prev=v;
   if(v==='dodge'&&was!=='dodge')this.lockedYaw=a.yaw;
   const desired=(v==='attack'?a.attackYaw:v==='dodge'?this.lockedYaw:a.yaw);const oldYaw=this.yaw;
@@ -139,6 +147,9 @@ export class CourierPose{
   this.sitting=v==='rest'?seat:Math.max(0,this.sitting-dt*5.5);
   const seated=this.sitting;
   const teaAge=S.tick-(a.drinkTick??-10000);const sip=!vehicle&&['idle','walk','rest'].includes(v)&&teaAge>=0&&teaAge<24?kc([[0,0],[6,.85],[9,1],[15,1],[23,0]],teaAge):0;
+  const gesture:CourierBand=vehicle?(helm?'helm':'glide'):v==='dead'||v==='hurt'||v==='dodge'||v==='attack'||v==='guard'||v==='charge'||v==='rest'?v:inAir?'air':sip>.001?'sip':'explore';
+  this.handoff.begin(gesture,dt,a.phaseT);
+  r.b.blade.position.copy(this.bladeRest);
   const walks=(v==='walk'||v==='idle'||v==='attack'||v==='rest'&&a.phaseT<28)&&dist>.00035&&a.grounded;
   this.airborne=inAir;
   if(helm){for(const s of sides){const g=sgn(s),f=this.ft[s];f.mode='plant';f.lift=0;f.pitch=0;f.heel=false;f.yaw=this.yaw;
@@ -194,9 +205,13 @@ export class CourierPose{
   }
   // Tail when moving +Z lifts toward -Z. Downward rear bone rotates about +X when trailing, hence inverted relative to the leg pitch.
   for(const s of ['capeShoulder','capeMid','capeTip','capeL','capeR'])r.b[s].rotation.x*=-1;
+  this.handoff.upper();
+  // Roll floor clearance sees the *actual blended* arm pose, not the target.
+  if(roll)this.handoff.wrists();
   r.world.updateMatrixWorld(true);
   if(roll||dead||inAir){
    for(const s of sides){const g=sgn(s);rot(r,'thigh'+s,-(79+13*g)*tuck-(30+g*13)*this.airMix+this.kite*(24+g*5),0,5*g*tuck+g*(5+9*this.kite)*this.airMix);rot(r,'shin'+s,(129+6*g)*tuck+(53+g*12)*this.airMix);rot(r,'boot'+s,-35*tuck-22*this.airMix)}
+   this.handoff.unloadedLegs();
    r.world.updateMatrixWorld(true);
    if(roll){let minimum=Infinity;for(const [n,margin] of [['head',.17],['hips',.11],['shinL',.07],['shinR',.07],['bootL',.09],['bootR',.09]] as [string,number][]){minimum=Math.min(minimum,point(r.b[n]).y-margin*HERO_SCALE)}
     const liftFix=Math.max(0,a.y-minimum,this.child?.floorLift(S)??0);r.b.roll.position.y+=liftFix/HERO_SCALE;r.world.updateMatrixWorld(true)}
@@ -281,6 +296,7 @@ export class CourierPose{
    const wr=localGrip.applyAxisAngle(Y,this.yaw).add(r.world.position).sub(palmOff),joint=r.b['hand'+s],orig=point(joint);
    chain(r,'arm'+s,'elbow'+s,'hand'+s,orig.lerp(wr,weight),new T.Vector3(g*(helm?.70:1),helm?-.40:.19,-.30).applyAxisAngle(Y,this.yaw));
    forceQ(joint,worldq(joint).slerp(q,weight));}}
+  if(!roll&&this.handoff.wrists())r.world.updateMatrixWorld(true);
   // The 6–11 tick damaging window uses the same signed sweep as the solver. No target seeking in this renderer.
   let bladeYaw=this.yaw-.50,elev=58,unfold=0,bladeBank=-.20;
   if(charging||heavy){const age=u*29,pointHeavy=heavyPoint??new T.Vector3(a.x+Math.sin(a.attackYaw)*.68,a.y+.055,a.z+Math.cos(a.attackYaw)*.68);
@@ -304,6 +320,7 @@ export class CourierPose{
    const bound=hand.worldToLocal(at);r.b.blade.position.lerp(bound,t);bladeYaw=this.yaw-2.63;elev=39;bladeBank=.82;
   }
   if(!roll){const ori=qy(bladeYaw).multiply(qx(-elev*RAD)).multiply(new T.Quaternion().setFromAxisAngle(ONE,bladeBank)).multiply(bladeRestToForward);forceQ(r.b.blade,ori)}else rot(r,'blade',-18,-36,-17);
+  this.handoff.weapon();
   r.hit.value=cl(a.hitFlash/.12);r.brk.value=0;r.world.updateMatrixWorld(true);
   r.world.userData.motion={phase:v,gait:mod(this.phase),heading:this.yaw,feet:sides.map(s=>({side:s,mode:inAir?'flight':helm?'deck':this.ft[s].mode,patch:this.ft[s].heel?'heel':'toe',ordinal:this.ft[s].serial,expected:p3(this.ft[s].p),lift:this.ft[s].lift})),fold:unfold,seated,sip,locomotion:mode};
  }
