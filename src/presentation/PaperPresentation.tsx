@@ -8,6 +8,7 @@ import {
   outerSealCount,
 } from "./asset-preferences";
 import { AssetBook } from "./AssetBook";
+import { OpeningCover } from "./OpeningCover";
 import { fieldFaceLabel, learnedAction } from "./learned-action";
 import {
   useCallback,
@@ -62,6 +63,7 @@ import { tuneName, type PresentationMachine } from "./models";
 import "./field.css";
 import "./quest-layout.css";
 import "./thumb-deck.css";
+import "./island-paper-ui.css";
 import {QuestBook,TaskCard,DesktopField,TouchField} from "./QuestPanels";
 import {WalkNotes,objective,type Side} from "./quest";
 import {clearTrail,setTrail} from "./trail-link";
@@ -273,6 +275,7 @@ export function PaperPresentation({
     m?.pause();
   };
   const openPack=()=>{packFromField.current=true;pausePage("gear");};
+  const illustratedOpening = v.panel === "title" && !art.unlocked;
   const dialog = useDeckFocus(!playing, [v.panel, page].join("/"));
   useEffect(() => {
     const mq = matchMedia("(pointer: coarse)"),
@@ -663,7 +666,7 @@ task={currentGoal&&<TaskCard goal={currentGoal} input={input} on={questView.ligh
             (ctx?.id==="puzzle-1" || ctx?.id==="puzzle-2" || ctx?.id==="puzzle-3")}/>} />
       )}
       {!playing && (
-        <div className="pf-veil">
+        <div className={illustratedOpening ? "pf-veil ripple-launch-veil" : "pf-veil"}>
           <section
             ref={dialog}
             role="dialog"
@@ -671,18 +674,28 @@ task={currentGoal&&<TaskCard goal={currentGoal} input={input} on={questView.ligh
             aria-labelledby="pf-menu-title"
             tabIndex={-1}
             className={
+              illustratedOpening ? "ripple-launch" :
               "pf-sheet " + (v.panel==="pause"&&page==="gear"?"pack-sheet ":"") +
               (v.panel === "title"
                 ? "pf-cover" + (art.unlocked ? " pf-cover-gallery" : "")
                 : "")
             }
           >
-            <div className="pf-stamp">
+            {!illustratedOpening && <div className="pf-stamp">
               <span />
               <Icon name="compass" />
               <span />
-            </div>
-            {v.panel === "title" && (
+            </div>}
+            {illustratedOpening && (
+              <OpeningCover
+                ready={!!m && !v.loading}
+                label={v.loading ? "海风将至…" : v.resumed ? "继续游记" : "踏上旅途"}
+                stopover={v.resumed && j ? { island: title, room, seals: sealCount, total: OUTER.length } : undefined}
+                depart={start}
+                guide={guide}
+              />
+            )}
+            {v.panel === "title" && !illustratedOpening && (
               <>
                 <div className="pf-cover-layout">
                   <div className="pf-cover-lead">

@@ -1,0 +1,377 @@
+/* Ripple's island stationery. Only the in-game DOM gets this skin.
+   The renderer, binding targets, anchor geometry and danger effects stay put.
+   warm milk > soft shelf green > butter for primary actions; coral stays stateful. */
+.pf-stage {
+  --is-paper: #fff6dd;
+  --is-paper-top: #fffbee;
+  --is-paper-low: #f4ead0;
+  --is-ink: #344943;
+  --is-muted: #52685e;
+  --is-seam: #b7b49a;
+  --is-edge: #9cae91;
+  --is-mint-wash: #e3efdb;
+  --is-mint: #b8ddbc;
+  --is-lagoon: #c6e7e3;
+  --is-lagoon-edge: #83aba4;
+  --is-butter: #f6d477;
+  --is-butter-light: #f8e5a2;
+  --is-butter-edge: #be9f64;
+  --is-print: "Kaiti SC", "KaiTi", "Noto Serif CJK SC", "Songti SC", serif;
+}
+
+/* Two large readable fields where attention belongs; the other things are
+   little dock tags, not one long account toolbar. */
+.pf-stage .pf-overlay :is(.pf-vitals,.pf-tools,.pf-walk,.pf-mini) {
+  color: var(--is-ink);
+  background: var(--is-paper);
+  border-color: var(--is-seam);
+  border-radius: 14px 17px 13px 15px / 13px 15px 14px 12px;
+  box-shadow: 0 2px 0 #415f554f, 0 2px 4px #29453825;
+}
+.pf-stage .pf-overlay .pf-vitals {
+  background: #fcf6df;
+  border-color: #b4b395;
+  box-shadow: inset 0 -2px 0 #e5d7ad, 0 2px 0 #48645457;
+}
+.pf-stage .pf-place > svg {
+  color: #4b745f;
+  background: #e2efcf;
+  padding: 3px;
+  border-radius: 8px 10px 7px 9px;
+}
+.pf-stage .pf-place strong {
+  color: #344c43;
+  font-family: var(--is-print);
+  font-weight: 780;
+  letter-spacing: .035em;
+}
+.pf-stage .pf-place span { color: var(--is-muted); }
+.pf-stage .pf-vitals .pf-meter-row > b { color: #36564b; }
+.pf-stage .pf-overlay .pf-meter-row > i { background: #e6e5cf; border-color: #aaac8e; }
+.pf-stage .pf-overlay .pf-meter-row.pf-hp s { background: #b46255; }
+.pf-stage .pf-overlay .pf-meter-row.pf-sp s { background: #507c64; }
+/* The independently authored low-SP refusal still wins on the same gauge.
+   This does not invent an event or add another flash path. */
+.pf-stage:has(> .pf-stamina-denial[data-stamina-denial]) .pf-meter-row.pf-sp > b { color: #a13f2a; }
+
+.pf-stage .pf-overlay :is(.pf-note,.pf-note.pf-notice,.pf-near) {
+  color: #40594f;
+  background: #f8eed3;
+  border-color: #afac8b;
+  box-shadow: 0 2px 0 #495e4c49;
+  border-radius: 12px 11px 12px 10px;
+}
+.pf-stage .pf-overlay .pf-note.pf-notice { background: #e4edd7; border-color: #a1b38f; }
+.pf-stage .pf-overlay .pf-near { background: var(--is-paper-top); }
+.pf-stage .pf-overlay .pf-near .pf-near-hand {
+  color: #456757;
+  background: #e3edd5;
+  border-color: #b8c3a6;
+}
+.pf-stage .pf-overlay .pf-mini {
+  background: var(--is-lagoon);
+  border-color: var(--is-lagoon-edge);
+  border-radius: 12px 15px 12px 13px;
+}
+.pf-stage .pf-overlay .pf-mini:hover,
+.pf-stage .pf-overlay .pf-tools button:hover:enabled { background: #e1edd1; }
+.pf-stage .pf-overlay .pf-money { color: #445c52; border-color: #b1b69e !important; }
+.pf-stage .pf-overlay .pf-money svg { color: #417b73; }
+.pf-stage .pf-overlay :is(.pf-pack-shortcut,.pf-tools .pf-tea[aria-disabled="true"]) { color: #475d50; }
+.pf-stage .pf-overlay .pf-course-caption {
+  background: #e0eee0;
+  color: #3b6256;
+  border-color: #a0b8a3;
+}
+.pf-stage .pf-overlay .pf-course-caption b { color: #365748; }
+
+/* Touch remains transparent outside the existing thumb shapes. The central
+   attack cookie gets butter; the three satellites are quieter paper caps. */
+.pf-stage .q-touch .pf-face {
+  --cap: var(--is-paper);
+  --cap-edge: #aeb79b;
+  --cap-shadow: #acb497;
+  color: #36554a;
+  background: var(--cap);
+  border-color: var(--cap-edge);
+  box-shadow: 0 2px 0 var(--cap-shadow), 0 3px 5px #23423546;
+}
+.pf-stage .q-touch .pf-attack { --cap: #f8dc83; --cap-edge: #bfa872; --cap-shadow: #a68b5e; color: #494c31; }
+.pf-stage .q-touch .pf-dodge { --cap: #e6f0d9; --cap-edge: #9eb692; --cap-shadow: #809c78; }
+.pf-stage .q-touch .pf-guard { --cap: #dbefe8; --cap-edge: #9db9af; --cap-shadow: #83a69c; }
+.pf-stage .q-touch .pf-interact { --cap: #fcf0d9; --cap-edge: #b9b898; }
+.pf-stage .q-touch .pf-face > svg { filter: none; }
+.pf-stage .q-touch .pf-face-name { text-shadow: none; }
+.pf-stage .q-touch .pf-face[data-enabled="0"],
+.pf-stage .q-touch .pf-face[data-locked="1"] {
+  color: #516b5f;
+  background: #e9ebdc;
+  border-color: #9aaca0;
+  box-shadow: 0 1px 0 #687f6d94;
+}
+.pf-stage .q-touch .pf-face[data-locked="1"] { border-style: dashed; }
+.pf-stage .q-touch .pf-lock-stamp {
+  color: #506a5d;
+  background: #f3ebd1;
+  border-color: #a5b394;
+}
+.pf-stage .q-touch .pf-face[data-enabled="1"]:hover:not([data-pressed]):not([data-held]) {
+  background: var(--cap);
+  color: #36554a;
+  border-color: var(--cap-edge);
+}
+.pf-stage .q-touch .pf-face[data-enabled="1"]:is(.pf-interact,.pf-guard[data-commit]) {
+  background: #e3ecd6;
+  border-color: #91ab8e;
+}
+.pf-stage .q-touch .pf-face[data-pressed="1"],
+.pf-stage .q-touch .pf-face[data-held="1"] {
+  color: #314b40;
+  background: #e3ebb2;
+  border-color: #8aa17a;
+  box-shadow: inset 0 0 0 2px #f8f3cc, 0 0 0 2px #a9c89c97;
+}
+.pf-stage .q-touch .pf-attack[data-charging] { background: #3f614f; color: #fff8df; }
+.pf-stage .q-touch .pf-face[data-needs-stamina] > .pf-effort-hint {
+  color: #6b3727; background: #ffe2c7; border-color: #cf8a71;
+}
+.pf-stage .q-touch .pf-stick,
+.pf-stage .q-touch .pf-stick[data-dragging="1"] {
+  background: #b0c6a629;
+  border-color: #fff9dfcc;
+  box-shadow: 0 0 0 1px #3e6359, inset 0 0 0 2px #ebf0d241;
+}
+.pf-stage .q-touch .pf-stick[data-dragging="1"] { background: #b4d3a847; }
+.pf-stage .q-touch .pf-thumb {
+  background: #e9f0d6;
+  border-color: #59796a;
+  box-shadow: 0 0 0 1px #fff9e5;
+}
+.pf-stage .q-touch .pf-tools :is(.pf-money,.pf-pause) {
+  color: #3c5a4f;
+  background: #fcf3db;
+  border-color: #adb195 !important;
+  border-radius: 11px 12px 10px 11px;
+  box-shadow: 0 2px 0 #46625458;
+}
+.pf-stage .q-touch .pf-tools :is(.pf-tea,.pf-pack-shortcut) {
+  color: #36594d;
+  background: transparent;
+}
+.pf-stage .q-touch .pf-tools :is(.pf-tea,.pf-pack-shortcut):hover { background: transparent; }
+.pf-stage .q-touch .pf-tea:before,
+.pf-stage .q-touch .pf-pack-shortcut:before {
+  background: #fcf3db;
+  border-color: #acb396;
+  border-radius: 10px 12px 8px 9px;
+  box-shadow: 0 2px 0 #4565585e;
+}
+.pf-stage .q-touch .pf-tea > svg { color: #896435; }
+.pf-stage .q-touch .pf-tools .pf-pack-shortcut svg { color: #4d775b; }
+.pf-stage .q-touch .pf-tea-count {
+  color: #526245;
+  border-color: #c7c9a3;
+  background: #f2edcf;
+}
+
+.pf-stage .q-desktop :is(.pf-faces,.pf-walk) {
+  background: #fbf2d9;
+  border-color: #a5b29a;
+  color: #3d594e;
+  border-radius: 13px 15px 12px 13px;
+}
+.pf-stage .q-desktop .pf-face { color: #3b5a4e; border-color: #b6bc9d; }
+.pf-stage .q-desktop .pf-face[data-enabled="0"] { color: #566b60; }
+.pf-stage .q-desktop .pf-face small { color: #52685e; }
+.pf-stage .q-desktop .pf-face[data-pressed="1"],
+.pf-stage .q-desktop .pf-face[data-held="1"],
+.pf-stage .q-desktop .pf-face[data-enabled="1"]:hover {
+  background: #dce7c2; color: #354c3e; border-color: #9eaf89;
+}
+.pf-stage .q-desktop kbd {
+  color: #3d5a4b; background: #e6ecd3; border-color: #aebaa1; box-shadow: 0 1px 0 #adb39a;
+}
+
+/* A postcard-style task plate. Leave x/y, the compact state geometry and the
+   manually placed controls exactly as authored and tested. */
+.pf-stage .pf-overlay .q-task {
+  color: var(--is-ink);
+  background: var(--is-paper-top);
+  border-color: #bfc4a8;
+  border-left-color: #86ac88;
+  border-radius: 12px 15px 13px 10px;
+  box-shadow: 0 2px 0 #49665363, inset 0 -2px 0 #e9dfbd;
+}
+.pf-stage .q-task-line { color: #4c6b59; }
+.pf-stage .q-task strong { color: #2f5347; font-weight: 770; }
+.pf-stage .q-task-instruction { color: #53675c; }
+.pf-stage .q-seed { color: #477f62; }
+.pf-stage .q-toggle { color: #3b6551; background: #e4eed7; border-color: #bdc9ad; border-radius: 7px; }
+.pf-stage .q-toggle.q-off { color: #625b45; background: #f4ebd0; border-color: #d4c7a1; }
+.pf-stage .q-task .q-log-open { color: #3b6b61; background: #daebe1; border-left-color: #bfd1bc; }
+.pf-stage .q-task button:hover { background: #efebc9; }
+.pf-stage .q-task .q-log-open:hover { background: #c8e5dd; }
+.pf-stage .q-task button:focus-visible { outline-color: #926b39; }
+
+/* This is the pause log, not the title or start/guide page owned separately. */
+.pf-stage:is([data-panel="pause"],[data-panel="diary"]) > .pf-veil { background: #374e3e48; }
+.pf-stage:is([data-panel="pause"],[data-panel="diary"]) .pf-sheet {
+  color: var(--is-ink);
+  background: var(--is-paper);
+  border: 1px solid #b8b198;
+  border-radius: 21px 25px 19px 23px;
+  box-shadow: inset 0 3px 0 #fffbe9, inset 0 -3px 0 #e9dab1, 0 4px 0 #5e6d5680, 0 9px 20px #23382c32;
+}
+.pf-stage:is([data-panel="pause"],[data-panel="diary"]) .pf-sheet h2 {
+  color: #35564b;
+  font-family: var(--is-print);
+  font-weight: 775;
+  letter-spacing: .055em;
+}
+.pf-stage:is([data-panel="pause"],[data-panel="diary"]) .pf-stamp {
+  color: #639073;
+}
+.pf-stage:is([data-panel="pause"],[data-panel="diary"]) .pf-stamp span { background: #b2c3a1; }
+.pf-stage:is([data-panel="pause"],[data-panel="diary"]) .pf-sheet button:not(:disabled):hover { filter: none; }
+.pf-stage:is([data-panel="pause"],[data-panel="diary"]) .pf-sheet :is(.pf-command-grid,.pf-tabs,.pf-confirm) > button {
+  background: #edf0d9; border-color: #afbea1; color: #3c6250; border-radius: 11px 9px 11px 10px;
+}
+.pf-stage:is([data-panel="pause"],[data-panel="diary"]) .pf-sheet .pf-primary {
+  background: var(--is-butter-light);
+  color: #465238;
+  border-color: #bdb181;
+  border-bottom-color: #b49a67;
+  border-radius: 13px 12px 15px 11px;
+  box-shadow: inset 0 2px 0 #ffefb4;
+}
+.pf-stage:is([data-panel="pause"],[data-panel="diary"]) .pf-primary span { color: #7b6a46; }
+.pf-stage:is([data-panel="pause"],[data-panel="diary"]) .pf-sheet .pf-primary:hover:enabled { background: var(--is-butter); }
+.pf-stage:is([data-panel="pause"],[data-panel="diary"]) .pf-sheet button[aria-pressed="true"]:not(.pack-tile) {
+  background: #f5e4ab; border-color: #baa774; color: #4f5940;
+}
+.pf-stage .q-book :is(.q-live,.q-itinerary span) {
+  color: #3f6454; border-radius: 11px 9px 12px 8px; background: #e6edd4;
+}
+.pf-stage .q-book .q-itinerary .q-sealed { background: #cde5cf; }
+.pf-stage .q-view-setting button { color: #3b6a5f; background: #deece4; border-color: #a6c3ae; border-radius: 10px; }
+.pf-stage .q-view-setting small { color: #576c5d; }
+.pf-stage.pf-touch:is([data-panel="pause"],[data-panel="diary"]) .pf-sheet :is(.pf-primary,.pf-back,.pf-small-link,.pf-command-grid > button,.pack-use) {
+  min-height: 44px;
+}
+
+/* Item-list rows read as paper labels. A folded card, not a grid of metal
+   inventory boxes, holds the selected gear and the original item artwork. */
+.pf-stage .pack-sheet :is(.pack-close,.pack-tabs button) {
+  background: #e8eed8;
+  border-color: #adbea1;
+  color: #426654;
+  border-radius: 11px 12px 9px 10px;
+  box-shadow: 0 1px 0 #d7d7ae;
+}
+.pf-stage .pack-sheet .pack-tabs button[aria-pressed="true"] {
+  background: #f7e6ab; border-color: #bfa777; color: #4e5638;
+}
+.pf-stage .pack-sheet :is(.pack-tile,.gear-option) {
+  color: #396052;
+  background: #fbf5e0;
+  border-color: #bec6ad;
+  border-radius: 10px 12px 9px 11px;
+}
+.pf-stage .pack-sheet .pack-tile[aria-pressed="true"],
+.pf-stage .pack-sheet .gear-option[aria-pressed="true"] {
+  background: #e1eed7;
+  border-color: #8dad90;
+  outline-color: #8dad90;
+}
+.pf-stage .pack-sheet :is(.pack-art,.pack-detail-art) {
+  color: #4d7c66;
+  background: #e7efd9;
+  border-color: #bdcbb1;
+  border-radius: 9px 10px 8px 10px;
+}
+.pf-stage .pack-sheet :is(.pack-detail,.gear-work-card) {
+  color: #365b4e;
+  background: #fffae9;
+  border-color: #bdc3a7;
+  border-radius: 15px 17px 12px 14px;
+  box-shadow: inset 0 -2px 0 #e9dfbf;
+}
+.pf-stage .pack-sheet .gear-catalog { background: #ecedda; border-color: #bec8ae; border-radius: 13px; }
+.pf-stage .pack-sheet .gear-pair > div { background: #edf0d8; border-color: #c4cab0; }
+.pf-stage .pack-sheet .gear-pair > .gear-target { background: #f4e8ba; border-color: #c6b98c; }
+.pf-stage .pack-sheet :is(.pack-use,.gear-actions button):not(:disabled) {
+  color: #43634d; background: #e0ecd0; border-color: #a4b894; border-radius: 10px 12px 10px 11px;
+}
+.pf-stage .pack-sheet :is(.pack-use,.gear-actions button):not(:disabled):hover { background: #ccdfbb; }
+
+/* Speaker names remain their own accent; the original anchors/page events
+   and transient page-turn stays. No moving drop-shadow or endless badge bob. */
+.pf-stage .ri-npc-talk,
+.pf-stage .ri-npc-ready { filter: none; }
+.pf-stage .ri-npc-talk .ri-npc-card {
+  color: var(--is-ink);
+  background: #fff7df;
+  border-color: #b2ae8a;
+  border-radius: 18px 25px 20px 19px / 19px 19px 18px 22px;
+  box-shadow: inset 0 -3px 0 #ebdbad, 0 2px 1px #463f2b3a;
+}
+.pf-stage .ri-npc-talk .ri-npc-label {
+  background: #e4eed6;
+  color: #395c4c;
+  border-color: #aabd9b;
+  box-shadow: 0 1px 0 #9daf8b;
+  font-family: var(--is-print);
+}
+.pf-stage .ri-npc-talk .ri-npc-label svg { color: var(--speaker-ink); }
+.pf-stage .ri-npc-talk .ri-npc-line { color: #40574b; }
+.pf-stage .ri-npc-talk .ri-npc-step { color: #5c6d56; }
+.pf-stage .ri-npc-talk .ri-npc-tail,
+.pf-stage .ri-npc-talk[data-side="below"] .ri-npc-tail { background: #b4af8a; }
+.pf-stage .ri-npc-talk .ri-npc-tail:after,
+.pf-stage .ri-npc-talk[data-side="below"] .ri-npc-tail:after { background: #f7ebc5; }
+.pf-stage .ri-npc-talk :is(.ri-npc-turn,.ri-npc-exit) { color: #4d6d59; }
+.pf-stage .ri-npc-talk :is(.ri-npc-turn,.ri-npc-exit):hover { background: #ecedd0; }
+.pf-stage .ri-npc-ready:not([hidden]) span {
+  animation: none;
+  color: #5a583b;
+  background: #f8e7a7;
+  border-color: #ac9e72;
+  box-shadow: inset 0 -2px 0 #e4d29a, 0 1px 0 #807e5f67;
+}
+.pf-stage .ri-npc-ready span:after { border-top-color: #a79869; }
+
+.pf-stage[data-panel="playing"] .pf-overlay button:focus-visible,
+.pf-stage[data-panel="playing"] .ri-npc-talk button:focus-visible,
+.pf-stage:is([data-panel="pause"],[data-panel="diary"]) .pf-sheet :is(button,summary,textarea,input,select):focus-visible {
+  outline: 3px solid #765435;
+  outline-offset: 2px;
+}
+.pf-stage[data-panel="playing"] .pf-overlay button:focus-visible,
+.pf-stage[data-panel="playing"] .ri-npc-talk button:focus-visible { outline-offset: -3px; }
+.pf-stage .ri-npc-talk[data-mark="shell"] .ri-npc-label { background: #e1ebc9; border-color: #a8ba91; }
+.pf-stage .ri-npc-talk:is([data-mark="reed"],[data-mark="bell"]) .ri-npc-label {
+  background: #d9ebe3; border-color: #a8c2b6;
+}
+
+/* A short phone still gets a visible way back from an ordinary long journal.
+   Its own list remains the sole scroll surface; no new modal, callback or hit zone. */
+.pf-stage.pf-touch[data-panel="pause"] .pf-sheet:has(.q-book) {
+  scroll-padding-bottom: 50px;
+}
+.pf-stage.pf-touch[data-panel="pause"] .pf-sheet:has(.q-book) > .pf-primary {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+}
+
+/* A real pickup reads like a little printed receipt, not a separate gold HUD.
+   Its renderer, timing, count, and accessibility announcement are untouched. */
+.pf-stage .pf-loot-receipt {
+  color: #385e50;
+  background: #f2efd5;
+  border-color: #aebd98;
+  border-radius: 11px 14px 10px 12px;
+  box-shadow: 0 2px 0 #54725b70;
+}
+.pf-stage .pf-loot-label { color: #536c53; border-right-color: #afbe9d; }
+.pf-stage .pf-loot-piece b { color: #355f4b; }
