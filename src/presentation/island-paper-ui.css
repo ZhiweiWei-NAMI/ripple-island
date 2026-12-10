@@ -16,6 +16,8 @@
   --is-butter: #ffdb7b;
   --is-butter-light: #ffeab0;
   --is-butter-edge: #be9f64;
+  --is-hud-rim: #8c6d46;
+  --is-hud-layer: 0 3px 0 rgba(92, 68, 42, .28);
   --is-print: "Kaiti SC", "KaiTi", "Noto Serif CJK SC", "Songti SC", serif;
 }
 
@@ -190,6 +192,18 @@
 }
 .pf-stage .q-desktop kbd {
   color: #3d5a4b; background: #e6ecd3; border-color: #aebaa1; box-shadow: 0 1px 0 #adb39a;
+}
+
+/* The map and desktop strips are separate pieces of card. On touch only
+   the pause key gets this edge, not the transparent toolbar or its hit area. */
+.pf-stage .pf-overlay .pf-mini,
+.pf-stage .q-desktop :is(.pf-tools,.pf-walk) {
+  border-color: var(--is-hud-rim);
+  box-shadow: var(--is-hud-layer), 0 2px 4px #29453825;
+}
+.pf-stage .q-touch .pf-tools .pf-pause {
+  border-color: var(--is-hud-rim) !important;
+  box-shadow: var(--is-hud-layer);
 }
 
 /* A postcard-style task plate. Leave x/y, the compact state geometry and the

@@ -396,6 +396,8 @@ export function PaperPresentation({
     const state=m.game.state;
     const before=state.events.at(-1)?.id ?? -1;
     const ok = m.game.command(op, id, slot);
+    if (!ok && (op==="craft" || op==="equip" || op==="hat" || op==="awaken" || op==="postcard"))
+      m.audio.playUiDeny(state);
     const gearOp=op==="equip"||op==="hat";
     const changed=ok&&gearOp&&!!equipmentAfter(state,before);
     paint((n) => n + 1);

@@ -33,7 +33,7 @@ export interface PresentationMachine {
     messageUntil?: number;
   };
   keys: InputPort;
-  audio: { unlock(): unknown; setMuted(v: boolean): unknown; playPackMenu(k:PackMenuVoice,tick:number):void; playVoyagePaper(edge:VoyageEdge,live:GameState):void; playQuestDone(receipt:QuestDoneSound,live:GameState):void; playQuestPing(s:GameState,kind:"on"|"off"|"route"):void; playNpcInk(s:GameState,line:KeeperSpeech,visible:number):void };
+  audio: { unlock(): unknown; setMuted(v: boolean): unknown; playPackMenu(k:PackMenuVoice,tick:number):void; playUiDeny(s:GameState):void; playVoyagePaper(edge:VoyageEdge,live:GameState):void; playQuestDone(receipt:QuestDoneSound,live:GameState):void; playQuestPing(s:GameState,kind:"on"|"off"|"route"):void; playNpcInk(s:GameState,line:KeeperSpeech,visible:number):void };
   start(): unknown;
   pause(): unknown;
   store(): Promise<unknown>;

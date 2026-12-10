@@ -46,4 +46,8 @@ test("paper transitions emit exactly one suitable cue, save dialogs and a stable
  assert.deepEqual(voyageEdge(c,h),{sheet:"chart",stage:"close"});assert.deepEqual(voyageEdge(idle,p),{sheet:"postcard",stage:"open"});
  assert.equal(voyageEdge(p,p),null);assert.deepEqual(voyageEdge(p,idle),{sheet:"postcard",stage:"close"});
  assert.equal(voyageEdge(d,h),null);assert.equal(voyageEdge(h,d),null);
+ const bag=voyageSurface("pause","gear");assert.equal(bag,"pack");
+ assert.equal(voyageEdge(idle,bag),null);assert.equal(voyageEdge(h,bag),null);assert.equal(voyageEdge(bag,bag),null);
+ assert.deepEqual(voyageEdge(bag,idle),{sheet:"pack",stage:"close"});
+ assert.deepEqual(voyageEdge(bag,h),{sheet:"pack",stage:"close"});assert.equal(voyageEdge(bag,d),null);
 });

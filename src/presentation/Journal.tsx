@@ -20,6 +20,7 @@ export function SaveJournal({
 }) {
   const chooser = useRef<HTMLInputElement>(null),
     selection = useRef(0),
+    repeatingCheck = useRef(false),
     [pending, setPending] = useState<Pending | null>(null),
     [paste, setPaste] = useState(false),
     [code, setCode] = useState(""),
@@ -30,12 +31,16 @@ export function SaveJournal({
     setPending(null);
     return request;
   };
-  const preview = (raw: string, name: string, request: number) => {
+  const reject = (message: string, audible = true) => {
+    if (audible) m.audio.playUiDeny(m.game.state);
+    feedback(message);
+  };
+  const preview = (raw: string, name: string, request: number, audible = true) => {
     if (request !== selection.current) return;
     const d = parseDiary(raw);
     if (!d || (m.game.state.journey ? d.version !== 2 : d.version !== 1)) {
       setPending(null);
-      feedback("游记格式或数据不正确。当前进度没有改变。");
+      reject("游记格式或数据不正确。当前进度没有改变。", audible);
       return;
     }
     setPending({ data: d, name, request });
@@ -49,7 +54,7 @@ export function SaveJournal({
     // A new selection supersedes the old preview even if it cannot be read.
     const request = invalidatePreview();
     if (f.size > 1024 * 1024) {
-      feedback("文件过大。当前进度没有改变。");
+      reject("文件过大。当前进度没有改变。");
       return;
     }
     feedback("");
@@ -141,7 +146,10 @@ export function SaveJournal({
           </button>{" "}
           <button
             disabled={busy || !code.trim()}
-            onClick={() => preview(code, "粘贴的游记码", invalidatePreview())}
+            onKeyDown={e => { if (e.key === "Enter") repeatingCheck.current = e.repeat; }}
+            onKeyUp={() => { repeatingCheck.current = false; }}
+            onBlur={() => { repeatingCheck.current = false; }}
+            onClick={e => preview(code, "粘贴的游记码", invalidatePreview(), e.detail !== 0 || !repeatingCheck.current)}
           >
             核对游记码
           </button>
