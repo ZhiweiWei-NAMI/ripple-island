@@ -1,41 +1,47 @@
 {
   "schema": "ripple.asset-manifest.v1",
   "id": "shell-folding-stair",
-  "assetCode": "A082",
-  "elementCode": "E18",
-  "taskNumber": "41",
-  "displayName": "贝壳折梯",
+  "code": "A082-E18",
+  "displayName": "月贝贝壳折梯",
   "island": "moon-shell",
-  "category": "environment-mechanism",
-  "owner": "gemini-collaborator",
-  "license": "Apache-2.0 (100% original procedural TypeScript/Three.js papercraft geometry and 6-joint accordion stair kinematics; zero external textures, meshes, or reference pixels embedded)",
-  "sourceUrl": "src/islands/moon-shell/assets/environment/shell-folding-stair",
+  "category": "environment",
+  "owner": "gemini-task-41",
+  "license": "Apache-2.0 (100% original procedural TypeScript/Three.js papercraft SkinnedMesh geometry; zero external textures, meshes, or reference pixels embedded)",
+  "sourceUrl": "https://github.com/ZhiweiWei-NAMI/ripple-island/tree/main/src/islands/moon-shell/assets/environment/shell-folding-stair",
   "designReferences": [
     "docs/asset-assignments-65-zh.md#task-41-A082",
     "docs/visual-production-spec-v2.1-zh.md",
-    "docs/webgl-contract.md",
+    "docs/webgl-asset-production-zh.md",
     "docs/world-plans/moon-shell.design.json#folded-back-stairs",
-    "assets/concept/05-six-location-studies.png (top-center Moon-Shell Island iridescent pearl/coral scallop shell & honey-gold terraced steps; palette/silhouette study only)"
+    "src/scene/CampaignScene.tsx#StateMechanism-moon-shell",
+    "assets/concept/05-six-location-studies.png (top-center Moon Shell sandstone terrace stair & fluted nacre shell study only; not embedded)"
   ],
-  "verificationStatus": "local-webgl2-headless-rendered-and-audited-awaiting-integration",
-  "triangles": 526,
-  "bones": 8,
-  "materials": 2,
-  "meshes": 7,
-  "drawCalls": 14,
-  "runtimeBytes": 19807,
+  "verificationStatus": "verified-single-skinnedmesh-headless-webgl2-renders-and-navigation-proxy",
+  "triangles": 839,
+  "bones": 16,
+  "materials": 3,
+  "meshes": 1,
+  "drawCalls": 3,
+  "runtimeBytes": 21942,
   "states": [
-    "folded",
-    "deployed"
+    "folded-up",
+    "unfolded-down"
+  ],
+  "clips": [
+    "folded-up",
+    "unfolded-down",
+    "accordion-unfold"
   ],
   "sockets": [
-    "groundBottom",
-    "topLanding",
-    "hingeBase",
-    "midStep"
+    "ground",
+    "bottomLanding",
+    "topTerrace",
+    "latchHandle",
+    "midStairFold",
+    "bottomStepEdge"
   ],
   "boundaryNotes": {
-    "mechanism": "8-bone Moon-Shell Echo-Cave folding papercraft stair prop anchored at topLandingY=1.50m (radiating pearl/coral/lilac scallop-ribbed terrace, upright pleated seashell backrest + nacre pearl emblem, paired shell-ear guard pillars, ivory hinge pin, and 6 serially-hinged double-layer cardstock Z-accordion stair segments stair_seg_1..6 with pearl-white horizontal treads #F7EFE2, coral-nacre risers #E6C6B8, telescoping scalloped wing guards, and #FAF6EE cut edges). Supports setStairState('folded'|'deployed'), setDeployProgress(0..1), and update(dtSec) with minWorldY >= 0.0000m across all 0..1 progress values.",
-    "navigationSeparation": "Read-only getNavigationProxy() exposes traversable boolean (true when deployProgress >= 0.995, false when folded), bottomFootWorldY (0.000m when deployed), slopeAngleDeg, corridorWidthMeters, and rampSegmentLocal endpoints without embedding rigidbody physics or global state side effects."
+    "motion": "Single-SkinnedMesh 16-bone Moon Shell origami mechanism featuring a 0.96 m honey-gold sandstone cliff pedestal (#D8B074 / #B58D58) with fluted pearl-shell dorsal rib shoulders, a rotating side shell latch lever, and a 12-hinge 6-step mother-of-pearl accordion staircase (#F2E4CB / #DEC3A2) trimmed with #FAF6EE lateral triangular origami bellows pleats (0.16 m step rise x 6 = 0.96 m total rise).",
+    "navigationRule": "Supports 'folded-up' (lever raised, 6 accordion steps folded tight against the upper cliff notch in a fluted scallop-back fan, passable: false) and 'unfolded-down' (lever pulled down, 6 steps unfolded step-by-step down to y=0 connecting lower landing and upper 0.96 m terrace, passable: true), with smooth non-intersecting setTransitionProgress(0..1)."
   }
 }

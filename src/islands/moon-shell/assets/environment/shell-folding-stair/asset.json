@@ -1,11 +1,10 @@
 {
-  "schema": "ripple.webgl-prop-asset.v1",
+  "schema": "ripple.environment-asset.v1",
   "id": "shell-folding-stair",
-  "assetCode": "A082",
-  "elementCode": "E18",
-  "displayName": "贝壳折梯",
+  "code": "A082-E18",
+  "displayName": "月贝贝壳折梯",
   "island": "moon-shell",
-  "category": "environment-mechanism",
+  "category": "environment",
   "coordinateSystem": {
     "up": "+Y",
     "forward": "+Z",
@@ -15,107 +14,105 @@
   },
   "palette": {
     "paperWhiteEdge": "#FAF6EE",
-    "treadPearlWhite": "#F7EFE2",
-    "treadPearlShade": "#EDE0CE",
-    "riserCoralPink": "#E6C6B8",
-    "riserCoralShade": "#D6B0A0",
-    "nacreLilac": "#E3D6E0",
-    "pearlSphere": "#FFFBF2",
-    "sandstoneGold": "#F0C884",
-    "sandstoneAmber": "#D7A257",
-    "reefAccent": "#8F838E",
-    "hingePinIvory": "#F3E6D0",
+    "sandstoneGold": "#D8B074",
+    "sandstoneHighlight": "#E9C88F",
+    "sandstoneShade": "#B58D58",
+    "sandstoneDeep": "#967042",
+    "nacreTreadLight": "#F2E4CB",
+    "nacreFluteWarm": "#E8D2B2",
+    "nacreRiserShade": "#DEC3A2",
+    "nacreCreaseTan": "#C8A984",
+    "origamiPleatWhite": "#FAF6EE",
+    "latchTimber": "#9E7647",
+    "latchPearlGlow": "#FFF1CF",
     "telegraphRim": "#FF8826",
-    "hitFlashTint": "#FFFDF7"
+    "hitFlashTint": "#FFFDF8"
   },
   "proportions": {
-    "topLandingY": 1.5,
+    "terraceHeight": 0.96,
+    "terraceWidth": 1.48,
+    "terraceDepth": 0.88,
+    "shoulderPeakHeight": 1.24,
     "stepCount": 6,
-    "stepRunZ": 0.28,
-    "stairWidthX": 0.84,
-    "cardThickness": 0.018,
-    "wingGuardHeight": 0.068,
-    "wingGuardThickness": 0.015,
-    "platformDepthZ": 0.54,
-    "platformWidthX": 1.08,
-    "oddFoldWorldAngleRad": -1.94,
-    "evenFoldWorldAngleRad": 0.66,
-    "deployTransitionSpeedPerSec": 1.35
+    "stepRise": 0.16,
+    "stepRun": 0.19,
+    "totalStairRise": 0.96,
+    "totalStairRun": 1.14,
+    "stairWidth": 0.82,
+    "pleatWingWidth": 0.064,
+    "paperEdgeThickness": 0.016,
+    "passableThresholdProgress": 0.92
   },
   "bones": [
-    {
-      "name": "root",
-      "parent": null,
-      "position": [0.0, 0.0, 0.0]
-    },
-    {
-      "name": "hinge_platform",
-      "parent": "root",
-      "position": [0.0, 1.5, 0.0]
-    },
-    {
-      "name": "stair_seg_1",
-      "parent": "hinge_platform",
-      "position": [0.0, 0.0, 0.0]
-    },
-    {
-      "name": "stair_seg_2",
-      "parent": "stair_seg_1",
-      "position": [0.0, -0.25, 0.28]
-    },
-    {
-      "name": "stair_seg_3",
-      "parent": "stair_seg_2",
-      "position": [0.0, -0.25, 0.28]
-    },
-    {
-      "name": "stair_seg_4",
-      "parent": "stair_seg_3",
-      "position": [0.0, -0.25, 0.28]
-    },
-    {
-      "name": "stair_seg_5",
-      "parent": "stair_seg_4",
-      "position": [0.0, -0.25, 0.28]
-    },
-    {
-      "name": "stair_seg_6",
-      "parent": "stair_seg_5",
-      "position": [0.0, -0.25, 0.28]
-    }
+    { "name": "root_ground", "parent": null, "position": [0.0, 0.0, 0.0] },
+    { "name": "terrace_base", "parent": "root_ground", "position": [0.0, 0.0, 0.0] },
+    { "name": "latch_lever", "parent": "terrace_base", "position": [0.78, 0.58, 0.02] },
+    { "name": "stair_hinge_root", "parent": "terrace_base", "position": [0.0, 0.96, 0.12] },
+    { "name": "tread_6", "parent": "stair_hinge_root", "position": [0.0, 0.0, 0.0] },
+    { "name": "riser_6", "parent": "tread_6", "position": [0.0, 0.0, 0.19] },
+    { "name": "tread_5", "parent": "riser_6", "position": [0.0, -0.16, 0.0] },
+    { "name": "riser_5", "parent": "tread_5", "position": [0.0, 0.0, 0.19] },
+    { "name": "tread_4", "parent": "riser_5", "position": [0.0, -0.16, 0.0] },
+    { "name": "riser_4", "parent": "tread_4", "position": [0.0, 0.0, 0.19] },
+    { "name": "tread_3", "parent": "riser_4", "position": [0.0, -0.16, 0.0] },
+    { "name": "riser_3", "parent": "tread_3", "position": [0.0, 0.0, 0.19] },
+    { "name": "tread_2", "parent": "riser_3", "position": [0.0, -0.16, 0.0] },
+    { "name": "riser_2", "parent": "tread_2", "position": [0.0, 0.0, 0.19] },
+    { "name": "tread_1", "parent": "riser_2", "position": [0.0, -0.16, 0.0] },
+    { "name": "riser_1", "parent": "tread_1", "position": [0.0, 0.0, 0.19] }
   ],
   "sockets": {
-    "groundBottom": {
-      "bone": "root",
-      "offset": [0.0, 0.0, 1.68],
-      "purpose": "下地面（y = 0.000m）折梯完全展开后的底脚攀爬入口锚点"
-    },
-    "topLanding": {
-      "bone": "hinge_platform",
-      "offset": [0.0, 0.022, -0.26],
-      "purpose": "上平台（y ≈ 1.50m）珍珠白扇贝纹铰链座台着陆出口锚点"
-    },
-    "hingeBase": {
-      "bone": "hinge_platform",
+    "ground": {
+      "bone": "root_ground",
       "offset": [0.0, 0.0, 0.0],
-      "purpose": "高台前缘扇贝主铰链转轴销中心挂点"
+      "purpose": "贝壳折梯底座世界地面原点"
     },
-    "midStep": {
-      "bone": "stair_seg_3",
-      "offset": [0.0, -0.116, 0.14],
-      "purpose": "跟随第 3 级手风琴折梯实时运动的阶梯中段踏面挂点"
+    "bottomLanding": {
+      "bone": "terrace_base",
+      "offset": [0.0, 0.022, 1.32],
+      "purpose": "下层平台阶梯落脚入口锚点"
+    },
+    "topTerrace": {
+      "bone": "terrace_base",
+      "offset": [0.0, 0.96, -0.34],
+      "purpose": "上层蜜金砂岩高台连通锚点 (y=0.96m)"
+    },
+    "latchHandle": {
+      "bone": "latch_lever",
+      "offset": [0.04, 0.28, 0.0],
+      "purpose": "侧面贝壳插销扳手交互提示与音效挂点"
+    },
+    "midStairFold": {
+      "bone": "tread_3",
+      "offset": [0.0, 0.01, 0.095],
+      "purpose": "第3级折梯中段风琴折页特效挂点"
+    },
+    "bottomStepEdge": {
+      "bone": "riser_1",
+      "offset": [0.0, -0.16, 0.0],
+      "purpose": "首级折梯落地触地尘埃挂点"
     }
   },
   "states": {
-    "folded": {
-      "deployProgress": 0.0,
-      "traversable": false,
-      "description": "收起收纳态：6 级骨骼绕真实铰链轴呈 Z 字手风琴折叠收纳于上平台扇贝座处（y ≈ 1.40–1.86m），下方完全悬空且各层卡纸保留真实厚度间隙零自穿模"
+    "folded-up": {
+      "passable": false,
+      "leverPitchRad": -0.34,
+      "baseTreadFoldPitchRad": -1.1,
+      "treadFanDeltaRad": 0.032,
+      "baseRiserFoldPitchRad": 0.32,
+      "riserFanDeltaRad": -0.012,
+      "idleBreathAmpRad": 0.012,
+      "emissiveIntensity": 0.14
     },
-    "deployed": {
-      "deployProgress": 1.0,
-      "traversable": true,
-      "description": "放下锁定态：6 级阶梯顺滑展开向下锁定，最末级底脚稳稳落于 y = 0.000m 下地面，形成踏面水平、级差均匀（0.25m）的可攀爬斜梯"
+    "unfolded-down": {
+      "passable": true,
+      "leverPitchRad": 1.22,
+      "baseTreadFoldPitchRad": 0.0,
+      "treadFanDeltaRad": 0.0,
+      "baseRiserFoldPitchRad": 0.0,
+      "riserFanDeltaRad": 0.0,
+      "idleBreathAmpRad": 0.003,
+      "emissiveIntensity": 0.55
     }
   }
 }

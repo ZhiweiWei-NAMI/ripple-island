@@ -1,17 +1,19 @@
-# A082 `E18 贝壳折梯`（`shell-folding-stair`）溯源与制作合规说明
+# PROVENANCE — A082 · E18 月贝贝壳折梯 (`shell-folding-stair`)
 
-## 1. 资产归属与许可
-- **资产编号 / ID**：`A082`（`E18`） / `shell-folding-stair`（任务号 `41` 第二件，`src/islands/moon-shell/assets/environment/shell-folding-stair/`）
-- **所属岛屿与类别**：月贝岛（`moon-shell`）·《回音贝洞》捷径折叠阶梯机关（`environment-mechanism`）
-- **交付清单**：`ShellFoldingStairProp.ts`、`index.ts`、`asset.json`、`manifest.json`、`PROVENANCE.md`
-- **开源许可**：`Apache-2.0`（100% 原创 TypeScript/Three.js 程序化纸雕几何与 6 级串联手风琴铰链运动学，零外部贴图/网格/原画像素嵌入）
+- **Asset ID**: `shell-folding-stair` (`A082 · E18`)
+- **Island / Category**: `moon-shell` / `environment`
+- **Reference Date**: `2026-12-09`
+- **Author / Owner**: Project original procedural TypeScript / Three.js generator (`gemini-task-41`)
+- **License**: `Apache-2.0` (100% project-original procedural Three.js `SkinnedMesh` code; zero third-party `.glb`, `.blend`, textures, or embedded concept pixels)
 
-## 2. 定稿原画 `05` 月贝岛扇贝视觉与 6 级真实铰链手风琴机构
-- 严格依据 `docs/visual-production-spec-v2.1-zh.md`（「放下阶梯等应预留变化状态」）、`docs/world-plans/moon-shell.design.json`（`folded-back-stairs` 贝背折纸梯）与 `assets/concept/05-six-location-studies.png` 中上月贝岛珍珠扇贝视觉语言制作：
-  - **上端扇贝纹铰链座台（`topLandingY = 1.50m`）**：蜜金砂岩高台边托上方铺设 7 瓣放射状珍珠白/浅珊瑚/淡丁香虹彩扇贝棱盘、立式 5 瓣折纸扇贝背冠、中央多面体月光珍珠（`#FFFBF2`）、左右对称螺旋贝耳护柱及横贯象牙纸管转轴销。
-  - **6 级串联真实铰链 Z 字手风琴折梯（`stair_seg_1..6`）**：每级均由珊瑚贝母粉双层厚卡纸立板（`#E6C6B8`）、暖珍珠白水平踏板（`#F7EFE2` + 贝母防滑压纹条）、奇偶微错位伸缩扇贝弧形折翼护边及醒目 `#FAF6EE` 暖白卡纸切边构成。
-  - **收起/放下双态与零穿地/零自穿模**：支持 `setStairState('folded' | 'deployed')`、`setDeployProgress(0..1)` 与 `update(dtSec)`；`0 = folded` 时 6 级骨骼绕各自铰链轴呈 Z 字折扇紧凑收纳于上平台锚座处（`y ≈ 1.40–1.86m`），下方完全悬空且各层卡纸保留真实厚度间隙；`1 = deployed` 时 6 级阶梯顺滑展开锁定，最末级底脚稳稳落于 `y = 0.000m` 下地面，全过程 `0..1` 任意进度严格满足 `minWorldY >= 0.000m` 零穿地。
+## Design & Gameplay Alignment
 
-## 3. 预算合批与工程边界
-- 全组件仅使用 `surfaceMaterial` 与 `cutEdgeMaterial`（含 `#FAF6EE` 暖白切边与 `emissive: 0x241f1a` 暖底色），同骨骼静态部件通过 `mergeTwoGroupGeometries()` 合批为 `7` Meshes / `14` Draw Calls。
-- `getNavigationProxy()` 只读返回 `deployed` 时的斜坡攀爬走廊参数与 `folded` 时的未连通状态；支持 `DeepPartial` 递归配置合并（包括动态适配自定义 `topLandingY`）与幂等 `dispose()`。
+1. **Visual Study (`assets/concept/05-six-location-studies.png` top-center + `moon-shell.design.json#folded-back-stairs`)**:
+   - `0.96 m` honey-gold sandstone terrace pedestal (`#D8B074`, `#B58D58`) flanked by sculpted pearl-shell dorsal rib shoulders (`珠贝背棱`) and a side shell latch lever (`侧面贝壳插销扳手`).
+   - **6-step accordion-hinged mother-of-pearl origami staircase** (`#F2E4CB` fluted pearl treads, `#DEC3A2` risers, and `#FAF6EE` lateral triangular origami bellows pleat wings), deploying to exact `0.16 m` step height × `6` = `0.96 m` total terrace rise.
+2. **State & Transition Rules (`docs/world-plans/moon-shell.design.json` & `visual-production-spec-v2.1-zh.md`)**:
+   - `'folded-up'`: Side shell latch lever raised; all 6 steps fold upward tightly against the upper cliff notch in a fluted scallop-shell back fan (`passable: false`).
+   - `'unfolded-down'`: Latch lever pulled down; 6 accordion steps unfold step-by-step down to `y = 0` to connect the lower ground landing and upper `0.96 m` sandstone terrace (`passable: true`).
+   - Continuous `setTransitionProgress(0..1)` drives true articulated serial bone rotations with zero ground, cliff, or inter-step penetration.
+3. **Runtime Budget & Single-SkinnedMesh Verification**:
+   - Merged into **1 `THREE.SkinnedMesh`** (`meshes: 1`, `materials: 3`, all `THREE.FrontSide`, outward CCW normals, 0 degenerate triangles, 0 NaNs, zero `DataTexture` / geometry leaks on `dispose()`), within the `300–1,000` triangle and `<= 90 KB` minified ESM bundle budget, verified in headless Chromium WebGL2.
