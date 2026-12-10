@@ -12,6 +12,7 @@ import { runFixedClock } from "./game/scheduler";
 import "./base.css";
 import { PaperPresentation } from "./presentation/PaperPresentation";
 import { CampaignGame } from "./game/campaign";
+import { cancelKeeperReading } from "./game/npc-dialogue";
 
 type Tool = Machine & {
   start: () => void;
@@ -56,6 +57,7 @@ async function boot(): Promise<Tool> {
     () => hud.getState().panel === "playing",
     () => a.unlock(),
     () => tool.pause(),
+    () => !document.hidden && cancelKeeperReading(g.state),
   );
   let persisted = 0,
     pending: Promise<void> | null = null,

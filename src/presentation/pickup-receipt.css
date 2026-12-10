@@ -14,7 +14,7 @@
 .pf-pocket-slip {
  background:#fff6df; border:1px solid #a2ab88; border-radius:18px 20px 15px 17px;
  padding:6px 9px 8px; box-shadow:0 3px 0 #4c654f78;
- animation:pf-pocket-in .19s cubic-bezier(.22,.76,.31,1.22) both;
+ animation:pf-pocket-in .19s var(--spring-pop) both;
 }
 .pf-pocket-letter {
  display:flex; align-items:center; justify-content:space-between; gap:10px; padding:0 4px 4px;
@@ -33,7 +33,7 @@
  position:absolute; z-index:1; right:-1px; bottom:0; min-width:21px; padding:2px 4px;
  border:1px solid #b98945; border-radius:999px; background:#f6d47d; color:#574020;
  text-align:center; font:850 12px/1 ui-rounded,system-ui,sans-serif; font-variant-numeric:tabular-nums;
- animation:pf-gain-pop .33s cubic-bezier(.2,.68,.41,1.13) .07s both;
+ animation:pf-gain-pop .33s var(--spring-pop) .07s both;
 }
 .pf-pocket-gain strong {font:750 13px/1.18 ui-rounded,"PingFang SC",system-ui,sans-serif; overflow-wrap:anywhere;}
 .pf-pack-marker,.pf-pack-picture {position:relative; flex:none; display:grid; place-items:center;}

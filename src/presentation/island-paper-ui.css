@@ -2,6 +2,9 @@
    The renderer, binding targets, anchor geometry and danger effects stay put.
    warm milk > soft shelf green > butter for primary actions; coral stays stateful. */
 .pf-stage {
+  /* Ordinary paper entrances, selections and count pops share this curve.
+     Transfers, ink strikes and input timing keep their own choreography. */
+  --spring-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
   --is-paper: #fff9e8;
   --is-paper-top: #fffdf4;
   --is-paper-low: #f7efd9;
@@ -60,7 +63,7 @@
   color: #40594f;
   background: #fff5de;
   border-color: #afac8b;
-  box-shadow: 0 2px 0 #495e4c49;
+  box-shadow: var(--is-hud-layer);
   border-radius: 12px 11px 12px 10px;
 }
 .pf-stage .pf-overlay .pf-note.pf-notice { background: #eaf4df; border-color: #a1b38f; }
@@ -166,8 +169,9 @@
   background: #fff7e4;
   border-color: #acb396;
   border-radius: 10px 12px 8px 9px;
-  box-shadow: 0 2px 0 #4565585e;
 }
+.pf-stage .q-touch .pf-tea:before { box-shadow: 0 2px 0 #4565585e; }
+.pf-stage .q-touch .pf-pack-shortcut:before { box-shadow: var(--is-hud-layer); }
 .pf-stage .q-touch .pf-tea > svg { color: #896435; }
 .pf-stage .q-touch .pf-tools .pf-pack-shortcut svg { color: #4d775b; }
 .pf-stage .q-touch .pf-tea-count {
@@ -238,7 +242,7 @@
 }
 .pf-stage:is([data-panel="pause"],[data-panel="diary"]) .pf-sheet h2 {
   color: #35564b;
-  font-family: var(--is-print);
+  font-family: var(--is-ui-rounded);
   font-weight: 775;
   letter-spacing: .055em;
 }
@@ -404,13 +408,10 @@
   padding-inline: 9px;
 }
 
-/* Only the newly revealed ink moves, never a scrollport or an action target.
-   Keep the spring off the stage: the separately audited voyage and input
-   rails still resolve exactly their original curves. */
+/* Only the newly revealed ink moves, never its scrollport or action target. */
 @media (prefers-reduced-motion: no-preference) {
   .pf-stage .q-journal-scroll .q-live,
   .pf-stage .pack-sheet .pack-detail > header {
-    --spring-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
     animation: paper-copy-arrive .18s var(--spring-pop);
     transform-origin: 0 50%;
   }

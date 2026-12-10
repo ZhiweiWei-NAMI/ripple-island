@@ -194,6 +194,7 @@ export class CampaignGame extends MossGame {
     return {heldTicks:this.attackHeld,readyTicks:HEAVY_READY_TICKS,ready:this.charged&&h.phase==="charge"};
   }
   override pause(v = !this.state.paused) {
+    if (v) closeKeeperSpeech(this.state); // A pause/resume between two paints cannot resurrect a reader.
     if (v && this.charged) this.chargePaused = true;
     super.pause(v);
   }

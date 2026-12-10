@@ -3,7 +3,6 @@
 .pf-stage {
   --voyage-ink:#405445;
   --voyage-edge:#99724d;
-  --voyage-spring:var(--spring-pop,cubic-bezier(.34,1.47,.66,1));
 }
 .pf-stage .pf-sheet[data-voyage-sheet]{
   background-image:linear-gradient(166deg,#fffae800 15%,#f5e3b540 100%);
@@ -136,14 +135,14 @@
 .pf-stage .pf-sheet .voyage-postcard-dismiss{margin-top:3px;}
 @media(prefers-reduced-motion:no-preference){
   .pf-stage .pf-sheet[data-voyage-sheet]{
-    animation:voyage-lift .25s var(--voyage-spring) both;
+    animation:voyage-lift .25s var(--spring-pop) both;
   }
   .pf-stage .pf-sheet[data-voyage-sheet="chart"] .voyage-chart,
   .pf-stage .pf-sheet[data-voyage-sheet="postcard"] .voyage-postcard-modal{
-    animation:voyage-open .28s var(--voyage-spring) both;
+    animation:voyage-open .28s var(--spring-pop) both;
   }
   .pf-stage .pf-sheet .voyage-stamp-choice{
-    transition:transform .21s var(--voyage-spring),background .16s,border-color .16s;
+    transition:transform .21s var(--spring-pop),background .16s,border-color .16s;
   }
   .pf-stage .pf-sheet .voyage-stamp-choice:active{
     transform:translateY(1px) scale(.93);

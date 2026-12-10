@@ -62,11 +62,17 @@ export function closeKeeperSpeech(s:GameState){
 }
 export function keeperSpeech(s:GameState){
  const k=session(s),l=k?.line;if(!l)return null;
- if(s.paused||s.tick>=l.until||!s.journey||s.journey.region!=='land'||s.journey.island!==l.island||
+ // The estimated reading time (until) is metadata, not permission to dismiss the reader.
+ if(s.paused||!s.journey||s.journey.region!=='land'||s.journey.island!==l.island||
     s.journey.transition||s.hero.hp<=0||Math.hypot(l.speaker.x-s.hero.x,l.speaker.z-s.hero.z)>KEEPER_MAX_DISTANCE){
   closeKeeperSpeech(s);return null;
  }
  return l;
+}
+/** A foreground Esc may consume exactly one currently active world session, never a cached HUD line. */
+export function cancelKeeperReading(s:GameState):boolean {
+ if(!s.playing||s.paused||!keeperSpeech(s))return false;
+ closeKeeperSpeech(s);return true;
 }
 export function keeperGlyphCount(l:KeeperSpeech,tick:number){
  const n=l.pages[l.page].glyphs.length;return l.revealed?n:Math.min(n,1+Math.max(0,Math.floor((tick-l.pageAt)/TYPE_STEP)));

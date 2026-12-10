@@ -31,7 +31,6 @@
   align-items:start;
   --pocket-height:min(52vh,392px);
   --pocket-icon:56px;
-  --spring-pop:cubic-bezier(.25,1.36,.42,1);
 }
 .pack-items {
   display:grid;grid-template-columns:repeat(5,minmax(0,1fr));

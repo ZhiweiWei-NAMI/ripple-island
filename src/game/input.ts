@@ -28,6 +28,7 @@ export class Controls {
     private active: () => boolean,
     private gesture: () => void,
     private menu: () => void,
+    private cancelReading?: () => boolean,
   ) {
     const down = (e: KeyboardEvent) => {
       if (
@@ -48,7 +49,13 @@ export class Controls {
       if (bound === "pause") {
         if (this.active()) {
           e.preventDefault();
-          this.menu();
+          if (!e.repeat) {
+            if (this.cancelReading?.()) {
+              // A page edge queued before cancel must not reopen the trade on the next fixed step.
+              this.edges.delete("interact");
+              this.padEdges.delete("interact");
+            } else this.menu();
+          }
         }
         return;
       }
