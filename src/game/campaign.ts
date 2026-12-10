@@ -405,7 +405,7 @@ export class CampaignGame extends MossGame {
     const gate=closedVaultAt(id,p,r,flags);
     return gate && walkable(id,p,r,[...flags,gate.unlockFlag]) && walkable(id,gate.safeReturn,.32,flags) ? gate : null;
   }
-  private finishGlide() {
+  private finishGlide(exhausted=false) {
     const j = this.journey,
       h = this.state.hero;
     if (!j.gliding) return;
@@ -464,13 +464,16 @@ export class CampaignGame extends MossGame {
     j.gliding = false;
     j.glideAltitude = 0;
     j.travel = "boat";
+    const airY=h.y;
     j.boat = { ...q, yaw, speed: 0 };
     h.x = q.x;
     h.z = q.z;
     h.y = OCEAN_Y + 0.31;
     h.locomotion = "helm";
     this.seaVX = this.seaVZ = 0;
-    this.emit("glide-end", "hero", "world", h, h.y, dir(yaw)).targetId = "boat";
+    const landing=this.emit("glide-end", "hero", "world", h, h.y, dir(yaw));
+    landing.targetId="boat";
+    if(exhausted)landing.skiffCatchFromY=airY;
     this.say("伞翼收起，小舟在原处接住了你；停船可以回力。");
     this.saveRevision++;
   }
@@ -622,7 +625,7 @@ export class CampaignGame extends MossGame {
       h.y = OCEAN_Y + j.glideAltitude + 0.06 * Math.sin(s.tick * 0.047);
       h.locomotion = "glide";
       if (h.stamina <= 0) {
-        this.finishGlide();
+        this.finishGlide(true);
         return;
       }
     }
@@ -717,6 +720,8 @@ export class CampaignGame extends MossGame {
       .filter((p) => p.kind !== "trade" || outer(j.island) && keeperApproach(this.state,j.island,p))
       .filter(
         (p) =>
+          !(p.kind === "puzzle" && j.island === "wind-lantern" &&
+            (j.keys.length !== 5 || j.flags.includes("puzzle:wind-lantern"))) &&
           !(p.kind === "resource" && j.gathered.includes(j.island)) &&
           !(p.kind === "chest" && j.flags.includes("chest:" + j.island)),
       );
@@ -832,7 +837,7 @@ export class CampaignGame extends MossGame {
         label = j.ending === "unlit" ? "拾看漂流瓶" : "写张明信片";
         break;
       case "puzzle":
-        label = tag === "purple-bell" ? "敲" + p.label : "查看" + p.label;
+        label = tag === "wind-lantern" ? p.label : tag === "purple-bell" ? "敲" + p.label : "查看" + p.label;
         break;
     }
     put(p.id, label, detail, p);
@@ -1128,10 +1133,10 @@ export class CampaignGame extends MossGame {
       } else this.say("潮线正高。等水纹退下再扳贝闸。");
       return;
     }
-    if (id === "wind-lantern" && j.skills.includes("glide")) {
+    if (id === "wind-lantern" && j.keys.length === 5 && j.skills.includes("glide")) {
       j.puzzles[id] = 1;
       if(mark(j, "puzzle:" + id))this.loosenedChest(id);
-      this.say("五色伞拨正风标，工坊的纸匣解开了。");
+      this.say("风灯照向中心灯塔，工坊纸匣的绳扣松开了。");
       return;
     }
     this.say(

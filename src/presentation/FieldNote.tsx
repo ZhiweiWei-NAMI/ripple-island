@@ -1,3 +1,4 @@
+import { dist, siteOf } from "../islands/world";
 import { learnedAction } from "./learned-action";
 import type { Modality } from "./pointers";
 import { useLayoutEffect, useRef } from "react";
@@ -13,6 +14,7 @@ import { listenFieldFrame } from "./projection";
 import { HintLedger } from "./hint-ledger";
 import type { PresentationMachine } from "./models";
 
+const windVane = siteOf("wind-lantern", "puzzle")!;
 export function charterText(j: Journey) {
   if (j.encounter === "field" && j.region === "arena")
     return "练习对手 · 西侧双灯可返回主路。";
@@ -83,6 +85,11 @@ export function FieldNote({
               helper = c.detail;
               key = "context:" + c.id;
             }
+          } else if (j.region === "land" && j.island === "wind-lantern" &&
+                     j.keys.length < 5 && dist(s.hero, windVane) <= windVane.reach) {
+            // The locked plaque is read by proximity. It never offers an E/touch action.
+            helper = `风灯还缺 ${5 - j.keys.length} 枚钥印。缝齐五色伞，再来拨正灯芯。`;
+            key = "wind-vane-lock/" + j.keys.length;
           } else {
             helper = charterText(j);
             key = [

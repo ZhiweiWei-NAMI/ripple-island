@@ -8,10 +8,12 @@ import {PostcardBottle} from './PostcardBottle';
 import {MooringLine} from "./MooringLine";
 import {chimeBody} from '../islands/world-data/chime-layout';
 import {PurpleChimes} from './PurpleChimes';
+import {WindVaneRay} from './WindVaneRay';
 import {MapleVineThreshold} from './MapleVineThreshold';
 import {tideGauge} from './tideGauge';
 import {MoonTideBridge} from './MoonTideBridge';
 import {GlideShadow} from './GlideShadow';
+import {skiffCatch,skiffCatchSail} from './skiffCatch';
 import {LaunchWind,FirstWindHoop} from './CliffWind';
 import {cliffCourse} from './cliffCourse';
 import {flagsMesh,breezeMaterial} from './windCloth';
@@ -35,7 +37,7 @@ function proceduralProps(){let b=new Paper(),c=new Paper(),ch=new Paper(),fog=ne
  box(ch,0,.22,0,.55,.10,.36,'#a38b68','#c4a77b');box(ch,0,.21,.188,.066,.093,.023,'#9a794c','#b79c68');drum(post,0,0,[0,.08,.63,.69],[.17,.14,.063,.12],[['#b7a78b'],['#897661'],['#b5a17d']],6);
  for(let i=0;i<4;i++){let th=i*1.5708,c=Math.cos(th),s=Math.sin(th);let p=(u:number,v:number,z:number):Vec=>[u*c-v*s,u*s+v*c,z];beam(rotor,p(.022,0,0),p(.70,0,.013),.029,.023,'#8b7960');rotor.quad(p(.18,.018,0),p(.68,.028,0),p(.70,.21,-.06),p(.26,.143,-.11),i%2?'#d3bc8f':'#dfd2a9');}
  for(let j=0;j<3;j++)arc(ring,0,.08+j*.13,0,.58+.14*j,.47+.13*j,-2.32+j*.76,-.83+j*.76,.029,j%2?'#e0cd8f':'#b9d0c0',10);
- lantern(lamp,post,0,0,0,.73);return{boat:b.geom(),helm:helm.geom(),glide:sail.geom(),resource:c.geom(),lid:ch.geom(),rotor:rotor.geom(),ring:ring.geom(),wick:post.geom()};
+ lantern(lamp,post,0,0,0,.73);return{boat:b.geom(),helm:helm.geom(),glide:skiffCatchSail(sail.geom()),resource:c.geom(),lid:ch.geom(),rotor:rotor.geom(),ring:ring.geom(),wick:post.geom()};
 }
 function Rotor({p,rate,geometry,mat,time}:{p:Vec;rate:number;geometry:T.BufferGeometry;mat:T.Material;time:{value:number}}){const ref=useRef<T.Mesh>(null);useFrame(()=>{if(ref.current)ref.current.rotation.z=time.value*rate});return <mesh ref={ref} position={p} geometry={geometry} material={mat}/>;}
 function InstanceFlags({runtime,data,tier}:{runtime:Runtime;data:IslandMesh;tier:Tier}){const clock=useRef({value:0}).current,shape=useMemo(()=>flagsMesh(data.flags),[data]);const mat=useMemo(()=>{let m=new T.MeshLambertMaterial({side:T.DoubleSide,vertexColors:true});breezeMaterial(m,clock,true);return m},[clock]);useEffect(()=>()=>{shape.dispose();mat.dispose()},[shape,mat]);useFrame(()=>{clock.value=runtime.state.elapsed});return <mesh geometry={shape} material={mat} castShadow={tier==='high'}/>}
@@ -130,7 +132,7 @@ function ActiveSite({s,id,runtime,geo,mat,emission}:{s:WorldSite;id:IslandId;run
  if(s.kind==='puzzle'&&['red-maple','moon-shell','purple-bell'].includes(id))return <StateMechanism id={id} s={s} runtime={runtime}/>;
  if(s.kind==='puzzle'&&id==='purple-bell')return <group ref={x} position={[s.x,t+.28,s.z]}><mesh><octahedronGeometry args={[.066,0]}/><meshBasicMaterial color={col}/></mesh></group>;
  if(s.kind==='puzzle'&&id==='red-maple')return <group ref={x} position={[s.x,t+.04,s.z]} rotation={[0,-.17,0]}><mesh><boxGeometry args={[.81,.041,.29]}/><meshLambertMaterial color="#8a745c"/></mesh></group>;
- if(s.kind==='puzzle'&&id==='wind-lantern')return <group ref={x} visible={false} position={[s.x+.86,t+.62,s.z-.17]}><mesh><octahedronGeometry args={[.14,1]}/><meshBasicMaterial color="#ffd58b"/></mesh></group>;
+ if(s.kind==='puzzle'&&id==='wind-lantern')return <group ref={x} visible={false} position={[s.x+.86,t+.62,s.z-.17]}><mesh><octahedronGeometry args={[.14,1]}/><meshBasicMaterial color="#ffd58b"/></mesh><WindVaneRay from={[s.x+.86,t+.62,s.z-.17]}/></group>;
  return null;
 }
 function seaTex(){let s=atob(SEA_RLE),raw=new Uint8Array(SEA_R8_W*SEA_R8_H),i=0;for(let j=0;j<s.length;j+=2){let n=s.charCodeAt(j),v=s.charCodeAt(j+1);raw.fill(v,i,i+n);i+=n;}const t=new T.DataTexture(raw,SEA_R8_W,SEA_R8_H,T.RedFormat);t.magFilter=t.minFilter=T.LinearFilter;t.needsUpdate=true;t.unpackAlignment=1;return t;}
@@ -203,11 +205,12 @@ function IslandMist({runtime,data,id,tier}:{runtime:Runtime;data:IslandMesh;id:I
  const x=useRef<T.Group>(null),mat=useMemo(mistMat,[]),last=useRef(-1);useEffect(()=>()=>mat.dispose(),[mat]);useFrame(()=>{let s=runtime.state,j=s.journey;if(!j||!x.current)return;let open=j.flags.includes('puzzle:'+id);x.current.visible=id!=='morning-moss'||!open;mat.uniforms.time.value=s.elapsed;for(let e of s.events)if(e.id>last.current&&e.epoch===s.epoch){last.current=e.id;if(e.kind==='swing'||e.kind==='land'){mat.uniforms.pulses.value[e.id%4].set(e.x,e.z,s.elapsed,.76);}}});
  return <group ref={x}>{data.mist.slice(0,tier==='high'?4:2).map((q,i)=><mesh key={i} position={q} rotation={[-.52,.07,-.041]} renderOrder={2} material={mat}><planeGeometry args={[id==='red-maple'?2.33:2.0,.75,7,2]}/></mesh>)}</group>;
 }
-function TravelRig({runtime,geo,mat}:{runtime:Runtime;geo:ReturnType<typeof proceduralProps>;mat:T.Material}){const boat=useRef<T.Group>(null),glider=useRef<T.Group>(null),last=useRef('');useFrame(()=>{let j=runtime.state.journey,h=runtime.state.hero;if(!j||!boat.current||!glider.current)return;let afloat=j.travel==='boat',flying=j.travel==='glide';boat.current.visible=j.region!=='arena';glider.current.visible=flying;const d=ARCHIPELAGO[j.island].dock;
+function TravelRig({runtime,geo,mat}:{runtime:Runtime;geo:ReturnType<typeof proceduralProps>;mat:T.Material}){const boat=useRef<T.Group>(null),glider=useRef<T.Group>(null),wing=useRef<T.Mesh>(null);useFrame(()=>{let j=runtime.state.journey,h=runtime.state.hero;if(!j||!boat.current||!glider.current)return;const afloat=j.travel==='boat',flying=j.travel==='glide',settle=skiffCatch(runtime.state);boat.current.visible=j.region!=='arena';glider.current.visible=flying||!!settle;const d=ARCHIPELAGO[j.island].dock;
  // The hull uses the simulated boat while helmed; at a land berth it remains waiting in WATER, never under the on-foot hero.
  const p=afloat?j.boat:(j.region==='land'?{...d.water,yaw:d.yaw}:j.boat);const helmed=afloat&&!j.transition;boat.current.position.set(p.x,helmed?h.y:OCEAN_Y+.31,p.z);boat.current.rotation.set(0,helmed?h.yaw:p.yaw,helmed?Math.sin(runtime.state.elapsed*1.52)*.014:0);
- if(flying){glider.current.position.set(h.x,h.y,h.z);glider.current.rotation.set(0,h.yaw,.036*Math.sin(runtime.state.elapsed*2.0));}
- },-5);return <><group ref={boat} name="one-helmed-skiff"><mesh geometry={geo.boat} material={mat} castShadow/><mesh geometry={geo.helm} material={mat}/></group><group ref={glider} visible={false} name="equipped-fold-umbrella"><mesh geometry={geo.glide} material={mat}/></group></>}
+ if(flying||settle){glider.current.position.set(h.x,settle?.y??h.y,h.z);glider.current.rotation.set(0,h.yaw,.036*Math.sin(runtime.state.elapsed*2.0)*(1-(settle?.t??0)));}
+ const weights=wing.current?.morphTargetInfluences;if(weights){weights[0]=settle?.fold??0;weights[1]=settle?.tuck??0;}
+ },-5);return <><group ref={boat} name="one-helmed-skiff"><mesh geometry={geo.boat} material={mat} castShadow/><mesh geometry={geo.helm} material={mat}/></group><group ref={glider} visible={false} name="equipped-fold-umbrella"><mesh ref={wing} args={[geo.glide,mat]}/></group></>}
 function Thermal({s,runtime,geo,mat}:{s:WorldSite;runtime:Runtime;geo:T.BufferGeometry;mat:T.Material}){const ref=useRef<T.Group>(null);useFrame(()=>{if(!ref.current)return;let h=runtime.state.hero,j=runtime.state.journey;ref.current.visible=!!j&&(dist(h,s)<15);if(ref.current.visible){ref.current.position.y=OCEAN_Y+1.36+.10*Math.sin(runtime.state.elapsed*2+s.x);ref.current.rotation.y=-runtime.state.elapsed*.57;}});return <group ref={ref} position={[s.x,OCEAN_Y+1.36,s.z]} scale={[1.36,1,1.36]}><mesh geometry={geo} material={mat}/></group>}
 function Settlement({runtime,mat}:{runtime:Runtime;mat:T.Material}){const gp=useRef<T.Group>(null),pose=useRef({x:0,z:0,yaw:0}),models=useRef<(T.Mesh|null)[]>([]);const geom=useMemo(()=>{let b=new Paper();skiff(b,0,.046,0,.44,-Math.PI*.5);beam(b,[0,.085,0],[0,.72,0],.016,.009,'#8c765c');b.tri([0,.23,0],[0,.69,0],[.26,.26,-.03],'#bd6e53');return b.geom()},[]);useEffect(()=>()=>geom.dispose(),[geom]);
  useFrame(()=>{let j=runtime.state.journey;if(!gp.current||!j)return;gp.current.visible=j.ending!=='unlit';if(!gp.current.visible)return;const t=runtime.state.elapsed,age=redSailAge(runtime.state);for(let i=0;i<5;i++){let m=models.current[i];if(!m)continue;const p=redSailPose(i,age,pose.current);m.position.set(p.x,OCEAN_Y+.032*Math.sin(t*1.66+i),p.z);m.rotation.set(0,p.yaw,.034*Math.sin(t*1.42+i));}});
