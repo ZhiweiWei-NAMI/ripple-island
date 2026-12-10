@@ -94,11 +94,13 @@ export function createArmorPaper(){
  function reset(){casts.length=0;used.clear();readyEpoch=-1;}
  function prepare(scene:Scene,s:GameState){
   if(readyEpoch===s.epoch)return;
-  const units=[s.boss,...(s.adds??[])],armed=units.filter(p=>p?.id&&p.foeArmor);
-  for(const p of armed){
-   const body=registered(scene,p!.id!);
+  const adds=s.adds;
+  for(let i=-1;i<(adds?.length??0);i++){
+   const p=i<0?s.boss:adds![i];
+   if(!p?.id||!p.foeArmor)continue;
+   const body=registered(scene,p.id);
    if(!body)return;
-   const a=p!.foeArmor!.material;
+   const a=p.foeArmor.material;
    if(a==='crab-shell'){nativeFaces(body,'outer-shell');nativeFaces(body,'crab-bib');}
    else nativeFaces(body,a);
   }

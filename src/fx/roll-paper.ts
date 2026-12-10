@@ -1,3 +1,4 @@
+import type {InkPoints} from './frame-ink';
 import * as T from 'three';
 import {enemyChargePaper} from './charge-paper';
 import {FIELD,type Feedback,type RollLane} from '../game/contract';
@@ -55,14 +56,14 @@ export function rollerPaper(sharedArena:T.Mesh){
 }
 // Actual witness on the opaque surface, directed out from the material, not through the camera.
 // split is true only if a separate authoritative `break` removed that exact stump this tick.
-export function rollerContact(ink:SkillInk,e:Feedback,age:number,split:boolean,low:boolean){
+export function rollerContact(ink:SkillInk,e:Feedback,age:number,split:boolean,low:boolean,points:InkPoints){
  if(age<0||age>13||e.kind!=='cover-crash'||e.source!=='world'||e.targetId!=='moss-roller')return;
  const wood=e.sourceId==='stump-south';if(!wood&&e.sourceId!=='slate-north')return;
  const m=Math.hypot(e.nx,e.nz);if(m<.2)return;const nx=e.nx/m,nz=e.nz/m;
  const t=Math.min(1,(age+.5)/8.5),decay=1-Math.min(1,Math.max(0,(age-3)/10))**1.37;
- const p=(out:number,up:number,side:number)=>new T.Vector3(e.x+nx*(.009+out)+nz*side,e.y+up,e.z+nz*(.009+out)-nx*side);
+ const p=(out:number,up:number,side:number)=>points.set(e.x+nx*(.009+out)+nz*side,e.y+up,e.z+nz*(.009+out)-nx*side);
  const dark=wood?'#655744':'#505459',mid=wood?'#ac9470':'#949d9b',bright=wood?'#d1ba8f':'#bdc6bc';
- const n=low?2:3;for(let i=0;i<n;i++){const s=i%2?-1:1,a=.026+.007*i,offset=(i===2?.007:.048)*(i?1:-1),py=(i-1)*.063;const travel=.028+(.085+(wood&&split?.075:0)+.022*i)*t;
+ const n=low?2:3,saved=points.mark();for(let i=0;i<n;i++){points.rewind(saved);const s=i%2?-1:1,a=.026+.007*i,offset=(i===2?.007:.048)*(i?1:-1),py=(i-1)*.063;const travel=.028+(.085+(wood&&split?.075:0)+.022*i)*t;
   const o=p(travel,py+.04*t-.045*t*t,offset+s*.035*t),root=p(.005,py-.032,offset),wing=p(.035+.035*t,py+.022+a,offset+s*a);
   ink.tri(root,wing,o,dark,decay);ink.tri(p(.011,py-.011,offset),wing,o,mid,decay*.94);
   if(i===0||split)ink.tri(p(.019,py+.006,offset),p(.029+.017*t,py+.020,offset+s*a*.39),o,bright,decay*.89);}
