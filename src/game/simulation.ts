@@ -5,6 +5,7 @@ import { ordinaryContacts } from "./ordinary-cut.ts";
 import { ORDINARY_CUT,ordinarySteel,steelPoint } from "./ordinary-geometry.ts";
 import { MIN_STAMINA } from "./stamina.ts";
 import { dodgePhaseReady,recoveryInputLife } from "./action-buffer.ts";
+import { nextOrdinaryStep,normalCutStyle,type NormalCutStep } from "./ordinary-rhythm.ts";
 import { savedJourney } from "./campaign-save.ts";
 import type { CampaignCommand, Journey, ItemSlot } from "./campaign-types.ts";
 import { World as ECS } from "miniplex";
@@ -141,6 +142,7 @@ export function phase(
   a.phaseDuration = d;
   a.progress = 0;
   a.variant = variant;
+  if(a.normalCut!==undefined)a.normalCut=undefined;
   a.actionId++;
 }
 const dir = (yaw: number) => ({ x: Math.sin(yaw), z: Math.cos(yaw) }),
@@ -193,6 +195,8 @@ export class MossGame implements Runtime {
   protected regen = 0;
   protected vfall = 0;
   private cutAction = -1;
+  private cutConfirmed=false;
+  private localCutStep:NormalCutStep=0;
   private cutSeen=new Set<Pawn>();
   private cutCovers=new Set<string>();
   private cutPush=new WeakMap<Pawn,{x:number;z:number;start:number}>();
@@ -325,6 +329,7 @@ export class MossGame implements Runtime {
     this.body.dispose();
     s.epoch++;
     this.cutAction=-1;
+    this.cutConfirmed=false;this.localCutStep=0;
     this.cutSeen.clear();this.cutCovers.clear();this.cutPush=new WeakMap();
     s.events = [];
     s.cue = null;
@@ -628,6 +633,11 @@ export class MossGame implements Runtime {
         a.attackYaw = ang(a, s.boss);
       if(isMossPractice(s))startMossCut(s,a,wish);else a.cutPitch=undefined;
       phase(a, "attack", RULE.heroAttack, ++this.strike % 2);
+      // Learned work already has a persisted successful-cut counter. Before
+      // unlock, use the same contact semantics but do not mutate its save.
+      const j=s.journey;
+      a.normalCut=normalCutStyle(j?.skills.includes("wind")?(j.windBeat??0):this.localCutStep);
+      this.cutConfirmed=false;
       a.yaw = a.attackYaw;
       this.cutAction=a.actionId;
       this.cutSeen.clear();this.cutCovers.clear();
@@ -638,6 +648,7 @@ export class MossGame implements Runtime {
       this.edgeAT = 0;
       const e=this.emit("swing", "hero", null, a, 1.02, dir(a.yaw), a.variant);
       e.bladeActionId=a.actionId;e.radius=ORDINARY_CUT.radius;e.halfAngle=ORDINARY_CUT.halfAngle;
+      e.normalCut=a.normalCut;
     }
   }
   protected sword(a: Pawn) {
@@ -651,7 +662,7 @@ export class MossGame implements Runtime {
         if(this.cutCovers.has(q.id))continue;
         this.cutCovers.add(q.id);a.poseHold=2;
         const e=this.emit("blade-cover","hero","world",k,k.y,{x:k.nx,z:k.nz},a.variant);
-        e.sourceId="hero";e.targetId=q.id;e.bladeActionId=a.actionId;e.bladeContactAge=q.age;
+        e.sourceId="hero";e.targetId=q.id;e.bladeActionId=a.actionId;e.bladeContactAge=q.age;e.normalCut=a.normalCut;
         continue;
       }
       const b=q.who;
@@ -660,17 +671,22 @@ export class MossGame implements Runtime {
       const damage=this.dealt(hit,b,k);
       if(damage<=0){
         const e=this.emit("block","boss","hero",k,k.y,{x:k.nx,z:k.nz});
-        e.sourceId=b.id;e.targetId="hero";e.bladeActionId=a.actionId;e.bladeContactAge=q.age;
+        e.sourceId=b.id;e.targetId="hero";e.bladeActionId=a.actionId;e.bladeContactAge=q.age;e.normalCut=a.normalCut;
         continue;
       }
       const hpBefore=b.hp;
       b.hp=Math.max(0,b.hp-damage);
+      if(b.hp<hpBefore&&!this.cutConfirmed){
+        // Two legitimate targets still belong to one successful ordinary cut.
+        this.cutConfirmed=true;
+        this.localCutStep=nextOrdinaryStep(this.localCutStep);
+      }
       const p=this.poiseOn.get(b),count=b.phase==="windup"?(p?.id===b.actionId?p.count+1:1):0;
       this.poiseOn.set(b,{id:b.actionId,count});
       const stopped=count>=2;
       b.hitFlash=.115;b.poseHold=2;a.poseHold=2;
       const e=this.emit(stopped?"interrupt":"hit","hero","boss",k,k.y,{x:k.nx,z:k.nz},a.variant);
-      e.targetId=b.id;e.bladeActionId=a.actionId;e.bladeContactAge=q.age;
+      e.targetId=b.id;e.bladeActionId=a.actionId;e.bladeContactAge=q.age;e.normalCut=a.normalCut;
       e.bladeHilt={x:q.l.x,y:q.l.y,z:q.l.z};
       stampHealth(e,hpBefore,b.hp,b.id??"primary");
       if(field)e.fieldCutDamage=hpBefore-b.hp;
@@ -685,7 +701,7 @@ export class MossGame implements Runtime {
     if(t===RULE.activeEnd&&!this.cutSeen.size&&!this.cutCovers.size){
       const l=field?fieldBlade(a,t):ordinarySteel(a,t),tip=steelPoint(l,ORDINARY_CUT.radius);
       const e=this.emit("whiff","hero",null,tip,tip.y,dir(a.attackYaw),a.variant);
-      e.bladeActionId=a.actionId;e.bladeHilt={x:l.x,y:l.y,z:l.z};
+      e.bladeActionId=a.actionId;e.bladeHilt={x:l.x,y:l.y,z:l.z};e.normalCut=a.normalCut;
     }
   }
   /** Displacement is part of existing ground KCC, never a teleport/air interruption. Planted Great Bell is fixed. */

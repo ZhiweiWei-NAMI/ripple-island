@@ -1884,6 +1884,10 @@ export class CampaignGame extends MossGame {
       dir(a.yaw),
     );
     shape.radius = rad;
+    if(!heavy&&!ember){
+      shape.originCutActionId=a.id;
+      shape.normalCut=s.hero.normalCut;
+    }
     if(combat)shape.skillCoverMask=mask;
     shape.halfAngle = half;
     const foes = [s.boss, ...(s.adds || [])].filter(
@@ -2009,6 +2013,7 @@ export class CampaignGame extends MossGame {
           this.windPending={id,tick:s.tick+(inArena?1:7),yaw:h.attackYaw};
           const fx=this.emit("wind-start","hero","world",h,h.y+.63,n);
           fx.radius=skillRange("wind",inArena);fx.halfAngle=skillHalf("wind",inArena);
+          fx.originCutActionId=id;fx.normalCut=e.normalCut;
         }
       }
       if (e.kind === "parry" && j.skills.includes("tide"))

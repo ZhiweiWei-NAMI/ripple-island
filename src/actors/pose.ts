@@ -10,6 +10,7 @@ const Y=new T.Vector3(0,1,0),X=new T.Vector3(1,0,0),ONE=new T.Vector3(0,0,1),TAU
 const cl=(x:number,l=0,h=1)=>Math.min(h,Math.max(l,x)),sm=(x:number)=>{x=cl(x);return x*x*(3-2*x)},le=(a:number,b:number,t:number)=>a+(b-a)*t;
 const mod=(p:number,n=1)=>((p%n)+n)%n,angle=(a:number,b:number)=>mod(b-a+Math.PI,TAU)-Math.PI;
 const chase=(a:number,b:number,max:number)=>a+cl(angle(a,b),-max,max);
+const ORDINARY_LEAD=[[0,0],[1,.44],[2,.98],[3,.76],[4,.16],[5,0]];
 function kc(keys:number[][],x:number){if(x<=keys[0][0])return keys[0][1];for(let j=1;j<keys.length;j++)if(x<=keys[j][0]){const a=keys[j-1],b=keys[j];return le(a[1],b[1],sm((x-a[0])/(b[0]-a[0])))}return keys[keys.length-1][1]}
 function vcurve(keys:[number,P][],x:number){const u=cl(x);for(let j=1;j<keys.length;j++)if(u<=keys[j][0]){const a=keys[j-1],b=keys[j];return v3(a[1]).lerp(v3(b[1]),sm((u-a[0])/(b[0]-a[0])))}return v3(keys[keys.length-1][1])}
 const bladeRestToForward=new T.Quaternion().setFromUnitVectors(new T.Vector3(.058,.018,1.498).normalize(),ONE);
@@ -241,9 +242,25 @@ export class CourierPose{
    if(this.suspension>.0001){r.b.hips.position.y-=this.suspension/HERO_SCALE;r.b.hips.updateWorldMatrix(true,true)}
    for(const s of sides){const go=goals[s];chain(r,'thigh'+s,'shin'+s,'boot'+s,go.ank,go.fw);forceQ(r.b['boot'+s],go.q)}
   }
+  const ordinaryAge=u*24, cutStyle=attack&&!heavy?a.normalCut:undefined;
+  const sweepUp=cutStyle==='rising', sweepDown=cutStyle==='cleave';
+  // Timing and hit geometry are shared. Style the winding and follow-through
+  // only, with an exact zero across both the simulation and frozen-hold ages.
+  const flourish=(sweepUp||sweepDown)&&!((a.phaseT>=6&&a.phaseT<=11)||(ordinaryAge>=6&&ordinaryAge<=11));
+  const lead=flourish?kc(ORDINARY_LEAD,ordinaryAge):0;
+  const leave=flourish?sm((ordinaryAge-11.2)/4.65)*sm((22.4-ordinaryAge)/6.4):0;
+  // The offhand can read differently in contact because it holds no blade.
+  const freeHand=(sweepUp||sweepDown)?sm((ordinaryAge-.3)/3.4)*sm((23.2-ordinaryAge)/4.9):0;
   if(attack&&!heavy){
    const s='R',hand=vcurve([[0,[-.34,1.02,.17]],[.19,[-.44,1.26,-.054]],[.33,[-.06,1.15,.357]],[.49,[.055,1.08,.297]],[.69,[-.094,1.02,.225]],[1,[-.328,.89,.155]]],u);
    if(a.variant){hand.x=-.25-(hand.x+.25)*.56;hand.z+=.025}
+   if(lead||leave){
+    if(sweepUp){
+     hand.x+=-.065*lead+.105*leave;hand.y+=-.30*lead+.235*leave;hand.z+=.085*lead+.055*leave;
+    }else{
+     hand.x+=-.10*lead-.055*leave;hand.y+=.30*lead-.175*leave;hand.z+=.045*lead+.185*leave;
+    }
+   }
    const age=u*24,sg=a.variant?1:-1,reg=sm((age-3.6)/2.4)*sm((15-age)/4);
    // During the six damaging ticks the *real palm* places the grip at the solver's (.26m) origin.
    // Solve the elbow to an attached wrist offset; never relocate the sword independently to chase an enemy.
@@ -254,6 +271,8 @@ export class CourierPose{
    target.lerp(desiredGrip.sub(wristOffset),reg); chain(r,'arm'+s,'elbow'+s,'hand'+s,target,pole);
    if(reg>.0001)forceQ(r.b.handR,worldq(r.b.handR).slerp(palmQ,reg));
    const off=vcurve([[0,[.32,1.02,.18]],[.2,[.24,1.23,.24]],[.35,[.39,1.11,.07]],[.55,[.45,1.01,-.02]],[1,[.315,.88,.13]]],u);
+   if(sweepUp){ off.x-=.105*freeHand;off.y-=.155*freeHand;off.z+=.106*freeHand; }
+   if(sweepDown){ off.x+=.13*freeHand;off.y+=.035*freeHand+.15*lead;off.z-=.115*freeHand; }
    chain(r,'armL','elbowL','handL',localToWorld(r,off),new T.Vector3(.96,-.2,-.1).applyAxisAngle(Y,this.yaw));
   }
   // Heavy release is physically different from the ordinary flat sweep. Both hands raise the same existing
@@ -307,7 +326,14 @@ export class CourierPose{
   }else if(attack){const age=u*24,sg=a.variant?1:-1;bladeYaw=age>=6&&age<=11?ordinaryBladeYaw(a.attackYaw,a.variant,age):a.attackYaw+sg*kc([[0,-.32],[4,-1.16],[6,-.68],[11,1.02],[14,1.16],[19,.62],[24,-.39]],age);
    elev=kc([[0,49],[4,59],[6,6],[8,3],[11,4],[15,27],[20,42],[24,55]],age);
    if(a.cutPitch!==undefined)elev=le(elev,fieldPitch(a.cutPitch,age),sm((age-4)/2)*sm((15-age)/4));
-   unfold=kc([[0,0],[2,0],[5.8,1],[13.5,1],[20,.08],[24,0]],age);bladeBank=sg*kc([[0,.25],[5,.64],[8,-.27],[12,-.69],[24,-.15]],age)
+   unfold=kc([[0,0],[2,0],[5.8,1],[13.5,1],[20,.08],[24,0]],age);bladeBank=sg*kc([[0,.25],[5,.64],[8,-.27],[12,-.69],[24,-.15]],age);
+   if(lead||leave){
+    // Low backhand then raised recovery / tall wind-up then grounded finish.
+    // The visible steel still uses the identical real sweep while it can hit.
+    elev=cl(elev+(sweepUp?-47*lead+48*leave:36*lead-51*leave),-17,88);
+    bladeYaw+=sg*(sweepUp?-.24*lead+.19*leave:.26*lead-.14*leave);
+    bladeBank+=sg*(sweepUp?-.31*lead+.21*leave:.17*lead-.20*leave);
+   }
   }else if(seated>0){bladeYaw=this.yaw+le(-.50,1.24,seated);elev=le(58,18,seated);bladeBank=le(-.20,.5,seated)}else if(guard){bladeYaw=this.yaw-.66+.17*load;elev=69+11*load;unfold=.18}
   else if(roll){bladeYaw=this.yaw-.46;elev=37;unfold=0}
   else if(free){const carry=sm(this.speed/2.85);bladeYaw=this.yaw-.50-1.40*carry;elev=58-31*carry;bladeBank=-.20-.14*carry;}

@@ -65,7 +65,11 @@ export type Outcome =
   | "chime-recall"
   | "npc-talk"
   | "ending";
+/** Stable intent of the one ordinary attack. Shared active blade geometry is separate. */
+export type NormalCutStyle = "flat" | "rising" | "cleave";
 export interface Pawn extends V2 {
+  /** Set only for the currently committed ordinary attack (never held heavy). */
+  normalCut?:NormalCutStyle;
   /** Locked ordinary-swing elevation (degrees) only in the two-foe Morning practice. */ cutPitch?: number;
   drinkTick?: number;
   id?: string;
@@ -122,6 +126,10 @@ export interface Feedback {
   /** Only the ordinary steel stroke owns these. Heavy, wind, ember and parry damage are not ordinary replay. */
   bladeActionId?:number;
   bladeContactAge?:number;
+  /** Ordinary style receipt; also labels its optional wind follow-up. */
+  normalCut?:NormalCutStyle;
+  /** Origin attribution for skill follow-ups only; not an ordinary damage ID. */
+  originCutActionId?:number;
   bladeHilt?:V2&{y:number};
   /** Real intact arena obstacles at the committed player cast; retained by its short-lived ink. */ skillCoverMask?:number;
   /** Actual health removed by a confirmed blade contact. Never emitted on a shield, cover or miss. */ fieldCutDamage?:number;
