@@ -60,10 +60,11 @@
 .pf-touch .ri-npc-talk button.ri-npc-turn{padding-inline:8px}
 
 /* Fit a real above-head slot without reducing text or touch targets.
-   Rehome the page count onto the name row and reclaim empty side padding. */
+   Leave a separate corner for the page index: count spacing and blank
+   label padding may tighten here; the long speaker name stays intact. */
 .pf-touch .ri-npc-talk[data-overhead-fit]{width:146px}
 .pf-touch .ri-npc-talk[data-overhead-fit] .ri-npc-card{padding:18px 5px 1px}
-.pf-touch .ri-npc-talk[data-overhead-fit] .ri-npc-label{left:8px}
+.pf-touch .ri-npc-talk[data-overhead-fit] .ri-npc-label{left:8px;padding-inline:6px}
 .pf-touch .ri-npc-talk[data-overhead-fit] .ri-npc-page{grid-template-columns:52px max-content;justify-content:end}
-.pf-touch .ri-npc-talk[data-overhead-fit] .ri-npc-step{position:absolute;top:2px;right:6px}
+.pf-touch .ri-npc-talk[data-overhead-fit] .ri-npc-step{position:absolute;top:2px;right:4px;font-variant-numeric:tabular-nums;letter-spacing:0;word-spacing:-.22em;white-space:nowrap}
 .pf-touch .ri-npc-talk[data-overhead-fit] button.ri-npc-turn{padding-inline:1px}
