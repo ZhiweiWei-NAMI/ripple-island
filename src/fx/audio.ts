@@ -77,7 +77,13 @@ export function voice(kind:Voice){if(isIslandFoley(kind))return islandVoice(kind
    case 'wick':v=.26*(hi-low)*env(t,.011)+.13*tone(t-.009,766,.035)+.065*(mid-low)*env(t-.024,.043);break;
    case 'unfold':v=(.22*(mid-low)+.055*(hi-mid))*(env(t,.035,.008)+env(t-.068,.059,.012))+.075*tone(t-.095,527,.053,.012);break;
    case 'settle':v=.22*(mid-low)*env(t,.031)+.09*tone(t,.5*329.6,.026);break;
-   case 'updraft':{const w=Math.sin(Math.PI*clamp(t/.302))**1.2;v=.16*(mid-low)*w+.043*tone(t,440,.15,.092);break;}
+   case 'updraft':{
+    // One breath through a paper reed, not a rising volume on a fixed note.
+    // Integrate instantaneous frequency to keep the glissando phase-continuous.
+    const u=clamp(t/.305),lift=u*u*(3-2*u),w=Math.sin(Math.PI*u)**.84;
+    ph+=TAU*(392+488*lift)/SFX_FS;
+    v=w*(.148*Math.sin(ph)+.018*Math.sin(2*ph)+.105*(mid-low));break;
+   }
    case 'bell-lo':case 'bell-hi':{const root=kind==='bell-lo'?176:220,env1=env(t,.165,.004),stem=Math.sin(TAU*root*t+.95*Math.sin(TAU*root*2.64*t)*Math.exp(-t/.075));v=.31*stem*env1+.13*tone(t,root*2.402,.208,.003)+.085*tone(t,root*3.844,.10,.0018)+.115*(hi-low)*env(t,.009,.00065);break;}
    case 'stump-snap':v=.39*(mid-low)*env(t,.012,.0011)+.31*tone(t,96,.061,.0018)+.14*tone(t,158,.038)+.18*(hi-mid)*env(t-.018,.014,.0017)+.075*(mid-low)*env(t-.043,.037);break;
    case 'slate-knock':v=.32*(hi-mid)*env(t,.0047,.0007)+.23*tone(t,219,.035,.001)+.17*tone(t,647,.018,.0015)+.084*tone(t-.009,828,.026,.0016);break;

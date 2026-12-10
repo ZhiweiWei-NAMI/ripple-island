@@ -89,6 +89,9 @@ const angle = (a: V2, b: V2) => Math.atan2(b.x - a.x, b.z - a.z),
 const p2 = (a: V2) => ({ x: a.x, z: a.z }),
   near = (a: V2, b: V2, r: number) => len(a, b) <= r,
   approach = (a: number, b: number, v: number) => a + clamp(b - a, -v, v);
+// Keep one real lift in reserve for each distinct thermal on a normal crossing.
+const GLIDE_LAUNCH_HEIGHT = 2.25, THERMAL_RISE = 0.62;
+const GLIDE_CEILING = GLIDE_LAUNCH_HEIGHT + GLIDE_RINGS.length * THERMAL_RISE;
 const FIELD_FOES = [
   ["moss-hopper", "moss-roller"],
   ["bubble-shell", "scissor-crab"],
@@ -387,7 +390,7 @@ export class CampaignGame extends MossGame {
     this.helmWasDriven = false;
     j.travel = "glide";
     j.gliding = true;
-    j.glideAltitude = 2.25;
+    j.glideAltitude = GLIDE_LAUNCH_HEIGHT;
     h.locomotion = "glide";
     h.y = OCEAN_Y + j.glideAltitude;
     h.stamina -= 4;
@@ -616,7 +619,7 @@ export class CampaignGame extends MossGame {
       const ring = GLIDE_RINGS.find((r) => near(r, h, r.reach));
       if (ring && this.lastRing !== ring.id) {
         h.stamina = Math.min(100, h.stamina + 17);
-        j.glideAltitude = Math.min(3.25, j.glideAltitude + 0.62);
+        j.glideAltitude = Math.min(GLIDE_CEILING, j.glideAltitude + THERMAL_RISE);
         this.lastRing = ring.id;
         mark(j, "thermal:" + ring.id);
         this.emit("updraft", "world", "hero", h, OCEAN_Y + j.glideAltitude);

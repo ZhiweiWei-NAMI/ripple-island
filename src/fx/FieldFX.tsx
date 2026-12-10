@@ -1,3 +1,4 @@
+import {createThermalPaper} from './thermal-paper';
 import {createWindInk} from './wind-ink';
 import {createTideInk,isTideParry,tideReflect} from './tide-ink';
 import {heldBreak,breakFlashAge} from './break-charge';
@@ -115,6 +116,7 @@ const shardHues:Record<ScatterKind,readonly string[]>={
 function createSystem(deviceLow:boolean){
  let low=deviceLow;
  const {beam,stroke}=makeInkLines(),{pluckedCut,heldGuardLip,splitMaterial,glideWake,liveShot,touchedWick}=createSkillInk(stroke);
+ const thermalPaper=createThermalPaper();
  const points=makeInkPoints(40),{set:V,copy}=points, groundNormal=new T.Vector3(0,1,0);
  const axes={X:new T.Vector3(),Y:new T.Vector3(),N:new T.Vector3()};
  const ribbonView:Trail[]=[];
@@ -399,7 +401,7 @@ function contact(batch:Batch,m:Mark,now:number){const age=now-m.t;if(age<0||age>
    else if(k==='heavy-start'){if(p.phase==='attack'&&!s.events.some(v=>v.epoch===epoch&&v.tick>=e.tick&&v.kind==='interrupt'&&v.target==='hero'))breaking.preview(ink,e,age,floorProbe);}
    else if(k==='break'){const d=V(e.nx,0,e.nz),forward=copy(axes.X).multiplyScalar(d.dot(axes.X)).addScaledVector(axes.Y,d.dot(axes.Y));if(forward.lengthSq()<.001)forward.copy(axes.X);forward.normalize();splitMaterial(ink,pt,forward,V().crossVectors(axes.N,forward).normalize(),axes.N,age);}
    else if(k==='ember-contact'){touchedWick(ink,pt,axes.X,axes.Y,axes.N,age);}
-   else if(k==='updraft'&&j?.gliding){if(age<=16){const f=1-sm((age-4)/12);for(const side of signs){const y=.03+age*.026,a=copy(pt).addScaledVector(axes.X,.30*side),z=copy(pt).addScaledVector(axes.X,.20*side);a.y+=y;z.y+=y+.25;beam(ink,a,z,.019,'#c9d6bd',f*.76,axes.N);}}}
+   else if(k==='updraft'&&j?.gliding)thermalPaper(ink,e,age,axes.X,axes.Y,axes.N,!!calm?.matches);
    else if(k==='glide-end'){if(age<=8){const f=1-sm(age/8),yaw=Math.atan2(e.nx,e.nz),side=V(Math.cos(yaw),0,-Math.sin(yaw));for(const n of signs){const a=copy(pt).addScaledVector(side,n*.12),b=copy(pt).addScaledVector(side,n*(.16+.023*age));a.y+=.031;b.y+=.031;beam(ink,a,b,.025,'#b5b99e',f*.8,groundNormal);}}}
    else contact(ink,m,t);}
   if(j?.gliding)glideWake(ink,glideRails,axes.N);

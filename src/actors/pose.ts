@@ -1,3 +1,4 @@
+import {thermalLift} from "../scene/thermalLift.ts";
 import { hasGroundSprint } from "../game/sprint-observation.ts";
 import {ordinaryBladeYaw,ordinarySteel} from "../game/ordinary-geometry.ts";
 import {PLAYER_REACH} from '../game/player-reach.ts';
@@ -170,7 +171,7 @@ export class CourierPose{
   if(v==='dodge'&&was!=='dodge')this.lockedYaw=a.yaw;
   const desired=(v==='attack'?a.attackYaw:v==='dodge'?this.lockedYaw:a.yaw);const oldYaw=this.yaw;
   this.yaw=vehicle?desired:chase(this.yaw,desired,dt*(v==='attack'?22:v==='dodge'?38:17));this.bank=le(this.bank,cl(angle(oldYaw,this.yaw)/(dt||1)/12,-1,1),1-Math.exp(-dt*14));
-  r.world.position.set(a.x,a.y,a.z);r.world.rotation.y=this.yaw;r.world.visible=true;r.world.updateMatrixWorld(true);
+  r.world.position.set(a.x,a.y+(glide?thermalLift(S):0),a.z);r.world.rotation.y=this.yaw;r.world.visible=true;r.world.updateMatrixWorld(true);
   this.speed=le(this.speed,(v==='dodge'?0:a.speed)||0,1-Math.exp(-dt*18));
   if(a.hitFlash>0){for(let k=S.events.length-1;k>=0;k--){const e=S.events[k];if(e.target==='hero'&&e.kind==='hurt'){r.hitAt.value.set(e.x,e.y,e.z);break}}} 
   // Block is emitted by the defender. A foe rejecting our blade is NOT a held-guard response.
