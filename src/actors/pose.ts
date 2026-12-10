@@ -11,7 +11,7 @@ const Y=new T.Vector3(0,1,0),X=new T.Vector3(1,0,0),ONE=new T.Vector3(0,0,1),TAU
 const cl=(x:number,l=0,h=1)=>Math.min(h,Math.max(l,x)),sm=(x:number)=>{x=cl(x);return x*x*(3-2*x)},le=(a:number,b:number,t:number)=>a+(b-a)*t;
 const mod=(p:number,n=1)=>((p%n)+n)%n,angle=(a:number,b:number)=>mod(b-a+Math.PI,TAU)-Math.PI;
 const chase=(a:number,b:number,max:number)=>a+cl(angle(a,b),-max,max);
-const RISING_BONES=['armR','elbowR','handR','blade'] as const;
+const VERTICAL_STEEL_BONES=['armR','elbowR','handR','blade'] as const;
 const ORDINARY_LEAD=[[0,0],[1,.44],[2,.98],[3,.76],[4,.16],[5,0]];
 function kc(keys:number[][],x:number){if(x<=keys[0][0])return keys[0][1];for(let j=1;j<keys.length;j++)if(x<=keys[j][0]){const a=keys[j-1],b=keys[j];return le(a[1],b[1],sm((x-a[0])/(b[0]-a[0])))}return keys[keys.length-1][1]}
 function vcurve(keys:[number,P][],x:number){const u=cl(x);for(let j=1;j<keys.length;j++)if(u<=keys[j][0]){const a=keys[j-1],b=keys[j];return v3(a[1]).lerp(v3(b[1]),sm((u-a[0])/(b[0]-a[0])))}return v3(keys[keys.length-1][1])}
@@ -41,7 +41,7 @@ type Foot={p:T.Vector3;start:T.Vector3;goal:T.Vector3;mode:'plant'|'swing'|'sett
 export class CourierPose{
  private ft:Record<Side,Foot>={} as Record<Side,Foot>;private epoch=-1;private tick=-1;private x=0;private z=0;private yaw=0;private phase=0;private speed=0;private walking=false;private prev='idle';private born=0;private hipBase:T.Vector3;private rollBase:T.Vector3;private lockedYaw=0;private bank=0;private heldEvent=-1;private heldYaw=0;private sitting=0;private suspension=0;private airborne=false;private airMix=0;private travel:'ground'|'helm'|'glide'='ground';private bladeRest:T.Vector3;private helm=0;private kite=0;private guardContact=-1000;private guardAction=-1;private guardEvent=-1;
  private child:ChildContact|null;private handoff:CourierHandoff;
- private risingVisible=false;private readonly risingCanonical=RISING_BONES.map(()=>new T.Quaternion());
+ private verticalSteelVisible=false;private readonly verticalSteelCanonical=VERTICAL_STEEL_BONES.map(()=>new T.Quaternion());
  readonly sprintFootfalls={tick:-1,epoch:-1,mask:0,points:[new T.Vector3(),new T.Vector3()] as const};
  constructor(public r:PaperRig){this.child=ChildContact.for(r);this.handoff=new CourierHandoff(r);this.hipBase=base(r,'hips');this.rollBase=base(r,'roll');this.bladeRest=base(r,'blade');r.world.scale.setScalar(HERO_SCALE)}
  private neutral(a:Pawn,s:Side,yaw=this.yaw){const p=center(s).multiplyScalar(HERO_SCALE);p.z+=.085*this.sitting;return p.applyAxisAngle(Y,yaw).add(new T.Vector3(a.x,a.y-HERO_SCALE*.008,a.z))}
@@ -107,28 +107,30 @@ export class CourierPose{
   }
   this.walking=moving;if(!Number.isFinite(this.phase))this.phase=ph0;
  }
- private restoreRisingBase(){
-  if(!this.risingVisible)return;
-  for(let i=0;i<RISING_BONES.length;i++)this.r.b[RISING_BONES[i]].quaternion.copy(this.risingCanonical[i]);
-  this.risingVisible=false;
+ private restoreVerticalSteelBase(){
+  if(!this.verticalSteelVisible)return;
+  for(let i=0;i<VERTICAL_STEEL_BONES.length;i++)this.r.b[VERTICAL_STEEL_BONES[i]].quaternion.copy(this.verticalSteelCanonical[i]);
+  this.verticalSteelVisible=false;
  }
- private bindRisingSteel(a:Pawn,age:number){
+ private bindVerticalSteel(a:Pawn,age:number,contactHilt?:{x:number;y:number;z:number}){
   const mix=sm(age/1.6)*sm((24-age)/5.2);
   if(mix<=0)return;
   const r=this.r,blade=r.b.blade,wrist=r.b.handR;
-  for(let i=0;i<RISING_BONES.length;i++)this.risingCanonical[i].copy(r.b[RISING_BONES[i]].quaternion);
-  this.risingVisible=true;
+  for(let i=0;i<VERTICAL_STEEL_BONES.length;i++)this.verticalSteelCanonical[i].copy(r.b[VERTICAL_STEEL_BONES[i]].quaternion);
+  this.verticalSteelVisible=true;
   const ray=a.cutPitch===undefined?ordinarySteel(a,age):fieldBlade(a,age);
   const yaw=Math.atan2(ray.dx,ray.dz),pitch=Math.asin(ray.dy);
-  const sg=a.variant?1:-1;
-  const palm=qy(a.attackYaw+sg*(age-8)*.082).multiply(qx(-.38-pitch*.53))
-   .multiply(new T.Quaternion().setFromAxisAngle(ONE,-.55+.16*sg));
+  const sg=a.variant?1:-1,down=a.normalCut==='cleave';
+  const palm=qy(a.attackYaw+sg*(age-8)*.082).multiply(qx(down?-.56-pitch*.46:-.38-pitch*.53))
+   .multiply(new T.Quaternion().setFromAxisAngle(ONE,down ? .26+.12*sg : -.55+.16*sg));
   const offset=blade.position.clone().multiplyScalar(HERO_SCALE).applyQuaternion(palm);
-  const target=new T.Vector3(ray.x,ray.y,ray.z).sub(offset);
+  // On the hit's own presented frame, keep the solver's exact hilt also
+  // when the player has already advanced a small post-contact KCC step.
+  const at=contactHilt??ray,target=new T.Vector3(at.x,at.y,at.z).sub(offset);
   // Articulated hand, with the elbow leading at the right shoulder. If IK
   // can't reach the authored position, the blade never detaches from it.
   const wristAt=point(wrist).lerp(target,mix),oldWrist=worldq(wrist),oldBlade=worldq(blade);
-  chain(r,'armR','elbowR','handR',wristAt,new T.Vector3(-1.15,-.41,-.26).applyAxisAngle(Y,this.yaw));
+  chain(r,'armR','elbowR','handR',wristAt,new T.Vector3(-1.15,down?-.25:-.41,down?-.46:-.26).applyAxisAngle(Y,this.yaw));
   forceQ(wrist,oldWrist.slerp(palm,mix));
   // Use the actual folded/scaled distal socket before orienting the weapon.
   // Its local angle is not the nominal rest blade at an intermediate fold.
@@ -136,7 +138,7 @@ export class CourierPose{
   const shaft=v3(r.station.bladeLeaf).sub(v3(r.station.blade)).multiply(blade.scale);
   const unfolded=sm((age-2.25)/2.25)*sm((20-age)/4.6);
   const axis=shaft.normalize().lerp(tip.normalize(),unfolded).normalize();
-  const oriented=qy(yaw).multiply(qx(-pitch)).multiply(new T.Quaternion().setFromAxisAngle(ONE,-.56+.08*sg))
+  const oriented=qy(yaw).multiply(qx(-pitch)).multiply(new T.Quaternion().setFromAxisAngle(ONE,down ? .17+.11*sg : -.56+.08*sg))
    .multiply(new T.Quaternion().setFromUnitVectors(axis,ONE));
   forceQ(blade,oldBlade.slerp(oriented,mix));
  }
@@ -170,25 +172,28 @@ export class CourierPose{
   const guardAge=S.tick-this.guardContact;
   const load=v==='guard'&&a.actionId===this.guardAction&&guardAge>=0&&guardAge<13?1-sm((guardAge-2)/10):0;
   let hitAge=a.progress||0;
+  const verticalSteel=a.phaseDuration===24&&(a.normalCut==='rising'||a.normalCut==='cleave');
+  let contactHilt:{x:number;y:number;z:number}|undefined;
   if(a.poseHold>0&&v==='attack'){
-   const ev=S.events.slice().reverse().find(e=>e.epoch===S.epoch&&e.source==='hero'&&(e.kind==='hit'||e.kind==='interrupt'||a.normalCut==='rising'&&e.kind==='blade-cover'&&e.bladeActionId===a.actionId)&&S.tick-e.tick<6);
+   const ev=S.events.slice().reverse().find(e=>e.epoch===S.epoch&&e.source==='hero'&&(e.kind==='hit'||e.kind==='interrupt'||verticalSteel&&e.kind==='blade-cover'&&e.bladeActionId===a.actionId)&&S.tick-e.tick<6);
    const id=ev?.id??(-2-a.actionId);
    if(this.heldEvent===id){
     this.yaw=this.heldYaw;r.world.rotation.y=this.yaw;r.world.updateMatrixWorld(true);
     // The body's impact hold remains. The still-damaging edge takes the next
     // true ray instead of taking two simulation steps in one visible jump.
-    if(a.normalCut==='rising'&&a.phaseDuration===24&&a.phaseT>=6&&a.phaseT<=11){
-     this.restoreRisingBase();this.bindRisingSteel(a,a.phaseT);r.world.updateMatrixWorld(true);
+    if(verticalSteel&&a.phaseT>=6&&a.phaseT<=11){
+     this.restoreVerticalSteelBase();this.bindVerticalSteel(a,a.phaseT);r.world.updateMatrixWorld(true);
     }
     r.hit.value=cl(a.hitFlash/.11);return;
    }
    // Compute the actual contacting tick before holding it; never freeze the precontact silhouette.
    this.heldEvent=id;this.heldYaw=this.yaw;if(ev)hitAge=cl((ev.bladeActionId===a.actionId&&ev.bladeContactAge!==undefined?ev.bladeContactAge:a.phaseT-(S.tick-ev.tick))/Math.max(1,a.phaseDuration));
+   if(a.normalCut==='cleave'&&ev?.tick===S.tick&&ev.bladeActionId===a.actionId)contactHilt=ev.bladeHilt;
   }else this.heldEvent=-1;
   // Keep the actual active pose during a displayed hit hold. Restore the
   // canonical bones only once we are genuinely advancing to another pose,
   // so K, later cuts and travel never inherit this layer as a pose seed.
-  this.restoreRisingBase();
+  this.restoreVerticalSteelBase();
   const inAir=glide||!helm&&!a.grounded&&a.y>.045&&v!=='dodge'&&v!=='dead';this.airMix=le(this.airMix,inAir?1:0,1-Math.exp(-dt*(inAir?13:21)));
   if((was==='dodge'&&v!=='dodge'||this.airborne&&!inAir||disembark))for(const s of sides){const f=this.ft[s];f.mode='plant';f.lift=0;f.pitch=0;f.p.copy(this.neutral(a,s));f.yaw=this.yaw;f.serial++}
   // Bench is real geometry with seat top y=.385 and front edge z=-.015. The actor root
@@ -294,7 +299,7 @@ export class CourierPose{
   }
   const ordinaryAge=u*24, cutStyle=attack&&!heavy?a.normalCut:undefined;
   const sweepUp=cutStyle==='rising', sweepDown=cutStyle==='cleave';
-  // Canonical flat pose; the second cut binds its live physical arc below.
+  // Canonical flat pose; vertical cuts bind their live physical arcs below.
   // Do not seed that layer or any subsequent move from a displayed flourish.
   const flourish=(sweepUp||sweepDown)&&!((a.phaseT>=6&&a.phaseT<=11)||(ordinaryAge>=6&&ordinaryAge<=11));
   const lead=flourish?kc(ORDINARY_LEAD,ordinaryAge):0;
@@ -397,7 +402,7 @@ export class CourierPose{
   }
   if(!roll){const ori=qy(bladeYaw).multiply(qx(-elev*RAD)).multiply(new T.Quaternion().setFromAxisAngle(ONE,bladeBank)).multiply(bladeRestToForward);forceQ(r.b.blade,ori)}else rot(r,'blade',-18,-36,-17);
   this.handoff.weapon();
-  if(sweepUp&&a.phaseDuration===24)this.bindRisingSteel(a,ordinaryAge);
+  if(verticalSteel)this.bindVerticalSteel(a,ordinaryAge,contactHilt);
   r.hit.value=cl(a.hitFlash/.12);r.brk.value=0;r.world.updateMatrixWorld(true);
   // Capture the actual planted heel, after both leg IK and pose handoffs.
   if(footfalls.mask&1)r.named['moss.hero.heel.L'].getWorldPosition(footfalls.points[0]);

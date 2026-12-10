@@ -27,7 +27,7 @@ export type SteelContact=V2&{y:number;nx:number;nz:number;span:number};
 export type CutImpact={
  hit:SteelContact;age:number;l:SteelRay;
 }&({type:'body';who:Pawn}|{type:'cover';id:string});
-// One authored rising stroke in actual world metres/angles. The pose reads
+// Authored vertical strokes in actual world metres/angles. The pose reads
 // these same rays, as do both capsule and native-paper triangle contacts.
 // Monotone cubic keys keep height/velocity continuous at contact boundaries;
 // exact holds prevent overshooting a locked original horizontal outer edge.
@@ -61,15 +61,35 @@ const fieldRise=course([[0,-12],[2,-17],[4,-13],[6,-7],[7,-3],[7.55,0],[8.55,0],
 const riseGripTurn=course([[0,-1.28],[2,-2.14],[3,-1.32],[4,-.88],[5,-.18],[6,0],[11,0],
  [12,-.13],[14,-.78],[16,-1.10],[20,-1.24],[24,-1.28]]);
 
+// The third ordinary beat is a true descending sword, not a charge/heavy
+// command. Wind/ember remain receipts from the same confirmed ordinary hit.
+const fallGrip=course([[0,.048],[2,.214],[4,.224],[5,.183],[6,.135],[7,.075],
+ [8,.023],[9,-.046],[10,-.106],[11,-.165],[12,-.210],[14,-.234],[16,-.205],[20,-.091],[24,-.220]]);
+const fallPitch=course([[0,54],[2,78],[4,69],[5,58],[6,49],[7,27],[8,3],
+ [9,-9],[10,-21],[11,-31],[12,-36],[14,-34],[16,-21],[20,25],[24,43]]);
+const fallGripTurn=course([[0,-1.48],[2,-1.08],[4,-.72],[5,-.31],[6,0],[11,0],
+ [12,.09],[14,.22],[16,-.15],[20,-.65],[24,-1.15]]);
+// On a low practice target the falling sword reaches the original aimed
+// ray at the first contact beat, rather than passing over the little mesh.
+// It continues to descend during the same six true contact beats.
+const fallFieldGrip=course([[0,.058],[2,.190],[4,.125],[5,.058],[6,0],[9,0],[10,-.071],[11,-.110],[12,-.14],[14,-.156],[16,-.17],[20,-.072],[24,-.22]]);
+const fallFieldPitch=course([[0,55],[2,82],[3,70],[4,51],[5,20],[6,0],[9,0],[10,-2.8],[11,-4.5],[12,-7],[14,-8],[16,-5],[20,24],[24,54]]);
+
 export function ordinarySteel(h:Pawn,age:number,grip=ordinaryGrip(age),pitch=stableTilt(age),field=false):SteelRay {
  const a=h.attackYaw,hilt=ORDINARY_CUT.hilt;
- if(h.normalCut==='rising'){
+ if(h.normalCut==='rising'||h.normalCut==='cleave'){
+  const down=h.normalCut==='cleave';
   const yaw=ordinaryBladeYaw(a,h.variant,Math.min(age,16)),sx=Math.sin(yaw),sz=Math.cos(yaw);
-  const y=grip+riseGrip(age);
-  const tipFloor=.06+.06*Math.min(5,Math.max(0,age-6));
+  const y=grip+(down?(field?fallFieldGrip(age):fallGrip(age)):riseGrip(age));
+  const tipFloor=down ? .06+.16*Math.min(1,Math.max(0,(11-age)/5)) : .06+.06*Math.min(5,Math.max(0,age-6));
   const min=-Math.asin(Math.max(-1,Math.min(1,(y-tipFloor)/ORDINARY_CUT.radius)))/RAD;
-  const tilt=Math.max(min,field?pitch+fieldRise(age):risePitch(age))*RAD,c=Math.cos(tilt);
-  const turn=a+riseGripTurn(age);
+  // In practice the body is a genuinely low native mesh. Transition from
+  // a high wind-up into that existing low aim before the falling tail.
+  const authored=down
+   ?(field?pitch+fallFieldPitch(age):fallPitch(age))
+   :(field?pitch+fieldRise(age):risePitch(age));
+  const tilt=Math.max(min,authored)*RAD,c=Math.cos(tilt);
+  const turn=a+(down?fallGripTurn(age):riseGripTurn(age));
   // Retreat the hilt along this same blade ray if its new tilt would push
   // the tip beyond the old projection. This caps each sub-ray's old tip,
   // including shallow-practice aim, without bending or lengthening steel.

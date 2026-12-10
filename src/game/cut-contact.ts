@@ -12,7 +12,7 @@ export function standardBodyCut(h:Pawn,l:SteelRay,b:Pawn,limit:number,height:num
  if(cross>=STANDARD_CUT_BODY+EDGE||along<=0)return null;
  const raw=along-Math.sqrt(Math.max(0,STANDARD_CUT_BODY*STANDARD_CUT_BODY-cross*cross));
  let span=Math.max(.14,raw)/c;if(span>=limit)return null;
- if(h.normalCut==='rising'){
+ if(h.normalCut==='rising'||h.normalCut==='cleave'){
   // Clip the same ray against the body's vertical extent. Keep the existing
   // planar shell/edge allowance for distance; don't award an overhead hit.
   let end=Math.min(limit,(along+Math.sqrt(Math.max(0,STANDARD_CUT_BODY*STANDARD_CUT_BODY-cross*cross)))/c);
