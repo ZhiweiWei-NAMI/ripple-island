@@ -4,6 +4,7 @@ import { DT } from "./simulation.ts";
 import type { Machine } from "./GameView";
 import { sampleHUD } from "./ui-store.ts";
 import { DEFAULT_IMPACT_MS, ImpactGate } from "./impact-gate.ts";
+import { gatherClaimBatch, gatheringLand } from "../fx/gather-claim.ts";
 // Read-only post-commit signal for HUD text. It neither schedules another timer
 // nor changes/consumes inputs. An empty subscriber set costs no allocation.
 const batchListeners=new Set<()=>void>();
@@ -18,6 +19,9 @@ export function runFixedClock(m: Machine, impactMs=DEFAULT_IMPACT_MS) {
     const now = performance.now(),
       s = m.game.state,
       live = s.playing && !s.paused && !document.hidden;
+    // Existing scene epoch owns arena/sea/island transfers and save resets.
+    // Keep a scalar mark before physics rather than retaining audio events.
+    const firstTick=s.tick, firstEpoch=s.epoch, island=live?gatheringLand(s):undefined;
     if (!live || !wasLive) {
       acc = 0;
       last = now;
@@ -52,7 +56,9 @@ export function runFixedClock(m: Machine, impactMs=DEFAULT_IMPACT_MS) {
     }
     last = now;
     wasLive = live;
-    m.audio.sync(m.game);
+    const gather=island!==undefined&&!document.hidden
+      ?gatherClaimBatch(s,firstTick,firstEpoch,island):undefined;
+    m.audio.sync(m.game,gather);
   };
   const timer = window.setInterval(step, 8);
   return () => clearInterval(timer);

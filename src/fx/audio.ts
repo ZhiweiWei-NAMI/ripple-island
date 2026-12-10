@@ -9,6 +9,7 @@ import {MUSIC} from './music-inline';
 import {CHIME_LENGTHS,CHIME_VOICES,isSiteChime,makeSiteChime,siteChime,type ChimeVoice} from './puzzle-chimes';
 import { SiteNoteWindow } from './site-note-window';
 import {canWakeAudio,onAudioActivation} from './audio-activation';
+import {gatherClaimIsCurrent,isGatherPickup,type GatherClaimBatch} from './gather-claim';
 import {createLateWarning,startWarningTone,type WarningStart} from './late-warning';
 
 /* Original little score: a four-bar headland hum and a separate, metered lantern dance.
@@ -176,7 +177,7 @@ export function createFieldAudio(){let open=false,dead=false,muted=false,epoch=-
   const channel=q.play();q.volume(.61,channel);q.rate(1,channel);q.stereo(0,channel);
   starts.push({id:-(++menuSequence),tick:c.tick,kind:'quest_done'});if(starts.length>75)starts.shift();
  }
- function sync(rt:Runtime){
+ function sync(rt:Runtime,gatherBatch?:GatherClaimBatch){
   if(!open||dead)return;
   const s=rt.state,show=s.playing&&!s.paused;
   const requested=s.journey?.volume??1;
@@ -226,6 +227,12 @@ export function createFieldAudio(){let open=false,dead=false,muted=false,epoch=-
    if(e.kind==='npc-talk')continue;
    const chest=chestFoley(e,s);
    if(chest){if(landAudio&&chestWindow.contains(e.tick)&&ctxReady())play(chest,e,s.hero.x);continue;}
+   // Discrete resource feedback belongs to this fixed batch, not a short
+   // combat animation. Cursor is advanced even if the speaker cannot play.
+   if(isGatherPickup(e)){
+    if(gatherClaimIsCurrent(s,e,gatherBatch))play('claim',e,s.hero.x);
+    continue;
+   }
    const jtone=landLive?siteChime(e):undefined;if(!show||(isPlantedBellSound(e)?!bellWindow.contains(e.tick):jtone?!noteWindow.contains(e.tick):s.tick-e.tick>4))continue;if(e.kind==='hurt'&&s.events.some(q=>q.kind==='interrupt'&&q.epoch===e.epoch&&q.tick===e.tick&&q.source===e.source&&q.target===e.target))continue;const kind=e.kind;
    if(kind==='break'&&e.target==='world'&&e.targetId&&s.events.some(v=>v.tick===e.tick&&v.kind==='cover-crash'&&v.sourceId===e.targetId))continue;
    if((kind==='parry'&&s.events.some(q=>q.tick===e.tick&&q.kind==='tide-parry'))||(kind==='reflect'&&s.events.some(q=>q.tick===e.tick&&q.kind==='tide-parry')))continue;
