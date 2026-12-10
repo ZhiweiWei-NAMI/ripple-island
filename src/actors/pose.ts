@@ -1,3 +1,4 @@
+import { hasGroundSprint } from "../game/sprint-observation.ts";
 import {ordinaryBladeYaw} from "../game/ordinary-geometry.ts";
 import {PLAYER_REACH} from '../game/player-reach.ts';
 import {fieldGrip,fieldPitch} from '../game/moss-field-cut.ts';
@@ -39,6 +40,7 @@ type Foot={p:T.Vector3;start:T.Vector3;goal:T.Vector3;mode:'plant'|'swing'|'sett
 export class CourierPose{
  private ft:Record<Side,Foot>={} as Record<Side,Foot>;private epoch=-1;private tick=-1;private x=0;private z=0;private yaw=0;private phase=0;private speed=0;private walking=false;private prev='idle';private born=0;private hipBase:T.Vector3;private rollBase:T.Vector3;private lockedYaw=0;private bank=0;private heldEvent=-1;private heldYaw=0;private sitting=0;private suspension=0;private airborne=false;private airMix=0;private travel:'ground'|'helm'|'glide'='ground';private bladeRest:T.Vector3;private helm=0;private kite=0;private guardContact=-1000;private guardAction=-1;private guardEvent=-1;
  private child:ChildContact|null;private handoff:CourierHandoff;
+ readonly sprintFootfalls={tick:-1,epoch:-1,mask:0,points:[new T.Vector3(),new T.Vector3()] as const};
  constructor(public r:PaperRig){this.child=ChildContact.for(r);this.handoff=new CourierHandoff(r);this.hipBase=base(r,'hips');this.rollBase=base(r,'roll');this.bladeRest=base(r,'blade');r.world.scale.setScalar(HERO_SCALE)}
  private neutral(a:Pawn,s:Side,yaw=this.yaw){const p=center(s).multiplyScalar(HERO_SCALE);p.z+=.085*this.sitting;return p.applyAxisAngle(Y,yaw).add(new T.Vector3(a.x,a.y-HERO_SCALE*.008,a.z))}
  private init(a:Pawn,S:GameState,carry=false){
@@ -46,7 +48,7 @@ export class CourierPose{
   this.x=a.x;this.z=a.z;this.epoch=S.epoch;this.yaw=a.yaw;this.phase=.02;this.walking=false;this.speed=0;this.prev='idle';this.tick=-1;this.bank=0;this.heldEvent=-1;this.sitting=0;this.suspension=this.airMix=this.helm=this.kite=0;this.airborne=false;this.travel='ground';this.guardContact=-1000;this.guardAction=-1;this.guardEvent=-1;
   for(const s of sides){const p=this.neutral(a,s);this.ft[s]={p,start:p.clone(),goal:p.clone(),mode:'plant',yaw:this.yaw,lift:0,pitch:0,u0:0,age:0,initialLift:0,heel:false,serial:0}}
  }
- private tickFeet(a:Pawn,dt:number,distance:number,moving:boolean,journeyStep=false){
+ private tickFeet(a:Pawn,dt:number,distance:number,moving:boolean,journeyStep=false,tagSprint=false){
   // A free walk transfers weight heel–sole–toe. Only the fast run receives a genuine flight interval.
   // Distance drives the feet, including the run key's acceleration and short analogue steps; do not advance on blocked motion.
   const sc=HERO_SCALE,run=sm((this.speed-3.22)/1.17),pace=cl(this.speed/3.08),
@@ -89,7 +91,7 @@ export class CourierPose{
      f.p.lerpVectors(f.start,f.goal,sm(u));f.lift=le(f.initialLift,0,sm(u))+(journeyStep?(.090+.059*run)*(1-.27*corner):.15*sc*(1+.33*cl(this.speed/4)))*Math.sin(Math.PI*u)**(journeyStep?1.16:1.4);
      f.pitch=journeyStep?kc([[0,21+10*run],[.22,26+19*run],[.52,7+8*run],[.83,-9],[1,-7]],u):kc([[0,32],[.20,43],[.53,10],[.81,-13],[1,-10]],u);f.yaw=chase(f.yaw,landingYaw,dt*(7+4*u+12*corner));f.heel=f.pitch<0;
     }else{
-     if(f.mode!=='plant'){f.mode='plant';if(f.age>.005){f.p.copy(f.goal);const dx=f.p.x-neutral.x,dz=f.p.z-neutral.z,rv=Math.hypot(dx,dz);
+     if(f.mode!=='plant'){if(tagSprint&&f.mode==='swing'&&f.age>.005)this.sprintFootfalls.mask|=s==='L'?1:2;f.mode='plant';if(f.age>.005){f.p.copy(f.goal);const dx=f.p.x-neutral.x,dz=f.p.z-neutral.z,rv=Math.hypot(dx,dz);
        const cap=journeyStep?.315-.025*corner:.230;if(rv>cap){f.p.x=neutral.x+dx*cap/rv;f.p.z=neutral.z+dz*cap/rv}}
       f.lift=0;f.serial++}
      f.pitch=journeyStep?kc([[0,-7],[.085,0],[stance*.62,0],[stance,21+10*run]],p):kc([[0,-10],[.09,0],[stance*.58,0],[stance,34]],p);f.heel=p<(journeyStep?.085:.095);f.age=0;f.lift=0;
@@ -113,6 +115,7 @@ export class CourierPose{
    this.init(a,S,carry);
   }
   if(this.tick===S.tick&&!force)return;const dt=this.tick<0?1/60:cl((S.tick-this.tick)/60,0,.10);this.tick=S.tick;
+  const footfalls=this.sprintFootfalls;footfalls.tick=S.tick;footfalls.epoch=S.epoch;footfalls.mask=0;
   const r=this.r,t=S.elapsed,v=a.phase,was=this.prev,dist=Math.hypot(a.x-this.x,a.z-this.z);this.x=a.x;this.z=a.z;
   // Optional v1 travel extension. Root altitude already *includes* the deck or glider height.
   const mode=(a as Pawn&{locomotion?:'ground'|'helm'|'glide'}).locomotion??'ground',helm=mode==='helm',glide=mode==='glide',vehicle=helm||glide,disembark=this.travel!=='ground'&&!vehicle;
@@ -155,7 +158,7 @@ export class CourierPose{
   this.airborne=inAir;
   if(helm){for(const s of sides){const g=sgn(s),f=this.ft[s];f.mode='plant';f.lift=0;f.pitch=0;f.heel=false;f.yaw=this.yaw;
     f.p.copy(this.neutral(a,s)).add(new T.Vector3(g*.064,0,g*.061).applyAxisAngle(Y,this.yaw))}this.walking=false}
-  else if(v!=='dodge'&&!inAir)this.tickFeet(a,dt,dist,walks,!!this.child&&!vehicle&&a.grounded&&sip===0&&seated<.0001&&(v==='walk'||v==='idle'));
+  else if(v!=='dodge'&&!inAir)this.tickFeet(a,dt,dist,walks,!!this.child&&!vehicle&&a.grounded&&sip===0&&seated<.0001&&(v==='walk'||v==='idle'),sip===0&&seated<.0001&&hasGroundSprint(S));
   // Ordinary ground travel alone. All authored guard, attack, drinking, roll, seat and vehicle poses keep their branch.
   const free=!!this.child&&!vehicle&&!inAir&&a.grounded&&sip===0&&seated<.0001&&(v==='walk'||v==='idle');
   let ph=mod(this.phase),step=Math.cos(TAU*ph),wave=Math.sin(TAU*ph),amp=vehicle?0:cl(this.speed/2.28),br=Math.sin(t*2.85);
@@ -348,6 +351,9 @@ export class CourierPose{
   if(!roll){const ori=qy(bladeYaw).multiply(qx(-elev*RAD)).multiply(new T.Quaternion().setFromAxisAngle(ONE,bladeBank)).multiply(bladeRestToForward);forceQ(r.b.blade,ori)}else rot(r,'blade',-18,-36,-17);
   this.handoff.weapon();
   r.hit.value=cl(a.hitFlash/.12);r.brk.value=0;r.world.updateMatrixWorld(true);
+  // Capture the actual planted heel, after both leg IK and pose handoffs.
+  if(footfalls.mask&1)r.named['moss.hero.heel.L'].getWorldPosition(footfalls.points[0]);
+  if(footfalls.mask&2)r.named['moss.hero.heel.R'].getWorldPosition(footfalls.points[1]);
   r.world.userData.motion={phase:v,gait:mod(this.phase),heading:this.yaw,feet:sides.map(s=>({side:s,mode:inAir?'flight':helm?'deck':this.ft[s].mode,patch:this.ft[s].heel?'heel':'toe',ordinal:this.ft[s].serial,expected:p3(this.ft[s].p),lift:this.ft[s].lift})),fold:unfold,seated,sip,locomotion:mode};
  }
 }

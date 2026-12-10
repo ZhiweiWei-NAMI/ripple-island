@@ -1,3 +1,4 @@
+import { observeGroundSprint, SPRINT_CONTACT_SPEED } from "./sprint-observation.ts";
 import { stampHealth } from './health-receipt.ts';
 import {releaseFieldCast} from '../actors/fieldContactCast.ts';
 import {isMossPractice,startMossCut,fieldBlade} from "./moss-field-cut.ts";
@@ -1094,6 +1095,8 @@ export class MossGame implements Runtime {
     h.z = pos.z;
     h.y = pos.y;
     h.grounded = this.body.grounded;
+    if (s.mode === "approach" && h.grounded && h.phase === "walk" && fr.run &&
+        mag > .76 && h.speed >= SPRINT_CONTACT_SPEED) observeGroundSprint(s);
     if (h.grounded && !up) {
       if (this.groundedTicks === 0 && this.hy > 0.28)
         this.emit("land", "hero", "world", h, 0.03, i);
