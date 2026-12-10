@@ -111,8 +111,7 @@ export function synthesizeBgmGaleAudio(spec: BgmGaleAudioSpec = assetSpecJson): 
 
 /**
  * Gesture-gated lazy Howler player backed by FFmpeg-encoded inline MP3 (`MP3_DATA_URI`).
- * Strictly creates ZERO Howl / AudioContext instances until `unlock()` is invoked inside a user gesture.
- */
+ * Strictly creates ZERO Howl / AudioContext instances until `unlock()` is invoked inside a user gesture.\n */
 export function createBgmGaleAudioPlayer(initialVolume = 0.62): BgmGaleAudioController {
   let howl: Howl | null = null;
   let unlocked = false;

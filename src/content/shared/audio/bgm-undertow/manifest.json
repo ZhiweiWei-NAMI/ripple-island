@@ -20,17 +20,17 @@
   "bones": 0,
   "materials": 0,
   "audioFormat": "audio/mpeg (inline base64 MP3 + editable TS PCM synth)",
-  "sampleRate": 16000,
+  "sampleRate": 22050,
   "channels": 2,
-  "bitrate": "24k",
+  "bitrate": "40k",
   "durationSec": 15.36,
   "loop": true,
-  "rawMp3Bytes": 46332,
-  "decodedPeak": 0.9718,
-  "decodedRms": 0.2201,
+  "rawMp3Bytes": 77288,
+  "decodedPeak": 0.976,
+  "decodedRms": 0.2207,
   "sprites": [
     "undertow_loop"
   ],
-  "runtimeBytes": 73651,
-  "totalDirectoryBytes": 74301
+  "runtimeBytes": 111027,
+  "totalDirectoryBytes": 111677
 }
