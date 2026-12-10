@@ -7,9 +7,11 @@ import type {
   Journey,
 } from "../game/campaign-types";
 import type { InputPort } from "./pointers";
+export type ChargePresentation = { heldTicks:number; readyTicks:number; ready:boolean };
 export interface PresentationMachine {
   game: {
     state: GameState;
+    readonly chargeStatus?: ChargePresentation | null;
     diary(): Diary;
     command?(
       op: CampaignCommand,

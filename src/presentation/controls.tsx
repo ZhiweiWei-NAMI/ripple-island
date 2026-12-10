@@ -21,6 +21,8 @@ import {
   type ScreenBox,
 } from "./projection";
 import { Icon } from "./icons";
+import type { ChargePresentation } from "./models";
+import { InteractionCrest,interactionGlyph } from "./interaction-crest";
 export type Face = {
   id: FaceName;
   label: string;
@@ -37,6 +39,7 @@ export type Face = {
   note?: string;
   icon?: string;
   weapon?: number;
+  contextId?: string;
 };
 const cap = (slot: FaceName, kind: Modality) =>
   kind === "pad" ? padcap(slot) : keycap(slot);
@@ -142,6 +145,12 @@ export function ActionFace({
       ) : (
         <Icon name={face.icon || face.id} />
       )}
+      {input === "touch" && face.id === "attack" && face.commit?.phase === "charge" && (
+        <svg className="pf-charge-ring" viewBox="0 0 100 100" aria-hidden="true" focusable="false" fill="none">
+          <circle className="pf-charge-track" cx="50" cy="50" r="46.6"/>
+          <circle className="pf-charge-ink" pathLength="100" cx="50" cy="50" r="46.6" transform="rotate(-90 50 50)" strokeDasharray="0 100"/>
+        </svg>
+      )}
       {face.locked && (
         <span className="pf-lock-stamp" aria-hidden="true">
           <Icon name="lock" />
@@ -182,12 +191,14 @@ export function ActionRail({
   input,
   port,
   state,
+  chargeSource,
 }: {
   faces: Face[];
   slots: PointerSlots;
   input: Modality;
   port: InputPort;
   state: GameState;
+  chargeSource?: { readonly chargeStatus?: ChargePresentation | null };
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const gates = faces
@@ -203,6 +214,23 @@ export function ActionRail({
     const buttons = FACE_SLOTS.map((id) =>
       root.querySelector<HTMLButtonElement>('[data-command="' + id + '"]'),
     );
+    const attack = buttons[FACE_SLOTS.indexOf("attack")];
+    const ink = attack?.querySelector<SVGCircleElement>(".pf-charge-ink");
+    let lastCharge = -1;
+    const paintCharge = () => {
+      if (!attack || !ink) return;
+      const real = attack.hasAttribute("data-held") ? chargeSource?.chargeStatus : null;
+      // One circlet is pure presentation. The actual committed charge owns
+      // 100%; a brief stun/stamina failure can never paint a false full ring.
+      const n = real && real.heldTicks>0 && real.readyTicks>0
+        ? real.ready ? 100 : Math.min(96,100*real.heldTicks/real.readyTicks)
+        : 0;
+      if(n===lastCharge)return;
+      lastCharge=n;
+      attack.toggleAttribute("data-charging",n>0);
+      attack.toggleAttribute("data-charge-ready",n===100);
+      ink.style.strokeDasharray = n.toFixed(2) + " 100";
+    };
     const dodge = buttons[FACE_SLOTS.indexOf("dodge")];
     const hintEl = dodge?.querySelector<HTMLSpanElement>(".pf-effort-hint");
     let cost: {
@@ -294,6 +322,7 @@ export function ActionRail({
         }
       }
       phase();
+      paintCharge();
       refreshCost();
       holdsCommit = awaiting;
       if ((holdsCommit || cost) && !stopBatch) {
@@ -301,6 +330,7 @@ export function ActionRail({
           if (port.modality === "pad") echo();
           else {
             phase();
+            paintCharge();
             refreshCost();
             if (!holdsCommit && !cost) endWatch();
           }
@@ -314,6 +344,7 @@ export function ActionRail({
       "pointerdown",
       "pointerup",
       "pointercancel",
+      "lostpointercapture",
       "blur",
     ] as const;
     for (const k of ev) window.addEventListener(k, echo);
@@ -335,7 +366,7 @@ export function ActionRail({
       endWatch();
       for (const k of ev) window.removeEventListener(k, echo);
     };
-  }, [port, state, gates]);
+  }, [port, state, gates, chargeSource]);
   return (
     <div ref={ref} className="pf-faces" data-avoid={input === "touch" ? undefined : ""} aria-label="四个固定动作">
       {faces.map((f) => (
@@ -414,8 +445,9 @@ export function Stick({
         const margin = r.width / 2 + 2,
           inset = (n: number, lo: number, hi: number) =>
             Math.min(hi, Math.max(lo, n));
-        const x = inset(origin.x, margin, window.innerWidth - margin),
-          y = inset(origin.y, margin, window.innerHeight - margin);
+        const safe=e.currentTarget.closest(".q-left-thumb")?.getBoundingClientRect();
+        const x = inset(origin.x, (safe?.left??0)+margin, (safe?.right??window.innerWidth)-margin),
+          y = inset(origin.y, (safe?.top??0)+margin, (safe?.bottom??window.innerHeight)-margin);
         dial.style.transform =
           "translate(" + (x - center.x) + "px," + (y - center.y) + "px)";
         e.currentTarget.setPointerCapture(e.pointerId);
@@ -517,8 +549,8 @@ export function NearAction({
       style={{ visibility: "hidden" }}
     >
       {input === "touch" ? (
-        <span className="pf-near-hand" aria-label="点有手掌图案的互动键">
-          <Icon name="interact" />
+        <span className="pf-near-hand" aria-hidden="true">
+          <InteractionCrest glyph={interactionGlyph(id)}/>
         </span>
       ) : (
         <kbd>{cap("interact", input)}</kbd>

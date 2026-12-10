@@ -53,11 +53,11 @@
 
 /* The left thumb may still pick up as it lands; the quiet rest ring is not an
    opaque pad. The transform used by pointer capture is additive to translate. */
-.q-touch .pf-left{left:0;bottom:0;width:32%;min-width:134px;height:40%;min-height:97px;pointer-events:none;}
+.q-touch .pf-left{left:0;bottom:0;width:50%;min-width:134px;height:50%;min-height:97px;pointer-events:none;}
 .q-touch .pf-thumb-reach{width:100%;height:100%;pointer-events:auto;}
 .q-touch .pf-stick{
   width:clamp(76px,min(24.1vh,14.8vw),119px);height:auto;aspect-ratio:1;
-  left:36.7%;bottom:47.4%;translate:-50% 50%;
+  left:23.49%;bottom:37.92%;translate:-50% 50%;
   border:1.5px solid #ffefccaa;background:#445d574a;
   box-shadow:inset 0 0 0 4px #fff1d21d,0 1px 4px #1a323642;
 }
@@ -96,3 +96,24 @@
 .q-touch .q-task{top:calc(var(--T) + var(--strip) + 45px);}
 @media (max-height:490px) and (orientation:landscape){.q-touch{--strip:54px;}.q-touch .q-task{width:200px;}}
 @media (max-width:650px) and (orientation:portrait){.q-touch{--strip:65px;}.q-touch .q-task{width:min(62vw,235px);}}
+
+/* Leave browser zoom accessible in the paused notebook. During real gameplay
+   a pinch, callout or text selection must not steal physical contacts. */
+.pf-stage.pf-touch[data-panel="playing"]{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;}
+/* Task buttons precede the larger transparent pickup area in DOM order. Keep
+   the actual task surfaces above it; touching the empty field still moves. */
+.q-touch .q-task{z-index:1;}
+.q-touch .pf-tea-count{padding:2px 4px;border:1px solid #e5ce9475;border-radius:5px;color:#ffedbe;background:#3d5950;letter-spacing:.015em;}
+.q-touch .pf-tools .pf-tea[data-tea="0"] .pf-tea-count{color:#d6d7c3;border-color:#a5b0a16e;background:#4f6259;}
+.q-touch .pf-tools .pf-tea[data-tea="0"]>svg{color:#c4c5b0;}
+
+.q-touch .pf-attack>.pf-charge-ring{
+  display:none;position:absolute;inset:0;width:100%;height:100%;z-index:1;
+  filter:none;stroke-width:3.4;pointer-events:none;
+}
+.q-touch .pf-attack[data-charging]>.pf-charge-ring{display:block;}
+.pf-charge-track{stroke:#f6bd607d;}
+.pf-charge-ink{stroke:#ffcc60;stroke-linecap:round;}
+.q-touch .pf-attack[data-charge-ready] .pf-charge-ink{stroke:#ffe6a3;stroke-width:4.15;}
+
+.pf-touch .pack .pack-close{min-height:44px;}

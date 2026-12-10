@@ -1,19 +1,22 @@
 import { useState } from "react";
+import { useThumbTap } from "./two-thumb-menu";
+import type { Modality } from "./pointers";
 import type { Journey,CampaignCommand,ItemSlot } from "../game/campaign-types";
 import { InventoryGlyph } from "./item-symbol";
 import { Satchel } from "./Journal";
 import { PACK_GROUPS,readPack,type PackGroup } from "./pack-ledger";
 import "./pack-layout.css";
-type PackProps={j:Journey;tea:number;canDrink:boolean;drink:()=>void;workbench:boolean;close:()=>void;call:(op:CampaignCommand,value?:number|string,slot?:ItemSlot)=>boolean;};
+type PackProps={input:Modality;j:Journey;tea:number;canDrink:boolean;drink:()=>void;workbench:boolean;close:()=>void;call:(op:CampaignCommand,value?:number|string,slot?:ItemSlot)=>boolean;};
 /** Inventory is read from the currently restored journey on every React render.
  * Equip/craft/drink use the same checked commands as the field and former satchel. */
-export function PackInventory({j,tea,canDrink,drink,workbench,close,call}:PackProps){
+export function PackInventory({input,j,tea,canDrink,drink,workbench,close,call}:PackProps){
+ const thumbTap=useThumbTap(input);
  const [group,setGroup]=useState<PackGroup|"制作">(workbench?"制作":"随身"),[pick,setPick]=useState("");
  const all=readPack(j,tea), visible=all.filter(i=>i.group===group);
  const chosen=visible.find(i=>i.key===pick)||visible[0], equip=chosen?.ref.kind==="gear"?chosen.ref:null;
  const groups=[...PACK_GROUPS,"制作"] as const;
  return <section className="pack" aria-label="可查看和操作的背包">
-   <button type="button" className="pack-close" onClick={close} aria-label="收起背包，回到游戏" title="收起背包，回到游戏"><span aria-hidden="true">×</span> 收起背包</button>
+   <button type="button" className="pack-close" {...thumbTap(close)} aria-label="收起背包，回到游戏" title="收起背包，回到游戏"><span aria-hidden="true">×</span> 收起背包</button>
    <div className="pack-tabs" aria-label="背包分类">{groups.map(g=><button type="button" key={g} aria-pressed={g===group} data-pack-group={g} onClick={()=>{setPick("");setGroup(g);}}>{g==="制作"?"制作配装":g}</button>)}</div>
    {group==="制作"?<Satchel j={j} call={call}/>:<>
      {visible.length===0?<p className="pack-empty">{group==="材料"?"还没有岛上材料。岛上的采集点可以取得。":group==="钥印"?"还没有钥印。先去晨苔岛挑战苔跳王，胜利后拾取。":"这一栏目前没有物品。"}</p>:<div className="pack-layout">

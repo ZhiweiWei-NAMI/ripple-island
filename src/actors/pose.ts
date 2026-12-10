@@ -174,19 +174,20 @@ export class CourierPose{
   }
   if(free){
    const walk=sm(this.speed/2.65),run=sm((this.speed-3.22)/1.17),rotor=step+.12*wave,
-    trough=-Math.cos(4*Math.PI*(ph-.01)),pitch=1.4+2.2*run;
-   // Keep the pelvis over the load-bearing leg. Its highest point is mid-support, not heel strike.
-   // Subtle lateral transfer and opposite shoulder turn; the child's eyes follow the road rather than peeking sideways.
-   r.b.hips.position.copy(this.hipBase).add(new T.Vector3(.012*walk*wave,-.030-.039*walk-.014*run+(.008+.006*run)*walk*trough,.002));
-   rot(r,'hips',.8+1.2*run,4.8*walk*step,1.6*walk*wave);
+    trough=-Math.cos(4*Math.PI*(ph-.01)),pitch=.35+3.10*run;
+   // An open child's stride: carry the pelvis over the bearing heel, not
+   // permanently below it in a sneak. The leg solver still owns sole contact.
+   // Keep a small relaxed bend at idle and a little more give in an actual run.
+   r.b.hips.position.copy(this.hipBase).add(new T.Vector3(.015*walk*wave,-.022-.016*walk-.045*run+(.010+.006*run)*walk*trough,.000));
+   rot(r,'hips',.35+1.35*run,4.8*walk*step,1.6*walk*wave);
    rot(r,'spine',pitch,-4.6*walk*step,.85*walk*wave-1.15*turn);
-   rot(r,'chest',.55+1.35*run+.35*br,-4.2*walk*step,1.35*turn-.48*walk*wave);
-   rot(r,'head',-.9-2.0*run-.55*walk*trough,-Math.sign(Math.sin(this.yaw))*Math.abs(Math.sin(this.yaw))**3*7+1.6*walk*step,.7*turn-.5*walk*wave+.35*br);
+   rot(r,'chest',.30+1.7*run+.35*br,-4.2*walk*step,1.35*turn-.48*walk*wave);
+   rot(r,'head',.10-2.0*run-.50*walk*trough,-Math.sign(Math.sin(this.yaw))*Math.abs(Math.sin(this.yaw))**3*7+1.6*walk*step,.7*turn-.5*walk*wave+.35*br);
    for(const s of sides){const g=sgn(s);
-    // Left upper arm goes behind the hip as the left heel takes weight; the opposite arm comes forward.
-    // Soft elbows within a step, not two hands continuously gathered up in front of the chest.
-    rot(r,'arm'+s,2+g*(25+12*run)*rotor*walk-3*run,g*1.2*walk,g*(7.5+1.4*walk));
-    rot(r,'elbow'+s,-12-5*walk-20*run+g*(4+7*run)*walk*step,g*1.6*walk,0);
+    // Hands pass the hip, rather than both hovering in front of the coat.
+    // Heel strike and the opposite shoulder advance on the same phase.
+    rot(r,'arm'+s,14+g*(28+10*run)*rotor*walk-4*run,g*1.2*walk,g*(7.5+1.4*walk));
+    rot(r,'elbow'+s,-9-4*walk-17*run+g*(4+7*run)*walk*step,g*1.6*walk,0);
     rot(r,'hand'+s,-2-2.2*walk,g*2*walk);
    }
   }
@@ -199,15 +200,28 @@ export class CourierPose{
    if(roll){let minimum=Infinity;for(const [n,margin] of [['head',.17],['hips',.11],['shinL',.07],['shinR',.07],['bootL',.09],['bootR',.09]] as [string,number][]){minimum=Math.min(minimum,point(r.b[n]).y-margin*HERO_SCALE)}
     const liftFix=Math.max(0,a.y-minimum,this.child?.floorLift(S)??0);r.b.roll.position.y+=liftFix/HERO_SCALE;r.world.updateMatrixWorld(true)}
   }else{
-   const goals:Record<string,{ank:T.Vector3,q:T.Quaternion,fw:T.Vector3}>={};let drop=0;
+   const goals:Record<string,{ank:T.Vector3,q:T.Quaternion,fw:T.Vector3}>={};let drop=0,landing=0;
    for(const s of sides){const f=this.ft[s],cy=(f.heel?-.099:.199),pivotLocal=new T.Vector3(.15*sgn(s),.008,cy),fq=qy(f.yaw).multiply(qx(f.pitch*RAD));if(!walks&&f.pitch===0)f.heel=false;
     const pivot=f.p.clone().add(pivotLocal.clone().sub(center(s)).multiplyScalar(HERO_SCALE).applyAxisAngle(Y,f.yaw));pivot.y=a.y+f.lift;
     const ank=pivot.add(v3(r.station['boot'+s]).sub(pivotLocal).multiplyScalar(HERO_SCALE).applyQuaternion(fq));
-    const upper=r.b['thigh'+s],up=point(upper),L=(v3(r.station['thigh'+s]).distanceTo(v3(r.station['shin'+s]))+v3(r.station['shin'+s]).distanceTo(v3(r.station['boot'+s])))*HERO_SCALE-(free?.006:.001);
-    const hd=(up.x-ank.x)**2+(up.z-ank.z)**2;if(f.mode==='plant'){drop=Math.max(drop,up.y-ank.y-Math.sqrt(Math.max(.001,L*L-hd)))}
+    const upper=r.b['thigh'+s],up=point(upper),L=(v3(r.station['thigh'+s]).distanceTo(v3(r.station['shin'+s]))+v3(r.station['shin'+s]).distanceTo(v3(r.station['boot'+s])))*HERO_SCALE-(free?.009:.001);
+    const hd=(up.x-ank.x)**2+(up.z-ank.z)**2,maxRise=Math.sqrt(Math.max(.001,L*L-hd));
+    if(f.mode==='plant')drop=Math.max(drop,up.y-ank.y-maxRise);
+    else if(free&&f.mode==='swing'&&f.heel){
+     // Begin bearing on the incoming heel as it descends. Without preparing
+     // the pelvis, a long step locks both boots in one tick and makes the
+     // head visibly bounce. The prospective contact subtracts the remaining
+     // lift; only the two-link support height is anticipated, not the foot.
+     const u=cl((mod(this.phase+(s==='R'?.5:0))-f.u0)/Math.max(.001,1-f.u0));
+     landing=Math.max(landing,(up.y-ank.y+f.lift-maxRise)*sm((u-.57)/.38));
+    }
     goals[s]={ank,q:fq,fw:new T.Vector3(.085*sgn(s),0,1).applyAxisAngle(Y,this.yaw)};
    }
-   this.suspension+=cl(cl(drop,0,.115)-this.suspension,-dt*1.28,dt*1.84);
+   this.suspension+=cl(cl(Math.max(drop,landing*(1-sm((this.speed-3.13)/1.08))),0,.115)-this.suspension,-dt*1.28,dt*1.84);
+   // A fast turn can instantaneously extend a planted leg. Yield the hips to
+   // its actual reach this tick rather than letting the IK pull a fixed boot
+   // toward the knee. Recovery upward remains eased; neither foot is moved.
+   if(free)this.suspension=Math.max(this.suspension,drop);
    if(this.suspension>.0001){r.b.hips.position.y-=this.suspension/HERO_SCALE;r.b.hips.updateWorldMatrix(true,true)}
    for(const s of sides){const go=goals[s];chain(r,'thigh'+s,'shin'+s,'boot'+s,go.ank,go.fw);forceQ(r.b['boot'+s],go.q)}
   }

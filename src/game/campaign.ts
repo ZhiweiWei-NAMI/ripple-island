@@ -1,6 +1,6 @@
 import { stampHealth } from './health-receipt.ts';
 import {trackWorldInteraction,trackFieldAward} from './pickup-receipt.ts';
-import { speakAtTrade,closeKeeperSpeech } from "./npc-dialogue.ts";
+import {speakAtTrade,closeKeeperSpeech,keeperSpeech,consumeKeeperPage,advanceKeeperSpeech,protectKeeperInput,keeperApproach,type KeeperSpeech} from "./npc-dialogue.ts";
 import {skillRange,skillHalf,skillIntersects,intactMask,clearReach,exposed} from './player-reach.ts';
 import {advanceFieldCast,releaseFieldCast} from '../actors/fieldContactCast.ts';
 import {isMossPractice} from "./moss-field-cut.ts";
@@ -115,6 +115,8 @@ type TwinBrain = {
   rest: number;
   leg: number;
 };
+const HEAVY_READY_TICKS=23;
+
 export class CampaignGame extends MossGame {
   private transfer: {
     kind: "board" | "land";
@@ -164,6 +166,14 @@ export class CampaignGame extends MossGame {
     this.clearLayer("approach", d.land);
     this.state.hero.yaw = d.yaw;
     this.syncCtx();
+  }
+  /** A HUD may display this waiting state, but it never owns the attack clock. */
+  get chargeStatus(): { heldTicks:number; readyTicks:number; ready:boolean } | null {
+    const s=this.state,j=s.journey,h=s.hero;
+    if (!j || s.paused || !j.skills.includes("break") || j.region==="sea" ||
+        j.transition || !h.grounded || h.hp<=0 || !this.attackHeld ||
+        !["idle","walk","attack","charge"].includes(h.phase)) return null;
+    return {heldTicks:this.attackHeld,readyTicks:HEAVY_READY_TICKS,ready:this.charged&&h.phase==="charge"};
   }
   override pause(v = !this.state.paused) {
     if (v && this.charged) this.chargePaused = true;
@@ -652,6 +662,7 @@ export class CampaignGame extends MossGame {
     if (j.region !== "land") return null;
     const arr = ARCHIPELAGO[j.island].sites
       .filter((p) => p.kind !== "ring" && len(p, h) <= p.reach)
+      .filter((p) => p.kind !== "trade" || outer(j.island) && keeperApproach(this.state,j.island,p))
       .filter(
         (p) =>
           !(p.kind === "resource" && j.gathered.includes(j.island)) &&
@@ -776,6 +787,11 @@ export class CampaignGame extends MossGame {
   interact() {
     trackWorldInteraction(this.state,()=>this.commitWorldInteraction());
   }
+  private sayKeeper(l:KeeperSpeech){
+    const q=l.speaker,h=this.state.hero;
+    const e=this.emit("npc-talk","world","hero",q,groundHeight(l.island,q)+.86,unit(h.x-q.x,h.z-q.z),l.page);
+    e.sourceId=l.asset;e.targetId="hero";
+  }
   private commitWorldInteraction() {
     const s = this.state,
       j = s.journey;
@@ -784,7 +800,17 @@ export class CampaignGame extends MossGame {
       return;
     }
     this.syncCtx();
-    const c = s.context;
+    const c = s.context,current=keeperSpeech(s),explicitPage=consumeKeeperPage(s);
+    // An explicit pager always pages. An ordinary E belongs to the dialogue unless
+    // the player has walked over to a different physical site (e.g. the next-door
+    // Red Maple bench). In that case put the paper away and run only the chosen site.
+    if(current){
+      if(explicitPage||!c||c.id==="trade"){
+        if(advanceKeeperSpeech(s)==="page")this.sayKeeper(current);
+        return;
+      }
+      closeKeeperSpeech(s);
+    }
     if (!c) return;
     if (j.region === "sea") {
       if (c.id === "land-glide") {
@@ -873,9 +899,9 @@ export class CampaignGame extends MossGame {
         }
         break;
       case "trade":
-        if (outer(id)) {
+        if (outer(id) && ["idle","walk"].includes(s.hero.phase)) {
           const t = exchange(j, id);
-          speakAtTrade(s,id,p,t,j.tradeStep);
+          this.sayKeeper(speakAtTrade(s,id,p,t,j.tradeStep));
           this.say(
             t
               ? "换到了「" + t + "」。"
@@ -2082,6 +2108,15 @@ export class CampaignGame extends MossGame {
     }
     const h = s.hero;
     let f = { ...fr, edges: new Set(fr.edges) };
+    const openingKeeper=j.region==="land"&&fr.edges.has("interact")&&
+      (h.phase==="idle"||h.phase==="walk")&&this.candidate()?.kind==="trade";
+    if(protectKeeperInput(s,f,openingKeeper)){
+      // Simultaneous E/J and stale input holds are stopped before either action or a
+      // charged release sees this frame. Movement, interaction and menus stay live.
+      this.edgeAT=this.edgeDO=0;
+      this.attackHeld=0;this.charged=false;s.chargeAim=null;
+      this.launchIntent=false;this.dashHeld=0;
+    }
     if (!j.skills.includes("tide")) {
       f.edges.delete("guard");
       f.heldGuard = false;
@@ -2138,7 +2173,7 @@ export class CampaignGame extends MossGame {
       if (f.heldAttack) {
         this.attackHeld++;
         if (
-          this.attackHeld >= 23 &&
+          this.attackHeld >= HEAVY_READY_TICKS &&
           h.stamina >= MIN_STAMINA.charge &&
           ["walk", "idle", "attack"].includes(h.phase) &&
           !this.charged

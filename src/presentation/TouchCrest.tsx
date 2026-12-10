@@ -1,10 +1,12 @@
 import type { Face } from "./controls";
 import { EquipmentIcon } from "./equipment";
 import { Icon } from "./icons";
+import { InteractionCrest,interactionGlyph } from "./interaction-crest";
 
 /** Original folded-paper silhouettes for the thumb deck. These never dispatch input.
  * A learned glide or a selected weapon uses its actual current-state artwork. */
 export function TouchCrest({face:f}:{face:Face}) {
+  if (f.id==="interact") return <InteractionCrest glyph={interactionGlyph(f.contextId)}/>;
   if (f.icon==="glide") return <Icon name="glide"/>;
   if (f.id==="attack" && (f.weapon??0)!==0) return <EquipmentIcon slot="weapon" index={f.weapon!}/>;
   return <svg className="pf-touch-crest" aria-hidden="true" viewBox="0 0 40 40" fill="none">
@@ -22,10 +24,6 @@ export function TouchCrest({face:f}:{face:Face}) {
     {f.id==="guard" && <>
       <path d="M19.8 34C14.3 32 4 25.8 4 15.6c0-4.3 3-7.7 6.7-7 2-3.5 6.4-4 9.3-1.8 3.1-2.2 7.6-1.4 9.2 1.8 4.1-.8 6.9 2.8 6.8 7C36 25.7 25.4 32.5 19.8 34Z" fill="currentColor"/>
       <path d="M20 30V10m-2 18-6-16m11 16 6-16" stroke="#416a69" strokeWidth="1.5" strokeLinecap="round"/>
-    </>}
-    {f.id==="interact" && <>
-      <path d="M7.7 23.5c-1.6-2.2.7-4 2.3-2.6l3.2 2.5-2.1-10c-.5-2.3 2.4-3.1 3.2-.9l2.2 7.4-.7-11c-.1-2.4 3-2.8 3.4-.3l1.6 10.1.7-9.4c.2-2.4 3.4-2.1 3.3.2l-.1 10.2 1.7-6.4c.5-2.1 3.3-1.5 3 .7l-1.7 11.4c-.6 3.7-3.3 6.6-5.7 7.7l-7.6-.8z" fill="currentColor"/>
-      <path d="m29 6 2-3m1.3 6.2 3.7-1.6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/>
     </>}
   </svg>;
 }

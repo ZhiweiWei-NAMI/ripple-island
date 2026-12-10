@@ -62,6 +62,7 @@ export type Outcome =
   | "bell-ring"
   | "chime-strike"
   | "chime-recall"
+  | "npc-talk"
   | "ending";
 export interface Pawn extends V2 {
   /** Locked ordinary-swing elevation (degrees) only in the two-foe Morning practice. */ cutPitch?: number;

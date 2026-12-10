@@ -17,7 +17,7 @@ export function publishSpeakerScreen(s:GameState,node:Object3D|null,camera:Camer
  const a=TALKERS[j.island],key=j.island+':'+s.epoch;
  for(let n:Object3D|null=node;n;n=n.parent)if(!n.visible){none();return;}
  node.getWorldPosition(head);head.y+=.13;clip.copy(head).project(camera);
- if(clip.z<-1||clip.z>1||Math.abs(clip.x)>.98||Math.abs(clip.y)>.96){none();return;}
+ if(clip.z<-1||clip.z>1||Math.abs(clip.x)>(l?1.16:.98)||Math.abs(clip.y)>(l?1.16:.96)){none();return;}
  let c=cache.get(s);if(c?.id!==key){const mesh=scene.getObjectByName('coast/'+j.island)?.children.find(o=>o instanceof Mesh) as Mesh|undefined;
   c={id:key,at:-1000,head:new Vector3(Infinity,0,0),mesh:mesh||null,clear:true};cache.set(s,c);}
  if(c.mesh&&(s.tick-c.at>13||c.head.distanceToSquared(head)>.045*.045)){xy.set(clip.x,clip.y);ray.setFromCamera(xy,camera);ray.near=0;ray.far=Math.max(0,ray.ray.origin.distanceTo(head)-.09);

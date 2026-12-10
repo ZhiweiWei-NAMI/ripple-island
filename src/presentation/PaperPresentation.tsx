@@ -105,7 +105,7 @@ function Meter({
 }
 function Guide({ j, input }: { j?: Journey; input: Modality }) {
   if(input==="touch")return <><p className="pf-intro-text">左手掌方向，右手做动作。推着摇杆时，另一指仍可挥击或闪避。</p><dl className="pf-guide">{[
- ["左侧摇杆","推向行进方向，推满会快跑。掌舵时上下给帆、左右转向。"],["挥击","点右侧武器挥击，学会破壳重击后按住蓄力，松开出招。"],["闪避 / 滑翔","轻点闪避。集齐五印后，在起飞处或船上长按起飞。"],["潮盾","月贝钥印解锁后，面向来招按住。"],["互动","靠近身边有手掌标记的东西，点右侧亮起的动作，例如「交谈」。无对象不会喝茶。"],["补给 / 手记","受伤时点茶壶。点暂停查看海图、行囊或游记；旋转屏幕不会重开。"],["任务引路","点当前任务开关路灯；点它旁边的手记能选支线。"]].map(([title,detail])=><div key={title}><dt>{title}</dt><dd>{detail}</dd></div>)}</dl>{j&&j.skills.length>0&&<details className="pf-skill-guide"><summary>已学会的招式（{j.skills.length}）</summary>{j.skills.map(k=><p key={k}>{SKILL_NAMES[SKILLS.indexOf(k)]}：{learnedAction(k,input,j)}</p>)}</details>}</>;
+ ["左侧摇杆","推向行进方向，推满会快跑。掌舵时上下给帆、左右转向。"],["挥击","点右侧武器挥击，学会破壳重击后按住蓄力，松开出招。"],["闪避 / 滑翔","轻点闪避。集齐五印后，在起飞处或船上长按起飞。"],["潮盾","月贝钥印解锁后，面向来招按住。"],["互动","靠近可互动的对象，点右侧对应的图案和动作，例如「交谈」。无对象不会喝茶。"],["补给 / 手记","受伤时点茶壶。点暂停查看海图、行囊或游记；旋转屏幕不会重开。"],["任务引路","点当前任务开关路灯；点它旁边的手记能选支线。"]].map(([title,detail])=><div key={title}><dt>{title}</dt><dd>{detail}</dd></div>)}</dl>{j&&j.skills.length>0&&<details className="pf-skill-guide"><summary>已学会的招式（{j.skills.length}）</summary>{j.skills.map(k=><p key={k}>{SKILL_NAMES[SKILLS.indexOf(k)]}：{learnedAction(k,input,j)}</p>)}</details>}</>;
   const rows = [
     ["移动", moveCaps(), "两套方向键均可移动；海上前后给帆，左右掌舵。"],
     ["快跑 / 快航", keycap("run"), "步行或掌舵时按住。"],
@@ -517,6 +517,7 @@ export function PaperPresentation({
     },
     {
       id: "interact",
+      contextId: ctx?.id,
       label: ctx?.label || "互动",
       touchLabel: ctx ? touchVerb(ctx.label) : undefined,
       description: ctx?.detail || "靠近可互动的对象才会生效",
@@ -588,6 +589,7 @@ export function PaperPresentation({
       className={"pf-stage " + (input === "touch" ? "pf-touch" : "pf-fine")}
       data-panel={v.panel}
       data-input={input}
+      onContextMenu={e=>{if(playing&&input==="touch")e.preventDefault();}}
     >
       <div
         className="pf-world"
@@ -643,7 +645,7 @@ tools={<>
               <Icon name="tea" />
               <span>
                 <small>柠檬茶</small>
-                <b>
+                <b className="pf-tea-count">
                   {tea}/{j?.teaMax ?? 2}
                 </b>
               </span>
@@ -707,7 +709,7 @@ field={<>
               </span>
             </aside>
           )}
-          <NpcBubble s={m.game.state} interact={()=>{m.audio.unlock();m.keys.press("interact",input==="touch"?"touch":"keys");m.keys.release("interact");}}/>
+          <NpcBubble s={m.game.state} input={input} interact={()=>{m.audio.unlock();m.keys.press("interact",input==="touch"?"touch":"keys");m.keys.release("interact");}}/>
           {ctx && <NearAction id={ctx.id} label={ctx.label} input={input} />}
           <FieldNote machine={m} ledger={ledger} input={input} />
         </>}
@@ -747,6 +749,7 @@ actions={<>
             slots={slots}
             port={m.keys}
             state={s}
+            chargeSource={m.game}
           />
         </>}
 task={currentGoal&&<TaskCard goal={currentGoal} on={tracking} toggle={()=>setTracking(x=>!x)}
@@ -861,7 +864,7 @@ task={currentGoal&&<TaskCard goal={currentGoal} on={tracking} toggle={()=>setTra
                 <h2 id="pf-menu-title">{pausePages[page]}</h2>
                 {page === "home" && (
                   <>
-                    <button className="pf-primary" onClick={start}>
+                    <button className="pf-primary" {...thumbTap(start)}>
                       继续前行 <span>↗</span>
                     </button>
                     {j && <p className="pf-current-course">{charterText(j)}</p>}
@@ -999,7 +1002,7 @@ task={currentGoal&&<TaskCard goal={currentGoal} on={tracking} toggle={()=>setTra
                   </>
                 )}
                 {page==="quests"&&j&&currentGoal&&<><QuestBook j={j} goal={currentGoal} notes={notes} side={activeSide} choose={selectRoute} skip={()=>{notes.skip(j);selectRoute("main");}}/><button className="pf-primary" onClick={start}>继续前行</button></>}
-                {page === "gear" && j && m && <PackInventory j={j} tea={tea} canDrink={supply} workbench={!packFromField.current} call={command} close={start} drink={()=>{if(!supply)return;start();m.keys.press("tea",input==="touch"?"touch":"keys");m.keys.release("tea");}}/>}
+                {page === "gear" && j && m && <PackInventory j={j} input={input} tea={tea} canDrink={supply} workbench={!packFromField.current} call={command} close={start} drink={()=>{if(!supply)return;start();m.keys.press("tea",input==="touch"?"touch":"keys");m.keys.release("tea");}}/>}
                 {page === "settings" && settings()}
                 {page !== "home" && !(page==="gear" && packFromField.current) && (
                   <button className="pf-back" onClick={back}>
