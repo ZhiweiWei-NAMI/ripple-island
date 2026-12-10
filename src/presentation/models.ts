@@ -25,6 +25,7 @@ export interface PresentationMachine {
     setQuality(v: "high" | "low"): unknown;
     setMuted(v: boolean): unknown;
     pause(v: boolean): unknown;
+    dismissTrailNotice?(): void;
     cancelContactIntents?(): void;
     cancelAttackContactIntent?(): void;
     muted: boolean;

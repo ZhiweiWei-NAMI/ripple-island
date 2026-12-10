@@ -1,3 +1,4 @@
+import {WIND_SIGN} from "../islands/world-data/wind-sign.ts";
 import {lampPaneBounds} from "../scene/beaconLensSite.ts";
 import { readChimeSight } from "../scene/chimeSight.ts";
 import { Vector3, type Camera } from "three";
@@ -165,7 +166,7 @@ export function publishFieldProjection(
     warning: warnings[0] || null,
     warnings,
     target: c && allowed
-      ? { id: c.id, ...at(c.x, c.y || 0.12, c.z), ...(bodies ? { bodies } : {}) }
+      ? { id: c.id, ...at(c.x, c.y || 0.12, c.z+(c.id===WIND_SIGN.id?WIND_SIGN.postZ:0)), ...(bodies ? { bodies } : {}) }
       : null,
   };
   for (const fn of sinks) fn(latest);

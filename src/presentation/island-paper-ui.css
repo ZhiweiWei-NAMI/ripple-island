@@ -480,3 +480,28 @@
 }
 .pf-stage .pf-loot-label { color: #536c53; border-right-color: #afbe9d; }
 .pf-stage .pf-loot-piece b { color: #355f4b; }
+
+/* The same local nine-slice that prints the keepers’ paper. It stays at the trail marker. */
+.pf-stage .pf-overlay .pf-near.pf-trail-sheet {
+  width: 254px; max-width: min(43vw,254px); padding: 12px 24px 14px 18px; box-sizing: border-box;
+  display: block; isolation: isolate; color: #413648; background: none; border: 0; box-shadow: none;
+  filter: drop-shadow(0 2px 2px #49394c55); pointer-events: none; text-align: left;
+}
+.pf-trail-sheet::before { content:''; position:absolute; z-index:-1; inset:0; border:24px solid transparent;
+  border-image:url('./npc-dialogue-cloud.svg?inline') 28 fill / 24px stretch; }
+.pf-trail-sheet::after { content:''; position:absolute; z-index:-2; left:calc(var(--trail-tip,50%) - 5px);
+  bottom:-4px; width:11px; height:12px; transform:rotate(45deg); border:1px solid #ab895c; background:#ffedc5; }
+.pf-trail-sheet[data-tip-side=top]::after { bottom:auto; top:-4px; }
+.pf-trail-sheet .pf-trail-name { display:inline-flex; align-items:center; gap:3px; color:#50375f;
+  font:750 12px/1.2 var(--is-print); background:#dec9ef; border-radius:5px; padding:2px 6px; }
+.pf-trail-sheet .pf-trail-name svg { color:#614b70; width:13px; height:13px; }
+.pf-trail-sheet .pf-trail-copy { display:block; margin:4px 0 0; font:650 15px/1.48 system-ui,"Noto Sans CJK SC",sans-serif; }
+/* Whole clauses wrap at the comma when space permits; very narrow screens may still wrap within one. */
+.pf-trail-copy > span { display:inline-block; max-width:100%; vertical-align:top; }
+.pf-trail-sheet button { position:absolute; top:1px; right:3px; width:35px; height:30px; padding:0; color:#634b57;
+  background:transparent; border:0; border-radius:50%; cursor:pointer; pointer-events:auto; font:600 20px/1 system-ui; touch-action:manipulation; }
+.pf-trail-sheet button:focus-visible { outline:2px solid #715480; outline-offset:-5px; }
+@media (max-height:440px) {
+  .pf-stage .pf-overlay .pf-near.pf-trail-sheet { width:246px; padding:10px 23px 11px 15px; }
+  .pf-trail-sheet .pf-trail-copy { font-size:14px; }
+}

@@ -76,7 +76,9 @@ export function FieldNote({
         } else if (j) {
           let helper = "",
             key = "";
-          if (c) {
+          if (c?.paper) {
+            // This instruction lives on the anchored paper, not in a second HUD footer.
+          } else if (c) {
             const here = c.detail === NAMES[j.island] + " · " + j.room;
             if (here && c.id === "dock") {
               helper = "沿木栈走进岛里；出港在这里扬帆。";

@@ -2,8 +2,9 @@
 // All values are in the same world-metre XZ plane, including every vessel position and thermal.
 import {ISLAND_IDS,type IslandId} from './contract.ts';
 import {NORMALIZED} from './world-data/normalized.ts';
+import {WIND_SIGN} from './world-data/wind-sign.ts';
 export type WorldPoint={x:number;z:number};
-export type SiteKind='skirmish'|'dock'|'boss'|'rest'|'resource'|'trade'|'puzzle'|'chest'|'updraft'|'lighthouse'|'postcard'|'ring';
+export type SiteKind='skirmish'|'dock'|'boss'|'rest'|'resource'|'trade'|'puzzle'|'chest'|'updraft'|'lighthouse'|'postcard'|'ring'|'sign';
 export interface WorldSite extends WorldPoint{id:string;kind:SiteKind;label:string;reach:number;order?:number}
 export interface Room {id:string;label:string;at:WorldPoint;r:number;formal:boolean;arena:boolean;dungeon:boolean;type:string}
 export interface Route {id:string;a:string;b:string;kind:string;r:number;points:WorldPoint[]}
@@ -44,6 +45,12 @@ function build(id:IslandId):IslandSpace{
  const toe=off(reach+1.44),land=off(reach+1.21),water=off(reach+2.83);a.routes.push({id:'timber-pier',a:a.rooms[0].id,b:'dock',kind:'pier',r:.68,points:[off(Math.max(-.48,reach-1.19)),toe]});a.dock={land,water,yaw:Math.atan2(dir.x,dir.z)};a.sites.unshift({id:'dock',kind:'dock',label:'泊船木栈',...land,reach:1.04});
  // Align outlying historical sight pins onto the walkable pad edge, never letting a real site demand a swim.
  for(let s of a.sites){if(signedLand(a,s)<=-.36)continue;let best:WorldPoint|undefined,bd=Infinity;for(let r of a.routes){for(const p of r.points){let z=dist(s,p);if(z<bd){best=p;bd=z}}}for(let q of a.rooms){if(q.arena)continue;let z=dist(s,q.at);if(z<bd){best=q.at;bd=z}}if(best){let ox=s.x,oz=s.z;for(let j=1;j<=32;j++){let t=j/32;s.x=ox+(best.x-ox)*t;s.z=oz+(best.z-oz)*t;if(signedLand(a,s)<=-.38)break;}}}
+ if(id==='purple-bell'){
+  const pin=a.landmarks.find(l=>l.id===WIND_SIGN.id&&l.room===WIND_SIGN.room)!;
+  a.sites.push({id:pin.id,kind:'sign',...pin.at,label:WIND_SIGN.label,reach:WIND_SIGN.reach});
+  // A single offset stake, not a collision disc across the walking/reading point.
+  a.colliders.push({x:pin.at.x+WIND_SIGN.postX,z:pin.at.z+WIND_SIGN.postZ,r:.065,h:1.32});
+ }
  propFeet(a);a.bounds=calcBounds(a);return a;
 }
 export const ARCHIPELAGO=Object.fromEntries(ISLAND_IDS.map(id=>[id,build(id)])) as Record<IslandId,IslandSpace>;

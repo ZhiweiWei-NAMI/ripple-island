@@ -11,6 +11,7 @@ import {advanceFieldCast,advancePaperKite,isPaperKiteField,releaseFieldCast,rele
 import {isMossPractice} from "./moss-field-cut.ts";
 import {foldTouch, PURPLE_FOLD_WALL} from "../islands/world-data/purple-fold-wall.ts";
 import { chimeGripLift, sweepChime, type ChimeBladeContact } from "./chime-blade.ts";
+import {WIND_SIGN} from "../islands/world-data/wind-sign.ts";
 import { chimeContact, CHIME_BEATS, type ChimeResult } from "./chimes.ts";
 import { originalDeckPose, withinOriginalDeck } from "./deck-return.ts";
 import {skiffTarget,paySkiffTrim} from './skiff-drive.ts';
@@ -815,6 +816,7 @@ export class CampaignGame extends MossGame {
     }
     const j = s.journey,
       h = s.hero;
+    const previous = s.context;
     s.context = null;
     const put = (id: string, label: string, detail: string, p: V2) =>
       (s.context = { id, label, detail, x: p.x, z: p.z });
@@ -877,6 +879,15 @@ export class CampaignGame extends MossGame {
     let label = p.label,
       detail = NAMES[tag] + " · " + j.room;
     switch (p.kind) {
+      case "sign": {
+        if(j.travel!=="foot"||j.transition) return;
+        const before = previous?.id===p.id ? previous.paper : undefined;
+        const fold = before && before!=="ready" ? before : len(h,p)<=WIND_SIGN.automatic ? "auto" : "ready";
+        const reading = fold==="auto" || fold==="open";
+        s.context={id:p.id,label:fold==="open"?WIND_SIGN.close:p.label,detail:reading?WIND_SIGN.line:detail,
+          x:p.x,y:groundHeight(tag,p)+WIND_SIGN.headY,z:p.z,paper:fold};
+        return;
+      }
       case "dock":
         label = "扬帆出港";
         break;
@@ -1008,6 +1019,12 @@ export class CampaignGame extends MossGame {
     const id = j.island;
     if(p.kind!=="trade") closeKeeperSpeech(s);
     switch (p.kind) {
+      case "sign":
+        // First press also holds an automatically unfolded sheet; a second folds it away.
+        // A dismissed sheet cannot pop back up until the hero leaves this physical site.
+        c.paper=c.paper==="open" ? "dismissed" : "open";
+        this.syncCtx();
+        return;
       case "dock":
         this.sail();
         return;
@@ -1113,7 +1130,13 @@ export class CampaignGame extends MossGame {
     this.saveRevision++;
     this.syncCtx();
   }
+  dismissTrailNotice() {
+    const c=this.state.context;
+    if(c?.id!==WIND_SIGN.id || (c.paper!=="open" && c.paper!=="auto")) return;
+    c.paper="dismissed";this.syncCtx();
+  }
   protected override clearLayer(mode: WorldMode, at: V2) {
+    if(this.state.context?.paper)this.state.context=null;
     // Release before changing epoch, including same-island re-entry and save import.
     releasePaperKite(this.state);
     super.clearLayer(mode, at);

@@ -671,7 +671,9 @@ encounter={j?.encounter === "field" ? (
           )}
 speaker={<NpcBubble s={m.game.state} input={input} onInk={m.audio.playNpcInk} interact={()=>{m.audio.unlock();m.keys.press("interact",input==="touch"?"touch":"keys");m.keys.release("interact");}}/>}
 notices={<>
-          {ctx && <NearAction id={ctx.id} label={ctx.label} input={input} />}
+          {ctx && <NearAction id={ctx.id} label={ctx.label} input={input}
+            paper={ctx.paper==="open"||ctx.paper==="auto" ? ctx.detail : undefined}
+            dismiss={()=>m.game.dismissTrailNotice?.()}/>}
           <FieldNote machine={m} ledger={ledger} input={input} />
         </>}
 movement={<>

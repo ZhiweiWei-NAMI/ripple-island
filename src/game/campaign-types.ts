@@ -96,7 +96,8 @@ export type SiteKind =
   | "lighthouse"
   | "postcard"
   | "ring"
-  | "skirmish";
+  | "skirmish"
+  | "sign";
 export interface Site extends V2 {
   id: string;
   kind: SiteKind;

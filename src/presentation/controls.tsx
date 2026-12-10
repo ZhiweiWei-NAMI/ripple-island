@@ -1,3 +1,5 @@
+import { WIND_SIGN } from "../islands/world-data/wind-sign";
+import { useThumbTap } from "./two-thumb-menu";
 import { listenSimulationBatch } from "../game/scheduler";
 import { dodgeEffort } from "./exertion";
 import { useEffect, useLayoutEffect, useRef, type PointerEvent } from "react";
@@ -487,14 +489,11 @@ function box(e: Element, ox: number, oy: number): ScreenBox | null {
     : null;
 }
 export function NearAction({
-  id,
-  label,
-  input,
+  id, label, input, paper, dismiss,
 }: {
-  id: string;
-  label: string;
-  input: Modality;
+  id: string; label: string; input: Modality; paper?: string; dismiss?: ()=>void;
 }) {
+  const tap=useThumbTap(input), clause=(paper?.indexOf("，")??-1)+1;
   const ref = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const el = ref.current;
@@ -533,6 +532,10 @@ export function NearAction({
       const x = Math.round(p.x),
         y = Math.round(p.y),
         k = x + "," + y;
+      if (paper) {
+        el.style.setProperty("--trail-tip",Math.max(17,Math.min(ww-17,anchor.x-x+ww/2))+"px");
+        el.dataset.tipSide=p.y-hh>=anchor.y ? "top" : "bottom";
+      }
       if (k !== stamp) {
         el.style.left = x + "px";
         el.style.top = y + "px";
@@ -541,24 +544,28 @@ export function NearAction({
     };
     const off = listenProjection(pos);
     return off;
-  }, [id, label, input]);
+  }, [id, label, input, paper]);
   return (
     <div
       ref={ref}
-      className="pf-near"
+      className={paper ? "pf-near pf-trail-sheet" : "pf-near"}
       data-context-id={id}
       role="status"
       aria-live="polite"
       style={{ visibility: "hidden" }}
     >
-      {input === "touch" ? (
+      {paper ? <>
+        <b className="pf-trail-name"><InteractionCrest glyph="bell"/>{WIND_SIGN.title}</b>
+        <span className="pf-trail-copy">{clause ? <><span>{paper.slice(0,clause)}</span><wbr/><span>{paper.slice(clause)}</span></> : paper}</span>
+        <button type="button" aria-label="收起告示" {...tap(()=>dismiss?.())}>×</button>
+      </> : <>{input === "touch" ? (
         <span className="pf-near-hand" aria-hidden="true">
           <InteractionCrest glyph={interactionGlyph(id)}/>
         </span>
       ) : (
         <kbd>{cap("interact", input)}</kbd>
       )}
-      <span>{label}</span>
+      <span>{label}</span></>}
     </div>
   );
 }

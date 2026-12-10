@@ -1,3 +1,4 @@
+import {WIND_SIGN} from '../islands/world-data/wind-sign';
 import {lookoutRail} from './lookoutRail';
 import {paperDaybook,duskInlay,meadowLeaves,emberLeaves} from './daylight-palette';
 import {chimeRack} from './puzzleChimes';
@@ -56,6 +57,25 @@ export function buildIsle(id:IslandId):IslandMesh{
  for(let s of a.sites){if(s.kind==='ring')continue;const x=s.x,z=s.z,y=prop(x,z);
   switch(s.kind){
    case'dock':{let dx=Math.sin(a.dock.yaw),dz=Math.cos(a.dock.yaw),xx=x+dz*.52,zz=z-dx*.52;beam(b,[xx,y,zz],[xx,y+.67,zz],.059,.047,'#806a50');lantern(b,g,xx,y+.64,zz,.25);break;}
+   case'sign':{
+    // Eaved wooden back, an ochre pin and a folded sheet bearing three decreasing bell stamps.
+    const bz=z+WIND_SIGN.postZ;
+    const px=x+WIND_SIGN.postX;beam(b,[px,y,bz],[px,y+1.32,bz],.070,.061,'#74564e','#594b48',6);
+    beam(b,[px,y+.24,bz],[x-.34,y+.62,bz],.047,.035,'#806759','#5e4c47',5);
+    box(b,x,y+.53,bz,1.49,.82,.105,'#725761','#978079');
+    box(b,x,y+1.34,bz,1.60,.09,.28,'#594760','#89748a');
+    box(b,x,y+1.43,bz,1.41,.05,.21,'#8c7584','#b49aa4');
+    const face=(u:number,v:number,d=.068):Vec=>[x+u,y+v,bz+d];
+    b.surface([face(-.62,.63),face(.58,.63),face(.64,.69),face(.64,1.245),face(-.62,1.245)],'#fff0c8');
+    b.tri(face(.46,1.245,.071),face(.64,1.085,.071),face(.64,1.245,.071),'#d5af85');
+    box(b,x-.44,y+1.205,bz+.082,.15,.036,.016,'#b27254','#cc8b6c');
+    for(const [cx,r] of [[-.36,.160],[.035,.12],[.34,.087]]){
+      const f=(u:number,v:number)=>face(cx+u*r,.875+v*r,.084);
+      b.surface([f(-.85,-.22),f(.85,-.22),f(.58,.19),f(.48,.65),f(.20,.91),f(-.20,.91),f(-.48,.65),f(-.58,.19)],'#634a64');
+      b.tri(f(-.21,-.38),f(0,-.58),f(.21,-.38),'#785e5a');
+    }
+    break;
+   }
    case'trade':canopy(b,g,x-.20,y,z-.59,.85,id==='red-maple'?'#af6755':id==='purple-bell'?'#907492':id==='moon-shell'?'#859593':'#b79d6f');break;
    case'rest':bench(b,x,y,z-.25,1);break;
    case'boss':{let shift=.64;for(let j of [-1,1]){crag(b,x+j*shift,y,z-.16,.16,.15,.17,767+j,['#807672','#8f8580'],'#b1a693');beam(b,[x+j*shift,y+.10,z-.16],[x+j*(shift+.065),y+1.13,z-.18],.057,.044,'#766152');flags.push({at:[x+j*shift,y+1.07,z-.18],length:.43,drop:.16,role:j>0?'red':'ochre'});}

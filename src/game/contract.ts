@@ -246,6 +246,9 @@ export interface GameState {
   cue: CombatCue | null;
   events: Feedback[];
   context: null | {
+    /** Ephemeral fold of a physical trail notice, never serialized into the diary. */
+    paper?: "ready" | "auto" | "open" | "dismissed";
+    y?: number;
     id: string;
     label: string;
     detail: string;
