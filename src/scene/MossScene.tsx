@@ -1,3 +1,4 @@
+import {openDay,amethystCourt} from './daylight-palette';
 import {createLocalWaterSprites} from './localWaterSprites';
 import {createLiveWash,inWetMesh} from './liveWash';
 import {HeadwindStandards} from './HeadwindStandards';
@@ -74,9 +75,10 @@ export function CoastPrototype({runtime,theme}:{runtime:Runtime;theme?:IslandId}
  const [mode,setMode]=useState<WorldMode>(runtime.state.mode),[tier,setTier]=useState<Tier>(runtime.quality),geom=useMemo(()=>theme?buildThemeArena(theme,(runtime.state.journey as {encounter?:string}|undefined)?.encounter==='field'):buildCoast(mode),[mode,theme]);
  useFrame(()=>{if(mode!==runtime.state.mode)setMode(runtime.state.mode);if(tier!==runtime.quality)setTier(runtime.quality)},-7);
  useEffect(()=>()=>{geom.land.dispose();geom.greens.dispose();geom.warm.dispose();geom.wet.dispose()},[geom]);
- return <><color attach="background" args={['#b9c1bc']}/><fog attach="fog" args={['#abbab6',22,48]}/>
- <hemisphereLight args={['#edf0ed','#8a9ea8',1.46]}/><directionalLight position={[-6.5,11.3,4.9]} color="#ffead7" intensity={2.28} castShadow={tier==='high'} shadow-mapSize-width={1024} shadow-mapSize-height={1024} shadow-camera-left={-11} shadow-camera-right={11} shadow-camera-top={9} shadow-camera-bottom={-9} shadow-camera-near={.1} shadow-camera-far={36} shadow-bias={-.00065} shadow-normalBias={.004}/>
- {tier==='high'&&<directionalLight position={[6,5,-8]} color="#b6d5da" intensity={.67}/>}<Land key={mode} model={geom} runtime={runtime} mode={mode} tier={tier}/></>;
+ const ink=theme==='purple-bell'?amethystCourt:openDay;
+ return <><color attach="background" args={[ink.sky]}/><fog attach="fog" args={[ink.mist,22,48]}/>
+ <hemisphereLight args={[ink.fill,ink.bounce,ink.fillPower]}/><directionalLight position={[-6.5,11.3,4.9]} color={ink.sun} intensity={ink.keyPower} castShadow={tier==='high'} shadow-mapSize-width={1024} shadow-mapSize-height={1024} shadow-camera-left={-11} shadow-camera-right={11} shadow-camera-top={9} shadow-camera-bottom={-9} shadow-camera-near={.1} shadow-camera-far={36} shadow-bias={-.00065} shadow-normalBias={.004}/>
+ {tier==='high'&&<directionalLight position={[6,5,-8]} color={ink.edge} intensity={.67}/>}<Land key={mode} model={geom} runtime={runtime} mode={mode} tier={tier}/></>;
 }
 export function MossScene({runtime}:SceneProps){
  const pick=():'campaign'|'wind-walk'|'neutral'|IslandId=>{const j=runtime.state.journey;return !j?'neutral':j.region==='arena'?j.island:j.island==='wind-lantern'&&j.region==='land'?'wind-walk':'campaign';};

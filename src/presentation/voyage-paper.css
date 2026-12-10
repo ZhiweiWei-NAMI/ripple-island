@@ -23,7 +23,7 @@
 }
 .voyage-scroll{
   position:relative;min-width:0;margin:0;padding:6px 13px 7px;
-  color:#694931;background:#f3d4a0;border:1px solid #a88359;
+  color:#694931;background:#f8e6bf;border:1px solid #a88359;
   border-radius:4px 5px 4px 5px;
   box-shadow:inset 0 1px #fff2ca,inset 0 -3px #d9b27d,0 3px 0 #98734c3e;
 }
@@ -53,7 +53,7 @@
 }
 .pf-stage .voyage-chart-notes .pf-course select{
   width:100%;max-width:100%;min-height:44px;
-  color:#405347;background:#fbf0ce;border:1px solid #ac8f64;border-radius:9px;
+  color:#405347;background:#fff6db;border:1px solid #ac8f64;border-radius:9px;
   padding:4px 10px;font-family:inherit;font-size:14px;font-weight:700;line-height:1.2;
   box-shadow:inset 0 1px #fffbe5,0 2px #9b784b44;
 }
@@ -74,7 +74,7 @@
 .voyage-postcard{
   margin:9px 0 5px;padding:8px 10px;
   border:1px solid #c5a77a;border-radius:10px 14px 11px 13px;
-  background:#fff2d1;box-shadow:0 3px 0 #b9986866, inset 0 1px #fff9e6;
+  background:#fff7df;box-shadow:0 3px 0 #b9986866, inset 0 1px #fff9e6;
 }
 .voyage-postal-header small{
   display:block;color:#764b32;font-weight:800;letter-spacing:.07em;line-height:1.1;
@@ -85,12 +85,12 @@
   display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(6px,1.5vw,12px);
 }
 .pf-stage .pf-sheet .voyage-stamp-choice{
-  padding:3px;min-height:44px;background:#efd5a7;border:1px solid #c6a572;border-radius:6px 9px 7px 9px;
+  padding:3px;min-height:44px;background:#f5e3bd;border:1px solid #c6a572;border-radius:6px 9px 7px 9px;
   box-shadow:inset 0 1px #ffefd0,0 3px 0 #aa805c66;
   color:#384c3d;touch-action:manipulation;
 }
 .pf-stage .pf-sheet .voyage-stamp-choice:hover{
-  background:#f6dea9;border-color:#9c774e;
+  background:#fcebc1;border-color:#9c774e;
 }
 .pf-stage .pf-sheet .voyage-stamp-choice:focus-visible{
   outline:2px solid #855737;outline-offset:2px;
@@ -106,11 +106,11 @@
 .pf-stage .voyage-postage-art{
   display:block;width:100%;max-width:128px;height:auto;aspect-ratio:112/70;
   border:1px solid #dfc594;border-radius:4px;
-  background:linear-gradient(143deg,#f8ebbe,#f0d6a1);
+  background:linear-gradient(143deg,#fff4d7,#f7e3ba);
 }
 .voyage-perforation::before,.voyage-perforation::after{
   position:absolute;content:"";top:1px;bottom:1px;width:5px;pointer-events:none;
-  background:radial-gradient(circle,#efd5a7 0 1.9px,transparent 2.3px) center top/8px 8px repeat-y;
+  background:radial-gradient(circle,#f5e3bd 0 1.9px,transparent 2.3px) center top/8px 8px repeat-y;
 }
 .voyage-perforation::before{left:-2px}.voyage-perforation::after{right:-2px}
 .voyage-perforation > span{
@@ -119,10 +119,10 @@
 .voyage-sent-print{
   position:relative;display:grid;grid-template-columns: minmax(90px,136px) 1fr;gap:9px;
   padding:6px;margin:4px 0 5px;align-items:center;overflow:hidden;
-  border:1px solid #c8a978;border-radius:6px;background:#f9e6bc;
+  border:1px solid #c8a978;border-radius:6px;background:#fcefd0;
 }
 .voyage-sent-print .voyage-perforation::before,.voyage-sent-print .voyage-perforation::after{
-  background-image:radial-gradient(circle,#f9e6bc 0 1.9px,transparent 2.3px);
+  background-image:radial-gradient(circle,#fcefd0 0 1.9px,transparent 2.3px);
 }
 .voyage-address-lines{display:grid;gap:7px;padding:6px;align-self:center}
 .voyage-address-lines i{height:1px;background:#ab895c86}

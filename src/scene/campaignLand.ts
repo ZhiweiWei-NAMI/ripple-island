@@ -1,3 +1,4 @@
+import {paperDaybook,duskInlay,meadowLeaves,emberLeaves} from './daylight-palette';
 import {chimeRack} from './puzzleChimes';
 import {cutStumpPrint} from './stumpBreak';
 import * as T from 'three';
@@ -11,13 +12,13 @@ const color=(base:string,v:number)=>'#'+new T.Color(base).multiplyScalar(v).getH
 function flattenTop(b:Paper,id:IslandId,rings:Pt[][],pal:string[],randF:()=>number){
  const out=ccw([...rings[0]]),hs=rings.slice(1).map(x=>{let e=ccw([...x]);return e.reverse()}),verts=[out,...hs].flat(),tris=T.ShapeUtils.triangulateShape(out.map(p=>new T.Vector2(...p)),hs.map(h=>h.map(p=>new T.Vector2(...p))));const w=ARCHIPELAGO[id];
  function add(a:Pt,d:Pt,e:Pt,i:number){let A=dst(a,d),D=dst(d,e),E=dst(e,a),l=Math.max(A,D,E);if(l>1.38&&i<9){if(A===l){let p=m(a,d);add(a,p,e,i+1);add(p,d,e,i+1)}else if(D===l){let p=m(d,e);add(a,d,p,i+1);add(a,p,e,i+1)}else{let p=m(e,a);add(a,d,p,i+1);add(p,d,e,i+1)}return;}
- const cx=(a[0]+d[0]+e[0])/3,cz=(a[1]+d[1]+e[1])/3,room=roomInfo(id,{x:cx,z:cz});let base=room.dungeon?'#656075':pal[0];
- const rr=w.routes.filter(q=>q.kind!=='pier').reduce((v,r)=>Math.min(v,routeDistance({x:cx,z:cz},r)/r.r),9);if(rr<.55)base=id==='morning-moss'?'#a49b85':id==='moon-shell'?'#ceb996':id==='purple-bell'?(room.dungeon?'#72627a':'#a999a2'):id==='red-maple'?'#ad8771':id==='wind-lantern'?'#b6b599':'#bbad90';
+ const cx=(a[0]+d[0]+e[0])/3,cz=(a[1]+d[1]+e[1])/3,room=roomInfo(id,{x:cx,z:cz});let base=room.dungeon?duskInlay.paper:pal[0];
+ const rr=w.routes.filter(q=>q.kind!=='pier').reduce((v,r)=>Math.min(v,routeDistance({x:cx,z:cz},r)/r.r),9);if(rr<.55)base=room.dungeon?duskInlay.walk:paperDaybook(id).walk;
  const pos=(p:Pt):Vec=>[p[0],groundHeight(id,{x:p[0],z:p[1]}),p[1]];b.tri(pos(a),pos(e),pos(d),base,.974+.043*randF()+.045*Math.sin(cx*.70+cz*.64));}
  for(let [i,j,k] of tris)add(verts[i],verts[j],verts[k],0);
 }
 function shell(b:Paper,x:number,y:number,z:number,s:number){let a:Vec[]=[[x,y+.03*s,z]],r:Vec[]=[];for(let j=0;j<=13;j++){let t=j/13,an=.04+t*(Math.PI-.08),u=Math.cos(an)*s,h=Math.sin(an)*s;let pt:Vec=[x+u*.95,y+h*.97+.07*s,z-.17*s-.18*s*h],ridge:Vec=[x+u*.82,y+h*.80+.11*s,z+(j%2?.06:-.06)*s];if(j>0){b.tri(a[0],r[r.length-1],ridge,j%2?'#d6bda9':'#e8d8bd');b.quad(r[r.length-1],a[a.length-1],pt,ridge,j%2?'#c6a995':'#eadac2');}a.push(pt);r.push(ridge);}}
-function tree(b:Paper,gr:Paper,x:number,y:number,z:number,s:number,fall:boolean,seed:number){const pal=fall?['#a45149','#bd6250','#cc7a55','#b85a52']:['#617d66','#799374','#889c78','#5f806f'];beam(b,[x,y,z],[x+.04*s,y+.81*s,z-.044*s],.095*s,.072*s,'#716052','#514e47',6);beam(b,[x+.03*s,y+.54*s,z],[x-.38*s,y+1.01*s,z-.1*s],.050*s,.025*s,'#776853','#514f48');for(let [u,h,v,rr] of [[-.39,.85,-.08,.52],[.26,.86,.04,.55],[-.04,1.13,-.11,.56]])crag(gr,x+u*s,y+h*s,z+v*s,rr*s,rr*.82*s,.49*s,seed+Math.round(h*100),pal,pal[2]);}
+function tree(b:Paper,gr:Paper,x:number,y:number,z:number,s:number,fall:boolean,seed:number){const pal=fall?emberLeaves:meadowLeaves;beam(b,[x,y,z],[x+.04*s,y+.81*s,z-.044*s],.095*s,.072*s,'#716052','#514e47',6);beam(b,[x+.03*s,y+.54*s,z],[x-.38*s,y+1.01*s,z-.1*s],.050*s,.025*s,'#776853','#514f48');for(let [u,h,v,rr] of [[-.39,.85,-.08,.52],[.26,.86,.04,.55],[-.04,1.13,-.11,.56]])crag(gr,x+u*s,y+h*s,z+v*s,rr*s,rr*.82*s,.49*s,seed+Math.round(h*100),pal,pal[2]);}
 function bell(b:Paper,x:number,y:number,z:number,s:number){beam(b,[x-.46*s,y,z],[x-.45*s,y+1.11*s,z],.053*s,.049*s,'#756654');beam(b,[x+.45*s,y,z],[x+.45*s,y+1.11*s,z],.050*s,.046*s,'#77675d');beam(b,[x-.54*s,y+1.10*s,z],[x+.55*s,y+1.10*s,z],.057*s,.057*s,'#8b765e');beam(b,[x,y+1.09*s,z],[x,y+.89*s,z],.017*s,.017*s,'#a89777');drum(b,x,z,[.40,.44,.51,.71,.84,.89].map(t=>y+t*s),[.32,.35,.28,.22,.12,.06].map(t=>t*s),[['#82765c','#8f8768'],['#d0b583'],['#7d806b','#919277'],['#b0a681'],['#baa981']],10);beam(b,[x,y+.48*s,z],[x+.031*s,y+.32*s,z],.020*s,.036*s,'#675b56');}
 function bench(b:Paper,x:number,y:number,z:number,s=1){for(let p of [-.36,.36]){box(b,x+p*s,y,z,.095*s,.27*s,.24*s,'#736252','#8f7c66');beam(b,[x+p*s,y,z-.18*s],[x+p*s,y+.51*s,z-.20*s],.04*s,.036*s,'#6c6054');}box(b,x,y+.315*s,z,.99*s,.07*s,.31*s,'#8c735c','#b69a77');box(b,x,y+.51*s,z-.17*s,1.0*s,.12*s,.055*s,'#8f795f','#b59b77');}
 function canopy(b:Paper,g:Paper,x:number,y:number,z:number,s:number,pal:string){for(let a of [-1,1])for(let d of [-1,1])beam(b,[x+a*.56*s,y,z+d*.33*s],[x+a*.56*s,y+1.06*s,z+d*.33*s],s*.038,s*.026,'#7e6c56');let ap:Vec=[x+.02*s,y+1.43*s,z-.12*s],r:Vec[]=[[-.69,-.43],[.69,-.43],[.69,.43],[-.69,.43]].map(([u,v])=>[x+u*s,y+1.02*s,z+v*s]);for(let j=0;j<4;j++)b.tri(r[j],r[(j+1)%4],ap,j%2?pal:'#dcd1ad');box(b,x,y+.36*s,z+.15*s,1.0*s,.10*s,.37*s,'#7a6654','#bc9e77');lantern(b,g,x+.55*s,y+.77*s,z+.34*s,.18*s);}
@@ -28,7 +29,7 @@ function makePier(b:Paper,a:IslandSpace){let r=a.routes.find(q=>q.kind==='pier')
  const water=a.dock.water;for(let k of [-1,1]){let xx=water.x+vz*1.21*k,zz=water.z-vx*1.21*k;drum(b,xx,zz,[OCEAN_Y-.10,OCEAN_Y+.09,OCEAN_Y+.17,OCEAN_Y+.27],[.089,.15,.134,.052],[[k<0?'#b9634f':'#71977b'],['#e1d4ae'],[k<0?'#b46550':'#71947c']],7,.13);beam(b,[xx,OCEAN_Y+.22,zz],[xx,OCEAN_Y+.69,zz],.022,.017,'#826e51');let yy=OCEAN_Y+.63;b.tri([xx,yy,zz],[xx+.22,yy+.031,zz-.035],[xx+.026,yy-.12,zz],k<0?'#c97658':'#dacb99');}}
 
 export function buildIsle(id:IslandId):IslandMesh{
- const a=ARCHIPELAGO[id],pal=a.palette,rnd=rand(320+id.length*23),b=new Paper(),g=new Paper(),plants=new Paper(),w=new Paper(),flags:Flag[]=[],lights:LightSpot[]=[],mill:Vec[]=[],mist:Vec[]=[],rings=COASTS[id] as Pt[][];
+ const a=ARCHIPELAGO[id],pal=paperDaybook(id).paper,rnd=rand(320+id.length*23),b=new Paper(),g=new Paper(),plants=new Paper(),w=new Paper(),flags:Flag[]=[],lights:LightSpot[]=[],mill:Vec[]=[],mist:Vec[]=[],rings=COASTS[id] as Pt[][];
  flattenTop(b,id,rings,pal,rnd);makePier(b,a);const prop=(x:number,z:number)=>groundHeight(id,{x,z});
  for(let inx=0;inx<rings.length;inx++){
   let p=cleanLoop(rings[inx],.54,39+inx,.013);if(inx)p=p.reverse();const n=p.length;
@@ -73,11 +74,11 @@ export function buildIsle(id:IslandId):IslandMesh{
 import {WORLD} from '../game/contract';
 import {shelf,northSpur,type Coast,type Sign} from './coastLand';
 export function buildThemeArena(id:IslandId,field=false):Coast{
- const H=WORLD.arena,a=ARCHIPELAGO[id],p=cleanLoop(H.outline.map(x=>[x[0],x[1]]),.54,id.length+67,.065),pal=a.palette,rnd=rand(95+id.length),b=new Paper(),g=new Paper(),plants=new Paper(),wet=new Paper(),hs:Coast['hulls']=[],flags:Flag[]=[],lights:LightSpot[]=[],mo:Vec[]=[],signs:Sign[]=[];
+ const H=WORLD.arena,a=ARCHIPELAGO[id],p=cleanLoop(H.outline.map(x=>[x[0],x[1]]),.54,id.length+67,.065),pal=paperDaybook(id).paper,rnd=rand(95+id.length),b=new Paper(),g=new Paper(),plants=new Paper(),wet=new Paper(),hs:Coast['hulls']=[],flags:Flag[]=[],lights:LightSpot[]=[],mo:Vec[]=[],signs:Sign[]=[];
  // One source buffer: [low remnants | fixed terrain/other cover | intact stump].
  // Switching span changes only the accepted cover; no hidden whole mesh or extra draw on either tier.
  const stateful=field&&id==='morning-moss';const sd=H.covers[1];if(stateful)cutStumpPrint(b,sd.x,sd.z,sd.r);const wholeStart=b.p.length/3;
- const col=id==='morning-moss'?'#697968':id==='moon-shell'?'#829493':id==='purple-bell'?'#615b72':id==='red-maple'?'#917268':'#607380';shelf(b,hs,p,0,col,id.length+175);
+ const col=paperDaybook(id).court;shelf(b,hs,p,0,col,id.length+175);
  const Q=p.map(([x,z],i):Vec=>{let n=normal(p,i),off=.32+.13*Math.sin(x*1.83+z*.8);return [x-n[0]*off,.007,z-n[1]*off]});strips(b,p.map(([x,z])=>[x,.003,z]),Q,[pal[2],color(pal[2],.85),color(pal[2],.91)],19);
  for(let j=0;j<34;j++){let x=rnd()*15-7.5,z=rnd()*8.2-4.1,n=4+Math.floor(rnd()*3),dd=.16+rnd()*.62;b.cap(ellipse(x,z,dd,dd*(.09+rnd()*.2),n,j,.27),.009,color(col,1.06+rnd()*.12));}
  for(let i=0;i<p.length;i+=2){let [x,z]=p[i],n=normal(p,i);if(rnd()<.35)grass(plants,x-n[0]*.15,.012,z-n[1]*.15,.20+rnd()*.32,i+27,id==='red-maple'?2:0);}

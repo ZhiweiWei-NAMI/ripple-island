@@ -38,7 +38,7 @@ void main(){
  float ir=.0;for(int i=0;i<4;i++){vec4 e=pulses[i];float age=time-e.z;float d=length((p-e.xy)*vec2(.92,1.08));float ok=step(0.,age)*(1.-smoothstep(.22,1.4,age))*e.w;float w=d-age*1.95;ir+=ok*exp(-w*w*88.)*(.5+.5*sin(12.*d-time*4.));}
  vec2 distort=vec2((n-.5)*.014+sin(p.y*3.+time)*.0024,(mf-.5)*.012+ribbons*.0015+ir*.007);
  vec2 muv=clamp(vMir.xy/max(.001,vMir.w)+distort,vec2(.005),vec2(.995));vec3 mirror=texture2D(mirrorSurface,muv).rgb;
- vec3 deep=vec3(.012,.079,.110),blue=vec3(.031,.158,.204),near=vec3(.064,.258,.279);
+ vec3 deep=vec3(.019,.112,.164),blue=vec3(.047,.209,.281),near=vec3(.087,.321,.350);
  vec3 c=mix(deep,blue,.22+.48*n+.15*smoothstep(.68,.91,ribbons));c=mix(c,near,1.-smoothstep(.05,.82,depth));
  // Thin overlapping facets, not global white sine stripes. Band widths use the bed depth field.
  float tip=.13+.037*sin(p.y*3.1+p.x*.77+time*.92)+.095*n+.035*mf;
@@ -75,7 +75,7 @@ export function simplifyWater(mat:T.ShaderMaterial){
  // Low tier never even samples a mirror or computes an idle four-pulse reflection distortion.
  mat.fragmentShader=`varying vec3 vW;uniform float time,isWet;uniform sampler2D depthField;uniform vec4 depthMap;uniform vec4 pulses[4];void main(){vec2 p=vW.xz,q=clamp((p-depthMap.xy)/depthMap.zw,vec2(.002),vec2(.998));float d=texture2D(depthField,q).r*1.8;
  float s=sin(dot(p,vec2(1.81,2.71))-time*.82),v=sin(dot(p,vec2(.73,-1.01))+time*.48),t=.116+.043*s+.037*v;float foam=(1.-smoothstep(t-.021,t+.035,d))*(.62+.22*v);float rim=(1.-smoothstep(.011,.064,abs(d-t-.087)))*(.43+.23*s);
- vec3 c=mix(vec3(.014,.093,.127),vec3(.051,.188,.215),.41+.24*s+.13*v);c=mix(c,vec3(.53,.65,.59),foam);c=mix(c,vec3(.71,.73,.62),rim);if(isWet>.5){c=vec3(.131,.207,.208)+(.025+.023*s)*vec3(.8,1.,.88);}
+ vec3 c=mix(vec3(.024,.130,.183),vec3(.065,.236,.297),.41+.24*s+.13*v);c=mix(c,vec3(.53,.65,.59),foam);c=mix(c,vec3(.71,.73,.62),rim);if(isWet>.5){c=vec3(.131,.207,.208)+(.025+.023*s)*vec3(.8,1.,.88);}
  for(int i=0;i<4;i++){vec4 e=pulses[i];float age=time-e.z;if(e.w>0.&&age>0.&&age<1.3){float w=abs(length((p-e.xy)*vec2(.96,1.03))-age*1.88);c+=vec3(.17,.23,.18)*(1.-smoothstep(.022,.10,w))*(1.-age/1.3)*e.w;}}
  gl_FragColor=vec4(c,1.);
  #include <tonemapping_fragment>

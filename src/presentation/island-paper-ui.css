@@ -2,19 +2,19 @@
    The renderer, binding targets, anchor geometry and danger effects stay put.
    warm milk > soft shelf green > butter for primary actions; coral stays stateful. */
 .pf-stage {
-  --is-paper: #fff6dd;
-  --is-paper-top: #fffbee;
-  --is-paper-low: #f4ead0;
+  --is-paper: #fff9e8;
+  --is-paper-top: #fffdf4;
+  --is-paper-low: #f7efd9;
   --is-ink: #344943;
   --is-muted: #52685e;
   --is-seam: #b7b49a;
   --is-edge: #9cae91;
-  --is-mint-wash: #e3efdb;
-  --is-mint: #b8ddbc;
-  --is-lagoon: #c6e7e3;
+  --is-mint-wash: #eaf5e2;
+  --is-mint: #c7e8c6;
+  --is-lagoon: #d2efea;
   --is-lagoon-edge: #83aba4;
-  --is-butter: #f6d477;
-  --is-butter-light: #f8e5a2;
+  --is-butter: #ffdb7b;
+  --is-butter-light: #ffeab0;
   --is-butter-edge: #be9f64;
   --is-print: "Kaiti SC", "KaiTi", "Noto Serif CJK SC", "Songti SC", serif;
 }
@@ -29,7 +29,7 @@
   box-shadow: 0 2px 0 #415f554f, 0 2px 4px #29453825;
 }
 .pf-stage .pf-overlay .pf-vitals {
-  background: #fcf6df;
+  background: #fff9e8;
   border-color: #b4b395;
   box-shadow: inset 0 -2px 0 #e5d7ad, 0 2px 0 #48645457;
 }
@@ -56,12 +56,12 @@
 
 .pf-stage .pf-overlay :is(.pf-note,.pf-note.pf-notice,.pf-near) {
   color: #40594f;
-  background: #f8eed3;
+  background: #fff5de;
   border-color: #afac8b;
   box-shadow: 0 2px 0 #495e4c49;
   border-radius: 12px 11px 12px 10px;
 }
-.pf-stage .pf-overlay .pf-note.pf-notice { background: #e4edd7; border-color: #a1b38f; }
+.pf-stage .pf-overlay .pf-note.pf-notice { background: #eaf4df; border-color: #a1b38f; }
 .pf-stage .pf-overlay .pf-near { background: var(--is-paper-top); }
 .pf-stage .pf-overlay .pf-near .pf-near-hand {
   color: #456757;
@@ -96,10 +96,10 @@
   border-color: var(--cap-edge);
   box-shadow: 0 2px 0 var(--cap-shadow), 0 3px 5px #23423546;
 }
-.pf-stage .q-touch .pf-attack { --cap: #f8dc83; --cap-edge: #bfa872; --cap-shadow: #a68b5e; color: #494c31; }
-.pf-stage .q-touch .pf-dodge { --cap: #e6f0d9; --cap-edge: #9eb692; --cap-shadow: #809c78; }
-.pf-stage .q-touch .pf-guard { --cap: #dbefe8; --cap-edge: #9db9af; --cap-shadow: #83a69c; }
-.pf-stage .q-touch .pf-interact { --cap: #fcf0d9; --cap-edge: #b9b898; }
+.pf-stage .q-touch .pf-attack { --cap: #ffe18a; --cap-edge: #bfa872; --cap-shadow: #a68b5e; color: #494c31; }
+.pf-stage .q-touch .pf-dodge { --cap: #ebf5df; --cap-edge: #9eb692; --cap-shadow: #809c78; }
+.pf-stage .q-touch .pf-guard { --cap: #e1f4ed; --cap-edge: #9db9af; --cap-shadow: #83a69c; }
+.pf-stage .q-touch .pf-interact { --cap: #fff5e2; --cap-edge: #b9b898; }
 .pf-stage .q-touch .pf-face > svg { filter: none; }
 .pf-stage .q-touch .pf-face-name { text-shadow: none; }
 .pf-stage .q-touch .pf-face[data-enabled="0"],
@@ -149,7 +149,7 @@
 }
 .pf-stage .q-touch .pf-tools :is(.pf-money,.pf-pause) {
   color: #3c5a4f;
-  background: #fcf3db;
+  background: #fff7e4;
   border-color: #adb195 !important;
   border-radius: 11px 12px 10px 11px;
   box-shadow: 0 2px 0 #46625458;
@@ -161,7 +161,7 @@
 .pf-stage .q-touch .pf-tools :is(.pf-tea,.pf-pack-shortcut):hover { background: transparent; }
 .pf-stage .q-touch .pf-tea:before,
 .pf-stage .q-touch .pf-pack-shortcut:before {
-  background: #fcf3db;
+  background: #fff7e4;
   border-color: #acb396;
   border-radius: 10px 12px 8px 9px;
   box-shadow: 0 2px 0 #4565585e;
@@ -175,7 +175,7 @@
 }
 
 .pf-stage .q-desktop :is(.pf-faces,.pf-walk) {
-  background: #fbf2d9;
+  background: #fff7e5;
   border-color: #a5b29a;
   color: #3d594e;
   border-radius: 13px 15px 12px 13px;
@@ -214,7 +214,7 @@
 .pf-stage .q-task button:focus-visible { outline-color: #926b39; }
 
 /* This is the pause log, not the title or start/guide page owned separately. */
-.pf-stage:is([data-panel="pause"],[data-panel="diary"]) > .pf-veil { background: #374e3e48; }
+.pf-stage:is([data-panel="pause"],[data-panel="diary"]) > .pf-veil { background: #40564437; }
 .pf-stage:is([data-panel="pause"],[data-panel="diary"]) .pf-sheet {
   color: var(--is-ink);
   background: var(--is-paper);
@@ -234,7 +234,7 @@
 .pf-stage:is([data-panel="pause"],[data-panel="diary"]) .pf-stamp span { background: #b2c3a1; }
 .pf-stage:is([data-panel="pause"],[data-panel="diary"]) .pf-sheet button:not(:disabled):hover { filter: none; }
 .pf-stage:is([data-panel="pause"],[data-panel="diary"]) .pf-sheet :is(.pf-command-grid,.pf-tabs,.pf-confirm) > button {
-  background: #edf0d9; border-color: #afbea1; color: #3c6250; border-radius: 11px 9px 11px 10px;
+  background: #f0f6e3; border-color: #afbea1; color: #3c6250; border-radius: 11px 9px 11px 10px;
 }
 .pf-stage:is([data-panel="pause"],[data-panel="diary"]) .pf-sheet .pf-primary {
   background: var(--is-butter-light);
@@ -273,7 +273,7 @@
 }
 .pf-stage .pack-sheet :is(.pack-tile,.gear-option) {
   color: #396052;
-  background: #fbf5e0;
+  background: #fff9e8;
   border-color: #bec6ad;
   border-radius: 10px 12px 9px 11px;
 }
@@ -291,7 +291,7 @@
 }
 .pf-stage .pack-sheet :is(.pack-detail,.gear-work-card) {
   color: #365b4e;
-  background: #fffae9;
+  background: #fffdf0;
   border-color: #bdc3a7;
   border-radius: 15px 17px 12px 14px;
   box-shadow: inset 0 -2px 0 #e9dfbf;
