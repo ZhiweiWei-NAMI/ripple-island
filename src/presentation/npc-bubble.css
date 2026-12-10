@@ -45,11 +45,21 @@
  .ri-npc-talk:is([data-phase=present],[data-phase=leaving]):not([hidden]) .ri-npc-tail{animation:npc-tail-in .19s ease-out both}
  .ri-npc-talk[data-phase=leaving]:not([hidden]){animation:npc-page-out .12s ease-in both}
  .ri-npc-talk[data-phase=leaving]:not([hidden]) :is(.ri-npc-card,.ri-npc-tail){animation-play-state:paused}
+ /* Retract the printed sheet into its pointer. The projection wrapper keeps
+    its unscaled box for followExit; the frozen entrance and its transform
+    are left alone. A lower sheet retracts towards its top edge instead. */
+ .ri-npc-talk[data-phase=leaving] .ri-npc-card{
+  scale:.82;translate:0 var(--tuck-y,0%);
+  transition:scale .12s cubic-bezier(.24,.72,.42,1),translate .12s cubic-bezier(.24,.72,.42,1)
+ }
+ .ri-npc-talk[data-phase=leaving][data-side=below]{--tuck-y:-18%}
+ .ri-npc-talk[data-phase=leaving] .ri-npc-tail{scale:.82 1;transition:scale .12s cubic-bezier(.24,.72,.42,1)}
  @keyframes npc-page-in{from{opacity:.49;transform:translateY(3px) scale(.85)}75%{opacity:1;transform:scale(1.019)}to{opacity:1;transform:scale(1)}}
  @keyframes npc-tail-in{from{opacity:0}to{opacity:1}}
  @keyframes npc-page-out{from{opacity:1}to{opacity:0}}
 }
-@media(prefers-reduced-motion:reduce){.ri-npc-talk[data-phase=leaving]{opacity:0}}
+/* The old recovery clock still owns release; hide live ink from AT as well as sight. */
+@media(prefers-reduced-motion:reduce){.ri-npc-talk[data-phase=leaving]{opacity:0;visibility:hidden}}
 /* 52 paper px stay >=44 actual px even during the opening 0.85 squash. */
 .ri-npc-talk button.ri-npc-exit,.ri-npc-talk button.ri-npc-turn{min-width:52px;min-height:52px}
 .ri-npc-page{min-height:52px}

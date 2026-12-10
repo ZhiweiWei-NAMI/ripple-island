@@ -139,3 +139,43 @@
     border-color:#bcb18f; background:#f5e9cb; color:#585446;
   }
 }
+
+/* A live Moon Shell battle has two stable touch layouts. At this width the
+   boss ribbon is already on row two, leaving space between status and tools.
+   The slot never follows the courier, and no other HUD target is moved. */
+@media (min-width:641px) and (max-width:690px) and (max-height:390px) and (orientation:landscape) {
+  .pf-stage .q-touch .q-field-left:has(.q-task[data-active-boss][data-task-id="boss-fight:moon-shell"]) > .q-pocket-task {
+    position:absolute; left:calc(100% + 8px); top:0; margin:0;
+  }
+  .pf-stage .q-touch .q-task[data-active-boss][data-task-id="boss-fight:moon-shell"]:not([data-player-compact]) {
+    width:216px; /* space for the complete lit/unlit badge and its paper edge */
+  }
+  .q-touch .q-task[data-active-boss][data-task-id="boss-fight:moon-shell"]:not([data-player-compact]) .q-task-switch {
+    min-height:44px; justify-content:center; gap:2px; padding:2px 5px;
+  }
+  .q-touch .q-task[data-active-boss][data-task-id="boss-fight:moon-shell"] .q-task-line {
+    gap:2px; white-space:nowrap;
+  }
+  .q-touch .q-task[data-active-boss][data-task-id="boss-fight:moon-shell"] .q-task-instruction { display:none; }
+}
+/* Wider short screens already put the boss above this row. Keep the task in
+   its original left corner, use the existing two-input compact copy, and give
+   the remaining width of the row back to the arena. */
+@media (min-width:691px) and (max-width:900px) and (max-height:390px) and (orientation:landscape) {
+  .pf-stage .q-touch .q-task[data-active-boss][data-task-id="boss-fight:moon-shell"] {
+    display:grid; grid-template-columns:minmax(44px,1fr) 44px; width:104px;
+  }
+  .q-touch .q-task[data-active-boss][data-task-id="boss-fight:moon-shell"] .q-task-switch {
+    align-items:center; justify-content:center; min-width:44px; min-height:44px; padding:0 1px;
+  }
+  .q-touch .q-task[data-active-boss][data-task-id="boss-fight:moon-shell"] .q-task-switch > :not(.q-task-pocket-label) { display:none; }
+  .q-touch .q-task[data-active-boss][data-task-id="boss-fight:moon-shell"] .q-task-pocket-label {
+    display:flex; align-items:center; gap:3px; font-size:12px; line-height:1; white-space:nowrap;
+  }
+  .q-touch .q-task[data-active-boss][data-task-id="boss-fight:moon-shell"] .q-task-pocket-label small {
+    border:1px solid #a4b58d; border-radius:4px; background:#d8e6be; color:#305641; padding:2px; font-size:10px;
+  }
+  .q-touch .q-task[data-active-boss][data-task-id="boss-fight:moon-shell"] .q-task-switch[aria-pressed="false"] .q-task-pocket-label small {
+    background:#f5e9cb; border-color:#bcb18f; color:#585446;
+  }
+}
