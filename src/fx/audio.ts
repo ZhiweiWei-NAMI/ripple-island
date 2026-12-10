@@ -52,8 +52,8 @@ export function score(mode:'approach'|'arena'){
 }
 export type PackMenuVoice='ui_open'|'ui_tab';
 export type QuestDoneSound=Readonly<{from:string;to:string;epoch:number;tick:number}>;
-type Voice=PackMenuVoice|'tea-empty'|'ui_close'|'ui_deny'|'quest_done'|'ui_equip'|IslandFoley|'clapper-load'|'swing'|'hit'|'parry'|'block'|'interrupt'|'hurt'|'slam'|'dodge'|'claim'|'warn'|'wind'|'breeze'|'tide'|'reflect'|'pearl'|'heavy-ready'|'strain'|'heavy'|'shell'|'ember'|'wick'|'unfold'|'settle'|'updraft'|'bell-lo'|'bell-hi'|'bronze-stop'|'stump-snap'|'slate-knock'|ChimeVoice|BladeNib;
-const lengths:Record<Voice,number>={'tea-empty':.164,ui_open:.164,ui_tab:.113,ui_close:.137,ui_deny:.199,quest_done:.337,ui_equip:.246,...FOLEY_LENGTHS,'clapper-load':clapperSeconds,swing:.183,hit:.139,parry:.285,block:.139,interrupt:.236,hurt:.150,slam:.307,dodge:.143,claim:.440,warn:.202,wind:.290,breeze:.152,tide:.35,reflect:.19,pearl:.21,'heavy-ready':.236,strain:.15,heavy:.32,shell:.27,ember:.35,wick:.19,unfold:.31,settle:.20,updraft:.31,'bell-lo':.60,'bell-hi':.51,'bronze-stop':.205,'stump-snap':.228,'slate-knock':.146,...blades,...CHIME_LENGTHS};
+type Voice=PackMenuVoice|'fox-lament'|'tea-empty'|'ui_close'|'ui_deny'|'quest_done'|'ui_equip'|IslandFoley|'clapper-load'|'swing'|'hit'|'parry'|'block'|'interrupt'|'hurt'|'slam'|'dodge'|'claim'|'warn'|'wind'|'breeze'|'tide'|'reflect'|'pearl'|'heavy-ready'|'strain'|'heavy'|'shell'|'ember'|'wick'|'unfold'|'settle'|'updraft'|'bell-lo'|'bell-hi'|'bronze-stop'|'stump-snap'|'slate-knock'|ChimeVoice|BladeNib;
+const lengths:Record<Voice,number>={'fox-lament':.538,'tea-empty':.164,ui_open:.164,ui_tab:.113,ui_close:.137,ui_deny:.199,quest_done:.337,ui_equip:.246,...FOLEY_LENGTHS,'clapper-load':clapperSeconds,swing:.183,hit:.139,parry:.285,block:.139,interrupt:.236,hurt:.150,slam:.307,dodge:.143,claim:.440,warn:.202,wind:.290,breeze:.152,tide:.35,reflect:.19,pearl:.21,'heavy-ready':.236,strain:.15,heavy:.32,shell:.27,ember:.35,wick:.19,unfold:.31,settle:.20,updraft:.31,'bell-lo':.60,'bell-hi':.51,'bronze-stop':.205,'stump-snap':.228,'slate-knock':.146,...blades,...CHIME_LENGTHS};
 export function voice(kind:Voice){if(isIslandFoley(kind))return islandVoice(kind,SFX_FS);if(kind==='clapper-load')return copperLoad(SFX_FS);if(kind==='blade-wood'||kind==='blade-stone')return cutTap(kind,SFX_FS);if(isSiteChime(kind))return makeSiteChime(kind,SFX_FS);const n=Math.ceil(SFX_FS*lengths[kind]),a=new Float32Array(n),r=rng((kind.charCodeAt(0)<<14)^(kind.length*96117));let low=0,mid=0,hi=0,ph=0;const env=(t:number,d:number,atk=.0012)=>t<0?0:(1-Math.exp(-t/atk))*Math.exp(-t/d);const tone=(t:number,f:number,d:number,atk=.001)=>t<0?0:Math.sin(TAU*f*t)*env(t,d,atk);
  for(let i=0;i<n;i++){const t=i/SFX_FS,x=r()*2-1;low+=.10*(x-low);mid+=.37*(x-mid);hi+=.73*(x-hi);let v=0;
   switch(kind){case 'swing':{const u=clamp((t-.051)/.125),edge=Math.sin(Math.PI*u)**1.7;ph+=TAU*(1570+1880*Math.sin(Math.PI*u))/SFX_FS;v=.145*(hi-low)*edge+.026*Math.sin(ph)*edge+.033*(mid-low)*env(t,.008);break}
@@ -66,6 +66,13 @@ export function voice(kind:Voice){if(isIslandFoley(kind))return islandVoice(kind
    case 'parry':v=.22*(hi-low)*env(t,.005,.0005)+.24*tone(t,1102,.060)+.16*tone(t,1875,.039)+.085*tone(t,2739,.028)+.09*tone(t-.018,892,.059);break;
    case 'block':v=.26*(mid-low)*env(t,.019)+.18*tone(t,366,.026)+.079*tone(t,883,.014);break;
    case 'interrupt':ph+=TAU*(65+100*Math.exp(-t/.022))/SFX_FS;v=.46*Math.sin(ph)*env(t,.035)+.28*(hi-low)*(env(t,.009)+.72*env(t-.025,.015))+.145*tone(t-.029,356,.036)+.064*tone(t-.045,511,.025);break;
+   case 'fox-lament':{
+    // A breathy, falling two-syllable call; neither the percussive hit nor the ascending warning.
+    const second=t>.29,u=second?t-.29:t,span=second?.248:.29,w=Math.sin(Math.PI*clamp(u/span));
+    const pitch=(second?362:470)+(second?64:155)*Math.sin(Math.PI*clamp(u/span*1.6))-(second?75:95)*u/span;
+    ph+=TAU*pitch*(1+.013*Math.sin(TAU*6.3*t))/SFX_FS;
+    v=(second?.74:1)*w*(.32*Math.sin(ph)+.105*Math.sin(2*ph)+.042*Math.sin(3*ph)+.085*(mid-low));break;
+   }
    case 'hurt':ph+=TAU*(66+124*Math.exp(-t/.020))/SFX_FS;v=.32*Math.sin(ph)*env(t,.032)+.23*(mid-low)*env(t,.017);break;
    case 'slam':ph+=TAU*(42+72*Math.exp(-t/.038))/SFX_FS;v=.46*Math.sin(ph)*env(t,.064,.003)+.33*(mid-low)*(env(t,.025)+.37*env(t-.038,.025))+.08*low*env(t-.07,.055);break;
    case 'dodge':{const u=clamp(t/.115);v=(.21*(mid-low)+.055*(hi-mid))*Math.sin(Math.PI*u)**1.3;break}
@@ -129,7 +136,7 @@ export function voice(kind:Voice){if(isIslandFoley(kind))return islandVoice(kind
   }a[i]=Math.tanh(v)*clamp((n-1-i)/(SFX_FS*.006));
  }return {channels:[a],sampleRate:SFX_FS};}
 const skillVoices:Partial<Record<Feedback['kind'],Voice>>={'wind-release':'wind','wind-contact':'breeze','tide-parry':'tide',reflect:'reflect','reflect-contact':'pearl','heavy-start':'strain','heavy-impact':'heavy',break:'shell','ember-start':'ember','ember-contact':'wick','glide-start':'unfold','glide-end':'settle',updraft:'updraft',pickup:'claim',landfall:'settle',sail:'unfold',ending:'claim'};
-export function createFieldAudio(){let open=false,dead=false,muted=false,epoch=-1,cursor=-1,mode='',volume=1,cueId=-1,lastSfx=-1;const music:Partial<Record<'approach'|'arena',Howl>>={},sounds:Partial<Record<Voice,Howl>>={};let pending=0,menuSequence=0,doneEpoch=-1;const doneInScene=new Set<string>();const problems:string[]=[];const starts:{id:number,tick:number,kind:string,semantic?:'bag_open'|'equip_click',pulse?:ReturnType<ReturnType<typeof createInkVoiceClock>>,switch?:'on'|'off'|'route',paper?:VoyageSurface}[]=[];const heardTick=new Map<Voice,number>();const bellWindow=new SiteNoteWindow();const dryKettleWindow=new SiteNoteWindow(),noteWindow=new SiteNoteWindow(),chestWindow=new SiteNoteWindow(),inkVoice=createInkVoiceClock();
+export function createFieldAudio(){let open=false,dead=false,muted=false,epoch=-1,cursor=-1,mode='',volume=1,cueId=-1,lastSfx=-1;const music:Partial<Record<'approach'|'arena',Howl>>={},sounds:Partial<Record<Voice,Howl>>={};let pending=0,menuSequence=0,doneEpoch=-1;const doneInScene=new Set<string>();const problems:string[]=[];const starts:{id:number,tick:number,kind:string,semantic?:'bag_open'|'equip_click',pulse?:ReturnType<ReturnType<typeof createInkVoiceClock>>,switch?:'on'|'off'|'route',paper?:VoyageSurface}[]=[];const heardTick=new Map<Voice,number>();const bellWindow=new SiteNoteWindow(),foxWindow=new SiteNoteWindow();const dryKettleWindow=new SiteNoteWindow(),noteWindow=new SiteNoteWindow(),chestWindow=new SiteNoteWindow(),inkVoice=createInkVoiceClock();
  let denyQuietUntil=-Infinity;
  const breakReady=createBreakReadyGate(),solvedChimes=createSolvedChimes();
  const ctxReady=()=>Howler.usingWebAudio&&Howler.ctx?.state==='running'&&!!Howler.masterGain;
@@ -158,7 +165,7 @@ export function createFieldAudio(){let open=false,dead=false,muted=false,epoch=-
  });
 
  function make(w:{channels:Float32Array[];sampleRate:number},loop:boolean,volume:number){const opt:HowlOptions & {stereo:number}={src:[waveURL(w.channels,w.sampleRate)],format:['wav'],html5:false,preload:true,stereo:.00001,loop,volume,mute:muted,onloaderror:(_id,msg)=>{if(problems.length<4)problems.push(String(msg))},onplayerror:(_id,msg)=>{if(problems.length<4)problems.push(String(msg))}};return new Howl(opt)}
- function unlock(){if(dead||!invited||document.hidden)return;if(!open){open=true;const basic:Voice[]=['tea-empty','swing','hit','parry','block','interrupt','hurt','slam','dodge','claim','warn','ui_equip','ui_open','ui_tab','ui_close','ui_deny','quest_done','heavy-ready',...CHIME_VOICES,...Object.keys(FOLEY_LENGTHS) as IslandFoley[]];for(const k of basic){const w=voice(k);solvedChimes.keep(k,w.channels[0],w.sampleRate);sounds[k]=make(w,false,.70);}
+ function unlock(){if(dead||!invited||document.hidden)return;if(!open){open=true;const basic:Voice[]=['fox-lament','tea-empty','swing','hit','parry','block','interrupt','hurt','slam','dodge','claim','warn','ui_equip','ui_open','ui_tab','ui_close','ui_deny','quest_done','heavy-ready',...CHIME_VOICES,...Object.keys(FOLEY_LENGTHS) as IslandFoley[]];for(const k of basic){const w=voice(k);solvedChimes.keep(k,w.channels[0],w.sampleRate);sounds[k]=make(w,false,.70);}
     // Hand-authored score() is encoded off the hot path. Loading these inline bytes does not fetch.
     const track=(n:'approach'|'arena')=>new Howl({src:[MUSIC[n]],format:['mp3'],preload:true,html5:false,loop:true,volume:0,mute:muted,onload:()=>{mode=''},onloaderror:(_id,msg)=>{if(problems.length<4)problems.push(String(msg))}});
     const jobs:(()=>void)[]=[()=>music.approach=track('approach'),()=>music.arena=track('arena'),...(Object.keys(lengths) as Voice[]).filter(k=>!basic.includes(k)).map(k=>()=>{if(!sounds[k])sounds[k]=make(voice(k),false,.70)})];let loadedJobs=0;const run=()=>{if(dead)return;const j=jobs.shift();j?.();if(++loadedJobs<=2)mode='';if(jobs.length)pending=window.setTimeout(run,25)};pending=window.setTimeout(run,0);
@@ -255,6 +262,7 @@ export function createFieldAudio(){let open=false,dead=false,muted=false,epoch=-
   // Hidden, paused, exited and previous-epoch histories do not get replay permission.
   const bellLive=!!(show&&!document.hidden&&s.journey?.island==='purple-bell'&&s.journey.region==='arena'&&s.journey.encounter==='boss'&&s.boss?.id==='great-bell');
   bellWindow.advance(s.epoch,s.tick,bellLive);
+  foxWindow.advance(s.epoch,s.tick,show&&!document.hidden&&s.journey?.region==='arena'&&s.journey.encounter==='boss'&&s.journey.island==='red-maple');
   lateWarning.sample(s,show&&!document.hidden&&!muted&&volume>=.001&&ctxReady());
   // A committed latch is consumed even when muted; it can never replay on
   // unmute, after pause, from a long held state, or from heavy-start on keyup.
@@ -278,6 +286,10 @@ export function createFieldAudio(){let open=false,dead=false,muted=false,epoch=-
    // The page-open receipt is kept for gameplay/inspection, not a generic
    // three-note jingle. Audible chatter follows only visible new glyphs.
    if(e.kind==='npc-talk')continue;
+   if(e.kind==='fox-lament'){
+    if(foxWindow.contains(e.tick))play('fox-lament',e,s.hero.x);
+    continue;
+   }
    if(e.kind==='tea-empty'){
     if(e.source==='hero'&&e.target===null&&dryKettleWindow.contains(e.tick))play('tea-empty',e,s.hero.x);
     continue;

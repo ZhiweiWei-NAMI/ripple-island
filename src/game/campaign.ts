@@ -119,6 +119,8 @@ const LOOKS = [
   "maple-red",
   "sea-lantern",
 ];
+const FOX_GAP = 48;
+const FOX_GUST = { tell:46, release:4, speed:3.8, radius:.22 };
 const BossHP = [104, 120, 147, 82, 170],
   bossLabel = (id: IslandId) =>
     outer(id) ? BOSS_NAMES[OUTER.indexOf(id)] : "";
@@ -182,6 +184,15 @@ export class CampaignGame extends MossGame {
     at: number;
   } | null = null;
   private extraEnt: { pawn: Pawn; role: "boss" } | null = null;
+  // The two Maple guardians reserve *danger* in simulation ticks, not just the start of their tells.
+  private mapleTurn: { owner: Pawn; otherReleaseAt: number } | null = null;
+  private pendingFoxLament: { survivor: Pawn; fallen: Pawn } | null = null;
+  private mapleMayStart(b: Pawn, first: number, otherReleaseAt: number) {
+    const t=this.state.tick, turn=this.mapleTurn;
+    if(turn && turn.owner!==b && t+first < turn.otherReleaseAt) return false;
+    this.mapleTurn={owner:b,otherReleaseAt:t+otherReleaseAt};
+    return true;
+  }
   private twin: TwinBrain = { hit: false, yaw: 0, turn: 0, rest: 55, leg: 0 };
   constructor(quality: "low" | "high" = "high") {
     super(quality);
@@ -293,6 +304,7 @@ export class CampaignGame extends MossGame {
     this.state.adds = [];
     this.state.addCues = [];
     this.extra = null;
+    this.mapleTurn = this.pendingFoxLament = null;
     this.twin = { hit: false, yaw: 0, turn: 0, rest: 64, leg: 0 };
   }
   private visit(id: IslandId, p: V2, yaw: number, emit = false) {
@@ -1315,7 +1327,13 @@ export class CampaignGame extends MossGame {
       s.bossMove = null;
       this.jump = null;
     } else s.addCues = [];
-    if ([s.boss, ...(s.adds || [])].some((a) => a && awake(a))) return;
+    const survivor=[s.boss,...(s.adds??[])].find(a=>a&&awake(a));
+    if(survivor){
+      if(j.island==="red-maple" && j.encounter==="boss" && s.boss?.id==="red-fox" && s.adds?.[0]?.id==="gold-fox"){
+        this.pendingFoxLament={survivor,fallen:b};
+      }
+      return;
+    }
     if(s.moonRematch){
       s.defeated=true;
       j.projectiles=[];
@@ -1539,6 +1557,14 @@ export class CampaignGame extends MossGame {
         : id === "purple-bell" && this.aiTurn % 2
           ? "sweep"
           : m;
+    if (b.id === "red-fox" && this.state.adds?.[0]?.id === "gold-fox") {
+      const tell = Math.max(27,(me==="slam"?RULE.slamTell:RULE.sweepTell)-8);
+      // Reserve the whole leaping/landing or sweeping motion, not only the hit counter.
+      if (!this.mapleMayStart(b,tell+1,tell+(me==="slam"?RULE.slamActive:RULE.sweepLast)+FOX_GAP)) {
+        this.setWalk(b,false);
+        return;
+      }
+    }
     super.setCue(me, b, h);
     if (id === "purple-bell") b.phaseDuration += 10;
     if (id === "red-maple") b.phaseDuration = Math.max(27, b.phaseDuration - 8);
@@ -1693,13 +1719,13 @@ export class CampaignGame extends MossGame {
           this.emit("slam", "boss", "world", c.target, 0.03, dir(c.yaw));
           if (near(h, c.target, c.radius + 0.32)) this.catchSecondary(b, 16);
         }
-      } else if (t === 4) {
+      } else if (t === (b.id==="gold-fox"?FOX_GUST.release:4)) {
         if (pulse) this.fire(b, "wave", 0, 4.15, 0.21);
         else if (lamp)
           for (const a of [-0.33, 0, 0.33]) this.fire(b, "gust", a, 2.38, 0.26);
         else {
-          this.fire(b, "gust", -0.12, 3.8, 0.22);
-          this.fire(b, "gust", 0.12, 3.8, 0.22);
+          this.fire(b, "gust", -0.12, FOX_GUST.speed, FOX_GUST.radius);
+          this.fire(b, "gust", 0.12, FOX_GUST.speed, FOX_GUST.radius);
         }
       }
       if (!roll && b.phase === "active" && t >= b.phaseDuration) {
@@ -1724,9 +1750,14 @@ export class CampaignGame extends MossGame {
         seen?.near?.id === last.cover &&
         len(seen.from, seen.to) < 1.1
       );
-      if (--br.rest <= 0 && d < distance && !detour) {
+      const ready = --br.rest <= 0 && d < distance && !detour;
+      const gold=b.id==="gold-fox", first=FOX_GUST.tell+FOX_GUST.release;
+      // Gold's attack travels to the player's lane. Don't land a melee move in the
+      // middle of their real roll/guard/walk-through window just because the muzzle is quiet.
+      const laneTicks=gold ? Math.ceil(Math.max(0,d-.72+FOX_GUST.radius+WORLD.metrics.heroRadius)/FOX_GUST.speed/DT)+12 : 0;
+      if (ready && (!gold || this.mapleMayStart(b,first,first+Math.max(FOX_GAP,laneTicks)))) {
         b.attackYaw = b.yaw = yaw;
-        const dur = roll ? 36 : pinch ? 27 : guard ? 51 : lamp ? 52 : 46;
+        const dur = roll ? 36 : pinch ? 27 : guard ? 51 : lamp ? 52 : gold ? FOX_GUST.tell : 46;
         phase(b, "windup", dur, ++br.turn % 2);
         const c: CombatCue = {
           activeFirst: guard ? 13 : roll ? 1 : pinch ? 5 : 4,
@@ -1774,6 +1805,9 @@ export class CampaignGame extends MossGame {
           c.distance = c.radius = len(c.origin, c.target);
         }
         s.addCues = [c];
+      } else if (ready) {
+        // Already in casting range: wait neutrally, without closing the real gap between the blades.
+        this.setWalk(b,false);
       } else if (detour && last) {
         // Once the player baits a real crash it steps around the same stump;
         // it must not repeatedly stagger/farm itself against an unchanged wall.
@@ -2422,6 +2456,15 @@ export class CampaignGame extends MossGame {
         h.stamina = Math.min(100, h.stamina + 0.085);
     }
     this.tickSkills();
+    // A single wide hit can fell both in one step. Let all actual contacts settle first.
+    if(this.pendingFoxLament){
+      const {survivor,fallen}=this.pendingFoxLament;
+      this.pendingFoxLament=null;
+      if(awake(survivor)){
+        const cry=this.emit("fox-lament","boss","boss",survivor,survivor.y+.68);
+        cry.sourceId=survivor.id;cry.targetId=fallen.id;
+      }
+    }
     this.tickChimes();
     advancePaperKite(s);
     // A lost charge (dodge / interrupt / teleport) has no pending impact.

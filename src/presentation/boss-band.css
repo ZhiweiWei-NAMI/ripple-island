@@ -81,3 +81,14 @@
     left:calc(var(--L) + 280px); right:var(--R); margin-inline:auto 0;
   }
 }
+
+/* Each guardian keeps its own ink, denominator and place even after falling. */
+.bb-twins .bb-fox {display:flex;align-items:center;gap:6px;min-height:16px;}
+.bb-twins .bb-fox + .bb-fox {margin-top:3px;}
+.pf-stage .bb-twins .bb-fox strong {font:800 12px/1.2 var(--is-ui-rounded,system-ui);color:#803e38;white-space:nowrap;}
+.pf-stage .bb-twins [data-fox="gold-fox"] strong {color:#755211;}
+.bb-twins .bb-rule {flex:1;min-width:8px;}
+.bb-twins [data-fox="gold-fox"] .bb-ink {background:#a47522;box-shadow:inset 0 1px 0 #e6c86c;}
+.pf-stage .bb-twins .bb-folio {min-width:36px;text-align:right;margin:0;white-space:nowrap;}
+.pf-stage .bb-twins .bb-fallen {color:#665e50;font:700 10px/1 var(--is-ui-rounded,system-ui);white-space:nowrap;}
+.bb-twins [data-down] .bb-rule {background:repeating-linear-gradient(135deg,#746c5c 0 2px,#8a806d 2px 5px);}

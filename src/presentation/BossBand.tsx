@@ -21,6 +21,18 @@ export function BossBand({ game, phase }: { game: BandGame; phase: string }) {
   const feed = useMemo(() => bossBandStore(game, listenSimulationBatch), [game]);
   const v = useSyncExternalStore(feed.subscribe, feed.read, feed.read);
   if (!v) return null;
+  if(v.foxes) return <aside className="pf-foe bb-band bb-twins" data-avoid aria-label="枫叶双灵 · 独立生命">
+    <i className="bb-sheet" aria-hidden="true"/>
+    <div className="bb-body">{v.foxes.map(fox=><div className="bb-fox" key={fox.id} data-fox={fox.id} data-down={fox.hp<=0?"true":undefined}>
+      <strong>{fox.name}</strong>
+      <div className="bb-rule" role="progressbar" aria-label={fox.name+"生命"} aria-valuemin={0} aria-valuenow={fox.hp} aria-valuemax={fox.max}>
+        <i className="bb-after" data-hp={fox.echo} style={{transform:`scaleX(${fox.echo/fox.max})`}}/>
+        <i className="bb-ink" data-hp={fox.hp} style={{transform:`scaleX(${fox.hp/fox.max})`}}/>
+      </div>
+      {!fox.hp&&<small className="bb-fallen">已倒下</small>}
+      <span className="bb-folio">{Math.ceil(fox.hp)}<small>/{fox.max}</small></span>
+    </div>)}</div>
+  </aside>;
   const phaseText = v.count > 1 ? "尚有 " + v.alive + " 位" : phase;
   return <aside className="pf-foe bb-band" data-avoid aria-label="守卫状态">
     <i className="bb-sheet" aria-hidden="true"/>

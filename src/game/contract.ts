@@ -36,6 +36,7 @@ export type Outcome =
   | "block"
   | "hurt"
   | "interrupt"
+  | "fox-lament"
   | "slam"
   | "land"
   | "dodge"
