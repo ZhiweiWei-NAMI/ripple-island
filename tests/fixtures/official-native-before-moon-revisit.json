@@ -1,0 +1,104 @@
+{
+  "version": 2,
+  "island": "archipelago",
+  "journey": {
+    "island": "moon-shell",
+    "region": "sea",
+    "travel": "boat",
+    "room": "连续海域",
+    "keys": [
+      "morning-moss"
+    ],
+    "clears": [
+      "morning-moss"
+    ],
+    "skills": [
+      "wind"
+    ],
+    "windBeat": 0,
+    "flags": [
+      "patch:morning-moss"
+    ],
+    "gathered": [
+      "morning-moss"
+    ],
+    "visited": [
+      "morning-moss",
+      "moon-shell"
+    ],
+    "keeperTalk": {
+      "fromStart": true,
+      "spokenTo": []
+    },
+    "tradeStep": 0,
+    "gliding": false,
+    "ending": "unlit",
+    "postcard": null,
+    "crystals": 15,
+    "materials": {
+      "morning-moss": 8,
+      "moon-shell": 0,
+      "purple-bell": 0,
+      "red-maple": 0,
+      "wind-lantern": 0
+    },
+    "equipment": {
+      "weapon": 1,
+      "armor": 1,
+      "charm": 0,
+      "hat": -1
+    },
+    "owned": {
+      "weapon": [
+        0,
+        1
+      ],
+      "armor": [
+        0,
+        1
+      ],
+      "charm": [
+        0
+      ],
+      "hat": []
+    },
+    "awakened": false,
+    "teaMax": 2,
+    "tone": "wind",
+    "assist": false,
+    "blessing": 0,
+    "ember": 0,
+    "puzzles": {},
+    "attempts": {
+      "morning-moss": 1
+    },
+    "boat": {
+      "x": -31.495404367918905,
+      "z": -44.62501223776578,
+      "yaw": 2.192194490192345,
+      "speed": 0
+    },
+    "glideAltitude": 0,
+    "wind": {
+      "x": 0.3100199911747311,
+      "z": -0.06794692352220594
+    },
+    "projectiles": [],
+    "volume": 0.75,
+    "encounter": null
+  },
+  "keeperLogVersion": 1,
+  "hero": {
+    "x": -31.495404367918905,
+    "z": -44.62501223776578,
+    "hp": 100,
+    "stamina": 100
+  },
+  "tea": 2,
+  "claimed": false,
+  "defeated": false,
+  "attempts": 0,
+  "quality": "low",
+  "muted": false,
+  "lookout": true
+}

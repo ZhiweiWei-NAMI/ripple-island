@@ -1,3 +1,4 @@
+import type {Quay} from '../islands/harbour-planks.ts';
 import R from "@dimforge/rapier3d-compat";
 import { WORLD, FIELD, type WorldMode, type V2 } from "./contract.ts";
 const EPS = 0.008,
@@ -77,6 +78,9 @@ export interface TerrainSpec {
   height: (p: V2) => number;
   surface: (p: V2) => string;
   colliders: readonly (V2 & { r: number; h: number })[];
+  quay?:Quay;
+  localCap?:{minX:number;maxX:number;minZ:number;maxZ:number;xyz:Float32Array};
+  spawnHeight?:(p:V2)=>number;
   /** Optional flush, grid-aligned walkway. The dense ground does not overlap its single sole contact. */
   flatDeck?: {minX:number;maxX:number;minZ:number;maxZ:number;y:number;cheek:{x:number;z:number;w:number;h:number;d:number}};
 }
@@ -128,7 +132,7 @@ export class Surface {
         z0 = Math.floor(a.minZ) - 1,
         nx = Math.ceil((a.maxX - x0 + 1) * 2),
         nz = Math.ceil((a.maxZ - z0 + 1) * 2);
-      const deck = terrain.flatDeck;
+      const deck = terrain.flatDeck, patch=terrain.localCap;
       const verts: number[] = [],
         tri: number[] = [];
       for (let z = 0; z <= nz; z++)
@@ -136,18 +140,27 @@ export class Surface {
           const xx = x0 + x * 0.5,
             zz = z0 + z * 0.5;
           verts.push(xx, terrain.height({ x: xx, z: zz }), zz);
-          if (x < nx && z < nz && !(deck && xx >= deck.minX && xx+.5 <= deck.maxX &&
+          if (x < nx && z < nz && !(patch&&xx>=patch.minX&&xx+.5<=patch.maxX&&zz>=patch.minZ&&zz+.5<=patch.maxZ) && !(deck && xx >= deck.minX && xx+.5 <= deck.maxX &&
               zz >= deck.minZ && zz+.5 <= deck.maxZ)) {
             const i = z * (nx + 1) + x;
             tri.push(i, i + nx + 1, i + 1, i + 1, i + nx + 1, i + nx + 2);
           }
         }
+      if(patch){const start=verts.length/3;for(const v of patch.xyz)verts.push(v);
+        for(let i=0;i<patch.xyz.length/3;i++)tri.push(start+i);}
       const ground = this.world.createCollider(
         R.ColliderDesc.trimesh(
           new Float32Array(verts),
           new Uint32Array(tri),
         ).setFriction(0.8),
       );
+      if(terrain.quay){
+        // Separate oriented boards, with the same full extent and gaps as
+        // the actual mesh. A capsule spans a 14mm seam; a point ray does not.
+        const q=terrain.quay,y=(q.top+q.bottom)*.5,sy=(q.top-q.bottom)*.5;
+        for(const p of q.panels)this.world.createCollider(R.ColliderDesc.cuboid(q.width/2,sy,q.depth/2)
+          .setTranslation(p.x,y,p.z).setRotation({x:0,y:Math.sin(q.yaw/2),z:0,w:Math.cos(q.yaw/2)}).setFriction(.8));
+      }
       if (deck) {
         const {minX,maxX,minZ,maxZ,y,cheek:q} = deck;
         const panel=box((minX+maxX)/2,y-.12,(minZ+maxZ)/2,(maxX-minX)/2,.12,(maxZ-minZ)/2,.8);
@@ -181,7 +194,7 @@ export class Surface {
     this.heroBody = this.world.createRigidBody(
       R.RigidBodyDesc.kinematicPositionBased().setTranslation(
         at.x,
-        H + HR + (terrain?.height(at) ?? surfaceHeight(mode, at)) + 0.012,
+        H + HR + (terrain?.spawnHeight?.(at) ?? terrain?.height(at) ?? surfaceHeight(mode, at)) + 0.012,
         at.z,
       ),
     );

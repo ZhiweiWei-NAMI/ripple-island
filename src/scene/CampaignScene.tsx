@@ -1,3 +1,4 @@
+import {pilotHull} from './skiffBody.ts';
 import {BellThreshold} from './BellThreshold';
 import {VillageGust} from './VillageGust';
 import {prepareLookoutWater} from './lookoutWater';
@@ -40,7 +41,7 @@ function localMat(t:Tier,m:ReturnType<typeof paperMaps>,clock:{value:number},wav
 function materialPool(t:Tier,clock:{value:number}){let maps=paperMaps(),base=localMat(t,maps,clock),leaf=localMat(t,maps,clock,true),amber=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide,toneMapped:false});return {maps,base,leaf,amber,dispose(){maps.normal.dispose();maps.rough.dispose();base.dispose();leaf.dispose();amber.dispose()}};}
 const disposeIsland=(m:IslandMesh)=>{m.solid.dispose();m.plants.dispose();m.wet.dispose();m.emit.dispose()};
 function proceduralProps(){let b=new Paper(),c=new Paper(),ch=new Paper(),fog=new Paper(),mill=new Paper(),rotor=new Paper(),helm=new Paper(),sail=new Paper(),ring=new Paper(),lamp=new Paper(),post=new Paper();
- skiff(b,0,-.105,0,.89,-Math.PI*.5);for(let k=1;k<b.p.length;k+=3)b.p[k]*=1.78;box(b,0,-.068,0,.53,.053,.44,'#795f48','#a18565'); // Forward is +Z. Helm rosette fits ±.19m / +.83m hand positions.
+ pilotHull(b); // Forward is +Z. Helm rosette fits ±.19m / +.83m hand positions.
  beam(helm,[0,.055,.24],[0,.71,.26],.060,.045,'#81654e');const pts:Vec[]=[];for(let i=0;i<=12;i++){let a=i*6.283/12;pts.push([Math.cos(a)*.20,.83+Math.sin(a)*.15,.24]);}for(let i=1;i<pts.length;i++)beam(helm,pts[i-1],pts[i],.023,.023,'#a68b65','#6f5a43',4);
  let wing:Vec[]=[[-1.02,1.54,-.50],[-.77,1.85,.13],[-.42,1.98,.43],[0,2.03,.53],[.48,1.97,.42],[.79,1.84,.12],[1.02,1.54,-.50],[.50,1.64,-.43],[0,1.73,-.53],[-.50,1.64,-.43]];let mid:Vec=[0,1.88,-.05];for(let i=0;i<wing.length;i++)sail.tri(wing[i],wing[(i+1)%wing.length],mid,['#9daf83','#e0c69a','#b99eae','#c88967','#d1b87c'][i%5]);for(let s of [-1,1]){for(let v of [wing[s<0?0:6],wing[s<0?2:4]])beam(sail,[s*.29,1.19,.10],v,.012,.008,'#bbad91','#786f5e',4);beam(sail,[s*.29,1.19,.10],[s*.82,1.72,-.07],.016,.014,'#9b8a6d','#83755c',4);}
  crag(c,0,0,0,.18,.13,.32,28,['#a0d3c7','#71aba9','#92c2ac'],'#e1d8aa');crag(c,.16,0,.03,.085,.08,.17,14,['#99b6a0','#87aa98'],'#d2ceac');

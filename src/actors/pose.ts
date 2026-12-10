@@ -1,3 +1,5 @@
+import {MoonQuayFeet,moonHelmWeight} from './moonQuayFeet.ts';
+import {nearMoonQuay} from '../islands/moon-berth.ts';
 import {chimeFrameRoot} from '../game/chime-blade.ts';
 import {bladeBank} from '../game/toneblade-profile.ts';
 import {thermalLift} from "../scene/thermalLift.ts";
@@ -45,6 +47,7 @@ type Foot={p:T.Vector3;start:T.Vector3;goal:T.Vector3;mode:'plant'|'swing'|'sett
 export class CourierPose{
  private ft:Record<Side,Foot>={} as Record<Side,Foot>;private epoch=-1;private tick=-1;private x=0;private z=0;private yaw=0;private phase=0;private speed=0;private walking=false;private prev='idle';private born=0;private hipBase:T.Vector3;private rollBase:T.Vector3;private lockedYaw=0;private bank=0;private heldEvent=-1;private heldYaw=0;private sitting=0;private suspension=0;private airborne=false;private airMix=0;private travel:'ground'|'helm'|'glide'='ground';private bladeRest:T.Vector3;private helm=0;private kite=0;private guardContact=-1000;private guardAction=-1;private guardEvent=-1;
  private rightShoulderRest:T.Vector3;private shoulderCast=false;
+ private moonQuay:MoonQuayFeet|null=null;
  private child:ChildContact|null;private handoff:CourierHandoff;
  private verticalSteelVisible=false;private readonly verticalSteelCanonical=VERTICAL_STEEL_BONES.map(()=>new T.Quaternion());
  readonly sprintFootfalls={tick:-1,epoch:-1,mask:0,points:[new T.Vector3(),new T.Vector3()] as const};
@@ -161,6 +164,10 @@ export class CourierPose{
  }
  update(S:GameState,force=false){
   const a=S.hero,change=Math.hypot(a.x-this.x,a.z-this.z);
+  const j=S.journey,dockStep=!!j?.transition?.moonQuay,quayHelm=moonHelmWeight(S);
+  const onQuay=!!this.child&&(dockStep||quayHelm>0||j?.region==='land'&&j.island==='moon-shell'&&nearMoonQuay(a.x,a.z,.48));
+  const quay=onQuay?(this.moonQuay??=new MoonQuayFeet(this.r,HERO_SCALE)):null;
+  if(dockStep)quay?.begin(S,this.ft);else if(quay)quay.done(S,quayHelm);else this.moonQuay?.off();
   let arrival=false;
   if(this.epoch!==S.epoch||change>1.8){
    // A real nearby take-off or landfall can change the physics layer, not
@@ -244,7 +251,8 @@ export class CourierPose{
   r.b.blade.position.copy(this.bladeRest);
   const walks=(v==='walk'||v==='idle'||v==='attack'||v==='rest'&&a.phaseT<28)&&dist>.00035&&a.grounded;
   this.airborne=inAir;
-  if(helm){for(const s of sides){const g=sgn(s),f=this.ft[s];f.mode='plant';f.lift=0;
+  if(quay&&dockStep){for(const s of sides)quay.step(S,s,this.ft[s]);this.walking=false;}
+  else if(helm){for(const s of sides){const g=sgn(s),f=this.ft[s];f.mode='plant';f.lift=0;
     // Close the step on the deck by rotating over its real contact point,
     // rather than replacing an airborne toe's rotation in a single frame.
     f.pitch*=Math.exp(-dt*23);if(Math.abs(f.pitch)<.1)f.pitch=0;
@@ -315,6 +323,7 @@ export class CourierPose{
    const goals:Record<string,{ank:T.Vector3,q:T.Quaternion,fw:T.Vector3}>={};let drop=0,landing=0;
    for(const s of sides){const f=this.ft[s],cy=(f.heel?-.099:.199),pivotLocal=new T.Vector3(.15*sgn(s),.008,cy),fq=qy(f.yaw).multiply(qx(f.pitch*RAD));if(!walks&&f.pitch===0)f.heel=false;
     const pivot=f.p.clone().add(pivotLocal.clone().sub(center(s)).multiplyScalar(HERO_SCALE).applyAxisAngle(Y,f.yaw));pivot.y=a.y+f.lift;
+    if(quay)pivot.y=quay.height(S,s,pivot,pivotLocal,fq,f,dt);
     const ank=pivot.add(v3(r.station['boot'+s]).sub(pivotLocal).multiplyScalar(HERO_SCALE).applyQuaternion(fq));
     const upper=r.b['thigh'+s],up=point(upper),L=(v3(r.station['thigh'+s]).distanceTo(v3(r.station['shin'+s]))+v3(r.station['shin'+s]).distanceTo(v3(r.station['boot'+s])))*HERO_SCALE-(free?.009:.001);
     const hd=(up.x-ank.x)**2+(up.z-ank.z)**2,maxRise=Math.sqrt(Math.max(.001,L*L-hd));
@@ -448,7 +457,7 @@ export class CourierPose{
   // Capture the actual planted heel, after both leg IK and pose handoffs.
   if(footfalls.mask&1)r.named['moss.hero.heel.L'].getWorldPosition(footfalls.points[0]);
   if(footfalls.mask&2)r.named['moss.hero.heel.R'].getWorldPosition(footfalls.points[1]);
-  r.world.userData.motion={phase:v,gait:mod(this.phase),heading:this.yaw,feet:sides.map(s=>({side:s,mode:inAir?'flight':helm?'deck':this.ft[s].mode,patch:this.ft[s].heel?'heel':'toe',ordinal:this.ft[s].serial,expected:p3(this.ft[s].p),lift:this.ft[s].lift})),fold:unfold,seated,sip,locomotion:mode};
+  r.world.userData.motion={phase:v,gait:mod(this.phase),heading:this.yaw,feet:sides.map(s=>({side:s,mode:inAir?'flight':helm&&!dockStep?'deck':this.ft[s].mode,patch:this.ft[s].heel?'heel':'toe',ordinal:this.ft[s].serial,expected:p3(this.ft[s].p),lift:this.ft[s].lift})),fold:unfold,seated,sip,locomotion:mode};
  }
 }
 export class WardenPose{

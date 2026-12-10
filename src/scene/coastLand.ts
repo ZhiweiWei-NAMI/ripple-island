@@ -1,3 +1,4 @@
+import {coil,skiff} from './skiffBody.ts';
 import * as T from 'three';
 import {WORLD, FIELD, type WorldMode} from '../game/contract';
 import {Paper,V,arc,beam,box,ccw,cleanLoop,drum,ellipse,isoline,lineDist,normal,rand,ribbon,sdf,strips,tile,type Pt,type Vec} from './paperGeometry';
@@ -69,11 +70,6 @@ function sign(b:Paper,signs:Sign[],x:number,z:number,mode:WorldMode){
 function foldedSail(b:Paper,flags:Flag[],x:number,y:number,z:number,s:number){
  let p=(u:number,v:number,w:number):Vec=>[x+u*s,y+v*s,z+w*s];for(let [u,w] of [[-.8,.22],[.64,.13]])beam(b,p(u,0,w),p(u+.10,1.23,w-.14),s*.046,s*.034,'#7d6854','#72654e',6);beam(b,p(-.62,1.32,.01),p(.82,.96,-.19),s*.030,s*.022,'#9a8166','#766851',5);
  let A=p(-.69,1.27,-.01),B=p(.70,.99,-.17),C=p(-.45,.43,-.25),D=p(-.10,.85,.055);b.tri(A,B,D,'#e2d3ad');b.tri(A,D,C,'#cfbd99');b.tri(C,D,B,'#e8dcba');beam(b,C,p(-.85,.05,-.51),.013*s,.013*s,'#928168');flags.push({at:p(.73,1.00,-.18),length:s*.41,drop:s*.12,role:'cream'});
-}
-function coil(b:Paper,x:number,y:number,z:number,s:number){let prev:Vec=[x+.05*s,y,z];for(let j=1;j<72;j++){let f=j/72,a=f*6.28*2.7,rr=s*(.05+f*.21);let p:Vec=[x+Math.cos(a)*rr,y+.014*Math.sin(f*5),z+Math.sin(a)*rr*.8];beam(b,prev,p,.021*s,.021*s,'#b4a083','#81735b',4);prev=p;}}
-function skiff(b:Paper,x:number,y:number,z:number,scale:number,ang=-.30){
- let px=(u:number,h:number,v:number):Vec=>[x+scale*(u*Math.cos(ang)-v*Math.sin(ang)),y+scale*h,z+scale*(u*Math.sin(ang)+v*Math.cos(ang))];
- let outline:Pt[]=[[-1.08,0],[-.72,-.34],[-.25,-.44],[.52,-.4],[.88,-.25],[.91,.26],[.44,.40],[-.24,.43],[-.74,.31]],lo=outline.map(([a,w])=>px(a*.79,-.10,w*.38)),hi=outline.map(([a,w])=>px(a,.13+Math.max(0,-a-.50)*.23,w)),inner=outline.map(([a,w])=>px(a*.90,.10,w*.78));strips(b,lo,hi,['#5c5348','#705e4d','#81705a','#514f47'],49);strips(b,hi,inner,['#cbb997','#bea789']);b.surface(inner,'#66584b');for(let v of [-.38,.27]){let a=px(v,.14,-.32),c=px(v,.14,.32);beam(b,a,c,.048*scale,.047*scale,'#a68c6d','#8f7a60',4);}let q=px(.04,.17,0);coil(b,q[0],q[1],q[2],scale*.73);
 }
 function moor(b:Paper,g:Paper,flags:Flag[],x:number,z:number,seed:number){
  for(let i of [-1,1]){let px=x,zz=z+i*.79;crag(b,px,0,zz,.22,.23,.13,seed+i,stone);beam(b,[px,.05,zz],[px+.035,.80,zz-.02],.108,.081,'#776253','#564b42',7);drum(b,px+.02,zz,[.49,.54,.58],[.11,.112,.104],[['#b1a383'],['#817363']],8);lantern(b,g,px+.035,.75,zz-.02,.32);if(i===-1)flags.push({at:[px+.05,.71,zz],length:.65,drop:.13,role:'ochre'});}

@@ -1,3 +1,5 @@
+import {quayLayout} from '../islands/harbour-planks.ts';
+import {visitCoastFacets} from '../islands/coast-facets.ts';
 import {makeMapleBridge} from './mapleBridgePaper';
 import {mouthWash,bellMouth} from '../islands/world-data/bell-threshold';
 import type {VillageLamp} from './villageGust';
@@ -17,8 +19,7 @@ export type IslandMesh={solid:T.BufferGeometry;plants:T.BufferGeometry;emit:T.Bu
 const lipPaper=new T.Color('#c2a7c6'),vaultPaper=new T.Color('#4e608c');
 const color=(base:string,v:number)=>'#'+new T.Color(base).multiplyScalar(v).getHexString(),m=(a:Pt,b:Pt):Pt=>[(a[0]+b[0])*.5,(a[1]+b[1])*.5],dst=(a:Pt,b:Pt)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 function flattenTop(b:Paper,id:IslandId,rings:Pt[][],pal:string[],randF:()=>number){
- const out=ccw([...rings[0]]),hs=rings.slice(1).map(x=>{let e=ccw([...x]);return e.reverse()}),verts=[out,...hs].flat(),tris=T.ShapeUtils.triangulateShape(out.map(p=>new T.Vector2(...p)),hs.map(h=>h.map(p=>new T.Vector2(...p))));const w=ARCHIPELAGO[id];
- function add(a:Pt,d:Pt,e:Pt,i:number){let A=dst(a,d),D=dst(d,e),E=dst(e,a),l=Math.max(A,D,E);if(l>1.38&&i<9){if(A===l){let p=m(a,d);add(a,p,e,i+1);add(p,d,e,i+1)}else if(D===l){let p=m(d,e);add(a,d,p,i+1);add(a,p,e,i+1)}else{let p=m(e,a);add(a,d,p,i+1);add(p,d,e,i+1)}return;}
+ const w=ARCHIPELAGO[id];visitCoastFacets(rings,(a,d,e)=>{
  const cx=(a[0]+d[0]+e[0])/3,cz=(a[1]+d[1]+e[1])/3,room=roomInfo(id,{x:cx,z:cz});let base=room.dungeon?duskInlay.paper:pal[0];
  const rr=w.routes.filter(q=>q.kind!=='pier').reduce((v,r)=>Math.min(v,routeDistance({x:cx,z:cz},r)/r.r),9);if(rr<.55)base=room.dungeon?duskInlay.walk:paperDaybook(id).walk;
  const pos=(p:Pt):Vec=>[p[0],groundHeight(id,{x:p[0],z:p[1]}),p[1]];const grain=.974+.043*randF()+.045*Math.sin(cx*.70+cz*.64);
@@ -28,8 +29,7 @@ function flattenTop(b:Paper,id:IslandId,rings:Pt[][],pal:string[],randF:()=>numb
   return '#'+new T.Color(base).lerp(lipPaper.clone().lerp(vaultPaper,inside),weight).getHexString();};
  const paint=(p:Pt,q:Pt,r:Pt,depth:number)=>{if(depth&&Math.max(dst(p,q),dst(q,r),dst(r,p))>.46){
   const pq=m(p,q),qr=m(q,r),rp=m(r,p);paint(p,pq,rp,depth-1);paint(pq,q,qr,depth-1);paint(rp,qr,r,depth-1);paint(pq,qr,rp,depth-1);return;}
-  b.tri(pos(p),pos(r),pos(q),base,grain,[ink(p),ink(r),ink(q)]);};paint(a,d,e,4);}
- for(let [i,j,k] of tris)add(verts[i],verts[j],verts[k],0);
+  b.tri(pos(p),pos(r),pos(q),base,grain,[ink(p),ink(r),ink(q)]);};paint(a,d,e,4);});
 }
 function shell(b:Paper,x:number,y:number,z:number,s:number){let a:Vec[]=[[x,y+.03*s,z]],r:Vec[]=[];for(let j=0;j<=13;j++){let t=j/13,an=.04+t*(Math.PI-.08),u=Math.cos(an)*s,h=Math.sin(an)*s;let pt:Vec=[x+u*.95,y+h*.97+.07*s,z-.17*s-.18*s*h],ridge:Vec=[x+u*.82,y+h*.80+.11*s,z+(j%2?.06:-.06)*s];if(j>0){b.tri(a[0],r[r.length-1],ridge,j%2?'#d6bda9':'#e8d8bd');b.quad(r[r.length-1],a[a.length-1],pt,ridge,j%2?'#c6a995':'#eadac2');}a.push(pt);r.push(ridge);}}
 function tree(b:Paper,gr:Paper,x:number,y:number,z:number,s:number,fall:boolean,seed:number){const pal=fall?emberLeaves:meadowLeaves;beam(b,[x,y,z],[x+.04*s,y+.81*s,z-.044*s],.095*s,.072*s,'#716052','#514e47',6);beam(b,[x+.03*s,y+.54*s,z],[x-.38*s,y+1.01*s,z-.1*s],.050*s,.025*s,'#776853','#514f48');for(let [u,h,v,rr] of [[-.39,.85,-.08,.52],[.26,.86,.04,.55],[-.04,1.13,-.11,.56]])crag(gr,x+u*s,y+h*s,z+v*s,rr*s,rr*.82*s,.49*s,seed+Math.round(h*100),pal,pal[2]);}
@@ -37,7 +37,7 @@ function bell(b:Paper,x:number,y:number,z:number,s:number){beam(b,[x-.46*s,y,z],
 function bench(b:Paper,x:number,y:number,z:number,s=1){for(let p of [-.36,.36]){box(b,x+p*s,y,z,.095*s,.27*s,.24*s,'#736252','#8f7c66');beam(b,[x+p*s,y,z-.18*s],[x+p*s,y+.51*s,z-.20*s],.04*s,.036*s,'#6c6054');}box(b,x,y+.315*s,z,.99*s,.07*s,.31*s,'#8c735c','#b69a77');box(b,x,y+.51*s,z-.17*s,1.0*s,.12*s,.055*s,'#8f795f','#b59b77');}
 function canopy(b:Paper,g:Paper,x:number,y:number,z:number,s:number,pal:string){for(let a of [-1,1])for(let d of [-1,1])beam(b,[x+a*.56*s,y,z+d*.33*s],[x+a*.56*s,y+1.06*s,z+d*.33*s],s*.038,s*.026,'#7e6c56');let ap:Vec=[x+.02*s,y+1.43*s,z-.12*s],r:Vec[]=[[-.69,-.43],[.69,-.43],[.69,.43],[-.69,.43]].map(([u,v])=>[x+u*s,y+1.02*s,z+v*s]);for(let j=0;j<4;j++)b.tri(r[j],r[(j+1)%4],ap,j%2?pal:'#dcd1ad');box(b,x,y+.36*s,z+.15*s,1.0*s,.10*s,.37*s,'#7a6654','#bc9e77');lantern(b,g,x+.55*s,y+.77*s,z+.34*s,.18*s);}
 const wood=['#826c57','#937b62','#a98f70','#8e7963'];
-function makePier(b:Paper,a:IslandSpace){let r=a.routes.find(q=>q.kind==='pier')!,p=r.points[0],d=r.points[1],dx=d.x-p.x,dz=d.z-p.z,len=Math.hypot(dx,dz),vx=dx/len,vz=dz/len,yaw=Math.atan2(vx,vz);for(let i=0;i<=Math.ceil(len/.24);i++){let t=i/Math.ceil(len/.24),x=p.x+dx*t,z=p.z+dz*t;box(b,x,.018,z,1.24,.058,len/Math.ceil(len/.24)-.014,wood[i%4],wood[(i+1)%4],-yaw);}for(let t of [.12,.79])for(let k of [-1,1]){let x=p.x+dx*t+vz*.55*k,z=p.z+dz*t-vx*.55*k;beam(b,[x,OCEAN_Y-.19,z],[x,.28,z],.074,.063,'#756351','#514b44',7);}coil(b,p.x+dx*.82+vz*.44,.095,p.z+dz*.82-vx*.44,.68);
+function makePier(b:Paper,a:IslandSpace){let r=a.routes.find(q=>q.kind==='pier')!,p=r.points[0],d=r.points[1],dx=d.x-p.x,dz=d.z-p.z,q=quayLayout(p,d),vx=q.ux,vz=q.uz;for(let i=0;i<q.panels.length;i++){const {x,z}=q.panels[i];box(b,x,q.bottom,z,q.width,q.top-q.bottom,q.depth,wood[i%4],wood[(i+1)%4],-q.yaw);}for(let t of [.12,.79])for(let k of [-1,1]){let x=p.x+dx*t+vz*.55*k,z=p.z+dz*t-vx*.55*k;beam(b,[x,OCEAN_Y-.19,z],[x,.28,z],.074,.063,'#756351','#514b44',7);}coil(b,p.x+dx*.82+vz*.44,.095,p.z+dz*.82-vx*.44,.68);
  // The dock interaction watches dock.water, not a random coastline pixel. Paired buoys straddle
  // precisely that point, with more than 1.9 metres of clear water between hulls.
  const water=a.dock.water;for(let k of [-1,1]){let xx=water.x+vz*1.21*k,zz=water.z-vx*1.21*k;drum(b,xx,zz,[OCEAN_Y-.10,OCEAN_Y+.09,OCEAN_Y+.17,OCEAN_Y+.27],[.089,.15,.134,.052],[[k<0?'#b9634f':'#71977b'],['#e1d4ae'],[k<0?'#b46550':'#71947c']],7,.13);beam(b,[xx,OCEAN_Y+.22,zz],[xx,OCEAN_Y+.69,zz],.022,.017,'#826e51');let yy=OCEAN_Y+.63;b.tri([xx,yy,zz],[xx+.22,yy+.031,zz-.035],[xx+.026,yy-.12,zz],k<0?'#c97658':'#dacb99');}}

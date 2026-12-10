@@ -147,7 +147,7 @@ export interface Journey {
   /** Active real berth line, never saved or used to snap an approaching hull. */
   mooring?: Mooring;
   encounter?: "field" | "boss" | null;
-  transition?: { progress: number; kind: "board" | "land" };
+  transition?: { progress: number; kind: "board" | "land"; moonQuay?:true };
   island: IslandId;
   region: "land" | "sea" | "arena";
   travel: "foot" | "boat" | "glide";

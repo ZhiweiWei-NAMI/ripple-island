@@ -1,3 +1,4 @@
+import {MOON_QUAY,moonShoeStart,moonStepY,moonQuayTerrain} from "../islands/moon-berth.ts";
 import { forageWalkway } from "./forage-reach.ts";
 import {dealtDamage,receivedDamage} from "./equipment-stats.ts";
 import { stampHealth } from './health-receipt.ts';
@@ -269,6 +270,7 @@ export class CampaignGame extends MossGame {
         height: (p) => groundHeight(id, p),
         surface: (p) => surfaceAt(id, p, j.flags),
         colliders: a.colliders,
+        ...(id==="moon-shell"?{quay:MOON_QUAY,localCap:moonQuayTerrain(),spawnHeight:(p:V2)=>moonShoeStart(p.x,p.z)}:{}),
         flatDeck: id === "red-maple" ? MAPLE_DECK : undefined,
       };
     return new Surface(mode, at, foe, spec);
@@ -332,7 +334,7 @@ export class CampaignGame extends MossGame {
     this.clearLayer("approach", p);
     s.hero.yaw = yaw;
     s.hero.locomotion = "ground";
-    s.hero.y = groundHeight(id, p);
+    s.hero.y = id==="moon-shell"?moonShoeStart(p.x,p.z):groundHeight(id,p);
     if (emit) {
       const arrival = this.emit("landfall", "world", "hero", p, s.hero.y);
       if (via === "boat" || via === "glide") arrival.landfall = {from, to:id, via, firstVisit};
@@ -373,7 +375,7 @@ export class CampaignGame extends MossGame {
       age: 0,
       yaw: d.yaw,
     };
-    j.transition = { kind: "board", progress: 0 };
+    j.transition = { kind: "board", progress: 0, ...(j.island==="moon-shell"?{moonQuay:true as const}:{}) };
     this.emit("sail", "world", "hero", s.hero, s.hero.y);
     this.say("握住船舵。用方向驶向海图上的码头，靠近后上岸。");
     this.syncCtx();
@@ -541,11 +543,12 @@ export class CampaignGame extends MossGame {
       h.vz = (t.to.z - t.from.z) * 6 * u * (1 - u) * 3;
       h.x = t.from.x + (t.to.x - t.from.x) * k;
       h.z = t.from.z + (t.to.z - t.from.z) * k;
-      h.y = t.sy + (t.ey - t.sy) * k + 0.08 * Math.sin(Math.PI * u);
+      h.y = t.island==="moon-shell" ? (t.kind==="land"?moonStepY(t.sy,t.ey,u,.075):moonStepY(t.ey,t.sy,1-u,.075))
+        : t.sy + (t.ey - t.sy) * k + 0.08 * Math.sin(Math.PI * u);
       h.yaw = t.yaw;
       h.locomotion = u > 0.6 && t.kind === "board" ? "helm" : "ground";
       h.speed = Math.hypot(h.vx, h.vz);
-      j.transition = { kind: t.kind, progress: u };
+      j.transition = { kind: t.kind, progress: u, ...(t.island==="moon-shell"?{moonQuay:true as const}:{}) };
       s.context = null;
       if (u >= 1) {
         this.transfer = null;
@@ -986,11 +989,11 @@ export class CampaignGame extends MossGame {
           from: p2(s.hero),
           to: p2(d.land),
           sy: s.hero.y,
-          ey: groundHeight(id, d.land),
+          ey: id==="moon-shell"?moonShoeStart(d.land.x,d.land.z):groundHeight(id, d.land),
           age: 0,
           yaw: d.yaw + Math.PI,
         };
-        j.transition = { kind: "land", progress: 0 };
+        j.transition = { kind: "land", progress: 0, ...(id==="moon-shell"?{moonQuay:true as const}:{}) };
         s.context = null;
       }
       return;
