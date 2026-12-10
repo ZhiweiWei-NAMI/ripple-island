@@ -1,5 +1,6 @@
 import type { GameState } from "../game/contract.ts";
 import { ARCHIPELAGO } from "../islands/world.ts";
+import {lampHead,lampTop} from "./beaconLensSite.ts";
 
 const quay = ARCHIPELAGO["lighthouse-center"].dock;
 const fx = Math.sin(quay.yaw), fz = Math.cos(quay.yaw);
@@ -91,7 +92,9 @@ export function harbourLook(s:GameState,focus:{x:number;y:number;z:number},width
   // orthographic up axis. This keeps the port attached to the lighthouse,
   // with space above the hero and below the boats for the touch HUD.
   const upY=.80559, upZ=.59248, cameraY=.07;
-  const high=upY*(s.hero.y+1.75)-upZ*s.hero.z, low=upY*(-.72)-upZ*(Math.max(left.z,right.z)+.50);
+  // The tower is taller than the observer. Include its physical lantern and
+  // nearest eave in the existing harbour composition without moving a boat.
+  const high=Math.max(upY*(s.hero.y+1.75)-upZ*s.hero.z,upY*(lampTop+.50)-upZ*(lampHead.z-.55)), low=upY*(-.72)-upZ*(Math.max(left.z,right.z)+.50);
   const centerZ=(upY*cameraY-(low+.46*(high-low)))/upZ;
   const centerX=px+(s.hero.x-px)*.36;
   const spread=Math.abs(s.hero.x-px);

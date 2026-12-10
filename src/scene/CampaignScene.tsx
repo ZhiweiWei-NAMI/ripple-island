@@ -2,6 +2,8 @@ import {prepareLookoutWater} from './lookoutWater';
 import {PassageLandscape} from './PassageLandscape';
 import {LookoutCoasts} from './DistantLookoutIslands';
 import {redSailAge,redSailPose} from './beaconFleet';
+import {warmPaneCount,seaLensReceiver} from './beaconOptics';
+import {BeaconProjector} from './BeaconProjector';
 import {LighthouseBerthGrille} from './LighthouseBerthGrille';
 import {openDay} from './daylight-palette';
 import {createLocalWaterSprites} from './localWaterSprites';
@@ -112,7 +114,7 @@ function StateMechanism({id,s,runtime}:{id:IslandId;s:WorldSite;runtime:Runtime}
 }
 // The old lit bulb was entirely inside the lighthouse's opaque dormant panes.
 // Use those eight physical pane orientations and the same pooled emissive paper, not more light.
-function BeaconGlass({material}:{material:T.Material}) {
+function BeaconGlass({material,runtime}:{material:T.Material;runtime:Runtime}) {
  const geometry=useMemo(()=>{
    const b=new Paper(),scale=1.21; // Matches the existing keeper's tower at its registered model scale.
    const vertex=(i:number,localY:number):Vec=>{const theta=.10+i*Math.PI/4,rad=(.43+(localY-2.55)*.01/.55)*scale+.004;return[Math.cos(theta)*rad,(localY-2.82)*scale,Math.sin(theta)*rad]};
@@ -122,10 +124,14 @@ function BeaconGlass({material}:{material:T.Material}) {
    return b.geom();
  },[]);
  useEffect(()=>()=>geometry.dispose(),[geometry]);
+ // Only expose the triangles for the panes already charged. The opaque
+ // dormant glass behind the remaining panes still draws normally. Infinity
+ // is a previously lit diary with no fresh E: submit all eight immediately.
+ useFrame(()=>{const s=runtime.state,n=!s.journey||s.journey.ending==='unlit'?0:warmPaneCount(redSailAge(s));if(geometry.drawRange.count!==n*6)geometry.setDrawRange(0,n*6);},-3);
  return <mesh name="central-beacon.glazed-faces" geometry={geometry} material={material}/>;
 }
-function ActiveSite({s,id,runtime,geo,mat,emission}:{s:WorldSite;id:IslandId;runtime:Runtime;geo:ReturnType<typeof proceduralProps>;mat:T.Material;emission:T.Material}){const x=useRef<T.Group>(null),xx=useRef<T.Group>(null);
- useFrame(()=>{let j=runtime.state.journey;if(!x.current||!j)return;let solved=j.flags.includes('puzzle:'+id);if(s.kind==='resource')x.current.visible=!j.gathered.includes(id);if(s.kind==='chest'){x.current.position.y=groundHeight(id,s);x.current.rotation.x=j.flags.includes('chest:'+id)?-.96:0;}if(s.kind==='puzzle'){x.current.visible=(!solved&&['morning-moss','purple-bell','red-maple'].includes(id))||(solved&&id==='wind-lantern');}if(s.kind==='lighthouse')x.current.visible=j.ending!=='unlit';if(s.kind==='updraft'&&id!=='wind-lantern')x.current.rotation.y=-runtime.state.elapsed*.49;if(xx.current)xx.current.rotation.y=runtime.state.elapsed*.33;},-3);
+function ActiveSite({s,id,runtime,geo,mat,emission}:{s:WorldSite;id:IslandId;runtime:Runtime;geo:ReturnType<typeof proceduralProps>;mat:T.Material;emission:T.Material}){const x=useRef<T.Group>(null);
+ useFrame(()=>{let j=runtime.state.journey;if(!x.current||!j)return;let solved=j.flags.includes('puzzle:'+id);if(s.kind==='resource')x.current.visible=!j.gathered.includes(id);if(s.kind==='chest'){x.current.position.y=groundHeight(id,s);x.current.rotation.x=j.flags.includes('chest:'+id)?-.96:0;}if(s.kind==='puzzle'){x.current.visible=(!solved&&['morning-moss','purple-bell','red-maple'].includes(id))||(solved&&id==='wind-lantern');}if(s.kind==='lighthouse')x.current.visible=j.ending!=='unlit';if(s.kind==='updraft'&&id!=='wind-lantern')x.current.rotation.y=-runtime.state.elapsed*.49;},-3);
  const t=groundHeight(id,s),col=id==='purple-bell'?'#99829f':id==='red-maple'?'#c68c67':'#a1cab4';
  if(s.kind==='postcard'&&id==='lighthouse-center')return <PostcardBottle runtime={runtime} x={s.x} y={t} z={s.z}/>;
  if(s.kind==='resource')return <group ref={x} position={[s.x,t+.067,s.z]}><mesh geometry={geo.resource} material={mat}/></group>;
@@ -133,7 +139,7 @@ function ActiveSite({s,id,runtime,geo,mat,emission}:{s:WorldSite;id:IslandId;run
  if(s.kind==='chest')return <group ref={x} position={[s.x,t,s.z]}><mesh geometry={geo.lid} material={mat}/></group>;
  if(s.kind==='updraft'&&id==='wind-lantern')return <LaunchWind runtime={runtime} material={mat}/>;
  if(s.kind==='updraft')return <group ref={x} position={[s.x,t+.15,s.z]}><mesh geometry={geo.ring} material={mat}/></group>;
- if(s.kind==='lighthouse'){const q=towerAnchor(s),px=q.x,pz=q.z,py=groundHeight(id,{x:px,z:pz})+2.82*1.21;return <group ref={x} position={[px,py,pz]} visible={false}><BeaconGlass material={emission}/><pointLight distance={4.2} intensity={6.0} color="#ffca69"/><group ref={xx} name="moving-lighthouse-light"><mesh position={[1.06,0,0]} rotation={[0,0,-1.5708]}><coneGeometry args={[.34,2.22,9,1,true]}/><meshBasicMaterial color="#ffe3a9" transparent opacity={.14} depthWrite={false} side={T.DoubleSide}/></mesh></group></group>}
+ if(s.kind==='lighthouse'){const q=towerAnchor(s),px=q.x,pz=q.z,py=groundHeight(id,{x:px,z:pz})+2.82*1.21;return <group ref={x} position={[px,py,pz]} visible={false}><BeaconGlass material={emission} runtime={runtime}/><pointLight distance={4.2} intensity={6.0} color="#ffca69"/><BeaconProjector runtime={runtime}/></group>}
  if(s.kind==='puzzle'&&['red-maple','moon-shell','purple-bell'].includes(id))return <StateMechanism id={id} s={s} runtime={runtime}/>;
  if(s.kind==='puzzle'&&id==='purple-bell')return <group ref={x} position={[s.x,t+.28,s.z]}><mesh><octahedronGeometry args={[.066,0]}/><meshBasicMaterial color={col}/></mesh></group>;
  if(s.kind==='puzzle'&&id==='red-maple')return <group ref={x} position={[s.x,t+.04,s.z]} rotation={[0,-.17,0]}><mesh><boxGeometry args={[.81,.041,.29]}/><meshLambertMaterial color="#8a745c"/></mesh></group>;
@@ -155,12 +161,13 @@ function emptyMirrorCard():MirrorCard{return{x:1e5,z:1e5,y:1e5,cy:1e5,w:0,h:0,sc
 function planeTarget(){return new T.WebGLRenderTarget(160,96,{stencilBuffer:false,depthBuffer:true,minFilter:T.LinearFilter,magFilter:T.LinearFilter,generateMipmaps:false});}
 function IslandWaters({runtime,tier,models}:{runtime:Runtime;tier:Tier;models:[IslandId,IslandMesh][]}){
  const local=useMemo(()=>tier==='low'?createLocalWaterSprites(true):null,[tier]),floors=useMemo(()=>models.map(([,m])=>m.wet).filter(g=>g.attributes.position.count),[models]);useEffect(()=>()=>local?.dispose(),[local]);
+ const readBeam=useMemo(seaLensReceiver,[models]),hasBeacon=models.some(([id])=>id==='lighthouse-center');
  const modelKey=useMemo(()=>models.map(([id])=>id).join('/'),[models]);
  const wash=useMemo(()=>createLiveWash(true),[]),contains=useMemo(()=>wetReceivers(floors),[floors]);
  const {gl}=useThree(),water=useRef<T.Group>(null),last=useRef({step:-10,epoch:-1,id:-1,seq:0,cache:[emptyMirrorCard(),emptyMirrorCard()]}),virtual=useRef(new T.OrthographicCamera()),up=useRef(new T.Vector3()),at=useRef(new T.Vector3()),clp=useRef(new T.Plane(new T.Vector3(0,1,0),0));
- const mats=useMemo(()=>{let dep=seaTex(),empty=new T.DataTexture(new Uint8Array([65,91,97,255]),1,1);empty.needsUpdate=true;let map=new T.Vector4(B.minX,B.minZ,B.maxX-B.minX,B.maxZ-B.minZ),b:Vec=[1e4,1,1e4],s=waterMat(false,false,dep,map,empty,b,true),w=waterMat(true,false,dep,map,empty,b,true);w.uniforms.pulses=s.uniforms.pulses;w.uniforms.beacon=s.uniforms.beacon;if(tier==='low'){simplifyWater(w);simplifyWater(s);}prepareLookoutWater(s);return{s,w,dep,empty,rts:tier==='high'?[planeTarget(),planeTarget()]:[]};},[tier]);useEffect(()=>()=>{mats.dep.dispose();mats.s.dispose();mats.w.dispose();mats.empty.dispose();mats.rts.forEach(x=>x.dispose())},[mats]);
+ const mats=useMemo(()=>{let dep=seaTex(),empty=new T.DataTexture(new Uint8Array([65,91,97,255]),1,1);empty.needsUpdate=true;let map=new T.Vector4(B.minX,B.minZ,B.maxX-B.minX,B.maxZ-B.minZ),b:Vec=[1e4,1,1e4],s=waterMat(false,false,dep,map,empty,b,true),w=waterMat(true,false,dep,map,empty,b,true);w.uniforms.pulses=s.uniforms.pulses;w.uniforms.beacon=s.uniforms.beacon;if(tier==='low'){simplifyWater(w);simplifyWater(s,true);}prepareLookoutWater(s);return{s,w,dep,empty,rts:tier==='high'?[planeTarget(),planeTarget()]:[]};},[tier]);useEffect(()=>()=>{mats.dep.dispose();mats.s.dispose();mats.w.dispose();mats.empty.dispose();mats.rts.forEach(x=>x.dispose())},[mats]);
  useFrame(({camera,scene})=>{let st=runtime.state,j=st.journey;if(!j)return;let u=last.current,t=st.elapsed,h=st.hero;mats.w.uniforms.time.value=mats.s.uniforms.time.value=t; // A dormant lighthouse cannot throw a lens-glimmer onto this one continuous sea.
- let lens=mats.s.uniforms.beacon.value as T.Vector3;if(j.ending==='unlit'){if(lens.x<1e3)lens.set(1e4,1,1e4);}else if(lens.x>1e3){let lamp=ARCHIPELAGO['lighthouse-center'].sites.find(s=>s.kind==='lighthouse')!,q=towerAnchor(lamp);lens.set(q.x,2.85,q.z);}
+ readBeam(scene,hasBeacon&&j.ending!=='unlit',mats.s.uniforms.beamFoot.value);
 
  const lookout=camera.userData.towerLook||0;mats.s.uniforms.lookoutWater.value=lookout;
  if(water.current){const ocean=water.current.children[0];if(ocean)ocean.scale.set(1+.6*lookout,1+.6*lookout,1);}

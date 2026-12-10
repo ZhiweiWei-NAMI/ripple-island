@@ -1,3 +1,4 @@
+import {lampPaneBounds} from "../scene/beaconLensSite.ts";
 import { readChimeSight } from "../scene/chimeSight.ts";
 import { Vector3, type Camera } from "three";
 type XYZ = { x: number; z: number; y?: number };
@@ -146,7 +147,9 @@ export function publishFieldProjection(
   const live = allowed && c
     ? c.id === "postcard" && s.journey?.island === "lighthouse-center" && s.journey.region === "land"
       ? postcardBounds.get(s)
-      : readChimeSight(s)
+      : c.id === "lighthouse" && s.journey?.island === "lighthouse-center" && s.journey.region === "land"
+        ? lampPaneBounds
+        : readChimeSight(s)
     : undefined;
   const bodies = live?.map((b) => {
     const corners: ScreenPoint[] = [];
