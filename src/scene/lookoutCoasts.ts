@@ -13,7 +13,7 @@ function crown(b:Paper,x:number,y:number,z:number,sc:number,colors:string[]){
   for(let k=0;k<p.length;k++){b.tri(p[k],peak,p[(k+1)%p.length],colors[k%colors.length]);b.tri(p[k],p[(k+1)%p.length],bottom,colors[(k+2)%colors.length]);}
   box(b,x,y,z,.16*sc,.80*sc,.11*sc,'#665349','#8b755b');
 }
-function profile(b:Paper,id:IslandId) {
+function profile(b:Paper,id:IslandId,withTower:boolean) {
   const a=ARCHIPELAGO[id];
   for(const [key,kind,scale] of ROOM_PROPS[id]??[]) {
     const room=a.rooms.find(q=>q.id===key);if(!room)continue;
@@ -43,12 +43,12 @@ function profile(b:Paper,id:IslandId) {
       box(b,x,y,z,.94*sc,.95*sc,.44*sc,'#9c836a','#c0ab8a');
     }
   }
-  if(id==='lighthouse-center'){
+  if(id==='lighthouse-center'&&withTower){
     const {x,z}=towerAnchor(siteOf(id,'lighthouse')!),y=groundHeight(id,{x,z});
     drum(b,x,z,[y,y+.51,y+2.22,y+2.58,y+3.31,y+3.97],[.96,.72,.50,.80,.61,.03],[['#8a7d6d'],['#b1664d'],['#e0ccb0'],['#9da7a4'],['#af654d']],8);
   }
 }
-export function makeLookoutCoast(id:IslandId) {
+export function makeLookoutCoast(id:IslandId,withTower=true) {
   const paper=new Paper(),pal=paperDaybook(id),a=ARCHIPELAGO[id],rng=rand(771+id.length);
   const rings=COASTS[id] as Pt[][],points=rings.flat(),holes=rings.slice(1);
   const hull=(r:Pt[])=>r.map(([x,z])=>new T.Vector2(x,z));
@@ -69,6 +69,6 @@ export function makeLookoutCoast(id:IslandId) {
     const q=r.points[r.points.length-1];way.push([q.x,groundHeight(id,q)+.033,q.z]);
     ribbon(paper,way,r.r*(r.kind==='pier'?1.75:.85),r.kind==='pier'?'#9b8268':pal.walk);
   }
-  profile(paper,id);
+  profile(paper,id,withTower);
   const geo=paper.geom();geo.name='real-coast-and-landmarks/'+id;return geo;
 }
