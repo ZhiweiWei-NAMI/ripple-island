@@ -1,0 +1,33 @@
+{
+  "id": "A087",
+  "code": "E23",
+  "name": "Red Brazier & Dry Vines (Two-State)",
+  "owner": "task-44-red-maple",
+  "license": "CC0-1.0",
+  "sourceUrl": "local-procedural-ts:src/islands/red-maple/assets/environment/brazier-and-vines",
+  "triangles": 958,
+  "bones": 0,
+  "materials": 2,
+  "drawCalls": 4,
+  "runtimeBytes": 37407,
+  "boundsMetres": {
+    "widthX": 3.061,
+    "heightY": 2.405,
+    "depthZ": 2.24,
+    "minY": 0,
+    "maxY": 2.405
+  },
+  "states": [
+    "unlit-blocked",
+    "lit-cleared"
+  ],
+  "clips": [
+    "unlit-vine-breeze",
+    "lit-flame-flicker-and-embers"
+  ],
+  "sockets": [
+    "brazier-ignite-socket",
+    "arch-front-approach",
+    "arch-rear-passage"
+  ]
+}

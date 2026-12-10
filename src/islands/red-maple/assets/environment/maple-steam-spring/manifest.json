@@ -1,0 +1,33 @@
+{
+  "id": "A088",
+  "code": "E24",
+  "name": "Maple Steam Spring",
+  "owner": "task-44-red-maple",
+  "license": "CC0-1.0",
+  "sourceUrl": "local-procedural-ts:src/islands/red-maple/assets/environment/maple-steam-spring",
+  "triangles": 936,
+  "bones": 0,
+  "materials": 5,
+  "drawCalls": 6,
+  "runtimeBytes": 41042,
+  "boundsMetres": {
+    "widthX": 3.754,
+    "heightY": 1.492,
+    "depthZ": 3.748,
+    "minY": 0,
+    "maxY": 1.492
+  },
+  "states": [
+    "steaming",
+    "wind-parted"
+  ],
+  "clips": [
+    "steaming-plume-rise",
+    "wind-parted-ripple-reveal"
+  ],
+  "sockets": [
+    "front-steps-entry",
+    "spring-soak-threshold",
+    "bamboo-spout-splash"
+  ]
+}
