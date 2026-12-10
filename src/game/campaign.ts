@@ -1,5 +1,6 @@
 import {dealtDamage,receivedDamage} from "./equipment-stats.ts";
 import { stampHealth } from './health-receipt.ts';
+import { chipFoeArmor, newFoeArmor } from "./foe-armor.ts";
 import {trackWorldInteraction,trackFieldAward} from './pickup-receipt.ts';
 import {speakAtTrade,closeKeeperSpeech,keeperSpeech,consumeKeeperPage,advanceKeeperSpeech,protectKeeperInput,keeperApproach,type KeeperSpeech} from "./npc-dialogue.ts";
 import {skillRange,skillHalf,skillIntersects,intactMask,clearReach,exposed} from './player-reach.ts';
@@ -120,6 +121,7 @@ type TwinBrain = {
   leg: number;
 };
 const HEAVY_READY_TICKS=23;
+const CRACKED_CRAB_RECOVERY=150;
 
 export class CampaignGame extends MossGame {
   private transfer: {
@@ -152,6 +154,8 @@ export class CampaignGame extends MossGame {
   private lastWave = -1;
   private projectileId = 0;
   private shieldArmor = 0;
+  private moonRematchBeat:Journey["windBeat"];
+  private moonCrackedUntil=0;
   private bellTouched = false;
   private bellPhrase = 0;
   private rollerCrash: {
@@ -231,6 +235,9 @@ export class CampaignGame extends MossGame {
     this.specificSwing = this.confirmedSwing = -1;
     this.actionCursor = this.next;
     this.shieldArmor = 0;
+    delete this.state.moonRematch;
+    this.moonRematchBeat=undefined;
+    this.moonCrackedUntil=0;
     this.journey.projectiles.length = 0;
     delete this.journey.mooring;
     this.helmWasDriven = false;
@@ -601,6 +608,11 @@ export class CampaignGame extends MossGame {
     if (s.tick % 10 === 0) this.uiVersion++;
     if (s.tick % 90 === 0) this.saveRevision++;
   }
+  private canPracticeMoon() {
+    const j=this.journey;
+    return j.island==="moon-shell"&&j.clears.includes("moon-shell")&&
+      j.keys.includes("moon-shell")&&j.skills.includes("break");
+  }
   protected enter() {
     const s = this.state,
       j = this.journey,
@@ -614,20 +626,23 @@ export class CampaignGame extends MossGame {
     this.ret = p2(s.hero);
     this.safe = p2(s.hero);
     this.resetMoves();
+    const rematch=this.canPracticeMoon();
+    if(rematch){s.moonRematch=true;this.moonRematchBeat=j.windBeat;}
     j.region = "arena";
     j.encounter = "boss";
     j.travel = "foot";
-    j.room = bossLabel(id);
-    j.attempts[id] = (j.attempts[id] || 0) + 1;
-    s.defeated = j.clears.includes(id);
+    j.room = rematch?"拍浪蟹练习再战":bossLabel(id);
+    if(!rematch)j.attempts[id] = (j.attempts[id] || 0) + 1;
+    s.defeated = !rematch&&j.clears.includes(id);
     s.claimed = j.keys.includes(id);
-    s.attempts = j.attempts[id]!;
+    s.attempts = j.attempts[id]??0;
     this.clearLayer("arena", WORLD.arena.spawn);
     if (s.boss) {
       s.boss.maxHp = s.boss.hp = BossHP[idx];
       s.boss.id = id === "red-maple" ? "red-fox" : LOOKS[idx];
       s.boss.look = LOOKS[idx];
-      this.shieldArmor = id === "moon-shell" ? 2 : 0;
+      if(rematch)s.boss.foeArmor=newFoeArmor("crab-shell");
+      else this.shieldArmor = id === "moon-shell" ? 2 : 0;
       if (id === "red-maple") {
         const q = pawn({ x: 4.3, z: 1.88 }, 63, -Math.PI / 2);
         q.id = "gold-fox";
@@ -640,7 +655,7 @@ export class CampaignGame extends MossGame {
     s.hero.locomotion = "ground";
     this.emit("enter", "world", "hero", s.hero, 0);
     this.say(
-      id === "purple-bell"
+      rematch?"练习再战·无奖励。仍可从西侧双灯退出。":id === "purple-bell"
         ? "锤起时绕到钟后；钟声扑近时可闪避或举潮盾。西侧双灯可撤退。"
         : bossLabel(id) + " · 西侧双灯之间可随时撤退。",
     );
@@ -652,9 +667,14 @@ export class CampaignGame extends MossGame {
     const h = this.state.hero,
       j = this.journey,
       pos = p2(this.ret);
+    const rematch=this.state.moonRematch;
+    if(rematch){
+      if(this.moonRematchBeat===undefined)delete j.windBeat;
+      else j.windBeat=this.moonRematchBeat;
+    }
     if (defeat) {
       h.hp = 36;
-      if (j.assist) j.blessing = Math.min(3, j.blessing + 1);
+      if (j.assist&&!rematch) j.blessing = Math.min(3, j.blessing + 1);
     }
     this.visit(j.island, pos, -Math.PI / 2, false);
     this.emit("retreat", "world", "hero", pos, groundHeight(j.island, pos));
@@ -701,6 +721,7 @@ export class CampaignGame extends MossGame {
           WORLD.arena.exit,
         );
       if (
+        !s.moonRematch &&
         j.encounter !== "field" &&
         j.clears.includes(j.island as OuterId) &&
         !j.keys.includes(j.island as OuterId) &&
@@ -757,7 +778,7 @@ export class CampaignGame extends MossGame {
           : "进入小怪试手";
         break;
       case "boss":
-        label =
+        label = this.canPracticeMoon()?"练习再战·无奖励":
           idx > j.keys.length
             ? "查看门上的钥槽"
             : j.keys.includes(tag as OuterId)
@@ -858,7 +879,7 @@ export class CampaignGame extends MossGame {
         this.exit();
         return;
       }
-      if (c.id === "reward" && outer(j.island) && grantSeal(j, j.island)) {
+      if (!s.moonRematch&&c.id === "reward" && outer(j.island) && grantSeal(j, j.island)) {
         s.claimed = true;
         this.emit("claim", "world", "hero", WORLD.arena.reward, 0.45);
         this.say(
@@ -997,8 +1018,10 @@ export class CampaignGame extends MossGame {
     const first = s.boss!;
     first.look = first.id = FIELD_FOES[i][0];
     first.maxHp = first.hp = 24 + i * 4;
+    if(id==="purple-bell")first.foeArmor=newFoeArmor("bell-skirt");
     const q = pawn({ x: 4.4, z: 2.2 }, 21 + i * 4, -Math.PI / 2);
     q.id = q.look = FIELD_FOES[i][1];
+    if(id==="wind-lantern")q.foeArmor=newFoeArmor("wind-shield");
     s.adds = [q];
     this.extraEnt = { pawn: q, role: "boss" };
     this.ecs.add(this.extraEnt);
@@ -1141,9 +1164,12 @@ export class CampaignGame extends MossGame {
     if (this.greatBell(b) && bellRimRejects(this.state.bell, _p)) return 0;
     const j = this.journey,
       h = this.state.hero;
+    const armor=this.state.moonRematch
+      ? b===this.state.boss?b.foeArmor?.layers??0:0
+      : this.shieldArmor;
     if (
       j.island === "moon-shell" &&
-      this.shieldArmor > 0 &&
+      armor > 0 &&
       b.phase === "windup" &&
       Math.abs(diff(b.yaw, angle(b, h))) < 0.95
     )
@@ -1167,6 +1193,12 @@ export class CampaignGame extends MossGame {
       this.jump = null;
     } else s.addCues = [];
     if ([s.boss, ...(s.adds || [])].some((a) => a && awake(a))) return;
+    if(s.moonRematch){
+      s.defeated=true;
+      j.projectiles=[];
+      this.say("练习结束。不重复发印记或材料，可从西侧双灯返回。");
+      return;
+    }
     const id = j.island;
     if (!outer(id)) return;
     if (j.encounter === "field") {
@@ -1193,6 +1225,8 @@ export class CampaignGame extends MossGame {
   protected stagger(b: Pawn) {
     if (b === this.state.boss) {
       super.stagger(b);
+      if(this.state.moonRematch&&this.moonCrackedUntil>this.state.tick)
+        b.phaseDuration=Math.max(b.phaseDuration,this.moonCrackedUntil-this.state.tick);
       const m = this.state.bell;
       if (this.greatBell(b) && m) {
         b.phaseDuration = BELL.stunned;
@@ -1386,7 +1420,7 @@ export class CampaignGame extends MossGame {
     if (id === "purple-bell") b.phaseDuration += 10;
     if (id === "red-maple") b.phaseDuration = Math.max(27, b.phaseDuration - 8);
     if (id === "wind-lantern") b.phaseDuration += 3;
-    if (id === "moon-shell" && me === "sweep")
+    if (id === "moon-shell" && me === "sweep"&&!this.state.moonRematch)
       this.shieldArmor = Math.min(2, this.shieldArmor + 1);
     if (this.journey.encounter === "field" && this.state.cue) {
       const c = this.state.cue,
@@ -1943,6 +1977,10 @@ export class CampaignGame extends MossGame {
           }
           continue;
         }
+        // Keep damage and its regular reaction unchanged. Consume only a real
+        // contacted plate on a living target; a lethal HP result is not itself
+        // a reason to invent an armor event or to put a dead pawn into hurt.
+        const cracked=heavy&&b.id?chipFoeArmor(b,p,a.id,shape.id):undefined;
         this.extraHit(
           b,
           Math.round(
@@ -1952,6 +1990,12 @@ export class CampaignGame extends MossGame {
           p,
           ember ? "ember-contact" : heavy ? "hit" : "wind-contact",
         );
+        if(cracked&&b.id){
+          const e=this.emit("break","hero","boss",p,0.84,u);
+          e.sourceId="hero";e.targetId=b.id;e.armorBreak=cracked;
+          if(s.moonRematch&&b===s.boss&&cracked.after===0&&awake(b))
+            this.moonCrackedUntil=s.tick+CRACKED_CRAB_RECOVERY;
+        }
         if (heavy && awake(b)) {
           if (j.island === "moon-shell" && this.shieldArmor > 0) {
             this.shieldArmor = 0;
@@ -2304,6 +2348,10 @@ export class CampaignGame extends MossGame {
     copy.gliding = false;
     copy.glideAltitude = 0;
     copy.ember = 0;
+    if(s.moonRematch){
+      if(this.moonRematchBeat===undefined)delete copy.windBeat;
+      else copy.windBeat=this.moonRematchBeat;
+    }
     copy.boat.speed = 0;
     return {
       version: 2,
@@ -2316,8 +2364,8 @@ export class CampaignGame extends MossGame {
         stamina: clamp(h.stamina, 0, 100),
       },
       tea: this.tea,
-      claimed: s.claimed,
-      defeated: s.defeated,
+      claimed: s.moonRematch||s.claimed,
+      defeated: s.moonRematch||s.defeated,
       attempts: s.attempts,
       quality: this.quality,
       muted: this.muted,

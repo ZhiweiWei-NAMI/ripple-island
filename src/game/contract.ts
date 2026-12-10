@@ -70,7 +70,23 @@ export type Outcome =
   | "ending";
 /** Stable intent of the one ordinary attack. Shared active blade geometry is separate. */
 export type NormalCutStyle = "flat" | "rising" | "cleave";
+/** Per actual enemy, local to one encounter. No journey record owns armor. */
+export type FoeArmor = {
+  readonly material: "crab-shell" | "bell-skirt" | "wind-shield";
+  readonly max: 1 | 2;
+  layers: 0 | 1 | 2;
+};
+/** An actual, target-specific plate lost on a committed, unobstructed heavy. */
+export type ArmorBreakReceipt = Readonly<{
+  material: FoeArmor["material"];
+  before: 1 | 2;
+  after: 0 | 1;
+  actionId: number;
+  impactEventId: number;
+  cause: "heavy";
+}>;
 export interface Pawn extends V2 {
+  foeArmor?: FoeArmor;
   /** Set only for the currently committed ordinary attack (never held heavy). */
   normalCut?:NormalCutStyle;
   /** Locked ordinary-swing elevation (degrees) only in the two-foe Morning practice. */ cutPitch?: number;
@@ -154,6 +170,8 @@ export interface Feedback {
   halfAngle?: number;
   sourceId?: string;
   targetId?: string;
+  /** Only enemy armor. Legacy terrain events may still have kind "break". */
+  armorBreak?: ArmorBreakReceipt;
   id: number;
   tick: number;
   epoch: number;
@@ -194,6 +212,8 @@ export interface ChargeAim extends V2 {
   radius: number;
 }
 export interface GameState {
+  /** Optional repeat of the Moon boss, not a new journey encounter or save flag. */
+  moonRematch?: true;
   /** Only exists while a controllable, grounded heavy is charged. The exact center and
    * radius are reused at release; never itself an event or damaging shape. */
   chargeAim?: ChargeAim | null;

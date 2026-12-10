@@ -3,6 +3,7 @@ import {createTideInk,isTideParry,tideReflect} from './tide-ink';
 import {heldBreak,breakFlashAge} from './break-charge';
 import {createBreakInk} from './break-ink';
 import {createEmberInk} from './ember-ink';
+import {createArmorPaper} from './armor-paper';
 import {coverNib,inkCoverNib} from './cover-nib';
 import {a017Skin,witness,drawRobeWitness,type RobeWitness} from './a017-surface';
 import {useEffect,useMemo} from 'react';
@@ -140,7 +141,7 @@ function contact(batch:Batch,m:Mark,now:number,cam:T.Camera){const age=now-m.t;i
   // A contact ripple at the enemy's real landing, never a replacement hitbox or a false danger ring.
   if(age>8)return;const f=(1-age/9)*.60;for(let i=0;i<3;i++){const a=.35+i*2.1,r=.1+.032*age;const p0=V(P.x+Math.cos(a)*r,.031,P.z+Math.sin(a)*r),p1=V(P.x+Math.cos(a+.36)*r,.031,P.z+Math.sin(a+.36)*r);beam(batch,p0,p1,.032,'#827b5f',f,V(0,1,0));}}
 }
-function createSystem(deviceLow:boolean){let low=deviceLow;const calm=typeof matchMedia==='function'?matchMedia('(prefers-reduced-motion: reduce)'):null;const group=new T.Group();group.name='Moss.Typed.FieldFX';const floor=floorGauge(),otherFloor=floorGauge(), ink=batch(low?2400:4100), wind=createWindInk(),tide=createTideInk(), breaking=createBreakInk(), embers=createEmberInk(), bits=pieces(low),bronze=bellPaper(floor.mesh),roller=rollerPaper(floor.mesh);otherFloor.mesh.name='fx.second-foe-commitment';group.add(floor.mesh,otherFloor.mesh,bronze.mesh,roller.mesh,bits.mesh,ink.mesh);
+function createSystem(deviceLow:boolean){let low=deviceLow;const calm=typeof matchMedia==='function'?matchMedia('(prefers-reduced-motion: reduce)'):null;const group=new T.Group();group.name='Moss.Typed.FieldFX';const floor=floorGauge(),otherFloor=floorGauge(), ink=batch(low?2400:4100), wind=createWindInk(),tide=createTideInk(), breaking=createBreakInk(), embers=createEmberInk(), armorPaper=createArmorPaper(), bits=pieces(low),bronze=bellPaper(floor.mesh),roller=rollerPaper(floor.mesh);otherFloor.mesh.name='fx.second-foe-commitment';group.add(floor.mesh,otherFloor.mesh,bronze.mesh,roller.mesh,bits.mesh,ink.mesh);
  let heldCatch:Feedback|null=null,heldAction=-1;let palms:(T.Object3D|null)[]=[null,null];
  let lastId=-1,epoch=-999,lastTick=-1,prevAction=-1,bitRake=-99;let marks:Mark[]=[],hist:Trail[]=[];let ht:T.Object3D|null=null,tp:T.Object3D|null=null,wick:T.Object3D|null=null;let wake:{p:T.Vector3,t:number}[]=[];let glideSamples:T.Vector3[]=[],glideRails:T.Vector3[][]=[[],[]],hem:(T.Object3D|null)[]=[null,null],nextGlide=-1,nextFlake=-1,glideSequence=0;
  function scatter(e:Feedback,count:number,paper:'cut'|'hit'|'shell'|'fold'|'ground'|'glide'|'wind'|'shatter'|'ember'){
@@ -148,11 +149,12 @@ function createSystem(deviceLow:boolean){let low=deviceLow;const calm=typeof mat
   const inside=e.source==='hero'&&e.target==='boss'&&(e.kind==='hit'||e.kind==='interrupt');const base=Math.atan2(e.nx,e.nz)+((paper==='shell'||inside)?Math.PI:0);
   for(let i=0;i<count;i++){const a=base+(r()-.5)*(paper==='ground'?5.5:paper==='fold'?2.45:1.58),v=paper==='cut'?.25+.34*r():paper==='glide'?.36+.54*r():.48+1.15*r(),size=paper==='cut'?.045+.04*r():paper==='fold'?.10+.085*r():paper==='shell'?.038+.044*r():paper==='ground'?.065+.08*r():.062+.064*r();bits.emit({t:e.tick,life:paper==='cut'?.155+.07*r():paper==='glide'?.90+.18*r():paper==='shell'?.21+.05*r():paper==='fold'?.55+.16*r():.42+.14*r(),x:e.x,y:Math.max(.03,Y),z:e.z,vx:Math.sin(a)*v,vy:paper==='cut'?.06+.24*r():paper==='glide'?.25+.64*r():paper==='shell'?.33+.5*r():.75+1.35*r(),vz:Math.cos(a)*v,size,thin:paper==='shell'||paper==='cut',roll:r()*6,pitch:r()*3,spin:(r()-.5)*10,color:pal[(i+(paper==='glide'?Math.abs(e.variant)%pal.length:0))%pal.length]})}}
  function update(runtime:Runtime,scene:T.Scene,camera:T.Camera){const s=runtime.state,t=s.tick;low=deviceLow||runtime.quality==='low';bits.setLow(low);
-  if(epoch!==s.epoch||t<lastTick){epoch=s.epoch;lastTick=-1;lastId=-1;marks=[];hist=[];prevAction=-1;bits.clear();wind.reset();breaking.reset();embers.reset();ht=tp=wick=null;wake=[];bitRake=-99;glideSamples=[];glideRails=[[],[]];hem=[null,null];glideSequence=0;nextGlide=nextFlake=-1;heldCatch=null;heldAction=-1;palms=[null,null]}
-  group.visible=s.playing;if(!s.playing)return;const newTick=t!==lastTick;
+  if(epoch!==s.epoch||t<lastTick){epoch=s.epoch;lastTick=-1;lastId=-1;marks=[];hist=[];prevAction=-1;bits.clear();wind.reset();breaking.reset();embers.reset();armorPaper.reset();ht=tp=wick=null;wake=[];bitRake=-99;glideSamples=[];glideRails=[[],[]];hem=[null,null];glideSequence=0;nextGlide=nextFlake=-1;heldCatch=null;heldAction=-1;palms=[null,null]}
+  group.visible=s.playing;if(!s.playing)return;armorPaper.prepare(scene,s);const newTick=t!==lastTick;
   if(newTick){for(const e of s.events){if(e.epoch!==epoch||e.id<=lastId)continue;lastId=e.id;if(e.kind==='wind-release'){wind.begin(e);continue;}const age=t-e.tick;if(age>(e.fieldCutDamage?35:27)||age<0)continue;if(e.kind==='heavy-impact'){breaking.begin(e);continue;}
     if(e.kind==='ember-mark'){embers.mark(e);continue;}
-    if(e.kind==='ember-start'){embers.start(e);continue;}if(e.kind==='hurt'&&s.events.some(q=>q.kind==='interrupt'&&q.epoch===e.epoch&&q.tick===e.tick&&q.source===e.source&&q.target===e.target))continue;
+    if(e.kind==='ember-start'){embers.start(e);continue;}
+    if(e.kind==='break'&&e.armorBreak){armorPaper.take(scene,s,e);continue;}if(e.kind==='hurt'&&s.events.some(q=>q.kind==='interrupt'&&q.epoch===e.epoch&&q.tick===e.tick&&q.source===e.source&&q.target===e.target))continue;
     if(e.kind==='break'&&e.target==='world'&&e.targetId&&s.events.some(v=>v.tick===e.tick&&v.kind==='cover-crash'&&v.sourceId===e.targetId))continue;
     const robe=a017Skin(scene,e);if(robe){
       // Use only the actually presented pose at the hit tick. A delayed callback must not
@@ -228,6 +230,7 @@ function createSystem(deviceLow:boolean){let low=deviceLow;const calm=typeof mat
   // Put the actual heavy rim ahead of optional paper flourishes; the enemy
   // forecasts remain in their own material, with no opaque added fill.
   breaking.impact(ink,t,low,!!calm?.matches,floorProbe,'rim');
+  armorPaper.draw(ink,t,axes,low,!!calm?.matches);
   if(j?.skills.includes('ember')&&j.travel==='foot'&&p.hp>0)embers.seeds(ink,p,j.ember,t,axes,!!calm?.matches);
   const held=heldBreak(runtime);
   breaking.charge(ink,p,held,breakFlashAge(runtime,held),axes,low,!!calm?.matches);
