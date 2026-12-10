@@ -1,3 +1,4 @@
+import type { PackMenuVoice } from '../fx/audio';
 import type { Diary } from "../game/simulation";
 import type { HUD } from "../game/ui-store";
 import type { GameState } from "../game/contract";
@@ -28,7 +29,7 @@ export interface PresentationMachine {
     messageUntil?: number;
   };
   keys: InputPort;
-  audio: { unlock(): unknown; setMuted(v: boolean): unknown };
+  audio: { unlock(): unknown; setMuted(v: boolean): unknown; playPackMenu(k:PackMenuVoice,tick:number):void };
   start(): unknown;
   pause(): unknown;
   store(): Promise<unknown>;

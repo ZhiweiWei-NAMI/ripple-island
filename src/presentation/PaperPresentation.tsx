@@ -937,7 +937,7 @@ task={currentGoal&&<TaskCard goal={currentGoal} input={input} on={questView.ligh
                     <button className="pf-back" onClick={back}>返回手记</button>
                   </footer>
                 </>}
-                {page === "gear" && j && s && m && <PackInventory state={s} j={j} input={input} tea={tea} canDrink={supply} workbench={!packFromField.current} call={command} close={start} drink={()=>{if(!supply)return;start();m.keys.press("tea",input==="touch"?"touch":"keys");m.keys.release("tea");}}/>}
+                {page === "gear" && j && s && m && <PackInventory state={s} j={j} input={input} tea={tea} playMenu={m.audio.playPackMenu} canDrink={supply} workbench={!packFromField.current} call={command} close={start} drink={()=>{if(!supply)return;start();m.keys.press("tea",input==="touch"?"touch":"keys");m.keys.release("tea");}}/>}
                 {page === "settings" && settings()}
                 {page !== "home" && !(page==="gear" && packFromField.current) && !(page==="quests" && j && currentGoal) && (
                   <button className="pf-back" onClick={back}>

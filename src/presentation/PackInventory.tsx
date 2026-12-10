@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { useThumbTap } from "./two-thumb-menu";
+import type { PackMenuVoice } from "../fx/audio";
 import type { Modality } from "./pointers";
 import type { GameState } from "../game/contract";
 import { EquipInk, EquipReadout, usePackEquipOutcome } from "./PackEquipOutcome";
@@ -11,13 +12,22 @@ import { percent } from "./gear-comparison-model";
 import { armorFactor,weaponFactor } from "../game/equipment-stats";
 import { PACK_GROUPS,readPack,type PackGroup } from "./pack-ledger";
 import "./pack-layout.css";
-type PackProps={input:Modality;state:GameState;j:Journey;tea:number;canDrink:boolean;drink:()=>void;workbench:boolean;close:()=>void;call:(op:CampaignCommand,value?:number|string,slot?:ItemSlot)=>boolean;};
+type PackProps={input:Modality;state:GameState;j:Journey;playMenu:(voice:PackMenuVoice,tick:number)=>void;tea:number;canDrink:boolean;drink:()=>void;workbench:boolean;close:()=>void;call:(op:CampaignCommand,value?:number|string,slot?:ItemSlot)=>boolean;};
 /** Inventory is read from the currently restored journey on every React render.
  * Equip/craft/drink use the same checked commands as the field and former satchel. */
-export function PackInventory({input,state,j,tea,canDrink,drink,workbench,close,call}:PackProps){
+export function PackInventory({input,state,j,tea,canDrink,drink,workbench,close,call,playMenu}:PackProps){
  const thumbTap=useThumbTap(input);
  const { change, submit }=usePackEquipOutcome(state,j,call);
  const [group,setGroup]=useState<PackGroup|"制作">(workbench?"制作":"随身"),[pick,setPick]=useState("");
+ const lastPage=useRef<PackGroup|"制作"|null>(null);
+ // Runs for the mounted surface or a different committed tab, never for a click
+ // which leaves the same tab active, a hover, an equip, or a blocked open.
+ useLayoutEffect(()=>{
+   if(lastPage.current===group)return;
+   const first=lastPage.current===null;
+   lastPage.current=group;
+   playMenu(first?"ui_open":"ui_tab",state.tick);
+ },[group,playMenu,state]);
  const all=readPack(j,tea), visible=all.filter(i=>i.group===group);
  const chosen=visible.find(i=>i.key===pick)||visible[0], equip=chosen?.ref.kind==="gear"?chosen.ref:null;
  const groups=[...PACK_GROUPS,"制作"] as const;
