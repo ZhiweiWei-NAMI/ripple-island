@@ -1,13 +1,15 @@
 // Browser monotonic-time driver. The R3F renderer only samples the simulation: a skipped
 // paint does not drop a move, reset an opponent timer, or re-time a parry on the display.
-import { DT } from "./simulation";
+import { DT } from "./simulation.ts";
 import type { Machine } from "./GameView";
-import { sampleHUD } from "./ui-store";
+import { sampleHUD } from "./ui-store.ts";
+import { DEFAULT_IMPACT_MS, ImpactGate } from "./impact-gate.ts";
 // Read-only post-commit signal for HUD text. It neither schedules another timer
 // nor changes/consumes inputs. An empty subscriber set costs no allocation.
 const batchListeners=new Set<()=>void>();
 export function listenSimulationBatch(f:()=>void){batchListeners.add(f);return ()=>{batchListeners.delete(f)};}
-export function runFixedClock(m: Machine) {
+export function runFixedClock(m: Machine, impactMs=DEFAULT_IMPACT_MS) {
+  const impact=impactMs>0?new ImpactGate(impactMs):null;
   let last = performance.now(),
     acc = 0,
     version = -1,
@@ -19,13 +21,25 @@ export function runFixedClock(m: Machine) {
     if (!live || !wasLive) {
       acc = 0;
       last = now;
-    }
+      impact?.disarm(s);
+    } else impact?.align(s.epoch);
     if (live) {
-      acc += Math.max(0, Math.min(0.25, (now - last) * 0.001));
+      const available=impact?impact.liveMs(last,now):now-last;
+      const held=impact?.blocks(now)??false;
+      acc += Math.max(0, Math.min(0.25, available * 0.001));
       let steps = 0;
-      while (acc + 1e-10 >= DT && steps++ < 15) {
+      // Poll a pad just as often as the existing timer during the hold; do
+      // not call frame() until a fixed step actually consumes the input.
+      if(held||(available<now-last&&acc+1e-10<DT)){
+        m.keys.pollPad();
+        if(s.paused||!s.playing||document.hidden){
+          impact?.disarm(s);acc=0;last=now;wasLive=false;m.audio.sync(m.game);return;
+        }
+      }
+      while (!held && acc + 1e-10 >= DT && steps++ < 15) {
         m.game.step(m.keys.frame());
         acc -= DT;
+        if(impact?.afterCommittedStep(s,performance.now()))break;
       }
       if (steps && ((s.tick & 3) === 0 || m.game.uiVersion !== version)) {
         sampleHUD(m.game, m.keys.modality);

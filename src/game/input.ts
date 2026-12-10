@@ -110,21 +110,36 @@ export class Controls {
     this.clear();
     this.off.forEach((f) => f());
   }
+  private connectedPad():Gamepad|undefined {
+    try {
+      return Array.from(navigator.getGamepads?.() || []).find(v=>!!v&&v.connected) as Gamepad|undefined;
+    } catch {return undefined;}
+  }
+  private capturePad(p:Gamepad|undefined){
+    const held=new Set<Cmd>();
+    this.gamepadName=p?.id??"";
+    if(p){
+      const mapping=Object.entries(PAD_BINDINGS).filter(([c])=>c!=="run").map(([c,i])=>[i,c as Cmd] as const);
+      for(const [i,c] of mapping)if(p.buttons[i]?.pressed)held.add(c);
+      for(const c of held)if(!this.padLast.has(c)){
+        this.gesture();
+        this.modality="pad";
+        if(c==="pause")this.menu();
+        else this.padEdges.add(c);
+      }
+    }
+    this.padLast=held;
+    return held;
+  }
+  /** Catch a short hardware edge without producing or draining a game frame. */
+  pollPad(){if(this.active())this.capturePad(this.connectedPad());}
   frame(): Frame {
     const k = this.keys,
       j = this.joy;
     let x = j.x + Number(heldBind(k, "right")) - Number(heldBind(k, "left")),
       z = j.z + Number(heldBind(k, "down")) - Number(heldBind(k, "up"));
-    let gameHeld = new Set<Cmd>(),
-      padRun = false;
-    let p: Gamepad | undefined;
-    try {
-      p = Array.from(navigator.getGamepads?.() || []).find(
-        (v) => !!v && v.connected,
-      ) as Gamepad | undefined;
-    } catch {}
+    const p=this.connectedPad();
     if (p) {
-      this.gamepadName = p.id;
       let ax = p.axes[0] || 0,
         az = p.axes[1] || 0,
         m = Math.hypot(ax, az);
@@ -134,20 +149,8 @@ export class Controls {
         z += (az / m) * g;
         this.modality = "pad";
       }
-      const mapping = Object.entries(PAD_BINDINGS)
-        .filter(([c]) => c !== "run")
-        .map(([c, i]) => [i, c as Cmd] as const);
-      for (const [i, c] of mapping) if (p.buttons[i]?.pressed) gameHeld.add(c);
-      for (const c of gameHeld)
-        if (!this.padLast.has(c)) {
-          this.gesture();
-          this.modality = "pad";
-          if (c === "pause") this.menu();
-          else this.padEdges.add(c);
-        }
-      padRun = !!p.buttons[PAD_BINDINGS.run]?.pressed;
-    } else this.gamepadName = "";
-    this.padLast = gameHeld;
+    }
+    const gameHeld=this.capturePad(p),padRun=!!p?.buttons[PAD_BINDINGS.run]?.pressed;
     const m = Math.hypot(x, z);
     if (m > 1) {
       x /= m;

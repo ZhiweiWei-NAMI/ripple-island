@@ -5,7 +5,7 @@ import {createBreakInk} from './break-ink';
 import {createEmberInk} from './ember-ink';
 import {createArmorPaper} from './armor-paper';
 import {coverNib,inkCoverNib} from './cover-nib';
-import {a017Skin,witness,drawRobeWitness,type RobeWitness} from './a017-surface';
+import {a017Skin,witness,drawRobeWitness,trueRobeDamage,type RobeWitness} from './a017-surface';
 import {useEffect,useMemo} from 'react';
 import {useFrame,useThree} from '@react-three/fiber';
 import {bellPaper} from './bell-paper';
@@ -160,7 +160,19 @@ function createSystem(deviceLow:boolean){let low=deviceLow;const calm=typeof mat
       // Use only the actually presented pose at the hit tick. A delayed callback must not
       // turn a later pass of the blade into proof of an earlier impact.
       const seen=t===e.tick?witness(robe,e,scene.getObjectByName('moss.hero.knife.hilt'),scene.getObjectByName('moss.hero.knife.tip')):null;
-      if(seen){marks.push({e:{...e},t:e.tick,robe:seen});if(marks.length>18)marks.shift()}continue;
+      if(seen){marks.push({e:{...e},t:e.tick,robe:seen});if(marks.length>18)marks.shift()}
+      if(age<9&&trueRobeDamage(e)){
+        // The pieces start at the solver's original contact, not a made-up
+        // cloth patch or screen position. A skipped paint ages the same flight.
+        const quiet=!!calm?.matches,len=Math.hypot(e.nx,e.nz),nx=e.nx/len,nz=e.nz/len,seed=e.id%7;
+        for(let i=0;i<(quiet?1:2);i++){
+          const side=quiet?0:i===0?-.52:.47,speed=quiet?.38:i===0?.90:1.20,vy=quiet?.32:i===0?.48:.59;
+          const land=(vy+Math.sqrt(vy*vy+21.2*Math.max(0,e.y-.018)))/10.6;
+          bits.emit({t:e.tick,life:Math.min(quiet?.54:.62,land+.065),x:e.x,y:e.y,z:e.z,
+            vx:nx*speed+nz*side,vy,vz:nz*speed-nx*side,size:i===0?.146:.108,thin:false,
+            roll:seed*.66+i*.94,pitch:.6+i*.93,spin:quiet?1.35:(i===0?4.8:-5.7),color:i===0?'#a57045':'#dfac61'});
+        }
+      }continue;
     }
     if(e.kind==='blade-cover'){if(coverNib(e)){marks.push({e:{...e},t:e.tick});if(marks.length>22)marks.shift();}continue;}
     if(e.kind==='cover-crash'&&e.source==='world'&&e.targetId==='moss-roller'){marks.push({e:{...e},t:e.tick});if(marks.length>22)marks.shift();continue;}

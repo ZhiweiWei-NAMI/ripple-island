@@ -1,6 +1,7 @@
 import {Ray,SkinnedMesh,Triangle,Vector3,type Object3D,type Scene} from 'three';
 import type {SkillInk} from './skill-ink';
-import type {Feedback} from '../game/contract';
+import {RULE,type Feedback} from '../game/contract.ts';
+import {PLAYER_REACH} from '../game/player-reach.ts';
 
 /** A visual witness only: the solver already accepted or rejected the hit.
  * Never move, create, delay or repeat a hit; do not paint a collider floating beside the robe.
@@ -8,8 +9,19 @@ import type {Feedback} from '../game/contract';
 export type RobeWitness={skin:SkinnedMesh;ids:[number,number,number];b:Vector3};
 const xyz=()=>new Vector3(),a=xyz(),b=xyz(),c=xyz(),p=xyz(),n=xyz(),e0=xyz(),ht=xyz(),tip=xyz(),d=xyz();
 const ray=new Ray(),vertices:Vector3[]=[];
+/** The detached paper starts at the actual steel solver's committed point.
+ * The robe decal below is separate: never invent a facet when the real blade
+ * touched the physical hurt body without crossing a painted triangle there. */
+export function trueRobeDamage(e:Feedback){
+ const hp=e.health,h=e.bladeHilt,age=e.bladeContactAge;
+ return e.source==='hero'&&e.target==='boss'&&e.targetId==='sea-lantern'&&e.bladeActionId!==undefined&&
+  (e.kind==='hit'||e.kind==='interrupt')&&!!hp&&hp.owner===e.targetId&&hp.after<hp.before&&
+  !!h&&age!==undefined&&age>=RULE.activeStart&&age<=RULE.activeEnd&&e.y>=.019&&
+  Math.hypot(e.x-h.x,e.y-h.y,e.z-h.z)<=PLAYER_REACH.ordinary+.001&&
+  Math.hypot(e.nx,e.nz)>.5&&Number.isFinite(Math.hypot(e.nx,e.nz));
+}
 export function a017Skin(scene:Scene,e:Feedback){
- if(e.kind!=='hit'||e.source!=='hero'||e.target!=='boss'||e.targetId!=='sea-lantern')return null;
+ if(!(e.kind==='hit'||trueRobeDamage(e))||e.source!=='hero'||e.target!=='boss'||e.targetId!=='sea-lantern')return null;
  const m=scene.getObjectByName('moss.cast.sea-lantern.folded-and-bound') as SkinnedMesh|undefined;
  return m?.isSkinnedMesh&&m.userData.sourceRole==='A017'?m:null;
 }
