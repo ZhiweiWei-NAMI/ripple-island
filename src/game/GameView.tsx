@@ -1,3 +1,4 @@
+import { harbourLook } from "../scene/beaconFleet";
 import { CombatReceipts } from "../presentation/CombatReceipts";
 import { QuestTrail } from "../presentation/QuestTrail";
 import { Canvas, useThree, useFrame } from "@react-three/fiber";
@@ -97,13 +98,14 @@ function Loop({ machine: m }: { machine: Machine }) {
               5.05,
           )
         : 0;
-    const want = Math.max(
+    const normalWidth = Math.max(
       minW,
       wide,
       minW + (Math.max(minW,cliffCourse.length*(thumbDeck?1.75:1.53),aspect*7.6)-minW)*cv.padView,
       aspect * (s.mode === "arena" ? 7.25 : 6.35),
       s.journey?.region === "sea" ? (near ? 15.5 : 25.5) : 0,
     );
+    const want = harbourLook(s,focus,normalWidth,aspect,!!calm.current?.matches);
     if (
       vs.current === 0 ||
       (epoch.current !== s.epoch &&
