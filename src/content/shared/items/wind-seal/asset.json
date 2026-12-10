@@ -1,0 +1,51 @@
+{
+  "id": "A062",
+  "slug": "wind-seal",
+  "nameZh": "风灯钥印",
+  "nameEn": "Wind Lantern Key Seal",
+  "category": "item",
+  "subcategory": "island-key-seal",
+  "island": "wind-lantern",
+  "schema": "ripple.asset/v1",
+  "icon": "./icon.svg",
+  "entry": "./index.ts",
+  "meshModule": "./WindSealMesh.ts",
+  "dimensionsMeters": {
+    "width": 0.212,
+    "height": 0.300,
+    "depth": 0.038,
+    "groundY": 0.000
+  },
+  "palette": {
+    "goldBright": "#E8C675",
+    "goldMain": "#D9B15F",
+    "goldShade": "#B58B3D",
+    "goldBronzeWall": "#9A732C",
+    "cutEdge": "#FAF6EE",
+    "skyUpper": "#467385",
+    "skyLower": "#355968",
+    "waveTealLight": "#6BA0AE",
+    "waveFoam": "#DCE7E2",
+    "towerWhite": "#FAF2E4",
+    "towerRed": "#C85A48",
+    "lanternBright": "#FFE37E",
+    "lanternGold": "#F5B841",
+    "beamGold": "#E8BE6B"
+  },
+  "bones": ["root", "seal_body", "beam_pivot"],
+  "sockets": {
+    "ground": { "bone": "root", "offset": [0.0, 0.0, 0.0] },
+    "grip": { "bone": "seal_body", "offset": [-0.001, -0.098, 0.0] },
+    "pedestalMount": { "bone": "seal_body", "offset": [-0.001, -0.136, 0.0] },
+    "lanternBeacon": { "bone": "beam_pivot", "offset": [0.0, 0.004, 0.0098] },
+    "keyBitTip": { "bone": "seal_body", "offset": [0.044, -0.099, 0.0] }
+  },
+  "materials": [
+    { "name": "wind-seal.surface", "cacheKey": "ripple-item-paper-surface-v1" },
+    { "name": "wind-seal.cut-edge", "cacheKey": "ripple-item-paper-cutedge-v1" }
+  ],
+  "feedbackUniforms": {
+    "uTelegraph": 0,
+    "uHitFlash": 0
+  }
+}
