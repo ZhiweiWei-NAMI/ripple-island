@@ -1,0 +1,36 @@
+{
+  "id": "A091",
+  "code": "E27",
+  "name": "thermal-and-launch",
+  "titleZh": "上升气流与起飞平台",
+  "island": "wind-lantern",
+  "owner": "task-46-env-agent",
+  "license": "CC0-1.0",
+  "sourceUrl": "local:src/islands/wind-lantern/assets/environment/thermal-and-launch",
+  "states": [
+    "dormant",
+    "active-updraft"
+  ],
+  "triangles": 966,
+  "bones": 0,
+  "materials": 5,
+  "drawCalls": 7,
+  "runtimeBytes": 38337,
+  "boundsMetres": {
+    "widthX": 3.22,
+    "heightY": 2.664,
+    "depthZ": 5.4,
+    "minY": 0,
+    "maxY": 2.664
+  },
+  "clips": [
+    "dormant-idle",
+    "active-updraft-loop"
+  ],
+  "sockets": [
+    "runup-entry",
+    "launch-lip-takeoff",
+    "updraft-core",
+    "windsock-top"
+  ]
+}
