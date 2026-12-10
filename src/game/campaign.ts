@@ -1,4 +1,5 @@
 import {MOON_QUAY,moonShoeStart,moonStepY,moonQuayTerrain} from "../islands/moon-berth.ts";
+import {fishingApproach,gatherTick,overFishingStone} from '../islands/moon-shell/fishingStone.ts';
 import { forageWalkway } from "./forage-reach.ts";
 import {dealtDamage,receivedDamage} from "./equipment-stats.ts";
 import { stampHealth } from './health-receipt.ts';
@@ -1040,8 +1041,14 @@ export class CampaignGame extends MossGame {
         if (outer(id)) this.enterField(id);
         return;
       case "rest":
-        this.restSeat = p2(p);
-        phase(s.hero, "rest", 80);
+        // Free exploration has no furniture KCC. Do not pull a pre-existing
+        // overlapping avatar through a real slab to commit a seated reward.
+        if(id==="moon-shell"&&overFishingStone(s.hero.x,s.hero.z)){
+          this.say("先绕到石凳外侧，再歇脚。");return;
+        }
+        s.fishingApproach = id==="moon-shell" ? fishingApproach(s.hero) : undefined;
+        this.restSeat = s.fishingApproach ?? p2(p);
+        phase(s.hero, "rest", 80+(s.fishingApproach?Math.max(0,gatherTick(s.fishingApproach)-37):0));
         s.hero.hp = s.hero.maxHp;
         s.hero.stamina = 100;
         this.tea = j.teaMax;

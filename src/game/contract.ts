@@ -219,6 +219,8 @@ export interface ChargeAim extends V2 {
   radius: number;
 }
 export interface GameState {
+  /** Temporary standing side of the Moon fishing stone; not a diary field. */
+  fishingApproach?: import('../islands/moon-shell/fishingStone.ts').FishingApproach;
   /** Held fast helm or exhausted hold. No save field; easing to ordinary trim releases it. */
   skiffTrim?: "pull" | "spent";
   /** Voluntary approach to the original hull. Transient; mid-approach diaries use the anchored hull. */
