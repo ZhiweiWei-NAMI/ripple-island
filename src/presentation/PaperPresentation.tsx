@@ -1,3 +1,5 @@
+import {PickupReceipt} from "./PickupReceipt";
+import {NpcBubble} from "./NpcBubble";
 import { setActorVisualChoices } from "../actors/visualChoices";
 import {
   AppearancePrefs,
@@ -28,6 +30,7 @@ import {
   type Journey,
 } from "../game/campaign-types";
 import { useThumbTap } from "./two-thumb-menu";
+import { useContactLayout } from "./use-contact-layout";
 import { ActionRail, NearAction, Stick, type Face } from "./controls";
 import {
   FACE_SLOTS,
@@ -45,7 +48,8 @@ import { touchVerb } from "./course";
 import type { IslandId } from "../islands/contract";
 import { ARCHIPELAGO, ISLAND_ORDER, islandAt } from "../islands/world";
 import { Icon } from "./icons";
-import { SaveJournal, Satchel } from "./Journal";
+import { SaveJournal } from "./Journal";
+import { PackInventory } from "./PackInventory";
 import { PointerSlots, type Modality } from "./pointers";
 import { tuneName, type PresentationMachine } from "./models";
 import "./field.css";
@@ -245,6 +249,7 @@ export function PaperPresentation({
     slots = useMemo(() => (m ? new PointerSlots(m.keys) : null), [m]);
   const panel = (p: Panel) => hud.setState({ panel: p, feedback: "" }),
     feedback = (t: string) => hud.setState({ feedback: t });
+  const packFromField=useRef(false);
   const start = () => {
     setPage("home");
     if (m) {
@@ -271,6 +276,7 @@ export function PaperPresentation({
       return;
     }
     if (v.panel === "pause") {
+      if(page==="gear" && packFromField.current){packFromField.current=false;start();return;}
       if (page !== "home") {
         setPage("home");
         feedback("");
@@ -287,6 +293,7 @@ export function PaperPresentation({
     setPage(q);
     m?.pause();
   };
+  const openPack=()=>{packFromField.current=true;pausePage("gear");};
   const dialog = useDeckFocus(!playing, [v.panel, page].join("/"));
   useEffect(() => {
     const mq = matchMedia("(pointer: coarse)"),
@@ -339,6 +346,10 @@ export function PaperPresentation({
   }, [playing, slots]);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if(e.code==="KeyB"&&!e.repeat&&!e.altKey&&!e.metaKey&&!e.ctrlKey&&!e.defaultPrevented&&!((e.target as HTMLElement|null)?.closest?.("input,textarea,select,[contenteditable=true]"))){
+        if(hud.getState().panel==="playing"){e.preventDefault();openPack();return;}
+        if(hud.getState().panel==="pause"&&page==="gear"){e.preventDefault();start();return;}
+      }
       if (bindOf(e.code) && !e.metaKey && !e.ctrlKey && playing)
         lastInput.current = "keys";
       if (
@@ -362,12 +373,13 @@ export function PaperPresentation({
       window.removeEventListener("pointerdown", touch, true);
     };
   }, [v.panel, page, m, playing]);
-  const input: Modality =
+  const desiredInput: Modality =
     v.input === "pad"
       ? "pad"
       : v.input === "touch" && lastInput.current !== "keys"
         ? "touch"
         : (lastInput.current ?? (media ? "touch" : "keys"));
+  const input=useContactLayout(desiredInput,playing);
   const thumbTap=useThumbTap(input);
   const notes=useMemo(()=>new WalkNotes(),[m]);
   const [tracking,setTracking]=useState(true),[side,setSide]=useState<Side>("main");
@@ -421,6 +433,7 @@ export function PaperPresentation({
     return ok;
   };
   const menuDetail = (q: Leaf) => {
+    if(q==="gear")packFromField.current=false;
     setPage(q);
     feedback("");
   };
@@ -584,6 +597,7 @@ export function PaperPresentation({
       >
         {view}
       </div>
+      {playing && s && <PickupReceipt state={s}/>}
       {playing && s && h && m && slots && (
         <Front
 vitals={<>
@@ -641,6 +655,7 @@ tools={<>
                 <b>{j.crystals}</b>
               </span>
             )}
+            {j && <button type="button" className="pf-pack-shortcut" data-avoid={input==="touch"?"":undefined} data-pack-entry aria-label="打开背包" aria-keyshortcuts={input==="keys"?"B":undefined} title={input==="keys"?"打开背包 · B":"打开背包"} {...thumbTap(openPack)}><Icon name="bag"/><b>背包</b>{input==="keys"&&<kbd>B</kbd>}</button>}
             <button
               className="pf-pause" data-avoid={input === "touch" ? "" : undefined}
               aria-label="暂停并打开手记"
@@ -692,6 +707,7 @@ field={<>
               </span>
             </aside>
           )}
+          <NpcBubble s={m.game.state} interact={()=>{m.audio.unlock();m.keys.press("interact",input==="touch"?"touch":"keys");m.keys.release("interact");}}/>
           {ctx && <NearAction id={ctx.id} label={ctx.label} input={input} />}
           <FieldNote machine={m} ledger={ledger} input={input} />
         </>}
@@ -744,7 +760,7 @@ task={currentGoal&&<TaskCard goal={currentGoal} on={tracking} toggle={()=>setTra
             aria-labelledby="pf-menu-title"
             tabIndex={-1}
             className={
-              "pf-sheet " +
+              "pf-sheet " + (v.panel==="pause"&&page==="gear"?"pack-sheet ":"") +
               (v.panel === "title"
                 ? "pf-cover" + (art.unlocked ? " pf-cover-gallery" : "")
                 : "")
@@ -980,9 +996,9 @@ task={currentGoal&&<TaskCard goal={currentGoal} on={tracking} toggle={()=>setTra
                   </>
                 )}
                 {page==="quests"&&j&&currentGoal&&<><QuestBook j={j} goal={currentGoal} notes={notes} side={activeSide} choose={selectRoute} skip={()=>{notes.skip(j);selectRoute("main");}}/><button className="pf-primary" onClick={start}>继续前行</button></>}
-                {page === "gear" && j && <Satchel j={j} call={command} />}
+                {page === "gear" && j && m && <PackInventory j={j} tea={tea} canDrink={supply} workbench={!packFromField.current} call={command} close={start} drink={()=>{if(!supply)return;start();m.keys.press("tea",input==="touch"?"touch":"keys");m.keys.release("tea");}}/>}
                 {page === "settings" && settings()}
-                {page !== "home" && (
+                {page !== "home" && !(page==="gear" && packFromField.current) && (
                   <button className="pf-back" onClick={back}>
                     返回手记
                   </button>

@@ -1,3 +1,4 @@
+import { publishSpeakerScreen } from "../presentation/npc-sight";
 import {displayFieldCast,fieldLook} from './fieldContactCast';
 import {isMossPractice} from '../game/moss-field-cut';
 import './localVisualPacks';
@@ -22,7 +23,7 @@ export function MossActors({runtime}:SceneProps){
  const kit=useMemo(()=>{const root=new T.Group();root.name='moss.articulated-cast';const hero:ActorAdapter=approvedHero?verifyHero(approvedHero):(()=>{const rig=makeCourier(),pose=new CourierPose(rig);return{world:rig.world,update:(s:Parameters<CourierPose['update']>[0])=>pose.update(s),dispose:()=>rig.dispose()}})(),trial=makeWarden(),B=new WardenPose(trial);
   const hs=contactShade('moss.hero.contact'),bs=contactShade('moss.warden.contact'),slots=new Map<string,Slot>();const vendors=new StallKeepers();root.add(hs,hero.world,vendors.group);return{root,hero,vendors,gear:new CourierEquipment(hero),trial,B,hs,bs,slots}},[]);
  useEffect(()=>()=>{kit.vendors.dispose();kit.gear.dispose();kit.hero.dispose();kit.trial.dispose();freeShade(kit.hs);freeShade(kit.bs);for(const i of kit.slots.values()){i.actor.dispose();freeShade(i.shade)}kit.slots.clear()},[kit]);
- useFrame(()=>{const s=runtime.state,h=s.hero;kit.vendors.update(s);kit.hero.update(s,h);if(s.journey)kit.gear.update(s.journey.equipment);kit.gear.action(s);
+ useFrame(({camera,scene,size})=>{const s=runtime.state,h=s.hero;kit.vendors.update(s);publishSpeakerScreen(s,kit.vendors.speakerAnchor(),camera,scene,size);kit.hero.update(s,h);if(s.journey)kit.gear.update(s.journey.equipment);kit.gear.action(s);
   const helm=h.locomotion==='helm',glide=h.locomotion==='glide';kit.hs.visible=!glide;
   const ySupport=helm||h.grounded?h.y:s.journey?.region==='land'?groundHeight(s.journey.island,h):0;kit.hs.position.set(h.x,ySupport+.011,h.z);const gap=Math.max(0,h.y-ySupport);
   kit.hs.scale.set(.64+gap*.08,1,.34+gap*.08);kit.hs.material.uniforms.uOpacity.value=.24/(1+gap*.73);

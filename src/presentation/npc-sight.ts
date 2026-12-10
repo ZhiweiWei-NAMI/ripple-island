@@ -1,0 +1,26 @@
+import {Vector2,Vector3,Raycaster,Mesh,type Camera,type Scene,type Object3D} from 'three';
+import type {GameState} from '../game/contract.ts';
+import {TALKERS,keeperSpeech,type KeeperSpeech} from '../game/npc-dialogue.ts';
+import {outer} from '../game/campaign-types.ts';
+import {siteOf} from '../islands/world.ts';
+type Listener=(e:{line:KeeperSpeech|null;name:string;asset:string;tint:string;reachable:boolean;x:number;y:number;w:number;h:number}|null)=>void;
+const listeners=new WeakMap<GameState,Set<Listener>>();
+export function watchSpeaker(s:GameState,cb:Listener){let a=listeners.get(s);if(!a)listeners.set(s,a=new Set());a.add(cb);return()=>{a.delete(cb)};}
+const head=new Vector3(),clip=new Vector3(),xy=new Vector2(),ray=new Raycaster();
+type Check={id:string;at:number;head:Vector3;mesh:Mesh|null;clear:boolean};
+const cache=new WeakMap<GameState,Check>();
+/** Uses the existing animated head mount, renderer camera and authored island solid (terrain, stall roof and props). */
+export function publishSpeakerScreen(s:GameState,node:Object3D|null,camera:Camera,scene:Scene,size:{width:number;height:number}){
+ const cbs=listeners.get(s);if(!cbs?.size)return;
+ const l=keeperSpeech(s),j=s.journey,none=()=>{for(const cb of cbs)cb(null)};if(!node||!j||!outer(j.island)||j.region!=='land'||j.transition||s.paused||s.hero.hp<=0||s.hero.phase!=='idle'&&s.hero.phase!=='walk'){none();return;}
+ const site=siteOf(j.island,'trade');if(!site||!l&&(Math.hypot(s.hero.x-site.x,s.hero.z-site.z)>3.45||s.context&&s.context.id!=='trade')){none();return;}
+ const a=TALKERS[j.island],key=j.island+':'+s.epoch;
+ for(let n:Object3D|null=node;n;n=n.parent)if(!n.visible){none();return;}
+ node.getWorldPosition(head);head.y+=.13;clip.copy(head).project(camera);
+ if(clip.z<-1||clip.z>1||Math.abs(clip.x)>.98||Math.abs(clip.y)>.96){none();return;}
+ let c=cache.get(s);if(c?.id!==key){const mesh=scene.getObjectByName('coast/'+j.island)?.children.find(o=>o instanceof Mesh) as Mesh|undefined;
+  c={id:key,at:-1000,head:new Vector3(Infinity,0,0),mesh:mesh||null,clear:true};cache.set(s,c);}
+ if(c.mesh&&(s.tick-c.at>13||c.head.distanceToSquared(head)>.045*.045)){xy.set(clip.x,clip.y);ray.setFromCamera(xy,camera);ray.near=0;ray.far=Math.max(0,ray.ray.origin.distanceTo(head)-.09);
+  const hit=ray.intersectObject(c.mesh,false)[0];c.clear=!hit;c.at=s.tick;c.head.copy(head);}
+ if(!c.clear){none();return;}const e={line:l,name:a.name,asset:a.asset,tint:a.tint,reachable:s.context?.id==='trade',x:(clip.x+1)*.5*size.width,y:(1-clip.y)*.5*size.height,w:size.width,h:size.height};for(const cb of cbs)cb(e);
+}

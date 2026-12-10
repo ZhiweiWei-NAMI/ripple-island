@@ -1,0 +1,146 @@
+[
+  {
+    "key": "moss-dew",
+    "PR": 36,
+    "commit": "5cd69d2c254ca9924e8411449fbd948c299564ea",
+    "blob": "fb46c935c496983f004c6e6f8aa4708d1e72e4d8",
+    "path": "src/islands/morning-moss/assets/items/moss-dew/icon.svg",
+    "license": "Apache-2.0"
+  },
+  {
+    "key": "moon-nacre",
+    "PR": 36,
+    "commit": "5cd69d2c254ca9924e8411449fbd948c299564ea",
+    "blob": "900bf0468247c9a77f8caf9badcfe08da3c0110c",
+    "path": "src/islands/moon-shell/assets/items/moon-nacre/icon.svg",
+    "license": "Apache-2.0"
+  },
+  {
+    "key": "purple-sound-crystal",
+    "PR": 34,
+    "commit": "a4bde960d222621312c5dfcbc2e2673a2f0f2aea",
+    "blob": "e798992c288bb32a9972d354777547daa9dbbd35",
+    "path": "src/islands/purple-bell/assets/items/purple-sound-crystal/icon.svg",
+    "license": "Apache-2.0"
+  },
+  {
+    "key": "maple-amber",
+    "PR": 34,
+    "commit": "a4bde960d222621312c5dfcbc2e2673a2f0f2aea",
+    "blob": "085f291c1fddc4408a92455341cbeb780e6766e3",
+    "path": "src/islands/red-maple/assets/items/maple-amber/icon.svg",
+    "license": "Apache-2.0"
+  },
+  {
+    "key": "wind-lantern-sand",
+    "PR": 50,
+    "commit": "9f978e87f0fd1495f72eb76aa06411c91238b8bb",
+    "blob": "9fded8f87221a936cb9a99ae5caa06da5424c508",
+    "path": "src/islands/wind-lantern/assets/items/wind-lantern-sand/icon.svg",
+    "license": "Apache-2.0"
+  },
+  {
+    "key": "ripple-crystal",
+    "PR": 50,
+    "commit": "9f978e87f0fd1495f72eb76aa06411c91238b8bb",
+    "blob": "ddd6ba877f98c58b763f2d6b1519eacee1b7080f",
+    "path": "src/content/shared/items/ripple-crystal/icon.svg",
+    "license": "Apache-2.0"
+  },
+  {
+    "key": "sea-salt-lemon-tea",
+    "PR": 51,
+    "commit": "513149a5d15f38cdd12ca7f407ea4b8813088fa8",
+    "blob": "4df534b4d881744a43c4986a8cf74597f3951781",
+    "path": "src/content/shared/items/sea-salt-lemon-tea/icon.svg",
+    "license": "Apache-2.0"
+  },
+  {
+    "key": "moss-seal",
+    "PR": 51,
+    "commit": "513149a5d15f38cdd12ca7f407ea4b8813088fa8",
+    "blob": "4972947a0da0749d935731376d8f382db53f08f8",
+    "path": "src/content/shared/items/moss-seal/icon.svg",
+    "license": "Apache-2.0"
+  },
+  {
+    "key": "moon-seal",
+    "PR": 52,
+    "commit": "d793c68d6b5105910b0a1f3c617544bffe5f4708",
+    "blob": "da2f7e6a1ebef45adf36754fabb836ce4fd3883b",
+    "path": "src/content/shared/items/moon-seal/icon.svg",
+    "license": "Apache-2.0"
+  },
+  {
+    "key": "bell-seal",
+    "PR": 52,
+    "commit": "d793c68d6b5105910b0a1f3c617544bffe5f4708",
+    "blob": "c4d8e527ea2a577a13abba0fd3afcc46f9051bf3",
+    "path": "src/content/shared/items/bell-seal/icon.svg",
+    "license": "Apache-2.0"
+  },
+  {
+    "key": "maple-seal",
+    "PR": 53,
+    "commit": "61d158898885a7b4e8b826172925fe4cf8c57913",
+    "blob": "11c18c0dc81d78619ee14831acd3afa26cbd8631",
+    "path": "src/content/shared/items/maple-seal/icon.svg",
+    "license": "Apache-2.0"
+  },
+  {
+    "key": "wind-seal",
+    "PR": 53,
+    "commit": "61d158898885a7b4e8b826172925fe4cf8c57913",
+    "blob": "32f2ea88bc01961ac9e9c42b62966b582e842080",
+    "path": "src/content/shared/items/wind-seal/icon.svg",
+    "license": "Apache-2.0"
+  },
+  {
+    "key": "frog-float",
+    "PR": 13,
+    "commit": "55a414017c275698fa56448a0760211947a4540a",
+    "blob": "73aad2e5f4e9e44b034f04bc07c1c5fe4d2e7a2a",
+    "path": "ZhiweiWei-NAMI/ripple-island/blob/55a414017c275698fa56448a0760211947a4540a/src/content/shared/items/frog-float/icon.svg",
+    "license": "Apache-2.0"
+  },
+  {
+    "key": "offkey-conch",
+    "PR": 15,
+    "commit": "25d5ae27bd507a28b891bc1c189b9c12fdf71f14",
+    "blob": "d87ec534d8ff1b846dc382c86e8694f3eb95c86b",
+    "path": "ZhiweiWei-NAMI/ripple-island/blob/25d5ae27bd507a28b891bc1c189b9c12fdf71f14/src/content/shared/items/offkey-conch/icon.svg",
+    "license": "Apache-2.0"
+  },
+  {
+    "key": "bell-honey-jar",
+    "PR": 15,
+    "commit": "25d5ae27bd507a28b891bc1c189b9c12fdf71f14",
+    "blob": "0926340bd8293ed639d3e450e74c532d520d44db",
+    "path": "ZhiweiWei-NAMI/ripple-island/blob/25d5ae27bd507a28b891bc1c189b9c12fdf71f14/src/content/shared/items/bell-honey-jar/icon.svg",
+    "license": "Apache-2.0"
+  },
+  {
+    "key": "flattened-red-pinwheel",
+    "PR": 33,
+    "commit": "0ed1dc4ecc5c087e187cede6e366c13e553b5a7d",
+    "blob": "56cf5da7f3d6925f42023cc14676467f44514fb7",
+    "path": "src/content/shared/items/flattened-red-pinwheel/icon.svg",
+    "license": "Apache-2.0"
+  },
+  {
+    "key": "sea-breeze-eyemask",
+    "PR": 33,
+    "commit": "0ed1dc4ecc5c087e187cede6e366c13e553b5a7d",
+    "blob": "72008a34384609c0951569f18b83ae27a1f02b93",
+    "path": "src/content/shared/items/sea-breeze-eyemask/icon.svg",
+    "license": "Apache-2.0"
+  },
+  {
+    "key": "weatherleaf-pendant",
+    "PR": 13,
+    "commit": "55a414017c275698fa56448a0760211947a4540a",
+    "blob": "768c55fdef0094039a3871936d3f24685cd564ce",
+    "path": "ZhiweiWei-NAMI/ripple-island/blob/55a414017c275698fa56448a0760211947a4540a/src/content/shared/items/weatherleaf-pendant/icon.svg",
+    "license": "Apache-2.0"
+  }
+]

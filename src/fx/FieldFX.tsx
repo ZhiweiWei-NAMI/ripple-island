@@ -78,14 +78,6 @@ function ribbon(batch:Batch,history:Trail[],tick:number,low:boolean){if(history.
  batch.quad(innerA,rail(a,k0,1.14),rail(b,k1,1.14),innerB,'#526363',.43*sm(k0),.60*sm(k1));
  if(!low&&i<keep.length-1&&k0<.65&&power>.42){batch.quad(rail(a,k0,1.67),rail(a,k0,1.86),rail(b,k1,1.86),rail(b,k1,1.67),'#d5dcca',.28*sm(k0),.37*sm(k1))}}
 }
-// Small camera-facing ink numerals stay over the one victim whose HP actually fell.
-// This uses the existing depth-tested triangle batch; no DOM label, sprite/font or extra draw.
-const nibDigits:Record<string,number[][]>={'-':[[.05,.48],[.59,.48]],'0':[[.51,1],[.14,.97],[.03,.72],[.07,.16],[.23,.02],[.51,.12],[.61,.35],[.60,.78],[.51,1]],'1':[[.07,.73],[.35,.98],[.31,.05]],'2':[[.02,.77],[.17,.97],[.46,.98],[.61,.77],[.55,.57],[.05,.08],[.59,.09]],'3':[[.04,.88],[.30,.99],[.55,.89],[.59,.69],[.28,.52],[.53,.44],[.60,.23],[.44,.06],[.13,.04],[.01,.13]],'4':[[.47,.02],[.53,.98],[.04,.36],[.65,.37]],'5':[[.57,.97],[.11,.95],[.06,.52],[.34,.58],[.54,.47],[.58,.26],[.44,.07],[.18,.02],[.02,.13]],'6':[[.52,.95],[.33,.99],[.11,.78],[.04,.40],[.12,.12],[.33,.02],[.55,.14],[.59,.36],[.45,.53],[.19,.54],[.05,.4]],'7':[[.03,.94],[.62,.95],[.21,.02]],'8':[[.30,.53],[.08,.69],[.09,.87],[.25,.98],[.48,.94],[.57,.77],[.44,.60],[.28,.53],[.07,.39],[.04,.21],[.18,.04],[.42,.04],[.57,.19],[.52,.39],[.30,.53]],'9':[[.12,.06],[.34,.03],[.56,.25],[.59,.67],[.51,.88],[.34,.99],[.12,.91],[.04,.70],[.15,.53],[.39,.51],[.57,.65]]};
-function landedInk(b:Batch,e:Feedback,age:number,target:{x:number,y:number,z:number,look?:string},axes:ReturnType<typeof cameraAxes>){
- if(!e.fieldCutDamage||age<0||age>=36)return;const {X,Y,N}=axes,k=.245,alpha=Math.min(1,(36-age)/9),d='-'+e.fieldCutDamage;
- const origin=V(target.x,target.y+(target.look==='moss-roller'?1.06:1.15),target.z).addScaledVector(X,.13+.09*Math.min(1,age/11)).addScaledVector(Y,.07+.19*Math.min(1,age/22));
- for(let j=0;j<d.length;j++){const g=nibDigits[d[j]];if(!g)continue;const v=(p:number[])=>origin.clone().addScaledVector(X,(.78*j+p[0])*k).addScaledVector(Y,k*p[1]);for(let n=1;n<g.length;n++){const a=v(g[n-1]),z=v(g[n]);beam(b,a,z,.058,'#524332',alpha,N);beam(b,a.clone().addScaledVector(N,.003),z.clone().addScaledVector(N,.003),.028,'#fff4c5',alpha,N);}}
-}
 function contact(batch:Batch,m:Mark,now:number,cam:T.Camera){const age=now-m.t;if(age<0||age>19)return;const e=m.e,k=e.kind,P=V(e.x,e.y,e.z),{X,Y,N}=cameraAxes(cam);const inward=e.source==='hero'&&e.target==='boss'&&(k==='hit'||k==='interrupt')?-1:1;const worldDir=V(inward*e.nx,0,inward*e.nz),forward=X.clone().multiplyScalar(worldDir.dot(X)).addScaledVector(Y,worldDir.dot(Y));if(forward.lengthSq()<.003)forward.copy(X);forward.normalize();const up=V().crossVectors(N,forward).normalize();// The geometric hit is a contact on a game collider, not the visible front of a
  // paper figure. Bias only along the camera ray to stop a coat/lamp hiding the
  // same projected anchor. Solid world surfaces still depth-test normally.
@@ -199,7 +191,7 @@ function createSystem(deviceLow:boolean){let low=deviceLow;const group=new T.Gro
     beam(ink,a,b,.058,'#556961',.90,V(0,1,0));beam(ink,a,b,.022,'#bdccab',.95,V(0,1,0));}}
   for(const m of marks){const e=m.e,k=e.kind,age=t-e.tick,pt=V(e.x,e.y,e.z),yaw=Math.atan2(e.nx,e.nz),r=e.radius??0;
    const occult=e.skillCoverMask??0,atFloor=occult?(x:number,z:number)=>exposed(e,{x,z},occult)?0:null:floorProbe;
-   if(e.fieldCutDamage){const target=s.boss?.id===e.targetId?s.boss:s.adds?.find(foe=>foe.id===e.targetId);if(target)landedInk(ink,e,age,target,axes);}
+
    if(m.robe)drawRobeWitness(ink,m.robe,age);else if(k==='blade-cover')inkCoverNib(ink,e,age);else if(k==='cover-crash')rollerContact(ink,e,age,s.events.some(v=>v.kind==='break'&&v.tick===e.tick&&v.targetId===e.sourceId),low);
    else if(k==='wind-start'){if(age>=0&&age<7&&ht&&tp&&p.phase==='attack'){const h=ht.getWorldPosition(V()),tip=tp.getWorldPosition(V()),a=h.clone().lerp(tip,.41),b=h.clone().lerp(tip,.72);beam(ink,a,b,.029,'#8bb7ae',(.24+.50*age/7),axes.N);}}
    else if(k==='wind-release'){const reach=e.distance??r,half=e.halfAngle??0;if(reach>0&&half>0)windCut(ink,pt,yaw,reach,half,age,low,occult?(a,d)=>clearReach(e,Math.sin(a),Math.cos(a),d,occult)>=d-.00001:undefined);}

@@ -1,3 +1,6 @@
+import { stampHealth } from './health-receipt.ts';
+import {trackWorldInteraction,trackFieldAward} from './pickup-receipt.ts';
+import { speakAtTrade,closeKeeperSpeech } from "./npc-dialogue.ts";
 import {skillRange,skillHalf,skillIntersects,intactMask,clearReach,exposed} from './player-reach.ts';
 import {advanceFieldCast,releaseFieldCast} from '../actors/fieldContactCast.ts';
 import {isMossPractice} from "./moss-field-cut.ts";
@@ -771,6 +774,9 @@ export class CampaignGame extends MossGame {
     put(p.id, label, detail, p);
   }
   interact() {
+    trackWorldInteraction(this.state,()=>this.commitWorldInteraction());
+  }
+  private commitWorldInteraction() {
     const s = this.state,
       j = s.journey;
     if (!j) {
@@ -837,6 +843,7 @@ export class CampaignGame extends MossGame {
     const p = this.candidate();
     if (!p) return;
     const id = j.island;
+    if(p.kind!=="trade") closeKeeperSpeech(s);
     switch (p.kind) {
       case "dock":
         this.sail();
@@ -868,6 +875,7 @@ export class CampaignGame extends MossGame {
       case "trade":
         if (outer(id)) {
           const t = exchange(j, id);
+          speakAtTrade(s,id,p,t,j.tradeStep);
           this.say(
             t
               ? "换到了「" + t + "」。"
@@ -1156,7 +1164,9 @@ export class CampaignGame extends MossGame {
       s.defeated = true;
       j.projectiles = [];
       if (mark(j, "field:" + id)) {
+        const before=j.crystals;
         j.crystals += 3;
+        trackFieldAward(s,before);
         this.emit("clear", "hero", "boss", b, 0.55);
         this.say("练习旗落下。涟漪晶 +3，西侧可返回主路。");
         this.saveRevision++;
@@ -1717,6 +1727,7 @@ export class CampaignGame extends MossGame {
     )
       return;
     this.harmTick = s.tick;
+    const healthBefore=h.hp;
     h.hp = Math.max(0, h.hp - this.received(n));
     h.hitFlash = 0.19;
     if (h.phase === "attack" || h.phase === "charge")
@@ -1724,6 +1735,7 @@ export class CampaignGame extends MossGame {
         src;
     phase(h, h.hp ? "hurt" : "dead", h.hp ? 16 : 54);
     const e = this.emit("hurt", "boss", "hero", at, contactY ?? 0.72, u);
+    stampHealth(e,healthBefore,h.hp,"hero");
     e.sourceId = src;
     this.saveRevision++;
   }
@@ -1731,7 +1743,9 @@ export class CampaignGame extends MossGame {
     const normal = unit(p.x - b.x, p.z - b.z),
       e = this.emit(kind, "hero", "boss", p, y, normal);
     e.targetId = b.id;
+    const healthBefore=b.hp;
     b.hp = Math.max(0, b.hp - n);
+    stampHealth(e,healthBefore,b.hp,b.id??"primary");
     b.hitFlash = 0.105;
     b.poseHold = 2;
     if (!b.hp) this.defeat(b);

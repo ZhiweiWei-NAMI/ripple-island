@@ -1,3 +1,4 @@
+import { stampHealth } from './health-receipt.ts';
 import {releaseFieldCast} from '../actors/fieldContactCast.ts';
 import {isMossPractice,startMossCut,mossFieldCut} from "./moss-field-cut.ts";
 import { firstCutContact } from "./cut-contact.ts";
@@ -509,12 +510,13 @@ export class MossGame implements Runtime {
     const h = this.state.hero;
     if (h.hp >= 100 || !this.tea || h.phase === "dead") return;
     this.tea--;
+    const healthBefore=h.hp;
     h.hp = Math.min(
       100,
       h.hp + 37 + (this.state.journey?.equipment.charm === 3 ? 6 : 0),
     );
     h.drinkTick = this.state.tick;
-    this.emit("drink", "hero", null, h, h.y + 0.97);
+    stampHealth(this.emit("drink", "hero", null, h, h.y + 0.97),healthBefore,h.hp,"hero");
     this.say("喝了口暖茶。生命恢复了。", 1.4);
     this.saveRevision++;
   }
@@ -686,6 +688,7 @@ export class MossGame implements Runtime {
           a.variant,
         );
         contactEvent.targetId = b.id;
+        stampHealth(contactEvent,hpBefore,b.hp,b.id??"primary");
         if(isMossPractice(s))contactEvent.fieldCutDamage=hpBefore-b.hp;
         if (b.hp <= 0) {
           this.defeat(b);
@@ -771,6 +774,7 @@ export class MossGame implements Runtime {
     }
     if (s.tick - this.harmTick < 28) return;
     this.harmTick = s.tick;
+    const healthBefore=h.hp;
     h.hp = Math.max(
       0,
       h.hp - this.received(c.kind === "slam" ? (wet(h) ? 14 : 24) : 17),
@@ -782,7 +786,7 @@ export class MossGame implements Runtime {
     phase(h, h.hp ? "hurt" : "dead", h.hp ? 17 : 54);
     this.hxz.x = u.x * 3.5;
     this.hxz.z = u.z * 3.5;
-    this.emit("hurt", "boss", "hero", point, 0.95, u, b.variant);
+    stampHealth(this.emit("hurt", "boss", "hero", point, 0.95, u, b.variant),healthBefore,h.hp,"hero");
     this.saveRevision++;
   }
   protected bossStep(b: Pawn, h: Pawn) {

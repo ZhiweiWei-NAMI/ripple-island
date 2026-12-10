@@ -7,6 +7,7 @@ const cache=new Map<string,NativeSkinSource>(),Y=new T.Vector3(0,1,0),Z=new T.Ve
 function fetchOwn(n:string){let s=cache.get(n);if(!s){s=JSON.parse(new TextDecoder().decode(unzlibSync(Uint8Array.from(atob(vendorPacks[n]),q=>q.charCodeAt(0))))) as NativeSkinSource;cache.set(n,s)}return s}
 type L={id:string,rig:PaperRig,pose:(v:number)=>void,tick:number,epoch:number,yaw:number,trade:number,given:number,cycle:number};
 export class StallKeepers{readonly group=new T.Group();private selected:L|null=null;
+ speakerAnchor():T.Object3D|null {const v=this.selected;return this.group.visible&&v?v.rig.named['moss.trader.'+v.id+'.gaze']??null:null;}
  constructor(){this.group.name='moss.native-traders';}
  dispose(){if(this.selected){this.group.remove(this.selected.rig.world);this.selected.rig.dispose();this.selected=null}}
  update(g:GameState){const j=g.journey,which=j&&j.region==='land'?who[j.island]:null;if(!which||!j){this.group.visible=false;return;}this.group.visible=true;

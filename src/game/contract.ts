@@ -113,7 +113,10 @@ export interface CombatCue {
   halfAngle: number;
   progress: number;
 }
+/** Signed, actual HP transaction. Do not infer an amount from move strength or a shared HUD total. */
+export type HealthReceipt = { before:number; after:number; owner:string };
 export interface Feedback {
+  health?:HealthReceipt;
   /** Real intact arena obstacles at the committed player cast; retained by its short-lived ink. */ skillCoverMask?:number;
   /** Actual health removed by a confirmed blade contact. Never emitted on a shield, cover or miss. */ fieldCutDamage?:number;
   chimeResult?: "progress" | "reset" | "complete" | "free";

@@ -1,3 +1,4 @@
+import { CombatReceipts } from "../presentation/CombatReceipts";
 import { QuestTrail } from "../presentation/QuestTrail";
 import { Canvas, useThree, useFrame } from "@react-three/fiber";
 import * as T from "three";
@@ -201,6 +202,7 @@ export function GameView({
       <QuestTrail runtime={g} />
       <MossActors runtime={g} />
       <FieldFX runtime={g} />
+      <CombatReceipts runtime={g} />
     </Canvas>
   );
 }

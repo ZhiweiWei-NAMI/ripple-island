@@ -1,0 +1,9 @@
+.pf-loot-receipt{position:absolute;z-index:8;top:calc(env(safe-area-inset-top,0px) + 12px);left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:9px;max-width:min(48vw,372px);padding:5px 10px 5px 8px;border:1px solid #e2bd7b;border-radius:7px 12px 8px 11px;background:#172d30f2;color:#fff5d9;box-shadow:0 2px 0 #3c4449b3;pointer-events:none;font:600 12px/1.2 system-ui,sans-serif;animation:pf-loot-in .19s ease-out both;}
+.pf-loot-label{flex:none;border-right:1px solid #bdab7d8f;padding-right:6px;color:#e9cd8e;font-size:10px;letter-spacing:.04em;}
+.pf-loot-piece{display:inline-flex;align-items:center;gap:3px;white-space:nowrap;}
+.pf-loot-piece svg{width:33px;height:33px;flex:none;display:inline-block;}
+.pf-loot-piece b{font:800 15px/1 system-ui,sans-serif;color:#ffe1a0;font-variant-numeric:tabular-nums;}
+@media(max-width:760px) and (orientation:landscape){.pf-loot-receipt{top:calc(env(safe-area-inset-top,0px) + 9px);gap:5px;padding:3px 6px;max-width:42vw;font-size:11px;}.pf-loot-piece svg{width:27px;height:27px;}.pf-loot-piece b{font-size:13px;}}
+@media(max-width:520px){.pf-loot-receipt{top:calc(env(safe-area-inset-top,0px) + 66px);max-width:87vw;}}
+@keyframes pf-loot-in{from{opacity:0;transform:translate(-50%,-6px)}to{opacity:1;transform:translate(-50%,0)}}
+@media(prefers-reduced-motion:reduce){.pf-loot-receipt{animation:none}}

@@ -90,6 +90,10 @@ for (const [dir, m] of Object.entries(lock.packages || {})) {
     );
   }
 }
+// Imported, unchanged artwork travels with the offline copy; node_modules/@dimforge/rapier3d-compat
+// already includes the full Apache-2.0 terms in this same embedded notice.
+const icons=JSON.parse(fs.readFileSync("src/content/shared/item-symbols/provenance.json","utf8"));
+notes.push("Ripple Islands inventory SVG artworks: Apache-2.0, unmodified originals.\n"+icons.map(a=>a.key+" — https://github.com/ZhiweiWei-NAMI/ripple-island/pull/"+a.PR+" @ "+a.commit+"; git blob "+a.blob).join("\n"));
 const esc = (t) =>
   t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 html = html.replace(
