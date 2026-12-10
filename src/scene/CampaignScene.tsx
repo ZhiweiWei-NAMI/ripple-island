@@ -12,7 +12,7 @@ import {MossCoveClasp} from './MossCoveClasp';
 import {PostcardBottle} from './PostcardBottle';
 import {MooringLine} from "./MooringLine";
 import {chimeBody} from '../islands/world-data/chime-layout';
-import {PurpleChimes} from './PurpleChimes';
+import {PurpleChimeInstallation as PurpleChimes} from './PurpleChimeImpact';
 import {WindVaneRay} from './WindVaneRay';
 import {MapleVineThreshold} from './MapleVineThreshold';
 import {tideGauge} from './tideGauge';

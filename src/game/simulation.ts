@@ -149,6 +149,7 @@ export function phase(
   a.progress = 0;
   a.variant = variant;
   if(a.normalCut!==undefined)a.normalCut=undefined;
+  if(a.chimeLift!==undefined)a.chimeLift=undefined;
   a.actionId++;
 }
 const dir = (yaw: number) => ({ x: Math.sin(yaw), z: Math.cos(yaw) }),
@@ -201,6 +202,7 @@ export class MossGame implements Runtime {
   protected regen = 0;
   protected vfall = 0;
   private cutAction = -1;
+  private cutWorld=false;
   private cutConfirmed=false;
   private localCutStep:NormalCutStep=0;
   private cutSeen=new Set<Pawn>();
@@ -648,7 +650,8 @@ export class MossGame implements Runtime {
       a.normalCut=normalCutStyle(j?.skills.includes("wind")?(j.windBeat??0):this.localCutStep);
       this.cutConfirmed=false;
       a.yaw = a.attackYaw;
-      this.cutAction=a.actionId;
+      this.cutAction=a.actionId;this.cutWorld=false;
+      a.chimeLift=this.worldGripLift(a);
       this.cutSeen.clear();this.cutCovers.clear();
       if (s.mode === "arena") {
         a.stamina -= 8;
@@ -660,6 +663,8 @@ export class MossGame implements Runtime {
       e.normalCut=a.normalCut;
     }
   }
+  protected worldGripLift(_a:Pawn):number|undefined{return undefined;}
+  protected worldSwordContact(_a:Pawn,_age:number):boolean{return false;}
   protected sword(a: Pawn) {
     const s=this.state,t=a.phaseT;
     if(a.phase!=="attack"||a.actionId!==this.cutAction||t<RULE.activeStart||t>RULE.activeEnd)return;
@@ -714,7 +719,9 @@ export class MossGame implements Runtime {
         else if(b.phase==="recover"&&b.phaseT>9&&!s.bell)b.phaseT=Math.max(b.phaseT,b.phaseDuration-24);
       }
     }
-    if(t===RULE.activeEnd&&!this.cutSeen.size&&!this.cutCovers.size){
+    // Run on the same committed ordinary action and the same active-step position as the other steel contacts.
+    if(!this.cutWorld)this.cutWorld=this.worldSwordContact(a,t);
+    if(t===RULE.activeEnd&&!this.cutWorld&&!this.cutSeen.size&&!this.cutCovers.size){
       const l=field?fieldBlade(a,t):ordinarySteel(a,t),tip=steelPoint(l,ORDINARY_CUT.radius);
       const e=this.emit("whiff","hero",null,tip,tip.y,dir(a.attackYaw),a.variant);
       e.bladeActionId=a.actionId;e.bladeHilt={x:l.x,y:l.y,z:l.z};e.normalCut=a.normalCut;

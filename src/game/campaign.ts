@@ -9,6 +9,7 @@ import { WIND_VISUAL_TICKS,windStrokeContact } from "./wind-contract.ts";
 import {advanceFieldCast,advancePaperKite,isPaperKiteField,releaseFieldCast,releasePaperKite} from '../actors/fieldContactCast.ts';
 import {isMossPractice} from "./moss-field-cut.ts";
 import {foldTouch, PURPLE_FOLD_WALL} from "../islands/world-data/purple-fold-wall.ts";
+import { chimeGripLift, sweepChime, type ChimeBladeContact } from "./chime-blade.ts";
 import { chimeContact, CHIME_BEATS, type ChimeResult } from "./chimes.ts";
 import { originalDeckPose, withinOriginalDeck } from "./deck-return.ts";
 import {skiffTarget,paySkiffTrim} from './skiff-drive.ts';
@@ -1130,12 +1131,18 @@ export class CampaignGame extends MossGame {
     );
     this.syncCtx();
   }
-  private ringChime(p:WorldSite, direct:boolean,result?:ChimeResult){
+  protected override worldGripLift(h:Pawn){return chimeGripLift(this.state,h);}
+  protected override worldSwordContact(h:Pawn,age:number){
+    const cut=sweepChime(this.state,h,age);if(!cut)return false;
+    this.solve(cut.site,"purple-bell",cut);this.saveRevision++;return true;
+  }
+  private ringChime(p:WorldSite, direct:boolean,result?:ChimeResult,cut?:ChimeBladeContact){
     const n=p.order;
     if(n!==1&&n!==2&&n!==3)return;
-    const h=this.state.hero, a=chimeContact(p,n,direct?h:undefined);
+    const h=this.state.hero, a=cut?.point??chimeContact(p,n,direct?h:undefined);
     const e=this.emit(direct?"chime-strike":"chime-recall",direct?"hero":"world","world",a,a.y,
       direct?unit(a.x-h.x,a.z-h.z):{x:0,z:1},n-1);
+    if(cut){e.bladeActionId=h.actionId;e.bladeContactAge=cut.age;e.bladeHilt=cut.hilt;e.normalCut=h.normalCut;}
     e.targetId=p.id;e.sourceId=direct?"hero":"echo-chamber";if(result)e.chimeResult=result;
   }
   private tickChimes(){
@@ -1155,22 +1162,22 @@ export class CampaignGame extends MossGame {
     const e=this.emit("chest-rope","world","world",at,groundHeight(id,at)+.42);
     e.sourceId="puzzle:"+id;e.targetId="chest:"+id;
   }
-  private solve(p: WorldSite, id: OuterId) {
+  private solve(p: WorldSite, id: OuterId,cut?:ChimeBladeContact) {
     const j = this.journey;
     if (id === "purple-bell") {
       const n=p.order;if(n!==1&&n!==2&&n!==3)return;
       const s=this.state,done=j.flags.includes("puzzle:"+id),want=(j.puzzles[id]||0)+1;
       this.chimeEcho=null; // Any real new strike takes immediate priority over the room echo.
-      if(done){this.ringChime(p,true,"free");this.say(p.label+"。钟门已开，仍可试音。",1.3);return;}
+      if(done){this.ringChime(p,true,"free",cut);this.say(p.label+"。钟门已开，仍可试音。",1.3);return;}
       if(n!==want){
         // A new low note can be the first note of the new phrase; no double-E tax.
         j.puzzles[id]=n===1?1:0;
-        this.ringChime(p,true,"reset");
+        this.ringChime(p,true,"reset",cut);
         this.chimeEcho={epoch:s.epoch,start:s.tick,next:0};
         this.say(n===1?"上一句断了。这声低钟可作开头。":"这一声没接上。停一下，听回廊唱的那一句。",2.1);
       }else{
         j.puzzles[id]=n;
-        this.ringChime(p,true,n===3?"complete":"progress");
+        this.ringChime(p,true,n===3?"complete":"progress",cut);
         if(n===3){if(mark(j,"puzzle:"+id))this.loosenedChest(id);this.say("第三声落下，纸匣的绳扣松开了。");}
         else this.say(n===1?"低钟先起，尾音正长。":"中钟接住了低音。",1.4);
       }

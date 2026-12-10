@@ -1,3 +1,4 @@
+import {CHIME_CAST,chimeEnergy,chimeSwing} from '../islands/world-data/chime-cast.ts';
 import {chimeBody} from '../islands/world-data/chime-layout.ts';
 import * as T from 'three';
 import {Paper,beam,drum,box,type Vec} from './paperGeometry.ts';
@@ -27,20 +28,27 @@ export function chimeRack(b:Paper){
 }
 function bronze(b:Paper,x:number,y:number,z:number,s:number){
  beam(b,[x,y+1.09*s,z],[x,y+.89*s,z],.017*s,.017*s,'#a89777');
- drum(b,x,z,[.40,.44,.51,.71,.84,.89].map(t=>y+t*s),[.32,.35,.28,.22,.12,.06].map(t=>t*s),[['#82765c','#8f8768'],['#d0b583'],['#7d806b','#919277'],['#b0a681'],['#baa981']],10);
+ const shellStart=b.p.length/3;
+ drum(b,x,z,CHIME_CAST.heights.map(t=>y+t*s),CHIME_CAST.radii.map(t=>t*s),[['#82765c','#8f8768'],['#d0b583'],['#7d806b','#919277'],['#b0a681'],['#baa981']],CHIME_CAST.sides,CHIME_CAST.seam);
+ return shellStart;
 }
 function tongue(b:Paper,x:number,y:number,z:number,s:number){beam(b,[x,y+.48*s,z],[x+.031*s,y+.32*s,z],.020*s,.036*s,'#675b56');}
-type Range={start:number,mid:number,end:number,x:number,y:number,z:number,size:number,id:string,root:number,prev:string};
+type Range={start:number,copper:number,heat:number,mid:number,end:number,x:number,y:number,z:number,size:number,id:string,root:number,prev:string};
 export function makeChimes(){
  const b=new Paper(),range:Range[]=[],id='purple-bell';
  for(const s of ARCHIPELAGO[id].sites.filter(v=>v.kind==='puzzle')){
   const frame=chimeBody(s,s.order as 1|2|3),size=frame.scale,y=frame.base,start=b.p.length/3;
-  bronze(b,frame.x,y,frame.z,size);const mid=b.p.length/3;tongue(b,frame.x,y,frame.z,size);
-  range.push({start,mid,end:b.p.length/3,x:frame.x,y,z:frame.z,size,id:s.id,root:frame.crown,prev:''});
+  const copper=bronze(b,frame.x,y,frame.z,size);const mid=b.p.length/3;tongue(b,frame.x,y,frame.z,size);
+  range.push({start,copper,heat:0,mid,end:b.p.length/3,x:frame.x,y,z:frame.z,size,id:s.id,root:frame.crown,prev:''});
  }
  const geom=b.geom();geom.name='Three original field chimes · one mesh, separate pivots';
  const p=geom.getAttribute('position') as T.BufferAttribute,n=geom.getAttribute('normal') as T.BufferAttribute;
  p.setUsage(T.DynamicDrawUsage);n.setUsage(T.DynamicDrawUsage);
+ // The exact impact star stays on the metal even when the child's head is in front.
+ // Real light also glances over that same solid shell, so the exposed shoulder/lip reads at 844px.
+ // Do not float a second star in front of the player, wire, rack or another instrument.
+ const color=geom.getAttribute('color') as T.BufferAttribute; color.setUsage(T.DynamicDrawUsage);
+ const original=(color.array as Float32Array).slice(),glint=new T.Color('#fff1ae');
  const ps=(p.array as Float32Array).slice(),ns=(n.array as Float32Array).slice();
  if(geom.boundingSphere)geom.boundingSphere.radius+=.33;
  // A label must respect all three *real copper bodies, including their separate actual tilt*, not only the currently selected E point.
@@ -57,10 +65,21 @@ export function makeChimes(){
   // give echo its own short decay so the next bell is not obscured by the previous one's third swing.
   const s=range[i],duration=recall?24:35,active=age>=0&&age<duration,key=active?age+':'+recall+':'+dir:'idle';
   if(key===s.prev)return false;s.prev=key;
-  const t=active?(age+.67):0,env=active?Math.pow(1-age/duration,recall?1.14:1.3):0,power=recall?Math.min(.84,.65/s.size):1;
-  const a=dir*power*env*.260*Math.sin(t*(.34-.035*s.size));
-  const c=-dir*power*env*.72*Math.sin(t*(.37+.017*s.size)+.19);
-  ax.set(.23,0,-.9732).normalize();rot.setFromAxisAngle(ax,a);inr.setFromAxisAngle(ax,c);
+  const heat=!recall&&age>=0&&age<8?(1-age/8)**1.45:0;
+  if(s.heat!==heat){
+   s.heat=heat;
+   for(let k=s.copper;k<s.mid;k++){
+    const j=k*3,h=(ps[j+1]-s.y)/s.size;
+    // Facets stay distinct. Rolled lip and exposed shoulder catch more than the cut-in band.
+    const w=heat*(h>.68||h<.49?.94:.62);
+    color.setXYZ(k,original[j]+(glint.r-original[j])*w,original[j+1]+(glint.g-original[j+1])*w,original[j+2]+(glint.b-original[j+2])*w);
+   }
+   color.addUpdateRange(s.copper*3,(s.mid-s.copper)*3);color.needsUpdate=true;
+  }
+  const t=active?(age+.67):0,energy=chimeEnergy(s.size,age,recall,dir);
+  const a=chimeSwing(s.size,age,energy);
+  const c=-energy*.72*Math.sin(t*(.37+.017*s.size)+.19);
+  ax.set(...CHIME_CAST.axis).normalize();rot.setFromAxisAngle(ax,a);inr.setFromAxisAngle(ax,c);
   pivot.set(s.x,s.root,s.z);cone.set(s.x,s.y+.72*s.size,s.z);
   for(let k=s.start;k<s.end;k++){
    const j=k*3;

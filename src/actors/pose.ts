@@ -1,6 +1,6 @@
 import {thermalLift} from "../scene/thermalLift.ts";
 import { hasGroundSprint } from "../game/sprint-observation.ts";
-import {ordinaryBladeYaw,ordinarySteel} from "../game/ordinary-geometry.ts";
+import {ordinaryBladeYaw,ordinarySteel,ordinaryGrip,raisedGrip} from "../game/ordinary-geometry.ts";
 import {PLAYER_REACH} from '../game/player-reach.ts';
 import {fieldBlade,fieldGrip,fieldPitch} from '../game/moss-field-cut.ts';
 import * as T from 'three';
@@ -200,6 +200,15 @@ export class CourierPose{
    this.heldEvent=id;this.heldYaw=this.yaw;if(ev)hitAge=cl((ev.bladeActionId===a.actionId&&ev.bladeContactAge!==undefined?ev.bladeContactAge:a.phaseT-(S.tick-ev.tick))/Math.max(1,a.phaseDuration));
    if(a.normalCut==='cleave'&&ev?.tick===S.tick&&ev.bladeActionId===a.actionId)contactHilt=ev.bladeHilt;
   }else this.heldEvent=-1;
+  // An ordinary blade can meet the bronze on a substep between two integer poses.
+  // Present that exact steel and hilt on the strike's own frame, not a shifted next pose.
+  let bronzeGrip:typeof contactHilt;
+  if(v==='attack'&&a.normalCut&&S.journey?.island==='purple-bell'&&S.journey.region==='land'){
+   for(let i=S.events.length-1;i>=0;i--){const e=S.events[i];if(e.tick!==S.tick)break;
+    if(e.epoch===S.epoch&&e.kind==='chime-strike'&&e.bladeActionId===a.actionId&&e.bladeContactAge!==undefined){
+     hitAge=e.bladeContactAge/a.phaseDuration;bronzeGrip=contactHilt=e.bladeHilt;break;}
+   }
+  }
   const inAir=glide||!helm&&!a.grounded&&a.y>.045&&v!=='dodge'&&v!=='dead';this.airMix=le(this.airMix,inAir?1:0,1-Math.exp(-dt*(inAir?13:21)));
   if((was==='dodge'&&v!=='dodge'||this.airborne&&!inAir||disembark))for(const s of sides){const f=this.ft[s];f.mode='plant';f.lift=0;f.pitch=0;f.p.copy(this.neutral(a,s));f.yaw=this.yaw;f.serial++}
   // Bench is real geometry with seat top y=.385 and front edge z=-.015. The actor root
@@ -335,7 +344,8 @@ export class CourierPose{
    // Solve the elbow to an attached wrist offset; never relocate the sword independently to chase an enemy.
    const target=localToWorld(r,hand),pole=new T.Vector3(-.96,-.27,-.03).applyAxisAngle(Y,this.yaw);
    const palmQ=qy(a.attackYaw+sg*(age-8)*.112).multiply(qx(-.38)).multiply(new T.Quaternion().setFromAxisAngle(ONE,sg*.12));
-   const desiredGrip=new T.Vector3(a.x+.26*Math.sin(a.attackYaw),a.y+(a.cutPitch===undefined?1.038-.012*sm((age-7)/4):fieldGrip(age)),a.z+.26*Math.cos(a.attackYaw));
+   const desiredGrip=new T.Vector3(a.x+.26*Math.sin(a.attackYaw),a.y+(a.cutPitch===undefined?ordinaryGrip(age)+raisedGrip(a,age):fieldGrip(age)),a.z+.26*Math.cos(a.attackYaw));
+   if(bronzeGrip)desiredGrip.set(bronzeGrip.x,bronzeGrip.y,bronzeGrip.z);
    const wristOffset=v3(r.station.blade).sub(v3(r.station.handR)).multiplyScalar(HERO_SCALE).applyQuaternion(palmQ);
    target.lerp(desiredGrip.sub(wristOffset),reg); chain(r,'arm'+s,'elbow'+s,'hand'+s,target,pole);
    if(reg>.0001)forceQ(r.b.handR,worldq(r.b.handR).slerp(palmQ,reg));

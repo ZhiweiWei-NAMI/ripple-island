@@ -90,6 +90,8 @@ export interface Pawn extends V2 {
   foeArmor?: FoeArmor;
   /** Set only for the currently committed ordinary attack (never held heavy). */
   normalCut?:NormalCutStyle;
+  /** Small lifted grip (metres) for a committed foot-cut facing real suspended bronze; never adds reach. */
+  chimeLift?:number;
   /** Locked ordinary-swing elevation (degrees) only in the two-foe Morning practice. */ cutPitch?: number;
   drinkTick?: number;
   id?: string;

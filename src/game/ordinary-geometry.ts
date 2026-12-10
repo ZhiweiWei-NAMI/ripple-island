@@ -21,6 +21,7 @@ export const ordinaryInFront=(h:Pawn,to:V2)=>{
 const smooth=(x:number)=>{const u=Math.min(1,Math.max(0,x));return u*u*(3-2*u);};
 export const stableTilt=(age:number)=>age<=8?6-3*smooth((age-6)/2):3+smooth((age-8)/3);
 export const ordinaryGrip=(age:number)=>1.038-.012*smooth((age-7)/4);
+export const raisedGrip=(h:Pawn,age:number)=> (h.chimeLift??0)*smooth((age-2)/4)*smooth((17-age)/6);
 export type SteelRay={x:number;y:number;z:number;dx:number;dy:number;dz:number};
 export type SteelCover=V2&{id:string;r:number;h:number};
 export type SteelContact=V2&{y:number;nx:number;nz:number;span:number};
@@ -75,7 +76,7 @@ const fallGripTurn=course([[0,-1.48],[2,-1.08],[4,-.72],[5,-.31],[6,0],[11,0],
 const fallFieldGrip=course([[0,.058],[2,.190],[4,.125],[5,.058],[6,0],[9,0],[10,-.071],[11,-.110],[12,-.14],[14,-.156],[16,-.17],[20,-.072],[24,-.22]]);
 const fallFieldPitch=course([[0,55],[2,82],[3,70],[4,51],[5,20],[6,0],[9,0],[10,-2.8],[11,-4.5],[12,-7],[14,-8],[16,-5],[20,24],[24,54]]);
 
-export function ordinarySteel(h:Pawn,age:number,grip=ordinaryGrip(age),pitch=stableTilt(age),field=false):SteelRay {
+export function ordinarySteel(h:Pawn,age:number,grip=ordinaryGrip(age)+raisedGrip(h,age),pitch=stableTilt(age),field=false):SteelRay {
  const a=h.attackYaw,hilt=ORDINARY_CUT.hilt;
  if(h.normalCut==='rising'||h.normalCut==='cleave'){
   const down=h.normalCut==='cleave';
