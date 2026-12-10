@@ -1,31 +1,52 @@
 {
   "schema": "ripple.asset-manifest.v1",
   "id": "resonance-pillar",
-  "assetCode": "A083",
-  "codeTag": "E19",
-  "displayName": "共振柱",
+  "code": "A083-E19",
+  "displayName": "紫钟共振柱",
   "island": "purple-bell",
-  "category": "environment-mechanism",
-  "owner": "task-42",
-  "license": "Apache-2.0",
-  "sourceUrl": "src/islands/purple-bell/assets/environment/resonance-pillar",
-  "verificationStatus": "webgl2-headless-verified",
-  "triangles": 456,
-  "bones": 4,
-  "materials": 2,
-  "meshes": 4,
-  "drawCalls": 8,
-  "runtimeBytes": 15587,
+  "category": "environment",
+  "owner": "gemini-task-42",
+  "license": "Apache-2.0 (100% original procedural TypeScript/Three.js geometry; zero external textures, meshes, or reference pixels embedded)",
+  "sourceUrl": "https://github.com/ZhiweiWei-NAMI/ripple-island/tree/main/src/islands/purple-bell/assets/environment/resonance-pillar",
+  "designReferences": [
+    "docs/asset-assignments-65-zh.md#task-42-A083",
+    "docs/webgl-asset-production-zh.md",
+    "docs/world-plans/purple-bell-interior.design.json#pillar-group",
+    "assets/concept/05-six-location-studies.png (top-right purple-bell dungeon octagonal stone pillar study; not embedded)"
+  ],
+  "verificationStatus": "verified-headless-webgl2-swiftshader-single-skinnedmesh",
+  "triangles": 880,
+  "bones": 11,
+  "materials": 3,
+  "meshes": 1,
+  "drawCalls": 3,
+  "runtimeBytes": 22803,
   "states": [
     "dormant",
-    "primed",
-    "resonating"
+    "resonating",
+    "damped"
+  ],
+  "clips": [
+    "dormant",
+    "resonating",
+    "damped"
   ],
   "sockets": [
     "ground",
-    "pillarBase",
-    "resonanceCore",
-    "waveEmitFront",
-    "capitalTop"
-  ]
+    "plinthRim",
+    "fluteCenter",
+    "crystalCore",
+    "crownTip",
+    "waveOrigin"
+  ],
+  "navigationProxy": {
+    "shape": "cylinder",
+    "radius": 0.48,
+    "height": 1.85,
+    "passable": false
+  },
+  "boundaryNotes": {
+    "motion": "Single-SkinnedMesh 11-bone smoky-purple octagonal origami resonance pillar (height 1.85m) with wide stepped stone plinth (#5D516B), smoky-purple octagonal column (#7C6A8B/#9281A0) featuring cardinal acoustic flutes and warm-white (#FAF6EE) cut-edge relief ribs, copper-gold hoop collars (#D0B276), openwork stone lantern niche housing a levitating purple-cyan/warm-gold octahedral sound crystal core with gyroscopic halo, and dual concentric base harmonic wave rings.",
+    "combatSeparation": "Zero root displacement, zero combat damage or hitbox logic, and explicit cylinder navigation proxy (r = 0.48 m, h = 1.85 m); telegraph and hit-flash uniforms default to 0 and are strictly engine-driven."
+  }
 }

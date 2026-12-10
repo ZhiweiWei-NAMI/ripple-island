@@ -1,155 +1,148 @@
 {
-  "schema": "ripple.webgl-environment-asset.v1",
+  "schema": "ripple.environment-asset.v1",
   "id": "resonance-pillar",
-  "assetCode": "A083",
-  "codeTag": "E19",
-  "displayName": "共振柱",
+  "code": "A083-E19",
+  "displayName": "紫钟共振柱",
   "island": "purple-bell",
-  "category": "environment-mechanism",
+  "category": "environment",
   "coordinateSystem": {
     "up": "+Y",
     "forward": "+Z",
     "right": "+X",
-    "groundY": 0.0,
-    "unit": "meters"
+    "groundY": 0,
+    "unit": "meter"
   },
   "palette": {
+    "plinthStone": "#5D516B",
+    "plinthShadow": "#483E54",
+    "shaftPurple": "#7C6A8B",
+    "shaftLight": "#9281A0",
+    "fluteRecess": "#4E415B",
+    "copperGold": "#D0B276",
+    "copperShadow": "#A8894E",
     "paperWhiteEdge": "#FAF6EE",
-    "plinthDeepPurple": "#544461",
-    "plinthMidPurple": "#685578",
-    "shaftLightPurple": "#9380A3",
-    "shaftMidPurple": "#7C688A",
-    "shaftShadePurple": "#625071",
-    "bronzeClaspBright": "#E2B76B",
-    "bronzeClaspDark": "#B58842",
-    "grooveDormant": "#43354F",
-    "grooveResonantGold": "#FFD479",
-    "grooveResonantCyan": "#7FE3DF",
-    "telegraphRim": "#FF8826",
-    "hitFlashTint": "#FFFDF7"
+    "crystalViolet": "#7D62DF",
+    "crystalCyan": "#56D4E4",
+    "crystalWarmGold": "#FFD598",
+    "dormantTint": "#6B5E7A",
+    "telegraphRim": "#F28C38",
+    "hitFlashTint": "#FFFDF8"
   },
   "proportions": {
-    "totalHeight": 1.98,
-    "plinthOuterRadius": 0.44,
-    "plinthLowerHeight": 0.16,
-    "plinthUpperRadius": 0.36,
-    "plinthUpperHeight": 0.14,
-    "shaftRadius": 0.27,
-    "shaftHeight": 1.32,
-    "collarRadius": 0.325,
-    "collarHeight": 0.1,
-    "capitalLowerRadius": 0.37,
-    "capitalUpperRadius": 0.43,
-    "capitalHeight": 0.34,
+    "totalHeight": 1.85,
+    "colliderRadius": 0.48,
+    "plinthOuterRadius": 0.46,
+    "plinthLowerHeight": 0.14,
+    "plinthUpperRadius": 0.37,
+    "plinthUpperHeight": 0.29,
+    "shaftBaseRadius": 0.275,
+    "shaftTopRadius": 0.252,
+    "shaftBottomY": 0.33,
+    "shaftTopY": 1.18,
+    "nicheFloorY": 1.27,
+    "nicheRoofY": 1.64,
+    "crownPeakY": 1.79,
+    "finialTipY": 1.85,
     "paperEdgeThickness": 0.016
   },
-  "bones": [
-    {
-      "name": "root_ground",
-      "parent": null,
-      "position": [
-        0.0,
-        0.0,
-        0.0
-      ]
+  "navigation": {
+    "passable": false,
+    "collider": {
+      "id": "resonance-pillar-cylinder",
+      "shape": "cylinder",
+      "center": [0, 0, 0],
+      "radius": 0.48,
+      "height": 1.85
     },
-    {
-      "name": "shaft_body",
-      "parent": "root_ground",
-      "position": [
-        0.0,
-        0.3,
-        0.0
-      ]
-    },
-    {
-      "name": "collar_ring",
-      "parent": "shaft_body",
-      "position": [
-        0.0,
-        0.96,
-        0.0
-      ]
-    },
-    {
-      "name": "capital_crown",
-      "parent": "shaft_body",
-      "position": [
-        0.0,
-        1.32,
-        0.0
-      ]
+    "walkableCorridor": {
+      "innerBlockedRadius": 0.48,
+      "outerSafeRadius": 1.32,
+      "minCorridorWidth": 0.96
     }
+  },
+  "bones": [
+    { "name": "root_ground", "parent": null, "position": [0, 0, 0] },
+    { "name": "pillar_base", "parent": "root_ground", "position": [0, 0, 0] },
+    { "name": "pillar_shaft", "parent": "pillar_base", "position": [0, 0.33, 0] },
+    { "name": "flute_pulse", "parent": "pillar_shaft", "position": [0, 0.42, 0] },
+    { "name": "damper_collar_low", "parent": "pillar_shaft", "position": [0, 0.39, 0] },
+    { "name": "damper_collar_high", "parent": "pillar_shaft", "position": [0, 0.8, 0] },
+    { "name": "alcove_crown", "parent": "pillar_shaft", "position": [0, 0.85, 0] },
+    { "name": "crystal_core", "parent": "alcove_crown", "position": [0, 0.28, 0] },
+    { "name": "crystal_halo", "parent": "alcove_crown", "position": [0, 0.28, 0] },
+    { "name": "wave_ring_inner", "parent": "root_ground", "position": [0, 0.032, 0] },
+    { "name": "wave_ring_outer", "parent": "root_ground", "position": [0, 0.018, 0] }
   ],
   "sockets": {
     "ground": {
       "bone": "root_ground",
-      "offset": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "purpose": "地面安放接触原点"
+      "offset": [0, 0, 0],
+      "purpose": "地面锚点与导航圆柱底座中心"
     },
-    "pillarBase": {
-      "bone": "root_ground",
-      "offset": [
-        0.0,
-        0.3,
-        0.0
-      ],
-      "purpose": "柱础上沿锚点"
+    "plinthRim": {
+      "bone": "pillar_base",
+      "offset": [0, 0.14, 0.46],
+      "purpose": "宽阶梯石础正面边缘锚点"
     },
-    "resonanceCore": {
-      "bone": "collar_ring",
-      "offset": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "purpose": "音叉共鸣核心挂点"
+    "fluteCenter": {
+      "bone": "flute_pulse",
+      "offset": [0, 0, 0.27],
+      "purpose": "柱身竖向音槽发光与声波特效挂点"
     },
-    "waveEmitFront": {
-      "bone": "collar_ring",
-      "offset": [
-        0.0,
-        0.0,
-        0.33
-      ],
-      "purpose": "正面音波反馈发射点"
+    "crystalCore": {
+      "bone": "crystal_core",
+      "offset": [0, 0, 0],
+      "purpose": "柱顶镂空石龛悬浮音晶核心挂点"
     },
-    "capitalTop": {
-      "bone": "capital_crown",
-      "offset": [
-        0.0,
-        0.34,
-        0.0
-      ],
-      "purpose": "柱头顶面承重/过梁锚点"
+    "crownTip": {
+      "bone": "alcove_crown",
+      "offset": [0, 0.67, 0],
+      "purpose": "柱顶铜金宝顶最高点 (1.85m)"
+    },
+    "waveOrigin": {
+      "bone": "wave_ring_outer",
+      "offset": [0, 0, 0],
+      "purpose": "底座谐振波环扩散中心"
     }
   },
   "states": {
     "dormant": {
-      "resonance": 0.0,
-      "vibrationAmp": 0.0,
-      "vibrationHz": 0.0
-    },
-    "primed": {
-      "resonance": 0.42,
-      "vibrationAmp": 0.004,
-      "vibrationHz": 5.5
+      "crystalOffsetY": -0.052,
+      "crystalScale": 0.9,
+      "crystalSpinSpeed": 0.18,
+      "haloTiltRad": 0.14,
+      "fluteScaleY": 0.92,
+      "waveInnerScale": 0.84,
+      "waveOuterScale": 0.8,
+      "emissiveIntensity": 0.09,
+      "emissiveColor": "#5A4C76"
     },
     "resonating": {
-      "resonance": 1.0,
-      "vibrationAmp": 0.011,
-      "vibrationHz": 9.0
+      "crystalOffsetY": 0.02,
+      "crystalBobAmp": 0.032,
+      "crystalBobHz": 0.85,
+      "crystalScale": 1.12,
+      "crystalSpinSpeed": 1.85,
+      "haloTiltRad": 0.46,
+      "flutePulseAmp": 0.08,
+      "flutePulseHz": 1.7,
+      "waveInnerScale": 1.08,
+      "waveOuterScale": 1.22,
+      "wavePulseAmp": 0.12,
+      "emissiveIntensity": 0.66,
+      "emissiveColor": "#F4BE62"
+    },
+    "damped": {
+      "crystalOffsetY": -0.022,
+      "crystalTiltRad": 0.34,
+      "crystalScale": 0.95,
+      "crystalSpinSpeed": 0.35,
+      "haloTiltRad": -0.28,
+      "collarClampScale": 0.965,
+      "waveInnerScale": 0.92,
+      "waveOuterScale": 0.9,
+      "emissiveIntensity": 0.3,
+      "emissiveColor": "#58C8DA"
     }
-  },
-  "navigationProxy": {
-    "shape": "octagon-cylinder",
-    "passable": false,
-    "blocksLineOfSight": true,
-    "radius": 0.45,
-    "height": 1.98
   }
 }

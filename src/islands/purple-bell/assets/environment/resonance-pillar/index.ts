@@ -1,18 +1,17 @@
+import manifestJson from './manifest.json';
+
 export {
-  COMPASS_YAW_RAD,
   ResonancePillarProp,
   createResonancePillarProp,
-  type CompassDirection8,
-  type DeepPartial,
-  type PillarNavigationProxy,
-  type PropBudgetStats,
+  assetSpec,
   type ResonancePillarAssetSpec,
   type ResonancePillarBoneName,
+  type ResonancePillarNavigationProxy,
   type ResonancePillarSocketName,
-  type ResonancePillarStateName,
+  type ResonancePillarState,
+  type PropBudgetStats,
+  type PropFootCollider,
   type SurfaceFeedbackState
 } from './ResonancePillarProp';
-import assetSpec from './asset.json';
-import manifest from './manifest.json';
 
-export { assetSpec, manifest };
+export const manifest = manifestJson;

@@ -1,49 +1,33 @@
 import * as THREE from 'three';
 import assetSpecJson from './asset.json';
 
-export type ResonancePillarStateName = 'dormant' | 'primed' | 'resonating';
-export type CompassDirection8 = 'S' | 'SE' | 'E' | 'NE' | 'N' | 'NW' | 'W' | 'SW';
+export type ResonancePillarState = 'dormant' | 'resonating' | 'damped';
 
 export type ResonancePillarBoneName =
   | 'root_ground'
-  | 'shaft_body'
-  | 'collar_ring'
-  | 'capital_crown';
+  | 'pillar_base'
+  | 'pillar_shaft'
+  | 'flute_pulse'
+  | 'damper_collar_low'
+  | 'damper_collar_high'
+  | 'alcove_crown'
+  | 'crystal_core'
+  | 'crystal_halo'
+  | 'wave_ring_inner'
+  | 'wave_ring_outer';
 
 export type ResonancePillarSocketName =
   | 'ground'
-  | 'pillarBase'
-  | 'resonanceCore'
-  | 'waveEmitFront'
-  | 'capitalTop';
-
-export interface ResonancePillarBoneDef {
-  name: ResonancePillarBoneName;
-  parent: ResonancePillarBoneName | null;
-  position: [number, number, number];
-}
-
-export interface ResonancePillarSocketDef {
-  bone: ResonancePillarBoneName;
-  offset: [number, number, number];
-  purpose: string;
-}
-
-export interface PillarNavigationProxy {
-  shape: 'octagon-cylinder';
-  passable: boolean;
-  blocksLineOfSight: boolean;
-  radius: number;
-  height: number;
-  activeState: ResonancePillarStateName;
-  resonanceWeight: number;
-}
+  | 'plinthRim'
+  | 'fluteCenter'
+  | 'crystalCore'
+  | 'crownTip'
+  | 'waveOrigin';
 
 export interface ResonancePillarAssetSpec {
   schema: string;
   id: string;
-  assetCode: string;
-  codeTag: string;
+  code: string;
   displayName: string;
   island: string;
   category: string;
@@ -57,51 +41,116 @@ export interface ResonancePillarAssetSpec {
   palette: Record<string, string>;
   proportions: {
     totalHeight: number;
+    colliderRadius: number;
     plinthOuterRadius: number;
     plinthLowerHeight: number;
     plinthUpperRadius: number;
     plinthUpperHeight: number;
-    shaftRadius: number;
-    shaftHeight: number;
-    collarRadius: number;
-    collarHeight: number;
-    capitalLowerRadius: number;
-    capitalUpperRadius: number;
-    capitalHeight: number;
+    shaftBaseRadius: number;
+    shaftTopRadius: number;
+    shaftBottomY: number;
+    shaftTopY: number;
+    nicheFloorY: number;
+    nicheRoofY: number;
+    crownPeakY: number;
+    finialTipY: number;
     paperEdgeThickness: number;
   };
-  bones: ResonancePillarBoneDef[];
-  sockets: Record<ResonancePillarSocketName, ResonancePillarSocketDef>;
-  states: Record<
-    ResonancePillarStateName,
+  navigation: {
+    passable: boolean;
+    collider: {
+      id: string;
+      shape: 'cylinder';
+      center: [number, number, number];
+      radius: number;
+      height: number;
+    };
+    walkableCorridor: {
+      innerBlockedRadius: number;
+      outerSafeRadius: number;
+      minCorridorWidth: number;
+    };
+  };
+  bones: Array<{
+    name: ResonancePillarBoneName;
+    parent: ResonancePillarBoneName | null;
+    position: [number, number, number];
+  }>;
+  sockets: Record<
+    ResonancePillarSocketName,
     {
-      resonance: number;
-      vibrationAmp: number;
-      vibrationHz: number;
+      bone: ResonancePillarBoneName;
+      offset: [number, number, number];
+      purpose: string;
     }
   >;
-  navigationProxy: {
-    shape: 'octagon-cylinder';
-    passable: boolean;
-    blocksLineOfSight: boolean;
-    radius: number;
-    height: number;
+  states: {
+    dormant: {
+      crystalOffsetY: number;
+      crystalScale: number;
+      crystalSpinSpeed: number;
+      haloTiltRad: number;
+      fluteScaleY: number;
+      waveInnerScale: number;
+      waveOuterScale: number;
+      emissiveIntensity: number;
+      emissiveColor: string;
+    };
+    resonating: {
+      crystalOffsetY: number;
+      crystalBobAmp: number;
+      crystalBobHz: number;
+      crystalScale: number;
+      crystalSpinSpeed: number;
+      haloTiltRad: number;
+      flutePulseAmp: number;
+      flutePulseHz: number;
+      waveInnerScale: number;
+      waveOuterScale: number;
+      wavePulseAmp: number;
+      emissiveIntensity: number;
+      emissiveColor: string;
+    };
+    damped: {
+      crystalOffsetY: number;
+      crystalTiltRad: number;
+      crystalScale: number;
+      crystalSpinSpeed: number;
+      haloTiltRad: number;
+      collarClampScale: number;
+      waveInnerScale: number;
+      waveOuterScale: number;
+      emissiveIntensity: number;
+      emissiveColor: string;
+    };
   };
 }
-
-export type DeepPartial<T> = {
-  [K in keyof T]?: T[K] extends Array<infer U>
-    ? Array<DeepPartial<U>>
-    : T[K] extends ReadonlyArray<infer U>
-      ? ReadonlyArray<DeepPartial<U>>
-      : T[K] extends object
-        ? DeepPartial<T[K]>
-        : T[K];
-};
 
 export interface SurfaceFeedbackState {
   telegraph?: number;
   hitFlash?: number;
+}
+
+export interface PropFootCollider {
+  id: string;
+  shape: 'cylinder';
+  center: [number, number, number];
+  radius: number;
+  height: number;
+  r: number;
+  h: number;
+}
+
+export interface ResonancePillarNavigationProxy {
+  state: ResonancePillarState;
+  passable: boolean;
+  footColliders: PropFootCollider[];
+  walkableCorridor: {
+    innerBlockedRadius: number;
+    outerSafeRadius: number;
+    minCorridorWidth: number;
+    activeWaveVisualRadius: number;
+  };
 }
 
 export interface PropBudgetStats {
@@ -109,322 +158,170 @@ export interface PropBudgetStats {
   bones: number;
   materials: number;
   meshes: number;
-  drawCalls: number;
 }
 
-export const COMPASS_YAW_RAD: Record<CompassDirection8, number> = {
-  S: 0,
-  SE: Math.PI * 0.25,
-  E: Math.PI * 0.5,
-  NE: Math.PI * 0.75,
-  N: Math.PI,
-  NW: -Math.PI * 0.75,
-  W: -Math.PI * 0.5,
-  SW: -Math.PI * 0.25
-};
-
-const DEFAULT_SPEC = assetSpecJson as unknown as ResonancePillarAssetSpec;
-
-interface PillarUniforms {
+interface SurfaceUniforms {
   uTelegraph: { value: number };
   uHitFlash: { value: number };
-  uResonance: { value: number };
   uTelegraphColor: { value: THREE.Color };
   uHitFlashColor: { value: THREE.Color };
-  uResonantGold: { value: THREE.Color };
-  uResonantCyan: { value: THREE.Color };
 }
 
-function isPlainRecord(v: unknown): v is Record<string, unknown> {
-  return typeof v === 'object' && v !== null && !Array.isArray(v);
+type MatSlot = 0 | 1 | 2;
+
+interface SkinBucket {
+  pos: number[];
+  norm: number[];
+  col: number[];
+  si: number[];
+  sw: number[];
 }
 
-function deepMergeValue<T>(base: T, override: unknown): T {
-  if (override === undefined || override === null) {
-    if (Array.isArray(base)) {
-      return base.map((el) => deepMergeValue(el, undefined)) as unknown as T;
-    }
-    if (isPlainRecord(base)) {
-      const out: Record<string, unknown> = {};
-      for (const k of Object.keys(base)) out[k] = deepMergeValue(base[k], undefined);
-      return out as T;
-    }
-    return base;
+export const assetSpec = assetSpecJson as unknown as ResonancePillarAssetSpec;
+
+function createPaperMaterial(
+  uniforms: SurfaceUniforms,
+  opts: {
+    name: string;
+    flatShading: boolean;
+    roughness: number;
+    metalness?: number;
+    emissiveHex?: string;
+    emissiveIntensity?: number;
   }
-  if (Array.isArray(base)) {
-    if (!Array.isArray(override)) return base.map((el) => deepMergeValue(el, undefined)) as unknown as T;
-    return base.map((el, i) => (i < override.length ? deepMergeValue(el, override[i]) : deepMergeValue(el, undefined))) as unknown as T;
-  }
-  if (isPlainRecord(base)) {
-    if (!isPlainRecord(override)) return deepMergeValue(base, undefined);
-    const out: Record<string, unknown> = {};
-    for (const k of new Set([...Object.keys(base), ...Object.keys(override)])) {
-      if (k in base) out[k] = deepMergeValue(base[k], override[k]);
-      else if (override[k] !== undefined) out[k] = override[k];
-    }
-    return out as T;
-  }
-  return (typeof override === typeof base && !Number.isNaN(override) ? override : base) as T;
-}
-
-class PapercraftBuilder {
-  private surfPos: number[] = [];
-  private surfCol: number[] = [];
-  private surfResMask: number[] = [];
-  private edgePos: number[] = [];
-  private edgeCol: number[] = [];
-  private edgeResMask: number[] = [];
-
-  public addTri(
-    a: [number, number, number],
-    b: [number, number, number],
-    c: [number, number, number],
-    hex: string,
-    isCutEdge = false,
-    resMask = 0,
-    shade = 1
-  ): void {
-    const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2];
-    const vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
-    const nx = uy * vz - uz * vy;
-    const ny = uz * vx - ux * vz;
-    const nz = ux * vy - uy * vx;
-    if (nx * nx + ny * ny + nz * nz < 1e-12) return;
-
-    const col = new THREE.Color(hex).multiplyScalar(shade);
-    const pTarget = isCutEdge ? this.edgePos : this.surfPos;
-    const cTarget = isCutEdge ? this.edgeCol : this.surfCol;
-    const mTarget = isCutEdge ? this.edgeResMask : this.surfResMask;
-
-    for (const pt of [a, b, c]) {
-      pTarget.push(pt[0], pt[1], pt[2]);
-      cTarget.push(col.r, col.g, col.b);
-      mTarget.push(resMask);
-    }
-  }
-
-  public addQuad(
-    a: [number, number, number],
-    b: [number, number, number],
-    c: [number, number, number],
-    d: [number, number, number],
-    hex: string,
-    isCutEdge = false,
-    resMask = 0,
-    shade = 1
-  ): void {
-    this.addTri(a, b, c, hex, isCutEdge, resMask, shade);
-    this.addTri(a, c, d, hex, isCutEdge, resMask, shade);
-  }
-
-  public addPrismFrustum(
-    sides: number,
-    y0: number,
-    y1: number,
-    r0: number,
-    r1: number,
-    rotOffset: number,
-    wallColors: string[],
-    topColor: string | null,
-    bottomColor: string | null,
-    isCutEdge = false,
-    resMask = 0,
-    scaleZ = 1
-  ): void {
-    const botRing: Array<[number, number, number]> = [];
-    const topRing: Array<[number, number, number]> = [];
-    for (let i = 0; i < sides; i++) {
-      const ang = rotOffset + (i / sides) * Math.PI * 2;
-      const cs = Math.cos(ang);
-      const sn = Math.sin(ang);
-      botRing.push([cs * r0, y0, sn * r0 * scaleZ]);
-      topRing.push([cs * r1, y1, sn * r1 * scaleZ]);
-    }
-    for (let i = 0; i < sides; i++) {
-      const next = (i + 1) % sides;
-      const col = wallColors[i % wallColors.length];
-      this.addQuad(botRing[i], topRing[i], topRing[next], botRing[next], col, isCutEdge, resMask);
-    }
-    if (topColor) {
-      const centerTop: [number, number, number] = [0, y1, 0];
-      for (let i = 0; i < sides; i++) {
-        const next = (i + 1) % sides;
-        this.addTri(centerTop, topRing[next], topRing[i], topColor, isCutEdge, resMask);
-      }
-    }
-    if (bottomColor) {
-      const centerBot: [number, number, number] = [0, y0, 0];
-      for (let i = 0; i < sides; i++) {
-        const next = (i + 1) % sides;
-        this.addTri(centerBot, botRing[i], botRing[next], bottomColor, isCutEdge, resMask);
-      }
-    }
-  }
-
-  public addOrientedBox(
-    cx: number,
-    cy: number,
-    cz: number,
-    sx: number,
-    sy: number,
-    sz: number,
-    wallHex: string,
-    topHex: string,
-    edgeLipHex: string | null = null,
-    resMask = 0
-  ): void {
-    const hx = sx * 0.5, hy = sy * 0.5, hz = sz * 0.5;
-    const x0 = cx - hx, x1 = cx + hx;
-    const y0 = cy - hy, y1 = cy + hy;
-    const z0 = cz - hz, z1 = cz + hz;
-
-    this.addQuad([x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1], wallHex, false, resMask, 1.04);
-    this.addQuad([x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0], wallHex, false, resMask, 0.90);
-    this.addQuad([x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1], wallHex, false, resMask, 0.96);
-    this.addQuad([x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0], wallHex, false, resMask, 0.94);
-    this.addQuad([x0, y1, z1], [x1, y1, z1], [x1, y1, z0], [x0, y1, z0], topHex, edgeLipHex !== null, resMask, 1.0);
-    this.addQuad([x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1], edgeLipHex ?? wallHex, edgeLipHex !== null, resMask, 0.85);
-  }
-
-  public build(): THREE.BufferGeometry {
-    const totalVerts = (this.surfPos.length + this.edgePos.length) / 3;
-    const pos = new Float32Array(totalVerts * 3);
-    const col = new Float32Array(totalVerts * 3);
-    const res = new Float32Array(totalVerts);
-
-    pos.set(this.surfPos, 0);
-    pos.set(this.edgePos, this.surfPos.length);
-    col.set(this.surfCol, 0);
-    col.set(this.edgeCol, this.surfCol.length);
-    res.set(this.surfResMask, 0);
-    res.set(this.edgeResMask, this.surfResMask.length);
-
-    const geom = new THREE.BufferGeometry();
-    geom.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    geom.setAttribute('color', new THREE.BufferAttribute(col, 3));
-    geom.setAttribute('aResonanceMask', new THREE.BufferAttribute(res, 1));
-
-    geom.clearGroups();
-    const surfCount = this.surfPos.length / 3;
-    const edgeCount = this.edgePos.length / 3;
-    if (surfCount > 0) geom.addGroup(0, surfCount, 0);
-    if (edgeCount > 0) geom.addGroup(surfCount, edgeCount, 1);
-
-    geom.computeVertexNormals();
-    geom.computeBoundingBox();
-    geom.computeBoundingSphere();
-    return geom;
-  }
-}
-
-function createPillarMaterial(uniforms: PillarUniforms, isCutEdge: boolean): THREE.MeshStandardMaterial {
+): THREE.MeshStandardMaterial {
   const mat = new THREE.MeshStandardMaterial({
+    name: opts.name,
+    color: 0xffffff,
     vertexColors: true,
-    roughness: isCutEdge ? 0.94 : 0.86,
-    metalness: isCutEdge ? 0.0 : 0.06,
-    flatShading: true,
-    emissive: isCutEdge ? new THREE.Color(0x241f1a) : new THREE.Color(0x000000),
-    emissiveIntensity: isCutEdge ? 0.18 : 1.0
+    side: THREE.FrontSide,
+    flatShading: opts.flatShading,
+    roughness: opts.roughness,
+    metalness: opts.metalness ?? 0.06,
+    emissive: opts.emissiveHex ? new THREE.Color(opts.emissiveHex) : new THREE.Color(0x000000),
+    emissiveIntensity: opts.emissiveIntensity ?? 0.0
   });
 
-  mat.customProgramCacheKey = () => (isCutEdge ? 'ripple-res-pillar-edge-v1' : 'ripple-res-pillar-surf-v1');
-
-  mat.onBeforeCompile = (shader) => {
+  mat.onBeforeCompile = (shader: {
+    uniforms: Record<string, { value: unknown }>;
+    fragmentShader: string;
+  }) => {
     shader.uniforms.uTelegraph = uniforms.uTelegraph;
     shader.uniforms.uHitFlash = uniforms.uHitFlash;
-    shader.uniforms.uResonance = uniforms.uResonance;
     shader.uniforms.uTelegraphColor = uniforms.uTelegraphColor;
     shader.uniforms.uHitFlashColor = uniforms.uHitFlashColor;
-    shader.uniforms.uResonantGold = uniforms.uResonantGold;
-    shader.uniforms.uResonantCyan = uniforms.uResonantCyan;
 
-    shader.vertexShader = shader.vertexShader
-      .replace(
-        '#include <common>',
-        `#include <common>
-attribute float aResonanceMask;
-varying float vResonanceMask;`
-      )
-      .replace(
-        '#include <begin_vertex>',
-        `#include <begin_vertex>
-vResonanceMask = aResonanceMask;`
-      );
+    shader.fragmentShader =
+      `
+      uniform float uTelegraph;
+      uniform float uHitFlash;
+      uniform vec3 uTelegraphColor;
+      uniform vec3 uHitFlashColor;
+      ` + shader.fragmentShader;
 
-    shader.fragmentShader = shader.fragmentShader
-      .replace(
-        '#include <common>',
-        `#include <common>
-uniform float uTelegraph;
-uniform float uHitFlash;
-uniform float uResonance;
-uniform vec3 uTelegraphColor;
-uniform vec3 uHitFlashColor;
-uniform vec3 uResonantGold;
-uniform vec3 uResonantCyan;
-varying float vResonanceMask;`
-      )
-      .replace(
-        '#include <dithering_fragment>',
-        `
-vec3 viewDir = normalize(vViewPosition);
-float fresnel = pow(1.0 - clamp( abs(dot(normalize(normal), viewDir)), 0.0, 1.0 ), 2.2);
-if (vResonanceMask > 0.01 && uResonance > 0.001) {
-  vec3 harmonicTint = mix(uResonantGold, uResonantCyan, clamp((vResonanceMask - 0.5) * 2.0, 0.0, 1.0));
-  gl_FragColor.rgb = mix(gl_FragColor.rgb, harmonicTint, clamp(uResonance * 0.78 * vResonanceMask, 0.0, 0.92));
-  gl_FragColor.rgb += harmonicTint * (uResonance * 0.28 * vResonanceMask);
-} else if (uResonance > 0.001) {
-  gl_FragColor.rgb += uResonantGold * (fresnel * uResonance * 0.16);
-}
-if (uTelegraph > 0.001) {
-  gl_FragColor.rgb = mix(gl_FragColor.rgb, uTelegraphColor, clamp(uTelegraph * (0.25 + 0.65 * fresnel), 0.0, 0.88));
-}
-if (uHitFlash > 0.001) {
-  gl_FragColor.rgb = mix(gl_FragColor.rgb, uHitFlashColor, clamp(uHitFlash * 0.88, 0.0, 0.95));
-}
-#include <dithering_fragment>`
-      );
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <dithering_fragment>',
+      `
+      if (uTelegraph > 0.001) {
+        vec3 viewDir = normalize(vViewPosition);
+        float rim = pow(1.0 - clamp(abs(dot(normalize(normal), viewDir)), 0.0, 1.0), 2.0);
+        gl_FragColor.rgb += uTelegraphColor * rim * clamp(uTelegraph, 0.0, 1.0) * 1.55;
+      }
+      if (uHitFlash > 0.001) {
+        gl_FragColor.rgb = mix(gl_FragColor.rgb, uHitFlashColor, clamp(uHitFlash, 0.0, 1.0));
+      }
+      #include <dithering_fragment>
+      `
+    );
   };
 
   return mat;
 }
 
+interface RingStop {
+  y: number;
+  rx: number;
+  rz?: number;
+}
+
+interface BandSpec {
+  slot: MatSlot;
+  colors: string[];
+}
+
 export class ResonancePillarProp {
-  public readonly root: THREE.Group;
   public readonly spec: ResonancePillarAssetSpec;
+  public readonly root: THREE.Group;
   public readonly bones: Record<ResonancePillarBoneName, THREE.Bone>;
   public readonly sockets: Record<ResonancePillarSocketName, THREE.Object3D>;
+  public readonly surfaceMaterial: THREE.MeshStandardMaterial;
+  public readonly cutEdgeMaterial: THREE.MeshStandardMaterial;
+  public readonly emissiveMaterial: THREE.MeshStandardMaterial;
 
-  private readonly restBonePositions: Record<ResonancePillarBoneName, THREE.Vector3>;
-  private readonly uniforms: PillarUniforms;
-  private readonly surfaceMaterial: THREE.MeshStandardMaterial;
-  private readonly cutEdgeMaterial: THREE.MeshStandardMaterial;
-  private readonly ownedGeometries: THREE.BufferGeometry[] = [];
+  public skinnedMesh!: THREE.SkinnedMesh;
+  public skeleton!: THREE.Skeleton;
 
-  private state: ResonancePillarStateName = 'dormant';
-  private resonanceWeight = 0;
-  private pulseEnvelope = 0;
-  private elapsedSec = 0;
-  private facingYawRad = 0;
+  private readonly uniforms: SurfaceUniforms;
+  private readonly restBonePos: Record<ResonancePillarBoneName, THREE.Vector3>;
+  private readonly boneList: THREE.Bone[] = [];
+  private readonly boneIndexMap = new Map<THREE.Bone, number>();
+  private readonly buckets: [SkinBucket, SkinBucket, SkinBucket] = [
+    { pos: [], norm: [], col: [], si: [], sw: [] },
+    { pos: [], norm: [], col: [], si: [], sw: [] },
+    { pos: [], norm: [], col: [], si: [], sw: [] }
+  ];
+  private readonly colorCache = new Map<string, THREE.Color>();
 
-  constructor(customSpec?: DeepPartial<ResonancePillarAssetSpec>) {
-    this.spec = deepMergeValue(DEFAULT_SPEC, customSpec);
+  private currentState: ResonancePillarState = 'dormant';
+  private previousState: ResonancePillarState = 'dormant';
+  private transitionProgress = 1.0;
+  private lastTimeSec = 0;
+
+  constructor(customSpec?: Partial<ResonancePillarAssetSpec>) {
+    this.spec = customSpec
+      ? ({
+          ...assetSpec,
+          ...customSpec,
+          palette: { ...assetSpec.palette, ...(customSpec.palette ?? {}) },
+          proportions: { ...assetSpec.proportions, ...(customSpec.proportions ?? {}) },
+          states: { ...assetSpec.states, ...(customSpec.states ?? {}) }
+        } as ResonancePillarAssetSpec)
+      : assetSpec;
+
     this.root = new THREE.Group();
-    this.root.name = `prop_${this.spec.id}`;
+    this.root.name = this.spec.id;
 
-    const p = this.spec.palette;
     this.uniforms = {
       uTelegraph: { value: 0 },
       uHitFlash: { value: 0 },
-      uResonance: { value: 0 },
-      uTelegraphColor: { value: new THREE.Color(p.telegraphRim) },
-      uHitFlashColor: { value: new THREE.Color(p.hitFlashTint) },
-      uResonantGold: { value: new THREE.Color(p.grooveResonantGold) },
-      uResonantCyan: { value: new THREE.Color(p.grooveResonantCyan) }
+      uTelegraphColor: { value: new THREE.Color(this.spec.palette.telegraphRim) },
+      uHitFlashColor: { value: new THREE.Color(this.spec.palette.hitFlashTint) }
     };
 
-    this.surfaceMaterial = createPillarMaterial(this.uniforms, false);
-    this.cutEdgeMaterial = createPillarMaterial(this.uniforms, true);
+    this.surfaceMaterial = createPaperMaterial(this.uniforms, {
+      name: 'resonance_pillar_surface',
+      flatShading: true,
+      roughness: 0.87,
+      metalness: 0.08
+    });
+
+    this.cutEdgeMaterial = createPaperMaterial(this.uniforms, {
+      name: 'resonance_pillar_cut_edge',
+      flatShading: true,
+      roughness: 0.9,
+      metalness: 0.02,
+      emissiveHex: this.spec.palette.paperWhiteEdge,
+      emissiveIntensity: 0.2
+    });
+
+    this.emissiveMaterial = createPaperMaterial(this.uniforms, {
+      name: 'resonance_pillar_emissive',
+      flatShading: true,
+      roughness: 0.36,
+      metalness: 0.12,
+      emissiveHex: this.spec.states.dormant.emissiveColor,
+      emissiveIntensity: this.spec.states.dormant.emissiveIntensity
+    });
 
     const boneMap = {} as Record<ResonancePillarBoneName, THREE.Bone>;
     const restMap = {} as Record<ResonancePillarBoneName, THREE.Vector3>;
@@ -433,325 +330,854 @@ export class ResonancePillarProp {
       bone.name = bDef.name;
       bone.position.set(bDef.position[0], bDef.position[1], bDef.position[2]);
       restMap[bDef.name] = bone.position.clone();
+      this.boneIndexMap.set(bone, this.boneList.length);
+      this.boneList.push(bone);
       boneMap[bDef.name] = bone;
-    }
-    for (const bDef of this.spec.bones) {
-      if (bDef.parent && boneMap[bDef.parent]) {
-        boneMap[bDef.parent].add(boneMap[bDef.name]);
+      if (bDef.parent) {
+        boneMap[bDef.parent].add(bone);
       } else {
-        this.root.add(boneMap[bDef.name]);
+        this.root.add(bone);
       }
     }
     this.bones = boneMap;
-    this.restBonePositions = restMap;
+    this.restBonePos = restMap;
 
-    const sockMap = {} as Record<ResonancePillarSocketName, THREE.Object3D>;
-    for (const [sName, sDef] of Object.entries(this.spec.sockets) as Array<
-      [ResonancePillarSocketName, ResonancePillarSocketDef]
-    >) {
+    const socketMap = {} as Record<ResonancePillarSocketName, THREE.Object3D>;
+    for (const [key, sDef] of Object.entries(this.spec.sockets)) {
+      const sName = key as ResonancePillarSocketName;
       const anchor = new THREE.Object3D();
       anchor.name = `socket_${sName}`;
       anchor.position.set(sDef.offset[0], sDef.offset[1], sDef.offset[2]);
       this.bones[sDef.bone].add(anchor);
-      sockMap[sName] = anchor;
+      socketMap[sName] = anchor;
     }
-    this.sockets = sockMap;
+    this.sockets = socketMap;
 
-    this.assembleGeometry();
-    this.setPillarState('dormant');
+    this.root.updateMatrixWorld(true);
+    this.buildAllParts();
+    this.finalizeSkinnedMesh();
+    this.sampleAnimation(0);
   }
 
-  private trackGeometry(g: THREE.BufferGeometry): THREE.BufferGeometry {
-    this.ownedGeometries.push(g);
-    return g;
+  private col(hex: string): THREE.Color {
+    let c = this.colorCache.get(hex);
+    if (!c) {
+      c = new THREE.Color(hex);
+      this.colorCache.set(hex, c);
+    }
+    return c;
   }
 
-  private assembleGeometry(): void {
+  private emitTriWorld(
+    bone: THREE.Bone,
+    slot: MatSlot,
+    a: THREE.Vector3,
+    b: THREE.Vector3,
+    c: THREE.Vector3,
+    ca: THREE.Color,
+    cb?: THREE.Color,
+    cc?: THREE.Color
+  ): void {
+    const boneIdx = this.boneIndexMap.get(bone) ?? 0;
+    const wm = bone.matrixWorld;
+    const p0 = a.clone().applyMatrix4(wm);
+    const p1 = b.clone().applyMatrix4(wm);
+    const p2 = c.clone().applyMatrix4(wm);
+
+    const e1 = new THREE.Vector3().subVectors(p1, p0);
+    const e2 = new THREE.Vector3().subVectors(p2, p0);
+    const n = new THREE.Vector3().crossVectors(e1, e2);
+    const lenSq = n.lengthSq();
+    if (lenSq < 1e-11 || !Number.isFinite(lenSq)) return;
+    n.multiplyScalar(1 / Math.sqrt(lenSq));
+
+    const bucket = this.buckets[slot];
+    const c1 = cb ?? ca;
+    const c2 = cc ?? ca;
+    bucket.pos.push(p0.x, p0.y, p0.z, p1.x, p1.y, p1.z, p2.x, p2.y, p2.z);
+    bucket.norm.push(n.x, n.y, n.z, n.x, n.y, n.z, n.x, n.y, n.z);
+    bucket.col.push(ca.r, ca.g, ca.b, c1.r, c1.g, c1.b, c2.r, c2.g, c2.b);
+    for (let k = 0; k < 3; k++) {
+      bucket.si.push(boneIdx, 0, 0, 0);
+      bucket.sw.push(1, 0, 0, 0);
+    }
+  }
+
+  private emitQuadWorld(
+    bone: THREE.Bone,
+    slot: MatSlot,
+    a: THREE.Vector3,
+    b: THREE.Vector3,
+    c: THREE.Vector3,
+    d: THREE.Vector3,
+    hex: string
+  ): void {
+    const color = this.col(hex);
+    this.emitTriWorld(bone, slot, a, b, c, color);
+    this.emitTriWorld(bone, slot, a, c, d, color);
+  }
+
+  private addPrismStack(
+    bone: THREE.Bone,
+    opts: {
+      cx?: number;
+      cz?: number;
+      sides: number;
+      rotRad?: number;
+      rings: RingStop[];
+      bands: BandSpec[];
+      bottomCap?: { slot: MatSlot; color: string } | null;
+      topCap?: { slot: MatSlot; color: string } | null;
+    }
+  ): void {
+    const cx = opts.cx ?? 0;
+    const cz = opts.cz ?? 0;
+    const n = opts.sides;
+    const rot = opts.rotRad ?? Math.PI / n;
+
+    const ringPts: THREE.Vector3[][] = opts.rings.map((r) => {
+      const rz = r.rz ?? r.rx;
+      const arr: THREE.Vector3[] = [];
+      for (let i = 0; i < n; i++) {
+        const ang = rot + (i / n) * Math.PI * 2;
+        arr.push(new THREE.Vector3(cx + Math.cos(ang) * r.rx, r.y, cz + Math.sin(ang) * rz));
+      }
+      return arr;
+    });
+
+    for (let bIdx = 0; bIdx < opts.rings.length - 1; bIdx++) {
+      const band = opts.bands[Math.min(bIdx, opts.bands.length - 1)];
+      const low = ringPts[bIdx];
+      const high = ringPts[bIdx + 1];
+      for (let i = 0; i < n; i++) {
+        const j = (i + 1) % n;
+        const hex = band.colors[i % band.colors.length];
+        this.emitQuadWorld(bone, band.slot, low[i], high[i], high[j], low[j], hex);
+      }
+    }
+
+    if (opts.bottomCap && opts.rings[0].rx > 1e-4) {
+      const low = ringPts[0];
+      const bc = new THREE.Vector3(cx, opts.rings[0].y, cz);
+      const cCol = this.col(opts.bottomCap.color);
+      for (let i = 0; i < n; i++) {
+        const j = (i + 1) % n;
+        this.emitTriWorld(bone, opts.bottomCap.slot, bc, low[i], low[j], cCol);
+      }
+    }
+
+    const lastIdx = opts.rings.length - 1;
+    if (opts.topCap && opts.rings[lastIdx].rx > 1e-4) {
+      const high = ringPts[lastIdx];
+      const tc = new THREE.Vector3(cx, opts.rings[lastIdx].y, cz);
+      const cCol = this.col(opts.topCap.color);
+      for (let i = 0; i < n; i++) {
+        const j = (i + 1) % n;
+        this.emitTriWorld(bone, opts.topCap.slot, tc, high[j], high[i], cCol);
+      }
+    }
+  }
+
+  private addAnnularRing(
+    bone: THREE.Bone,
+    opts: {
+      sides: number;
+      rotRad?: number;
+      y0: number;
+      y1: number;
+      rIn0: number;
+      rIn1?: number;
+      rOut0: number;
+      rOut1?: number;
+      outerSlot: MatSlot;
+      outerColors: string[];
+      innerSlot: MatSlot;
+      innerColor: string;
+      topSlot: MatSlot;
+      topColor: string;
+      bottomSlot?: MatSlot | null;
+      bottomColor?: string;
+    }
+  ): void {
+    const n = opts.sides;
+    const rot = opts.rotRad ?? Math.PI / n;
+    const rIn1 = opts.rIn1 ?? opts.rIn0;
+    const rOut1 = opts.rOut1 ?? opts.rOut0;
+
+    const inLow: THREE.Vector3[] = [];
+    const inHigh: THREE.Vector3[] = [];
+    const outLow: THREE.Vector3[] = [];
+    const outHigh: THREE.Vector3[] = [];
+
+    for (let i = 0; i < n; i++) {
+      const ang = rot + (i / n) * Math.PI * 2;
+      const cs = Math.cos(ang);
+      const sn = Math.sin(ang);
+      inLow.push(new THREE.Vector3(cs * opts.rIn0, opts.y0, sn * opts.rIn0));
+      inHigh.push(new THREE.Vector3(cs * rIn1, opts.y1, sn * rIn1));
+      outLow.push(new THREE.Vector3(cs * opts.rOut0, opts.y0, sn * opts.rOut0));
+      outHigh.push(new THREE.Vector3(cs * rOut1, opts.y1, sn * rOut1));
+    }
+
+    for (let i = 0; i < n; i++) {
+      const j = (i + 1) % n;
+      const oHex = opts.outerColors[i % opts.outerColors.length];
+      this.emitQuadWorld(bone, opts.outerSlot, outLow[i], outHigh[i], outHigh[j], outLow[j], oHex);
+      this.emitQuadWorld(bone, opts.innerSlot, inLow[i], inLow[j], inHigh[j], inHigh[i], opts.innerColor);
+      this.emitQuadWorld(bone, opts.topSlot, inHigh[i], inHigh[j], outHigh[j], outHigh[i], opts.topColor);
+      if (opts.bottomSlot !== null && opts.bottomSlot !== undefined && opts.bottomColor) {
+        this.emitQuadWorld(bone, opts.bottomSlot, inLow[i], outLow[i], outLow[j], inLow[j], opts.bottomColor);
+      }
+    }
+  }
+
+  private addOrientedBox(
+    bone: THREE.Bone,
+    opts: {
+      cx: number;
+      cz: number;
+      y0: number;
+      y1: number;
+      hx: number;
+      hz: number;
+      yawRad?: number;
+      sideSlot: MatSlot;
+      sideColors: [string, string];
+      topSlot?: MatSlot | null;
+      topColor?: string;
+      bottomCap?: boolean;
+      edgeBevelH?: number;
+      edgeColor?: string;
+    }
+  ): void {
+    const yaw = opts.yawRad ?? 0;
+    const cs = Math.cos(yaw);
+    const sn = Math.sin(yaw);
+    const corner = (lx: number, y: number, lz: number) =>
+      new THREE.Vector3(opts.cx + lx * cs - lz * sn, y, opts.cz + lx * sn + lz * cs);
+
+    const makeLoop = (y: number, sx = 1, sz = 1) => [
+      corner(opts.hx * sx, y, -opts.hz * sz),
+      corner(opts.hx * sx, y, opts.hz * sz),
+      corner(-opts.hx * sx, y, opts.hz * sz),
+      corner(-opts.hx * sx, y, -opts.hz * sz)
+    ];
+
+    const yMid = opts.edgeBevelH ? opts.y1 - opts.edgeBevelH : opts.y1;
+    const bLoop = makeLoop(opts.y0);
+    const mLoop = makeLoop(yMid);
+
+    for (let i = 0; i < 4; i++) {
+      const j = (i + 1) % 4;
+      this.emitQuadWorld(
+        bone,
+        opts.sideSlot,
+        bLoop[i],
+        mLoop[i],
+        mLoop[j],
+        bLoop[j],
+        opts.sideColors[i % 2]
+      );
+    }
+
+    let topLoop = mLoop;
+    if (opts.edgeBevelH && opts.edgeColor) {
+      topLoop = makeLoop(opts.y1, 0.94, 0.94);
+      for (let i = 0; i < 4; i++) {
+        const j = (i + 1) % 4;
+        this.emitQuadWorld(bone, 1, mLoop[i], topLoop[i], topLoop[j], mLoop[j], opts.edgeColor);
+      }
+    }
+
+    if (opts.topSlot !== null && opts.topSlot !== undefined && opts.topColor) {
+      this.emitQuadWorld(bone, opts.topSlot, topLoop[0], topLoop[3], topLoop[2], topLoop[1], opts.topColor);
+    }
+    if (opts.bottomCap) {
+      this.emitQuadWorld(bone, 0, bLoop[0], bLoop[1], bLoop[2], bLoop[3], opts.sideColors[1]);
+    }
+  }
+
+  private buildAllParts(): void {
     const p = this.spec.palette;
     const pr = this.spec.proportions;
-    const mats = [this.surfaceMaterial, this.cutEdgeMaterial];
-    const octRot = Math.PI / 8;
 
-    const plinth = new PapercraftBuilder();
-    const yL = pr.plinthLowerHeight;
-    const yU = yL + pr.plinthUpperHeight;
-    const lip = pr.paperEdgeThickness;
-    plinth.addPrismFrustum(
-      8,
-      0,
-      yL - lip,
-      pr.plinthOuterRadius,
-      pr.plinthOuterRadius * 0.96,
-      octRot,
-      [p.plinthDeepPurple, p.plinthMidPurple],
-      null,
-      p.plinthDeepPurple
-    );
-    plinth.addPrismFrustum(
-      8,
-      yL - lip,
-      yL,
-      pr.plinthOuterRadius * 0.97,
-      pr.plinthOuterRadius * 0.95,
-      octRot,
-      [p.paperWhiteEdge],
-      p.paperWhiteEdge,
-      null,
-      true
-    );
-    plinth.addPrismFrustum(
-      8,
-      yL,
-      yU - lip,
-      pr.plinthUpperRadius,
-      pr.plinthUpperRadius * 0.94,
-      octRot,
-      [p.plinthMidPurple, p.shaftShadePurple],
-      null,
-      null
-    );
-    plinth.addPrismFrustum(
-      8,
-      yU - lip,
-      yU,
-      pr.plinthUpperRadius * 0.95,
-      pr.plinthUpperRadius * 0.93,
-      octRot,
-      [p.paperWhiteEdge],
-      p.paperWhiteEdge,
-      null,
-      true
-    );
-    plinth.addOrientedBox(0, 0.055, pr.plinthOuterRadius * 0.88, 0.26, 0.11, 0.14, p.plinthMidPurple, p.paperWhiteEdge, p.paperWhiteEdge);
+    // 1. Wide Stepped Octagonal Stone Plinth (`pillar_base`, y = 0 .. 0.335 m, outer r = 0.46 m <= 0.48 m collider)
+    const baseBone = this.bones.pillar_base;
+    this.addPrismStack(baseBone, {
+      sides: 8,
+      rings: [
+        { y: 0.0, rx: pr.plinthOuterRadius },
+        { y: 0.122, rx: pr.plinthOuterRadius * 0.96 },
+        { y: pr.plinthLowerHeight, rx: pr.plinthOuterRadius * 0.92 },
+        { y: pr.plinthLowerHeight + 0.004, rx: pr.plinthUpperRadius },
+        { y: 0.272, rx: pr.plinthUpperRadius * 0.93 },
+        { y: pr.plinthUpperHeight, rx: pr.plinthUpperRadius * 0.89 },
+        { y: 0.292, rx: 0.312 },
+        { y: 0.324, rx: 0.305 },
+        { y: 0.336, rx: 0.28 }
+      ],
+      bands: [
+        { slot: 0, colors: [p.plinthStone, p.plinthShadow] },
+        { slot: 1, colors: [p.paperWhiteEdge] },
+        { slot: 0, colors: [p.plinthStone] },
+        { slot: 0, colors: [p.plinthStone, p.shaftPurple] },
+        { slot: 1, colors: [p.paperWhiteEdge] },
+        { slot: 0, colors: [p.shaftPurple] },
+        { slot: 0, colors: [p.copperGold, p.copperShadow] },
+        { slot: 1, colors: [p.paperWhiteEdge] }
+      ],
+      bottomCap: { slot: 0, color: p.plinthShadow },
+      topCap: null
+    });
 
-    const plinthMesh = new THREE.Mesh(this.trackGeometry(plinth.build()), mats);
-    plinthMesh.name = 'part_plinth_base';
-    plinthMesh.castShadow = true;
-    plinthMesh.receiveShadow = true;
-    this.bones.root_ground.add(plinthMesh);
-
-    const shaft = new PapercraftBuilder();
-    const hS = pr.shaftHeight;
-    const midY = hS * 0.52;
-    shaft.addPrismFrustum(
-      8,
-      0,
-      midY,
-      pr.shaftRadius * 1.03,
-      pr.shaftRadius * 0.96,
-      octRot,
-      [p.shaftLightPurple, p.shaftMidPurple, p.shaftShadePurple, p.shaftMidPurple],
-      null,
-      p.plinthDeepPurple
-    );
-    shaft.addPrismFrustum(
-      8,
-      midY,
-      midY + lip,
-      pr.shaftRadius * 0.97,
-      pr.shaftRadius * 0.97,
-      octRot,
-      [p.paperWhiteEdge],
-      null,
-      null,
-      true
-    );
-    shaft.addPrismFrustum(
-      8,
-      midY + lip,
-      hS,
-      pr.shaftRadius * 0.96,
-      pr.shaftRadius * 1.01,
-      octRot,
-      [p.shaftMidPurple, p.shaftLightPurple, p.shaftMidPurple, p.shaftShadePurple],
-      p.shaftMidPurple,
-      null
-    );
-
-    const fz = pr.shaftRadius * Math.cos(octRot) + 0.014;
-    shaft.addOrientedBox(-0.072, hS * 0.50, fz, 0.028, hS * 0.72, 0.026, p.shaftLightPurple, p.paperWhiteEdge, p.paperWhiteEdge);
-    shaft.addOrientedBox(0.072, hS * 0.50, fz, 0.028, hS * 0.72, 0.026, p.shaftLightPurple, p.paperWhiteEdge, p.paperWhiteEdge);
-    shaft.addOrientedBox(0, hS * 0.44, fz + 0.004, 0.088, hS * 0.56, 0.022, p.grooveDormant, p.paperWhiteEdge, null, 0.82);
-    shaft.addOrientedBox(-0.032, hS * 0.81, fz + 0.008, 0.024, 0.18, 0.024, p.bronzeClaspBright, p.paperWhiteEdge, null, 1.0);
-    shaft.addOrientedBox(0.032, hS * 0.81, fz + 0.008, 0.024, 0.18, 0.024, p.bronzeClaspBright, p.paperWhiteEdge, null, 1.0);
-    shaft.addOrientedBox(0, hS * 0.71, fz + 0.010, 0.10, 0.034, 0.028, p.bronzeClaspDark, p.bronzeClaspBright, null, 0.45);
-
-    const bz = -(pr.shaftRadius * Math.cos(octRot) + 0.014);
-    shaft.addOrientedBox(0, hS * 0.50, bz, 0.064, hS * 0.84, 0.024, p.plinthDeepPurple, p.paperWhiteEdge, p.paperWhiteEdge);
-    shaft.addOrientedBox(0, hS * 0.26, bz - 0.012, 0.14, 0.042, 0.020, p.bronzeClaspDark, p.paperWhiteEdge);
-    shaft.addOrientedBox(0, hS * 0.76, bz - 0.012, 0.14, 0.042, 0.020, p.bronzeClaspDark, p.paperWhiteEdge);
-
-    const sx = pr.shaftRadius * Math.cos(octRot) + 0.010;
-    shaft.addOrientedBox(-sx, hS * 0.52, 0, 0.020, hS * 0.44, 0.056, p.grooveDormant, p.paperWhiteEdge, null, 0.75);
-    shaft.addOrientedBox(sx, hS * 0.52, 0, 0.020, hS * 0.44, 0.056, p.grooveDormant, p.paperWhiteEdge, null, 0.75);
-
-    const shaftMesh = new THREE.Mesh(this.trackGeometry(shaft.build()), mats);
-    shaftMesh.name = 'part_fluted_shaft';
-    shaftMesh.castShadow = true;
-    shaftMesh.receiveShadow = true;
-    this.bones.shaft_body.add(shaftMesh);
-
-    const collar = new PapercraftBuilder();
-    const ch = pr.collarHeight;
-    collar.addPrismFrustum(
-      8,
-      -ch * 0.5,
-      ch * 0.5 - lip * 0.7,
-      pr.collarRadius * 0.96,
-      pr.collarRadius,
-      octRot,
-      [p.bronzeClaspBright, p.bronzeClaspDark],
-      null,
-      p.bronzeClaspDark,
-      false,
-      0.55
-    );
-    collar.addPrismFrustum(
-      8,
-      ch * 0.5 - lip * 0.7,
-      ch * 0.5,
-      pr.collarRadius * 1.01,
-      pr.collarRadius * 0.98,
-      octRot,
-      [p.paperWhiteEdge],
-      p.paperWhiteEdge,
-      null,
-      true,
-      0.35
-    );
-
-    const collarMesh = new THREE.Mesh(this.trackGeometry(collar.build()), mats);
-    collarMesh.name = 'part_acoustic_collar';
-    collarMesh.castShadow = true;
-    collarMesh.receiveShadow = true;
-    this.bones.collar_ring.add(collarMesh);
-
-    const cap = new PapercraftBuilder();
-    const cH = pr.capitalHeight;
-    const cMid = cH * 0.46;
-    cap.addPrismFrustum(
-      8,
-      0,
-      cMid - lip,
-      pr.shaftRadius * 1.02,
-      pr.capitalLowerRadius,
-      octRot,
-      [p.shaftMidPurple, p.plinthMidPurple],
-      null,
-      p.plinthDeepPurple
-    );
-    cap.addPrismFrustum(
-      8,
-      cMid - lip,
-      cMid,
-      pr.capitalLowerRadius * 1.01,
-      pr.capitalLowerRadius,
-      octRot,
-      [p.paperWhiteEdge],
-      p.paperWhiteEdge,
-      null,
-      true
-    );
-    cap.addPrismFrustum(
-      8,
-      cMid,
-      cH - lip,
-      pr.capitalLowerRadius * 0.96,
-      pr.capitalUpperRadius,
-      octRot,
-      [p.shaftLightPurple, p.shaftMidPurple],
-      null,
-      null
-    );
-    cap.addPrismFrustum(
-      8,
-      cH - lip,
-      cH,
-      pr.capitalUpperRadius * 1.01,
-      pr.capitalUpperRadius * 0.99,
-      octRot,
-      [p.paperWhiteEdge],
-      p.shaftLightPurple,
-      null,
-      true
-    );
-    cap.addPrismFrustum(
-      8,
-      cH,
-      cH + 0.045,
-      0.16,
-      0.11,
-      octRot,
-      [p.bronzeClaspBright, p.bronzeClaspDark],
-      p.grooveDormant,
-      null,
-      false,
-      0.90
-    );
-
-    const capMesh = new THREE.Mesh(this.trackGeometry(cap.build()), mats);
-    capMesh.name = 'part_capital_crown';
-    capMesh.castShadow = true;
-    capMesh.receiveShadow = true;
-    this.bones.capital_crown.add(capMesh);
-  }
-
-  private resetBones(): void {
-    for (const [bName, bone] of Object.entries(this.bones) as Array<[ResonancePillarBoneName, THREE.Bone]>) {
-      bone.position.copy(this.restBonePositions[bName]);
-      bone.rotation.set(0, 0, 0);
-      bone.scale.set(1, 1, 1);
+    // 4 Cardinal stepped buttress lugs around plinth step
+    for (let k = 0; k < 4; k++) {
+      const ang = (k * Math.PI) / 2;
+      this.addOrientedBox(baseBone, {
+        cx: Math.cos(ang) * 0.34,
+        cz: Math.sin(ang) * 0.34,
+        y0: 0.08,
+        y1: 0.24,
+        hx: 0.055,
+        hz: 0.072,
+        yawRad: -ang,
+        sideSlot: 0,
+        sideColors: [p.plinthStone, p.plinthShadow],
+        topSlot: 1,
+        topColor: p.paperWhiteEdge
+      });
     }
-    this.bones.root_ground.rotation.y = this.facingYawRad;
-  }
 
-  public setFacingYaw(yawRad: number): void {
-    this.facingYawRad = yawRad;
-    this.bones.root_ground.rotation.y = yawRad;
-  }
+    // 2. Smoky-Purple Octagonal Shaft (`pillar_shaft`, local y = 0 .. 0.85 m -> world y = 0.33 .. 1.18 m)
+    const shaftBone = this.bones.pillar_shaft;
+    const shaftH = pr.shaftTopY - pr.shaftBottomY;
+    this.addPrismStack(shaftBone, {
+      sides: 8,
+      rings: [
+        { y: 0.0, rx: pr.shaftBaseRadius },
+        { y: shaftH * 0.5, rx: (pr.shaftBaseRadius + pr.shaftTopRadius) * 0.5 },
+        { y: shaftH, rx: pr.shaftTopRadius }
+      ],
+      bands: [
+        { slot: 0, colors: [p.shaftPurple, p.shaftLight] },
+        { slot: 0, colors: [p.shaftLight, p.shaftPurple] }
+      ],
+      bottomCap: null,
+      topCap: null
+    });
 
-  public getFacingYaw(): number {
-    return this.facingYawRad;
-  }
+    // 4 Cardinal vertical acoustic groove recesses + 8 warm-white `#FAF6EE` cut-edge relief ribs
+    for (let k = 0; k < 4; k++) {
+      const ang = (k * Math.PI) / 2;
+      const cs = Math.cos(ang);
+      const sn = Math.sin(ang);
+      const rFace = 0.246;
 
-  public setCompassDirection(dir: CompassDirection8): void {
-    this.setFacingYaw(COMPASS_YAW_RAD[dir]);
-  }
+      this.addOrientedBox(shaftBone, {
+        cx: cs * rFace,
+        cz: sn * rFace,
+        y0: 0.05,
+        y1: shaftH - 0.05,
+        hx: 0.012,
+        hz: 0.044,
+        yawRad: -ang,
+        sideSlot: 0,
+        sideColors: [p.fluteRecess, p.plinthShadow],
+        topSlot: 0,
+        topColor: p.fluteRecess
+      });
 
-  public setPillarState(state: ResonancePillarStateName): void {
-    this.state = state;
-    this.setResonance(this.spec.states[state].resonance);
-    this.applyHarmonicPose();
-  }
-
-  public getPillarState(): ResonancePillarStateName {
-    return this.state;
-  }
-
-  public setResonance(weight: number): void {
-    this.resonanceWeight = THREE.MathUtils.clamp(weight, 0, 1);
-    this.uniforms.uResonance.value = this.resonanceWeight;
-    this.applyHarmonicPose();
-  }
-
-  public getResonance(): number {
-    return this.resonanceWeight;
-  }
-
-  public triggerPulse(intensity = 1): void {
-    this.pulseEnvelope = THREE.MathUtils.clamp(intensity, 0, 1);
-    if (this.resonanceWeight < 0.5) {
-      this.setResonance(Math.max(this.resonanceWeight, 0.75 * this.pulseEnvelope));
+      for (const side of [-1, 1]) {
+        const tx = -sn * side * 0.054;
+        const tz = cs * side * 0.054;
+        this.addOrientedBox(shaftBone, {
+          cx: cs * (rFace + 0.012) + tx,
+          cz: sn * (rFace + 0.012) + tz,
+          y0: 0.045,
+          y1: shaftH - 0.045,
+          hx: 0.011,
+          hz: 0.011,
+          yawRad: -ang,
+          sideSlot: 1,
+          sideColors: [p.paperWhiteEdge, p.paperWhiteEdge],
+          topSlot: 1,
+          topColor: p.paperWhiteEdge
+        });
+      }
     }
-    this.applyHarmonicPose();
+
+    // 3. Emissive Vertical Sound-Groove Crystal Inlays (`flute_pulse`)
+    const fluteBone = this.bones.flute_pulse;
+    for (let k = 0; k < 4; k++) {
+      const ang = (k * Math.PI) / 2;
+      this.addOrientedBox(fluteBone, {
+        cx: Math.cos(ang) * 0.258,
+        cz: Math.sin(ang) * 0.258,
+        y0: -0.32,
+        y1: 0.32,
+        hx: 0.011,
+        hz: 0.022,
+        yawRad: -ang,
+        sideSlot: 2,
+        sideColors: [p.crystalCyan, p.crystalViolet],
+        topSlot: 2,
+        topColor: p.crystalWarmGold
+      });
+    }
+
+    // 4. Two Copper-Gold Hoop Collars (`damper_collar_low` & `damper_collar_high`)
+    for (const [cBone, rCollar] of [
+      [this.bones.damper_collar_low, 0.284],
+      [this.bones.damper_collar_high, 0.272]
+    ] as const) {
+      this.addPrismStack(cBone, {
+        sides: 8,
+        rings: [
+          { y: -0.026, rx: rCollar * 0.96 },
+          { y: 0.016, rx: rCollar },
+          { y: 0.028, rx: rCollar * 0.94 }
+        ],
+        bands: [
+          { slot: 0, colors: [p.copperGold, p.copperShadow] },
+          { slot: 1, colors: [p.paperWhiteEdge] }
+        ],
+        bottomCap: null,
+        topCap: null
+      });
+    }
+
+    // 5. Openwork Stone Alcove Niche & Crown (`alcove_crown`, world y = 1.18 .. 1.85 m)
+    const crownBone = this.bones.alcove_crown;
+    this.addPrismStack(crownBone, {
+      sides: 8,
+      rings: [
+        { y: 0.0, rx: 0.256 },
+        { y: 0.078, rx: 0.348 },
+        { y: 0.094, rx: 0.336 }
+      ],
+      bands: [
+        { slot: 0, colors: [p.shaftPurple, p.plinthStone] },
+        { slot: 1, colors: [p.paperWhiteEdge] }
+      ],
+      bottomCap: null,
+      topCap: { slot: 0, color: p.shaftLight }
+    });
+
+    // Recessed acoustic resonator dish on niche floor
+    this.addPrismStack(crownBone, {
+      sides: 8,
+      rings: [
+        { y: 0.094, rx: 0.165 },
+        { y: 0.112, rx: 0.132 }
+      ],
+      bands: [{ slot: 0, colors: [p.copperGold, p.copperShadow] }],
+      bottomCap: null,
+      topCap: { slot: 2, color: p.crystalViolet }
+    });
+
+    // 4 Openwork Diagonal Stone Piers (at ±45°, ±135°, wider window height 0.092 .. 0.468 m)
+    for (let k = 0; k < 4; k++) {
+      const ang = Math.PI * 0.25 + (k * Math.PI) / 2;
+      const rPier = 0.232;
+      this.addOrientedBox(crownBone, {
+        cx: Math.cos(ang) * rPier,
+        cz: Math.sin(ang) * rPier,
+        y0: 0.092,
+        y1: 0.468,
+        hx: 0.034,
+        hz: 0.034,
+        yawRad: -ang,
+        sideSlot: 0,
+        sideColors: [p.shaftPurple, p.shaftLight],
+        edgeBevelH: 0.015,
+        edgeColor: p.paperWhiteEdge
+      });
+    }
+
+    // Stepped octagonal stone cornice roof + copper-gold finial spire reaching exact total height 1.85 m
+    this.addPrismStack(crownBone, {
+      sides: 8,
+      rings: [
+        { y: 0.466, rx: 0.352 },
+        { y: 0.482, rx: 0.362 },
+        { y: 0.54, rx: 0.308 },
+        { y: 0.612, rx: 0.118 },
+        { y: 0.67, rx: 0.014 }
+      ],
+      bands: [
+        { slot: 1, colors: [p.paperWhiteEdge] },
+        { slot: 0, colors: [p.plinthStone, p.shaftPurple] },
+        { slot: 0, colors: [p.shaftLight, p.shaftPurple] },
+        { slot: 0, colors: [p.copperGold, p.copperShadow] }
+      ],
+      bottomCap: { slot: 0, color: p.plinthShadow },
+      topCap: { slot: 0, color: p.copperGold }
+    });
+
+    // 6. Floating Octahedral Purple-Cyan / Warm-Gold Sound Crystal Core (`crystal_core`)
+    const crystalBone = this.bones.crystal_core;
+    const cTop = new THREE.Vector3(0, 0.155, 0);
+    const cBot = new THREE.Vector3(0, -0.155, 0);
+    const eqPts: THREE.Vector3[] = [];
+    const nCry = 8;
+    for (let i = 0; i < nCry; i++) {
+      const a = (i / nCry) * Math.PI * 2;
+      const rad = i % 2 === 0 ? 0.104 : 0.086;
+      eqPts.push(new THREE.Vector3(Math.cos(a) * rad, 0, Math.sin(a) * rad));
+    }
+    const colTop = this.col(p.crystalWarmGold);
+    const colEqA = this.col(p.crystalCyan);
+    const colEqB = this.col(p.crystalViolet);
+    const colBot = this.col(p.crystalViolet);
+    for (let i = 0; i < nCry; i++) {
+      const j = (i + 1) % nCry;
+      const eqI = i % 2 === 0 ? colEqA : colEqB;
+      const eqJ = j % 2 === 0 ? colEqA : colEqB;
+      this.emitTriWorld(crystalBone, 2, eqPts[i], cTop, eqPts[j], eqI, colTop, eqJ);
+      this.emitTriWorld(crystalBone, 2, eqPts[i], eqPts[j], cBot, eqI, eqJ, colBot);
+    }
+
+    // Crisp `#FAF6EE` equatorial cut-edge girdle around crystal core
+    this.addAnnularRing(crystalBone, {
+      sides: 8,
+      rotRad: 0,
+      y0: -0.009,
+      y1: 0.009,
+      rIn0: 0.082,
+      rOut0: 0.108,
+      outerSlot: 1,
+      outerColors: [p.paperWhiteEdge],
+      innerSlot: 1,
+      innerColor: p.paperWhiteEdge,
+      topSlot: 1,
+      topColor: p.paperWhiteEdge,
+      bottomSlot: 1,
+      bottomColor: p.paperWhiteEdge
+    });
+
+    // 7. Copper-Gold Orbital Gyroscopic Resonance Ring (`crystal_halo`)
+    this.addAnnularRing(this.bones.crystal_halo, {
+      sides: 8,
+      y0: -0.011,
+      y1: 0.011,
+      rIn0: 0.144,
+      rOut0: 0.168,
+      outerSlot: 0,
+      outerColors: [p.copperGold, p.copperShadow],
+      innerSlot: 0,
+      innerColor: p.copperShadow,
+      topSlot: 1,
+      topColor: p.paperWhiteEdge,
+      bottomSlot: 0,
+      bottomColor: p.copperGold
+    });
+
+    // 8. Base Harmonic Wave Rings (`wave_ring_inner` & `wave_ring_outer`)
+    this.addAnnularRing(this.bones.wave_ring_inner, {
+      sides: 8,
+      y0: -0.01,
+      y1: 0.01,
+      rIn0: 0.475,
+      rOut0: 0.522,
+      outerSlot: 2,
+      outerColors: [p.crystalCyan, p.crystalViolet],
+      innerSlot: 2,
+      innerColor: p.crystalViolet,
+      topSlot: 2,
+      topColor: p.crystalWarmGold,
+      bottomSlot: null
+    });
+
+    this.addAnnularRing(this.bones.wave_ring_outer, {
+      sides: 8,
+      y0: -0.008,
+      y1: 0.008,
+      rIn0: 0.555,
+      rOut0: 0.602,
+      outerSlot: 2,
+      outerColors: [p.crystalWarmGold, p.crystalCyan],
+      innerSlot: 2,
+      innerColor: p.crystalCyan,
+      topSlot: 1,
+      topColor: p.paperWhiteEdge,
+      bottomSlot: null
+    });
   }
 
-  public setTelegraph(weight: number): void {
-    this.uniforms.uTelegraph.value = THREE.MathUtils.clamp(weight, 0, 1);
+  private finalizeSkinnedMesh(): void {
+    const allPos: number[] = [];
+    const allNorm: number[] = [];
+    const allCol: number[] = [];
+    const allSi: number[] = [];
+    const allSw: number[] = [];
+
+    const geom = new THREE.BufferGeometry();
+    geom.clearGroups();
+    let vertOffset = 0;
+
+    for (let slot = 0; slot < 3; slot++) {
+      const b = this.buckets[slot as MatSlot];
+      const count = b.pos.length / 3;
+      if (count > 0) {
+        allPos.push(...b.pos);
+        allNorm.push(...b.norm);
+        allCol.push(...b.col);
+        allSi.push(...b.si);
+        allSw.push(...b.sw);
+        geom.addGroup(vertOffset, count, slot);
+        vertOffset += count;
+      }
+      b.pos.length = 0;
+      b.norm.length = 0;
+      b.col.length = 0;
+      b.si.length = 0;
+      b.sw.length = 0;
+    }
+
+    geom.setAttribute('position', new THREE.Float32BufferAttribute(allPos, 3));
+    geom.setAttribute('normal', new THREE.Float32BufferAttribute(allNorm, 3));
+    geom.setAttribute('color', new THREE.Float32BufferAttribute(allCol, 3));
+    geom.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(allSi, 4));
+    geom.setAttribute('skinWeight', new THREE.Float32BufferAttribute(allSw, 4));
+    geom.computeBoundingBox();
+    geom.computeBoundingSphere();
+
+    this.skinnedMesh = new THREE.SkinnedMesh(geom, [
+      this.surfaceMaterial,
+      this.cutEdgeMaterial,
+      this.emissiveMaterial
+    ]);
+    this.skinnedMesh.name = `${this.spec.id}_mesh`;
+    this.skinnedMesh.castShadow = true;
+    this.skinnedMesh.receiveShadow = true;
+    this.skinnedMesh.frustumCulled = false;
+
+    this.skeleton = new THREE.Skeleton(this.boneList);
+    this.root.add(this.skinnedMesh);
+    this.root.updateMatrixWorld(true);
+    this.skinnedMesh.bind(this.skeleton, this.skinnedMesh.matrixWorld);
   }
 
-  public setHitFlash(weight: number): void {
-    this.uniforms.uHitFlash.value = THREE.MathUtils.clamp(weight, 0, 1);
+  private evaluatePoseForState(
+    state: ResonancePillarState,
+    t: number
+  ): {
+    crystalY: number;
+    crystalScale: number;
+    crystalRotY: number;
+    crystalRotZ: number;
+    haloRotX: number;
+    haloRotY: number;
+    fluteScaleXZ: number;
+    fluteScaleY: number;
+    collarScaleXZ: number;
+    waveInnerScale: number;
+    waveInnerY: number;
+    waveOuterScale: number;
+    waveOuterY: number;
+    emissiveIntensity: number;
+    emissiveColor: THREE.Color;
+  } {
+    const st = this.spec.states;
+    if (state === 'dormant') {
+      const d = st.dormant;
+      return {
+        crystalY: d.crystalOffsetY + Math.sin(t * 0.9) * 0.004,
+        crystalScale: d.crystalScale,
+        crystalRotY: t * d.crystalSpinSpeed,
+        crystalRotZ: 0.04,
+        haloRotX: d.haloTiltRad,
+        haloRotY: -t * 0.12,
+        fluteScaleXZ: 0.96,
+        fluteScaleY: d.fluteScaleY,
+        collarScaleXZ: 1.0,
+        waveInnerScale: d.waveInnerScale,
+        waveInnerY: -0.004,
+        waveOuterScale: d.waveOuterScale,
+        waveOuterY: -0.002,
+        emissiveIntensity: d.emissiveIntensity,
+        emissiveColor: this.col(d.emissiveColor).clone()
+      };
+    }
+
+    if (state === 'resonating') {
+      const r = st.resonating;
+      const pulse = Math.sin(t * Math.PI * 2 * r.flutePulseHz);
+      const waveA = 0.5 + 0.5 * Math.sin(t * Math.PI * 2 * 1.15);
+      const waveB = 0.5 + 0.5 * Math.sin(t * Math.PI * 2 * 1.15 - 1.35);
+      return {
+        crystalY: r.crystalOffsetY + Math.sin(t * Math.PI * 2 * r.crystalBobHz) * r.crystalBobAmp,
+        crystalScale: r.crystalScale + pulse * 0.04,
+        crystalRotY: t * r.crystalSpinSpeed,
+        crystalRotZ: Math.sin(t * 2.2) * 0.12,
+        haloRotX: r.haloTiltRad + Math.sin(t * 1.8) * 0.16,
+        haloRotY: -t * 2.4,
+        fluteScaleXZ: 1.04 + pulse * 0.06,
+        fluteScaleY: 1.0 + pulse * r.flutePulseAmp,
+        collarScaleXZ: 1.02 + pulse * 0.015,
+        waveInnerScale: r.waveInnerScale + waveA * r.wavePulseAmp,
+        waveInnerY: 0.012 + waveA * 0.022,
+        waveOuterScale: r.waveOuterScale + waveB * (r.wavePulseAmp * 1.25),
+        waveOuterY: 0.006 + waveB * 0.016,
+        emissiveIntensity: r.emissiveIntensity + pulse * 0.12,
+        emissiveColor: this.col(r.emissiveColor).clone()
+      };
+    }
+
+    const dm = st.damped;
+    const micro = Math.sin(t * 4.2) * Math.exp(-((t % 3.5) * 1.1)) * 0.03;
+    return {
+      crystalY: dm.crystalOffsetY,
+      crystalScale: dm.crystalScale,
+      crystalRotY: t * dm.crystalSpinSpeed,
+      crystalRotZ: dm.crystalTiltRad + micro,
+      haloRotX: dm.haloTiltRad,
+      haloRotY: t * 0.25,
+      fluteScaleXZ: 0.98,
+      fluteScaleY: 0.95,
+      collarScaleXZ: dm.collarClampScale,
+      waveInnerScale: dm.waveInnerScale + micro * 0.4,
+      waveInnerY: -0.002,
+      waveOuterScale: dm.waveOuterScale,
+      waveOuterY: -0.002,
+      emissiveIntensity: dm.emissiveIntensity + Math.abs(micro) * 1.5,
+      emissiveColor: this.col(dm.emissiveColor).clone()
+    };
+  }
+
+  public setState(nextState: ResonancePillarState): void {
+    if (nextState !== this.currentState) {
+      this.previousState = this.currentState;
+      this.currentState = nextState;
+    }
+    this.transitionProgress = 1.0;
+    this.sampleAnimation(this.lastTimeSec);
+  }
+
+  public getState(): ResonancePillarState {
+    return this.currentState;
+  }
+
+  public setTransitionProgress(progress01: number): void {
+    this.transitionProgress = THREE.MathUtils.clamp(progress01, 0, 1);
+    this.sampleAnimation(this.lastTimeSec);
+  }
+
+  public sampleAnimation(timeSec: number): void {
+    this.lastTimeSec = timeSec;
+    const u = THREE.MathUtils.smoothstep(this.transitionProgress, 0, 1);
+    const targetPose = this.evaluatePoseForState(this.currentState, timeSec);
+    const fromPose =
+      u < 0.999 ? this.evaluatePoseForState(this.previousState, timeSec) : targetPose;
+
+    const lerp = THREE.MathUtils.lerp;
+
+    this.bones.root_ground.position.copy(this.restBonePos.root_ground);
+    this.bones.root_ground.rotation.set(0, 0, 0);
+    this.bones.root_ground.scale.set(1, 1, 1);
+
+    const crystalRest = this.restBonePos.crystal_core;
+    this.bones.crystal_core.position.set(
+      crystalRest.x,
+      crystalRest.y + lerp(fromPose.crystalY, targetPose.crystalY, u),
+      crystalRest.z
+    );
+    this.bones.crystal_core.rotation.set(
+      0,
+      lerp(fromPose.crystalRotY, targetPose.crystalRotY, u),
+      lerp(fromPose.crystalRotZ, targetPose.crystalRotZ, u)
+    );
+    this.bones.crystal_core.scale.setScalar(lerp(fromPose.crystalScale, targetPose.crystalScale, u));
+
+    const haloRest = this.restBonePos.crystal_halo;
+    this.bones.crystal_halo.position.set(
+      haloRest.x,
+      haloRest.y + lerp(fromPose.crystalY, targetPose.crystalY, u) * 0.75,
+      haloRest.z
+    );
+    this.bones.crystal_halo.rotation.set(
+      lerp(fromPose.haloRotX, targetPose.haloRotX, u),
+      lerp(fromPose.haloRotY, targetPose.haloRotY, u),
+      0
+    );
+
+    const fXZ = lerp(fromPose.fluteScaleXZ, targetPose.fluteScaleXZ, u);
+    const fY = lerp(fromPose.fluteScaleY, targetPose.fluteScaleY, u);
+    this.bones.flute_pulse.scale.set(fXZ, fY, fXZ);
+
+    const cXZ = lerp(fromPose.collarScaleXZ, targetPose.collarScaleXZ, u);
+    this.bones.damper_collar_low.scale.set(cXZ, 1, cXZ);
+    this.bones.damper_collar_high.scale.set(cXZ, 1, cXZ);
+
+    const wInRest = this.restBonePos.wave_ring_inner;
+    const wInS = lerp(fromPose.waveInnerScale, targetPose.waveInnerScale, u);
+    this.bones.wave_ring_inner.position.set(
+      wInRest.x,
+      wInRest.y + lerp(fromPose.waveInnerY, targetPose.waveInnerY, u),
+      wInRest.z
+    );
+    this.bones.wave_ring_inner.scale.set(wInS, 1, wInS);
+    this.bones.wave_ring_inner.rotation.y = timeSec * (this.currentState === 'resonating' ? 0.55 : 0.08);
+
+    const wOutRest = this.restBonePos.wave_ring_outer;
+    const wOutS = lerp(fromPose.waveOuterScale, targetPose.waveOuterScale, u);
+    this.bones.wave_ring_outer.position.set(
+      wOutRest.x,
+      wOutRest.y + lerp(fromPose.waveOuterY, targetPose.waveOuterY, u),
+      wOutRest.z
+    );
+    this.bones.wave_ring_outer.scale.set(wOutS, 1, wOutS);
+    this.bones.wave_ring_outer.rotation.y = -timeSec * (this.currentState === 'resonating' ? 0.38 : 0.05);
+
+    this.emissiveMaterial.emissive.copy(fromPose.emissiveColor).lerp(targetPose.emissiveColor, u);
+    this.emissiveMaterial.emissiveIntensity = lerp(
+      fromPose.emissiveIntensity,
+      targetPose.emissiveIntensity,
+      u
+    );
+
+    this.root.updateMatrixWorld(true);
+  }
+
+  public getNavigationProxy(): ResonancePillarNavigationProxy {
+    const c = this.spec.navigation.collider;
+    const wc = this.spec.navigation.walkableCorridor;
+    const activeWaveVisualRadius =
+      this.currentState === 'resonating'
+        ? 0.78
+        : this.currentState === 'damped'
+          ? 0.55
+          : 0.49;
+
+    return {
+      state: this.currentState,
+      passable: false,
+      footColliders: [
+        {
+          id: c.id,
+          shape: 'cylinder',
+          center: [c.center[0], c.center[1], c.center[2]],
+          radius: c.radius,
+          height: c.height,
+          r: c.radius,
+          h: c.height
+        }
+      ],
+      walkableCorridor: {
+        innerBlockedRadius: wc.innerBlockedRadius,
+        outerSafeRadius: wc.outerSafeRadius,
+        minCorridorWidth: wc.minCorridorWidth,
+        activeWaveVisualRadius
+      }
+    };
+  }
+
+  public setTelegraph(value: number): void {
+    this.uniforms.uTelegraph.value = THREE.MathUtils.clamp(value, 0, 1);
+  }
+
+  public setHitFlash(value: number): void {
+    this.uniforms.uHitFlash.value = THREE.MathUtils.clamp(value, 0, 1);
   }
 
   public setSurfaceFeedback(feedback: SurfaceFeedbackState): void {
@@ -759,91 +1185,39 @@ export class ResonancePillarProp {
     if (feedback.hitFlash !== undefined) this.setHitFlash(feedback.hitFlash);
   }
 
-  public update(dtSec: number): void {
-    const dt = Math.max(0, dtSec);
-    this.elapsedSec += dt;
-    if (this.pulseEnvelope > 0.001) {
-      this.pulseEnvelope *= Math.exp(-dt * 3.4);
-      if (this.pulseEnvelope < 0.001) this.pulseEnvelope = 0;
-    }
-    this.applyHarmonicPose();
-  }
-
-  private applyHarmonicPose(): void {
-    this.resetBones();
-    const eff = Math.max(this.resonanceWeight, this.pulseEnvelope);
-    if (eff <= 0.001) return;
-
-    const cfg = this.spec.states[this.state];
-    const hz = Math.max(4.5, cfg.vibrationHz || 8.0);
-    const phase = this.elapsedSec * hz * Math.PI * 2;
-    const amp = (cfg.vibrationAmp || 0.01) * eff + 0.012 * this.pulseEnvelope;
-
-    this.bones.collar_ring.position.y = this.restBonePositions.collar_ring.y + 0.028 * eff + Math.sin(phase) * amp;
-    this.bones.collar_ring.rotation.y = Math.sin(phase * 0.5) * 0.06 * eff;
-    const radialPulse = 1 + 0.045 * eff + Math.cos(phase) * 0.018 * eff;
-    this.bones.collar_ring.scale.set(radialPulse, 1, radialPulse);
-
-    this.bones.capital_crown.position.y = this.restBonePositions.capital_crown.y + 0.016 * eff + Math.sin(phase - 0.8) * amp * 0.65;
-    this.bones.shaft_body.scale.set(1 + Math.sin(phase) * 0.008 * eff, 1, 1 + Math.sin(phase) * 0.008 * eff);
-  }
-
-  public getNavigationProxy(): PillarNavigationProxy {
-    return {
-      ...this.spec.navigationProxy,
-      activeState: this.state,
-      resonanceWeight: this.resonanceWeight
-    };
-  }
-
-  public getSocketWorldPosition(socket: ResonancePillarSocketName, target = new THREE.Vector3()): THREE.Vector3 {
-    this.root.updateWorldMatrix(true, true);
-    return this.sockets[socket].getWorldPosition(target);
+  public getSocketWorldPosition(
+    socketName: ResonancePillarSocketName,
+    target = new THREE.Vector3()
+  ): THREE.Vector3 {
+    this.root.updateMatrixWorld(true);
+    return this.sockets[socketName].getWorldPosition(target);
   }
 
   public getBudgetStats(): PropBudgetStats {
-    let triangles = 0;
-    let bones = 0;
-    let meshes = 0;
-    const mats = new Set<THREE.Material>();
-    this.root.traverse((obj) => {
-      if ((obj as THREE.Bone).isBone) bones += 1;
-      if ((obj as THREE.Mesh).isMesh) {
-        meshes += 1;
-        const m = obj as THREE.Mesh;
-        const g = m.geometry;
-        triangles += g.index ? g.index.count / 3 : g.getAttribute('position').count / 3;
-        if (Array.isArray(m.material)) m.material.forEach((mt) => mats.add(mt));
-        else if (m.material) mats.add(m.material);
-      }
-    });
-    let drawCalls = 0;
-    this.root.traverse((obj) => {
-      const m = obj as THREE.Mesh;
-      if (m.isMesh) {
-        const g = m.geometry;
-        drawCalls += Array.isArray(m.material) ? Math.max(1, g.groups.length) : 1;
-      }
+    const pos = this.skinnedMesh.geometry.getAttribute('position');
+    let meshCount = 0;
+    this.root.traverse((obj: THREE.Object3D) => {
+      if ((obj as THREE.Mesh).isMesh) meshCount++;
     });
     return {
-      triangles: Math.round(triangles),
-      bones,
-      materials: mats.size,
-      meshes,
-      drawCalls
+      triangles: pos ? pos.count / 3 : 0,
+      bones: this.boneList.length,
+      materials: Array.isArray(this.skinnedMesh.material) ? this.skinnedMesh.material.length : 1,
+      meshes: meshCount
     };
   }
 
   public dispose(): void {
-    for (const g of this.ownedGeometries) g.dispose();
-    this.ownedGeometries.length = 0;
+    this.skinnedMesh.geometry.dispose();
     this.surfaceMaterial.dispose();
     this.cutEdgeMaterial.dispose();
+    this.emissiveMaterial.dispose();
+    this.skeleton?.dispose();
   }
 }
 
 export function createResonancePillarProp(
-  customSpec?: DeepPartial<ResonancePillarAssetSpec>
+  customSpec?: Partial<ResonancePillarAssetSpec>
 ): ResonancePillarProp {
   return new ResonancePillarProp(customSpec);
 }
