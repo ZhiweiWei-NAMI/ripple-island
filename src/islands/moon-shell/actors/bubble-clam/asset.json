@@ -1,0 +1,123 @@
+{
+  "schema": "ripple.webgl-actor-asset.v1",
+  "id": "bubble-clam",
+  "code": "A004",
+  "look": "bubble-shell",
+  "displayName": "吐泡贝",
+  "island": "moon-shell",
+  "category": "foe-minion",
+  "targetPath": "src/islands/moon-shell/actors/bubble-clam/",
+  "coordinateSystem": {
+    "up": "+Y",
+    "forward": "+Z",
+    "right": "+X",
+    "groundY": 0,
+    "unit": "meter"
+  },
+  "dimensionsMeters": {
+    "width": 1.13,
+    "height": 0.90,
+    "depth": 0.95,
+    "hingeZ": -0.375
+  },
+  "palette": {
+    "shellCreamBright": "#F8EBD0",
+    "shellCreamMid": "#F1E1BC",
+    "shellSandLight": "#E5C893",
+    "shellSandGold": "#D7B276",
+    "shellOchreShade": "#C69D61",
+    "shellUmboDeep": "#B58B50",
+    "nacreInnerLight": "#ECD5A8",
+    "mantlePlumTop": "#5E475A",
+    "mantlePlumMid": "#4E3A4B",
+    "mantlePlumDeep": "#3E2D3C",
+    "paperWhiteTrim": "#FAF6EE"
+  },
+  "skeleton": {
+    "boneCount": 14,
+    "bones": [
+      "root",
+      "base_pivot",
+      "hinge_lower",
+      "lower_lip_L",
+      "lower_lip_R",
+      "foot_pad",
+      "hinge_upper",
+      "upper_crest",
+      "upper_lip_L",
+      "upper_lip_R",
+      "mantle_core",
+      "mantle_muzzle",
+      "eye_L",
+      "eye_R"
+    ]
+  },
+  "sockets": [
+    "bubbleMuzzle",
+    "moss.foe.<id>.bubbleMuzzle",
+    "moss.foe.<id>.strike",
+    "moss.foe.<id>.weak",
+    "moss.foe.<id>.head",
+    "moss.foe.<id>.ground"
+  ],
+  "wearableReuse": {
+    "hatAssetCode": "A048",
+    "exportHelper": "createBubbleClamHatShellGeometry",
+    "donorBone": "hinge_upper",
+    "features": "Radial trapezoidal cream/sand-gold origami shell facets (az = +-1.52 rad sealed lateral flanks) + in-phase sawtooth #FAF6EE cut-paper front lip"
+  },
+  "clips": {
+    "idle": {
+      "loop": true,
+      "groundContact": "minY === 0.000m",
+      "description": "Slightly open breathing bivalve shell with sealed rear-lateral flanks revealing round dark purple-brown soft body and vertical-oval #FAF6EE cute eyes."
+    },
+    "move": {
+      "loop": true,
+      "groundContact": "landing & stance minY === 0.000m, airborne hop minY > 0.000m",
+      "description": "Clamps valves flush shut (in-phase zigzag teeth interlocking) to hop forward along parabolic arc and land stably on keel."
+    },
+    "turn": {
+      "loop": true,
+      "groundContact": "minY === 0.000m",
+      "description": "Rocks and pivots on lower shell keel while peeking toward turn heading."
+    },
+    "charge": {
+      "loop": false,
+      "groundContact": "minY === 0.000m",
+      "description": "Hinges upper shell wide open while dark purple-brown soft body retracts and swells plumply to aim."
+    },
+    "attack": {
+      "loop": false,
+      "groundContact": "minY === 0.000m",
+      "description": "Soft body thrusts forward to spit via bubbleMuzzle followed by rapid upper-shell clap recoil."
+    },
+    "hit": {
+      "loop": false,
+      "groundContact": "minY === 0.000m",
+      "description": "Rapidly snaps both radially-ribbed valves flush shut with 0 tooth overlap and 0 dark gap."
+    },
+    "recover": {
+      "loop": false,
+      "groundContact": "minY === 0.000m",
+      "description": "Starts from flush sealed valves and cautiously pries open a narrow zigzag crack to peek left and right."
+    },
+    "defeat": {
+      "loop": false,
+      "groundContact": "minY === 0.000m",
+      "description": "Upper shell flops skewed wide open while dark purple-brown soft body and eyes rest cleanly above lower nacre inner wall."
+    }
+  },
+  "shaderControls": {
+    "setTelegraph": {
+      "range": [0, 1],
+      "default": 0,
+      "uniform": "uTelegraph"
+    },
+    "setHitFlash": {
+      "range": [0, 1],
+      "default": 0,
+      "uniform": "uHitFlash"
+    }
+  }
+}
