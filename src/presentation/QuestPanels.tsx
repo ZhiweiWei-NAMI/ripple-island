@@ -2,6 +2,7 @@ import {useEffect,useLayoutEffect,useRef,useState,type ReactNode} from "react";
 import { NAMES, OUTER, BOSS_NAMES, type Journey, type OuterId } from "../game/campaign-types";
 import type {Goal, Side, WalkNotes} from "./quest";
 import {visits} from "./quest";
+import {pocketGoalTitle} from "./quest-pocket-title";
 import {Icon} from "./icons";
 import type {Modality} from "./pointers";
 import {useThumbTap} from "./two-thumb-menu";
@@ -63,7 +64,7 @@ export function TaskCard({
         </span>
         <strong>{g.title}</strong>
         <span className="q-task-instruction">{g.instruction}</span>
-        <span className="q-task-pocket-label" aria-hidden="true"><b>引路</b><small><GuideLamp on={on}/>{on?'开':'关'}</small></span>
+        <span className="q-task-pocket-label" aria-hidden="true"><b className="q-task-pocket-goal">{pocketGoalTitle(g)}</b><small><GuideLamp on={on}/>{on?'引路开':'引路关'}</small></span>
       </button>
       <button type="button" className="q-log-open" {...tap(open)} aria-label="打开任务手记" title="打开任务手记">
         <Icon name="compass"/><span>手记</span>

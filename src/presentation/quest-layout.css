@@ -24,7 +24,10 @@
 
 /* Only a short, narrow touch viewport needs to yield the left side of the
    actual three-bell field. The full task stays available in the same journal. */
-.q-task-pocket-label{display:none;}
+/* The same button shows the actual goal and the guide state on two short
+   lines; keep the existing 44px touch row and the bell/hero clearance. */
+.q-task-pocket-label{display:none;box-sizing:border-box;width:100%;min-width:0;flex-direction:column;justify-content:center;}
+.q-task-pocket-goal{max-width:100%;font-size:11px;font-weight:800;line-height:1.1;overflow:hidden;text-overflow:ellipsis;}
 @media (max-width:700px) and (max-height:390px) and (orientation:landscape){
   .q-touch .q-task[data-chime-pocket]{
     display:grid;grid-template-columns:minmax(44px,1fr) 46px;width:clamp(96px,20vw,118px);
@@ -38,7 +41,7 @@
     font-size:12px;line-height:1;color:#28443a;
   }
   .q-touch .q-task[data-chime-pocket] .q-task-pocket-label small{
-    display:grid;place-items:center;padding:3px;border:1px solid #a4b58d;border-radius:4px;
+    display:inline-flex;align-items:center;justify-content:center;padding:3px;border:1px solid #a4b58d;border-radius:4px;
     background:#d8e6be;color:#305641;font-size:10px;
   }
   .q-touch .q-task[data-chime-pocket] .q-task-switch[aria-pressed="false"] .q-task-pocket-label small{
@@ -109,7 +112,7 @@
     white-space:nowrap; font-size:12px; line-height:1; color:#28443a;
   }
   .q-touch .q-task[data-active-boss] .q-task-pocket-label small {
-    display:grid; place-items:center; padding:3px;
+    display:inline-flex; align-items:center; justify-content:center; padding:3px;
     border:1px solid #a4b58d; border-radius:4px;
     background:#d8e6be; color:#305641; font-size:10px;
   }
