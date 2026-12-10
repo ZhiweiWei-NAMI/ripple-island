@@ -1,6 +1,7 @@
 import {PackPickupMark,PickupReceipt} from "./PickupReceipt";
 import {createPickupInbox} from "./pickup-flow";
 import {StaminaDenial} from "./StaminaDenial";
+import {LandfallBanner} from "./LandfallBanner";
 import {NpcBubble} from "./NpcBubble";
 import {TeaBloom} from "./TeaBloom";
 import {equipmentAfter} from "./pack-success-model";
@@ -30,7 +31,6 @@ import { listenSimulationBatch } from "../game/scheduler";
 import { createLiveHud } from "./live-hud";
 import { FieldCoins, FieldMeters, FieldTea } from "./FieldHud";
 import {
-  BOSS_NAMES,
   ITEMS,
   NAMES,
   OUTER,
@@ -55,6 +55,7 @@ import { Chart, VoyageScroll, portBearing, CourseCaption } from "./Chart";
 import { VoyagePostcard } from "./VoyagePostcard";
 import { voyageEdge,voyageSurface } from "./voyage-surfaces";
 import { livePostcardOpening } from "../game/postcard-opening";
+import { BossBand } from "./BossBand";
 import { FieldOpponents } from "./FieldFoes";
 import { FieldNote, charterText } from "./FieldNote";
 import { HintLedger } from "./hint-ledger";
@@ -580,8 +581,7 @@ export function PaperPresentation({
       </>
     );
   };
-  const combatants = [...(s?.boss ? [s.boss] : []), ...(s?.adds || [])],
-    living = combatants.filter((p) => p.hp > 0);
+  const hasLivingFoe = !!s?.boss && s.boss.hp > 0 || !!s?.adds?.some(p => p.hp > 0);
   const tea = m?.game.tea ?? 2;
   const supply = !!h && h.hp > 0 && h.hp < h.maxHp && tea > 0;
   return (
@@ -602,6 +602,7 @@ export function PaperPresentation({
       </div>
       {s && <PickupReceipt state={s} inbox={pickupInbox} playing={playing} reading={v.panel==="pause"&&page==="gear"} entry={packEntry}/>}
       {playing && s && <StaminaDenial state={s}/>}
+      {playing && s && <LandfallBanner state={s}/>}
       {playing && s && h && m && slots && (
         <Front
 vitals={<>
@@ -666,15 +667,8 @@ chart={<>
 field={<>
           {j?.encounter === "field" ? (
             <FieldOpponents machine={m} soloPhase={v.phase} />
-          ) : living.length > 0 && (
-            <aside className="pf-foe" data-avoid aria-label="守卫状态">
-              <strong>
-                {j ? BOSS_NAMES[OUTER.indexOf(j.island as (typeof OUTER)[number])] || "守卫" : "潮苔守卫"}
-              </strong>
-              <span>
-                {combatants.length > 1 ? "尚有 " + living.length + " 位" : v.phase || "守卫"} · {Math.ceil(living.reduce((n, p) => n + p.hp, 0))}/{combatants.reduce((n, p) => n + p.maxHp, 0)}
-              </span>
-            </aside>
+          ) : (j?.encounter === "boss" || (!j && s.mode === "arena")) && (
+            <BossBand game={m.game} phase={v.phase}/>
           )}
           <NpcBubble s={m.game.state} input={input} onInk={m.audio.playNpcInk} interact={()=>{m.audio.unlock();m.keys.press("interact",input==="touch"?"touch":"keys");m.keys.release("interact");}}/>
           {ctx && <NearAction id={ctx.id} label={ctx.label} input={input} />}
@@ -724,7 +718,7 @@ task={currentGoal&&<TaskCard goal={currentGoal} input={input} on={questView.ligh
           proof={j?taskProof(s,currentGoal,activeSide,notes.at(j)):null}
           onComplete={receipt=>m.audio.playQuestDone(receipt,s)}
           open={()=>pausePage("quests")}
-          liveBoss={j?.region==="arena" && j.encounter==="boss" && !!currentGoal.combat && living.length>0}
+          liveBoss={j?.region==="arena" && j.encounter==="boss" && !!currentGoal.combat && hasLivingFoe}
           byPurpleChime={j?.island==="purple-bell" && j.region==="land" &&
             (ctx?.id==="puzzle-1" || ctx?.id==="puzzle-2" || ctx?.id==="puzzle-3")}/>} />
       )}

@@ -179,6 +179,12 @@ export class CampaignGame extends MossGame {
     this.state.hero.yaw = d.yaw;
     this.syncCtx();
   }
+  /** Read-only HUD view. The story shell and the optional rematch plates have different owners. */
+  get bossShellLayers(): number | null {
+    const s = this.state, j = s.journey;
+    if (j?.region !== "arena" || j.encounter !== "boss" || j.island !== "moon-shell" || s.boss?.id !== "crab-king") return null;
+    return s.moonRematch ? s.boss.foeArmor?.layers ?? null : this.shieldArmor;
+  }
   /** A HUD may display this waiting state, but it never owns the attack clock. */
   get chargeStatus(): { heldTicks:number; readyTicks:number; ready:boolean } | null {
     const s=this.state,j=s.journey,h=s.hero;

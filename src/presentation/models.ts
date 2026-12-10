@@ -14,6 +14,7 @@ export type ChargePresentation = { heldTicks:number; readyTicks:number; ready:bo
 export interface PresentationMachine {
   game: {
     state: GameState;
+    readonly bossShellLayers?: number | null;
     readonly chargeStatus?: ChargePresentation | null;
     diary(): Diary;
     command?(

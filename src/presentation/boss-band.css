@@ -1,0 +1,83 @@
+/* A folded shore-paper ribbon, only for a boss. Field-practice and input
+   controls keep their original surfaces. Keep both safe-area anchors on
+   short views rather than migrating the boss into the objective card. */
+.pf-stage .pf-overlay .bb-band {
+  --bb-cut:polygon(0 7%,3.2% 4%,18% 6%,38% 1%,59% 4%,82% 0,97% 4%,100% 2%,98.1% 48%,100% 92%,95% 95%,73% 94%,56% 100%,34% 95%,12% 99%,0 94%,1.9% 52%);
+  display:flex; align-items:center; gap:8px; position:absolute;
+  left:calc(var(--L) + clamp(211px,22vw,280px) + 9px); right:calc(var(--R) + 218px);
+  top:var(--T); width:auto; max-width:350px; margin-inline:auto; transform:none;
+  min-height:42px; padding:5px 17px 7px;
+  color:#364c48; background:none; box-shadow:none; border:0; border-radius:0;
+  pointer-events:none; isolation:isolate; filter:drop-shadow(0 2px 1px #2f4b435e);
+}
+.bb-band .bb-sheet, .bb-band .bb-sheet::after {
+  position:absolute; inset:0; z-index:-1; content:""; clip-path:var(--bb-cut); background:#b9a47b;
+}
+.bb-band .bb-sheet::after {
+  inset:1px 1px 2px; z-index:0;
+  background:repeating-linear-gradient(4deg, transparent 0 3px,#b3997020 3.5px,transparent 4px 8px),
+    linear-gradient(96deg,#d9c49a 0 3%,#f2e1bb 3.2% 4.4%,#faf0d7 4.7%,#f9edcf 78%,#ead8b0 95%,#d4b98d 95.3%);
+}
+.bb-band .bb-body { flex:1 1 auto; min-width:0; }
+.bb-band .bb-caption { display:flex; align-items:baseline; gap:5px; min-width:0; line-height:1.25; margin-bottom:3px; }
+.pf-stage .bb-band .bb-caption strong {
+  min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  font:800 clamp(12px,1.5vw,15px)/1.21 var(--is-ui-rounded,system-ui); color:#304b46;
+}
+.pf-stage .bb-band .bb-phase { min-width:0; flex:0 1 auto; overflow:hidden; text-overflow:ellipsis; color:#61533b; font:650 10px/1.15 var(--is-ui-rounded,system-ui); }
+.pf-stage .bb-band .bb-folio { margin-left:auto; flex:none; color:#4c4131; font:800 12px/1.15 var(--is-ui-rounded,system-ui); font-variant-numeric:tabular-nums; }
+.pf-stage .bb-band .bb-folio small { font:650 10px/1 var(--is-ui-rounded,system-ui); color:#68583e; }
+.bb-band .bb-rule { height:8px; border-radius:6px; background:#75694f; border:1px solid #70644b; overflow:hidden; position:relative; }
+.bb-band .bb-rule > i { position:absolute; inset:0; transform-origin:left center; }
+.bb-band .bb-after { background:#fff; }
+.bb-band .bb-ink { background:#ad5147; box-shadow:inset 0 1px 0 #d78b71; }
+.pf-stage .bb-band .bb-shells { display:inline-flex; flex:none; gap:1px; align-items:center; padding-left:6px; border-left:1px dashed #b7a37a; }
+.pf-stage .bb-band .bb-shell { width:23px; height:25px; overflow:visible; }
+.bb-band .bb-socket { fill:#eddfba; stroke:#7a8e83; stroke-width:1.1; stroke-dasharray:2 2.5; }
+.bb-band [data-shell="whole"] .bb-socket { fill:#366e76; stroke:#234f5c; stroke-width:1.8; stroke-dasharray:none; }
+.bb-band .bb-shard { transform-box:fill-box; transform-origin:center; }
+.bb-band [data-shell="breaking"] .bb-shard { animation:bb-chip 400ms cubic-bezier(.18,.66,.40,1) both; }
+.bb-band .bb-left { --dx:-11px; --dy:-5px; --rot:-38deg; }
+.bb-band .bb-cap { --dx:4px; --dy:-12px; --rot:26deg; }
+.bb-band .bb-right { --dx:12px; --dy:6px; --rot:43deg; }
+@keyframes bb-chip {
+  0% { opacity:1; transform:none; }
+  22% { opacity:1; }
+  100% { opacity:0; transform:translate(var(--dx),var(--dy)) rotate(var(--rot)) scale(.70); }
+}
+@media(prefers-reduced-motion:reduce) {
+  .bb-band [data-shell="breaking"] .bb-shard { animation:none; opacity:0; }
+}
+.pf-stage .q-touch .bb-band {
+  left:calc(var(--L) + 178px); right:calc(var(--R) + 195px); top:var(--T);
+}
+@media(max-width:750px) {
+  /* Below the wide desktop pack/coins/pause row, to the right of the note
+     and to the left of the chart. The previous left-aligned pill hid the note. */
+  .pf-stage .q-desktop .bb-band {
+    left:calc(var(--L) + 218px); right:calc(var(--R) + 73px);
+    top:calc(var(--T) + 53px); max-width:300px; padding-inline:13px;
+  }
+}
+@media(max-width:690px) {
+  .pf-stage .q-touch .bb-band {
+    left:calc(var(--L) + 177px); right:var(--R); top:calc(var(--T) + 58px);
+    max-width:287px; padding-inline:13px;
+  }
+}
+@media(max-width:528px) {
+  .pf-stage .q-desktop .bb-band,.pf-stage .q-touch .bb-band { gap:4px; padding-inline:9px; }
+  .pf-stage .bb-band .bb-shells { gap:0; padding-left:3px; }
+  .pf-stage .bb-band .bb-shell { width:18px; height:21px; }
+  .pf-stage .q-desktop .bb-band {
+    top:calc(var(--T) + 112px); left:calc(var(--L) + min(208px,55vw)); right:var(--R);
+  }
+}
+/* At this exact phone breakpoint the real boss objective is no longer below
+   provisions: its two 44px buttons share that row. Reserve their full width
+   before laying out the ribbon, including the right and left safe insets. */
+@media(min-width:568px) and (max-width:640px) and (max-height:390px) and (orientation:landscape) {
+  .pf-stage .q-touch:has(.q-task[data-active-boss]) .bb-band {
+    left:calc(var(--L) + 280px); right:var(--R); margin-inline:auto 0;
+  }
+}
