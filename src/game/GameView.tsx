@@ -4,6 +4,7 @@ import { Canvas, useThree, useFrame } from "@react-three/fiber";
 import * as T from "three";
 import { useRef, useLayoutEffect } from "react";
 import { MossScene } from "../scene/MossScene";
+import { cliffCourse, newCliffView, updateCliffView } from "../scene/cliffCourse";
 import { MossActors } from "../actors/MossActors";
 import { FieldFX } from "../fx/FieldFX";
 import { shiftTideCamera } from "../fx/tide-ink";
@@ -27,10 +28,13 @@ function Loop({ machine: m }: { machine: Machine }) {
   const epoch = useRef(-1),
     target = useRef(new T.Vector3()),
     vs = useRef(0),
+    runway = useRef(newCliffView()),
+    coarse = useRef<MediaQueryList | null>(null),
     calm = useRef<MediaQueryList | null>(null);
   const { gl, size, camera, scene } = useThree();
   const cam = camera as T.OrthographicCamera;
   useLayoutEffect(() => {
+    coarse.current = typeof matchMedia === "function" ? matchMedia("(pointer: coarse)") : null;
     calm.current = typeof matchMedia === "function" ? matchMedia("(prefers-reduced-motion: reduce)") : null;
     m.ready();
     return () => {};
@@ -65,6 +69,18 @@ function Loop({ machine: m }: { machine: Machine }) {
       s.mode === "approach" ? h.z - 0.2 : h.z + (b ? b.z - h.z : 0) * pull;
     const hgt = s.mode === "arena" ? 1.11 : 0.46,
       focus = new T.Vector3(tx, hgt, tz);
+    // Only the five-seal wind-cliff launch gets a ground establishing shot.
+    // Keep the pilot and the real first sea hoop together; all other cameras
+    // (including boats and the lighthouse's own updraft) keep their old path.
+    const cv=updateCliffView(runway.current,s.journey,h,s.epoch,dt);
+    // The phone's right thumb owns the lower corner. Leave the pilot inland
+    // of the controls without moving, shrinking or blocking either thumb rail.
+    const thumbDeck=size.width<=1000&&aspect>1.25&&coarse.current?.matches;
+    if(cv.compose>0){
+      focus.x += (h.x+(cliffCourse.ring.x-h.x)*(thumbDeck ? .55 : .635)-focus.x)*cv.compose;
+      focus.z += (h.z+(cliffCourse.ring.z-h.z)*.60-focus.z)*cv.compose;
+    }
+    focus.y += .36*cv.rise;
     const minW = near
       ? s.mode === "arena"
         ? 7.4
@@ -84,6 +100,7 @@ function Loop({ machine: m }: { machine: Machine }) {
     const want = Math.max(
       minW,
       wide,
+      minW + (Math.max(minW,cliffCourse.length*(thumbDeck?1.75:1.53),aspect*7.6)-minW)*cv.padView,
       aspect * (s.mode === "arena" ? 7.25 : 6.35),
       s.journey?.region === "sea" ? (near ? 15.5 : 25.5) : 0,
     );
@@ -108,6 +125,7 @@ function Loop({ machine: m }: { machine: Machine }) {
     cam.bottom = -cam.top;
     cam.zoom = 1;
     cam.position.copy(target.current).add(new T.Vector3(0, 8.2, 11.15));
+    cam.position.y += cv.rise*.99;
     cam.lookAt(target.current);
     shiftTideCamera(cam, s, vs.current / Math.max(1, size.width), !!calm.current?.matches);
     cam.updateProjectionMatrix();

@@ -11,6 +11,8 @@ import {MapleVineThreshold} from './MapleVineThreshold';
 import {tideGauge} from './tideGauge';
 import {MoonTideBridge} from './MoonTideBridge';
 import {GlideShadow} from './GlideShadow';
+import {LaunchWind,FirstWindHoop} from './CliffWind';
+import {cliffCourse} from './cliffCourse';
 import {flagsMesh,breezeMaterial} from './windCloth';
 import {foldWallRoot,foldTouch,PURPLE_FOLD_WALL} from '../islands/world-data/purple-fold-wall';
 import {useEffect,useMemo,useRef,useState} from 'react';import {useThree,useFrame} from '@react-three/fiber';import * as T from 'three';
@@ -115,12 +117,13 @@ function BeaconGlass({material}:{material:T.Material}) {
  return <mesh name="central-beacon.glazed-faces" geometry={geometry} material={material}/>;
 }
 function ActiveSite({s,id,runtime,geo,mat,emission}:{s:WorldSite;id:IslandId;runtime:Runtime;geo:ReturnType<typeof proceduralProps>;mat:T.Material;emission:T.Material}){const x=useRef<T.Group>(null),xx=useRef<T.Group>(null);
- useFrame(()=>{let j=runtime.state.journey;if(!x.current||!j)return;let solved=j.flags.includes('puzzle:'+id);if(s.kind==='resource')x.current.visible=!j.gathered.includes(id);if(s.kind==='chest'){x.current.position.y=groundHeight(id,s);x.current.rotation.x=j.flags.includes('chest:'+id)?-.96:0;}if(s.kind==='puzzle'){x.current.visible=(!solved&&['morning-moss','purple-bell','red-maple'].includes(id))||(solved&&id==='wind-lantern');}if(s.kind==='lighthouse')x.current.visible=j.ending!=='unlit';if(s.kind==='updraft')x.current.rotation.y=-runtime.state.elapsed*.49;if(xx.current)xx.current.rotation.y=runtime.state.elapsed*.33;},-3);
+ useFrame(()=>{let j=runtime.state.journey;if(!x.current||!j)return;let solved=j.flags.includes('puzzle:'+id);if(s.kind==='resource')x.current.visible=!j.gathered.includes(id);if(s.kind==='chest'){x.current.position.y=groundHeight(id,s);x.current.rotation.x=j.flags.includes('chest:'+id)?-.96:0;}if(s.kind==='puzzle'){x.current.visible=(!solved&&['morning-moss','purple-bell','red-maple'].includes(id))||(solved&&id==='wind-lantern');}if(s.kind==='lighthouse')x.current.visible=j.ending!=='unlit';if(s.kind==='updraft'&&id!=='wind-lantern')x.current.rotation.y=-runtime.state.elapsed*.49;if(xx.current)xx.current.rotation.y=runtime.state.elapsed*.33;},-3);
  const t=groundHeight(id,s),col=id==='purple-bell'?'#99829f':id==='red-maple'?'#c68c67':'#a1cab4';
  if(s.kind==='postcard'&&id==='lighthouse-center')return <PostcardBottle runtime={runtime} x={s.x} y={t} z={s.z}/>;
  if(s.kind==='resource')return <group ref={x} position={[s.x,t+.067,s.z]}><mesh geometry={geo.resource} material={mat}/></group>;
  if(s.kind==='chest'&&id==='morning-moss')return <MossCoveClasp runtime={runtime} material={mat}/>;
  if(s.kind==='chest')return <group ref={x} position={[s.x,t,s.z]}><mesh geometry={geo.lid} material={mat}/></group>;
+ if(s.kind==='updraft'&&id==='wind-lantern')return <LaunchWind runtime={runtime} material={mat}/>;
  if(s.kind==='updraft')return <group ref={x} position={[s.x,t+.15,s.z]}><mesh geometry={geo.ring} material={mat}/></group>;
  if(s.kind==='lighthouse'){const q=towerAnchor(s),px=q.x,pz=q.z,py=groundHeight(id,{x:px,z:pz})+2.82*1.21;return <group ref={x} position={[px,py,pz]} visible={false}><BeaconGlass material={emission}/><pointLight distance={4.2} intensity={6.0} color="#ffca69"/><group ref={xx} name="moving-lighthouse-light"><mesh position={[1.06,0,0]} rotation={[0,0,-1.5708]}><coneGeometry args={[.34,2.22,9,1,true]}/><meshBasicMaterial color="#ffe3a9" transparent opacity={.14} depthWrite={false} side={T.DoubleSide}/></mesh></group></group>}
  if(s.kind==='puzzle'&&['red-maple','moon-shell','purple-bell'].includes(id))return <StateMechanism id={id} s={s} runtime={runtime}/>;
@@ -223,6 +226,6 @@ export function CampaignScene({runtime,reuse}:{runtime:Runtime;reuse:Map<IslandI
  return <><color attach="background" args={[openDay.sky]}/><fog attach="fog" args={[openDay.mist,23,52]}/><hemisphereLight args={[openDay.fill,openDay.bounce,openDay.fillPower]}/><directionalLight ref={sun} position={[-6,11,5]} color={openDay.sun} intensity={openDay.keyPower} castShadow={tier==='high'} shadow-mapSize-width={768} shadow-mapSize-height={768} shadow-camera-left={-9} shadow-camera-right={9} shadow-camera-top={8} shadow-camera-bottom={-8} shadow-camera-far={34} shadow-bias={-.00072} shadow-normalBias={.003}/>{tier==='high'&&<directionalLight position={[6,5,-8]} color={openDay.edge} intensity={.56}/>}
  <group dispose={null}>{models.map(([id,g])=><group key={id} name={'coast/'+id}><mesh geometry={g.solid} material={mats.base} receiveShadow castShadow={tier==='high'}/><mesh geometry={g.plants} material={mats.leaf} receiveShadow/><mesh geometry={g.emit} material={mats.amber}/><InstanceFlags runtime={runtime} data={g} tier={tier}/><IslandMist runtime={runtime} data={g} id={id} tier={tier}/>{id==='purple-bell'&&<PurpleChimes runtime={runtime} material={mats.base}/>}{id==='moon-shell'&&<MoonTideBridge runtime={runtime} material={mats.base}/>}{id==='red-maple'&&<MapleVineThreshold runtime={runtime} material={mats.base}/>}{g.mill.map((m,i)=><Rotor key={i} p={m} rate={i===0?.63:.87} geometry={kit.rotor} mat={mats.base} time={clock}/>)}{ARCHIPELAGO[id].sites.map(s=><ActiveSite key={s.id} s={s} id={id} runtime={runtime} geo={kit} mat={mats.base} emission={mats.amber}/>)}</group>)}
  <LocalWeather runtime={runtime}/>{view.includes('lighthouse-center')&&<><LighthouseBerthGrille runtime={runtime}/><Settlement runtime={runtime} mat={mats.base}/></>}<IslandWaters runtime={runtime} tier={tier} models={models}/><TravelRig runtime={runtime} geo={kit} mat={mats.base}/><GlideShadow runtime={runtime}/><MooringLine runtime={runtime}/>
- {GLIDE_RINGS.map(s=><Thermal key={s.id} s={s} runtime={runtime} geo={kit.ring} mat={mats.base}/>)}
+ {GLIDE_RINGS.map(s=>s.id===cliffCourse.ring.id?<FirstWindHoop key={s.id} runtime={runtime} material={mats.base}/>:<Thermal key={s.id} s={s} runtime={runtime} geo={kit.ring} mat={mats.base}/>)}
  {SEA_REEFS.map((r,i)=><mesh key={i} position={[r.x,OCEAN_Y+.16,r.z]} scale={[r.r,.46,r.r*.83]}><dodecahedronGeometry args={[1,0]}/><meshLambertMaterial color={i%2?'#566867':'#59676b'}/></mesh>)}</group></>;
 }
