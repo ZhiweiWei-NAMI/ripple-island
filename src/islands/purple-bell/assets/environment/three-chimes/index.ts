@@ -1,20 +1,19 @@
+import manifestJson from './manifest.json';
+
 export {
-  COMPASS_YAW_RAD,
   ThreeChimesProp,
   createThreeChimesProp,
-  type ChimeId,
-  type ChimeStaticPose,
-  type ChimeThemeName,
-  type CompassDirection8,
-  type DeepPartial,
+  assetSpec,
+  type ChimePhysicsSpec,
+  type ChimeSizeId,
   type PropBudgetStats,
+  type PropFootCollider,
   type SurfaceFeedbackState,
   type ThreeChimesAssetSpec,
   type ThreeChimesBoneName,
   type ThreeChimesNavigationProxy,
-  type ThreeChimesSocketName
+  type ThreeChimesSocketName,
+  type ThreeChimesState
 } from './ThreeChimesProp';
-import assetSpec from './asset.json';
-import manifest from './manifest.json';
 
-export { assetSpec, manifest };
+export const manifest = manifestJson;

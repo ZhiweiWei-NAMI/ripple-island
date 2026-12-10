@@ -1,73 +1,47 @@
 import * as THREE from 'three';
 import assetSpecJson from './asset.json';
 
-export type ChimeId = 'small' | 'medium' | 'large';
-export type ChimeThemeName = 'gilded-bronze' | 'purple-bronze';
-export type ChimeStaticPose =
-  | 'rest'
-  | 'small-ringing'
-  | 'medium-ringing'
-  | 'large-ringing'
-  | 'chord-all';
-
-export type CompassDirection8 = 'S' | 'SE' | 'E' | 'NE' | 'N' | 'NW' | 'W' | 'SW';
+export type ThreeChimesState = 'idle' | 'chime-struck' | 'solved-harmony';
+export type ChimeSizeId = 'small' | 'medium' | 'large';
 
 export type ThreeChimesBoneName =
   | 'root_ground'
   | 'frame_beam'
-  | 'chime_small_pivot'
+  | 'mallet'
+  | 'bell_small'
   | 'clapper_small'
-  | 'chime_medium_pivot'
+  | 'bell_medium'
   | 'clapper_medium'
-  | 'chime_large_pivot'
-  | 'clapper_large';
+  | 'bell_large'
+  | 'clapper_large'
+  | 'crystal_small'
+  | 'crystal_medium'
+  | 'crystal_large';
 
 export type ThreeChimesSocketName =
   | 'ground'
-  | 'beamCenter'
-  | 'chimeSmallMouth'
-  | 'chimeMediumMouth'
-  | 'chimeLargeMouth'
-  | 'malletRest';
+  | 'malletHead'
+  | 'chimeSmallHit'
+  | 'chimeMediumHit'
+  | 'chimeLargeHit'
+  | 'clapperSmallTip'
+  | 'clapperMediumTip'
+  | 'clapperLargeTip'
+  | 'harmonyCrest';
 
-export interface ThreeChimesBoneDef {
-  name: ThreeChimesBoneName;
-  parent: ThreeChimesBoneName | null;
-  position: [number, number, number];
-}
-
-export interface ThreeChimesSocketDef {
-  bone: ThreeChimesBoneName;
-  offset: [number, number, number];
-  purpose: string;
-}
-
-export interface ChimePhysicsDef {
-  pitchRank: number;
+export interface ChimePhysicsSpec {
   pitchLabel: string;
-  swingHz: number;
+  scale: number;
+  freqHz: number;
   damping: number;
   maxSwingRad: number;
-}
-
-export interface ThreeChimesNavigationProxy {
-  passableUnderBeam: boolean;
-  footprintBox: {
-    minX: number;
-    maxX: number;
-    minZ: number;
-    maxZ: number;
-    height: number;
-  };
-  chimeOrderLeftToRight: readonly ['small', 'medium', 'large'];
-  malletVisible: boolean;
+  clapperCounterRatio: number;
 }
 
 export interface ThreeChimesAssetSpec {
   schema: string;
   id: string;
-  assetCode: string;
-  codeTag: string;
+  code: string;
   displayName: string;
   island: string;
   category: string;
@@ -80,52 +54,96 @@ export interface ThreeChimesAssetSpec {
   };
   palette: Record<string, string>;
   proportions: {
-    frameSpanX: number;
-    frameHeightY: number;
-    pedestalRadius: number;
-    pedestalHeight: number;
-    postThickness: number;
-    beamThicknessY: number;
-    beamDepthZ: number;
-    smallChimeX: number;
-    smallChimeHeight: number;
-    smallChimeRadius: number;
-    mediumChimeX: number;
-    mediumChimeHeight: number;
-    mediumChimeRadius: number;
-    largeChimeX: number;
-    largeChimeHeight: number;
-    largeChimeRadius: number;
-    paperEdgeThickness: number;
+    totalHeight: number;
+    beamCenterY: number;
+    beamBottomY: number;
+    beamHalfSpanX: number;
+    postBaseX: number;
+    postTopX: number;
+    smallScale: number;
+    mediumScale: number;
+    largeScale: number;
+    smallX: number;
+    mediumX: number;
+    largeX: number;
+    malletPos: [number, number, number];
+    malletYawRad: number;
   };
-  bones: ThreeChimesBoneDef[];
-  sockets: Record<ThreeChimesSocketName, ThreeChimesSocketDef>;
-  chimePhysics: Record<ChimeId, ChimePhysicsDef>;
-  navigationProxy: {
-    passableUnderBeam: boolean;
-    footprintBox: {
-      minX: number;
-      maxX: number;
-      minZ: number;
-      maxZ: number;
+  chimePhysics: Record<ChimeSizeId, ChimePhysicsSpec>;
+  navigation: {
+    passable: boolean;
+    footColliders: Array<{
+      id: string;
+      shape: 'cylinder';
+      center: [number, number, number];
+      radius: number;
       height: number;
+    }>;
+    walkableCorridor: {
+      frontInteractionZ: number;
+      frontClearCorridorZ: [number, number];
+      rearClearCorridorZ: [number, number];
+      lateralSpanX: [number, number];
+    };
+  };
+  bones: Array<{
+    name: ThreeChimesBoneName;
+    parent: ThreeChimesBoneName | null;
+    position: [number, number, number];
+  }>;
+  sockets: Record<
+    ThreeChimesSocketName,
+    {
+      bone: ThreeChimesBoneName;
+      offset: [number, number, number];
+      purpose: string;
+    }
+  >;
+  states: {
+    idle: {
+      ambientSwayRad: number;
+      emissiveColor: string;
+      emissiveIntensity: number;
+    };
+    'chime-struck': {
+      defaultCascadeOffsetsSec: [number, number, number];
+      emissiveColor: string;
+      emissiveIntensity: number;
+    };
+    'solved-harmony': {
+      harmonySwayRad: number;
+      harmonyHz: number;
+      emissiveColor: string;
+      emissiveIntensity: number;
     };
   };
 }
 
-export type DeepPartial<T> = {
-  [K in keyof T]?: T[K] extends Array<infer U>
-    ? Array<DeepPartial<U>>
-    : T[K] extends ReadonlyArray<infer U>
-      ? ReadonlyArray<DeepPartial<U>>
-      : T[K] extends object
-        ? DeepPartial<T[K]>
-        : T[K];
-};
-
 export interface SurfaceFeedbackState {
   telegraph?: number;
   hitFlash?: number;
+}
+
+export interface PropFootCollider {
+  id: string;
+  shape: 'cylinder';
+  center: [number, number, number];
+  radius: number;
+  height: number;
+  r: number;
+  h: number;
+}
+
+export interface ThreeChimesNavigationProxy {
+  state: ThreeChimesState;
+  passable: boolean;
+  footColliders: PropFootCollider[];
+  walkableCorridor: {
+    frontInteractionZ: number;
+    frontClearCorridorZ: [number, number];
+    rearClearCorridorZ: [number, number];
+    lateralSpanX: [number, number];
+  };
 }
 
 export interface PropBudgetStats {
@@ -133,869 +151,1243 @@ export interface PropBudgetStats {
   bones: number;
   materials: number;
   meshes: number;
-  drawCalls: number;
 }
 
-export const COMPASS_YAW_RAD: Record<CompassDirection8, number> = {
-  S: 0,
-  SE: Math.PI * 0.25,
-  E: Math.PI * 0.5,
-  NE: Math.PI * 0.75,
-  N: Math.PI,
-  NW: -Math.PI * 0.75,
-  W: -Math.PI * 0.5,
-  SW: -Math.PI * 0.25
-};
-
-const DEFAULT_SPEC = assetSpecJson as unknown as ThreeChimesAssetSpec;
-
-interface ChimeUniforms {
+interface SurfaceUniforms {
   uTelegraph: { value: number };
   uHitFlash: { value: number };
-  uBellGlow: { value: THREE.Vector3 }; // x=small, y=medium, z=large
   uTelegraphColor: { value: THREE.Color };
   uHitFlashColor: { value: THREE.Color };
-  uHarmonicColor: { value: THREE.Color };
 }
 
-function isPlainRecord(v: unknown): v is Record<string, unknown> {
-  return typeof v === 'object' && v !== null && !Array.isArray(v);
+type MatSlot = 0 | 1 | 2;
+
+interface SkinBucket {
+  pos: number[];
+  norm: number[];
+  col: number[];
+  si: number[];
+  sw: number[];
 }
 
-function deepMergeValue<T>(base: T, override: unknown): T {
-  if (override === undefined || override === null) {
-    if (Array.isArray(base)) return base.map((el) => deepMergeValue(el, undefined)) as unknown as T;
-    if (isPlainRecord(base)) {
-      const out: Record<string, unknown> = {};
-      for (const k of Object.keys(base)) out[k] = deepMergeValue(base[k], undefined);
-      return out as T;
-    }
-    return base;
+export const assetSpec = assetSpecJson as unknown as ThreeChimesAssetSpec;
+
+function createPaperMaterial(
+  uniforms: SurfaceUniforms,
+  opts: {
+    name: string;
+    flatShading: boolean;
+    roughness: number;
+    metalness?: number;
+    emissiveHex?: string;
+    emissiveIntensity?: number;
   }
-  if (Array.isArray(base)) {
-    if (!Array.isArray(override)) return base.map((el) => deepMergeValue(el, undefined)) as unknown as T;
-    return base.map((el, i) => (i < override.length ? deepMergeValue(el, override[i]) : deepMergeValue(el, undefined))) as unknown as T;
-  }
-  if (isPlainRecord(base)) {
-    if (!isPlainRecord(override)) return deepMergeValue(base, undefined);
-    const out: Record<string, unknown> = {};
-    for (const k of new Set([...Object.keys(base), ...Object.keys(override)])) {
-      if (k in base) out[k] = deepMergeValue(base[k], override[k]);
-      else if (override[k] !== undefined) out[k] = override[k];
-    }
-    return out as T;
-  }
-  return (typeof override === typeof base && !Number.isNaN(override) ? override : base) as T;
-}
-
-class ChimeGeometryBuilder {
-  private surfPos: number[] = [];
-  private surfCol: number[] = [];
-  private surfChan: number[] = [];
-  private edgePos: number[] = [];
-  private edgeCol: number[] = [];
-  private edgeChan: number[] = [];
-
-  public addTri(
-    a: [number, number, number],
-    b: [number, number, number],
-    c: [number, number, number],
-    hex: string,
-    isCutEdge = false,
-    bellChannel = 0,
-    shade = 1
-  ): void {
-    const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2];
-    const vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
-    const nx = uy * vz - uz * vy;
-    const ny = uz * vx - ux * vz;
-    const nz = ux * vy - uy * vx;
-    if (nx * nx + ny * ny + nz * nz < 1e-12) return;
-
-    const col = new THREE.Color(hex).multiplyScalar(shade);
-    const pArr = isCutEdge ? this.edgePos : this.surfPos;
-    const cArr = isCutEdge ? this.edgeCol : this.surfCol;
-    const chArr = isCutEdge ? this.edgeChan : this.surfChan;
-
-    for (const pt of [a, b, c]) {
-      pArr.push(pt[0], pt[1], pt[2]);
-      cArr.push(col.r, col.g, col.b);
-      chArr.push(bellChannel);
-    }
-  }
-
-  public addQuad(
-    a: [number, number, number],
-    b: [number, number, number],
-    c: [number, number, number],
-    d: [number, number, number],
-    hex: string,
-    isCutEdge = false,
-    bellChannel = 0,
-    shade = 1
-  ): void {
-    this.addTri(a, b, c, hex, isCutEdge, bellChannel, shade);
-    this.addTri(a, c, d, hex, isCutEdge, bellChannel, shade);
-  }
-
-  public addTranslatedFrustum(
-    cx: number,
-    cz: number,
-    sides: number,
-    y0: number,
-    y1: number,
-    r0: number,
-    r1: number,
-    rotOffset: number,
-    wallColors: string[],
-    topColor: string | null,
-    bottomColor: string | null,
-    isCutEdge = false,
-    bellChannel = 0,
-    scaleZ = 1
-  ): void {
-    const bot: Array<[number, number, number]> = [];
-    const top: Array<[number, number, number]> = [];
-    for (let i = 0; i < sides; i++) {
-      const ang = rotOffset + (i / sides) * Math.PI * 2;
-      const cs = Math.cos(ang), sn = Math.sin(ang);
-      bot.push([cx + cs * r0, y0, cz + sn * r0 * scaleZ]);
-      top.push([cx + cs * r1, y1, cz + sn * r1 * scaleZ]);
-    }
-    const goingUp = y1 >= y0;
-    for (let i = 0; i < sides; i++) {
-      const next = (i + 1) % sides;
-      const col = wallColors[i % wallColors.length];
-      if (goingUp) {
-        this.addQuad(bot[i], top[i], top[next], bot[next], col, isCutEdge, bellChannel);
-      } else {
-        this.addQuad(top[i], bot[i], bot[next], top[next], col, isCutEdge, bellChannel);
-      }
-    }
-    if (topColor) {
-      const cTop: [number, number, number] = [cx, Math.max(y0, y1), cz];
-      const ring = goingUp ? top : bot;
-      for (let i = 0; i < sides; i++) {
-        this.addTri(cTop, ring[(i + 1) % sides], ring[i], topColor, isCutEdge, bellChannel);
-      }
-    }
-    if (bottomColor) {
-      const cBot: [number, number, number] = [cx, Math.min(y0, y1), cz];
-      const ring = goingUp ? bot : top;
-      for (let i = 0; i < sides; i++) {
-        this.addTri(cBot, ring[i], ring[(i + 1) % sides], bottomColor, isCutEdge, bellChannel);
-      }
-    }
-  }
-
-  public addBox(
-    cx: number,
-    cy: number,
-    cz: number,
-    sx: number,
-    sy: number,
-    sz: number,
-    wallHex: string,
-    topHex: string,
-    cutTop = false,
-    bellChannel = 0
-  ): void {
-    const hx = sx * 0.5, hy = sy * 0.5, hz = sz * 0.5;
-    const x0 = cx - hx, x1 = cx + hx;
-    const y0 = cy - hy, y1 = cy + hy;
-    const z0 = cz - hz, z1 = cz + hz;
-    this.addQuad([x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1], wallHex, false, bellChannel, 1.04);
-    this.addQuad([x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0], wallHex, false, bellChannel, 0.89);
-    this.addQuad([x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1], wallHex, false, bellChannel, 0.96);
-    this.addQuad([x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0], wallHex, false, bellChannel, 0.94);
-    this.addQuad([x0, y1, z1], [x1, y1, z1], [x1, y1, z0], [x0, y1, z0], topHex, cutTop, bellChannel, 1.0);
-    this.addQuad([x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1], wallHex, false, bellChannel, 0.84);
-  }
-
-  public addBeamSegment(
-    a: [number, number, number],
-    b: [number, number, number],
-    rA: number,
-    rB: number,
-    sides: number,
-    colors: string[],
-    capColor: string | null = null,
-    bellChannel = 0
-  ): void {
-    const va = new THREE.Vector3(...a);
-    const vb = new THREE.Vector3(...b);
-    const axis = vb.clone().sub(va);
-    if (axis.lengthSq() < 1e-10) return;
-    axis.normalize();
-    const ref = Math.abs(axis.y) > 0.9 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0);
-    // Choose tangent basis (u, w) such that u x w = axis (right-handed around axis)
-    const u = new THREE.Vector3().crossVectors(ref, axis).normalize();
-    const w = new THREE.Vector3().crossVectors(axis, u).normalize();
-
-    const ringA: Array<[number, number, number]> = [];
-    const ringB: Array<[number, number, number]> = [];
-    for (let i = 0; i < sides; i++) {
-      const ang = (i / sides) * Math.PI * 2;
-      const cs = Math.cos(ang), sn = Math.sin(ang);
-      const radial = u.clone().multiplyScalar(cs).addScaledVector(w, sn);
-      const pa = va.clone().addScaledVector(radial, rA);
-      const pb = vb.clone().addScaledVector(radial, rB);
-      ringA.push([pa.x, pa.y, pa.z]);
-      ringB.push([pb.x, pb.y, pb.z]);
-    }
-    // Check outward winding: along angle increase, tangent t = -sin*u + cos*w.
-    // axis x t = axis x (-sin*u + cos*w) = -sin*(axis x u) + cos*(axis x w) = -sin*w - cos*u (INWARD!).
-    // Therefore (ringA[i], ringA[next], ringB[next], ringB[i]) has (ringA[next]-ringA[i]) x (ringB[i]-ringA[i]) = t x axis = +(cos*u + sin*w) = OUTWARD!
-    for (let i = 0; i < sides; i++) {
-      const next = (i + 1) % sides;
-      this.addQuad(ringA[i], ringA[next], ringB[next], ringB[i], colors[i % colors.length], false, bellChannel);
-    }
-    if (capColor) {
-      for (let i = 0; i < sides; i++) {
-        const next = (i + 1) % sides;
-        // At B (+axis outward): u x w = +axis -> (B, ringB[i], ringB[next]): (u_i) x (u_next) = +axis!
-        this.addTri(b, ringB[i], ringB[next], capColor, false, bellChannel);
-        // At A (-axis outward): reverse -> (A, ringA[next], ringA[i])
-        this.addTri(a, ringA[next], ringA[i], capColor, false, bellChannel);
-      }
-    }
-  }
-
-  public build(): THREE.BufferGeometry {
-    const totalVerts = (this.surfPos.length + this.edgePos.length) / 3;
-    const pos = new Float32Array(totalVerts * 3);
-    const col = new Float32Array(totalVerts * 3);
-    const ch = new Float32Array(totalVerts);
-
-    pos.set(this.surfPos, 0);
-    pos.set(this.edgePos, this.surfPos.length);
-    col.set(this.surfCol, 0);
-    col.set(this.edgeCol, this.surfCol.length);
-    ch.set(this.surfChan, 0);
-    ch.set(this.edgeChan, this.surfChan.length);
-
-    const geom = new THREE.BufferGeometry();
-    geom.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    geom.setAttribute('color', new THREE.BufferAttribute(col, 3));
-    geom.setAttribute('aBellChannel', new THREE.BufferAttribute(ch, 1));
-
-    geom.clearGroups();
-    const sCount = this.surfPos.length / 3;
-    const eCount = this.edgePos.length / 3;
-    if (sCount > 0) geom.addGroup(0, sCount, 0);
-    if (eCount > 0) geom.addGroup(sCount, eCount, 1);
-
-    geom.computeVertexNormals();
-    geom.computeBoundingBox();
-    geom.computeBoundingSphere();
-    return geom;
-  }
-}
-
-function createChimeMaterial(uniforms: ChimeUniforms, isCutEdge: boolean): THREE.MeshStandardMaterial {
+): THREE.MeshStandardMaterial {
   const mat = new THREE.MeshStandardMaterial({
+    name: opts.name,
+    color: 0xffffff,
     vertexColors: true,
-    roughness: isCutEdge ? 0.93 : 0.78,
-    metalness: isCutEdge ? 0.0 : 0.12,
-    flatShading: true,
-    emissive: isCutEdge ? new THREE.Color(0x241f1a) : new THREE.Color(0x000000),
-    emissiveIntensity: isCutEdge ? 0.18 : 1.0
+    side: THREE.FrontSide,
+    flatShading: opts.flatShading,
+    roughness: opts.roughness,
+    metalness: opts.metalness ?? 0.08,
+    emissive: opts.emissiveHex ? new THREE.Color(opts.emissiveHex) : new THREE.Color(0x000000),
+    emissiveIntensity: opts.emissiveIntensity ?? 0.0
   });
 
-  mat.customProgramCacheKey = () => (isCutEdge ? 'ripple-three-chimes-edge-v1' : 'ripple-three-chimes-surf-v1');
-
-  mat.onBeforeCompile = (shader) => {
+  mat.onBeforeCompile = (shader: {
+    uniforms: Record<string, { value: unknown }>;
+    fragmentShader: string;
+  }) => {
     shader.uniforms.uTelegraph = uniforms.uTelegraph;
     shader.uniforms.uHitFlash = uniforms.uHitFlash;
-    shader.uniforms.uBellGlow = uniforms.uBellGlow;
     shader.uniforms.uTelegraphColor = uniforms.uTelegraphColor;
     shader.uniforms.uHitFlashColor = uniforms.uHitFlashColor;
-    shader.uniforms.uHarmonicColor = uniforms.uHarmonicColor;
 
-    shader.vertexShader = shader.vertexShader
-      .replace(
-        '#include <common>',
-        `#include <common>
-attribute float aBellChannel;
-varying float vBellChannel;`
-      )
-      .replace(
-        '#include <begin_vertex>',
-        `#include <begin_vertex>
-vBellChannel = aBellChannel;`
-      );
+    shader.fragmentShader =
+      `
+      uniform float uTelegraph;
+      uniform float uHitFlash;
+      uniform vec3 uTelegraphColor;
+      uniform vec3 uHitFlashColor;
+      ` + shader.fragmentShader;
 
-    shader.fragmentShader = shader.fragmentShader
-      .replace(
-        '#include <common>',
-        `#include <common>
-uniform float uTelegraph;
-uniform float uHitFlash;
-uniform vec3 uBellGlow;
-uniform vec3 uTelegraphColor;
-uniform vec3 uHitFlashColor;
-uniform vec3 uHarmonicColor;
-varying float vBellChannel;`
-      )
-      .replace(
-        '#include <dithering_fragment>',
-        `
-vec3 viewDir = normalize(vViewPosition);
-float fresnel = pow(1.0 - clamp(abs(dot(normalize(normal), viewDir)), 0.0, 1.0), 2.1);
-float chGlow = 0.0;
-if (vBellChannel > 0.5 && vBellChannel < 1.5) chGlow = uBellGlow.x;
-else if (vBellChannel >= 1.5 && vBellChannel < 2.5) chGlow = uBellGlow.y;
-else if (vBellChannel >= 2.5) chGlow = uBellGlow.z;
-
-if (chGlow > 0.001) {
-  gl_FragColor.rgb = mix(gl_FragColor.rgb, uHarmonicColor, clamp(chGlow * (0.28 + 0.52 * fresnel), 0.0, 0.85));
-  gl_FragColor.rgb += uHarmonicColor * (chGlow * 0.22);
-}
-if (uTelegraph > 0.001) {
-  gl_FragColor.rgb = mix(gl_FragColor.rgb, uTelegraphColor, clamp(uTelegraph * (0.24 + 0.66 * fresnel), 0.0, 0.88));
-}
-if (uHitFlash > 0.001) {
-  gl_FragColor.rgb = mix(gl_FragColor.rgb, uHitFlashColor, clamp(uHitFlash * 0.88, 0.0, 0.95));
-}
-#include <dithering_fragment>`
-      );
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <dithering_fragment>',
+      `
+      if (uTelegraph > 0.001) {
+        vec3 viewDir = normalize(vViewPosition);
+        float rim = pow(1.0 - clamp(abs(dot(normalize(normal), viewDir)), 0.0, 1.0), 2.0);
+        gl_FragColor.rgb += uTelegraphColor * rim * clamp(uTelegraph, 0.0, 1.0) * 1.55;
+      }
+      if (uHitFlash > 0.001) {
+        gl_FragColor.rgb = mix(gl_FragColor.rgb, uHitFlashColor, clamp(uHitFlash, 0.0, 1.0));
+      }
+      #include <dithering_fragment>
+      `
+    );
   };
 
   return mat;
 }
 
-interface ActiveSwingState {
-  ampRad: number;
-  elapsedSec: number;
-  glow: number;
-  sign: 1 | -1;
-}
-
 export class ThreeChimesProp {
-  public readonly root: THREE.Group;
   public readonly spec: ThreeChimesAssetSpec;
+  public readonly root: THREE.Group;
   public readonly bones: Record<ThreeChimesBoneName, THREE.Bone>;
   public readonly sockets: Record<ThreeChimesSocketName, THREE.Object3D>;
+  public readonly surfaceMaterial: THREE.MeshStandardMaterial;
+  public readonly cutEdgeMaterial: THREE.MeshStandardMaterial;
+  public readonly emissiveMaterial: THREE.MeshStandardMaterial;
 
-  private readonly uniforms: ChimeUniforms;
-  private readonly surfaceMaterial: THREE.MeshStandardMaterial;
-  private readonly cutEdgeMaterial: THREE.MeshStandardMaterial;
-  private readonly ownedGeometries: THREE.BufferGeometry[] = [];
+  public skinnedMesh!: THREE.SkinnedMesh;
+  public skeleton!: THREE.Skeleton;
 
-  private malletMesh: THREE.Mesh | null = null;
-  private theme: ChimeThemeName = 'gilded-bronze';
-  private malletVisible = true;
-  private facingYawRad = 0;
+  private readonly uniforms: SurfaceUniforms;
+  private readonly restBonePos: Record<ThreeChimesBoneName, THREE.Vector3>;
+  private readonly boneList: THREE.Bone[] = [];
+  private readonly boneIndexMap = new Map<THREE.Bone, number>();
+  private readonly buckets: [SkinBucket, SkinBucket, SkinBucket] = [
+    { pos: [], norm: [], col: [], si: [], sw: [] },
+    { pos: [], norm: [], col: [], si: [], sw: [] },
+    { pos: [], norm: [], col: [], si: [], sw: [] }
+  ];
+  private readonly colorCache = new Map<string, THREE.Color>();
 
-  private readonly swings: Record<ChimeId, ActiveSwingState> = {
-    small: { ampRad: 0, elapsedSec: 0, glow: 0, sign: 1 },
-    medium: { ampRad: 0, elapsedSec: 0, glow: 0, sign: 1 },
-    large: { ampRad: 0, elapsedSec: 0, glow: 0, sign: 1 }
+  private currentState: ThreeChimesState = 'idle';
+  private previousState: ThreeChimesState = 'idle';
+  private transitionProgress = 1.0;
+  private lastTimeSec = 0;
+
+  private readonly strikeTimestamps: Record<ChimeSizeId, number | null> = {
+    small: null,
+    medium: null,
+    large: null
   };
+  private primaryStruckChime: ChimeSizeId | null = null;
+  private explicitStrikeMode = false;
 
-  constructor(customSpec?: DeepPartial<ThreeChimesAssetSpec>) {
-    this.spec = deepMergeValue(DEFAULT_SPEC, customSpec);
+  constructor(customSpec?: Partial<ThreeChimesAssetSpec>) {
+    this.spec = customSpec
+      ? ({
+          ...assetSpec,
+          ...customSpec,
+          palette: { ...assetSpec.palette, ...(customSpec.palette ?? {}) },
+          proportions: { ...assetSpec.proportions, ...(customSpec.proportions ?? {}) },
+          chimePhysics: { ...assetSpec.chimePhysics, ...(customSpec.chimePhysics ?? {}) },
+          states: { ...assetSpec.states, ...(customSpec.states ?? {}) }
+        } as ThreeChimesAssetSpec)
+      : assetSpec;
+
     this.root = new THREE.Group();
-    this.root.name = `prop_${this.spec.id}`;
+    this.root.name = this.spec.id;
 
-    const p = this.spec.palette;
     this.uniforms = {
       uTelegraph: { value: 0 },
       uHitFlash: { value: 0 },
-      uBellGlow: { value: new THREE.Vector3(0, 0, 0) },
-      uTelegraphColor: { value: new THREE.Color(p.telegraphRim) },
-      uHitFlashColor: { value: new THREE.Color(p.hitFlashTint) },
-      uHarmonicColor: { value: new THREE.Color(p.harmonicGlow) }
+      uTelegraphColor: { value: new THREE.Color(this.spec.palette.telegraphRim) },
+      uHitFlashColor: { value: new THREE.Color(this.spec.palette.hitFlashTint) }
     };
 
-    this.surfaceMaterial = createChimeMaterial(this.uniforms, false);
-    this.cutEdgeMaterial = createChimeMaterial(this.uniforms, true);
+    this.surfaceMaterial = createPaperMaterial(this.uniforms, {
+      name: 'three_chimes_surface',
+      flatShading: true,
+      roughness: 0.82,
+      metalness: 0.14
+    });
+
+    this.cutEdgeMaterial = createPaperMaterial(this.uniforms, {
+      name: 'three_chimes_cut_edge',
+      flatShading: true,
+      roughness: 0.9,
+      metalness: 0.02,
+      emissiveHex: this.spec.palette.paperWhiteEdge,
+      emissiveIntensity: 0.2
+    });
+
+    this.emissiveMaterial = createPaperMaterial(this.uniforms, {
+      name: 'three_chimes_emissive',
+      flatShading: true,
+      roughness: 0.34,
+      metalness: 0.18,
+      emissiveHex: this.spec.states.idle.emissiveColor,
+      emissiveIntensity: this.spec.states.idle.emissiveIntensity
+    });
 
     const boneMap = {} as Record<ThreeChimesBoneName, THREE.Bone>;
+    const restMap = {} as Record<ThreeChimesBoneName, THREE.Vector3>;
     for (const bDef of this.spec.bones) {
       const bone = new THREE.Bone();
       bone.name = bDef.name;
       bone.position.set(bDef.position[0], bDef.position[1], bDef.position[2]);
+      restMap[bDef.name] = bone.position.clone();
+      this.boneIndexMap.set(bone, this.boneList.length);
+      this.boneList.push(bone);
       boneMap[bDef.name] = bone;
-    }
-    for (const bDef of this.spec.bones) {
-      if (bDef.parent && boneMap[bDef.parent]) {
-        boneMap[bDef.parent].add(boneMap[bDef.name]);
+      if (bDef.parent) {
+        boneMap[bDef.parent].add(bone);
       } else {
-        this.root.add(boneMap[bDef.name]);
+        this.root.add(bone);
       }
     }
     this.bones = boneMap;
+    this.restBonePos = restMap;
 
-    const sockMap = {} as Record<ThreeChimesSocketName, THREE.Object3D>;
-    for (const [sName, sDef] of Object.entries(this.spec.sockets) as Array<
-      [ThreeChimesSocketName, ThreeChimesSocketDef]
-    >) {
+    const socketMap = {} as Record<ThreeChimesSocketName, THREE.Object3D>;
+    for (const [key, sDef] of Object.entries(this.spec.sockets)) {
+      const sName = key as ThreeChimesSocketName;
       const anchor = new THREE.Object3D();
       anchor.name = `socket_${sName}`;
       anchor.position.set(sDef.offset[0], sDef.offset[1], sDef.offset[2]);
       this.bones[sDef.bone].add(anchor);
-      sockMap[sName] = anchor;
+      socketMap[sName] = anchor;
     }
-    this.sockets = sockMap;
+    this.sockets = socketMap;
 
-    this.rebuildAllMeshes();
+    this.root.updateMatrixWorld(true);
+    this.buildAllParts();
+    this.finalizeSkinnedMesh();
+    this.sampleAnimation(0);
   }
 
-  private trackGeometry(g: THREE.BufferGeometry): THREE.BufferGeometry {
-    this.ownedGeometries.push(g);
-    return g;
-  }
-
-  private clearBuiltMeshes(): void {
-    for (const bone of Object.values(this.bones)) {
-      const toRemove = bone.children.filter((ch) => (ch as THREE.Mesh).isMesh);
-      for (const m of toRemove) bone.remove(m);
+  private col(hex: string): THREE.Color {
+    let c = this.colorCache.get(hex);
+    if (!c) {
+      c = new THREE.Color(hex);
+      this.colorCache.set(hex, c);
     }
-    for (const g of this.ownedGeometries) g.dispose();
-    this.ownedGeometries.length = 0;
-    this.malletMesh = null;
+    return c;
   }
 
-  private rebuildAllMeshes(): void {
-    this.clearBuiltMeshes();
+  private emitTriWorld(
+    bone: THREE.Bone,
+    slot: MatSlot,
+    a: THREE.Vector3,
+    b: THREE.Vector3,
+    c: THREE.Vector3,
+    ca: THREE.Color,
+    cb?: THREE.Color,
+    cc?: THREE.Color
+  ): void {
+    const boneIdx = this.boneIndexMap.get(bone) ?? 0;
+    const wm = bone.matrixWorld;
+    const p0 = a.clone().applyMatrix4(wm);
+    const p1 = b.clone().applyMatrix4(wm);
+    const p2 = c.clone().applyMatrix4(wm);
+
+    const e1 = new THREE.Vector3().subVectors(p1, p0);
+    const e2 = new THREE.Vector3().subVectors(p2, p0);
+    const n = new THREE.Vector3().crossVectors(e1, e2);
+    const lenSq = n.lengthSq();
+    if (lenSq < 1e-11 || !Number.isFinite(lenSq)) return;
+    n.multiplyScalar(1 / Math.sqrt(lenSq));
+
+    const bucket = this.buckets[slot];
+    const c1 = cb ?? ca;
+    const c2 = cc ?? ca;
+    bucket.pos.push(p0.x, p0.y, p0.z, p1.x, p1.y, p1.z, p2.x, p2.y, p2.z);
+    bucket.norm.push(n.x, n.y, n.z, n.x, n.y, n.z, n.x, n.y, n.z);
+    bucket.col.push(ca.r, ca.g, ca.b, c1.r, c1.g, c1.b, c2.r, c2.g, c2.b);
+    for (let k = 0; k < 3; k++) {
+      bucket.si.push(boneIdx, 0, 0, 0);
+      bucket.sw.push(1, 0, 0, 0);
+    }
+  }
+
+  private emitQuadWorld(
+    bone: THREE.Bone,
+    slot: MatSlot,
+    a: THREE.Vector3,
+    b: THREE.Vector3,
+    c: THREE.Vector3,
+    d: THREE.Vector3,
+    hex: string
+  ): void {
+    const color = this.col(hex);
+    this.emitTriWorld(bone, slot, a, b, c, color);
+    this.emitTriWorld(bone, slot, a, c, d, color);
+  }
+
+  private addTaperedQuadPrism(
+    bone: THREE.Bone,
+    opts: {
+      y0: number;
+      y1: number;
+      bCx: number;
+      bCz: number;
+      bHx: number;
+      bHz: number;
+      tCx?: number;
+      tCz?: number;
+      tHx?: number;
+      tHz?: number;
+      yawRad?: number;
+      sideSlot?: MatSlot;
+      sideColors: [string, string, string, string];
+      topSlot?: MatSlot | null;
+      topColor?: string;
+      bottomCap?: boolean;
+      bottomColor?: string;
+      bevelH?: number;
+      bevelColor?: string;
+    }
+  ): void {
+    const yaw = opts.yawRad ?? 0;
+    const cs = Math.cos(yaw);
+    const sn = Math.sin(yaw);
+    const tCx = opts.tCx ?? opts.bCx;
+    const tCz = opts.tCz ?? opts.bCz;
+    const tHx = opts.tHx ?? opts.bHx;
+    const tHz = opts.tHz ?? opts.bHz;
+
+    const mkLoop = (cx: number, cz: number, y: number, hx: number, hz: number) => {
+      const pts: Array<[number, number]> = [
+        [hx, -hz],
+        [hx, hz],
+        [-hx, hz],
+        [-hx, -hz]
+      ];
+      return pts.map(
+        ([lx, lz]) => new THREE.Vector3(cx + lx * cs - lz * sn, y, cz + lx * sn + lz * cs)
+      );
+    };
+
+    const low = mkLoop(opts.bCx, opts.bCz, opts.y0, opts.bHx, opts.bHz);
+    const sideSlot = opts.sideSlot ?? 0;
+
+    let upperMain = mkLoop(tCx, tCz, opts.y1, tHx, tHz);
+    if (opts.bevelH && opts.bevelColor) {
+      const f = THREE.MathUtils.clamp((opts.y1 - opts.bevelH - opts.y0) / (opts.y1 - opts.y0), 0.1, 0.96);
+      const mCx = THREE.MathUtils.lerp(opts.bCx, tCx, f);
+      const mCz = THREE.MathUtils.lerp(opts.bCz, tCz, f);
+      const mHx = THREE.MathUtils.lerp(opts.bHx, tHx, f);
+      const mHz = THREE.MathUtils.lerp(opts.bHz, tHz, f);
+      const mid = mkLoop(mCx, mCz, opts.y1 - opts.bevelH, mHx, mHz);
+      upperMain = mkLoop(tCx, tCz, opts.y1, tHx * 0.94, tHz * 0.94);
+
+      for (let i = 0; i < 4; i++) {
+        const j = (i + 1) % 4;
+        this.emitQuadWorld(bone, sideSlot, low[i], mid[i], mid[j], low[j], opts.sideColors[i]);
+        this.emitQuadWorld(bone, 1, mid[i], upperMain[i], upperMain[j], mid[j], opts.bevelColor);
+      }
+    } else {
+      for (let i = 0; i < 4; i++) {
+        const j = (i + 1) % 4;
+        this.emitQuadWorld(bone, sideSlot, low[i], upperMain[i], upperMain[j], low[j], opts.sideColors[i]);
+      }
+    }
+
+    if (opts.topSlot !== null && opts.topColor) {
+      this.emitQuadWorld(
+        bone,
+        opts.topSlot ?? 0,
+        upperMain[0],
+        upperMain[3],
+        upperMain[2],
+        upperMain[1],
+        opts.topColor
+      );
+    }
+    if (opts.bottomCap) {
+      this.emitQuadWorld(
+        bone,
+        0,
+        low[0],
+        low[1],
+        low[2],
+        low[3],
+        opts.bottomColor ?? opts.sideColors[1]
+      );
+    }
+  }
+
+  private addAxialDrum(
+    bone: THREE.Bone,
+    opts: {
+      axis: 'X' | 'Y' | 'Z';
+      cx?: number;
+      cy?: number;
+      cz?: number;
+      sides: number;
+      rotRad?: number;
+      stops: Array<{ t: number; r: number }>;
+      bands: Array<{ slot: MatSlot; colors: string[] }>;
+      startCapColor?: string | null;
+      startCapSlot?: MatSlot;
+      endCapColor?: string | null;
+      endCapSlot?: MatSlot;
+    }
+  ): void {
+    const cx = opts.cx ?? 0;
+    const cy = opts.cy ?? 0;
+    const cz = opts.cz ?? 0;
+    const n = opts.sides;
+    const rot = opts.rotRad ?? Math.PI / n;
+
+    const u =
+      opts.axis === 'Y'
+        ? new THREE.Vector3(0, 0, 1)
+        : opts.axis === 'X'
+          ? new THREE.Vector3(0, 1, 0)
+          : new THREE.Vector3(1, 0, 0);
+    const v =
+      opts.axis === 'Y'
+        ? new THREE.Vector3(1, 0, 0)
+        : opts.axis === 'X'
+          ? new THREE.Vector3(0, 0, 1)
+          : new THREE.Vector3(0, 1, 0);
+    const axisVec =
+      opts.axis === 'Y'
+        ? new THREE.Vector3(0, 1, 0)
+        : opts.axis === 'X'
+          ? new THREE.Vector3(1, 0, 0)
+          : new THREE.Vector3(0, 0, 1);
+
+    const rings: THREE.Vector3[][] = opts.stops.map((st) => {
+      const arr: THREE.Vector3[] = [];
+      for (let i = 0; i < n; i++) {
+        const a = rot + (i / n) * Math.PI * 2;
+        const cs = Math.cos(a);
+        const sn = Math.sin(a);
+        const p = new THREE.Vector3(cx, cy, cz)
+          .addScaledVector(axisVec, st.t)
+          .addScaledVector(u, cs * st.r)
+          .addScaledVector(v, sn * st.r);
+        arr.push(p);
+      }
+      return arr;
+    });
+
+    for (let sIdx = 0; sIdx < opts.stops.length - 1; sIdx++) {
+      const band = opts.bands[Math.min(sIdx, opts.bands.length - 1)];
+      const r0 = rings[sIdx];
+      const r1 = rings[sIdx + 1];
+      for (let i = 0; i < n; i++) {
+        const j = (i + 1) % n;
+        const hex = band.colors[i % band.colors.length];
+        this.emitQuadWorld(bone, band.slot, r0[i], r0[j], r1[j], r1[i], hex);
+      }
+    }
+
+    if (opts.startCapColor && opts.stops[0].r > 1e-4) {
+      const sc = new THREE.Vector3(cx, cy, cz).addScaledVector(axisVec, opts.stops[0].t);
+      const r0 = rings[0];
+      const cStart = this.col(opts.startCapColor);
+      const slotS = opts.startCapSlot ?? 0;
+      for (let i = 0; i < n; i++) {
+        const j = (i + 1) % n;
+        this.emitTriWorld(bone, slotS, sc, r0[j], r0[i], cStart);
+      }
+    }
+
+    const last = opts.stops.length - 1;
+    if (opts.endCapColor && opts.stops[last].r > 1e-4) {
+      const ec = new THREE.Vector3(cx, cy, cz).addScaledVector(axisVec, opts.stops[last].t);
+      const rEnd = rings[last];
+      const cEnd = this.col(opts.endCapColor);
+      const slotE = opts.endCapSlot ?? 0;
+      for (let i = 0; i < n; i++) {
+        const j = (i + 1) % n;
+        this.emitTriWorld(bone, slotE, ec, rEnd[i], rEnd[j], cEnd);
+      }
+    }
+  }
+
+  private addBipyramid(
+    bone: THREE.Bone,
+    sides: number,
+    yBot: number,
+    yEq: number,
+    yTop: number,
+    rEq: number,
+    slot: MatSlot,
+    colors: [string, string]
+  ): void {
+    const bot = new THREE.Vector3(0, yBot, 0);
+    const top = new THREE.Vector3(0, yTop, 0);
+    const eq: THREE.Vector3[] = [];
+    for (let i = 0; i < sides; i++) {
+      const a = (i / sides) * Math.PI * 2;
+      eq.push(new THREE.Vector3(Math.sin(a) * rEq, yEq, Math.cos(a) * rEq));
+    }
+    const cA = this.col(colors[0]);
+    const cB = this.col(colors[1]);
+    for (let i = 0; i < sides; i++) {
+      const j = (i + 1) % sides;
+      const colF = i % 2 === 0 ? cA : cB;
+      this.emitTriWorld(bone, slot, eq[i], eq[j], top, colF);
+      this.emitTriWorld(bone, slot, eq[j], eq[i], bot, colF);
+    }
+  }
+
+  private addGrassBlade(
+    bone: THREE.Bone,
+    baseX: number,
+    baseZ: number,
+    tipOffset: [number, number, number],
+    halfW: number,
+    yawRad: number,
+    frontHex: string,
+    backHex: string
+  ): void {
+    const cs = Math.cos(yawRad);
+    const sn = Math.sin(yawRad);
+    const pL = new THREE.Vector3(baseX - halfW * cs, 0.002, baseZ - halfW * sn);
+    const pR = new THREE.Vector3(baseX + halfW * cs, 0.002, baseZ + halfW * sn);
+    const pB = new THREE.Vector3(baseX + sn * halfW * 0.75, 0.002, baseZ - cs * halfW * 0.75);
+    const tip = new THREE.Vector3(baseX + tipOffset[0], tipOffset[1], baseZ + tipOffset[2]);
+
+    const cFront = this.col(frontHex);
+    const cBack = this.col(backHex);
+    this.emitTriWorld(bone, 0, pL, pR, tip, cFront);
+    this.emitTriWorld(bone, 0, pR, pB, tip, cBack);
+    this.emitTriWorld(bone, 0, pB, pL, tip, cBack);
+  }
+
+  private buildOctagonalChime(
+    bellBone: THREE.Bone,
+    clapperBone: THREE.Bone,
+    rank: ChimeSizeId,
+    scale: number
+  ): void {
+    const p = this.spec.palette;
+    const wideFactor = rank === 'large' ? 1.05 : 1.0;
+    const skirtFlare = rank === 'large' ? 1.15 : rank === 'medium' ? 1.02 : 0.96;
+
+    // 1. Golden vertical suspension shackle loop clasping underside of crossbeam
+    this.addTaperedQuadPrism(bellBone, {
+      y0: -0.155 * scale,
+      y1: 0.014,
+      bCx: 0,
+      bCz: 0,
+      bHx: 0.026 * scale,
+      bHz: 0.036 * scale,
+      tHx: 0.032 * scale,
+      tHz: 0.048 * scale,
+      sideColors: [p.bellBronze, p.bellHoneyGold, p.bellBronze, p.bellHoneyGold],
+      topSlot: null
+    });
+
+    // 2. Sculpted Octagonal Origami Bell Profile
+    const n = 8;
+    const rot = Math.PI / 8;
+
+    let profile: Array<{ y: number; r: number }>;
+    let bandSpecs: Array<{ slot: MatSlot; colors: string[] }>;
+
+    if (rank === 'small') {
+      profile = [
+        { y: -0.145 * scale, r: 0.068 * scale },
+        { y: -0.185 * scale, r: 0.095 * scale },
+        { y: -0.222 * scale, r: 0.174 * scale },
+        { y: -0.242 * scale, r: 0.162 * scale },
+        { y: -0.445 * scale, r: 0.194 * scale },
+        { y: -0.598 * scale, r: 0.274 * scale * skirtFlare },
+        { y: -0.625 * scale, r: 0.266 * scale * skirtFlare }
+      ];
+      bandSpecs = [
+        { slot: 0, colors: [p.bellHoneyGold, p.bellBronze] },
+        { slot: 1, colors: [p.paperWhiteEdge] },
+        { slot: 0, colors: [p.bellBronze, p.bellHoneyGold] },
+        { slot: 0, colors: [p.bellHoneyGold, p.bellBronze] },
+        { slot: 0, colors: [p.bellBronze, p.bellHoneyGold] },
+        { slot: 1, colors: [p.paperWhiteEdge] }
+      ];
+    } else if (rank === 'medium') {
+      profile = [
+        { y: -0.145 * scale, r: 0.068 * scale },
+        { y: -0.185 * scale, r: 0.096 * scale },
+        { y: -0.228 * scale, r: 0.165 * scale },
+        { y: -0.335 * scale, r: 0.186 * scale },
+        { y: -0.352 * scale, r: 0.208 * scale },
+        { y: -0.396 * scale, r: 0.208 * scale },
+        { y: -0.412 * scale, r: 0.194 * scale },
+        { y: -0.598 * scale, r: 0.276 * scale * skirtFlare },
+        { y: -0.625 * scale, r: 0.268 * scale * skirtFlare }
+      ];
+      bandSpecs = [
+        { slot: 0, colors: [p.bellHoneyGold, p.bellBronze] },
+        { slot: 0, colors: [p.bellHoneyGold, p.bellBronze] },
+        { slot: 0, colors: [p.bellHoneyGold, p.bellBronze] },
+        { slot: 1, colors: [p.paperWhiteEdge] },
+        { slot: 0, colors: [p.bellBronze, p.bellHoneyGold] },
+        { slot: 0, colors: [p.bellHoneyGold, p.bellBronze] },
+        { slot: 0, colors: [p.bellBronze, p.bellHoneyGold] },
+        { slot: 1, colors: [p.paperWhiteEdge] }
+      ];
+    } else {
+      profile = [
+        { y: -0.145 * scale, r: 0.072 * scale * wideFactor },
+        { y: -0.185 * scale, r: 0.098 * scale * wideFactor },
+        { y: -0.238 * scale, r: 0.182 * scale * wideFactor },
+        { y: -0.255 * scale, r: 0.202 * scale * wideFactor },
+        { y: -0.285 * scale, r: 0.184 * scale * wideFactor },
+        { y: -0.415 * scale, r: 0.206 * scale * wideFactor },
+        { y: -0.432 * scale, r: 0.234 * scale * wideFactor },
+        { y: -0.468 * scale, r: 0.214 * scale * wideFactor },
+        { y: -0.598 * scale, r: 0.278 * scale * skirtFlare },
+        { y: -0.625 * scale, r: 0.27 * scale * skirtFlare }
+      ];
+      bandSpecs = [
+        { slot: 0, colors: [p.bellHoneyGold, p.bellBronze] },
+        { slot: 0, colors: [p.bellHoneyGold, p.bellBronze] },
+        { slot: 1, colors: [p.paperWhiteEdge] },
+        { slot: 0, colors: [p.bellBronze, p.bellHoneyGold] },
+        { slot: 0, colors: [p.bellHoneyGold, p.bellBronze] },
+        { slot: 2, colors: [p.harmonyGlow] },
+        { slot: 0, colors: [p.bellBronze, p.bellHoneyGold] },
+        { slot: 0, colors: [p.bellHoneyGold, p.bellBronze] },
+        { slot: 1, colors: [p.paperWhiteEdge] }
+      ];
+    }
+
+    const mkRing = (y: number, r: number) => {
+      const pts: THREE.Vector3[] = [];
+      for (let i = 0; i < n; i++) {
+        const a = rot + (i / n) * Math.PI * 2;
+        pts.push(new THREE.Vector3(Math.sin(a) * r, y, Math.cos(a) * r));
+      }
+      return pts;
+    };
+
+    const outerRings = profile.map((st) => mkRing(st.y, st.r));
+
+    const topC = new THREE.Vector3(0, profile[0].y, 0);
+    const cHoney = this.col(p.bellHoneyGold);
+    for (let i = 0; i < n; i++) {
+      const j = (i + 1) % n;
+      this.emitTriWorld(bellBone, 0, topC, outerRings[0][i], outerRings[0][j], cHoney);
+    }
+
+    for (let s = 0; s < profile.length - 1; s++) {
+      const rUpper = outerRings[s];
+      const rLower = outerRings[s + 1];
+      const band = bandSpecs[s];
+      for (let i = 0; i < n; i++) {
+        const j = (i + 1) % n;
+        const hex = band.colors[i % band.colors.length];
+        this.emitQuadWorld(bellBone, band.slot, rLower[i], rLower[j], rUpper[j], rUpper[i], hex);
+      }
+    }
+
+    if (rank === 'medium') {
+      for (let k = 0; k < 8; k++) {
+        const ang = (k / 8) * Math.PI * 2;
+        const rBase = 0.2 * scale;
+        const rPeak = 0.228 * scale;
+        const yC = -0.374 * scale;
+        const dh = 0.044 * scale;
+        const dw = 0.036 * scale;
+        const cs = Math.cos(ang);
+        const sn = Math.sin(ang);
+
+        const pTop = new THREE.Vector3(sn * rBase, yC + dh, cs * rBase);
+        const pBot = new THREE.Vector3(sn * rBase, yC - dh, cs * rBase);
+        const pL = new THREE.Vector3(sn * rBase - cs * dw, yC, cs * rBase + sn * dw);
+        const pR = new THREE.Vector3(sn * rBase + cs * dw, yC, cs * rBase - sn * dw);
+        const apex = new THREE.Vector3(sn * rPeak, yC, cs * rPeak);
+
+        const cBright = this.col(p.bellHoneyGold);
+        const cShade = this.col(p.bellBronze);
+        const cEdge = this.col(p.paperWhiteEdge);
+        this.emitTriWorld(bellBone, 1, apex, pR, pTop, cEdge);
+        this.emitTriWorld(bellBone, 0, apex, pTop, pL, cBright);
+        this.emitTriWorld(bellBone, 0, apex, pL, pBot, cShade);
+        this.emitTriWorld(bellBone, 0, apex, pBot, pR, cShade);
+      }
+    }
+
+    // Bottom `#FAF6EE` mouth rim annulus (-Y) + conical recessed dark-bronze hollow bell cavity (-Y, -radial)
+    const rMouthOut = outerRings[outerRings.length - 1];
+    const rMouthIn = mkRing(-0.625 * scale, 0.224 * scale * skirtFlare);
+    const cavApex = new THREE.Vector3(0, -0.34 * scale, 0);
+    const cCav = this.col(p.bellDeepCavity);
+
+    for (let i = 0; i < n; i++) {
+      const j = (i + 1) % n;
+      this.emitQuadWorld(
+        bellBone,
+        1,
+        rMouthIn[i],
+        rMouthOut[i],
+        rMouthOut[j],
+        rMouthIn[j],
+        p.paperWhiteEdge
+      );
+      this.emitTriWorld(bellBone, 0, rMouthIn[i], cavApex, rMouthIn[j], cCav);
+    }
+
+    // 3. Independent Clapper Bone (`clapper_small` / `clapper_medium` / `clapper_large`)
+    const rodLen = 0.315 * scale;
+    this.addTaperedQuadPrism(clapperBone, {
+      y0: -rodLen,
+      y1: 0,
+      bCx: 0,
+      bCz: 0,
+      bHx: 0.017 * scale,
+      bHz: 0.017 * scale,
+      tHx: 0.013 * scale,
+      tHz: 0.013 * scale,
+      sideColors: [p.bellBronze, p.bellDeepCavity, p.bellBronze, p.bellDeepCavity],
+      topSlot: null
+    });
+
+    const ballR = 0.078 * scale;
+    const ballY = -0.355 * scale;
+    this.addAxialDrum(clapperBone, {
+      axis: 'Y',
+      cy: ballY,
+      sides: 6,
+      stops: [
+        { t: -ballR * 0.88, r: ballR * 0.44 },
+        { t: 0, r: ballR },
+        { t: ballR * 0.88, r: ballR * 0.44 }
+      ],
+      bands: [
+        { slot: 0, colors: [p.bellBronze, p.bellHoneyGold] },
+        { slot: 0, colors: [p.bellHoneyGold, p.bellBronze] }
+      ],
+      startCapColor: p.bellBronze,
+      endCapColor: p.bellHoneyGold
+    });
+  }
+
+  private buildAllParts(): void {
     const p = this.spec.palette;
     const pr = this.spec.proportions;
-    const mats = [this.surfaceMaterial, this.cutEdgeMaterial];
-    const halfSpan = pr.frameSpanX * 0.5;
-    const lip = pr.paperEdgeThickness;
+    const rootBone = this.bones.root_ground;
+    const beamBone = this.bones.frame_beam;
 
-    // 1. Stone Pedestals & Posts (attached to root_ground)
-    const frameBase = new ChimeGeometryBuilder();
+    // 1. Left & Right Trapezoidal Stone Plinths + Inward-Tapered Portal Uprights (`11-interaction-states.png` bottom-right)
     for (const side of [-1, 1] as const) {
-      const px = side * halfSpan;
-      // Stepped trapezoid stone pedestal (y = 0 .. 0.28)
-      frameBase.addTranslatedFrustum(
-        px,
-        0,
-        4,
-        0,
-        pr.pedestalHeight - lip,
-        pr.pedestalRadius * 1.15,
-        pr.pedestalRadius * 0.86,
-        Math.PI * 0.25,
-        [p.pedestalMidPurple, p.pedestalDeepPurple],
-        null,
-        p.pedestalDeepPurple,
-        false,
-        0,
-        0.88
-      );
-      frameBase.addTranslatedFrustum(
-        px,
-        0,
-        4,
-        pr.pedestalHeight - lip,
-        pr.pedestalHeight,
-        pr.pedestalRadius * 0.88,
-        pr.pedestalRadius * 0.85,
-        Math.PI * 0.25,
-        [p.paperWhiteEdge],
-        p.paperWhiteEdge,
-        null,
-        true,
-        0,
-        0.88
-      );
+      const baseX = side * pr.postBaseX;
+      const topX = side * pr.postTopX;
 
-      // Slightly inward-canted timber-purple upright post from pedestal up to beam
-      const topX = side * (halfSpan - 0.11);
-      frameBase.addBeamSegment(
-        [px, pr.pedestalHeight - 0.01, 0],
-        [topX, pr.frameHeightY - 0.04, 0],
-        pr.postThickness * 0.62,
-        pr.postThickness * 0.52,
-        6,
-        [p.frameBeamPurpleWood, p.frameBeamTop, p.frameBeamShade],
-        p.frameBeamTop
-      );
+      this.addTaperedQuadPrism(rootBone, {
+        y0: 0,
+        y1: 0.225,
+        bCx: baseX,
+        bCz: 0,
+        bHx: 0.225,
+        bHz: 0.21,
+        tCx: baseX * 0.985,
+        tCz: 0,
+        tHx: 0.165,
+        tHz: 0.155,
+        sideColors: [p.frameShadow, p.framePurple, p.frameShadow, p.frameHighlight],
+        topColor: p.frameHighlight,
+        bottomCap: true,
+        bottomColor: p.frameShadow,
+        bevelH: 0.022,
+        bevelColor: p.paperWhiteEdge
+      });
 
-      // Diagonal corner brace under lintel
-      frameBase.addBeamSegment(
-        [topX + side * 0.02, pr.frameHeightY - 0.44, 0],
-        [topX - side * 0.34, pr.frameHeightY - 0.09, 0],
-        0.048,
-        0.046,
-        4,
-        [p.frameBeamShade, p.frameBeamPurpleWood],
-        null
-      );
+      this.addTaperedQuadPrism(rootBone, {
+        y0: 0.21,
+        y1: 1.5,
+        bCx: baseX * 0.985,
+        bCz: 0,
+        bHx: 0.072,
+        bHz: 0.068,
+        tCx: topX,
+        tCz: 0,
+        tHx: 0.066,
+        tHz: 0.064,
+        sideColors: [p.frameShadow, p.framePurple, p.frameShadow, p.frameHighlight],
+        topSlot: null
+      });
+
+      this.addTaperedQuadPrism(rootBone, {
+        y0: 0.225,
+        y1: 1.47,
+        bCx: baseX * 0.985 - side * 0.052,
+        bCz: 0.066,
+        bHx: 0.011,
+        bHz: 0.008,
+        tCx: topX - side * 0.048,
+        tCz: 0.062,
+        tHx: 0.011,
+        tHz: 0.008,
+        sideSlot: 1,
+        sideColors: [p.paperWhiteEdge, p.paperWhiteEdge, p.paperWhiteEdge, p.paperWhiteEdge],
+        topSlot: null
+      });
+
+      this.addTaperedQuadPrism(beamBone, {
+        y0: -0.055,
+        y1: 0.175,
+        bCx: topX,
+        bCz: 0,
+        bHx: 0.105,
+        bHz: 0.102,
+        tCx: topX,
+        tCz: 0,
+        tHx: 0.098,
+        tHz: 0.095,
+        sideColors: [p.frameShadow, p.framePurple, p.frameShadow, p.frameHighlight],
+        topColor: p.paperWhiteEdge,
+        topSlot: 1,
+        bottomCap: true
+      });
     }
 
-    const baseMesh = new THREE.Mesh(this.trackGeometry(frameBase.build()), mats);
-    baseMesh.name = 'part_pedestals_and_posts';
-    baseMesh.castShadow = true;
-    baseMesh.receiveShadow = true;
-    this.bones.root_ground.add(baseMesh);
+    // Horizontal Mortise-and-Tenon Crossbeam (`榫卯门式横梁`) with protruding tenon ends
+    this.addTaperedQuadPrism(beamBone, {
+      y0: 0.0,
+      y1: 0.125,
+      bCx: 0,
+      bCz: 0,
+      bHx: pr.beamHalfSpanX,
+      bHz: 0.066,
+      tCx: 0,
+      tCz: 0,
+      tHx: pr.beamHalfSpanX * 0.992,
+      tHz: 0.062,
+      sideColors: [p.frameShadow, p.framePurple, p.frameShadow, p.frameHighlight],
+      topColor: p.frameHighlight,
+      bottomCap: true,
+      bottomColor: p.frameShadow,
+      bevelH: 0.016,
+      bevelColor: p.paperWhiteEdge
+    });
 
-    // 2. Heavy Lintel Crossbeam + 3 Suspension Clevis Loops (attached to frame_beam at y = 1.84)
-    const beamBuilder = new ChimeGeometryBuilder();
-    const beamW = pr.frameSpanX + 0.36;
-    beamBuilder.addBox(
-      0,
-      0.04,
-      0,
-      beamW,
-      pr.beamThicknessY,
-      pr.beamDepthZ,
-      p.frameBeamPurpleWood,
-      p.frameBeamTop,
-      false
-    );
-    // Warm paper-white upper crease strip & end caps
-    beamBuilder.addBox(
-      0,
-      0.04 + pr.beamThicknessY * 0.5 + lip * 0.45,
-      0,
-      beamW * 0.98,
-      lip * 0.9,
-      pr.beamDepthZ * 0.94,
-      p.paperWhiteEdge,
-      p.paperWhiteEdge,
-      true
-    );
-    // Front carved acoustic pitch notches (1 notch above small, 2 above medium, 3 above large; back has dorsal tie plates)
-    const notchCounts: Array<[number, number]> = [
-      [pr.smallChimeX, 1],
-      [pr.mediumChimeX, 2],
-      [pr.largeChimeX, 3]
+    // 3 Puzzle Progress Crystal Bezels & Top Octahedral Crystals
+    const chimeXs: Array<[ChimeSizeId, number, THREE.Bone]> = [
+      ['small', pr.smallX, this.bones.crystal_small],
+      ['medium', pr.mediumX, this.bones.crystal_medium],
+      ['large', pr.largeX, this.bones.crystal_large]
     ];
-    for (const [cx, count] of notchCounts) {
-      // Clevis suspension strap wrapping around beam
-      beamBuilder.addBox(cx, 0.02, 0, 0.088, pr.beamThicknessY + 0.04, pr.beamDepthZ + 0.028, p.clapperBronze, p.goldTrimBand);
-      beamBuilder.addBox(cx, -0.075, 0, 0.042, 0.07, 0.056, p.goldTrimBand, p.goldTrimBand);
-      // Front pitch relief pips (+Z)
-      for (let k = 0; k < count; k++) {
-        const ox = cx + (k - (count - 1) * 0.5) * 0.046;
-        beamBuilder.addBox(ox, 0.04, pr.beamDepthZ * 0.5 + 0.016, 0.024, 0.054, 0.016, p.goldTrimBand, p.paperWhiteEdge, true);
-      }
-      // Back iron-purple bolt plate (-Z) for front/back visual distinction
-      beamBuilder.addBox(cx, 0.04, -(pr.beamDepthZ * 0.5 + 0.014), 0.12, 0.06, 0.016, p.pedestalDeepPurple, p.paperWhiteEdge);
+
+    for (const [, xPos, cryBone] of chimeXs) {
+      this.addTaperedQuadPrism(beamBone, {
+        y0: 0.122,
+        y1: 0.156,
+        bCx: xPos,
+        bCz: 0,
+        bHx: 0.05,
+        bHz: 0.05,
+        tCx: xPos,
+        tCz: 0,
+        tHx: 0.036,
+        tHz: 0.036,
+        sideColors: [p.bellBronze, p.bellHoneyGold, p.bellBronze, p.bellHoneyGold],
+        topColor: p.paperWhiteEdge,
+        topSlot: 1
+      });
+
+      this.addBipyramid(cryBone, 4, -0.052, 0, 0.06, 0.036, 2, [p.harmonyGlow, p.crystalActive]);
     }
 
-    const beamMesh = new THREE.Mesh(this.trackGeometry(beamBuilder.build()), mats);
-    beamMesh.name = 'part_lintel_beam';
-    beamMesh.castShadow = true;
-    beamMesh.receiveShadow = true;
-    this.bones.frame_beam.add(beamMesh);
-
-    // 3. Striped Padded Striker Mallet Prop on ground (attached to root_ground, matching 11-interaction-states.png!)
-    const malletBuilder = new ChimeGeometryBuilder();
-    const mx = -0.18, mz = 0.46;
-    const headFlatY = 0.066 * Math.cos(Math.PI / 6); // 0.05716 m -> lowest facet rests flush at y = 0.000 m
-    const tailFlatY = 0.022 * Math.cos(Math.PI / 6); // 0.01905 m -> handle tail rests flush at y = 0.000 m
-    // Wooden handle pitched gently from ground up into mallet head center
-    malletBuilder.addBeamSegment(
-      [mx + 0.34, tailFlatY, mz - 0.05],
-      [mx - 0.05, headFlatY - 0.002, mz + 0.03],
-      0.022,
-      0.026,
-      6,
-      [p.malletWoodHandle, p.frameBeamShade],
-      p.paperWhiteEdge
-    );
-    // Banded cream-and-red 6-sided paper striker head resting flush on y = 0
-    const headDir = new THREE.Vector3(-0.08, 0.0, 0.14).normalize();
-    const hc = new THREE.Vector3(mx - 0.07, headFlatY, mz + 0.035);
-    const segs: Array<[number, number, string, boolean]> = [
-      [-0.075, -0.025, p.malletCreamHead, true],
-      [-0.025, 0.025, p.malletRedStripe, false],
-      [0.025, 0.075, p.malletCreamHead, true]
+    // 2. Ground Faceted Pebbles & 3 Origami Grass Clusters
+    const pebbles: Array<{ x: number; z: number; hx: number; hz: number; h: number; yaw: number }> = [
+      { x: -1.5, z: 0.08, hx: 0.095, hz: 0.078, h: 0.082, yaw: 0.28 },
+      { x: -0.82, z: 0.36, hx: 0.088, hz: 0.074, h: 0.072, yaw: -0.32 },
+      { x: 1.5, z: 0.12, hx: 0.108, hz: 0.086, h: 0.094, yaw: -0.22 }
     ];
-    for (const [t0, t1, col, cap] of segs) {
-      const p0 = hc.clone().addScaledVector(headDir, t0);
-      const p1 = hc.clone().addScaledVector(headDir, t1);
-      malletBuilder.addBeamSegment(
-        [p0.x, p0.y, p0.z],
-        [p1.x, p1.y, p1.z],
-        0.066,
-        0.066,
-        6,
-        [col],
-        cap ? p.paperWhiteEdge : null
-      );
+    for (const pb of pebbles) {
+      this.addTaperedQuadPrism(rootBone, {
+        y0: 0,
+        y1: pb.h,
+        bCx: pb.x,
+        bCz: pb.z,
+        bHx: pb.hx,
+        bHz: pb.hz,
+        tCx: pb.x + 0.01,
+        tCz: pb.z - 0.006,
+        tHx: pb.hx * 0.68,
+        tHz: pb.hz * 0.68,
+        yawRad: pb.yaw,
+        sideColors: [p.frameShadow, p.pebbleLight, p.frameShadow, p.framePurple],
+        topColor: p.paperWhiteEdge,
+        topSlot: 1
+      });
     }
-    this.malletMesh = new THREE.Mesh(this.trackGeometry(malletBuilder.build()), mats);
-    this.malletMesh.name = 'part_striker_mallet';
-    this.malletMesh.visible = this.malletVisible;
-    this.malletMesh.castShadow = true;
-    this.malletMesh.receiveShadow = true;
-    this.bones.root_ground.add(this.malletMesh);
 
-    // 4. Three Distinct Origami Bells (Small=High 6-gon 1-band, Medium=Mid 8-gon 2-band, Large=Low 10-gon 3-band)
-    const isGilded = this.theme === 'gilded-bronze';
-    const bLight = isGilded ? p.gildedBellLight : p.purpleBellLight;
-    const bMid = isGilded ? p.gildedBellMid : p.purpleBellMid;
-    const bShade = isGilded ? p.gildedBellShade : p.purpleBellShade;
+    const grassClusters: Array<{ x: number; z: number; scale: number }> = [
+      { x: -1.48, z: -0.08, scale: 1.05 },
+      { x: -0.97, z: 0.04, scale: 0.92 },
+      { x: 1.48, z: -0.06, scale: 1.0 }
+    ];
+    for (const gc of grassClusters) {
+      const s = gc.scale;
+      this.addGrassBlade(rootBone, gc.x, gc.z, [-0.07 * s, 0.22 * s, 0.03 * s], 0.028 * s, 0.15, p.grassLight, p.grassDark);
+      this.addGrassBlade(rootBone, gc.x + 0.03, gc.z + 0.02, [0.02 * s, 0.26 * s, 0.02 * s], 0.026 * s, -0.1, p.grassLight, p.grassDark);
+      this.addGrassBlade(rootBone, gc.x + 0.06, gc.z - 0.01, [0.08 * s, 0.19 * s, -0.02 * s], 0.025 * s, -0.35, p.grassDark, p.grassLight);
+    }
 
-    const buildBellAndClapper = (
-      pivotBone: THREE.Bone,
-      clapperBone: THREE.Bone,
-      sides: number,
-      height: number,
-      mouthR: number,
-      bandCount: 1 | 2 | 3,
-      channel: 1 | 2 | 3,
-      label: string
-    ) => {
-      const bell = new ChimeGeometryBuilder();
-      // Hanging loop from pivot (y = 0 .. -0.06)
-      bell.addBox(0, -0.03, 0, 0.034, 0.068, 0.048, p.clapperBronze, p.goldTrimBand, false, channel);
+    // 3. Foreground Coaxial Red-and-White Striped Wooden Bell Mallet (`mallet` bone)
+    const malletBone = this.bones.mallet;
+    this.addAxialDrum(malletBone, {
+      axis: 'X',
+      cy: -0.006,
+      sides: 6,
+      stops: [
+        { t: 0.02, r: 0.025 },
+        { t: 0.37, r: 0.032 }
+      ],
+      bands: [{ slot: 0, colors: [p.malletWood, p.malletWoodDark] }],
+      startCapColor: null,
+      endCapColor: p.malletWood
+    });
 
-      const yCrown = -0.06;
-      const yShoulder = yCrown - height * 0.16;
-      const yWaist = yCrown - height * 0.56;
-      const ySkirt = yCrown - height * 0.84;
-      const yMouth = yCrown - height;
+    this.addAxialDrum(malletBone, {
+      axis: 'X',
+      cy: 0.0,
+      sides: 6,
+      stops: [
+        { t: -0.145, r: 0.036 },
+        { t: -0.115, r: 0.066 },
+        { t: -0.072, r: 0.074 },
+        { t: -0.028, r: 0.074 },
+        { t: 0.015, r: 0.066 },
+        { t: 0.04, r: 0.038 }
+      ],
+      bands: [
+        { slot: 0, colors: [p.malletTan] },
+        { slot: 1, colors: [p.malletCream] },
+        { slot: 0, colors: [p.malletRed] },
+        { slot: 1, colors: [p.malletCream] },
+        { slot: 0, colors: [p.malletTan] }
+      ],
+      startCapColor: p.malletTan,
+      endCapColor: p.malletWoodDark
+    });
 
-      const rCrown = mouthR * 0.28;
-      const rShoulder = mouthR * 0.56;
-      const rWaist = mouthR * (bandCount === 1 ? 0.62 : bandCount === 2 ? 0.68 : 0.74);
-      const rSkirt = mouthR * 0.86;
-      const rot = Math.PI / sides;
-      const bodyCols = [bLight, bMid, bShade, bMid];
+    // 4. Three Hanging Honey-Gold Octagonal Origami Chimes: Small (0.62x), Medium (0.84x), Large (1.12x)
+    this.buildOctagonalChime(this.bones.bell_small, this.bones.clapper_small, 'small', pr.smallScale);
+    this.buildOctagonalChime(this.bones.bell_medium, this.bones.clapper_medium, 'medium', pr.mediumScale);
+    this.buildOctagonalChime(this.bones.bell_large, this.bones.clapper_large, 'large', pr.largeScale);
+  }
 
-      // Crown cap -> Shoulder -> Waist -> Flared Skirt -> Paper-white Mouth Rim
-      bell.addTranslatedFrustum(0, 0, sides, yShoulder, yCrown, rShoulder, rCrown, rot, [p.goldTrimBand, bLight], p.goldTrimBand, null, false, channel);
-      bell.addTranslatedFrustum(0, 0, sides, yWaist, yShoulder, rWaist, rShoulder, rot, bodyCols, null, null, false, channel);
-      bell.addTranslatedFrustum(0, 0, sides, ySkirt, yWaist, rSkirt, rWaist, rot, bodyCols, null, null, false, channel);
-      bell.addTranslatedFrustum(0, 0, sides, yMouth + lip, ySkirt, mouthR, rSkirt, rot, [bLight, bMid], null, null, false, channel);
-      // Crisp warm paper-white cut lip at bell mouth + dark hollow interior ceiling so underside reads as real hollow bell
-      bell.addTranslatedFrustum(
-        0,
-        0,
-        sides,
-        yMouth,
-        yMouth + lip,
-        mouthR * 1.01,
-        mouthR,
-        rot,
-        [p.paperWhiteEdge],
-        null,
-        p.pedestalDeepPurple,
-        true,
-        channel
-      );
+  private finalizeSkinnedMesh(): void {
+    const allPos: number[] = [];
+    const allNorm: number[] = [];
+    const allCol: number[] = [];
+    const allSi: number[] = [];
+    const allSw: number[] = [];
 
-      // Visual shape-coding relief bands (1 band = Small/High, 2 bands = Medium/Mid, 3 bands = Large/Low)
-      const bandTs = bandCount === 1 ? [0.74] : bandCount === 2 ? [0.46, 0.78] : [0.34, 0.58, 0.82];
-      for (const bt of bandTs) {
-        const by = THREE.MathUtils.lerp(yCrown, yMouth, bt);
-        const br = THREE.MathUtils.lerp(rShoulder, mouthR, bt) * 1.035;
-        bell.addTranslatedFrustum(
-          0,
-          0,
-          sides,
-          by - 0.014,
-          by + 0.014,
-          br,
-          br * 0.99,
-          rot,
-          [p.goldTrimBand],
-          null,
-          null,
-          false,
-          channel
-        );
+    const geom = new THREE.BufferGeometry();
+    geom.clearGroups();
+    let vertOffset = 0;
+
+    for (let slot = 0; slot < 3; slot++) {
+      const b = this.buckets[slot as MatSlot];
+      const count = b.pos.length / 3;
+      if (count > 0) {
+        allPos.push(...b.pos);
+        allNorm.push(...b.norm);
+        allCol.push(...b.col);
+        allSi.push(...b.si);
+        allSw.push(...b.sw);
+        geom.addGroup(vertOffset, count, slot);
+        vertOffset += count;
       }
+      b.pos.length = 0;
+      b.norm.length = 0;
+      b.col.length = 0;
+      b.si.length = 0;
+      b.sw.length = 0;
+    }
 
-      // Front (+Z) embossed acoustic crest diamond vs Back (-Z) folded paper seam
-      const frontR = THREE.MathUtils.lerp(rShoulder, rSkirt, 0.45) * Math.cos(rot) + 0.010;
-      bell.addBox(0, (yShoulder + ySkirt) * 0.5, frontR, 0.044 * (0.8 + channel * 0.2), 0.068 * (0.8 + channel * 0.2), 0.016, p.goldTrimBand, p.paperWhiteEdge, true, channel);
-      bell.addBox(0, (yShoulder + ySkirt) * 0.5, -frontR, 0.024, height * 0.48, 0.014, bShade, p.paperWhiteEdge, true, channel);
+    geom.setAttribute('position', new THREE.Float32BufferAttribute(allPos, 3));
+    geom.setAttribute('normal', new THREE.Float32BufferAttribute(allNorm, 3));
+    geom.setAttribute('color', new THREE.Float32BufferAttribute(allCol, 3));
+    geom.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(allSi, 4));
+    geom.setAttribute('skinWeight', new THREE.Float32BufferAttribute(allSw, 4));
+    geom.computeBoundingBox();
+    geom.computeBoundingSphere();
 
-      const bellMesh = new THREE.Mesh(this.trackGeometry(bell.build()), mats);
-      bellMesh.name = `part_bell_${label}`;
-      bellMesh.castShadow = true;
-      bellMesh.receiveShadow = true;
-      pivotBone.add(bellMesh);
+    this.skinnedMesh = new THREE.SkinnedMesh(geom, [
+      this.surfaceMaterial,
+      this.cutEdgeMaterial,
+      this.emissiveMaterial
+    ]);
+    this.skinnedMesh.name = `${this.spec.id}_mesh`;
+    this.skinnedMesh.castShadow = true;
+    this.skinnedMesh.receiveShadow = true;
+    this.skinnedMesh.frustumCulled = false;
 
-      // Articulated Clapper attached to clapperBone
-      const clap = new ChimeGeometryBuilder();
-      const bobR = mouthR * 0.25;
-      const drop = height * 0.45;
-      clap.addBeamSegment([0, 0.04, 0], [0, -drop * 0.65, 0], 0.012, 0.014, 4, [p.clapperBronze], null, channel);
-      clap.addTranslatedFrustum(
-        0,
-        0,
-        6,
-        -drop,
-        -drop * 0.55,
-        bobR * 0.72,
-        bobR,
-        0,
-        [p.goldTrimBand, p.clapperBronze],
-        p.goldTrimBand,
-        p.paperWhiteEdge,
-        false,
-        channel
-      );
-      const clapperMesh = new THREE.Mesh(this.trackGeometry(clap.build()), mats);
-      clapperMesh.name = `part_clapper_${label}`;
-      clapperMesh.castShadow = true;
-      clapperBone.add(clapperMesh);
-    };
-
-    buildBellAndClapper(
-      this.bones.chime_small_pivot,
-      this.bones.clapper_small,
-      6,
-      pr.smallChimeHeight,
-      pr.smallChimeRadius,
-      1,
-      1,
-      'small_high'
-    );
-    buildBellAndClapper(
-      this.bones.chime_medium_pivot,
-      this.bones.clapper_medium,
-      7,
-      pr.mediumChimeHeight,
-      pr.mediumChimeRadius,
-      2,
-      2,
-      'medium_mid'
-    );
-    buildBellAndClapper(
-      this.bones.chime_large_pivot,
-      this.bones.clapper_large,
-      8,
-      pr.largeChimeHeight,
-      pr.largeChimeRadius,
-      3,
-      3,
-      'large_low'
-    );
+    this.skeleton = new THREE.Skeleton(this.boneList);
+    this.root.add(this.skinnedMesh);
+    this.root.updateMatrixWorld(true);
+    this.skinnedMesh.bind(this.skeleton, this.skinnedMesh.matrixWorld);
   }
 
-  public setFacingYaw(yawRad: number): void {
-    this.facingYawRad = yawRad;
-    this.bones.root_ground.rotation.y = yawRad;
-  }
-
-  public getFacingYaw(): number {
-    return this.facingYawRad;
-  }
-
-  public setCompassDirection(dir: CompassDirection8): void {
-    this.setFacingYaw(COMPASS_YAW_RAD[dir]);
-  }
-
-  public setTheme(theme: ChimeThemeName): void {
-    if (this.theme === theme) return;
-    this.theme = theme;
-    this.rebuildAllMeshes();
-  }
-
-  public getTheme(): ChimeThemeName {
-    return this.theme;
-  }
-
-  public setMalletVisible(visible: boolean): void {
-    this.malletVisible = Boolean(visible);
-    if (this.malletMesh) this.malletMesh.visible = this.malletVisible;
-  }
-
-  public isMalletVisible(): boolean {
-    return this.malletVisible;
-  }
-
-  public strikeChime(id: ChimeId, intensity = 1, directionSign: 1 | -1 = 1): void {
-    const clamped = THREE.MathUtils.clamp(intensity, 0, 1);
-    const phys = this.spec.chimePhysics[id];
-    this.swings[id] = {
-      ampRad: phys.maxSwingRad * clamped,
-      elapsedSec: 0,
-      glow: clamped,
-      sign: directionSign
-    };
-    this.applySwingTransforms();
-  }
-
-  public setStaticPose(pose: ChimeStaticPose): void {
+  /**
+   * Triggers a single chime strike (`'small' | 'medium' | 'large'`) at its natural eigenfrequency,
+   * resetting transitionProgress to 1.0 and driving coupled lateral roll + anti-phase clapper swing.
+   */
+  public strikeChime(which: ChimeSizeId, atTimeSec?: number): void {
+    const t0 = atTimeSec ?? this.lastTimeSec;
+    this.explicitStrikeMode = true;
+    this.primaryStruckChime = which;
     for (const k of ['small', 'medium', 'large'] as const) {
-      this.swings[k] = { ampRad: 0, elapsedSec: 0, glow: 0, sign: 1 };
-    }
-    if (pose === 'small-ringing') {
-      this.strikeChime('small', 1, 1);
-      this.swings.small.elapsedSec = 0.045;
-    } else if (pose === 'medium-ringing') {
-      this.strikeChime('medium', 1, -1);
-      this.swings.medium.elapsedSec = 0.065;
-    } else if (pose === 'large-ringing') {
-      this.strikeChime('large', 1, 1);
-      this.swings.large.elapsedSec = 0.095;
-    } else if (pose === 'chord-all') {
-      this.strikeChime('small', 0.95, 1);
-      this.strikeChime('medium', 0.95, -1);
-      this.strikeChime('large', 0.95, 1);
-      this.swings.small.elapsedSec = 0.04;
-      this.swings.medium.elapsedSec = 0.07;
-      this.swings.large.elapsedSec = 0.10;
-    }
-    this.applySwingTransforms();
-  }
-
-  public update(dtSec: number): void {
-    const dt = Math.max(0, dtSec);
-    for (const id of ['small', 'medium', 'large'] as const) {
-      const st = this.swings[id];
-      if (st.ampRad > 0.0005 || st.glow > 0.001) {
-        st.elapsedSec += dt;
-        st.glow *= Math.exp(-dt * 2.2);
-        if (st.ampRad * Math.exp(-this.spec.chimePhysics[id].damping * st.elapsedSec) < 0.0005) {
-          st.ampRad = 0;
-        }
-        if (st.glow < 0.001) st.glow = 0;
+      if (k !== which && this.strikeTimestamps[k] !== null && this.strikeTimestamps[k]! >= t0 - 1e-4) {
+        this.strikeTimestamps[k] = null;
       }
     }
-    this.applySwingTransforms();
+    this.strikeTimestamps[which] = t0;
+    if (this.currentState !== 'chime-struck') {
+      this.previousState = this.currentState;
+      this.currentState = 'chime-struck';
+    }
+    this.transitionProgress = 1.0;
+    this.sampleAnimation(t0);
   }
 
-  private applySwingTransforms(): void {
-    const pairs: Array<[ChimeId, THREE.Bone, THREE.Bone]> = [
-      ['small', this.bones.chime_small_pivot, this.bones.clapper_small],
-      ['medium', this.bones.chime_medium_pivot, this.bones.clapper_medium],
-      ['large', this.bones.chime_large_pivot, this.bones.clapper_large]
+  private evaluateChimeAngles(
+    state: ThreeChimesState,
+    which: ChimeSizeId,
+    t: number
+  ): {
+    bellPitchX: number;
+    bellRollZ: number;
+    clapperPitchX: number;
+    clapperRollZ: number;
+    crystalLiftY: number;
+    crystalSpinY: number;
+    crystalScale: number;
+  } {
+    const phys = this.spec.chimePhysics[which];
+    const phaseSeed = which === 'small' ? 0.0 : which === 'medium' ? 2.1 : 4.2;
+
+    if (state === 'idle') {
+      const amp = this.spec.states.idle.ambientSwayRad;
+      const pitch = Math.sin(t * 1.1 + phaseSeed) * amp;
+      const roll = Math.cos(t * 0.85 + phaseSeed) * amp * 0.35;
+      return {
+        bellPitchX: pitch,
+        bellRollZ: roll,
+        clapperPitchX: pitch * -0.45,
+        clapperRollZ: roll * -0.45,
+        crystalLiftY: 0,
+        crystalSpinY: t * 0.2,
+        crystalScale: 0.76
+      };
+    }
+
+    if (state === 'solved-harmony') {
+      const hm = this.spec.states['solved-harmony'];
+      const phase = which === 'small' ? 0 : which === 'medium' ? (Math.PI * 2) / 3 : (Math.PI * 4) / 3;
+      const w = Math.PI * 2 * hm.harmonyHz;
+      const pitch = Math.sin(t * w + phase) * hm.harmonySwayRad;
+      const roll = Math.cos(t * w + phase) * (hm.harmonySwayRad * 0.55);
+      const clapPitch = THREE.MathUtils.clamp(
+        Math.sin(t * w + phase + Math.PI * 0.85) * hm.harmonySwayRad * 0.82,
+        -0.34,
+        0.34
+      );
+      const clapRoll = THREE.MathUtils.clamp(-roll * 0.75, -0.34, 0.34);
+      return {
+        bellPitchX: pitch,
+        bellRollZ: roll,
+        clapperPitchX: clapPitch,
+        clapperRollZ: clapRoll,
+        crystalLiftY: 0.048 + Math.sin(t * 3.2 + phase) * 0.014,
+        crystalSpinY: t * 2.2 + phase,
+        crystalScale: 1.28
+      };
+    }
+
+    // state === 'chime-struck'
+    let elapsed = -1;
+    let atten = 1.0;
+    if (this.explicitStrikeMode) {
+      const ts = this.strikeTimestamps[which];
+      if (ts !== null && t >= ts) {
+        elapsed = t - ts;
+        if (this.primaryStruckChime && this.primaryStruckChime !== which) {
+          atten = 0.22;
+        }
+      }
+    } else {
+      const offsets = this.spec.states['chime-struck'].defaultCascadeOffsetsSec;
+      const idx = which === 'small' ? 0 : which === 'medium' ? 1 : 2;
+      const localT = (t % 3.2) - offsets[idx];
+      if (localT >= 0) elapsed = localT;
+    }
+
+    if (elapsed < 0) {
+      const amp = this.spec.states.idle.ambientSwayRad * 0.25;
+      const pitch = Math.sin(t * 1.1 + phaseSeed) * amp;
+      return {
+        bellPitchX: pitch,
+        bellRollZ: 0,
+        clapperPitchX: -pitch * 0.4,
+        clapperRollZ: 0,
+        crystalLiftY: 0,
+        crystalSpinY: t * 0.15,
+        crystalScale: 0.76
+      };
+    }
+
+    const env = Math.exp(-phys.damping * elapsed) * atten;
+    const omega = Math.PI * 2 * phys.freqHz;
+    const rollSign = which === 'small' ? -1 : 1;
+    const bellPitch = Math.cos(omega * elapsed) * (phys.maxSwingRad * 0.56) * env;
+    // Coupled in-phase lateral roll (`8.1°–11.6°` immediate transverse silhouette shift with wide neighbor daylight!)
+    const bellRoll = rollSign * Math.cos(omega * elapsed) * (phys.maxSwingRad * 0.44) * env;
+    const clapperPitch = THREE.MathUtils.clamp(
+      Math.cos(omega * elapsed + 0.35) * (phys.maxSwingRad * 0.56) * phys.clapperCounterRatio * env,
+      -0.34,
+      0.34
+    );
+    const clapperRoll = THREE.MathUtils.clamp(-bellRoll * 0.92, -0.34, 0.34);
+
+    return {
+      bellPitchX: bellPitch,
+      bellRollZ: bellRoll,
+      clapperPitchX: clapperPitch,
+      clapperRollZ: clapperRoll,
+      crystalLiftY: 0.056 * env,
+      crystalSpinY: t * (0.35 + 2.8 * env),
+      crystalScale: env > 0.05 ? 0.95 + 0.48 * env : 0.76 + 0.3 * env
+    };
+  }
+
+  public setState(nextState: ThreeChimesState): void {
+    const raw = nextState as string;
+    if (raw === 'strike_small' || raw === 'strike_medium' || raw === 'strike_large') {
+      this.strikeChime(raw.replace('strike_', '') as ChimeSizeId, this.lastTimeSec);
+      return;
+    }
+    const normalized: ThreeChimesState =
+      raw === 'chord_unlocked' ? 'solved-harmony' : nextState;
+
+    if (normalized !== this.currentState) {
+      this.previousState = this.currentState;
+      this.currentState = normalized;
+      if (normalized === 'chime-struck' && !this.explicitStrikeMode) {
+        this.strikeTimestamps.small = null;
+        this.strikeTimestamps.medium = null;
+        this.strikeTimestamps.large = null;
+        this.primaryStruckChime = null;
+      } else if (normalized !== 'chime-struck') {
+        this.explicitStrikeMode = false;
+        this.primaryStruckChime = null;
+      }
+    }
+    this.transitionProgress = 1.0;
+    this.sampleAnimation(this.lastTimeSec);
+  }
+
+  public getState(): ThreeChimesState {
+    return this.currentState;
+  }
+
+  public setTransitionProgress(progress01: number): void {
+    this.transitionProgress = THREE.MathUtils.clamp(progress01, 0, 1);
+    this.sampleAnimation(this.lastTimeSec);
+  }
+
+  public sampleAnimation(timeSec: number): void {
+    this.lastTimeSec = timeSec;
+    const u = THREE.MathUtils.smoothstep(this.transitionProgress, 0, 1);
+    const lerp = THREE.MathUtils.lerp;
+
+    this.bones.root_ground.position.copy(this.restBonePos.root_ground);
+    this.bones.root_ground.rotation.set(0, 0, 0);
+    this.bones.root_ground.scale.set(1, 1, 1);
+
+    this.bones.mallet.position.copy(this.restBonePos.mallet);
+    this.bones.mallet.rotation.set(0, this.spec.proportions.malletYawRad, -0.07);
+
+    const sizes: Array<{
+      id: ChimeSizeId;
+      bell: THREE.Bone;
+      clapper: THREE.Bone;
+      crystal: THREE.Bone;
+      crystalRest: THREE.Vector3;
+    }> = [
+      {
+        id: 'small',
+        bell: this.bones.bell_small,
+        clapper: this.bones.clapper_small,
+        crystal: this.bones.crystal_small,
+        crystalRest: this.restBonePos.crystal_small
+      },
+      {
+        id: 'medium',
+        bell: this.bones.bell_medium,
+        clapper: this.bones.clapper_medium,
+        crystal: this.bones.crystal_medium,
+        crystalRest: this.restBonePos.crystal_medium
+      },
+      {
+        id: 'large',
+        bell: this.bones.bell_large,
+        clapper: this.bones.clapper_large,
+        crystal: this.bones.crystal_large,
+        crystalRest: this.restBonePos.crystal_large
+      }
     ];
 
-    const glowVec = this.uniforms.uBellGlow.value;
-    let frameTorqueZ = 0;
+    for (const item of sizes) {
+      const target = this.evaluateChimeAngles(this.currentState, item.id, timeSec);
+      const from =
+        u < 0.999 ? this.evaluateChimeAngles(this.previousState, item.id, timeSec) : target;
 
-    for (const [id, pivot, clapper] of pairs) {
-      const st = this.swings[id];
-      const phys = this.spec.chimePhysics[id];
-      if (st.ampRad <= 0.0001) {
-        pivot.rotation.set(0, 0, 0);
-        clapper.rotation.set(0, 0, 0);
-      } else {
-        const env = st.ampRad * Math.exp(-phys.damping * st.elapsedSec);
-        const omega = phys.swingHz * Math.PI * 2;
-        const pitchSwing = st.sign * env * Math.cos(omega * st.elapsedSec);
-        const rollSwing = st.sign * env * 0.24 * Math.sin(omega * st.elapsedSec);
-        // Clapper exhibits phase-lagged inertial whip inside the bell cavity
-        const clapperPitch = st.sign * env * 0.62 * Math.cos(omega * st.elapsedSec - 0.85);
-        pivot.rotation.set(pitchSwing, 0, rollSwing);
-        clapper.rotation.set(clapperPitch, 0, -rollSwing * 0.5);
-        frameTorqueZ += rollSwing * 0.04;
-      }
+      item.bell.rotation.set(
+        lerp(from.bellPitchX, target.bellPitchX, u),
+        0,
+        lerp(from.bellRollZ, target.bellRollZ, u)
+      );
+      item.clapper.rotation.set(
+        lerp(from.clapperPitchX, target.clapperPitchX, u),
+        0,
+        lerp(from.clapperRollZ, target.clapperRollZ, u)
+      );
+      item.crystal.position.set(
+        item.crystalRest.x,
+        item.crystalRest.y + lerp(from.crystalLiftY, target.crystalLiftY, u),
+        item.crystalRest.z
+      );
+      item.crystal.rotation.set(0, lerp(from.crystalSpinY, target.crystalSpinY, u), 0);
+      item.crystal.scale.setScalar(lerp(from.crystalScale, target.crystalScale, u));
     }
 
-    this.bones.frame_beam.rotation.z = frameTorqueZ;
-    glowVec.set(this.swings.small.glow, this.swings.medium.glow, this.swings.large.glow);
+    const stTarget = this.spec.states[this.currentState];
+    const stFrom = this.spec.states[this.previousState];
+    const pulse =
+      this.currentState === 'solved-harmony' ? 0.14 * Math.sin(timeSec * Math.PI * 2 * 1.15) : 0;
+    this.emissiveMaterial.emissive
+      .copy(this.col(stFrom.emissiveColor))
+      .lerp(this.col(stTarget.emissiveColor), u);
+    this.emissiveMaterial.emissiveIntensity =
+      lerp(stFrom.emissiveIntensity, stTarget.emissiveIntensity, u) + pulse;
+
+    this.root.updateMatrixWorld(true);
   }
 
-  public setTelegraph(weight: number): void {
-    this.uniforms.uTelegraph.value = THREE.MathUtils.clamp(weight, 0, 1);
+  public getNavigationProxy(): ThreeChimesNavigationProxy {
+    const nav = this.spec.navigation;
+    return {
+      state: this.currentState,
+      passable: nav.passable,
+      footColliders: nav.footColliders.map((c) => ({
+        id: c.id,
+        shape: 'cylinder',
+        center: [c.center[0], c.center[1], c.center[2]],
+        radius: c.radius,
+        height: c.height,
+        r: c.radius,
+        h: c.height
+      })),
+      walkableCorridor: {
+        frontInteractionZ: nav.walkableCorridor.frontInteractionZ,
+        frontClearCorridorZ: [...nav.walkableCorridor.frontClearCorridorZ] as [number, number],
+        rearClearCorridorZ: [...nav.walkableCorridor.rearClearCorridorZ] as [number, number],
+        lateralSpanX: [...nav.walkableCorridor.lateralSpanX] as [number, number]
+      }
+    };
   }
 
-  public setHitFlash(weight: number): void {
-    this.uniforms.uHitFlash.value = THREE.MathUtils.clamp(weight, 0, 1);
+  public setTelegraph(value: number): void {
+    this.uniforms.uTelegraph.value = THREE.MathUtils.clamp(value, 0, 1);
+  }
+
+  public setHitFlash(value: number): void {
+    this.uniforms.uHitFlash.value = THREE.MathUtils.clamp(value, 0, 1);
   }
 
   public setSurfaceFeedback(feedback: SurfaceFeedbackState): void {
@@ -1003,62 +1395,39 @@ export class ThreeChimesProp {
     if (feedback.hitFlash !== undefined) this.setHitFlash(feedback.hitFlash);
   }
 
-  public getNavigationProxy(): ThreeChimesNavigationProxy {
-    return {
-      ...this.spec.navigationProxy,
-      chimeOrderLeftToRight: ['small', 'medium', 'large'],
-      malletVisible: this.malletVisible
-    };
-  }
-
-  public getSocketWorldPosition(socket: ThreeChimesSocketName, target = new THREE.Vector3()): THREE.Vector3 {
-    this.root.updateWorldMatrix(true, true);
-    return this.sockets[socket].getWorldPosition(target);
+  public getSocketWorldPosition(
+    socketName: ThreeChimesSocketName,
+    target = new THREE.Vector3()
+  ): THREE.Vector3 {
+    this.root.updateMatrixWorld(true);
+    return this.sockets[socketName].getWorldPosition(target);
   }
 
   public getBudgetStats(): PropBudgetStats {
-    let triangles = 0;
-    let bones = 0;
-    let meshes = 0;
-    const mats = new Set<THREE.Material>();
-    this.root.traverse((obj) => {
-      if ((obj as THREE.Bone).isBone) bones += 1;
-      if ((obj as THREE.Mesh).isMesh) {
-        meshes += 1;
-        const m = obj as THREE.Mesh;
-        const g = m.geometry;
-        triangles += g.index ? g.index.count / 3 : g.getAttribute('position').count / 3;
-        if (Array.isArray(m.material)) m.material.forEach((mt) => mats.add(mt));
-        else if (m.material) mats.add(m.material);
-      }
-    });
-    let drawCalls = 0;
-    this.root.traverse((obj) => {
-      const m = obj as THREE.Mesh;
-      if (m.isMesh) {
-        const g = m.geometry;
-        drawCalls += Array.isArray(m.material) ? Math.max(1, g.groups.length) : 1;
-      }
+    const pos = this.skinnedMesh.geometry.getAttribute('position');
+    let meshCount = 0;
+    this.root.traverse((obj: THREE.Object3D) => {
+      if ((obj as THREE.Mesh).isMesh) meshCount++;
     });
     return {
-      triangles: Math.round(triangles),
-      bones,
-      materials: mats.size,
-      meshes,
-      drawCalls
+      triangles: pos ? pos.count / 3 : 0,
+      bones: this.boneList.length,
+      materials: Array.isArray(this.skinnedMesh.material) ? this.skinnedMesh.material.length : 1,
+      meshes: meshCount
     };
   }
 
   public dispose(): void {
-    for (const g of this.ownedGeometries) g.dispose();
-    this.ownedGeometries.length = 0;
+    this.skinnedMesh.geometry.dispose();
     this.surfaceMaterial.dispose();
     this.cutEdgeMaterial.dispose();
+    this.emissiveMaterial.dispose();
+    this.skeleton?.dispose();
   }
 }
 
 export function createThreeChimesProp(
-  customSpec?: DeepPartial<ThreeChimesAssetSpec>
+  customSpec?: Partial<ThreeChimesAssetSpec>
 ): ThreeChimesProp {
   return new ThreeChimesProp(customSpec);
 }
