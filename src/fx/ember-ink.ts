@@ -5,11 +5,7 @@ import {createPaperGroundDisk} from './break-ink.ts';
 
 type Plane={X:Vector3;Y:Vector3;N:Vector3};
 const TICKS=20,THIRD=9;
-const LEAF=[[-.07,-1.02],[-.29,-.45],[-.79,-.30],[-.57,-.02],[-.93,.39],[-.51,.32],
- [-.50,.73],[-.22,.54],[0,1.13],[.23,.56],[.54,.75],[.48,.30],[.94,.38],[.58,-.01],[.78,-.30],[.29,-.45]] as const;
-const C={seedEdge:'#61253a',seedRed:'#ed4e40',seedFold:'#bf303a',seedRidge:'#ff7450',seedSpine:'#ffd689',seedStem:'#f0a849',
- soot:'#602337',coal:'#932e37',red:'#dd413b',verm:'#ed5e3c',lick:'#ffa84f',tip:'#ffe08a',
- ash:'#9b423e',spark:'#ffd078',sparkFold:'#db6b41'} as const;
+import {EMBER_LEAF as LEAF, EMBER_COLORS as C} from './ember-paper-colors.ts';
 const clamp=(x:number,a=0,b=1)=>Math.max(a,Math.min(b,x));
 const ease=(x:number)=>(x=clamp(x),x*x*(3-2*x));
 const legitimate=(e:Feedback)=>e.source==='hero'&&Number.isInteger(e.originCutActionId)&&
