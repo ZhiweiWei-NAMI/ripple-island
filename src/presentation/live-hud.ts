@@ -51,8 +51,8 @@ export function createLiveHud(game: Game | undefined, onBatch: (f: Notify) => No
       changed = true;
     }
     const tea = game.tea, teaMax = j?.teaMax ?? 2, money = j?.crystals ?? null;
-    const reason = tea <= 0 ? "茶已用完，到休息处补给"
-      : p.hp <= 0 ? "倒下时不能饮用"
+    const reason = p.hp <= 0 ? "倒下时不能饮用"
+      : tea <= 0 ? "茶已用完，到休息处补给"
       : p.hp >= p.maxHp ? "生命已满，无需饮用"
       : "";
     if (tea !== provisions.tea || teaMax !== provisions.teaMax || money !== provisions.money || reason !== provisions.reason) {

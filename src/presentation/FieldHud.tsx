@@ -44,15 +44,16 @@ function TeaCup({ full }: { full:boolean }) {
 export function FieldTea({ feed, input, machine }: { feed: LiveHud; input: Modality; machine: PresentationMachine }) {
   const v = useSyncExternalStore(feed.subscribe, feed.provisions);
   const thumb = useThumbTap(input);
+  const dry = v.tea === 0 && machine.game.state.hero.hp > 0;
   const text = v.reason || "喝一口海盐柠檬茶";
   return <button type="button" className="pf-tea" data-avoid={input === "touch" ? "" : undefined} data-tea={v.tea}
     aria-keyshortcuts={input==="touch"?undefined:shortcut("tea")}
     aria-label={"海盐柠檬茶 " + v.tea + " / " + v.teaMax + "，" + text}
-    aria-disabled={!!v.reason} title={text} {...thumb(() => {
+    aria-disabled={!!v.reason && !dry} title={text} {...thumb(() => {
       // The HUD may wait for a browser commit. Real field input still asks
       // the current simulation, never the last painted number.
       const h = machine.game.state.hero;
-      if (machine.game.tea > 0 && h.hp > 0 && h.hp < h.maxHp) {
+      if (h.hp > 0 && (machine.game.tea === 0 || h.hp < h.maxHp)) {
         machine.keys.press("tea", input === "touch" ? "touch" : "keys");
         machine.keys.release("tea");
       }

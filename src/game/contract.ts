@@ -27,6 +27,7 @@ export type FoePhase =
 export type Ability = "slam" | "sweep";
 export type Outcome =
   | "drink"
+  | "tea-empty"
   | "equip-change"
   | "swing"
   | "hit"

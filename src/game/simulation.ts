@@ -187,6 +187,8 @@ export class MossGame implements Runtime {
   protected bossEnt: Entity | null = null;
   protected restSeat: V2 | null = null;
   tea = 2;
+  private dryKettleEpoch = -1;
+  private dryKettleTick = -Infinity;
   lookout = false;
   message = "";
   messageUntil = 0;
@@ -530,8 +532,18 @@ export class MossGame implements Runtime {
     }
   }
   drink() {
-    const h = this.state.hero;
-    if (h.hp >= 100 || !this.tea || h.phase === "dead") return;
+    const s = this.state, h = s.hero;
+    if (!s.playing || s.paused || h.hp <= 0 || h.phase === "dead") return;
+    if (!this.tea) {
+      // A dry tap is feedback only: no drinkTick, phase, save, recovery or input lock.
+      if (this.dryKettleEpoch !== s.epoch || s.tick - this.dryKettleTick >= 15) {
+        this.dryKettleEpoch = s.epoch;
+        this.dryKettleTick = s.tick;
+        this.emit("tea-empty", "hero", null, h, h.y + .97);
+      }
+      return;
+    }
+    if (h.hp >= h.maxHp) return;
     this.tea--;
     const healthBefore=h.hp;
     h.hp = Math.min(

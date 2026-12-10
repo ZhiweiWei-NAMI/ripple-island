@@ -13,6 +13,36 @@ const giz=(g:T.BufferGeometry,c:string,s:[number,number,number],p:[number,number
 const src=(l:string,sel:string[],s:[number,number,number],p:[number,number,number]=[0,0,0],q:[number,number,number]=[0,0,0])=>giz(nativeAccessory(l,sel),bare,s,p,q);
 const cylinder=(ru:number,rd:number,h:number,n=10)=>new T.CylinderGeometry(ru,rd,h,n,1);
 const loop=(r:number,t:number)=>new T.TorusGeometry(r,t,5,11);
+/** A057 field scale: folded ivory belly, salt-teal dip/lid and tied cane bail.
+ * The spout opens at the very same physical lip used by the courier's existing mouth IK. */
+function travelKettle(){
+ type P=[number,number,number];
+ const parts:T.BufferGeometry[]=[], c=.168, dip='#437c78', cream='#fff0cc', cane='#946236';
+ const stage=(ru:number,rd:number,h:number,y:number,color:string)=>
+  parts.push(giz(cylinder(ru,rd,h,8),color,[.90,1,1],[0,y,c]));
+ const span=(a:P,b:P,ra:number,rb:number,color:string,open=false)=>{
+  const u=new T.Vector3(...a),v=new T.Vector3(...b),dir=v.clone().sub(u);
+  const g=new T.CylinderGeometry(rb,ra,dir.length(),6,1,open);
+  g.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),dir.normalize()));
+  g.translate(...u.lerp(v,.5).toArray());parts.push(lit(g,color));
+ };
+ stage(.117,.073,.054,-.087,dip);        // dipped foot and broad lower fold
+ stage(.128,.117,.053,-.0335,'#eed9ac'); // belly widest below its shoulder
+ stage(.125,.128,.017,.0015,'#bd8d4c');
+ stage(.082,.125,.048,.034,cream);
+ stage(.075,.086,.016,.065,dip);stage(.036,.075,.021,.083,'#75a89b');stage(.020,.020,.020,.103,'#c79451');
+ // Hollow hexagonal spout; a dark recessed opening, never a solid painted end cap.
+ const root:P=[0,-.050,.070],bend:P=[-.001,-.019,-.018],neck:P=[-.005,.043,-.063],tip:P=[-.006,.061,-.073];
+ span(root,bend,.051,.032,'#d5b783');span(bend,neck,.034,.025,cream,true);
+ span(neck,tip,.029,.032,'#ae7543',true);
+ const back:P=[-.006,.052,-.068];span(back,[-.006,.053,-.0685],.025,.025,'#554735');
+ // High open bail over the lid with a contrasting cord sleeve and a clear gap at field zoom.
+ const a:P=[0,.021,.050],b:P=[0,.154,.052],g:P=[0,.212,.106],j:P=[0,.212,.220],k:P=[0,.154,.277],m:P=[0,.021,.279];
+ span(a,b,.017,.017,cane);span(b,g,.017,.017,cane);span(g,j,.021,.021,'#9d493b');
+ span(j,k,.017,.017,cane);span(k,m,.017,.018,cane);
+ // Enlarge about the mouth opening, not the hand pivot: the existing physical contact stays put.
+ const out=stack(parts);out.translate(-tip[0],-tip[1],-tip[2]);out.scale(1.43,1.43,1.43);return out.translate(...tip);
+}
 function hat(id:number):T.BufferGeometry{switch(id){
  case 0:return stack([src('moss-hopper',['mantle.FRONT','mantle.BACK','mantle.L','mantle.R'],[.72,.24,.66],[0,-.18,-.014]),src('moss-hopper',['sprout.A','sprout.B'],[.34,.32,.23],[.02,.01,-.04])]);
  case 1:return stack([src('bubble-shell',['hinge.upper'],[.74,.33,.64],[0,-.14,0],[0,Math.PI,.10])]);
@@ -60,7 +90,7 @@ export class CourierEquipment{
  this.cols.needsUpdate=true;}
  this.selected={...eq};this.owner.world.userData.equipment={...eq};}
  action(s:GameState){this.selectedGear.step(s.tick,s.journey?.awakened===true);const h=s.hero,age=s.tick-(h.drinkTick??-10000),sip=this.owner.world.userData.motion?.sip??0,actual=age>=0&&age<24;
-  if(!this.cup&&sip>.001){const palm=this.owner.world.getObjectByName('moss.hero.palm.L');if(palm){const g=stack([giz(cylinder(.074,.048,.121),'#e4c497',[1,1,1]),giz(cylinder(.061,.062,.008),'#97693e',[1,1,1],[0,.060,0]),giz(loop(.030,.009),'#c89056',[1,1,1],[.067,.011,0])]);this.cup=new T.Mesh(g,this.mats);this.cup.name='moss.hero.travel.tea';this.cup.position.set(.018,.081,.047);palm.add(this.cup)}}
+  if(!this.cup&&sip>.001){const palm=this.owner.world.getObjectByName('moss.hero.palm.L');if(palm){this.cup=new T.Mesh(travelKettle(),this.mats);this.cup.name='moss.hero.travel.tea';this.cup.position.set(.018,.081,.047);palm.add(this.cup)}}
   if(this.cup){this.cup.visible=sip>.001;this.cup.rotation.x=-.30*sip}const cupHat=this.objects.get('hat:3');if(cupHat&&this.selected.hat===3){const q=actual?Math.sin(Math.PI*Math.min(1,age/23)):0;cupHat.scale.set(1+q*.11,1-q*.31,1+q*.09);}}
  dispose(){this.selectedGear.dispose();if(this.cup){this.cup.parent?.remove(this.cup);this.cup.geometry.dispose()}for(const m of this.objects.values()){m.parent?.remove(m);m.geometry.dispose()}this.objects.clear();this.mats.dispose()}
 }
