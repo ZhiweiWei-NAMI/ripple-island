@@ -1,0 +1,90 @@
+{
+  "schema": "ripple.webgl-vfx-asset.v1",
+  "id": "enemy-telegraph",
+  "code": "A096",
+  "fxSlot": "F02",
+  "displayName": "敌方预警描边与落点",
+  "island": "shared",
+  "category": "vfx",
+  "targetPath": "src/content/shared/fx/enemy-telegraph/",
+  "coordinateSystem": {
+    "up": "+Y",
+    "forward": "+Z",
+    "right": "+X",
+    "groundY": 0,
+    "unit": "meter"
+  },
+  "anchorsConsumed": [
+    "moss.foe.<id>.strike",
+    "moss.warden.lamp.wick"
+  ],
+  "cuesConsumed": [
+    "slam",
+    "sweep",
+    "line"
+  ],
+  "friendlyNpcBlocklist": [
+    "ake-hermit",
+    "dozy-frog",
+    "shell-apprentice",
+    "tone-deaf-bell",
+    "sugar-fox",
+    "night-watch-crab"
+  ],
+  "palette": {
+    "inkBorderUmber": "#3F1408",
+    "cutOrangeBase": "#FA6712",
+    "cutOrangeActive": "#FF9B2A",
+    "sunTickOrange": "#F5761A",
+    "warmWashWindup": "#7D1E06",
+    "warmWashActive": "#C72E07",
+    "sweepRayOrange": "#F04E0B",
+    "organGlintBrass": "#D98A3C",
+    "organGlintWarmWhite": "#FAF6EE",
+    "organWakeAmber": "#F2C279"
+  },
+  "timing": {
+    "simulatorHz": 60,
+    "defaultSlamImpactTick": 18,
+    "defaultSweepFirstTick": 4,
+    "defaultSweepLastTick": 12,
+    "defaultLineFirstTick": 4,
+    "defaultLineLastTick": 12,
+    "organWakeTrailTicks": 4
+  },
+  "budgets": {
+    "groundOffsetY": 0.027,
+    "defaultArenaSafeX": -7.17,
+    "defaultLineWidthMeters": 0.76,
+    "maxConcurrentGauges": 2,
+    "gaugeGridSubdivisions": 18,
+    "gaugeTrianglesPerPatch": 648,
+    "sunTickCount": 12,
+    "inkMaxVerticesLow": 480,
+    "inkMaxVerticesHigh": 840,
+    "materials": 3
+  },
+  "variants": {
+    "slamDisc": {
+      "role": "circular-impact-landing-telegraph",
+      "silhouette": "non-additive segmented cut-paper warm-orange ring (#FA6712->#FF9B2A) with #3F1408 burnt-umber ink frame, 12 outer radial trapezoidal sun-ray tick teeth, diagonal origami stripes, and windup fill ring",
+      "primaryRing": "#FA6712",
+      "activeLip": "#FF9B2A",
+      "inkBorder": "#3F1408"
+    },
+    "sweepSector": {
+      "role": "directional-cleave-sector-telegraph",
+      "silhouette": "directional cut-paper cone sector with #3F1408 burnt-umber ink frame, outer arc radial orange tick teeth, uSafeX safe-zone clip, and active sweeping ray uRay",
+      "primaryRing": "#FA6712",
+      "activeLip": "#FF9B2A",
+      "inkBorder": "#3F1408"
+    },
+    "lineCorridor": {
+      "role": "ranged-projectile-or-dash-trajectory-corridor",
+      "silhouette": "grounded straight cut-paper trajectory corridor with #3F1408 burnt-umber ink frame, #FA6712->#FF9B2A warm-orange edges, progressive origami chevron arrow ticks marching along launch yaw, FloorProbe conformity, and uSafeX clip",
+      "primaryRing": "#FA6712",
+      "activeLip": "#FF9B2A",
+      "inkBorder": "#3F1408"
+    }
+  }
+}
