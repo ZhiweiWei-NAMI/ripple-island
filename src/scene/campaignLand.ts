@@ -1,5 +1,6 @@
 import {makeMapleBridge} from './mapleBridgePaper';
 import {mouthWash,bellMouth} from '../islands/world-data/bell-threshold';
+import type {VillageLamp} from './villageGust';
 import {WIND_SIGN} from '../islands/world-data/wind-sign';
 import {lookoutRail} from './lookoutRail';
 import {paperDaybook,duskInlay,meadowLeaves,emberLeaves} from './daylight-palette';
@@ -12,7 +13,7 @@ import {COASTS} from '../islands/world-data/coast-polygons';
 import type {IslandId} from '../islands/contract';
 import {grass,rosette,tower,skiff,foldedSail,crag,coil,lantern,folioCrane,driftStump,clothGate,buildCoast,type Flag,type LightSpot} from './coastLand';
 import {Paper,ccw,area,cleanLoop,normal,beam,box,drum,arc,ellipse,rand,ribbon,strips,V,type Pt,type Vec} from './paperGeometry';
-export type IslandMesh={solid:T.BufferGeometry;plants:T.BufferGeometry;emit:T.BufferGeometry;wet:T.BufferGeometry;flags:Flag[];lights:LightSpot[];mill:Vec[];mist:Vec[];bounds:IslandSpace['bounds']};
+export type IslandMesh={solid:T.BufferGeometry;plants:T.BufferGeometry;emit:T.BufferGeometry;wet:T.BufferGeometry;flags:Flag[];lights:LightSpot[];mill:Vec[];villageLamps:VillageLamp[];mist:Vec[];bounds:IslandSpace['bounds']};
 const lipPaper=new T.Color('#c2a7c6'),vaultPaper=new T.Color('#4e608c');
 const color=(base:string,v:number)=>'#'+new T.Color(base).multiplyScalar(v).getHexString(),m=(a:Pt,b:Pt):Pt=>[(a[0]+b[0])*.5,(a[1]+b[1])*.5],dst=(a:Pt,b:Pt)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 function flattenTop(b:Paper,id:IslandId,rings:Pt[][],pal:string[],randF:()=>number){
@@ -42,7 +43,7 @@ function makePier(b:Paper,a:IslandSpace){let r=a.routes.find(q=>q.kind==='pier')
  const water=a.dock.water;for(let k of [-1,1]){let xx=water.x+vz*1.21*k,zz=water.z-vx*1.21*k;drum(b,xx,zz,[OCEAN_Y-.10,OCEAN_Y+.09,OCEAN_Y+.17,OCEAN_Y+.27],[.089,.15,.134,.052],[[k<0?'#b9634f':'#71977b'],['#e1d4ae'],[k<0?'#b46550':'#71947c']],7,.13);beam(b,[xx,OCEAN_Y+.22,zz],[xx,OCEAN_Y+.69,zz],.022,.017,'#826e51');let yy=OCEAN_Y+.63;b.tri([xx,yy,zz],[xx+.22,yy+.031,zz-.035],[xx+.026,yy-.12,zz],k<0?'#c97658':'#dacb99');}}
 
 export function buildIsle(id:IslandId):IslandMesh{
- const a=ARCHIPELAGO[id],pal=paperDaybook(id).paper,rnd=rand(320+id.length*23),b=new Paper(),g=new Paper(),plants=new Paper(),w=new Paper(),flags:Flag[]=[],lights:LightSpot[]=[],mill:Vec[]=[],mist:Vec[]=[],rings=COASTS[id] as Pt[][];
+ const a=ARCHIPELAGO[id],pal=paperDaybook(id).paper,rnd=rand(320+id.length*23),b=new Paper(),g=new Paper(),plants=new Paper(),w=new Paper(),flags:Flag[]=[],lights:LightSpot[]=[],mill:Vec[]=[],villageLamps:VillageLamp[]=[],mist:Vec[]=[],rings=COASTS[id] as Pt[][];
  flattenTop(b,id,rings,pal,rnd);makePier(b,a);if(id==='lighthouse-center')lookoutRail(b);const prop=(x:number,z:number)=>groundHeight(id,{x,z});
  for(let inx=0;inx<rings.length;inx++){
   let p=cleanLoop(rings[inx],.54,39+inx,.013);if(inx)p=p.reverse();const n=p.length;
@@ -62,11 +63,21 @@ export function buildIsle(id:IslandId):IslandMesh{
  if(id==='moon-shell'){anchored(lm('far-bronze-bell'),(x,y,z)=>bell(b,x,y,z,.84));}
  if(id==='purple-bell'){anchored(lm('pillar-group'),(x,y,z)=>{for(let j of [-1,1]){crag(b,x+j*.81,y,z-.38,.25,.22,1.12,321+j,['#6f6681','#90819b','#70627d'],'#bdabac');}});}
  if(id==='red-maple'){anchored(lm('mist'),(x,y,z)=>{mist.push([x,y+.25,z],[x-.62,y+.13,z+.31]);w.cap(ellipse(x,z,.92,.58,18,737,.17),y+.026,'#ffffff');});}
- if(id==='wind-lantern'){anchored(lm('lantern-array'),(x,y,z)=>{for(let j=0;j<3;j++){beam(b,[x+.43*j,y,z-.63],[x+.43*j,y+.71-j*.07,z-.63],.037,.031,wood[j]);lantern(b,g,x+j*.43,y+.70-j*.07,z-.63,.26);}});}
+ // Only these four fifth-island roadside lamps hang. Other piers/canopies retain the
+ // original rigid lantern geometry and batches unchanged. The pole and fork stay in land.
+ const roadside=(x:number,y:number,z:number,size:number,station:number)=>{
+  if(id!=='wind-lantern'){lantern(b,g,x,y,z,size);return;}
+  const pin:Vec=[x+.132,y+.35,z+.235];
+  beam(b,[x,y-.015,z],[x,y+.353,z],.036,.030,'#826c57','#685641',6);
+  beam(b,[x,y+.338,z],[pin[0]+.014,pin[1]+.016,pin[2]+.019],.032,.025,'#987e60','#725d46',6);
+  beam(b,[x,y+.157,z],[x+.084,y+.342,z+.147],.019,.015,'#937b62','#6e5945',5);
+  villageLamps.push({at:pin,size:size*1.14,station});
+ };
+ if(id==='wind-lantern'){anchored(lm('lantern-array'),(x,y,z)=>{for(let j=0;j<3;j++){beam(b,[x+.43*j,y,z-.63],[x+.43*j,y+.71-j*.07,z-.63],.037,.031,wood[j]);roadside(x+j*.43,y+.70-j*.07,z-.63,.26,j+1);}});}
  if(id==='lighthouse-center'){let hs=a.sites.find(s=>s.kind==='lighthouse')!;let {x,z}=towerAnchor(hs);let sleep=new Paper();tower(b,sleep,flags,lights,x,prop(x,z),z,1.21);b.p.push(...sleep.p);b.n.push(...sleep.n);let dormant=new T.Color('#6e8780');for(let k=0;k<sleep.p.length;k+=3)b.c.push(dormant.r,dormant.g,dormant.b);}
  for(let s of a.sites){if(s.kind==='ring')continue;const x=s.x,z=s.z,y=prop(x,z);
   switch(s.kind){
-   case'dock':{let dx=Math.sin(a.dock.yaw),dz=Math.cos(a.dock.yaw),xx=x+dz*.52,zz=z-dx*.52;beam(b,[xx,y,zz],[xx,y+.67,zz],.059,.047,'#806a50');lantern(b,g,xx,y+.64,zz,.25);break;}
+   case'dock':{let dx=Math.sin(a.dock.yaw),dz=Math.cos(a.dock.yaw),xx=x+dz*.52,zz=z-dx*.52;beam(b,[xx,y,zz],[xx,y+.67,zz],.059,.047,'#806a50');roadside(xx,y+.64,zz,.25,0);break;}
    case'sign':{
     // Eaved wooden back, an ochre pin and a folded sheet bearing three decreasing bell stamps.
     const bz=z+WIND_SIGN.postZ;
@@ -101,7 +112,7 @@ export function buildIsle(id:IslandId):IslandMesh{
    case'postcard':break; // Named movable bottle and card are drawn by the postcard site, not baked into land.
   }
  }
- return {solid:b.geom(),plants:plants.geom(),emit:g.geom(),wet:w.geom(),flags,lights,mill,mist,bounds:a.bounds};
+ return {solid:b.geom(),plants:plants.geom(),emit:g.geom(),wet:w.geom(),flags,lights,mill,villageLamps:villageLamps.sort((a,b)=>a.station-b.station),mist,bounds:a.bounds};
 }
 import {WORLD} from '../game/contract';
 import {shelf,northSpur,type Coast,type Sign} from './coastLand';
