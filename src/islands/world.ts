@@ -3,6 +3,7 @@
 import {ISLAND_IDS,type IslandId} from './contract.ts';
 import {mapleBoardAt} from './world-data/maple-footbridge.ts';
 import {NORMALIZED} from './world-data/normalized.ts';
+import {thresholdFeet} from './world-data/bell-threshold.ts';
 import {WIND_SIGN} from './world-data/wind-sign.ts';
 export type WorldPoint={x:number;z:number};
 export type SiteKind='skirmish'|'dock'|'boss'|'rest'|'resource'|'trade'|'puzzle'|'chest'|'updraft'|'lighthouse'|'postcard'|'ring'|'sign';
@@ -21,7 +22,7 @@ export type ShoreProp='tree'|'shell'|'temple'|'mill'|'arch';
 export const ROOM_PROPS:Partial<Record<IslandId,[string,ShoreProp,number][]>>={
  'morning-moss':[['grove','tree',1.20],['mist','tree',.86],['dock','temple',1.03]],
  'moon-shell':[['echo-cave','shell',1.55],['shell-terrace','shell',1.04],['market','shell',1.26]],
- 'purple-bell':[['entrance','arch',1.21],['vestibule','arch',.88],['middle-forge','arch',1.07]],
+ 'purple-bell':[['middle-forge','arch',1.07]],
  'red-maple':[['maze','tree',1.21],['pavilion','temple',1.33],['spring','tree',1.10]],
  'wind-lantern':[['village','mill',1.27],['headwind','mill',.89],['workshop','temple',1.13]]};
 // A replacement model and its foot collision get the same metre anchor. Upper cloth and canopy are passable, not a full bounding cylinder.
@@ -47,6 +48,7 @@ function build(id:IslandId):IslandSpace{
  // Align outlying historical sight pins onto the walkable pad edge, never letting a real site demand a swim.
  for(let s of a.sites){if(signedLand(a,s)<=-.36)continue;let best:WorldPoint|undefined,bd=Infinity;for(let r of a.routes){for(const p of r.points){let z=dist(s,p);if(z<bd){best=p;bd=z}}}for(let q of a.rooms){if(q.arena)continue;let z=dist(s,q.at);if(z<bd){best=q.at;bd=z}}if(best){let ox=s.x,oz=s.z;for(let j=1;j<=32;j++){let t=j/32;s.x=ox+(best.x-ox)*t;s.z=oz+(best.z-oz)*t;if(signedLand(a,s)<=-.38)break;}}}
  if(id==='purple-bell'){
+  a.colliders.push(...thresholdFeet);
   const pin=a.landmarks.find(l=>l.id===WIND_SIGN.id&&l.room===WIND_SIGN.room)!;
   a.sites.push({id:pin.id,kind:'sign',...pin.at,label:WIND_SIGN.label,reach:WIND_SIGN.reach});
   // A single offset stake, not a collision disc across the walking/reading point.

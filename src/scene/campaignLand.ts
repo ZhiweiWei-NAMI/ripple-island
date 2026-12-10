@@ -1,4 +1,5 @@
 import {makeMapleBridge} from './mapleBridgePaper';
+import {mouthWash,bellMouth} from '../islands/world-data/bell-threshold';
 import {WIND_SIGN} from '../islands/world-data/wind-sign';
 import {lookoutRail} from './lookoutRail';
 import {paperDaybook,duskInlay,meadowLeaves,emberLeaves} from './daylight-palette';
@@ -12,13 +13,21 @@ import type {IslandId} from '../islands/contract';
 import {grass,rosette,tower,skiff,foldedSail,crag,coil,lantern,folioCrane,driftStump,clothGate,buildCoast,type Flag,type LightSpot} from './coastLand';
 import {Paper,ccw,area,cleanLoop,normal,beam,box,drum,arc,ellipse,rand,ribbon,strips,V,type Pt,type Vec} from './paperGeometry';
 export type IslandMesh={solid:T.BufferGeometry;plants:T.BufferGeometry;emit:T.BufferGeometry;wet:T.BufferGeometry;flags:Flag[];lights:LightSpot[];mill:Vec[];mist:Vec[];bounds:IslandSpace['bounds']};
+const lipPaper=new T.Color('#c2a7c6'),vaultPaper=new T.Color('#4e608c');
 const color=(base:string,v:number)=>'#'+new T.Color(base).multiplyScalar(v).getHexString(),m=(a:Pt,b:Pt):Pt=>[(a[0]+b[0])*.5,(a[1]+b[1])*.5],dst=(a:Pt,b:Pt)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 function flattenTop(b:Paper,id:IslandId,rings:Pt[][],pal:string[],randF:()=>number){
  const out=ccw([...rings[0]]),hs=rings.slice(1).map(x=>{let e=ccw([...x]);return e.reverse()}),verts=[out,...hs].flat(),tris=T.ShapeUtils.triangulateShape(out.map(p=>new T.Vector2(...p)),hs.map(h=>h.map(p=>new T.Vector2(...p))));const w=ARCHIPELAGO[id];
  function add(a:Pt,d:Pt,e:Pt,i:number){let A=dst(a,d),D=dst(d,e),E=dst(e,a),l=Math.max(A,D,E);if(l>1.38&&i<9){if(A===l){let p=m(a,d);add(a,p,e,i+1);add(p,d,e,i+1)}else if(D===l){let p=m(d,e);add(a,d,p,i+1);add(a,p,e,i+1)}else{let p=m(e,a);add(a,d,p,i+1);add(p,d,e,i+1)}return;}
  const cx=(a[0]+d[0]+e[0])/3,cz=(a[1]+d[1]+e[1])/3,room=roomInfo(id,{x:cx,z:cz});let base=room.dungeon?duskInlay.paper:pal[0];
  const rr=w.routes.filter(q=>q.kind!=='pier').reduce((v,r)=>Math.min(v,routeDistance({x:cx,z:cz},r)/r.r),9);if(rr<.55)base=room.dungeon?duskInlay.walk:paperDaybook(id).walk;
- const pos=(p:Pt):Vec=>[p[0],groundHeight(id,{x:p[0],z:p[1]}),p[1]];b.tri(pos(a),pos(e),pos(d),base,.974+.043*randF()+.045*Math.sin(cx*.70+cz*.64));}
+ const pos=(p:Pt):Vec=>[p[0],groundHeight(id,{x:p[0],z:p[1]}),p[1]];const grain=.974+.043*randF()+.045*Math.sin(cx*.70+cz*.64);
+ if(id!=='purple-bell'||Math.abs(cx-bellMouth.x)>4.3||Math.abs(cz-bellMouth.z)>3.65||
+    ![a,d,e,[cx,cz] as Pt].some(p=>mouthWash(p[0],p[1]).weight>0)){b.tri(pos(a),pos(e),pos(d),base,grain);return;}
+ const ink=(p:Pt)=>{const {weight,inside}=mouthWash(p[0],p[1]);if(!weight)return base;
+  return '#'+new T.Color(base).lerp(lipPaper.clone().lerp(vaultPaper,inside),weight).getHexString();};
+ const paint=(p:Pt,q:Pt,r:Pt,depth:number)=>{if(depth&&Math.max(dst(p,q),dst(q,r),dst(r,p))>.46){
+  const pq=m(p,q),qr=m(q,r),rp=m(r,p);paint(p,pq,rp,depth-1);paint(pq,q,qr,depth-1);paint(rp,qr,r,depth-1);paint(pq,qr,rp,depth-1);return;}
+  b.tri(pos(p),pos(r),pos(q),base,grain,[ink(p),ink(r),ink(q)]);};paint(a,d,e,4);}
  for(let [i,j,k] of tris)add(verts[i],verts[j],verts[k],0);
 }
 function shell(b:Paper,x:number,y:number,z:number,s:number){let a:Vec[]=[[x,y+.03*s,z]],r:Vec[]=[];for(let j=0;j<=13;j++){let t=j/13,an=.04+t*(Math.PI-.08),u=Math.cos(an)*s,h=Math.sin(an)*s;let pt:Vec=[x+u*.95,y+h*.97+.07*s,z-.17*s-.18*s*h],ridge:Vec=[x+u*.82,y+h*.80+.11*s,z+(j%2?.06:-.06)*s];if(j>0){b.tri(a[0],r[r.length-1],ridge,j%2?'#d6bda9':'#e8d8bd');b.quad(r[r.length-1],a[a.length-1],pt,ridge,j%2?'#c6a995':'#eadac2');}a.push(pt);r.push(ridge);}}
