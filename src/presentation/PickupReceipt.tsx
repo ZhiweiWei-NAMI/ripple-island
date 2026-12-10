@@ -3,7 +3,6 @@ import type {GameState} from "../game/contract";
 import {listenSimulationBatch} from "../game/scheduler";
 import {readReceipt} from "../game/pickup-receipt";
 import {InventoryGlyph,itemName} from "./item-symbol";
-import {Icon} from "./icons";
 import {PICKUP_FLIGHT_MS,PICKUP_HOLD_MS,pickupLandingShelf,type PickupInbox} from "./pickup-flow";
 import "./pickup-receipt.css";
 
@@ -31,7 +30,15 @@ export function PackPickupMark({inbox}:{inbox:PickupInbox}){
  },[inbox,cue.pulse]);
  return <span className="pf-pack-marker" data-pickup-anchor>
    <span key={cue.pulse} ref={picture} className="pf-pack-picture">
-     <Icon name="bag"/>
+     <svg viewBox="0 0 28 28" aria-hidden="true" focusable="false" data-paper-satchel strokeLinecap="round" strokeLinejoin="round">
+       <path d="M10.5 8V6.8a3.5 3.5 0 0 1 7 0V8" stroke="#62493a" strokeWidth="1.65" fill="none"/>
+       <path d="M7 12.5 4.2 15v7.5L7 24m14-11.5 2.8 2.5v7.5L21 24" stroke="#62493a" strokeWidth="1.2" fill="#c7a170"/>
+       <path d="M7 10.3 10 7.4l8-.1 3 3v12.8l-2 2H8.9L7 23z" stroke="#62493a" strokeWidth="1.4" fill="#d5aa78"/>
+       <path d="M8.5 21.5 10 23h8.8l1.2-1.5v1.6l-1.5 1.4H9.1L8 23z" fill="#af8054"/>
+       <path d="M7.6 10.5 10.3 8l7.4-.1 2.7 2.6v2.9l-2.4 2h-8l-2.4-2z" fill="#f7e4b7" stroke="#715840" strokeWidth="1.15"/>
+       <path d="M10.4 17.4h7.2v4.2l-1.3 1.2h-4.6l-1.3-1.2z" fill="#eed29b" stroke="#765940" strokeWidth="1.1"/>
+       <path d="M12.6 14h2.8v3.4h-2.8z" fill="#8ea47a" stroke="#625739" strokeWidth=".95"/>
+     </svg>
    </span>
    {cue.unread&&<span className="pf-pack-unread" data-pickup-unread="" aria-hidden="true"/>}
  </span>;

@@ -301,7 +301,7 @@ export function PaperPresentation({
   }, [playing, slots]);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if(e.code==="KeyB"&&!e.repeat&&!e.altKey&&!e.metaKey&&!e.ctrlKey&&!e.defaultPrevented&&!((e.target as HTMLElement|null)?.closest?.("input,textarea,select,[contenteditable=true]"))){
+      if((e.code==="KeyB"||e.code==="KeyI")&&!e.repeat&&!e.isComposing&&!e.altKey&&!e.metaKey&&!e.ctrlKey&&!e.defaultPrevented&&!((e.target as HTMLElement|null)?.closest?.("input,textarea,select,[contenteditable]:not([contenteditable=false])"))){
         if(hud.getState().panel==="playing"){e.preventDefault();openPack();return;}
         if(hud.getState().panel==="pause"&&page==="gear"){e.preventDefault();start();return;}
       }
@@ -602,7 +602,7 @@ vitals={<>
 tools={<>
           <div className="pf-tools" data-avoid={input === "touch" ? undefined : ""}>
             {input!=="touch"&&<FieldCoins feed={liveHud} input={input}/>}
-            {j && <button type="button" className="pf-pack-shortcut" ref={packEntry} data-avoid={input==="touch"?"":undefined} data-pack-entry aria-label="打开背包" aria-keyshortcuts={input==="keys"?"B":undefined} title={input==="keys"?"打开背包 · B":"打开背包"} {...thumbTap(openPack)}><PackPickupMark inbox={pickupInbox}/><b>背包</b>{input==="keys"&&<kbd>B</kbd>}</button>}
+            {j && <button type="button" className="pf-pack-shortcut" ref={packEntry} data-avoid={input==="touch"?"":undefined} data-pack-entry aria-label="打开行囊" aria-keyshortcuts={input==="keys"?"B I":undefined} title={input==="keys"?"打开行囊 · B / I":"打开行囊"} {...thumbTap(openPack)}><PackPickupMark inbox={pickupInbox}/><b>行囊</b>{input==="keys"&&<kbd>B / I</kbd>}</button>}
             <button
               className="pf-pause" data-avoid={input === "touch" ? "" : undefined}
               aria-label="暂停并打开手记"
