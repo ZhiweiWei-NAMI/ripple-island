@@ -22,3 +22,20 @@ test("Bell forecast covers the first inner and last outer lip of the actual movi
   assert.ok(Math.hypot(oldFalseSafe.x-m.origin.x,oldFalseSafe.z-m.origin.z)-hr<route.outer);
   assert.equal(touchesBellWave({...late,age:1,radius:bellWaveRadius(1)},oldFalseSafe,hr),false);
 });
+
+test("The render caller reuses one bounds pair without changing snapshots or another scene",()=>{
+  const a={inner:-1,outer:-1},b={inner:-1,outer:-1};
+  const m={innerRadius:.59,outerRadius:3.84,halfWidth:.13};
+  const snapshot=bellForecastBounds(m);
+  for(let i=0;i<180;i++){
+    m.innerRadius=i%2?.59:.10;
+    m.outerRadius=3.84+(i%7)*.01;
+    const target=i%3?a:b,other=target===a?b:a,inner=other.inner,outer=other.outer;
+    assert.equal(bellForecastBounds(m,target),target);
+    assert.equal(target.inner,Math.max(0,m.innerRadius-m.halfWidth));
+    assert.equal(target.outer,m.outerRadius+m.halfWidth);
+    assert.equal(other.inner,inner);
+    assert.equal(other.outer,outer);
+  }
+  assert.deepEqual(snapshot,{inner:.59-.13,outer:3.84+.13});
+});

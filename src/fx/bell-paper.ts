@@ -66,6 +66,7 @@ void main(){
 export function bellPaper(arenaMesh:T.Mesh){
  const mat=new T.ShaderMaterial({name:'Purple Bell · planted bronze & empty quiet notch',uniforms:{uFoot:{value:new T.Vector2()},uQuiet:{value:new T.Vector2()},uNotchSide:{value:new T.Vector2()},uCharge:{value:new T.Vector4()},uInner:{value:.59},uOuter:{value:3.84},uCenter:{value:0},uHalf:{value:.13},uNotch:{value:.91},uAge:{value:0},uWave:{value:0},uGuide:{value:0},uArrived:{value:0},uSafe:{value:FIELD.arenaSafeX}},vertexShader:vs,fragmentShader:fs,transparent:true,depthTest:true,depthWrite:false,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2,toneMapped:false});
  const mesh=new T.Mesh(arenaMesh.geometry,mat);mesh.position.y=arenaMesh.position.y+.001;mesh.renderOrder=arenaMesh.renderOrder;mesh.visible=false;mesh.name='fx.great-bell-actual-moving-paper-band';
+ const route={inner:0,outer:0};
  return {mesh,draw(m:BellMeasure|null|undefined,calm=false,rung=false){
   const wave=!!m&&m.phase==='wave'&&m.age>=1&&m.age<=m.duration&&m.radius>0;
   const bridge=!!m&&m.phase==='wave'&&m.age===0;
@@ -74,7 +75,7 @@ export function bellPaper(arenaMesh:T.Mesh){
   // On the committed transition BELL.wave replaces the phase's old duration.
   // The still-silent age-zero frame is still short of the forecast boundary.
   const u=mat.uniforms,p=wave?1:bridge?releaseFraction(BELL.tell,BELL.tell+1):releaseFraction(m.age,m.duration+1);
-  const route=bellForecastBounds(m);
+  bellForecastBounds(m,route);
   u.uArrived.value=wave&&rung?1:0;
   u.uGuide.value=guideTip(p,route.inner,route.outer,wave&&rung,.028);
   u.uFoot.value.set(m.origin.x,m.origin.z);u.uQuiet.value.set(Math.sin(m.quietYaw),Math.cos(m.quietYaw));u.uNotchSide.value.set(Math.sin(m.quietHalf),Math.cos(m.quietHalf));u.uInner.value=route.inner;u.uOuter.value=route.outer;u.uHalf.value=m.halfWidth;u.uNotch.value=m.quietHalf;u.uCenter.value=m.radius;u.uAge.value=Math.min(1,m.age/Math.max(1,m.duration));u.uWave.value=wave?1:0;chargeInk(p,calm,u.uCharge.value);

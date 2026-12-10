@@ -8,7 +8,8 @@ import {PLAYER_REACH} from '../game/player-reach.ts';
  * Keep the original face and its barycentrics, not a stale world position or a lamp socket. */
 export type RobeWitness={skin:SkinnedMesh;ids:[number,number,number];b:Vector3};
 const xyz=()=>new Vector3(),a=xyz(),b=xyz(),c=xyz(),p=xyz(),n=xyz(),e0=xyz(),ht=xyz(),tip=xyz(),d=xyz();
-const ray=new Ray(),vertices:Vector3[]=[];
+const ray=new Ray();
+let indexedXYZ:Float64Array|undefined;
 const x=xyz(),y=xyz(),z=xyz(),q=xyz(),r=xyz(),u=xyz(),bary=xyz();
 /** The detached paper starts at the actual steel solver's committed point.
  * The robe decal below is separate: never invent a facet when the real blade
@@ -34,11 +35,21 @@ export function witness(s:SkinnedMesh,e:Feedback,h?:Object3D,l?:Object3D):RobeWi
  // The fixed resolver's transverse edge allowance is .06 world units. No projected/nearby substitution.
  const tolerance=.06;if(ray.distanceSqToPoint(e0)>tolerance*tolerance)return null;
  const g=s.geometry,idx=g.index,total=g.attributes.position.count,nidx=idx?.count??total;
- for(let i=0;i<total;i++)read(s,i,vertices[i]??(vertices[i]=xyz()));
+ // The native robe has independent triangle corners. Stream them into a,b,c;
+ // do not create a Vector3 per vertex on the first genuine blade intersection.
+ // Indexed replacements still skin each vertex just once, at full JS precision.
+ let packed:Float64Array|undefined;
+ if(idx){
+  if(!indexedXYZ||indexedXYZ.length<3*total)indexedXYZ=new Float64Array(3*total);
+  packed=indexedXYZ;
+  for(let i=0;i<total;i++)read(s,i,a).toArray(packed,3*i);
+ }
  let face=-1,fa=0,fb=0,fc=0,bu=0,bv=0,bw=0,best=tolerance*tolerance;
  for(let k=0;k<nidx;k+=3){
   const i=idx?idx.getX(k):k,j=idx?idx.getX(k+1):k+1,m=idx?idx.getX(k+2):k+2;
-  const A=vertices[i],B=vertices[j],C=vertices[m];
+  const A=packed?a.fromArray(packed,3*i):read(s,i,a);
+  const B=packed?b.fromArray(packed,3*j):read(s,j,b);
+  const C=packed?c.fromArray(packed,3*m):read(s,m,c);
   if(!ray.intersectTriangle(A,B,C,false,p)||p.distanceToSquared(ht)>length*length)continue;
   const gap=p.distanceToSquared(e0);if(gap>best)continue;
   if(!Triangle.getBarycoord(p,A,B,C,bary))continue;

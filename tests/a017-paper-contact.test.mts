@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {Bone,BufferGeometry,Float32BufferAttribute,MeshBasicMaterial,Object3D,Scene,Skeleton,SkinnedMesh,Uint16BufferAttribute} from 'three';
+import {Bone,BufferGeometry,Float32BufferAttribute,MeshBasicMaterial,Object3D,Scene,Skeleton,SkinnedMesh,Uint16BufferAttribute,type Vector3} from 'three';
 import {a017Skin,trueRobeDamage,witness} from '../src/fx/a017-surface.ts';
 import type {Feedback} from '../src/game/contract.ts';
 
@@ -39,3 +39,36 @@ test('the launch witness is a real intersected triangle facing incoming steel, n
  assert.equal(a017Skin(scene,contact),null);
  g.dispose();m.dispose();rig.dispose();
 });
+
+for(const indexed of [false,true]){
+ test((indexed?'Indexed':'Native unindexed')+' robe reads each source vertex once without one scratch Vector3 per corner',()=>{
+  const geo=new BufferGeometry(),mat=new MeshBasicMaterial(),positions:number[]=[],index:number[]=[],weights:number[]=[];
+  // Distinct triangles stacked along the ray. The closest actual face is the last;
+  // an indexed strip repeats each face to exercise equal-distance order and vertex reuse.
+  for(let layer=0;layer<32;layer++){
+   const z=(31-layer)*.001;
+   positions.push(-.44,.35,z,.44,.35,z,0,1.14,z);
+   const i=3*layer;index.push(i,i+1,i+2,i,i+1,i+2);
+   for(let j=0;j<3;j++)weights.push(1,0,0,0);
+  }
+  if(indexed)geo.setIndex(index);
+  geo.setAttribute('position',new Float32BufferAttribute(positions,3));
+  geo.setAttribute('skinIndex',new Uint16BufferAttribute(new Uint16Array(weights.length),4));
+  geo.setAttribute('skinWeight',new Float32BufferAttribute(weights,4));
+  const bone=new Bone(),rig=new Skeleton([bone]),skin=new SkinnedMesh(geo,mat);
+  skin.add(bone);skin.bind(rig);skin.updateMatrixWorld(true);
+  const h=new Object3D(),tip=new Object3D();h.position.set(0,.72,1);tip.position.set(0,.72,-1);
+  const sample=skin.getVertexPosition.bind(skin),order:number[]=[],slots=new Set<Vector3>();
+  skin.getVertexPosition=(i,v)=>{order.push(i);slots.add(v);return sample(i,v);};
+  try{
+   const w=witness(skin,contact,h,tip);assert.ok(w);assert.deepEqual(w.ids,[93,94,95]);
+   const bary=w.b.toArray();assert.ok(Math.abs(bary[0]+bary[1]+bary[2]-1)<1e-10);
+   const expected=Array.from({length:positions.length/3},(_,i)=>i);
+   assert.deepEqual(order,expected);assert.equal(slots.size,indexed?1:3);
+   order.length=0;slots.clear();bone.position.z=.20;skin.updateMatrixWorld(true);
+   assert.equal(witness(skin,contact,h,tip),null); // new pose, not cached positions
+   assert.deepEqual(order,expected);assert.equal(slots.size,indexed?1:3);
+   assert.deepEqual(w.b.toArray(),bary); // persistent event witness must not alias scratch
+  }finally{geo.dispose();mat.dispose();rig.dispose();}
+ });
+}
