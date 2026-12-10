@@ -15,7 +15,8 @@ export function NpcBubble({s,interact,input}:{s:GameState;interact:()=>void;inpu
  useLayoutEffect(()=>{
   const el=ref.current,mark=ready.current,advance=turn.current,exit=close.current;if(!el||!mark||!advance||!exit)return;
   const name=el.querySelector('.ri-npc-name')!,line=el.querySelector('.ri-npc-ink')!,rest=el.querySelector('.ri-npc-veiled')!,ann=el.querySelector('.ri-npc-announcement')!,count=el.querySelector('.ri-npc-step')!,verb=el.querySelector('.ri-npc-turn-label')!;
-  let id=-1,pg=-1,glyphs=-1,w=0,h=0,blocks:Box[]=[],last=-99,lastW=0,lastH=0,layout='',fadingAt=-1;
+  let id=-1,pg=-1,glyphs=-1,w=0,h=0,blocks:Box[]=[],last=-99,lastW=0,lastH=0,layout='',fadingAt=-1,wasTouch=false;
+  const stage=el.closest('.pf-stage');
   const hide=()=>{el.hidden=true;id=-1;pg=-1;glyphs=-1;fadingAt=-1;layout='';};
   const fade=()=>{if(el.hidden)return;if(s.paused||s.hero.hp<=0||!s.playing||s.journey?.region!=='land'){hide();return;}
    if(fadingAt<0){fadingAt=s.tick;el.dataset.phase='leaving';exit.disabled=advance.disabled=true;}
@@ -45,18 +46,41 @@ export function NpcBubble({s,interact,input}:{s:GameState;interact:()=>void;inpu
     if(verb.textContent!==next){verb.textContent=next;advance.setAttribute('aria-label',next==='收起'?'合上对话':next==='读完'?'显示本页全文':'下一句');}
     el.dataset.inkComplete=String(visible===chars.length);
    }
-   if(newPage||e.w!==lastW||e.h!==lastH||s.tick-last>=14){
-    const r=el.getBoundingClientRect();w=el.offsetWidth||r.width;h=el.offsetHeight||r.height;lastW=e.w;lastH=e.h;last=s.tick;
-    const parent=el.closest('.pf-stage'),p=parent?.getBoundingClientRect();
-    blocks=Array.from(parent?.querySelectorAll<HTMLElement>('[data-avoid],.pf-vitals,.pf-task,.pf-task-card,.pf-mini,.pf-pause,.pf-right,.pf-action-rail')||[])
-     .filter(t=>t!==el&&!t.contains(el)&&!!t.offsetWidth).map(t=>{const b=t.getBoundingClientRect();return{l:b.left-(p?.left??0),r:b.right-(p?.left??0),t:b.top-(p?.top??0),b:b.bottom-(p?.top??0)};});
+   const touch=!!stage?.classList.contains('pf-touch');
+   if(newPage||e.w!==lastW||e.h!==lastH||s.tick-last>=14||touch!==wasTouch){
+    const r=el.getBoundingClientRect();w=touch?(r.width||el.offsetWidth):(el.offsetWidth||r.width);h=touch?(r.height||el.offsetHeight):(el.offsetHeight||r.height);lastW=e.w;lastH=e.h;last=s.tick;wasTouch=touch;
+    const p=stage?.getBoundingClientRect();
+    blocks=Array.from(stage?.querySelectorAll<HTMLElement>('[data-avoid],.pf-vitals,.pf-task,.pf-task-card,.pf-mini,.pf-pause,.pf-right,.pf-action-rail')||[])
+     .filter(t=>t!==el&&!t.contains(el)&&!!t.offsetWidth&&(!touch||getComputedStyle(t).visibility!=='hidden'))
+     .map(t=>{const b=t.getBoundingClientRect();return{l:b.left-(p?.left??0),r:b.right-(p?.left??0),t:b.top-(p?.top??0),b:b.bottom-(p?.top??0)};});
    }
-   const gap=11,right=e.w-w-gap,bottom=e.h-h-gap;let best={cost:Infinity,x:0,y:0,below:false};
+   const gap=11,right=e.w-w-gap,bottom=e.h-h-gap,clearance=touch?5:2;
+   const ideal=(below:boolean)=>below?e.y+15:e.y-h-12;
+   let best={cost:Infinity,cover:Infinity,x:0,y:0,below:false};
+   const tryPlace=(left:number,top:number,below:boolean,offset:number)=>{
+    const lx=sat(left,gap,right),ty=sat(top,gap,bottom),x=touch?Math.round(lx):lx,y=touch?Math.round(ty):ty;
+    let cover=0;
+    for(const b of blocks)cover+=Math.max(0,Math.min(b.r+clearance,x+w)-Math.max(b.l-clearance,x))*Math.max(0,Math.min(b.b+clearance,y+h)-Math.max(b.t-clearance,y));
+    const cost=(below?100:0)+offset+Math.abs(y-ideal(below))*3+cover*(touch?32:1);
+    if(cost<best.cost)best={cost,cover,x,y,below};
+   };
    for(const below of [false,true])for(const shift of [.38,.57,.22,.71,.05]){
-    const ideal=below?e.y+15:e.y-h-12,x=sat(e.x-w*shift,gap,right),y=sat(ideal,gap,bottom);
-    let cost=(below?100:0)+Math.abs(shift-.38)*25+Math.abs(y-ideal)*3;
-    for(const b of blocks)cost+=Math.max(0,Math.min(b.r+2,x+w)-Math.max(b.l-2,x))*Math.max(0,Math.min(b.b+2,y+h)-Math.max(b.t-2,y));
-    if(cost<best.cost)best={cost,x,y,below};
+    tryPlace(e.x-w*shift,ideal(below),below,Math.abs(shift-.38)*25);
+   }
+   // Phone gaps follow the real HUD. A narrow corridor between the journal
+   // and dodge can be missed by all five speaker-relative positions.
+   if(touch&&best.cover>0){
+    const xs=blocks.flatMap(b=>[Math.floor(b.l-w-clearance),Math.ceil(b.r+clearance)]);
+    for(const below of [false,true])for(const x of xs){
+     tryPlace(x,ideal(below),below,Math.abs(e.x-w*.38-x)*.27);
+    }
+    // Last resort: slide out from under an obstruction and keep the tail
+    // facing the same speaker. Don't move any of the controls themselves.
+    if(best.cover>0)for(const below of [false,true])for(const b of blocks){
+      const y=below?Math.ceil(b.b+clearance):Math.floor(b.t-h-clearance);
+      if(below?y<e.y+6:y+h>e.y-4)continue;
+      for(const x of [e.x-w*.38,...xs])tryPlace(x,y,below,Math.abs(e.x-w*.38-x)*.27);
+    }
    }
    const x=Math.round(best.x),y=Math.round(best.y),tip=sat(e.x-x,15,w-19),key=x+'/'+y+'/'+best.below+'/'+Math.round(tip);
    if(layout!==key){layout=key;el.style.transform='translate3d('+x+'px,'+y+'px,0)';el.style.setProperty('--tip',Math.round(tip)+'px');el.dataset.side=best.below?'below':'above';}
@@ -76,8 +100,9 @@ export function NpcBubble({s,interact,input}:{s:GameState;interact:()=>void;inpu
     <g className="mk-lamp"><path d="M8 6h8l2 3-1 9H7L6 9zM9 5q3-5 6 0m-8 5h10m-7 4 2-3 2 3-2 2z"/></g></svg><b className="ri-npc-name"/></span>
     <span className="ri-npc-line" aria-hidden="true"><span className="ri-npc-ink"/><span className="ri-npc-veiled"/></span>
     <span className="ri-npc-announcement" role="status" aria-live="polite" aria-atomic="true"/>
-    <button ref={close} type="button" className="ri-npc-exit" title="收起对话" aria-label="收起岛民对话" {...tap(()=>closeKeeperSpeech(s))}>×</button>
-    <footer className="ri-npc-page"><span className="ri-npc-step" aria-hidden="true"/><button ref={turn} type="button" className="ri-npc-turn" aria-label="显示本页全文" {...tap(()=>{if(requestKeeperPage(s))interact();})}>
+    <footer className="ri-npc-page"><span className="ri-npc-step" aria-hidden="true"/>
+     <button ref={close} type="button" className="ri-npc-exit" title="收起对话" aria-label="收起岛民对话" {...tap(()=>closeKeeperSpeech(s))}>×</button>
+     <button ref={turn} type="button" className="ri-npc-turn" aria-label="显示本页全文" {...tap(()=>{if(requestKeeperPage(s))interact();})}>
      <span className="ri-npc-turn-label">读完</span>
      <svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path d="m5 3 5 5-5 5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" fill="none"/></svg>
     </button></footer>

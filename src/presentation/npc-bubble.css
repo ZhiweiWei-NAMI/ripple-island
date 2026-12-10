@@ -10,7 +10,7 @@
 .ri-npc-tail{position:absolute;z-index:1;left:calc(var(--tip) - 6px);bottom:-8px;width:15px;height:16px;transform:skew(8deg) rotate(42deg);background:#efdfbd;border:1.3px solid #a8956e;border-radius:0 0 2px 0}
 .ri-npc-talk[data-side=below] .ri-npc-tail{bottom:auto;top:3px;transform:rotate(224deg);background:#fff4dc}
 .pf-stage:has(.ri-npc-talk:not([hidden])) .pf-near,.pf-stage:has(.ri-npc-talk:not([hidden])) .pf-note{visibility:hidden}
-.pf-touch .ri-npc-talk{width:clamp(207px,29vw,266px)}.pf-touch .ri-npc-talk button{min-width:33px;min-height:34px}
+.pf-touch .ri-npc-talk{width:clamp(192px,29vw,266px)}.pf-touch .ri-npc-talk button{min-width:33px;min-height:34px}
 @media(max-height:415px){.ri-npc-card{min-height:56px;padding:16px 23px 12px 13px}.ri-npc-line{font-size:13px;line-height:1.4}.ri-npc-label{font-size:12px}}
 @media(prefers-reduced-motion:no-preference){.ri-npc-talk:not([hidden]) .ri-npc-card{animation:npc-paper-pop .18s ease-out both;transform-origin:var(--tip) 100%}@keyframes npc-paper-pop{from{opacity:0;transform:translateY(3px) scale(.96)}to{opacity:1;transform:none}}}
 .pf-stage:has(.ri-npc-talk:not([hidden])) .pf-near,.pf-stage:has(.ri-npc-talk:not([hidden])) .pf-note,.pf-stage:has(.ri-npc-ready[data-reachable=true]:not([hidden])) .pf-near{visibility:hidden!important}
@@ -51,3 +51,10 @@
 .ri-npc-tail:after{content:'';position:absolute;inset:0;background:#efdfbd;clip-path:polygon(10% 0,90% 0,53% 83%,47% 83%)}
 .ri-npc-talk[data-side=below] .ri-npc-tail{bottom:auto;top:0;transform:rotate(180deg);background:#a8956e}
 .ri-npc-talk[data-side=below] .ri-npc-tail:after{background:#fff4dc}
+
+/* Touch reserves a distinct action row. Both 52px targets stay outside
+   the text during typing, and still exceed 44px during the paper pop. */
+.pf-touch .ri-npc-talk .ri-npc-card{padding:24px 10px 1px}
+.pf-touch .ri-npc-talk .ri-npc-page{display:grid;grid-template-columns:minmax(max-content,1fr) 52px auto;gap:4px;margin:0;min-height:52px}
+.pf-touch .ri-npc-talk button.ri-npc-exit{position:relative;inset:auto}
+.pf-touch .ri-npc-talk button.ri-npc-turn{padding-inline:8px}
