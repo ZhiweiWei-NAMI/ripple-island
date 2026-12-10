@@ -1,0 +1,35 @@
+{
+  "schema": "ripple.audio-asset.v1",
+  "id": "shore-ambience",
+  "assetCode": "A128",
+  "audioCode": "A10",
+  "displayName": "海风／潮汐环境循环",
+  "category": "ambience",
+  "format": "audio/mpeg",
+  "sampleRate": 22050,
+  "channels": 2,
+  "bitrate": "40k",
+  "durationSec": 9.6,
+  "loop": true,
+  "gestureGated": true,
+  "eagerAudioContext": false,
+  "triggers": [
+    "region:sea|shore",
+    "ambient:tide-breeze"
+  ],
+  "sprites": {
+    "shore_loop": [
+      0,
+      9600
+    ]
+  },
+  "synthesisParameters": {
+    "loopDurationSec": 9.6,
+    "swellCyclesPerLoop": 2,
+    "horizonHarmonicsHz": [
+      110,
+      165,
+      220
+    ]
+  }
+}
