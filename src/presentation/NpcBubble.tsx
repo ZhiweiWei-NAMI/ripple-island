@@ -8,7 +8,35 @@ import {keycap,padcap} from './bindings';
 import './npc-bubble.css';
 
 type Box={l:number;r:number;t:number;b:number};
+type Size={w:number;h:number};
+type ScreenHead={x:number;y:number;w:number;h:number};
 const sat=(v:number,lo:number,hi:number)=>Math.max(lo,Math.min(hi,v));
+const overlap=(l:number,t:number,r:number,b:number,q:Box,pad:number)=>
+ Math.max(0,Math.min(q.r+pad,r)-Math.max(q.l-pad,l))*Math.max(0,Math.min(q.b+pad,b)-Math.max(q.t-pad,t));
+/** A clear overhead slot includes the paper pointer, not just the white
+ * rectangle. Keep that pointer aligned to the speaker even when sliding. */
+function clearAbove(e:ScreenHead,{w,h}:Size,blocks:Box[]){
+ const gap=11,pad=5,lo=Math.ceil(Math.max(gap,e.x-w+19)),hi=Math.floor(Math.min(e.w-w-gap,e.x-15));
+ const top=gap,bottom=Math.floor(Math.min(e.h-h-gap,e.y-h-11));
+ if(lo>hi||top>bottom)return null;
+ const idealX=sat(Math.round(e.x-w*.38),lo,hi),idealY=sat(Math.round(e.y-h-12),top,bottom);
+ const xs=[idealX,lo,hi],ys=[idealY,top];
+ for(const a of blocks){
+  xs.push(sat(Math.floor(a.l-w-pad),lo,hi),sat(Math.ceil(a.r+pad),lo,hi));
+  if(a.l<=e.x+12&&a.r>=e.x-12)ys.push(sat(Math.floor(a.t-h-10-pad),top,bottom));
+  ys.push(sat(Math.floor(a.t-h-pad),top,bottom),sat(Math.ceil(a.b+pad),top,bottom));
+ }
+ const xOptions=new Set(xs);
+ let best:{x:number;y:number;below:false;cost:number;cover:number}|null=null;
+ for(const y of new Set(ys)){
+  if(blocks.some(a=>overlap(e.x-12,y+h-4,e.x+12,y+h+10,a,pad)>0))continue;
+  for(const x of xOptions){
+   const cost=Math.abs(x-idealX)*.27+Math.abs(y-idealY)*3;
+   if((!best||cost<best.cost)&&!blocks.some(a=>overlap(x,y,x+w,y+h,a,pad)>0))best={x,y,below:false,cost,cover:0};
+  }
+ }
+ return best;
+}
 type InkNotice=(s:GameState,line:NonNullable<ReturnType<typeof keeperSpeech>>,shown:number)=>void;
 export function NpcBubble({s,interact,input,onInk}:{s:GameState;interact:()=>void;input:Modality;onInk?:InkNotice}){
  const ref=useRef<HTMLElement>(null),ready=useRef<HTMLButtonElement>(null),turn=useRef<HTMLButtonElement>(null),close=useRef<HTMLButtonElement>(null);
@@ -16,7 +44,8 @@ export function NpcBubble({s,interact,input,onInk}:{s:GameState;interact:()=>voi
  useLayoutEffect(()=>{
   const el=ref.current,mark=ready.current,advance=turn.current,exit=close.current;if(!el||!mark||!advance||!exit)return;
   const name=el.querySelector('.ri-npc-name')!,line=el.querySelector('.ri-npc-ink')!,rest=el.querySelector('.ri-npc-veiled')!,ann=el.querySelector('.ri-npc-announcement')!,count=el.querySelector('.ri-npc-step')!,verb=el.querySelector('.ri-npc-turn-label')!;
-  let id=-1,pg=-1,glyphs=-1,w=0,h=0,blocks:Box[]=[],last=-99,lastW=0,lastH=0,layout='',fadingAt=-1,wasTouch=false;
+  let id=-1,pg=-1,glyphs=-1,full:Size={w:0,h:0},compact:Size|null=null,blocks:Box[]=[],last=-99,lastW=0,lastH=0,layout='',fadingAt=-1,wasTouch=false,rewardPhase='';
+  const shape=()=>{const r=el.getBoundingClientRect();return {w:r.width||el.offsetWidth,h:r.height||el.offsetHeight};};
   const stage=el.closest('.pf-stage');
   const hide=()=>{el.hidden=true;id=-1;pg=-1;glyphs=-1;fadingAt=-1;layout='';};
   const fade=()=>{if(el.hidden)return;if(s.paused||s.hero.hp<=0||!s.playing||s.journey?.region!=='land'){hide();return;}
@@ -49,16 +78,37 @@ export function NpcBubble({s,interact,input,onInk}:{s:GameState;interact:()=>voi
     onInk?.(s,l,visible);
    }
    const touch=!!stage?.classList.contains('pf-touch');
-   if(newPage||e.w!==lastW||e.h!==lastH||s.tick-last>=14||touch!==wasTouch){
-    const r=el.getBoundingClientRect();w=touch?(r.width||el.offsetWidth):(el.offsetWidth||r.width);h=touch?(r.height||el.offsetHeight):(el.offsetHeight||r.height);lastW=e.w;lastH=e.h;last=s.tick;wasTouch=touch;
+   const reflow=newPage||e.w!==lastW||e.h!==lastH||touch!==wasTouch;
+   const reward=stage?.querySelector<HTMLElement>('[data-ripple-pickup]');
+   const nextReward=reward?reward.dataset.pickupId+':'+reward.dataset.pickupPhase:'';
+   if(reflow||s.tick-last>=14||nextReward!==rewardPhase){
+    if(reflow){
+     const fitted=el.hasAttribute('data-overhead-fit');
+     el.removeAttribute('data-overhead-fit');
+     full=touch?shape():{w:el.offsetWidth,h:el.offsetHeight};
+     compact=null;
+     if(touch){
+      el.setAttribute('data-overhead-fit','');
+      compact=shape();
+     }
+     el.toggleAttribute('data-overhead-fit',fitted);
+    }else if(el.hasAttribute('data-overhead-fit')&&touch)compact=shape();
+    else full=touch?shape():{w:el.offsetWidth,h:el.offsetHeight};
+    lastW=e.w;lastH=e.h;last=s.tick;wasTouch=touch;rewardPhase=nextReward;
     const p=stage?.getBoundingClientRect();
     blocks=Array.from(stage?.querySelectorAll<HTMLElement>('[data-avoid],.pf-vitals,.pf-task,.pf-task-card,.pf-mini,.pf-pause,.pf-right,.pf-action-rail')||[])
      .filter(t=>t!==el&&!t.contains(el)&&!!t.offsetWidth&&(!touch||getComputedStyle(t).visibility!=='hidden'))
      .map(t=>{const b=t.getBoundingClientRect();return{l:b.left-(p?.left??0),r:b.right-(p?.left??0),t:b.top-(p?.top??0),b:b.bottom-(p?.top??0)};});
    }
+   // Prefer a full above-head card, then use the more tightly packed
+   // action row if it genuinely opens a clean overhead corridor. No
+   // control shrinks. Reward/vitals still take priority over fake overhead.
+   const overhead=touch?clearAbove(e,full,blocks):null;
+   const reduced=touch&&!overhead&&compact?clearAbove(e,compact,blocks):null;
+   const fit=!!reduced,{w,h}=fit?compact!:full;
    const gap=11,right=e.w-w-gap,bottom=e.h-h-gap,clearance=touch?5:2;
    const ideal=(below:boolean)=>below?e.y+15:e.y-h-12;
-   let best={cost:Infinity,cover:Infinity,x:0,y:0,below:false};
+   let best:{cost:number;cover:number;x:number;y:number;below:boolean}=overhead??reduced??{cost:Infinity,cover:Infinity,x:0,y:0,below:false};
    const tryPlace=(left:number,top:number,below:boolean,offset:number)=>{
     const lx=sat(left,gap,right),ty=sat(top,gap,bottom),x=touch?Math.round(lx):lx,y=touch?Math.round(ty):ty;
     let cover=0;
@@ -66,12 +116,11 @@ export function NpcBubble({s,interact,input,onInk}:{s:GameState;interact:()=>voi
     const cost=(below?100:0)+offset+Math.abs(y-ideal(below))*3+cover*(touch?32:1);
     if(cost<best.cost)best={cost,cover,x,y,below};
    };
-   for(const below of [false,true])for(const shift of [.38,.57,.22,.71,.05]){
+   if(!overhead&&!reduced)for(const below of [false,true])for(const shift of [.38,.57,.22,.71,.05]){
     tryPlace(e.x-w*shift,ideal(below),below,Math.abs(shift-.38)*25);
    }
-   // Phone gaps follow the real HUD. A narrow corridor between the journal
-   // and dodge can be missed by all five speaker-relative positions.
-   if(touch&&best.cover>0){
+   // A genuine conflict can still use the original safe lower route.
+   if(touch&&!overhead&&!reduced&&best.cover>0){
     const xs=blocks.flatMap(b=>[Math.floor(b.l-w-clearance),Math.ceil(b.r+clearance)]);
     for(const below of [false,true])for(const x of xs){
      tryPlace(x,ideal(below),below,Math.abs(e.x-w*.38-x)*.27);
@@ -84,8 +133,8 @@ export function NpcBubble({s,interact,input,onInk}:{s:GameState;interact:()=>voi
       for(const x of [e.x-w*.38,...xs])tryPlace(x,y,below,Math.abs(e.x-w*.38-x)*.27);
     }
    }
-   const x=Math.round(best.x),y=Math.round(best.y),tip=sat(e.x-x,15,w-19),key=x+'/'+y+'/'+best.below+'/'+Math.round(tip);
-   if(layout!==key){layout=key;el.style.transform='translate3d('+x+'px,'+y+'px,0)';el.style.setProperty('--tip',Math.round(tip)+'px');el.dataset.side=best.below?'below':'above';}
+   const x=Math.round(best.x),y=Math.round(best.y),tip=sat(e.x-x,15,w-19),key=x+'/'+y+'/'+best.below+'/'+Math.round(tip)+'/'+fit;
+   if(layout!==key){layout=key;el.toggleAttribute('data-overhead-fit',fit);el.style.transform='translate3d('+x+'px,'+y+'px,0)';el.style.setProperty('--tip',Math.round(tip)+'px');el.dataset.side=best.below?'below':'above';}
   });
   return()=>{stop();closeKeeperSpeech(s);};
  },[s,onInk]);
