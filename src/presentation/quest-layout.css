@@ -77,3 +77,43 @@
 @media (prefers-reduced-motion:no-preference){
   .q-task-switch :is(.q-seed,.q-task-pocket-label small){transition:opacity .16s ease-out;}
 }
+
+/* The short landscape Wind arena shows the messenger near the left edge on
+   entry. Reuse the two real compact controls during a live Boss only. This
+   is a layout, not a new preference; the full task and manual choice stay
+   in the journal and automatically return when combat is over. */
+@media (min-width:568px) and (max-width:640px) and (max-height:390px) and (orientation:landscape) {
+  /* A small card at its old y still masks the courier's hood on the very
+     first frame. Dock it beside provisions in the SAME natural second row.
+     Their reserved positions and sizes do not change. No camera offset. */
+  .q-touch .q-field-left:has(.q-task[data-active-boss]) {
+    display:grid; grid-template-columns:max-content max-content;
+    align-items:start;
+  }
+  .q-touch .q-field-left:has(.q-task[data-active-boss]) > .pf-vitals { grid-column:1 / -1; grid-row:1; }
+  .q-touch .q-field-left:has(.q-task[data-active-boss]) > .pf-provision-shelf { grid-column:1; grid-row:2; }
+  .pf-stage .q-touch .q-field-left:has(.q-task[data-active-boss]) > .q-pocket-task {
+    grid-column:2; grid-row:2; margin:0 0 0 7px;
+  }
+  .q-touch .q-task[data-active-boss] {
+    display:grid; grid-template-columns:minmax(44px,1fr) 46px;
+    width:112px;
+  }
+  .q-touch .q-task[data-active-boss] .q-task-switch {
+    min-width:44px; min-height:44px; padding:0 2px;
+    justify-content:center; align-items:center;
+  }
+  .q-touch .q-task[data-active-boss] .q-task-switch > :not(.q-task-pocket-label) { display:none; }
+  .q-touch .q-task[data-active-boss] .q-task-pocket-label {
+    display:flex; align-items:center; gap:4px;
+    white-space:nowrap; font-size:12px; line-height:1; color:#28443a;
+  }
+  .q-touch .q-task[data-active-boss] .q-task-pocket-label small {
+    display:grid; place-items:center; padding:3px;
+    border:1px solid #a4b58d; border-radius:4px;
+    background:#d8e6be; color:#305641; font-size:10px;
+  }
+  .q-touch .q-task[data-active-boss] .q-task-switch[aria-pressed="false"] .q-task-pocket-label small {
+    border-color:#bcb18f; background:#f5e9cb; color:#585446;
+  }
+}

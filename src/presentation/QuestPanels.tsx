@@ -21,10 +21,10 @@ export function TouchField(p:Sections){return <section className="pf-overlay q-t
 /** Keep one pair of actual buttons for both the full card and the narrow
  * chime pocket. Collapsing therefore preserves focus and guide state. */
 export function TaskCard({
-  goal: g, input, on, compact, toggle, open, byPurpleChime, proof, onComplete,
+  goal: g, input, on, compact, toggle, open, byPurpleChime, liveBoss, proof, onComplete,
 }: {
   goal: Goal; input: Modality; on: boolean; compact: boolean; toggle: () => void; open: () => void;
-  byPurpleChime?: boolean; proof:TaskProof|null; onComplete?:(receipt:TaskCompletion)=>void;
+  byPurpleChime?: boolean; liveBoss?:boolean; proof:TaskProof|null; onComplete?:(receipt:TaskCompletion)=>void;
 }) {
   const tap=useThumbTap(input);
   const prev=useRef<TaskProof|null>(null);
@@ -52,7 +52,7 @@ export function TaskCard({
   return (
     <div className={'q-task'+(g.combat?' q-fighting':'')} data-task-id={g.id} data-guide={on?"lit":"unlit"}
       data-chime-pocket={byPurpleChime ? "" : undefined} data-player-compact={compact ? "" : undefined}
-      data-dock-receipt={card?.landing ? "" : undefined} data-avoid>
+      data-active-boss={liveBoss ? "" : undefined} data-dock-receipt={card?.landing ? "" : undefined} data-avoid>
       <button type="button" className="q-task-switch" {...tap(toggle)} aria-pressed={on}
         aria-label={'当前任务：'+g.title+'，'+(on?'关闭引路':'开启引路')}>
         <span className="q-task-line">

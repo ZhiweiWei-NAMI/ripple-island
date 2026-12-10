@@ -697,6 +697,7 @@ task={currentGoal&&<TaskCard goal={currentGoal} input={input} on={questView.ligh
           proof={j?taskProof(s,currentGoal,activeSide,notes.at(j)):null}
           onComplete={receipt=>m.audio.playQuestDone(receipt,s)}
           open={()=>pausePage("quests")}
+          liveBoss={j?.region==="arena" && j.encounter==="boss" && !!currentGoal.combat && living.length>0}
           byPurpleChime={j?.island==="purple-bell" && j.region==="land" &&
             (ctx?.id==="puzzle-1" || ctx?.id==="puzzle-2" || ctx?.id==="puzzle-3")}/>} />
       )}
