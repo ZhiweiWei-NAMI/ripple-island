@@ -16,27 +16,151 @@
 .pack-tabs{display:flex;gap:4px;overflow:auto;margin:0 0 8px;padding:2px;}
 .pack-tabs button{flex:1 0 auto;min-width:44px;min-height:40px;padding:6px 8px;border-radius:7px;border:1px solid #a2b19b;background:#edf0d8;color:#375d50;font-size:13px;}
 .pack-tabs button[aria-pressed=true]{background:#355b4e;color:#fff2ca;border-color:#355b4e;}
-.pack-layout{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:10px;align-items:start;}
-.pack-items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;align-content:start;max-height:min(37vh,264px);overflow:auto;overscroll-behavior:contain;padding:2px;}
-.pack-tile{display:flex;align-items:center;gap:6px;min-width:0;min-height:52px;padding:5px;border:1px solid #b1b49a;border-radius:7px;background:#f6efdb;text-align:left;color:#2f4941;}
-.pack-tile[aria-pressed=true]{border:2px solid #6b8b73;padding:4px;background:#dce7ca;}
-.pack-art{width:32px;height:32px;flex:0 0 32px;background:#fffbeb;border:1px solid #d4c59d;border-radius:7px;display:grid;place-items:center;}
-.pack-art svg{width:25px;height:25px;}
-.pack-tile-caption{min-width:0;display:grid;gap:1px;}
-.pack-tile b{font-size:12px;line-height:1.22;overflow-wrap:anywhere;}.pack-tile small,.pack-detail small{font-size:11px;color:#566a56;}
-.pack-detail{border:1px solid #c4b99a;border-radius:10px;background:#fffae8;padding:9px;min-width:0;}
-.pack-detail header{display:flex;gap:8px;align-items:center;}
-.pack-detail header h3{font-size:17px;line-height:1.2;margin:1px 0 2px;}
-.pack-detail header strong{font-size:12px;color:#526c49;}
-.pack-detail-art{display:grid;place-items:center;border-radius:12px;background:#dbe6c9;flex:0 0 47px;height:47px;color:#476c57;}
-.pack-detail-art svg{width:36px;height:36px;}
+/* Pocket tray, not alternating catalogue strips. Empty recesses are paper,
+   never item buttons; counts and art still come from the game ledger. */
+.pf-stage .pf-veil .pack-sheet:has(.pack-layout) { width:min(944px,100%); }
+.pack-layout {
+  display:grid;
+  grid-template-columns:minmax(0,1.68fr) minmax(216px,1fr);
+  gap:14px;
+  align-items:start;
+  --pocket-height:min(52vh,392px);
+  --pocket-icon:56px;
+  --spring-pop:cubic-bezier(.25,1.36,.42,1);
+}
+.pack-items {
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
+  gap:6px 8px;align-content:start;
+  max-height:var(--pocket-height);overflow:auto;overscroll-behavior:contain;
+  padding:10px 8px 8px;
+  background:#f0e4c3;border:1px solid #cfbd96;border-radius:19px 23px 16px 18px;
+  box-shadow:inset 0 2px 0 #e5d2a5;
+  touch-action:pan-y pinch-zoom;
+}
+.pack-items[data-pack-columns="4"] { grid-template-columns:repeat(4,minmax(0,1fr)); }
+.pf-stage .pack-sheet .pack-layout .pack-tile {
+  position:relative;display:grid;grid-template-rows:auto 2.08em;align-content:start;
+  padding:0;gap:3px;min-width:0;min-height:44px;
+  background:transparent;border:0;border-radius:14px;text-align:center;color:#3f5749;
+  transition:transform .19s var(--spring-pop);
+}
+.pack-pocket {
+  position:relative;display:grid;place-items:center;width:100%;aspect-ratio:1;
+  min-height:50px;min-width:0;
+  background:#fbf1d5;border:1px dashed #c9b789;border-radius:16px 17px 14px 17px;
+  box-shadow:inset 0 2px 0 #e9d9b6;
+}
+.pack-vacancy { display:grid;align-content:start;justify-items:center; }
+.pack-vacancy .pack-pocket { background:#eaddbd99;border-color:#bba981;box-shadow:inset 0 2px 0 #dfcfaa; }
+.pack-vacancy .pack-pocket::after { content:"";width:7px;height:7px;border-radius:50%;background:#d3bf93; }
+.pf-stage .pack-sheet .pack-layout .pack-art {
+  width:var(--pocket-icon);height:var(--pocket-icon);display:grid;place-items:center;
+  color:#4e7057;background:none;border:0;border-radius:0;
+}
+.pf-stage .pack-sheet .pack-layout .pack-art svg,
+.pf-stage .pack-sheet .pack-layout .pack-detail-art svg {
+  width:100%;height:100%;max-width:none;max-height:none;
+}
+.pack-worn,.pack-count {
+  position:absolute;z-index:1;white-space:nowrap;line-height:1.1;
+}
+.pack-worn {
+  top:3px;right:3px;display:flex;align-items:center;gap:2px;
+  padding:2px 4px 2px 3px;border-radius:8px 8px 7px 3px;border:1px solid #a2bb8f;
+  background:#d4e6b6;color:#3d6350;font-size:9px;font-weight:780;
+}
+.pack-worn::before { content:"";width:7px;height:5px;background:#598253;border-radius:95% 0 95% 0;transform:rotate(-16deg); }
+.pack-count {
+  right:3px;bottom:3px;min-width:23px;text-align:center;padding:2px 4px;
+  border-radius:99px;border:1px solid #d1bf8c;background:#fff9e5;color:#5c5235;
+  font:750 11px/1.08 system-ui,sans-serif;font-variant-numeric:tabular-nums;
+}
+.pack-tile-caption {
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  text-align:center;line-height:1.15;font-size:11px;font-weight:670;overflow-wrap:anywhere;
+}
+.pf-stage .pack-sheet .pack-layout .pack-tile[aria-pressed="true"],
+.pf-stage .pack-sheet .pack-layout .pack-tile:focus-visible {
+  transform:translateY(-3px) scale(1.04);z-index:2;outline:none;background:transparent;
+}
+.pf-stage .pack-sheet .pack-layout .pack-tile[aria-pressed="true"] .pack-pocket {
+  background:#fff2be;border:1px solid #b69b58;box-shadow:0 0 0 2px #f6d57d,0 3px 0 #d8c688;
+}
+.pf-stage .pack-sheet .pack-layout .pack-tile:focus-visible .pack-pocket {
+  outline:2px solid #705435;outline-offset:-3px;
+}
+@media (hover:hover) and (pointer:fine) {
+  .pf-stage .pack-sheet .pack-layout .pack-tile:hover { transform:translateY(-3px) scale(1.04);z-index:3; }
+  .pack-tile:hover .pack-pocket { border-color:#ba9c61;box-shadow:0 0 0 2px #f2d38b; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pf-stage .pack-sheet .pack-layout .pack-tile { transition:none; }
+  .pf-stage .pack-sheet .pack-layout .pack-tile:is([aria-pressed="true"],:focus-visible,:hover) { transform:none; }
+}
+/* The card is a second page in the same notebook, not a second inventory.
+   Descriptions may scroll on a short phone while real actions stay reachable. */
+.pack-detail {
+  display:flex;flex-direction:column;max-height:var(--pocket-height);
+  border:1px solid #c4b99a;border-radius:14px 17px 13px 15px;background:#fffae8;
+  padding:9px;min-width:0;min-height:0;
+}
+.pack-detail header { display:flex;flex:none;gap:9px;align-items:center; }
+.pack-detail header h3 { font-size:17px;line-height:1.2;margin:1px 0 2px; }
+.pack-detail header strong { font-size:12px;color:#526c49; }
+.pf-stage .pack-sheet .pack-layout .pack-detail-art {
+  display:grid;place-items:center;border-radius:12px;background:#e1ead0;
+  flex:0 0 58px;height:58px;padding:2px;color:#476c57;
+}
+.pack-detail-reading {
+  flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;
+  touch-action:pan-y pinch-zoom;padding-inline:1px;
+}
+.pack-detail-action { flex:none;padding-top:6px;margin-top:4px;border-top:1px solid #ded3b2; }
+.pf-stage .pack-sheet .pack-layout .pack-detail-action .pack-use {
+  width:100%;min-height:44px;text-align:center;border-radius:15px 14px 16px 13px;
+}
+.pf-stage .pack-sheet .pack-layout .pack-detail-action .pack-use:not(:disabled) {
+  background:#f7e3a1;color:#45523b;border-color:#bcaa76;box-shadow:inset 0 -2px 0 #e7d39c;
+}
+.pf-stage .pack-sheet .pack-layout .pack-detail-action .pack-use:not(:disabled):hover { background:#f2d37c; }
+.pack-detail .pack-stat-rule { display:block;margin-top:2px;line-height:1.17;font-weight:700;color:#516b54; }
+.pack-detail small{font-size:11px;color:#566a56;}
 .pf-sheet .pack-detail p{font-size:12px;line-height:1.45;margin:7px 0;}
 .pack-detail .pack-origin{color:#60735c;}
 .pack .pack-use{min-height:41px;padding:5px 10px;background:#3a6654;color:#fffae4;border:1px solid #45664c;border-radius:7px;font-weight:700;font-size:12px;}
 .pack .pack-use:disabled{color:#606959;background:#ebe6d4;border-color:#cbc4a8;}
 .pack-empty{padding:18px;background:#e9ecd6;border-radius:8px;}
-@media(max-height:490px) and (orientation:landscape){.pf-veil .pack-sheet{padding:9px 14px;}.pack-sheet h2{font-size:21px;margin:0 0 5px;}.pack-sheet .pack-tabs button,.pack .pack-use{min-height:37px;}.pack-items{max-height:min(44vh,184px);}.pack .pack-close{top:6px;min-height:40px;}}
-@media(max-width:540px) and (orientation:portrait){.pack-layout{grid-template-columns:1fr;}.pack-items{max-height:27vh;}.pf-veil .pack-sheet{padding:12px;}.pack .pack-close{top:6px;}}
+@media(max-height:490px) and (orientation:landscape){.pf-veil .pack-sheet{padding:9px 14px;}.pack-sheet h2{font-size:21px;margin:0 0 5px;}.pack-sheet .pack-tabs button,.pack .pack-use{min-height:37px;}.pack .pack-close{top:6px;min-height:40px;}}
+@media (max-height:490px) and (orientation:landscape) {
+  /* Use the sheet's real remaining height, not a guessed viewport offset.
+     Header and category tabs never scroll away with the pocket contents. */
+  .pf-stage .pf-veil .pack-sheet:has(> .pack > .pack-layout) {
+    display:flex;flex-direction:column;overflow:hidden;
+  }
+  .pack-sheet:has(> .pack > .pack-layout) > :not(.pack) { flex:none; }
+  .pack-sheet .pack:has(> .pack-layout) {
+    display:flex;flex-direction:column;flex:1 1 auto;min-height:0;
+  }
+  .pack-sheet .pack:has(> .pack-layout) > .pack-tabs { flex:none; }
+  .pack-layout {
+    flex:1 1 auto;min-height:0;grid-template-rows:minmax(0,1fr);
+    --pocket-height:318px;--pocket-icon:48px;gap:9px;
+  }
+  .pack-layout > :is(.pack-items,.pack-detail) { min-height:0;max-height:min(100%,var(--pocket-height)); }
+  .pack-items { padding:8px 7px 6px; gap:5px 7px; }
+  .pack-pocket { border-radius:13px 15px 12px 14px; width:min(100%,92px);justify-self:center; }
+  .pack-detail header h3 { font-size:16px; }
+  .pf-stage .pack-sheet .pack-layout .pack-detail-art { flex-basis:54px;height:54px; }
+}
+@media (max-width:700px) and (orientation:landscape) {
+  .pack-layout { grid-template-columns:minmax(0,1.53fr) minmax(183px,1fr); }
+  .pack-items { gap:4px 5px; }
+}
+@media (max-width:600px) and (orientation:portrait) {
+  .pack-layout { grid-template-columns:1fr; --pocket-height:min(42vh,330px); --pocket-icon:46px; gap:8px; }
+  .pf-veil .pack-sheet { padding:12px; }
+  .pack .pack-close { top:6px; }
+}
 
 /* Keep all backpack category hits finger-sized, including short horizontal screens. */
 .pf-stage.pf-touch .pack-sheet .pack-tabs button{min-width:44px;min-height:44px;}
