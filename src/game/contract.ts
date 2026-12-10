@@ -118,6 +118,10 @@ export interface CombatCue {
 export type HealthReceipt = { before:number; after:number; owner:string };
 export interface Feedback {
   health?:HealthReceipt;
+  /** Only the ordinary steel stroke owns these. Heavy, wind, ember and parry damage are not ordinary replay. */
+  bladeActionId?:number;
+  bladeContactAge?:number;
+  bladeHilt?:V2&{y:number};
   /** Real intact arena obstacles at the committed player cast; retained by its short-lived ink. */ skillCoverMask?:number;
   /** Actual health removed by a confirmed blade contact. Never emitted on a shield, cover or miss. */ fieldCutDamage?:number;
   chimeResult?: "progress" | "reset" | "complete" | "free";

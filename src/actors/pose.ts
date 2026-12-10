@@ -1,3 +1,4 @@
+import {ordinaryBladeYaw} from "../game/ordinary-geometry.ts";
 import {PLAYER_REACH} from '../game/player-reach.ts';
 import {fieldGrip,fieldPitch} from '../game/moss-field-cut.ts';
 import * as T from 'three';
@@ -127,7 +128,7 @@ export class CourierPose{
    const id=ev?.id??(-2-a.actionId);
    if(this.heldEvent===id){this.yaw=this.heldYaw;r.world.rotation.y=this.yaw;r.world.updateMatrixWorld(true);r.hit.value=cl(a.hitFlash/.11);return}
    // Compute the actual contacting tick before holding it; never freeze the precontact silhouette.
-   this.heldEvent=id;this.heldYaw=this.yaw;if(ev)hitAge=cl((a.phaseT-(S.tick-ev.tick))/Math.max(1,a.phaseDuration));
+   this.heldEvent=id;this.heldYaw=this.yaw;if(ev)hitAge=cl((ev.bladeActionId===a.actionId&&ev.bladeContactAge!==undefined?ev.bladeContactAge:a.phaseT-(S.tick-ev.tick))/Math.max(1,a.phaseDuration));
   }else this.heldEvent=-1;
   const inAir=glide||!helm&&!a.grounded&&a.y>.045&&v!=='dodge'&&v!=='dead';this.airMix=le(this.airMix,inAir?1:0,1-Math.exp(-dt*(inAir?13:21)));
   if((was==='dodge'&&v!=='dodge'||this.airborne&&!inAir||disembark))for(const s of sides){const f=this.ft[s];f.mode='plant';f.lift=0;f.pitch=0;f.p.copy(this.neutral(a,s));f.yaw=this.yaw;f.serial++}
@@ -287,7 +288,7 @@ export class CourierPose{
    else{const k=kc([[0,0],[6,0],[10,.53],[13,1],[15,.98],[18,.75],[24,.22],[29,0]],age),P=pointHeavy.sub(point(r.b.blade)),
       targetYaw=Math.atan2(P.x,P.z),targetElev=Math.atan2(P.y,Math.hypot(P.x,P.z))/RAD;
     bladeYaw=a.attackYaw-.64+angle(a.attackYaw-.64,targetYaw)*k;elev=le(82,targetElev,k);unfold=kc([[0,1],[18,1],[29,.0]],age);bladeBank=.61-.39*k}
-  }else if(attack){const age=u*24,sg=a.variant?1:-1;bladeYaw=a.attackYaw+sg*(age>=6&&age<=11?(age-8)*.29:kc([[0,-.32],[4,-1.16],[6,-.58],[11,.87],[14,1.16],[19,.62],[24,-.39]],age));
+  }else if(attack){const age=u*24,sg=a.variant?1:-1;bladeYaw=age>=6&&age<=11?ordinaryBladeYaw(a.attackYaw,a.variant,age):a.attackYaw+sg*kc([[0,-.32],[4,-1.16],[6,-.68],[11,1.02],[14,1.16],[19,.62],[24,-.39]],age);
    elev=kc([[0,49],[4,59],[6,6],[8,3],[11,4],[15,27],[20,42],[24,55]],age);
    if(a.cutPitch!==undefined)elev=le(elev,fieldPitch(a.cutPitch,age),sm((age-4)/2)*sm((15-age)/4));
    unfold=kc([[0,0],[2,0],[5.8,1],[13.5,1],[20,.08],[24,0]],age);bladeBank=sg*kc([[0,.25],[5,.64],[8,-.27],[12,-.69],[24,-.15]],age)

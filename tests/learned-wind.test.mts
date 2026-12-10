@@ -8,7 +8,24 @@ import {validDiary} from '../src/game/simulation.ts';
 await readyPhysics();
 const wait=(g:CampaignGame,n:number)=>{for(let k=0;k<n;k++)g.step(input())};
 function cut(g:CampaignGame){const t=g.state.tick;button(g,'attack');wait(g,38);const ev=g.state.events.filter(e=>e.tick>t);assert.equal(ev.filter(e=>e.kind==='swing').length,1);return ev;}
-function after(g:CampaignGame,n:number){return Array.from({length:n},()=>{const e=cut(g);let s=e.find(v=>v.kind==='swing')!.tick,r=e.find(v=>v.kind==='wind-release');return{beat:g.journey.windBeat,wind:r?r.tick-s:null};});}
-function play(n:number){ const g=new CampaignGame('low');g.start();goSite(g,'boss');button(g,'interact');fight(g);wait(g,48);route(g,WORLD.arena.reward,.36);for(let i=0;i<n;i++){assert.equal(cut(g).some(e=>e.kind.startsWith('wind-')),false);assert.equal(g.journey.windBeat,0);}button(g,'interact');assert.deepEqual(g.journey.keys,['morning-moss']);return g;}
-for(const n of [0,1,2])test(`a fresh player genuinely beats Morning, adds ${n} ordinary cuts before claiming; only newly learned 3rd/6th release`,()=>{const g=play(n);assert.deepEqual(after(g,6),[{beat:1,wind:null},{beat:2,wind:null},{beat:0,wind:7},{beat:1,wind:null},{beat:2,wind:null},{beat:0,wind:7}]);g.dispose();});
-test('two learned swings continue through paused inputs, equipment, exit, native v2 export/reload; stale pre-feature beat begins at zero',()=>{const g=play(1);cut(g);cut(g);g.pause(true);const t=g.state.tick;button(g,'attack');wait(g,45);assert.equal(g.state.tick,t);assert.equal(g.command("equip",0,"armor"),true);assert.equal(g.journey.windBeat,2);g.pause(false);route(g,WORLD.arena.exit,.35);button(g,'interact');assert.equal(g.journey.region,'land');const d=g.diary();assert.ok(validDiary(d));assert.equal(d.journey?.windBeat,2);const q=new CampaignGame('low');assert.ok(q.load(d));q.start();assert.deepEqual(after(q,1),[{beat:0,wind:7}]);const legacy=structuredClone(d);delete legacy.journey!.windBeat;assert.ok(q.load(legacy));assert.equal(q.journey.windBeat,0);q.start();assert.deepEqual(after(q,3).map(e=>e.wind),[null,null,7]);const bad=structuredClone(d);(bad.journey as any).windBeat=3;assert.equal(q.load(bad),false);const root=new CampaignGame('low');const before=root.diary();before.journey!.windBeat=2;assert.equal(q.load(before),false);g.dispose();q.dispose();root.dispose();});
+function after(g:CampaignGame,n:number){return Array.from({length:n},()=>{const e=cut(g),s=e.find(v=>v.kind==='swing')!.tick,r=e.find(v=>v.kind==='wind-release');return{beat:g.journey.windBeat,wind:r?r.tick-s:null};});}
+function stepOut(g:CampaignGame){route(g,WORLD.arena.exit,.35);button(g,'interact');assert.equal(g.journey.region,'land');}
+function claim(g:CampaignGame,before:number){g.start();goSite(g,'boss');button(g,'interact');fight(g);wait(g,48);route(g,WORLD.arena.reward,.36);for(let i=0;i<before;i++){assert.equal(cut(g).some(e=>e.kind.startsWith('wind-')),false);assert.equal(g.journey.windBeat,0);}button(g,'interact');assert.deepEqual(g.journey.keys,['morning-moss']);}
+for(const n of [0,1,2])test(`a fresh player beats Morning, adds ${n} ordinary cuts before claim; empty combat never accrues, land exploration keeps third/sixth`,()=>{
+ const g=new CampaignGame('low');try{
+  claim(g,n);assert.deepEqual(after(g,2),[{beat:0,wind:null},{beat:0,wind:null}]);
+  stepOut(g);assert.deepEqual(after(g,6),[{beat:1,wind:null},{beat:2,wind:null},{beat:0,wind:7},{beat:1,wind:null},{beat:2,wind:null},{beat:0,wind:7}]);
+ }finally{g.dispose();}
+});
+test('two land-use beats survive pause and native diary; a learned empty arena cut cannot spend or increment the rhythm',()=>{
+ const g=new CampaignGame('low'),q=new CampaignGame('low'),root=new CampaignGame('low');try{
+ claim(g,1);stepOut(g);cut(g);cut(g);g.pause(true);const t=g.state.tick;button(g,'attack');wait(g,45);assert.equal(g.state.tick,t);assert.equal(g.command("equip",0,"armor"),true);assert.equal(g.journey.windBeat,2);g.pause(false);
+ const d=g.diary();assert.ok(validDiary(d));assert.equal(d.journey?.windBeat,2);assert.ok(q.load(d));q.start();
+ goSite(q,'skirmish');button(q,'interact');assert.equal(q.journey.region,'arena');
+ const health=[q.state.boss?.hp,q.state.adds?.[0].hp],empty=cut(q);
+ assert.deepEqual([q.state.boss?.hp,q.state.adds?.[0].hp],health);assert.ok(empty.some(e=>e.source==='hero'&&e.kind==='whiff'));assert.equal(empty.some(e=>e.kind.startsWith('wind-')),false);assert.equal(q.journey.windBeat,2);
+ stepOut(q);assert.deepEqual(after(q,1),[{beat:0,wind:7}]);
+ const legacy=structuredClone(d);delete legacy.journey!.windBeat;assert.ok(q.load(legacy));assert.equal(q.journey.windBeat,0);q.start();assert.deepEqual(after(q,3).map(e=>e.wind),[null,null,7]);
+ const bad=structuredClone(d);(bad.journey as any).windBeat=3;assert.equal(q.load(bad),false);const early=root.diary();early.journey!.windBeat=2;assert.equal(q.load(early),false);
+ }finally{g.dispose();q.dispose();root.dispose();}
+});

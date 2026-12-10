@@ -1,7 +1,8 @@
 import { stampHealth } from './health-receipt.ts';
 import {releaseFieldCast} from '../actors/fieldContactCast.ts';
-import {isMossPractice,startMossCut,mossFieldCut} from "./moss-field-cut.ts";
-import { firstCutContact } from "./cut-contact.ts";
+import {isMossPractice,startMossCut,fieldBlade} from "./moss-field-cut.ts";
+import { ordinaryContacts } from "./ordinary-cut.ts";
+import { ORDINARY_CUT,ordinarySteel,steelPoint } from "./ordinary-geometry.ts";
 import { MIN_STAMINA } from "./stamina.ts";
 import { savedJourney } from "./campaign-save.ts";
 import type { CampaignCommand, Journey, ItemSlot } from "./campaign-types.ts";
@@ -190,7 +191,10 @@ export class MossGame implements Runtime {
   protected guardCool = 0;
   protected regen = 0;
   protected vfall = 0;
-  protected bx = 0;
+  private cutAction = -1;
+  private cutSeen=new Set<Pawn>();
+  private cutCovers=new Set<string>();
+  private cutPush=new WeakMap<Pawn,{x:number;z:number;start:number}>();
   private bz = 0;
   private groundedTicks = 0;
   private hy = 0;
@@ -319,6 +323,8 @@ export class MossGame implements Runtime {
     const s = this.state;
     this.body.dispose();
     s.epoch++;
+    this.cutAction=-1;
+    this.cutSeen.clear();this.cutCovers.clear();this.cutPush=new WeakMap();
     s.events = [];
     s.cue = null;
     s.chargeAim = null;
@@ -623,94 +629,71 @@ export class MossGame implements Runtime {
       if(isMossPractice(s))startMossCut(s,a,wish);else a.cutPitch=undefined;
       phase(a, "attack", RULE.heroAttack, ++this.strike % 2);
       a.yaw = a.attackYaw;
-      this.bx = 0;
+      this.cutAction=a.actionId;
+      this.cutSeen.clear();this.cutCovers.clear();
       if (s.mode === "arena") {
         a.stamina -= 8;
         this.regen = 21;
       }
       this.edgeAT = 0;
-      this.emit("swing", "hero", null, a, 1.02, dir(a.yaw), a.variant);
+      const e=this.emit("swing", "hero", null, a, 1.02, dir(a.yaw), a.variant);
+      e.bladeActionId=a.actionId;e.radius=ORDINARY_CUT.radius;e.halfAngle=ORDINARY_CUT.halfAngle;
     }
   }
   protected sword(a: Pawn) {
     const s=this.state,t=a.phaseT;
-    if(this.bx || a.phase!=="attack")return;
-    const n=dir(a.attackYaw);
-    if(t>=RULE.activeStart && t<=RULE.activeEnd) {
-      const targets= s.adds?.length ? [s.boss,...s.adds] : [s.boss];
-      const q=isMossPractice(s)?mossFieldCut(s,a,t,targets,this.activeArenaCovers()):firstCutContact(a,t,targets,s.mode==="arena"?this.activeArenaCovers():[],this.outgoingTarget(a));
-      if(q?.type==="cover"){
-        this.bx=1;a.poseHold=2;
-        const e=this.emit("blade-cover","hero","world",q,q.y,{x:q.nx,z:q.nz},a.variant);
-        e.sourceId="hero";e.targetId=q.id;
-        return;
+    if(a.phase!=="attack"||a.actionId!==this.cutAction||t<RULE.activeStart||t>RULE.activeEnd)return;
+    const targets=[s.boss,...(s.adds??[])],activeCover=s.mode==="arena"?this.activeArenaCovers():[];
+    const field=isMossPractice(s),contacts=ordinaryContacts(s,a,t,targets,activeCover,this.cutSeen);
+    for(const q of contacts){
+      const k=q.hit;
+      if(q.type==="cover"){
+        if(this.cutCovers.has(q.id))continue;
+        this.cutCovers.add(q.id);a.poseHold=2;
+        const e=this.emit("blade-cover","hero","world",k,k.y,{x:k.nx,z:k.nz},a.variant);
+        e.sourceId="hero";e.targetId=q.id;e.bladeActionId=a.actionId;e.bladeContactAge=q.age;
+        continue;
       }
-      if(q?.type==="body"){
-        const b=q.who,contact={x:q.x,z:q.z};
-        this.bx=1;
-        const hit =
-          b.phase === "recover" || b.phase === "hurt"
-            ? 22
-            : b.phase === "active"
-              ? 8
-              : 12;
-        const damage = this.dealt(hit, b, contact);
-        if (damage <= 0) {
-          const rim = this.emit(
-            "block",
-            "boss",
-            "hero",
-            contact,
-            q.y,
-            unit(contact.x - b.x, contact.z - b.z),
-          );
-          rim.sourceId = b.id;
-          rim.targetId = "hero";
-          return;
-        }
-        const hpBefore=b.hp;
-        b.hp = Math.max(0, b.hp - damage);
-        const p = this.poiseOn.get(b),
-          count =
-            b.phase === "windup" ? (p?.id === b.actionId ? p.count + 1 : 1) : 0;
-        this.poiseOn.set(b, { id: b.actionId, count });
-        const stopped = count >= 2;
-        b.hitFlash = 0.115;
-        b.poseHold = 2;
-        a.poseHold = 2;
-        const contactEvent = this.emit(
-          stopped ? "interrupt" : "hit",
-          "hero",
-          "boss",
-          contact,
-          q.y,
-          unit(contact.x - b.x, contact.z - b.z),
-          a.variant,
-        );
-        contactEvent.targetId = b.id;
-        stampHealth(contactEvent,hpBefore,b.hp,b.id??"primary");
-        if(isMossPractice(s))contactEvent.fieldCutDamage=hpBefore-b.hp;
-        if (b.hp <= 0) {
-          this.defeat(b);
-        } else if (stopped) {
-          this.stagger(b);
-        } else if (b.phase === "recover" && b.phaseT > 9 && !s.bell) {
-          b.phaseT = Math.max(b.phaseT, b.phaseDuration - 24);
-        }
+      const b=q.who;
+      this.cutSeen.add(b);
+      const hit=b.phase==="recover"||b.phase==="hurt"?22:b.phase==="active"?8:12;
+      const damage=this.dealt(hit,b,k);
+      if(damage<=0){
+        const e=this.emit("block","boss","hero",k,k.y,{x:k.nx,z:k.nz});
+        e.sourceId=b.id;e.targetId="hero";e.bladeActionId=a.actionId;e.bladeContactAge=q.age;
+        continue;
+      }
+      const hpBefore=b.hp;
+      b.hp=Math.max(0,b.hp-damage);
+      const p=this.poiseOn.get(b),count=b.phase==="windup"?(p?.id===b.actionId?p.count+1:1):0;
+      this.poiseOn.set(b,{id:b.actionId,count});
+      const stopped=count>=2;
+      b.hitFlash=.115;b.poseHold=2;a.poseHold=2;
+      const e=this.emit(stopped?"interrupt":"hit","hero","boss",k,k.y,{x:k.nx,z:k.nz},a.variant);
+      e.targetId=b.id;e.bladeActionId=a.actionId;e.bladeContactAge=q.age;
+      e.bladeHilt={x:q.l.x,y:q.l.y,z:q.l.z};
+      stampHealth(e,hpBefore,b.hp,b.id??"primary");
+      if(field)e.fieldCutDamage=hpBefore-b.hp;
+      if(b.hp<=0)this.defeat(b);
+      else {
+        const away=unit(b.x-a.x,b.z-a.z),strength=s.journey?.encounter==="field"?.23:.10;
+        this.cutPush.set(b,{x:away.x*strength,z:away.z*strength,start:s.tick});
+        if(stopped)this.stagger(b);
+        else if(b.phase==="recover"&&b.phaseT>9&&!s.bell)b.phaseT=Math.max(b.phaseT,b.phaseDuration-24);
       }
     }
-    if (t === RULE.activeEnd && !this.bx) {
-      this.bx = 1;
-      this.emit(
-        "whiff",
-        "hero",
-        null,
-        { x: a.x + n.x * 1.27, z: a.z + n.z * 1.27 },
-        0.84,
-        n,
-        a.variant,
-      );
+    if(t===RULE.activeEnd&&!this.cutSeen.size&&!this.cutCovers.size){
+      const l=field?fieldBlade(a,t):ordinarySteel(a,t),tip=steelPoint(l,ORDINARY_CUT.radius);
+      const e=this.emit("whiff","hero",null,tip,tip.y,dir(a.attackYaw),a.variant);
+      e.bladeActionId=a.actionId;e.bladeHilt={x:l.x,y:l.y,z:l.z};
     }
+  }
+  /** Displacement is part of existing ground KCC, never a teleport/air interruption. Planted Great Bell is fixed. */
+  protected cutRecoil(b:Pawn,axis:"x"|"z") {
+    const q=this.cutPush.get(b);
+    if(!q||b.phase==="dead"||b.phase==="active"||b.phase==="windup"||b.y>.10||this.state.bell&&b===this.state.boss)return 0;
+    const age=this.state.tick-q.start;
+    return age<5?q[axis]*(5-age)/15:0;
   }
   protected defeat(b: Pawn) {
     const s = this.state;
@@ -731,9 +714,6 @@ export class MossGame implements Runtime {
   }
   protected dealt(hit: number, _target: Pawn, _point: V2) {
     return hit;
-  }
-  protected outgoingTarget(a: Pawn): Pawn | null {
-    return this.state.boss;
   }
   protected received(amount: number) {
     return amount;
@@ -893,7 +873,7 @@ export class MossGame implements Runtime {
       dx = safe.x;
       dz = safe.z;
     }
-    const pos = this.body.move("boss", dx, dz, dy);
+    const pos = this.body.move("boss", dx+this.cutRecoil(b,"x"), dz+this.cutRecoil(b,"z"), dy);
     b.vx = pos.dx / DT;
     b.vz = pos.dz / DT;
     b.speed = Math.hypot(b.vx, b.vz);

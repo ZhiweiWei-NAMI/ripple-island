@@ -136,6 +136,7 @@ export class CampaignGame extends MossGame {
   private windPending: { tick: number; yaw: number; id: number } | null = null;
   private actionCursor = 0;
   private specificSwing = -1;
+  private confirmedSwing = -1;
   private airTap = false;
   private launchIntent = false;
   private seaVX = 0;
@@ -222,7 +223,7 @@ export class CampaignGame extends MossGame {
     this.airTap = this.launchIntent = false;
     this.lastWave = -1;
     this.lastRing = "";
-    this.specificSwing = -1;
+    this.specificSwing = this.confirmedSwing = -1;
     this.actionCursor = this.next;
     this.shieldArmor = 0;
     this.journey.projectiles.length = 0;
@@ -1115,23 +1116,6 @@ export class CampaignGame extends MossGame {
     }
     return ok;
   }
-  protected outgoingTarget(a: Pawn) {
-    const foes = [this.state.boss, ...(this.state.adds || [])].filter(
-      (b): b is Pawn => !!b && awake(b),
-    );
-    let nearest: Pawn | null = null,
-      best = 1e3;
-    for (const b of foes) {
-      const d = len(a, b),
-        cone = Math.abs(diff(a.attackYaw, angle(a, b)));
-      const score = d + (cone > 1.22 ? 5 : 0);
-      if (score < best) {
-        nearest = b;
-        best = score;
-      }
-    }
-    return nearest;
-  }
   private greatBell(b: Pawn) {
     const j = this.state.journey;
     return (
@@ -1653,7 +1637,7 @@ export class CampaignGame extends MossGame {
     }
     const wasRolling = roll && b.phase === "active" && !!s.addCues?.[0]?.lane,
       from = p2(b),
-      wanted = { x: b.x + vx, z: b.z + vz };
+      wanted = { x: b.x + vx+this.cutRecoil(b,"x"), z: b.z + vz+this.cutRecoil(b,"z") };
     const rollTouch =
       wasRolling &&
       !br.hit &&
@@ -2022,30 +2006,25 @@ export class CampaignGame extends MossGame {
     for (const e of s.events.slice()) {
       if (e.id <= this.actionCursor) continue;
       this.actionCursor = e.id;
-      if (e.kind === "swing" && e.source === "hero") {
+      const inArena=j.region==="arena";
+      const provedCut=inArena&&(e.kind==="hit"||e.kind==="interrupt")&&e.source==="hero"&&
+        e.bladeActionId!==undefined&&!!e.health&&e.health.after<e.health.before&&e.bladeActionId!==this.confirmedSwing;
+      if(provedCut)this.confirmedSwing=e.bladeActionId!;
+      // Only actual ordinary HP contact builds combat rhythm. Land retains the
+      // authored world-use rhythm so the waterfall works without spawning a foe.
+      if (provedCut||(!inArena&&e.kind==="swing"&&e.source==="hero")) {
         if (j.skills.includes("wind")) this.saveRevision++;
         if (advanceWindBeat(j)) {
-          const n = dir(h.attackYaw);
-          this.windPending = {
-            id: h.actionId,
-            tick: s.tick + 7,
-            yaw: h.attackYaw,
-          };
-          const fx = this.emit("wind-start", "hero", "world", h, h.y + 0.63, n);
-          fx.radius=skillRange('wind',j.region==='arena');
-          fx.halfAngle=skillHalf('wind',j.region==='arena');
+          const n=dir(h.attackYaw),id=e.bladeActionId??h.actionId;
+          this.windPending={id,tick:s.tick+(inArena?1:7),yaw:h.attackYaw};
+          const fx=this.emit("wind-start","hero","world",h,h.y+.63,n);
+          fx.radius=skillRange("wind",inArena);fx.halfAngle=skillHalf("wind",inArena);
         }
       }
       if (e.kind === "parry" && j.skills.includes("tide"))
         this.emit("tide-parry", "hero", "boss", e, e.y, { x: e.nx, z: e.nz });
-      if (
-        (e.kind === "hit" || e.kind === "interrupt") &&
-        e.source === "hero" &&
-        e.target === "boss" &&
-        j.skills.includes("ember") &&
-        h.actionId !== this.specificSwing
-      ) {
-        this.specificSwing = h.actionId;
+      if (provedCut && j.skills.includes("ember")) {
+        this.specificSwing=e.bladeActionId!;
         this.leaf();
       }
     }
@@ -2212,7 +2191,6 @@ export class CampaignGame extends MossGame {
       };
       const e = this.emit("heavy-start", "hero", "world", p, aim.y + 0.04, n);
       e.radius = aim.radius;
-      this.bx = 1;
     }
     const ep = s.epoch;
     super.step(f);
