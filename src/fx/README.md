@@ -10,7 +10,7 @@
 ## 技能的实际信号
 |反馈|仅从这些状态/事件绘制|
 |---|---|
-|回风斩|wind-start 只有出手处蓄风；第七个逻辑步真正释放时，wind-release 给出当时的实际扇形起点、朝向、distance/radius、halfAngle，即使挥空也有这一刀。青蓝折弧不填满地面；wind-contact 才扬起受击处纸屑。散雾状态由场景读游戏结果。|
+|回风斩|回风是被动：斗场第 3 次真正扣血的普攻后 1 拍放风，探索保留第 3 次挥刀后 7 拍的纸雾解谜；不是独立按钮，也不是第 3 套挥刀姿势自动打风。wind-start 只蓄风；wind-release 的真实起点、朝向、radius、halfAngle、skillCoverMask 画青白月牙，按 windVisualTicks 收尾（不是反复判伤）。wind-contact 才扬起受击处纸屑。减少动态仍按同范围和持续时间淡出，去移动纸叶。|
 |潮盾|已学 tide 且真实 guard 相位才展开贝母折面。block 是一片受压的哑光纸盾，不表示成功弹反；tide-parry 才显双折返痕，reflect 之后的弹体直接跟模拟位置和朝向；reflect-contact 才是返回后击中对方的珠裂。|
 |破壳重击|heavy-start 给出锁定点/范围；heavy-impact 是真正落点，出现短贴地紫灰波；真正裂盾/墙另须 break，才显折裂面和碎甲。|
 |余烬回响|三片枫叶只照 journey.ember 的实数 0–3 显示；ember-start 的实际半径绘砖红三瓣环，ember-contact 的命中点才显火种。灯盆、纸藤两态归场景。|

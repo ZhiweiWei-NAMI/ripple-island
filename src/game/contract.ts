@@ -133,6 +133,8 @@ export interface Feedback {
   normalCut?:NormalCutStyle;
   /** Origin attribution for skill follow-ups only; not an ordinary damage ID. */
   originCutActionId?:number;
+  /** Wind release wake in logical ticks. Damage is still on the release tick only. */
+  windVisualTicks?:number;
   bladeHilt?:V2&{y:number};
   /** Real intact arena obstacles at the committed player cast; retained by its short-lived ink. */ skillCoverMask?:number;
   /** Actual health removed by a confirmed blade contact. Never emitted on a shield, cover or miss. */ fieldCutDamage?:number;

@@ -3,6 +3,7 @@ import { stampHealth } from './health-receipt.ts';
 import {trackWorldInteraction,trackFieldAward} from './pickup-receipt.ts';
 import {speakAtTrade,closeKeeperSpeech,keeperSpeech,consumeKeeperPage,advanceKeeperSpeech,protectKeeperInput,keeperApproach,type KeeperSpeech} from "./npc-dialogue.ts";
 import {skillRange,skillHalf,skillIntersects,intactMask,clearReach,exposed} from './player-reach.ts';
+import { WIND_VISUAL_TICKS,windStrokeContact } from "./wind-contract.ts";
 import {advanceFieldCast,releaseFieldCast} from '../actors/fieldContactCast.ts';
 import {isMossPractice} from "./moss-field-cut.ts";
 import {foldTouch, PURPLE_FOLD_WALL} from "../islands/world-data/purple-fold-wall.ts";
@@ -1892,18 +1893,25 @@ export class CampaignGame extends MossGame {
     if(!heavy&&!ember){
       shape.originCutActionId=a.id;
       shape.normalCut=s.hero.normalCut;
+      shape.windVisualTicks=WIND_VISUAL_TICKS;
     }
     if(combat)shape.skillCoverMask=mask;
     shape.halfAngle = half;
     const foes = [s.boss, ...(s.adds || [])].filter(
       (b): b is Pawn => !!b && awake(b) && b.y < 0.86,
     );
-    for (const b of foes)
-      if (hit(b, 0.72)) {
-        const u = unit(a.x - b.x, a.z - b.z),
-          p = { x: b.x + u.x * 0.71, z: b.z + u.z * 0.71 };
-        // The footprint stops at the first intact solid, before touching a body behind it.
-        if(combat && ((!heavy&&!ember&&(b.x-a.x)*Math.sin(a.yaw)+(b.z-a.z)*Math.cos(a.yaw)<=0) || !exposed(a,p,mask)))continue;
+    for (const b of foes) {
+        const u=unit(a.x-b.x,a.z-b.z);
+        let p:V2;
+        if(kind==="wind"&&combat){
+          const actual=windStrokeContact(a,a.yaw,b,rad,half,mask);
+          if(!actual)continue;
+          p=actual;
+        }else{
+          if(!hit(b,0.72))continue;
+          p={x:b.x+u.x*.71,z:b.z+u.z*.71};
+          if(combat&&!exposed(a,p,mask))continue;
+        }
         if (
           this.greatBell(b) &&
           bellRimRejects(s.bell, p) &&

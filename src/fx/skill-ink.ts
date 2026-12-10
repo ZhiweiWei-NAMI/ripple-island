@@ -19,37 +19,6 @@ function leaf(b:SkillInk,p:V,x:V,y:V,size:number,nib:string,fold:string,alpha:nu
  const edge=[[0,-.82],[-.21,-.39],[-.73,-.23],[-.48,-.07],[-.78,.26],[-.39,.22],[-.46,.60],[-.20,.43],[0,1.04],[.20,.43],[.46,.60],[.39,.22],[.78,.26],[.48,-.07],[.73,-.23],[.24,-.39]];
  for(let i=0;i<edge.length;i++){const a=edge[i],c=edge[(i+1)%edge.length];b.tri(pt(0,-.24),pt(a[0],a[1]),pt(c[0],c[1]),a[0]<0?fold:nib,alpha)}
 }
-export function windCut(b:SkillInk,origin:P,yaw:number,radius:number,half:number,age:number,low:boolean,visible?:(yaw:number,span:number)=>boolean){
- if(age<0||age>=19||radius<=.01||half<=.01)return;
- // A bent blade with two physical faces, not the whole targeting sector. At impact its
- // leading edge reaches the delivered radius; the travelling white nib and cutaway
- // are *drawn inside* the arc (damage is not deferred until the nib arrives).
- const alpha=peak(age,5.5,19),slide=ease((age+.45)/11),recoil=ease((age-8)/11),n=low?16:24;
- function vane(a01:number,b01:number,band:number,layer:number){
-  const fan=(u:number,h:number)=>{
-   const t=a01+(b01-a01)*u,d=Math.sin(Math.PI*u),wave=Math.sin(Math.PI*t);
-   const angle=yaw+(-1+2*t)*half,rFrac=band===0 ? .57+.43*Math.pow(wave,.61) : .39+.39*Math.pow(d,.77)+.045*t;
-   const crown=(band===0?.235:.115)*Math.pow(d,.8)*(.68+.32*Math.sin((u+.05)*Math.PI));
-   const shoulder=band===0 ? .12+.65*u : .61-.28*u;
-   const w=radius*crown*(1-.54*recoil),r=Math.max(0,radius*rFrac*(1-.047*recoil)-w*h);
-   const y=.052+.145*Math.sin(Math.PI*u)*shoulder+(1-h)*.15*d+.035*band+.10*slide*d;
-   return {p:az(origin,angle,r,y+.002*layer),r,a:angle};
-  };
-  // Outer blue ink, turquoise cardstock and a narrow warm-white bevel; the second
-  // curved fold is shorter, pitched and open at one side. All edges taper to a point.
-  for(let i=0;i<n;i++){
-   const u=i/n,t=(i+1)/n,m=(u+t)*.5,d=Math.sin(Math.PI*m);
-   if(d<.015)continue;
-   const pair=layer===0?[0,1]:layer===1?[.105,.69]:[.13,.28],A=fan(u,pair[0]),B=fan(u,pair[1]),C=fan(t,pair[1]),D=fan(t,pair[0]);
-   if(visible&&(!visible(A.a,A.r)||!visible(D.a,D.r)||!visible(B.a,B.r)||!visible(C.a,C.r)))continue;
-   const sk=band===0?1:.81,ink=layer===0?'#104452':layer===1?(band===0?'#18bfae':'#2ba3a4'):'#fff5c9';
-   if(layer===2 && (band===0?Math.abs(m-(.28+.40*slide))>.27:m>.65))continue;
-   b.quad(A.p,B.p,C.p,D.p,ink,alpha*sk*(layer===2?.98:1));
-  }
- }
- for(let layer=0;layer<3;layer++)vane(.016+.045*slide,.984,0,layer);
- for(let layer=0;layer<3;layer++)vane(.09+.07*slide,.69+.08*slide,1,layer);
-}
 // Triggered only by a landed wind-contact. This crease appears on the contacted
 // character, never just because the release overlaps its screen silhouette.
 export function pluckedCut(b:SkillInk,p:P,cx:V,cy:V,normal:V,age:number,direction:P){
