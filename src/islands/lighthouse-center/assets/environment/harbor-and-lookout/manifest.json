@@ -1,0 +1,37 @@
+{
+  "id": "A093",
+  "code": "E29",
+  "name": "harbor-and-lookout",
+  "titleZh": "港湾与观风台",
+  "island": "lighthouse-center",
+  "owner": "task-47-env-agent",
+  "license": "CC0-1.0",
+  "sourceUrl": "local:src/islands/lighthouse-center/assets/environment/harbor-and-lookout",
+  "states": [
+    "quiet-harbor",
+    "finale-fleet"
+  ],
+  "triangles": 2451,
+  "bones": 0,
+  "materials": 3,
+  "drawCalls": 6,
+  "runtimeBytes": 56434,
+  "boundsMetres": {
+    "widthX": 6.16,
+    "heightY": 3.071,
+    "depthZ": 5.417,
+    "minY": 0,
+    "maxY": 3.071
+  },
+  "clips": [
+    "quiet-harbor-calm",
+    "finale-fleet-breeze"
+  ],
+  "sockets": [
+    "jetty-seaward-berth",
+    "stair-foot-landing",
+    "lookout-bench-rest",
+    "paper-airplane-pickup",
+    "cantilever-glide-launch"
+  ]
+}

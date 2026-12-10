@@ -1,0 +1,66 @@
+{
+  "id": "A094",
+  "code": "E30",
+  "name": "ending-paper-props",
+  "titleZh": "漂流瓶／明信片／纸烟火",
+  "island": "lighthouse-center",
+  "category": "environment",
+  "entry": "./index.ts",
+  "states": [
+    "bottle-and-blank-boat",
+    "postcard-moss-hopper",
+    "finale-fireworks"
+  ],
+  "defaultState": "bottle-and-blank-boat",
+  "triangles": 910,
+  "drawCalls": 7,
+  "directoryBytes": 47608,
+  "boundsMetres": {
+    "widthX": 3.248,
+    "heightY": 2.402,
+    "depthZ": 2.407,
+    "minY": 0,
+    "maxY": 2.402
+  },
+  "palette": {
+    "seaDeep": "#2E7D8F",
+    "seaMid": "#58B4C4",
+    "seaShallow": "#7ECBD6",
+    "paperWhite": "#FAF6EE",
+    "vellumIce": "#D8EDF2",
+    "dockWood": "#B6845B",
+    "bollardWood": "#7A543B",
+    "waxSealBrick": "#C85A48",
+    "saucerGold": "#E9C477",
+    "mossHopperGreen": "#6FA86E",
+    "inkDotEye": "#2A2B2E",
+    "lanternGold": "#FFE49C",
+    "lanternCoral": "#FF9674"
+  },
+  "navigation": {
+    "colliders": [
+      {
+        "id": "dock-corner-subframe",
+        "kind": "box",
+        "center": [
+          0.24,
+          0.115,
+          0.08
+        ],
+        "size": [
+          1.5,
+          0.23,
+          1.04
+        ],
+        "solid": true
+      }
+    ],
+    "anchors": [
+      "drift-bottle-water-pickup",
+      "lemon-teacup-rest",
+      "postcard-moss-hopper-view",
+      "postcard-blank-boat-view",
+      "finale-fireworks-sky-crown"
+    ]
+  }
+}
