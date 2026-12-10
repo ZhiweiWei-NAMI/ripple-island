@@ -1,4 +1,5 @@
 import { observeGroundSprint, SPRINT_CONTACT_SPEED } from "./sprint-observation.ts";
+import { SLAM_STEP_LIMIT, slamFlinchPoint } from "./slam-flinch.ts";
 import { stampHealth } from './health-receipt.ts';
 import {releaseFieldCast} from '../actors/fieldContactCast.ts';
 import {isMossPractice,startMossCut,fieldBlade} from "./moss-field-cut.ts";
@@ -200,7 +201,7 @@ export class MossGame implements Runtime {
   private localCutStep:NormalCutStep=0;
   private cutSeen=new Set<Pawn>();
   private cutCovers=new Set<string>();
-  private cutPush=new WeakMap<Pawn,{x:number;z:number;start:number}>();
+  private cutPush=new WeakMap<Pawn,V2&{start:number;flight?:{action:number;frames:number}}>();
   private bz = 0;
   private groundedTicks = 0;
   private hy = 0;
@@ -696,7 +697,12 @@ export class MossGame implements Runtime {
       if(b.hp<=0)this.defeat(b);
       else {
         const away=unit(b.x-a.x,b.z-a.z),strength=s.journey?.encounter==="field"?.23:.10;
-        this.cutPush.set(b,{x:away.x*strength,z:away.z*strength,start:s.tick});
+        const frames=Math.min(5,RULE.slamImpact-b.phaseT);
+        const flight=b===s.boss&&b.phase==="active"&&b.y>.10&&!!this.jump&&
+          s.cue?.kind==="slam"&&frames>=2 ? {action:b.actionId,frames}:undefined;
+        // One bounded physical pulse per authored leap, not a sum of hit displacements.
+        if(this.cutPush.get(b)?.flight?.action!==b.actionId)
+          this.cutPush.set(b,{x:away.x*strength,z:away.z*strength,start:s.tick,flight});
         if(stopped)this.stagger(b);
         else if(b.phase==="recover"&&b.phaseT>9&&!s.bell)b.phaseT=Math.max(b.phaseT,b.phaseDuration-24);
       }
@@ -825,8 +831,18 @@ export class MossGame implements Runtime {
           y = Math.sin(Math.PI * u) * 1.8,
           xx = this.jump.from.x + (this.jump.to.x - this.jump.from.x) * k,
           zz = this.jump.from.z + (this.jump.to.z - this.jump.from.z) * k;
-        dx = clamp(xx - b.x, -0.26, 0.26);
-        dz = clamp(zz - b.z, -0.26, 0.26);
+        let p={x:xx,z:zz};
+        const cut=this.cutPush.get(b),age=cut?s.tick-cut.start:0;
+        if(cut?.flight?.action===b.actionId&&age>0&&age<cut.flight.frames&&b.phaseT<RULE.slamImpact) {
+          const ahead=clamp((b.phaseT+2)/RULE.slamImpact,0,1),e=ahead*ahead*(3-2*ahead);
+          const rejoin={x:this.jump.from.x+(this.jump.to.x-this.jump.from.x)*e,
+            z:this.jump.from.z+(this.jump.to.z-this.jump.from.z)*e};
+          const fade=(cut.flight.frames-age)/(cut.flight.frames-1);
+          p=slamFlinchPoint(b,p,rejoin,h,isMossPractice(s)&&b.look==="moss-hopper"?.77:bodyGap,
+            {x:cut.x*fade,z:cut.z*fade},this.activeArenaCovers());
+        }
+        dx = clamp(p.x - b.x, -SLAM_STEP_LIMIT, SLAM_STEP_LIMIT);
+        dz = clamp(p.z - b.z, -SLAM_STEP_LIMIT, SLAM_STEP_LIMIT);
         dy = y - b.y - 0.005;
       } else if (
         c &&
