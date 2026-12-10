@@ -1,0 +1,26 @@
+{
+  "schema": "ripple.asset-manifest.v1",
+  "id": "save-transfer",
+  "assetCode": "A118",
+  "uiCode": "U12",
+  "displayName": "存档导入导出",
+  "category": "hud",
+  "owner": "gemini-task-59",
+  "license": "Apache-2.0 (100% original React TSX + CSS + clean SVG vector papercraft HUD; zero embedded fonts or external URLs)",
+  "sourceUrl": "https://github.com/ZhiweiWei-NAMI/ripple-island/tree/main/src/presentation/contrib/save-transfer",
+  "designReferences": [
+    "docs/asset-assignments-65-zh.md#task-59-A118",
+    "docs/webgl-asset-production-zh.md",
+    "docs/integration-contract.md"
+  ],
+  "verificationStatus": "local-chromium-desktop-and-mobile-landscape-audited",
+  "iconPath": "icon.svg",
+  "triangles": 0,
+  "bones": 0,
+  "materials": 0,
+  "iconBytes": 347,
+  "runtimeBytes": 11028,
+  "totalDirectoryBytes": 11485,
+  "clips": [],
+  "sockets": []
+}

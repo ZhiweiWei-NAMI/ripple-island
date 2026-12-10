@@ -1,0 +1,166 @@
+.ri-u11-wardrobe {
+  display: grid;
+  grid-template-columns: 186px 1fr;
+  gap: 12px;
+  max-width: 620px;
+  padding: 12px;
+  background: #f4ecda;
+  border: 2.5px solid #faf6ee;
+  border-radius: 12px;
+  box-shadow: 0 4px 0 #7b6c57, 0 8px 20px rgba(20, 28, 26, 0.25);
+  color: #273430;
+}
+.ri-u11-doll-card {
+  padding: 10px;
+  background: #faf6ee;
+  border: 1.5px solid #cbbca3;
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+}
+.ri-u11-doll-head {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 12px;
+}
+.ri-u11-badge {
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: #dcece6;
+  color: #255a53;
+  font-size: 10px;
+  font-weight: 700;
+}
+.ri-u11-badge.is-try {
+  background: #f7dfc0;
+  color: #8c4819;
+}
+.ri-u11-doll {
+  width: 118px;
+  height: 128px;
+}
+.ri-u11-summary {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.35;
+  color: #4a5954;
+}
+.ri-u11-reset-try {
+  padding: 3px 8px;
+  border-radius: 5px;
+  border: 1px solid #8c6a4a;
+  background: #f3e6cf;
+  font: inherit;
+  font-size: 10.5px;
+  cursor: pointer;
+}
+.ri-u11-catalog {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ri-u11-tabs {
+  display: flex;
+  gap: 6px;
+}
+.ri-u11-tabs button {
+  padding: 5px 11px;
+  border-radius: 7px;
+  border: 1.5px solid #8a7b66;
+  background: #faf6ee;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ri-u11-tabs button[aria-selected="true"] {
+  background: #366965;
+  border-color: #244946;
+  color: #faf6ee;
+}
+.ri-u11-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 7px;
+  max-height: 230px;
+  overflow-y: auto;
+}
+.ri-u11-item {
+  padding: 7px 9px;
+  background: #faf6ee;
+  border: 1.5px solid #cfc1a9;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.ri-u11-item.is-worn {
+  border-color: #3b7872;
+  background: #eef6f3;
+}
+.ri-u11-item.is-trying {
+  border-color: #d48a3b;
+}
+.ri-u11-item-top {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+}
+.ri-u11-item-top svg {
+  width: 28px;
+  height: 28px;
+  flex: 0 0 auto;
+}
+.ri-u11-item-top b {
+  display: block;
+  font-size: 12px;
+}
+.ri-u11-item-top small {
+  font-size: 10px;
+  color: #5e6c67;
+}
+.ri-u11-effect {
+  margin: 0;
+  font-size: 10.5px;
+  color: #4f5e59;
+}
+.ri-u11-item-actions button {
+  width: 100%;
+  padding: 4px 7px;
+  border-radius: 5px;
+  border: 1px solid #5a726c;
+  background: #ebe1ca;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ri-u11-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ri-u11-footer button {
+  padding: 4px 9px;
+  border-radius: 6px;
+  border: 1.5px solid #6b5e4c;
+  background: #faf6ee;
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+@media (max-width: 560px), (max-height: 500px) {
+  .ri-u11-wardrobe {
+    grid-template-columns: 142px 1fr;
+    padding: 8px;
+  }
+  .ri-u11-doll {
+    width: 92px;
+    height: 100px;
+  }
+}
