@@ -1,0 +1,38 @@
+{
+  "schema": "ripple.asset-manifest.v1",
+  "id": "steps-water",
+  "assetCode": "A120",
+  "audioCode": "A02",
+  "displayName": "浅水步",
+  "category": "audio",
+  "subCategory": "sfx",
+  "owner": "gemini-task-60",
+  "license": "Apache-2.0 (100% original procedural synthesis + FFmpeg libmp3lame inline MP3; zero external audio or WAV)",
+  "sourceUrl": "https://github.com/ZhiweiWei-NAMI/ripple-island/tree/main/src/content/shared/audio/steps-water",
+  "designReferences": [
+    "docs/asset-assignments-65-zh.md#task-60-A120",
+    "docs/webgl-asset-production-zh.md",
+    "src/fx/audio.ts",
+    "src/fx/music-inline.ts"
+  ],
+  "verificationStatus": "local-ffprobe-pcm-and-tsc-audited-awaiting-dario-game-html-integration",
+  "triangles": 0,
+  "bones": 0,
+  "materials": 0,
+  "audioFormat": "audio/mpeg (inline base64 MP3 + editable TS PCM synth)",
+  "sampleRate": 22050,
+  "channels": 1,
+  "bitrate": "48k",
+  "durationSec": 1.02,
+  "loop": false,
+  "rawMp3Bytes": 6810,
+  "decodedPeak": 0.7766,
+  "decodedRms": 0.134,
+  "sprites": [
+    "wade_left",
+    "wade_right",
+    "ripple_settle"
+  ],
+  "runtimeBytes": 17206,
+  "totalDirectoryBytes": 17806
+}

@@ -1,0 +1,51 @@
+{
+  "schema": "ripple.audio-asset.v1",
+  "id": "steps-land",
+  "assetCode": "A119",
+  "audioCode": "A01",
+  "displayName": "陆地脚步",
+  "category": "sfx",
+  "format": "audio/mpeg",
+  "sampleRate": 22050,
+  "channels": 1,
+  "bitrate": "48k",
+  "durationSec": 0.88,
+  "loop": false,
+  "gestureGated": true,
+  "eagerAudioContext": false,
+  "triggers": [
+    "hero.footstep:land",
+    "surface:moss|stone|wood"
+  ],
+  "sprites": {
+    "moss_soft": [
+      0,
+      240
+    ],
+    "stone_step": [
+      300,
+      240
+    ],
+    "wood_dock": [
+      600,
+      260
+    ]
+  },
+  "synthesisParameters": {
+    "baseFreqsHz": [
+      128,
+      215,
+      152
+    ],
+    "edgeFreqsHz": [
+      420,
+      1180,
+      340
+    ],
+    "decaysSec": [
+      0.045,
+      0.024,
+      0.055
+    ]
+  }
+}
