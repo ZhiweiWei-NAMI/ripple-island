@@ -334,6 +334,9 @@ export class MossGame implements Runtime {
     const s = this.state;
     this.body.dispose();
     s.epoch++;
+    // A timed notice belongs to the world that issued it, not the next diary or layer.
+    this.message = "";
+    this.messageUntil = 0;
     this.cutAction=-1;
     this.cutConfirmed=false;this.localCutStep=0;
     this.cutSeen.clear();this.cutCovers.clear();this.cutPush=new WeakMap();

@@ -1,9 +1,9 @@
 import {Vector2,Vector3,Raycaster,Mesh,type Camera,type Scene,type Object3D} from 'three';
 import type {GameState} from '../game/contract.ts';
-import {TALKERS,keeperSpeech,type KeeperSpeech} from '../game/npc-dialogue.ts';
+import {TALKERS,keeperSpeech,type OpenKeeperSpeech} from '../game/npc-dialogue.ts';
 import {outer} from '../game/campaign-types.ts';
 import {siteOf} from '../islands/world.ts';
-export type ScreenSpeaker={line:KeeperSpeech|null;anchor:Object3D;epoch:number;name:string;asset:string;tint:string;prompt:boolean;reachable:boolean;x:number;y:number;w:number;h:number};
+export type ScreenSpeaker={line:OpenKeeperSpeech|null;anchor:Object3D;epoch:number;name:string;asset:string;tint:string;prompt:boolean;reachable:boolean;x:number;y:number;w:number;h:number};
 type Observer={show:(e:ScreenSpeaker|null)=>void;follows:(anchor:Object3D,epoch:number)=>boolean};
 const listeners=new WeakMap<GameState,Set<Observer>>();
 export function watchSpeaker(s:GameState,show:Observer['show'],follows:Observer['follows']){

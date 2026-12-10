@@ -2,6 +2,8 @@ import {useLayoutEffect,useRef,type PointerEvent} from 'react';
 import type {GameState} from '../game/contract';
 import {closeKeeperSpeech,keeperGlyphCount,keeperSpeech,requestKeeperPage,KEEPER_RECOVERY_TICKS} from '../game/npc-dialogue';
 import {watchSpeaker,type ScreenSpeaker} from './npc-sight';
+import {KeeperEmote,showKeeperStamp} from './KeeperEmote';
+import {keeperStampTrack} from './keeper-emote';
 import {useThumbTap} from './two-thumb-menu';
 import type {Modality} from './pointers';
 import {keycap,padcap} from './bindings';
@@ -72,6 +74,7 @@ function followExit(e:ScreenHead,old:Place,{w,h}:Size,blocks:Box[],pad:number):P
 type InkNotice=(s:GameState,line:NonNullable<ReturnType<typeof keeperSpeech>>,shown:number)=>void;
 export function NpcBubble({s,interact,input,onInk}:{s:GameState;interact:()=>void;input:Modality;onInk?:InkNotice}){
  const ref=useRef<HTMLElement>(null),ready=useRef<HTMLButtonElement>(null),turn=useRef<HTMLButtonElement>(null),close=useRef<HTMLButtonElement>(null);
+ const emote=useRef<HTMLSpanElement>(null);
  const tap=useThumbTap(input);
  // The ink, × and arrow are three disjoint regions of the printed sheet.
  // Mobile browsers can nominate a nearby button even on pointerdown and
@@ -118,12 +121,23 @@ export function NpcBubble({s,interact,input,onInk}:{s:GameState;interact:()=>voi
  };
  useLayoutEffect(()=>{
   const el=ref.current,mark=ready.current,advance=turn.current,exit=close.current;if(!el||!mark||!advance||!exit)return;
+  const stamp=emote.current;if(!stamp)return;
+  const cue=keeperStampTrack(),stopCue=(line?:ScreenSpeaker['line'])=>{cue.stop(line);if(!stamp.hidden)stamp.hidden=true;};
   const name=el.querySelector('.ri-npc-name')!,line=el.querySelector('.ri-npc-ink')!,rest=el.querySelector('.ri-npc-veiled')!,ann=el.querySelector('.ri-npc-announcement')!,count=el.querySelector('.ri-npc-step')!,verb=el.querySelector('.ri-npc-turn-label')!;
   let id=-1,pg=-1,glyphs=-1,full:Size={w:0,h:0},compact:Size|null=null,blocks:Box[]=[],last=-99,lastW=0,lastH=0,layout='',fadingAt=-1,wasTouch=false,rewardPhase='';
   let speaker:SpeakerToken|null=null,pose:Place|null=null;
   const shape=()=>{const r=el.getBoundingClientRect();return {w:r.width||el.offsetWidth,h:r.height||el.offsetHeight};};
   const stage=el.closest('.pf-stage');
-  const hide=()=>{el.hidden=true;presses.current.clear();id=-1;pg=-1;glyphs=-1;fadingAt=-1;layout='';speaker=pose=null;};
+  const print=[el.querySelector('.ri-npc-card')!,el.querySelector('.ri-npc-label')!,advance,exit],tail=el.querySelector('.ri-npc-tail')!;
+  // The printed sheet can be partway through its entrance, not at the wrapper's
+  // ideal bounds. Only the short live gesture reads these physical rectangles.
+  const stampObstacles=():[Box,Box]=>{
+   const origin=stage?.getBoundingClientRect(),dx=origin?.left??0,dy=origin?.top??0;
+   const read=(n:Element)=>{const b=n.getBoundingClientRect();return {l:b.left-dx,r:b.right-dx,t:b.top-dy,b:b.bottom-dy};};
+   const bs=print.map(read);return [{l:Math.min(...bs.map(b=>b.l)),r:Math.max(...bs.map(b=>b.r)),
+    t:Math.min(...bs.map(b=>b.t)),b:Math.max(...bs.map(b=>b.b))},read(tail)];
+  };
+  const hide=()=>{stopCue();el.hidden=true;presses.current.clear();id=-1;pg=-1;glyphs=-1;fadingAt=-1;layout='';speaker=pose=null;};
   const fade=()=>{if(el.hidden)return;if(s.paused||s.hero.hp<=0||!s.playing||s.journey?.region!=='land'){hide();return;}
    if(fadingAt<0){fadingAt=s.tick;el.dataset.phase='leaving';exit.disabled=advance.disabled=true;}
    if(s.tick-fadingAt>=KEEPER_RECOVERY_TICKS)hide();
@@ -138,10 +152,11 @@ export function NpcBubble({s,interact,input,onInk}:{s:GameState;interact:()=>voi
   const matches=(anchor:ScreenSpeaker['anchor'],epoch:number)=>speaker!==null&&speaker.anchor===anchor&&speaker.epoch===epoch&&!el.hidden;
   const stop=watchSpeaker(s,e=>{
    // Don't freeze a ghost paper when the rig, scene or unobstructed anchor vanishes.
-   if(!e){hide();mark.hidden=true;return;}
+   if(!e){stopCue(keeperSpeech(s));hide();mark.hidden=true;return;}
    const l=e.line;
    let newPage=false;
    if(!l){
+    stopCue();
     if(matches(e.anchor,e.epoch))fade();else hide();
     mark.hidden=!el.hidden||!e.prompt;
     if(!mark.hidden){mark.style.transform='translate3d('+Math.round(e.x-22)+'px,'+Math.round(e.y-48)+'px,0)';
@@ -226,7 +241,10 @@ export function NpcBubble({s,interact,input,onInk}:{s:GameState;interact:()=>voi
       for(const x of [e.x-w*.38,...xs])tryPlace(x,y,below,Math.abs(e.x-w*.38-x)*.27);
     }
    }
-   place({x:Math.round(best.x),y:Math.round(best.y),below:best.below,fit,headX:e.x,headY:e.y},w);
+   const x=Math.round(best.x),y=Math.round(best.y);
+   place({x,y,below:best.below,fit,headX:e.x,headY:e.y},w);
+   const p=cue.sample(s,e,blocks,stampObstacles);
+   if(p)showKeeperStamp(stamp,p);else if(!stamp.hidden)stamp.hidden=true;
   },matches);
   return()=>{stop();closeKeeperSpeech(s);};
  },[s,onInk]);
@@ -252,5 +270,6 @@ export function NpcBubble({s,interact,input,onInk}:{s:GameState;interact:()=>voi
     </button></footer>
    </div><i className="ri-npc-tail" aria-hidden="true"/>
   </aside>
+  <KeeperEmote host={emote}/>
  </>;
 }

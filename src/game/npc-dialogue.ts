@@ -1,7 +1,7 @@
 import type {GameState,V2} from './contract.ts';
 import type {Cmd,Frame} from './simulation.ts';
 import type {OuterId} from './campaign-types.ts';
-import {keeperStory, type KeeperContact} from './keeper-stories.ts';
+import {keeperStoryBeat, type KeeperContact, type KeeperEmotion} from './keeper-stories.ts';
 import {walkable,type WorldSite} from '../islands/world.ts';
 
 /** There are five actual merchants. A rest point, landmark or decoration is not a sixth trader. */
@@ -21,7 +21,8 @@ export type KeeperSpeech = {
  id:number;epoch:number;island:OuterId;name:string;asset:string;tint:string;mark:string;text:string;until:number;
  site:V2;speaker:V2;openedAt:number;pageAt:number;page:number;pages:Page[];revealed:boolean;
 };
-type Session={epoch:number;line:KeeperSpeech|null;guardUntil:number;heldMask:number;requestedPage:number};
+export type OpenKeeperSpeech = KeeperSpeech & {readonly emotion:KeeperEmotion};
+type Session={epoch:number;line:OpenKeeperSpeech|null;guardUntil:number;heldMask:number;requestedPage:number};
 const sessions=new WeakMap<GameState,Session>();let serial=0;
 function session(s:GameState,make=false){
  const old=sessions.get(s);if(old?.epoch===s.epoch)return old;
@@ -45,9 +46,9 @@ export function keeperApproach(s:GameState,id:OuterId,site:WorldSite){
 }
 const lifetime=(text:string)=>Math.min(498,Math.max(310,120+[...text].length*8));
 export function speakAtTrade(s:GameState,id:OuterId,site:V2,item:string|null,step:number,contact:KeeperContact){
- const a=TALKERS[id],script=keeperStory(id,item,step,contact),text=script.join(' ');
+ const a=TALKERS[id],{pages:script,emotion}=keeperStoryBeat(id,item,step,contact),text=script.join(' ');
  const pages=script.map(text=>({text,glyphs:[...text]}));
- const line:KeeperSpeech={id:++serial,epoch:s.epoch,island:id,name:a.name,asset:a.asset,tint:a.tint,mark:a.mark,text,
+ const line:OpenKeeperSpeech={emotion,id:++serial,epoch:s.epoch,island:id,name:a.name,asset:a.asset,tint:a.tint,mark:a.mark,text,
   until:s.tick+lifetime(text),site:{x:site.x,z:site.z},speaker:keeperStand(id,site),
   openedAt:s.tick,pageAt:s.tick,page:0,pages,revealed:false};
  session(s,true)!.line=line;return line;

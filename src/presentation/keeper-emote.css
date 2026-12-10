@@ -1,0 +1,8 @@
+/* Decorative impression at the real head, never the interactive approach !. */
+.ri-keeper-emote{position:absolute;left:0;top:0;z-index:6;display:block;width:30px;height:30px;line-height:0;user-select:none;pointer-events:none!important}
+.ri-keeper-emote[hidden]{display:none!important}
+.ri-keeper-emote *{pointer-events:none!important}
+.ri-keeper-emote svg{display:block;width:30px;height:30px;overflow:hidden;transform-origin:50% 78%;transform:translateY(var(--stamp-lift,0)) rotate(var(--stamp-angle,0deg)) scale(var(--stamp-scale,1));opacity:var(--stamp-alpha,1)}
+.ri-keeper-emote [data-cut]{display:none}
+.ri-keeper-emote[data-emotion=hello] [data-cut=hello],.ri-keeper-emote[data-emotion=request] [data-cut=request],.ri-keeper-emote[data-emotion=thanks] [data-cut=thanks],.ri-keeper-emote[data-emotion=chat] [data-cut=chat]{display:inline}
+@media(prefers-reduced-motion:reduce){.ri-keeper-emote svg{transform:none;opacity:1}}

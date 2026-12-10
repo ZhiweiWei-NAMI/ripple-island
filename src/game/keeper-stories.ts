@@ -97,27 +97,36 @@ const done: Record<OuterId,Pages> = {
   'wind-lantern': ['我给纸翼留了半指空隙。','你听，风从那儿过，灯就不吱呀叫了。'],
 };
 
-export function keeperStory(id: OuterId, item: string|null, step: number, contact: KeeperContact): Pages {
+export type KeeperEmotion = 'hello' | 'request' | 'thanks' | 'chat';
+type Beat = {emotion:KeeperEmotion; pages:Pages};
+const beat = (emotion:KeeperEmotion,pages:Pages):Beat => ({emotion,pages});
+
+/** Choose the gesture and script on the same branch at the accepted opening.
+ * A handoff wins even if this is also an introduction. A partial log never
+ * turns an unknown prior acquaintance into a first meeting. */
+export function keeperStoryBeat(id: OuterId, item: string|null, step: number, contact: KeeperContact): Beat {
   if (item !== null) {
-    if (id === 'morning-moss' && step === TRADES.length) return [
+    if (id === 'morning-moss' && step === TRADES.length) return beat('thanks', [
       '呀，我的午睡眼罩！这道歪针脚，我一摸就认得。',
       `低头，让我把「${item}」系在你的伞扣上。`,
-    ];
+    ]);
     const handoff = give[id](item);
-    if (id === 'morning-moss' || contact !== 'first') return handoff;
+    if (id === 'morning-moss' || contact !== 'first') return beat('thanks', handoff);
     // The fox normally uses a third page for directions. Keep that destination
     // alongside the actual item when the introduction needs the first page.
-    if (id === 'red-maple') return [meet[id], handoff[0], `拿，「${item}」！风灯岛的学徒会修。`];
-    return [meet[id], handoff[0], handoff[1]];
+    if (id === 'red-maple') return beat('thanks', [meet[id], handoff[0], `拿，「${item}」！风灯岛的学徒会修。`]);
+    return beat('thanks', [meet[id], handoff[0], handoff[1]]);
   }
   if (id === 'morning-moss') {
     // With a real exchange, step 0 or 5 here always returns an item.
-    if (step >= TRADES.length) return done[id];
-    return sewingTable[step-1] ?? ['借我一点光，针眼儿太小啦。','好了，线头穿过去了。'];
+    if (step >= TRADES.length) return beat('chat', done[id]);
+    return beat('chat', sewingTable[step-1] ?? ['借我一点光，针眼儿太小啦。','好了，线头穿过去了。']);
   }
-  if (step > OUTER.indexOf(id)) return done[id];
+  if (step > OUTER.indexOf(id)) return beat('chat', done[id]);
   const [neutral, clue] = need[id], next = detour[id]?.[step];
   // An untracked older visit is neither a first time nor a remembered reunion.
   const greeting = contact === 'first' ? meet[id] : contact === 'repeat' ? askAgain[id] : neutral;
-  return next ? [greeting, clue, next] : [greeting, clue];
+  return beat(contact === 'first' ? 'hello' : 'request', next ? [greeting, clue, next] : [greeting, clue]);
 }
+
+export function keeperStory(...args:Parameters<typeof keeperStoryBeat>):Pages {return keeperStoryBeat(...args).pages;}
