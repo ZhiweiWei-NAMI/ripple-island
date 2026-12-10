@@ -1,11 +1,10 @@
 {
-  "schema": "ripple.webgl-prop-asset.v1",
+  "schema": "ripple.environment-asset.v1",
   "id": "ebb-tide-path",
-  "assetCode": "A081",
-  "elementCode": "E17",
-  "displayName": "回潮浅滩通路",
+  "code": "A081-E17",
+  "displayName": "月贝回潮浅滩通路",
   "island": "moon-shell",
-  "category": "environment-mechanism",
+  "category": "environment",
   "coordinateSystem": {
     "up": "+Y",
     "forward": "+Z",
@@ -15,169 +14,109 @@
   },
   "palette": {
     "paperWhiteEdge": "#FAF6EE",
-    "drySandGold": "#F5D090",
-    "drySandWarm": "#E8BD73",
-    "wetSandAmber": "#D7A257",
-    "deepSeaTeal": "#2E7D8F",
-    "deepSeaShade": "#226373",
-    "shallowTurquoise": "#58B4C4",
-    "shallowTurquoiseShade": "#459EAE",
-    "tideFoamWhite": "#FAF6EE",
-    "tideFoamTint": "#E4F3F5",
-    "reefGreyPurple": "#8F838E",
-    "reefDarkPurple": "#746875",
-    "mooringWood": "#B8804A",
-    "mooringRope": "#EAD5AC",
-    "starfishCoral": "#E47158",
+    "reefGreyGreen": "#8F9B8E",
+    "reefMossShade": "#6C786D",
+    "warmSandRock": "#C9B894",
+    "warmSandBeach": "#E6C687",
+    "warmSandShade": "#A79470",
+    "barrierRockLight": "#9A919B",
+    "barrierRockShade": "#78707B",
+    "lagoonDeep": "#4AA8B8",
+    "lagoonShallow": "#78CBD6",
+    "foamCream": "#FAF6EE",
+    "coralWhite": "#FAF6EE",
+    "coralCreamShade": "#E7DDD0",
+    "starfishOrange": "#DF6D51",
+    "starfishShade": "#BE5138",
+    "gaugePillarStone": "#867B68",
+    "gaugePillarLight": "#A59882",
+    "buoyCyan": "#78CBD6",
+    "buoyLuminous": "#CDE0CE",
     "telegraphRim": "#FF8826",
-    "hitFlashTint": "#FFFDF7"
+    "hitFlashTint": "#FFFDF8"
   },
   "proportions": {
-    "totalSpanX": 4.4,
-    "totalDepthZ": 2.36,
-    "seaBedThickness": 0.03,
-    "bankTopY": 0.34,
-    "bankStepY": 0.19,
-    "causewayWetY": 0.115,
-    "causewayDryY": 0.176,
-    "steppingStoneTopY": 0.206,
-    "lowTideWaterY": 0.068,
-    "midTideWaterY": 0.156,
-    "highTideWaterY": 0.242,
-    "lowTideRetreatZ": 0.34,
-    "highTideAdvanceZ": -0.36,
-    "passableMaxTideLevel": 0.45,
-    "foamBreathAmpZ": 0.024,
-    "foamBreathAmpY": 0.004,
-    "foamBreathHz": 0.42
+    "footprintWidth": 3.16,
+    "footprintDepth": 2.76,
+    "steppingStoneCount": 7,
+    "highTideWaterY": 0.238,
+    "ebbTideWaterY": 0.052,
+    "passableThresholdProgress": 0.85,
+    "gaugePillarHeight": 0.88,
+    "buoyHighY": 0.68,
+    "buoyLowY": 0.37,
+    "paperEdgeThickness": 0.016,
+    "corridorWidth": 0.56
   },
   "bones": [
-    {
-      "name": "root",
-      "parent": null,
-      "position": [
-        0.0,
-        0.0,
-        0.0
-      ]
-    },
-    {
-      "name": "causeway_base",
-      "parent": "root",
-      "position": [
-        0.0,
-        0.0,
-        0.0
-      ]
-    },
-    {
-      "name": "tide_hub",
-      "parent": "root",
-      "position": [
-        0.0,
-        0.068,
-        0.0
-      ]
-    },
-    {
-      "name": "tide_sheet_north",
-      "parent": "tide_hub",
-      "position": [
-        0.0,
-        0.0,
-        -0.36
-      ]
-    },
-    {
-      "name": "foam_lace_north",
-      "parent": "tide_sheet_north",
-      "position": [
-        0.0,
-        0.008,
-        0.0
-      ]
-    },
-    {
-      "name": "tide_sheet_south",
-      "parent": "tide_hub",
-      "position": [
-        0.0,
-        0.003,
-        0.36
-      ]
-    },
-    {
-      "name": "foam_lace_south",
-      "parent": "tide_sheet_south",
-      "position": [
-        0.0,
-        0.008,
-        0.0
-      ]
-    }
+    { "name": "root_ground", "parent": null, "position": [0.0, 0.0, 0.0] },
+    { "name": "reef_bed", "parent": "root_ground", "position": [0.0, 0.0, 0.0] },
+    { "name": "tide_water", "parent": "root_ground", "position": [0.0, 0.238, 0.0] },
+    { "name": "foam_shore_arc", "parent": "tide_water", "position": [-0.12, 0.008, -0.18] },
+    { "name": "foam_reef_ring", "parent": "tide_water", "position": [0.12, 0.011, 0.14] },
+    { "name": "coral_branch", "parent": "reef_bed", "position": [0.54, 0.15, 0.24] },
+    { "name": "coral_tubes", "parent": "reef_bed", "position": [-0.94, 0.255, -0.8] },
+    { "name": "starfish", "parent": "reef_bed", "position": [0.06, 0.086, 0.22] },
+    { "name": "gauge_pillar", "parent": "reef_bed", "position": [0.48, 0.0, -0.92] },
+    { "name": "tide_buoy", "parent": "gauge_pillar", "position": [0.0, 0.68, 0.0] }
   ],
   "sockets": {
     "ground": {
-      "bone": "root",
-      "offset": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "purpose": "浅滩海峡机关世界地面基准锚点（y = 0.000m）"
+      "bone": "root_ground",
+      "offset": [0.0, 0.0, 0.0],
+      "purpose": "浅滩通路世界地面基准锚点"
     },
-    "bankStart": {
-      "bone": "causeway_base",
-      "offset": [
-        -1.72,
-        0.34,
-        0.06
-      ],
-      "purpose": "西侧高于高潮线的干燥蜜金沙岩起点岸台落脚锚点"
+    "shoreEntry": {
+      "bone": "reef_bed",
+      "offset": [-0.24, 0.27, -1.04],
+      "purpose": "岸侧干地入口锚点"
     },
-    "causewayMid": {
-      "bone": "causeway_base",
-      "offset": [
-        0.02,
-        0.206,
-        0.04
-      ],
-      "purpose": "浅滩中段折线沙脊核心灰紫踏石中心挂点"
+    "reefExit": {
+      "bone": "reef_bed",
+      "offset": [0.24, 0.28, 1.08],
+      "purpose": "外礁干地出口锚点"
     },
-    "bankEnd": {
-      "bone": "causeway_base",
-      "offset": [
-        1.72,
-        0.34,
-        -0.06
-      ],
-      "purpose": "东侧高于高潮线的干燥蜜金沙岩终点岸台落脚锚点"
+    "midPathCenter": {
+      "bone": "reef_bed",
+      "offset": [-0.88, 0.146, 0.28],
+      "purpose": "弧形第4块中段踏脚石中心锚点"
     },
-    "tideFoamEdge": {
-      "bone": "foam_lace_south",
-      "offset": [
-        0.0,
-        0.016,
-        -0.18
-      ],
-      "purpose": "前侧动态波浪暖纸白潮沫花边前沿特效与音效参考挂点"
+    "waterSurface": {
+      "bone": "tide_water",
+      "offset": [-0.15, 0.0, 0.08],
+      "purpose": "潮汐水面涟漪与浅水脚步特效挂点"
+    },
+    "tideBuoyMark": {
+      "bone": "tide_buoy",
+      "offset": [0.0, 0.03, 0.11],
+      "purpose": "岸侧潮位标尺青白浮标指示挂点"
+    },
+    "starfishPocket": {
+      "bone": "starfish",
+      "offset": [0.0, 0.03, 0.0],
+      "purpose": "浅湾折纸海星生态细节挂点"
     }
   },
   "states": {
-    "low-tide": {
-      "tideLevel": 0.0,
+    "high-tide-submerged": {
+      "passable": false,
+      "waterLevelY": 0.238,
+      "buoyY": 0.68,
+      "foamShoreScale": 1.02,
+      "foamReefScale": 1.03,
+      "waveBobAmp": 0.011,
+      "waveHz": 0.42,
+      "emissiveIntensity": 0.24
+    },
+    "ebb-tide-exposed": {
       "passable": true,
-      "description": "退潮通路：浅海绿松石纸层与暖白潮沫花边退落至沙洲两侧低位，完整显露干燥蜜金沙脊与灰紫踏石"
-    },
-    "mid-tide": {
-      "tideLevel": 0.5,
-      "passable": false,
-      "description": "半潮临界：海水漫过下层琥珀湿沙裙边并环绕主踏石，通路进入涨潮阻断临界态"
-    },
-    "high-tide": {
-      "tideLevel": 1.0,
-      "passable": false,
-      "description": "涨潮封路：南北浅海纸层与白色泡沫浪边抬升合拢淹没中段沙脊与低踏石，仅首尾高岸台与最高孤礁露顶"
+      "waterLevelY": 0.052,
+      "buoyY": 0.37,
+      "foamShoreScale": 0.92,
+      "foamReefScale": 0.9,
+      "waveBobAmp": 0.006,
+      "waveHz": 0.3,
+      "emissiveIntensity": 0.6
     }
   }
 }

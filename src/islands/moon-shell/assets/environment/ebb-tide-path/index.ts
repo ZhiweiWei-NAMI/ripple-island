@@ -1,12 +1,13 @@
 export {
   EbbTidePathProp,
   createEbbTidePathProp,
-  type DeepPartial,
+  type EbbTideFootCollider,
   type EbbTideNavigationProxy,
   type EbbTidePathAssetSpec,
   type EbbTidePathBoneName,
   type EbbTidePathSocketName,
-  type EbbTideStateName,
+  type EbbTidePathState,
+  type EbbTideWalkableCorridor,
   type PropBudgetStats,
   type SurfaceFeedbackState
 } from './EbbTidePathProp';

@@ -1,43 +1,48 @@
 {
   "schema": "ripple.asset-manifest.v1",
   "id": "ebb-tide-path",
-  "assetCode": "A081",
-  "elementCode": "E17",
-  "taskNumber": "41",
-  "displayName": "回潮浅滩通路",
+  "code": "A081-E17",
+  "displayName": "月贝回潮浅滩通路",
   "island": "moon-shell",
-  "category": "environment-mechanism",
-  "owner": "gemini-collaborator",
-  "license": "Apache-2.0 (100% original procedural TypeScript/Three.js papercraft geometry and tidal kinematics; zero external textures, meshes, or reference pixels embedded)",
-  "sourceUrl": "src/islands/moon-shell/assets/environment/ebb-tide-path",
+  "category": "environment",
+  "owner": "gemini-task-41",
+  "license": "Apache-2.0 (100% original procedural TypeScript/Three.js papercraft SkinnedMesh geometry; zero external textures, meshes, or reference pixels embedded)",
+  "sourceUrl": "https://github.com/ZhiweiWei-NAMI/ripple-island/tree/main/src/islands/moon-shell/assets/environment/ebb-tide-path",
   "designReferences": [
     "docs/asset-assignments-65-zh.md#task-41-A081",
     "docs/visual-production-spec-v2.1-zh.md",
-    "docs/webgl-contract.md",
+    "docs/webgl-asset-production-zh.md",
     "docs/world-plans/moon-shell.design.json#wet-pocket",
-    "assets/concept/05-six-location-studies.png (top-center Moon-Shell Island layered honey-gold sandbars, turquoise sea cutouts, scalloped white foam rims & stepping stones; palette/silhouette study only)"
+    "src/scene/CampaignScene.tsx#StateMechanism-moon-shell",
+    "assets/concept/05-six-location-studies.png (top-center Moon Shell reef stepping-stone lagoon study only; not embedded)"
   ],
-  "verificationStatus": "local-webgl2-headless-rendered-and-audited-awaiting-integration",
-  "triangles": 691,
-  "bones": 7,
-  "materials": 2,
-  "meshes": 5,
-  "drawCalls": 10,
-  "runtimeBytes": 19005,
+  "verificationStatus": "verified-single-skinnedmesh-headless-webgl2-renders-and-navigation-proxy",
+  "triangles": 920,
+  "bones": 10,
+  "materials": 3,
+  "meshes": 1,
+  "drawCalls": 3,
+  "runtimeBytes": 24968,
   "states": [
-    "low-tide",
-    "mid-tide",
-    "high-tide"
+    "high-tide-submerged",
+    "ebb-tide-exposed"
+  ],
+  "clips": [
+    "high-tide-submerged",
+    "ebb-tide-exposed",
+    "tide-transition"
   ],
   "sockets": [
     "ground",
-    "bankStart",
-    "causewayMid",
-    "bankEnd",
-    "tideFoamEdge"
+    "shoreEntry",
+    "reefExit",
+    "midPathCenter",
+    "waterSurface",
+    "tideBuoyMark",
+    "starfishPocket"
   ],
   "boundaryNotes": {
-    "mechanism": "7-bone Moon-Shell tidal shoal causeway prop with elevated dry honey-gold sandstone end banks (y=0.34m, grey-purple corner guard reefs & wooden mooring bollards), two-tier zigzag sandbar spine (y=0.115m/0.176m), 7 flat grey-purple stepping stones + coral starfish, deep-sea teal base bed (y=0.000m), and opposing North/South shallow turquoise sea cutout sheets + scalloped warm-white foam lace driven by setTideState('low-tide'|'mid-tide'|'high-tide'), setTideLevel(0..1), and update(dtSec).",
-    "navigationSeparation": "Read-only getNavigationProxy() exposes passable boolean (true when tideLevel <= 0.45, false when submerged at mid/high tide), waterSurfaceY, clearanceAboveWaterMeters, and local corridor waypoints without mutating external ECS/physics state or embedding damage triggers."
+    "motion": "Single-SkinnedMesh 10-bone Moon Shell tidal reef causeway featuring an arc of 7 height-staggered grey-green (#8F9B8E) and warm sand (#C9B894) polygonal stepping stones grounded firmly to the seabed, two-tone turquoise tidal water (#4AA8B8 / #78CBD6) with #FAF6EE cardstock shoreline/reef foam ribbons, white branching and tubular paper corals, a 5-armed #DF6D51 origami starfish, and a shoreward tide-scale sandstone pillar with a sliding cyan-white buoy.",
+    "navigationRule": "Strictly enforces moon-shell.design.json content rule: floating water/foam sheets are never treated as walkable dry floor; high-tide-submerged physically submerges middle low stepping stones beneath the water plane (passable: false), while ebb-tide-exposed lowers the tide and buoy to expose the full 7-stone dry causeway (passable: true)."
   }
 }
