@@ -302,8 +302,8 @@ export function PaperPresentation({
   useLayoutEffect(()=>{
     if(!m||!playing)return;
     const state=m.game.state;
-    // An imported ready diary, an old notification, and simply passing the
-    // location are all silent. A newly committed world interaction may open.
+    // Do not replay a restored flag or an old notification. The live world supplies
+    // a new opening for a real walk-in or an explicit E/tap at the bottle.
     let seen=livePostcardOpening(state)?.id??0;
     return listenSimulationBatch(()=>{
       const e=livePostcardOpening(state);

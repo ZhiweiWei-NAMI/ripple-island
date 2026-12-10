@@ -126,6 +126,8 @@ type TwinBrain = {
   rest: number;
   leg: number;
 };
+const POSTCARD_SITE = siteOf("lighthouse-center", "postcard")!;
+const POSTCARD_REARM_RADIUS = 1.30;
 const HEAVY_READY_TICKS=23;
 const CRACKED_CRAB_RECOVERY=150;
 
@@ -140,6 +142,8 @@ export class CampaignGame extends MossGame {
     age: number;
     yaw: number;
   } | null = null;
+  // A local visit latch, never a diary field. null means this floor has not been sampled.
+  private postApproachArmed: boolean | null = null;
   private attackHeld = 0;
   private dashHeld = 0;
   private charged = false;
@@ -252,6 +256,7 @@ export class CampaignGame extends MossGame {
   private resetMoves() {
     this.departedFromDeck = false;
     delete this.state.deckReturn;
+    this.postApproachArmed = null;
     this.chimeEcho=null;
     this.windPending = this.heavy = null;
     this.charged = this.chargePaused = this.heavyNeedsRelease = false;
@@ -1059,6 +1064,7 @@ export class CampaignGame extends MossGame {
         if (j.ending === "unlit")
           this.say("漂流瓶里有张空白明信片。等灯塔亮了再打开。");
         else if (j.ending === "lit") {
+          this.postApproachArmed = false; // Cancel may reopen by hand, not by hovering on the rim.
           mark(j, "postcard-open");
           stampPostcardOpening(s);
           this.say("明信片已经摊开：在手记里选苔跳怪或折纸船。");
@@ -2355,6 +2361,16 @@ export class CampaignGame extends MossGame {
       e.radius = aim.radius;
     }
     const ep = s.epoch, fromCharge=h.phase==="charge";
+    const atPost = j.island === "lighthouse-center" && j.region === "land" && j.travel === "foot" &&
+      !j.transition && j.keys.length === 5 && j.ending === "lit" && j.flags.includes("beacon-lit") &&
+      !j.flags.includes("postcard-sent");
+    // Compare the endpoints of this physics step, never two snapshots separated by a load or menu.
+    const postFrom = atPost ? len(h, POSTCARD_SITE) : null;
+    if (postFrom !== null) {
+      if (postFrom >= POSTCARD_REARM_RADIUS) this.postApproachArmed = true;
+      else if (this.postApproachArmed === null)
+        this.postApproachArmed = postFrom > POSTCARD_SITE.reach && !j.flags.includes("postcard-open");
+    }
     super.step(f);
     if (ep !== s.epoch) return;
     // Stamina may legitimately cross the floor on the base step's regeneration
@@ -2381,6 +2397,11 @@ export class CampaignGame extends MossGame {
         ? this.readyAim()
         : null;
     this.syncCtx();
+    if (this.postApproachArmed && postFrom !== null && postFrom > POSTCARD_SITE.reach &&
+        s.context?.id === POSTCARD_SITE.id && h.grounded && h.phase === "walk") {
+      // Same site interaction as E/tap. Only the player's subsequent choice can send the card.
+      this.interact();
+    }
   }
   diary(): Diary {
     const s = this.state,
