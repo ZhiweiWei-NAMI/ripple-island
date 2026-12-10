@@ -1,0 +1,114 @@
+/* One small field status plate, with an inset desktop tea tag or a thumb-size
+   lower notch. The existing place label, meter ink, task row and top-right
+   controls keep their roles and their original color and layout rules. */
+.pf-stage .pf-overlay .pf-vitals[data-avoid] {
+  --vitals-paper: #fff6ddf5;
+  background: var(--vitals-paper);
+}
+.pf-stage .q-desktop .pf-vitals {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 8px;
+  width: clamp(211px, 22vw, 280px);
+}
+.q-desktop .pf-vitals > .pf-place { grid-column: 1; grid-row: 1; }
+.q-desktop .pf-vitals > .pf-hp { grid-column: 1; grid-row: 2; }
+.q-desktop .pf-vitals > .pf-sp { grid-column: 1; grid-row: 3; }
+.pf-stage .pf-vitals > .pf-tea {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #ac9f75;
+  border-radius: 9px 11px 9px 10px;
+  min-height: 44px;
+  min-width: 88px;
+  padding: 2px 5px;
+  color: #4e422c;
+  background: #f6ebcc;
+  box-shadow: inset 0 -1px 0 #d9c694;
+  touch-action: none;
+}
+.pf-stage .q-desktop .pf-vitals > .pf-tea {
+  grid-area: 1 / 2 / 4 / 3;
+  align-self: center;
+  gap: 1px;
+}
+.pf-stage .q-desktop .pf-vitals > .pf-tea:hover:not([aria-disabled="true"]) { background: #f4e4b5; }
+.pf-stage .pf-vitals > .pf-tea:focus-visible {
+  outline: 2px solid #71502a;
+  outline-offset: 2px;
+}
+.pf-stage .pf-tea .pf-tea-readout {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+.pf-stage .pf-tea-readout small { font-size: 10px; font-weight: 720; }
+.pf-stage .pf-vitals .pf-tea .pf-tea-count {
+  padding: 0 3px;
+  border: 0;
+  background: #efe0b7;
+  color: #4d3922;
+  border-radius: 5px;
+  font: 750 12px/1.3 ui-rounded, "PingFang SC", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.pf-stage .pf-tea .pf-tea-cups {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 2px;
+}
+.pf-stage .pf-tea-cups > svg { width: 18px; height: 19px; }
+.pf-cup-shell, .pf-cup-handle {
+  fill: none;
+  stroke: #704d2b;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  stroke-width: 1.35;
+}
+.pf-cup-shell { fill: #eac273; }
+.pf-cup-rim { fill: none; stroke: #704d2b; stroke-width: 1.05; stroke-linecap: round; }
+.pf-cup-fold { fill: #c28347; }
+[data-tea-cup="empty"] :is(.pf-cup-shell,.pf-cup-handle) {
+  fill: none;
+  stroke: #71654e;
+  stroke-dasharray: 1.8 1.7;
+}
+.pf-stage .pf-vitals .pf-tea[data-tea="0"] .pf-tea-count { color: #5c533b; background: #eee5ca; }
+
+.pf-stage .q-touch .pf-vitals > .pf-tea {
+  position: absolute;
+  left: -1px;
+  top: min(calc(var(--strip) - 1px), calc(100% - 2px));
+  width: 103px;
+  height: 44px;
+  flex-direction: row-reverse;
+  justify-content: space-between;
+  padding: 0 7px 5px;
+  border: 0;
+  border-radius: 4px 2px 11px 10px;
+  background: transparent;
+  box-shadow: none;
+  isolation: isolate;
+}
+.pf-stage .q-touch .pf-vitals > .pf-tea::before {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset: 0 0 5px;
+  background: var(--vitals-paper);
+  border: 1px solid #b4b395;
+  border-top: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 -2px 0 #e5d7ad, 0 2px 0 #48645457;
+  z-index: -1;
+}
+.pf-stage .q-touch .pf-tea small { display: none; }
+/* Same spare slot on the left, shifted only the width gained by the capacity
+   glyphs. The task and all three top-right controls are untouched. */
+.pf-stage .q-touch .pf-tools .pf-money { left: calc(var(--L) + 108px); }
