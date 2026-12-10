@@ -37,6 +37,17 @@
 .pf-cover-gallery .pf-cover-lead {
   text-align: center;
 }
+/* Keep the real clickable box large after leaving the illustrated opener.
+   The underlined guide still has a lighter visual weight than the main action. */
+.pf-stage .pf-cover .pf-cover-lead > :is(.pf-primary, .pf-small-link),
+.pf-stage .pf-sheet:has(> .pf-guide) > .pf-primary,
+.pf-stage .pf-sheet:has(> .pf-guide) .pf-skill-guide > summary {
+  min-block-size: 44px;
+  min-inline-size: 44px;
+}
+.pf-stage .pf-sheet:has(> .pf-guide) .pf-skill-guide > summary {
+  padding-block: 12px;
+}
 .pf-cover-gallery .pf-cover-lead h1 {
   white-space: nowrap;
   font-size: clamp(30px, 4.7vw, 49px);
