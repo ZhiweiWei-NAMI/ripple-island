@@ -7,6 +7,7 @@ import {useEffect,useMemo} from 'react';
 import {useFrame,useThree} from '@react-three/fiber';
 import {bellPaper} from './bell-paper';
 import {chargeInk,releaseFraction,warningInkGLSL} from './warning-rim';
+import {authoredWarningStrike,guideTip,warningGuideGLSL} from './warning-guide';
 import {rollerPaper,rollerContact} from './roll-paper';
 import * as T from 'three';
 import {ARCHIPELAGO,groundHeight,signedLand} from '../islands/world';
@@ -22,14 +23,15 @@ const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
 const tint=new Map<string,T.Color>();function rgb(s:string){let v=tint.get(s);if(!v){v=new T.Color(s);tint.set(s,v)}return v}
 const colorDark='#374c49',cream='#fff1d4',ivory='#f3ead2',brass='#efa45d',teal='#aad3c9';
 const VX=`varying vec2 vXZ;void main(){vec4 wp=modelMatrix*vec4(position,1.);vXZ=wp.xz; gl_Position=projectionMatrix*viewMatrix*wp;}`;
-const FK=`varying vec2 vXZ;uniform vec2 uFoot,uDir,uSideSlope;uniform vec4 uCharge;uniform float uRadius,uDisc,uActive,uSafeX,uRay,uLaunch;
+const FK=`varying vec2 vXZ;uniform vec2 uFoot,uDir,uSideSlope;uniform vec4 uCharge;uniform float uRadius,uDisc,uActive,uSafeX,uRay,uLaunch,uGuide,uArrived;
 ${warningInkGLSL}
+${warningGuideGLSL}
 void main(){vec2 rel=vXZ-uFoot;float len=length(rel), fw=dot(rel,uDir),side=dot(rel,vec2(uDir.y,-uDir.x));
  float d=len-uRadius;if(uDisc<.5)d=max(d,abs(side)*uSideSlope.x-fw*uSideSlope.y);d=max(d,uSafeX-vXZ.x);
  // Antialias only on the inside: no paint lies in the nominal safe area.
  float aa=clamp(fwidth(d)*.86,.004,.022);if(d>=0.)discard;
  float clip=1.-smoothstep(-aa,0.,d);
- float travel=uRadius*uCharge.x,front=warningFront(len,travel,aa);
+ float travel=uGuide,front=warningGuide(len,travel,aa,0.);
  float flood=1.-smoothstep(travel-.032,travel+.032,len);
  float hatch=abs(fract((fw+side*.62)*2.65)-.5);
  // Launch-only sectors forecast travel; hatching can never read as a disk of
@@ -53,18 +55,26 @@ void main(){vec2 rel=vXZ-uFoot;float len=length(rel), fw=dot(rel,uDir),side=dot(
  col=mix(col,mix(brick,vec3(1.,.93,.78),.72*uCharge.z*(1.-uActive)),edge);
  col=mix(col,vec3(.96,.410,.088),key*.65);
  alpha=max(alpha,max(.74*under,max(.94*edge,.43*key)));
+ // A single copper stitch joins the fixed seam at the first actual release.
+ // This is not a third ivory pre-attack pulse and stays inside the same footprint.
+ if(uArrived>.5){
+  float arrive=warningTurnover(len,uGuide,aa);
+  col=mix(col,vec3(1.,.445,.102),arrive*.88);alpha=max(alpha,.82*arrive);
+ }
  gl_FragColor=vec4(col,clamp(alpha,0.,1.)*clip);
  #include <colorspace_fragment>
 }`;
 function floorGauge(){const outline=WORLD.arena.outline,shape=new T.Shape();outline.forEach(([x,z],i)=>i?shape.lineTo(x,-z):shape.moveTo(x,-z));shape.closePath();const geo=new T.ShapeGeometry(shape);geo.rotateX(-Math.PI/2);
- const mat=new T.ShaderMaterial({name:'Moss · true amber ground footprint',uniforms:{uFoot:{value:new T.Vector2()},uSafeX:{value:FIELD.arenaSafeX},uRay:{value:0},uLaunch:{value:0},uDir:{value:new T.Vector2()},uSideSlope:{value:new T.Vector2()},uCharge:{value:new T.Vector4()},uRadius:{value:1},uHalf:{value:1},uDisc:{value:1},uProgress:{value:0},uActive:{value:0}},vertexShader:VX,fragmentShader:FK,transparent:true,depthTest:true,depthWrite:false,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2,toneMapped:false});const mesh=new T.Mesh(geo,mat);mesh.name='fx.physical-ground-forewarning';mesh.position.y=YF;mesh.visible=false;mesh.renderOrder=2;
+ const mat=new T.ShaderMaterial({name:'Moss · true amber ground footprint',uniforms:{uFoot:{value:new T.Vector2()},uSafeX:{value:FIELD.arenaSafeX},uRay:{value:0},uLaunch:{value:0},uGuide:{value:0},uArrived:{value:0},uDir:{value:new T.Vector2()},uSideSlope:{value:new T.Vector2()},uCharge:{value:new T.Vector4()},uRadius:{value:1},uHalf:{value:1},uDisc:{value:1},uProgress:{value:0},uActive:{value:0}},vertexShader:VX,fragmentShader:FK,transparent:true,depthTest:true,depthWrite:false,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2,toneMapped:false});const mesh=new T.Mesh(geo,mat);mesh.name='fx.physical-ground-forewarning';mesh.position.y=YF;mesh.visible=false;mesh.renderOrder=2;
  let windId=-1,windSpan=0;
- return {mesh,draw(q:CombatCue|null,active:boolean,ray:number,launch=false,foe?:NonNullable<Runtime['state']['boss']>,first=0,calm=false){
+ return {mesh,draw(q:CombatCue|null,active:boolean,ray:number,launch=false,foe?:NonNullable<Runtime['state']['boss']>,first=0,calm=false,arrived=false){
    mesh.visible=!!q;if(!q){windId=-1;windSpan=0;return}if(!foe)return;
    const u=mat.uniforms,disc=q.kind==='slam',c=disc?q.target:q.origin;
    if(foe.phase==='windup'){windId=foe.actionId;windSpan=foe.phaseDuration}
    else if(foe.actionId!==windId+1)windSpan=0;
-   const p=foe.phase==='windup'?releaseFraction(foe.phaseT,windSpan+first):windSpan?releaseFraction(windSpan+foe.phaseT,windSpan+first):1;
+   const span=windSpan+first,shown=foe.phase==='windup'?foe.phaseT:windSpan+foe.phaseT;
+   const p=arrived||active?1:!windSpan?0:releaseFraction(Math.min(shown,span-1),span);
+   u.uArrived.value=arrived?1:0;u.uGuide.value=guideTip(p,0,q.radius,arrived,.027);
    u.uFoot.value.set(c.x,c.z);u.uDir.value.set(Math.sin(q.yaw),Math.cos(q.yaw));u.uSideSlope.value.set(Math.cos(q.halfAngle),Math.sin(q.halfAngle));u.uRadius.value=Math.max(.01,q.radius);u.uHalf.value=q.halfAngle;u.uDisc.value=disc?1:0;u.uActive.value=active?1:0;u.uLaunch.value=launch?1:0;u.uRay.value=ray;u.uProgress.value=cl(q.progress);chargeInk(p,calm,u.uCharge.value);
  },dispose(){geo.dispose();mat.dispose()}};}
 
@@ -168,13 +178,24 @@ function createSystem(deviceLow:boolean){let low=deviceLow;const calm=typeof mat
    // completely different live windows, even in the same captured scene.
    if(!foe||!cue||cue.lane||s.mode!=='arena'||foe.hp<=0||foe.phase!=='windup'&&foe.phase!=='active'){gauge.draw(null,false,20);return null;}
    const first=cue.activeFirst??(cue.kind==='slam'?RULE.slamImpact:RULE.sweepFirst),last=cue.activeLast??(cue.kind==='slam'?RULE.slamImpact:RULE.sweepLast),action=foe.phase==='active',tt=foe.phaseT;
-   if(action&&tt>last){gauge.draw(null,false,20);return null;}const hot=action&&tt>=first&&tt<=last,yd=cue.sweepDirection;
+   const floorStrike=cue.kind==='slam',landing=action&&floorStrike&&tt>=first;
+   const hitAt=landing?authoredWarningStrike(s.events,t-(tt-first),s.epoch,'slam',cue.target):-1;
+   const landed=hitAt===t;
+   // A primary slam may reach its nominal active slot before its feet are down.
+   // Only the actual landing consumes this disk. A missed landing never paints a
+   // false impact; unused forecasts disappear with the committed actor or cue.
+   if(action&&(floorStrike
+     ? landing&&!landed&&(hitAt>=0||foe.grounded&&foe.y<.07)
+     : tt>last)){gauge.draw(null,false,20);return null;}
+   const hot=floorStrike?landed:action&&tt>=first&&tt<=last,arrived=floorStrike?landed:hot&&tt===first,yd=cue.sweepDirection;
    const ray=hot&&cue.kind==='sweep'&&yd!==undefined&&last>first?yd*(2*cl((tt-first)/(last-first))-1)*cue.halfAngle:20;
    // Secondary launchers publish a cone of possible shots, not area damage.
    const launchOnly=foe===extra&&cue.kind==='sweep'&&foe.look!=='scissor-crab';
-   gauge.draw(cue,hot,ray,launchOnly,foe,first,!!calm?.matches);return cue;
+   gauge.draw(cue,hot,ray,launchOnly,foe,first,!!calm?.matches,arrived);return cue;
   }
-  bronze.draw(s.mode==='arena'&&boss?.id==='great-bell'&&boss.hp>0?s.bell:null,!!calm?.matches);
+  const bell=s.mode==='arena'&&boss?.id==='great-bell'&&boss.hp>0?s.bell:null;
+  const rung=!!bell&&bell.phase==='wave'&&bell.age===1&&authoredWarningStrike(s.events,t,s.epoch,'bell-ring',bell.origin)===t;
+  bronze.draw(bell,!!calm?.matches,rung);
   const lane=s.addCues?.[0];const rc=extra?.id==='moss-roller'&&extra.hp>0&&s.mode==='arena'&&lane?.lane&&
     (extra.phase==='windup'||extra.phase==='active'&&extra.phaseT>=(lane.activeFirst??0)&&extra.phaseT<=(lane.activeLast??extra.phaseDuration))?lane:null;
   roller.draw(rc?.lane,extra?.phase==='active',rc?.yaw,rc?.progress);

@@ -1,6 +1,8 @@
 import * as T from 'three';
 import {chargeInk,releaseFraction,warningInkGLSL} from './warning-rim';
 import {FIELD,type BellMeasure} from '../game/contract';
+import {BELL} from '../game/bell';
+import {guideTip,warningGuideGLSL} from './warning-guide';
 
 /* Purple Main only. Exact moving annular sector, never a disk or a recycled generic
  * wedge. The actual pinched sector is used by the solver, including its physical ends.
@@ -9,8 +11,9 @@ const vs=`varying vec2 vWorld;void main(){vec4 wp=modelMatrix*vec4(position,1.);
 const fs=`varying vec2 vWorld;
 uniform vec2 uFoot,uQuiet,uNotchSide;
 uniform vec4 uCharge;
-uniform float uInner,uOuter,uCenter,uHalf,uWave,uSafe;
+uniform float uInner,uOuter,uCenter,uHalf,uWave,uSafe,uGuide,uArrived;
 ${warningInkGLSL}
+${warningGuideGLSL}
 void main(){
  vec2 q=vWorld-uFoot;float r=length(q),fw=dot(q,uQuiet),sd=dot(q,vec2(uQuiet.y,-uQuiet.x));
  // Positive is the *open* rear wedge. Keep both ends straight and capped.
@@ -27,7 +30,7 @@ void main(){
    float outerInk=(1.-smoothstep(.032,.050+px,abs(r-uOuter+.050)))*dotted;
    float innerInk=(1.-smoothstep(.016,.029+px,abs(r-uInner-.030)))*(.48+.52*dotted);
    float end=(1.-smoothstep(.014,.033+px,abs(quiet+.026)))*smoothstep(uInner+.02,uInner+.11,r);
-   float approach=warningFront(r-uInner,(uOuter-uInner)*uCharge.x,px);
+   float approach=warningGuide(r,uGuide,px,uInner);
    float comb=(1.-smoothstep(.075,.155,abs(fract((r+.29*sd)*2.05)-.5)));
    // Read the leading wick even between two dark comb teeth. It has its
    // own little opacity, so it never vanishes on the dark floor mid-travel.
@@ -38,7 +41,11 @@ void main(){
    c=mix(c,mix(vec3(.99,.445,.120),vec3(1.,.93,.78),.72*uCharge.z),outerLip);
    alpha=max(max(comb*uCharge.y,leading*(.24+.48*uCharge.y)),max(.73*outerInk,max(.93*outerLip,max(.58*innerInk,.64*end))))*tube*sector;
  }else{
-   float band=abs(r-uCenter)-uHalf;if(band>=0.)discard;
+   // The clock's arrival stitch is deliberately sparse and amber; it is
+   // not the moving purple-bronze damaging band, which starts at uCenter.
+   float arrive=uArrived*warningTurnover(r,uGuide,px)*(1.-smoothstep(uOuter-px,uOuter,r));
+   float band=abs(r-uCenter)-uHalf;
+   if(band>=0.&&arrive<=0.)discard;
    float inside=(1.-smoothstep(-px,0.,band))*sector;
    float edge=1.-smoothstep(.01,.055,abs(band+.018));
    float leading=1.-smoothstep(.008,.060,abs(r-uCenter-uHalf+.036));
@@ -47,17 +54,26 @@ void main(){
    c=mix(vec3(.45,.176,.066),vec3(.82,.355,.082),step(uCenter-.004,r));
    c=mix(c,vec3(.252,.086,.038),max(edge,tail));c=mix(c,vec3(.98,.611,.224),max(leading,cap));
    alpha=inside*(.41+.54*max(max(leading,tail),cap));
+   if(arrive>0.){
+    float knit=.70+.30*smoothstep(.18,.40,fract((fw+sd*.747)*2.04));
+    c=mix(c,vec3(1.,.453,.107),arrive);alpha=max(alpha,.86*knit*arrive*sector);
+   }
  }
  if(alpha<.012)discard;gl_FragColor=vec4(c,alpha);
  #include <colorspace_fragment>
 }`;
 export function bellPaper(arenaMesh:T.Mesh){
- const mat=new T.ShaderMaterial({name:'Purple Bell · planted bronze & empty quiet notch',uniforms:{uFoot:{value:new T.Vector2()},uQuiet:{value:new T.Vector2()},uNotchSide:{value:new T.Vector2()},uCharge:{value:new T.Vector4()},uInner:{value:.59},uOuter:{value:3.84},uCenter:{value:0},uHalf:{value:.13},uNotch:{value:.91},uAge:{value:0},uWave:{value:0},uSafe:{value:FIELD.arenaSafeX}},vertexShader:vs,fragmentShader:fs,transparent:true,depthTest:true,depthWrite:false,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2,toneMapped:false});
+ const mat=new T.ShaderMaterial({name:'Purple Bell · planted bronze & empty quiet notch',uniforms:{uFoot:{value:new T.Vector2()},uQuiet:{value:new T.Vector2()},uNotchSide:{value:new T.Vector2()},uCharge:{value:new T.Vector4()},uInner:{value:.59},uOuter:{value:3.84},uCenter:{value:0},uHalf:{value:.13},uNotch:{value:.91},uAge:{value:0},uWave:{value:0},uGuide:{value:0},uArrived:{value:0},uSafe:{value:FIELD.arenaSafeX}},vertexShader:vs,fragmentShader:fs,transparent:true,depthTest:true,depthWrite:false,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2,toneMapped:false});
  const mesh=new T.Mesh(arenaMesh.geometry,mat);mesh.position.y=arenaMesh.position.y+.001;mesh.renderOrder=arenaMesh.renderOrder;mesh.visible=false;mesh.name='fx.great-bell-actual-moving-paper-band';
- return {mesh,draw(m:BellMeasure|null|undefined,calm=false){
+ return {mesh,draw(m:BellMeasure|null|undefined,calm=false,rung=false){
   const wave=!!m&&m.phase==='wave'&&m.age>=1&&m.age<=m.duration&&m.radius>0;
-  mesh.visible=!!m&&(m.phase==='windup'||wave);
+  const bridge=!!m&&m.phase==='wave'&&m.age===0;
+  mesh.visible=!!m&&(m.phase==='windup'||bridge||wave);
   if(!m||!mesh.visible)return;
-  const u=mat.uniforms,p=wave?1:releaseFraction(m.age,m.duration+1);
+  // On the committed transition BELL.wave replaces the phase's old duration.
+  // The still-silent age-zero frame is still short of the forecast boundary.
+  const u=mat.uniforms,p=wave?1:bridge?releaseFraction(BELL.tell,BELL.tell+1):releaseFraction(m.age,m.duration+1);
+  u.uArrived.value=wave&&rung?1:0;
+  u.uGuide.value=guideTip(p,m.innerRadius,m.outerRadius,wave&&rung,.028);
   u.uFoot.value.set(m.origin.x,m.origin.z);u.uQuiet.value.set(Math.sin(m.quietYaw),Math.cos(m.quietYaw));u.uNotchSide.value.set(Math.sin(m.quietHalf),Math.cos(m.quietHalf));u.uInner.value=m.innerRadius;u.uOuter.value=m.outerRadius;u.uHalf.value=m.halfWidth;u.uNotch.value=m.quietHalf;u.uCenter.value=m.radius;u.uAge.value=Math.min(1,m.age/Math.max(1,m.duration));u.uWave.value=wave?1:0;chargeInk(p,calm,u.uCharge.value);
  },dispose(){mat.dispose()}};}

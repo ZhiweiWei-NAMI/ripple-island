@@ -15,7 +15,10 @@ export function chargeInk(p:number,calm:boolean,out:{set:(a:number,b:number,c:nu
   // instead of taking useful timing away or flashing the whole ground.
   const cycle=late<.5?late*2:(late-.5)*2;
   const rim=calm?smooth(late*2.1):smooth(2*Math.min(cycle,1-cycle));
-  out.set(p,.10+.58*folded,rim,folded);
+  // Deposit the dark pigment earlier than the opaque paper layer. Tying them
+  // made the first quarter visibly brighten olive, wet sand and violet stone.
+  const blank=1-ink01(p/.90),b2=blank*blank;
+  out.set(p,.10+.58*folded,rim,1-b2*b2*blank);
 }
 
 /** Linear pigments; no postprocess or additive bloom. Shape clip belongs to the
@@ -23,8 +26,5 @@ export function chargeInk(p:number,calm:boolean,out:{set:(a:number,b:number,c:nu
 export const warningInkGLSL=/* glsl */`
 vec3 warningPigment(float deep) {
   return mix(vec3(1.,.561,.239),vec3(.480,.026,.043),deep);
-}
-float warningFront(float at,float traveled,float px) {
-  return (1.-smoothstep(.022,.062+px,abs(at-traveled)))*smoothstep(0.,.13,traveled);
 }
 `;
