@@ -3,6 +3,7 @@ import {chargeInk,releaseFraction,warningInkGLSL} from './warning-rim';
 import {FIELD,type BellMeasure} from '../game/contract';
 import {BELL} from '../game/bell';
 import {guideTip,warningGuideGLSL} from './warning-guide';
+import {bellForecastBounds} from './bell-route';
 
 /* Purple Main only. Exact moving annular sector, never a disk or a recycled generic
  * wedge. The actual pinched sector is used by the solver, including its physical ends.
@@ -73,7 +74,8 @@ export function bellPaper(arenaMesh:T.Mesh){
   // On the committed transition BELL.wave replaces the phase's old duration.
   // The still-silent age-zero frame is still short of the forecast boundary.
   const u=mat.uniforms,p=wave?1:bridge?releaseFraction(BELL.tell,BELL.tell+1):releaseFraction(m.age,m.duration+1);
+  const route=bellForecastBounds(m);
   u.uArrived.value=wave&&rung?1:0;
-  u.uGuide.value=guideTip(p,m.innerRadius,m.outerRadius,wave&&rung,.028);
-  u.uFoot.value.set(m.origin.x,m.origin.z);u.uQuiet.value.set(Math.sin(m.quietYaw),Math.cos(m.quietYaw));u.uNotchSide.value.set(Math.sin(m.quietHalf),Math.cos(m.quietHalf));u.uInner.value=m.innerRadius;u.uOuter.value=m.outerRadius;u.uHalf.value=m.halfWidth;u.uNotch.value=m.quietHalf;u.uCenter.value=m.radius;u.uAge.value=Math.min(1,m.age/Math.max(1,m.duration));u.uWave.value=wave?1:0;chargeInk(p,calm,u.uCharge.value);
+  u.uGuide.value=guideTip(p,route.inner,route.outer,wave&&rung,.028);
+  u.uFoot.value.set(m.origin.x,m.origin.z);u.uQuiet.value.set(Math.sin(m.quietYaw),Math.cos(m.quietYaw));u.uNotchSide.value.set(Math.sin(m.quietHalf),Math.cos(m.quietHalf));u.uInner.value=route.inner;u.uOuter.value=route.outer;u.uHalf.value=m.halfWidth;u.uNotch.value=m.quietHalf;u.uCenter.value=m.radius;u.uAge.value=Math.min(1,m.age/Math.max(1,m.duration));u.uWave.value=wave?1:0;chargeInk(p,calm,u.uCharge.value);
  },dispose(){mat.dispose()}};}

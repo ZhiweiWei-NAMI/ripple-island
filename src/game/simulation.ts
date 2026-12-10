@@ -1,6 +1,7 @@
 import { observeGroundSprint, SPRINT_CONTACT_SPEED } from "./sprint-observation.ts";
 import { SLAM_STEP_LIMIT, slamFlinchPoint } from "./slam-flinch.ts";
 import { stampHealth } from './health-receipt.ts';
+import { sweepFootprintDistanceSquared } from "./sweep-footprint.ts";
 import {releaseFieldCast} from '../actors/fieldContactCast.ts';
 import {isMossPractice,startMossCut,fieldBlade} from "./moss-field-cut.ts";
 import { ordinaryContacts } from "./ordinary-cut.ts";
@@ -858,7 +859,11 @@ export class MossGame implements Runtime {
         if (
           d <= c.distance + WORLD.metrics.heroRadius &&
           Math.abs(delta(c.yaw, yaw)) <= c.halfAngle + margin &&
-          Math.abs(delta(a, yaw)) < 0.28 + margin
+          Math.abs(delta(a, yaw)) < 0.28 + margin &&
+          // Only the named Wind main boss: the existing timed blade still
+          // decides when it sweeps, but cannot hit beyond the finite paper fan.
+          (b.id!=="sea-lantern" || s.journey?.encounter!=="boss" ||
+            sweepFootprintDistanceSquared(c,h)<=WORLD.metrics.heroRadius**2+1e-10)
         )
           this.wound(b, c);
       }
