@@ -3,10 +3,12 @@ import {ITEMS,type CampaignCommand,type ItemSlot,type Journey} from "../game/cam
 import {InventoryGlyph} from "./item-symbol";
 import {EquipmentIcon} from "./equipment";
 import {GearComparison} from "./GearComparison";
+import {EquipInk,EquipReadout} from "./PackEquipOutcome";
+import {packGearKey,type PackEquipReceipt} from "./pack-success-model";
 import {gearComparison,gearLabels,gearSlots} from "./gear-comparison-model";
 
 type Command=(op:CampaignCommand,id?:string|number,slot?:ItemSlot)=>boolean;
-export function GearWorkshop({j,call}:{j:Journey;call:Command}) {
+export function GearWorkshop({j,call,change}:{j:Journey;call:Command;change?:PackEquipReceipt|null}) {
  const [slot,setSlot]=useState<ItemSlot>("weapon"),[chosen,setChosen]=useState<number|null>(null);
  const index=chosen??Math.max(0,j.equipment[slot]),d=gearComparison(j,slot,index),m=d.materials;
  return <div className="gear-workshop pf-satchel">
@@ -17,6 +19,7 @@ export function GearWorkshop({j,call}:{j:Journey;call:Command}) {
    <div className="gear-catalog" aria-label={gearLabels[slot]+"目录"}>{ITEMS[slot].map((name,i)=>{
     const own=j.owned[slot].includes(i),worn=j.equipment[slot]===i;return <button type="button" className="gear-option" key={i}
       data-item={slot+"-"+i} aria-pressed={i===index} onClick={()=>setChosen(i)}>
+      {change?.key===packGearKey(slot,i)&&<EquipInk key={change.id} receipt={change}/>}
       <EquipmentIcon slot={slot} index={i}/><span><b>{name}</b><small>{worn?"佩戴中":own?"已拥有":"查看取得条件"}</small></span>
     </button>;
    })}</div>
@@ -32,6 +35,7 @@ export function GearWorkshop({j,call}:{j:Journey;call:Command}) {
      </div>)}
     </div>}
     {!d.owned&&!m&&<p className="gear-note">{slot==="charm"&&index===5?"完成五岛换物后回晨苔岛交给阿壳，不在制作台消耗材料。":"随旅途取得，无制作配方。"}</p>}
+    {change?.slot===slot&&<EquipReadout receipt={change}/>}
     <div className="gear-actions">
      {d.owned?
       <button type="button" data-gear-action="equip" disabled={d.isWorn} onClick={()=>call(slot==="hat"?"hat":"equip",index,slot)}>

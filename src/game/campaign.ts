@@ -1099,7 +1099,12 @@ export class CampaignGame extends MossGame {
     ) {
       const k = name === "hat" ? "hat" : slot;
       if (k && (j.owned[k].includes(value) || (k === "hat" && value === -1))) {
+        const before=j.equipment[k];
         j.equipment[k] = value;
+        if (before!==value) {
+          const h=this.state.hero;
+          this.emit("equip-change","hero","hero",h,h.y).equipment={slot:k,before,after:value};
+        }
         ok = true;
       }
     } else if (

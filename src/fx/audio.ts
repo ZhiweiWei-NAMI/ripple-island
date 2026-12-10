@@ -42,8 +42,8 @@ export function score(mode:'approach'|'arena'){
  }
  return {channels:[L,R],sampleRate:FS};
 }
-type Voice='npc_talk'|'clapper-load'|'swing'|'hit'|'parry'|'block'|'interrupt'|'hurt'|'slam'|'dodge'|'claim'|'warn'|'wind'|'breeze'|'tide'|'reflect'|'pearl'|'strain'|'heavy'|'shell'|'ember'|'wick'|'unfold'|'settle'|'updraft'|'bell-lo'|'bell-hi'|'bronze-stop'|'stump-snap'|'slate-knock'|ChimeVoice|BladeNib;
-const lengths:Record<Voice,number>={npc_talk:.226,'clapper-load':clapperSeconds,swing:.183,hit:.139,parry:.285,block:.139,interrupt:.236,hurt:.150,slam:.307,dodge:.143,claim:.440,warn:.202,wind:.290,breeze:.152,tide:.35,reflect:.19,pearl:.21,strain:.15,heavy:.32,shell:.27,ember:.35,wick:.19,unfold:.31,settle:.20,updraft:.31,'bell-lo':.60,'bell-hi':.51,'bronze-stop':.205,'stump-snap':.228,'slate-knock':.146,...blades,'site-low':CHIMES['site-low'].seconds,'site-mid':CHIMES['site-mid'].seconds,'site-high':CHIMES['site-high'].seconds};
+type Voice='ui_equip'|'npc_talk'|'clapper-load'|'swing'|'hit'|'parry'|'block'|'interrupt'|'hurt'|'slam'|'dodge'|'claim'|'warn'|'wind'|'breeze'|'tide'|'reflect'|'pearl'|'strain'|'heavy'|'shell'|'ember'|'wick'|'unfold'|'settle'|'updraft'|'bell-lo'|'bell-hi'|'bronze-stop'|'stump-snap'|'slate-knock'|ChimeVoice|BladeNib;
+const lengths:Record<Voice,number>={ui_equip:.246,npc_talk:.226,'clapper-load':clapperSeconds,swing:.183,hit:.139,parry:.285,block:.139,interrupt:.236,hurt:.150,slam:.307,dodge:.143,claim:.440,warn:.202,wind:.290,breeze:.152,tide:.35,reflect:.19,pearl:.21,strain:.15,heavy:.32,shell:.27,ember:.35,wick:.19,unfold:.31,settle:.20,updraft:.31,'bell-lo':.60,'bell-hi':.51,'bronze-stop':.205,'stump-snap':.228,'slate-knock':.146,...blades,'site-low':CHIMES['site-low'].seconds,'site-mid':CHIMES['site-mid'].seconds,'site-high':CHIMES['site-high'].seconds};
 export function voice(kind:Voice){if(kind==='clapper-load')return copperLoad(SFX_FS);if(kind==='blade-wood'||kind==='blade-stone')return cutTap(kind,SFX_FS);if(isSiteChime(kind))return makeSiteChime(kind,SFX_FS);const n=Math.ceil(SFX_FS*lengths[kind]),a=new Float32Array(n),r=rng((kind.charCodeAt(0)<<14)^(kind.length*96117));let low=0,mid=0,hi=0,ph=0;const env=(t:number,d:number,atk=.0012)=>t<0?0:(1-Math.exp(-t/atk))*Math.exp(-t/d);const tone=(t:number,f:number,d:number,atk=.001)=>t<0?0:Math.sin(TAU*f*t)*env(t,d,atk);
  for(let i=0;i<n;i++){const t=i/SFX_FS,x=r()*2-1;low+=.10*(x-low);mid+=.37*(x-mid);hi+=.73*(x-hi);let v=0;
   switch(kind){case 'swing':{const u=clamp((t-.051)/.125),edge=Math.sin(Math.PI*u)**1.7;ph+=TAU*(1570+1880*Math.sin(Math.PI*u))/SFX_FS;v=.145*(hi-low)*edge+.026*Math.sin(ph)*edge+.033*(mid-low)*env(t,.008);break}
@@ -72,6 +72,13 @@ export function voice(kind:Voice){if(kind==='clapper-load')return copperLoad(SFX
    case 'stump-snap':v=.39*(mid-low)*env(t,.012,.0011)+.31*tone(t,96,.061,.0018)+.14*tone(t,158,.038)+.18*(hi-mid)*env(t-.018,.014,.0017)+.075*(mid-low)*env(t-.043,.037);break;
    case 'slate-knock':v=.32*(hi-mid)*env(t,.0047,.0007)+.23*tone(t,219,.035,.001)+.17*tone(t,647,.018,.0015)+.084*tone(t-.009,828,.026,.0016);break;
    case 'bronze-stop':{const f=347;v=.24*(hi-low)*env(t,.006,.0005)+.23*tone(t,f,.049)+.14*tone(t,f*2.71,.036)+.053*tone(t-.009,f*4.22,.027);break;}
+   case 'ui_equip':{
+    // A paper clasp followed by a small resolved chime. One clip, not a hit or loot sound.
+    const a=t-.006,b=t-.066;
+    v=.055*(mid-low)*env(a,.011,.0016)+.152*tone(a,659.25,.033,.003)
+      +.055*tone(a,1318.5,.021,.003)+.128*tone(b,987.77,.052,.006)
+      +.036*tone(b,1975.54,.026,.004);break;
+   }
    case 'npc_talk':{
     // Brief paper/reed syllables, not speech or a battle stinger. Each new page plays
     // this original soft three-note cue once; text reveal and closing are silent.
@@ -96,13 +103,13 @@ export function createFieldAudio(){let open=false,dead=false,muted=false,epoch=-
  });
 
  function make(w:{channels:Float32Array[];sampleRate:number},loop:boolean,volume:number){const opt:HowlOptions & {stereo:number}={src:[waveURL(w.channels,w.sampleRate)],format:['wav'],html5:false,preload:true,stereo:.00001,loop,volume,mute:muted,onloaderror:(_id,msg)=>{if(problems.length<4)problems.push(String(msg))},onplayerror:(_id,msg)=>{if(problems.length<4)problems.push(String(msg))}};return new Howl(opt)}
- function unlock(){if(dead)return;if(!open){open=true;const basic:Voice[]=['swing','hit','parry','block','interrupt','hurt','slam','dodge','claim','warn'];for(const k of basic)sounds[k]=make(voice(k),false,.70);
+ function unlock(){if(dead)return;if(!open){open=true;const basic:Voice[]=['swing','hit','parry','block','interrupt','hurt','slam','dodge','claim','warn','ui_equip'];for(const k of basic)sounds[k]=make(voice(k),false,.70);
     // Hand-authored score() is encoded off the hot path. Loading these inline bytes does not fetch.
     const track=(n:'approach'|'arena')=>new Howl({src:[MUSIC[n]],format:['mp3'],preload:true,html5:false,loop:true,volume:0,mute:muted,onloaderror:(_id,msg)=>{if(problems.length<4)problems.push(String(msg))}});
     const jobs:(()=>void)[]=[()=>music.approach=track('approach'),()=>music.arena=track('arena'),...(['site-low','site-mid','site-high',...(Object.keys(lengths) as Voice[]).filter(k=>!isSiteChime(k)&&!basic.includes(k))] as Voice[]).map(k=>()=>{if(!sounds[k])sounds[k]=make(voice(k),false,.70)})];let loadedJobs=0;const run=()=>{if(dead)return;const j=jobs.shift();j?.();if(++loadedJobs<=2)mode='';if(jobs.length)pending=window.setTimeout(run,25)};pending=window.setTimeout(run,0);
    }try{if(Howler.ctx?.state==='suspended')void Howler.ctx.resume().catch(()=>{})}catch{ /* no honest foley if the browser disallows playback */ }}
  function setMuted(m:boolean){muted=!!m;if(muted)lateWarning.silence();for(const q of [...Object.values(music),...Object.values(sounds)])q?.mute(muted)}
- function play(k:Voice,e:Feedback,heroX:number){const q=sounds[k];if(muted||volume<.001||!q||q.state()!=='loaded'||heardTick.get(k)===e.tick)return;heardTick.set(k,e.tick);if(['hit','parry','block','interrupt','hurt','shell','heavy'].includes(k)&&lastSfx>=0){sounds.swing?.fade(.60,0,11,lastSfx);lastSfx=-1}const id=q.play();q.volume(isSiteChime(k)?(e.source==='world'?.51:.84):k==='blade-wood'||k==='blade-stone'?.57:k==='npc_talk'?.53:k==='warn'?.59:k==='swing'?.74:.77,id);q.rate(isSiteChime(k)||k==='claim'||k==='warn'?1:.98+(e.id%5)*.011,id);q.stereo(clamp((e.x-heroX)*.114,-.38,.38),id);if(k==='swing')lastSfx=id;starts.push({id:e.id,tick:e.tick,kind:k});if(starts.length>75)starts.shift();}
+ function play(k:Voice,e:Feedback,heroX:number){const q=sounds[k];if(muted||volume<.001||!q||q.state()!=='loaded'||(k!=='ui_equip'&&heardTick.get(k)===e.tick))return;if(k!=='ui_equip')heardTick.set(k,e.tick);if(['hit','parry','block','interrupt','hurt','shell','heavy'].includes(k)&&lastSfx>=0){sounds.swing?.fade(.60,0,11,lastSfx);lastSfx=-1}const id=q.play();q.volume(isSiteChime(k)?(e.source==='world'?.51:.84):k==='blade-wood'||k==='blade-stone'?.57:k==='npc_talk'?.53:k==='ui_equip'?.67:k==='warn'?.59:k==='swing'?.74:.77,id);q.rate(isSiteChime(k)||k==='claim'||k==='warn'||k==='ui_equip'?1:.98+(e.id%5)*.011,id);q.stereo(clamp((e.x-heroX)*.114,-.38,.38),id);if(k==='swing')lastSfx=id;starts.push({id:e.id,tick:e.tick,kind:k});if(starts.length>75)starts.shift();}
  function sync(rt:Runtime){if(!open||dead)return;const s=rt.state,show=s.playing&&!s.paused,desired=show?(s.journey?(s.journey.region==='arena'?'arena':'approach'):s.mode):'rest';const requested=s.journey?.volume??1;if(Math.abs(volume-requested)>.001){volume=clamp(requested);Howler.volume(volume)}if(mode!==desired){mode=desired;for(const name of ['approach','arena'] as const){const m=music[name];if(!m)continue;const to=name===desired?(name==='arena'?.56:.64):0;if(to>0&&!m.playing()){m.volume(0);m.play()}const old=Number(m.volume())||0;m.fade(old,to,show?570:210)}}
   if(epoch!==s.epoch){epoch=s.epoch;cursor=-1;cueId=-1;lastSfx=-1;heardTick.clear();for(const q of Object.values(sounds))q?.stop();}
   const landLive=!!(show&&!document.hidden&&s.journey?.island==='purple-bell'&&s.journey.region==='land');
@@ -114,6 +121,14 @@ export function createFieldAudio(){let open=false,dead=false,muted=false,epoch=-
   bellWindow.advance(s.epoch,s.tick,bellLive);
   lateWarning.sample(s,show&&!document.hidden&&!muted&&volume>=.001&&ctxReady());
   for(const e of s.events){if(e.epoch!==epoch||e.id<=cursor)continue;cursor=e.id;
+   // Inventory is used while paused. Its own real command id (cursor), not the
+   // frozen simulation tick, distinguishes two different accepted changes.
+   if(e.kind==='equip-change'){
+    const d=e.equipment;
+    if(!document.hidden&&ctxReady()&&e.source==='hero'&&e.target==='hero'&&d&&d.before!==d.after&&e.tick===s.tick)
+     play('ui_equip',e,s.hero.x);
+    continue;
+   }
    // A4 owns the source event; keep compatibility while its contract lands independently.
    if(String(e.kind)==='npc-talk'){
     const age=s.tick-e.tick;

@@ -5,9 +5,10 @@ import type { Diary } from "../game/simulation";
 import { hud } from "../game/ui-store";
 import type { PresentationMachine } from "./models";
 import { GearWorkshop } from "./GearWorkshop";
+import type { PackEquipReceipt } from "./pack-success-model";
 type Command = (op: CampaignCommand,id?: string|number,slot?: ItemSlot) => boolean;
-export function Satchel({j,call}:{j:Journey;call:Command}) {
-  return <GearWorkshop j={j} call={call}/>;
+export function Satchel({j,call,change}:{j:Journey;call:Command;change?:PackEquipReceipt|null}) {
+  return <GearWorkshop j={j} call={call} change={change}/>;
 }
 type Pending = { data: Diary; name: string };
 export function SaveJournal({

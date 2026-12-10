@@ -1,6 +1,9 @@
-import {PickupReceipt} from "./PickupReceipt";
+import {PackPickupMark,PickupReceipt} from "./PickupReceipt";
+import {createPickupInbox} from "./pickup-flow";
 import {StaminaDenial} from "./StaminaDenial";
 import {NpcBubble} from "./NpcBubble";
+import {TeaBloom} from "./TeaBloom";
+import {equipmentAfter} from "./pack-success-model";
 import { setActorVisualChoices } from "../actors/visualChoices";
 import {
   AppearancePrefs,
@@ -231,6 +234,8 @@ export function PaperPresentation({
   const panel = (p: Panel) => hud.setState({ panel: p, feedback: "" }),
     feedback = (t: string) => hud.setState({ feedback: t });
   const packFromField=useRef(false);
+  const packEntry=useRef<HTMLButtonElement>(null);
+  const pickupInbox=useMemo(createPickupInbox,[s]);
   const start = () => {
     setPage("home");
     if (m) {
@@ -355,7 +360,11 @@ export function PaperPresentation({
       feedback("此处暂不能使用。");
       return false;
     }
+    const state=m.game.state;
+    const before=state.events.at(-1)?.id ?? -1;
     const ok = m.game.command(op, id, slot);
+    const gearOp=op==="equip"||op==="hat";
+    const changed=ok&&gearOp&&!!equipmentAfter(state,before);
     paint((n) => n + 1);
     const jj = m.game.state.journey;
     let msg = "";
@@ -366,24 +375,17 @@ export function PaperPresentation({
           "顺风微澜已" +
           (jj.assist ? "开启。落败时可积攒护佑。" : "关闭，护佑层数已清零。");
       else if (
-        (op === "equip" || op === "hat" || op === "craft") &&
-        slot &&
-        typeof id === "number"
+        op === "craft" && slot && typeof id === "number"
       )
-        msg =
-          id < 0
-            ? "已摘下纸帽。"
-            : (op === "craft" ? "已制成" : "已换上") +
-              "「" +
-              ITEMS[slot][id] +
-              "」。";
+        msg = "已制成「" + ITEMS[slot][id] + "」。";
+      else if (gearOp && !changed) msg = "当前装备没有变化。";
       else if (op === "awaken")
         msg = "茶壶已经觉醒，暖茶补至 " + m.game.tea + "/" + jj.teaMax + "。";
       else if (op === "postcard") msg = "明信片写好了。可以继续航行。";
       else if (op === "volume")
         msg = "音量 " + Math.round(jj.volume * 100) + "%。";
     }
-    feedback(msg || (ok ? "已记入游记。" : "材料或条件不足，未消耗物品。"));
+    feedback(changed ? "" : msg || (ok ? "已记入游记。" : "材料或条件不足，未消耗物品。"));
     if (ok) void m.store();
     return ok;
   };
@@ -545,8 +547,9 @@ export function PaperPresentation({
         ref={worldRef}
       >
         {view}
+        {s && <TeaBloom state={s} playing={playing}/>}
       </div>
-      {playing && s && <PickupReceipt state={s}/>}
+      {s && <PickupReceipt state={s} inbox={pickupInbox} playing={playing} reading={v.panel==="pause"&&page==="gear"} entry={packEntry}/>}
       {playing && s && <StaminaDenial state={s}/>}
       {playing && s && h && m && slots && (
         <Front
@@ -565,7 +568,7 @@ vitals={<>
 tools={<>
           <div className="pf-tools" data-avoid={input === "touch" ? undefined : ""}>
             <FieldProvisions feed={liveHud} input={input} machine={m}/>
-            {j && <button type="button" className="pf-pack-shortcut" data-avoid={input==="touch"?"":undefined} data-pack-entry aria-label="打开背包" aria-keyshortcuts={input==="keys"?"B":undefined} title={input==="keys"?"打开背包 · B":"打开背包"} {...thumbTap(openPack)}><Icon name="bag"/><b>背包</b>{input==="keys"&&<kbd>B</kbd>}</button>}
+            {j && <button type="button" className="pf-pack-shortcut" ref={packEntry} data-avoid={input==="touch"?"":undefined} data-pack-entry aria-label="打开背包" aria-keyshortcuts={input==="keys"?"B":undefined} title={input==="keys"?"打开背包 · B":"打开背包"} {...thumbTap(openPack)}><PackPickupMark inbox={pickupInbox}/><b>背包</b>{input==="keys"&&<kbd>B</kbd>}</button>}
             <button
               className="pf-pause" data-avoid={input === "touch" ? "" : undefined}
               aria-label="暂停并打开手记"
@@ -934,7 +937,7 @@ task={currentGoal&&<TaskCard goal={currentGoal} input={input} on={questView.ligh
                     <button className="pf-back" onClick={back}>返回手记</button>
                   </footer>
                 </>}
-                {page === "gear" && j && m && <PackInventory j={j} input={input} tea={tea} canDrink={supply} workbench={!packFromField.current} call={command} close={start} drink={()=>{if(!supply)return;start();m.keys.press("tea",input==="touch"?"touch":"keys");m.keys.release("tea");}}/>}
+                {page === "gear" && j && s && m && <PackInventory state={s} j={j} input={input} tea={tea} canDrink={supply} workbench={!packFromField.current} call={command} close={start} drink={()=>{if(!supply)return;start();m.keys.press("tea",input==="touch"?"touch":"keys");m.keys.release("tea");}}/>}
                 {page === "settings" && settings()}
                 {page !== "home" && !(page==="gear" && packFromField.current) && !(page==="quests" && j && currentGoal) && (
                   <button className="pf-back" onClick={back}>
