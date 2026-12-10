@@ -17,7 +17,7 @@ function GuideLamp({on}:{on:boolean}){return <svg className="q-guide-lamp" viewB
 type Sections={vitals:ReactNode;tools:ReactNode;chart:ReactNode;field:ReactNode;task:ReactNode;movement:ReactNode;actions:ReactNode};
 /** Different interaction trees; the desktop toolbar and two thumb zones share only game commands. Neither layout starts a second world. */
 export function DesktopField(p:Sections){return <section className="pf-overlay q-desktop" data-frontend="desktop" aria-label="桌面游戏操作"><header className="q-status">{p.vitals}{p.tools}</header><aside className="q-desk-log">{p.task}{p.chart}</aside>{p.field}<footer className="q-keyboard-deck" aria-label="操作快捷键">{p.movement}{p.actions}</footer></section>;}
-export function TouchField(p:Sections){return <section className="pf-overlay q-touch" data-frontend="touch" aria-label="触屏游戏操作"><header className="q-pocket-head">{p.vitals}{p.tools}{p.chart}</header><aside className="q-pocket-task">{p.task}</aside>{p.field}<div className="q-left-thumb" aria-label="左手移动">{p.movement}</div><div className="q-right-thumb" aria-label="右手动作">{p.actions}</div></section>;}
+export function TouchField(p:Sections){return <section className="pf-overlay q-touch" data-frontend="touch" aria-label="触屏游戏操作"><div className="q-field-left">{p.vitals}<aside className="q-pocket-task">{p.task}</aside></div><header className="q-pocket-head">{p.tools}{p.chart}</header>{p.field}<div className="q-left-thumb" aria-label="左手移动">{p.movement}</div><div className="q-right-thumb" aria-label="右手动作">{p.actions}</div></section>;}
 /** Keep one pair of actual buttons for both the full card and the narrow
  * chime pocket. Collapsing therefore preserves focus and guide state. */
 export function TaskCard({

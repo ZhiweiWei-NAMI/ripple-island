@@ -588,12 +588,16 @@ vitals={<>
               </div>
             </div>
             <FieldMeters feed={liveHud}/>
-            <FieldTea feed={liveHud} input={input} machine={m}/>
+            {input!=="touch"&&<FieldTea feed={liveHud} input={input} machine={m}/>}
           </div>
+          {input==="touch"&&<div className="pf-provision-shelf">
+            <FieldTea feed={liveHud} input={input} machine={m}/>
+            <FieldCoins feed={liveHud} input={input}/>
+          </div>}
         </>}
 tools={<>
           <div className="pf-tools" data-avoid={input === "touch" ? undefined : ""}>
-            <FieldCoins feed={liveHud} input={input}/>
+            {input!=="touch"&&<FieldCoins feed={liveHud} input={input}/>}
             {j && <button type="button" className="pf-pack-shortcut" ref={packEntry} data-avoid={input==="touch"?"":undefined} data-pack-entry aria-label="打开背包" aria-keyshortcuts={input==="keys"?"B":undefined} title={input==="keys"?"打开背包 · B":"打开背包"} {...thumbTap(openPack)}><PackPickupMark inbox={pickupInbox}/><b>背包</b>{input==="keys"&&<kbd>B</kbd>}</button>}
             <button
               className="pf-pause" data-avoid={input === "touch" ? "" : undefined}
