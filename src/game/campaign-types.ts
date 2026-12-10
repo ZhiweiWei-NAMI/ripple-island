@@ -158,6 +158,8 @@ export interface Journey {
   flags: string[];
   gathered: string[];
   visited: IslandId[];
+  /** Accepted conversations, not landfalls or transactions. Absent on earlier v2 diaries. */
+  keeperTalk?: { fromStart: boolean; spokenTo: OuterId[] };
   tradeStep: number;
   gliding: boolean;
   ending: "unlit" | "lit" | "postcard";
@@ -192,6 +194,7 @@ export const freshJourney = (): Journey => ({
   flags: [],
   gathered: [],
   visited: ["morning-moss"],
+  keeperTalk: { fromStart: true, spokenTo: [] },
   tradeStep: 0,
   gliding: false,
   ending: "unlit",

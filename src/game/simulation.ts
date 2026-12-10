@@ -66,6 +66,8 @@ export interface Diary {
   version: 1 | 2;
   island: "training-cove" | "archipelago";
   journey?: Journey;
+  /** Top-level writer stamp: old clients clone journey fields but reconstruct this envelope. */
+  keeperLogVersion?: 1;
   hero: { x: number; z: number; hp: number; stamina: number };
   tea: number;
   claimed: boolean;
@@ -82,7 +84,8 @@ export function validDiary(v: unknown): v is Diary {
     ((d.version === 1 && d.island === "training-cove") ||
       (d.version === 2 &&
         d.island === "archipelago" &&
-        savedJourney(d.journey))) &&
+        savedJourney(d.journey) &&
+        (d.keeperLogVersion === undefined || (d.keeperLogVersion === 1 && d.journey.keeperTalk !== undefined)))) &&
     d.hero != null &&
     Number.isFinite(d.hero.x) &&
     Number.isFinite(d.hero.z) &&

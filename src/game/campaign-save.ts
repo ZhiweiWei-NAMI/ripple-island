@@ -41,6 +41,12 @@ export function savedJourney(x: unknown): x is Journey {
         (whole(j.windBeat, 0, 2) && (j.windBeat === 0 || j.skills.includes("wind")))) &&
       strings(j.visited, ISLAND_IDS) &&
       j.visited.includes(j.island) &&
+      (j.keeperTalk === undefined ||
+        (j.keeperTalk != null &&
+          typeof j.keeperTalk === "object" && !Array.isArray(j.keeperTalk) &&
+          typeof j.keeperTalk.fromStart === "boolean" &&
+          strings(j.keeperTalk.spokenTo, OUTER, OUTER.length) &&
+          Array.from(j.keeperTalk.spokenTo).every(id => j.visited.includes(id)))) &&
       (j.keys.length === 5 || !j.visited.includes("lighthouse-center")) &&
       strings(j.flags) &&
       strings(j.gathered) &&

@@ -1,15 +1,16 @@
 import type {GameState,V2} from './contract.ts';
 import type {Cmd,Frame} from './simulation.ts';
-import {NAMES,OUTER,type OuterId} from './campaign-types.ts';
+import type {OuterId} from './campaign-types.ts';
+import {keeperStory, type KeeperContact} from './keeper-stories.ts';
 import {walkable,type WorldSite} from '../islands/world.ts';
 
 /** There are five actual merchants. A rest point, landmark or decoration is not a sixth trader. */
 export const TALKERS = {
- 'morning-moss':{name:'阿壳',asset:'ake',tint:'#528268',mark:'shell',voice:'我把线头都藏好啦。',after:'这枚挂坠就系在伞扣上。松了，再回来找我。'},
- 'moon-shell':{name:'青蛙',asset:'frog',tint:'#4c8280',mark:'reed',voice:'嘘，我在听潮。',after:'你听，又一朵浪花打了个哈欠。'},
- 'purple-bell':{name:'音痴钟壳兽',asset:'bell',tint:'#837099',mark:'bell',voice:'咚，叮……哎呀，敲反啦。',after:'这一次没唱准。下一声，你先来？'},
- 'red-maple':{name:'偷糖小狐狸',asset:'fox',tint:'#a75a46',mark:'leaf',voice:'嘿，罐边的那点糖算我的。',after:'嘘，别让枫叶听见我嚼糖。'},
- 'wind-lantern':{name:'修灯学徒',asset:'apprentice',tint:'#88703e',mark:'lamp',voice:'灯芯捻紧了！',after:'等你下次出海，我把这盏灯留着。'}
+ 'morning-moss':{name:'阿壳',asset:'ake',tint:'#528268',mark:'shell'},
+ 'moon-shell':{name:'青蛙',asset:'frog',tint:'#4c8280',mark:'reed'},
+ 'purple-bell':{name:'音痴钟壳兽',asset:'bell',tint:'#837099',mark:'bell'},
+ 'red-maple':{name:'偷糖小狐狸',asset:'fox',tint:'#a75a46',mark:'leaf'},
+ 'wind-lantern':{name:'修灯学徒',asset:'apprentice',tint:'#88703e',mark:'lamp'}
 } as const;
 export const KEEPER_MAX_DISTANCE=3.2;
 // 120ms minimum protection. A fixed 60Hz step cannot open the gate between samples.
@@ -43,18 +44,12 @@ export function keeperApproach(s:GameState,id:OuterId,site:WorldSite){
  return true;
 }
 const lifetime=(text:string)=>Math.min(498,Math.max(310,120+[...text].length*8));
-function pagesOf(text:string):Page[]{
- // Soft pages at existing sentence boundaries/paragraph gaps; short replies never get a gratuitous extra tap.
- const pieces=text.split(' '),long=[...text].length>=21&&pieces.length===2;
- return (long?pieces:[text]).map(t=>({text:t,glyphs:[...t]}));
-}
-export function speakAtTrade(s:GameState,id:OuterId,site:V2,item:string|null,step:number){
- const a=TALKERS[id],next=[...OUTER,'morning-moss' as const][step];
- const text=item ? (step===6?'伞沿最后一针，缝好啦。把「'+item+'」带上吧。':a.voice+' 这个「'+item+'」，带上吧。')
-  :next ? a.voice+' 交换物得去'+NAMES[next]+'找。':a.after;
+export function speakAtTrade(s:GameState,id:OuterId,site:V2,item:string|null,step:number,contact:KeeperContact){
+ const a=TALKERS[id],script=keeperStory(id,item,step,contact),text=script.join(' ');
+ const pages=script.map(text=>({text,glyphs:[...text]}));
  const line:KeeperSpeech={id:++serial,epoch:s.epoch,island:id,name:a.name,asset:a.asset,tint:a.tint,mark:a.mark,text,
   until:s.tick+lifetime(text),site:{x:site.x,z:site.z},speaker:keeperStand(id,site),
-  openedAt:s.tick,pageAt:s.tick,page:0,pages:pagesOf(text),revealed:false};
+  openedAt:s.tick,pageAt:s.tick,page:0,pages,revealed:false};
  session(s,true)!.line=line;return line;
 }
 export function closeKeeperSpeech(s:GameState){

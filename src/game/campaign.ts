@@ -953,16 +953,21 @@ export class CampaignGame extends MossGame {
         break;
       case "trade":
         if (outer(id) && ["idle","walk"].includes(s.hero.phase)) {
+          const log = j.keeperTalk, heard = log?.spokenTo.includes(id);
+          const contact = heard ? "repeat" : log?.fromStart ? "first" : "unknown";
           const t = exchange(j, id);
-          this.sayKeeper(speakAtTrade(s,id,p,t,j.tradeStep));
+          this.sayKeeper(speakAtTrade(s,id,p,t,j.tradeStep,contact));
+          // This branch actually opened speech. A mere landing, a blocked input
+          // and a page advance do not count. Older diaries start a partial log.
+          if (!heard) (j.keeperTalk ??= {fromStart:false,spokenTo:[]}).spokenTo.push(id);
           this.say(
             t
               ? "换到了「" + t + "」。"
               : j.tradeStep === 6
-                ? "阿壳给伞扣系上了晴雨草。"
-                : "对方等着另外一件交换物。先去" +
+                ? "五岛换物已完成。"
+                : "换物下一站：" +
                   NAMES[[...OUTER, "morning-moss"][j.tradeStep] as IslandId] +
-                  "看看。",
+                  "。",
           );
           if (id === "red-maple" && j.tradeStep >= 3)
             mark(j, "sugar:red-maple");
@@ -2400,6 +2405,7 @@ export class CampaignGame extends MossGame {
       version: 2,
       island: "archipelago",
       journey: copy,
+      ...(copy.keeperTalk ? {keeperLogVersion:1 as const} : {}),
       hero: {
         x: p.x,
         z: p.z,
@@ -2433,6 +2439,10 @@ export class CampaignGame extends MossGame {
     if (j.region === "sea" && !sailable(p, 0.4)) return false;
     // Legacy v2 files did not record the learned rhythm. Start their next phrase at one.
     j.windBeat ??= 0;
+    // Pre-tracking HTML preserves unknown nested data but drops top-level
+    // fields when re-saving. Keep its confirmed positives; silence in that
+    // interval cannot certify a first meeting, even for a once-complete log.
+    if (j.keeperTalk && d.keeperLogVersion !== 1) j.keeperTalk.fromStart = false;
     this.state.journey = j;
     this.extra = null;
     this.resetMoves();
