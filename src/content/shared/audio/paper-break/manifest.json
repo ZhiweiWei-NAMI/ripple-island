@@ -1,0 +1,37 @@
+{
+  "schema": "ripple.asset-manifest.v1",
+  "id": "paper-break",
+  "assetCode": "A125",
+  "audioCode": "A07",
+  "displayName": "纸层破裂",
+  "category": "audio",
+  "subCategory": "sfx",
+  "owner": "gemini-task-63",
+  "license": "Apache-2.0 (100% original procedural synthesis + FFmpeg libmp3lame inline MP3; zero external audio or WAV)",
+  "sourceUrl": "https://github.com/ZhiweiWei-NAMI/ripple-island/tree/main/src/content/shared/audio/paper-break",
+  "designReferences": [
+    "docs/asset-assignments-65-zh.md#task-63-A125",
+    "docs/webgl-asset-production-zh.md",
+    "src/fx/audio.ts",
+    "src/fx/music-inline.ts"
+  ],
+  "verificationStatus": "local-ffprobe-pcm-and-tsc-audited-awaiting-dario-game-html-integration",
+  "triangles": 0,
+  "bones": 0,
+  "materials": 0,
+  "audioFormat": "audio/mpeg (inline base64 MP3 + editable TS PCM synth)",
+  "sampleRate": 22050,
+  "channels": 1,
+  "bitrate": "48k",
+  "durationSec": 0.98,
+  "loop": false,
+  "rawMp3Bytes": 6496,
+  "decodedPeak": 0.8458,
+  "decodedRms": 0.1429,
+  "sprites": [
+    "wall_rip",
+    "armor_shatter"
+  ],
+  "runtimeBytes": 16700,
+  "totalDirectoryBytes": 17315
+}
