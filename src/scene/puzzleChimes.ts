@@ -1,14 +1,21 @@
-import {chimeBody} from '../islands/world-data/chime-layout';
+import {chimeBody} from '../islands/world-data/chime-layout.ts';
 import * as T from 'three';
-import {Paper,beam,drum,box,type Vec} from './paperGeometry';
-import {ARCHIPELAGO,groundHeight} from '../islands/world';
+import {Paper,beam,drum,box,type Vec} from './paperGeometry.ts';
+import {ARCHIPELAGO,groundHeight} from '../islands/world.ts';
 export const chimeSize=(order?:number)=>[1.08,.83,.61][(order??1)-1]??.77;
 /** Preserve the three timber posts and the actual three authored bronze drums. */
 export function chimeRack(b:Paper){
  const sites=ARCHIPELAGO['purple-bell'].sites.filter(s=>s.kind==='puzzle').sort((u,v)=>u.order!-v.order!);
  const q=sites.map(s=>chimeBody(s,s.order as 1|2|3)),L={x:q[0].x-.44,z:q[0].z-.17},R={x:q[2].x+.35,z:q[2].z+.20};
  const rail:Vec[]=[[L.x,q[0].crown+.03,L.z],...q.map((v):Vec=>[v.x,v.crown+.03,v.z]),[R.x,q[2].crown+.03,R.z]];
- for(let i=1;i<rail.length;i++)beam(b,rail[i-1],rail[i],.053,.051,'#927a5c','#63574d',6);
+ // A single raised timber over the three suspension joints replaces the
+ // sloping crown-to-crown beam that hid bronze from the western doorway.
+ // The short drops terminate on the same crown as the wire, lip and note.
+ const headerY=Math.max(rail[1][1]+.14,rail[2][1]+.32);
+ const head=(i:number):Vec=>[rail[i][0],headerY,rail[i][2]-.065];
+ for(const i of [1,2,3])beam(b,rail[i],head(i),.031,.037,'#938168','#77674f',6);
+ for(const [a,c] of [[rail[0],rail[1]],[head(1),head(2)],[head(2),head(3)],[rail[3],rail[4]]])
+  beam(b,a,c,.053,.051,'#927a5c','#63574d',6);
  // The three original stands are now one stepped rack: jambs remain outside the trio,
  // never draw a heavy crossbar in front of a smaller drum.
  for(const side of [0,1]){const pt=side?R:L,top=rail[side?4:0],floor=groundHeight('purple-bell',pt);beam(b,[pt.x,floor,pt.z],top,.058,.047,'#78664f','#54483e');let sx=side?-.19:.19;

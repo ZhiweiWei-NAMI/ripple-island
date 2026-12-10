@@ -1,9 +1,9 @@
 import {groundHeight,type WorldSite} from '../world.ts';
 type Order=1|2|3;type XZ={x:number,z:number};
-// Recess the middle hanger inside its own bay: its bronze skirt stays above/right
-// of the child's hood at the normal E footpoint. Share this anchor with the rack,
-// moving shell, score tab and actual strike point; none of the three E sites move.
-const sizes=[1.08,.83,.61]as const,dx=[-.828,.12,.522]as const,dz=[-.024,-.36,.168]as const,liftedLip=[.79,1.17,1.03]as const;
+// The west entrance approaches the bass station head-on. Hang its bronze on
+// the raised rear corner of the same bay, not directly on the first reachable footstep.
+// Rack, score tab, moving lip and contact all use this one physical anchor.
+const sizes=[1.08,.83,.61]as const,dx=[-.15,.12,.522]as const,dz=[-.68,-.36,.168]as const,liftedLip=[1.23,1.17,1.03]as const;
 /** Fixed original walk-to/E locations do not move. These are the actual suspended casts off those player footpoints. */
 export function chimeBody(site:XZ,order:Order){const i=order-1,scale=sizes[i],x=site.x+dx[i],z=site.z+dz[i],floor=groundHeight('purple-bell',{x,z}),rim=floor+liftedLip[i],base=rim-.44*scale;
  return {x,z,scale,base,floor,rim,crown:base+1.09*scale};
