@@ -51,7 +51,10 @@ import {
   padcap,
   shortcut,
 } from "./bindings";
-import { Chart, portBearing, CourseCaption } from "./Chart";
+import { Chart, VoyageScroll, portBearing, CourseCaption } from "./Chart";
+import { VoyagePostcard } from "./VoyagePostcard";
+import { voyageEdge,voyageSurface } from "./voyage-surfaces";
+import { livePostcardOpening } from "../game/postcard-opening";
 import { FieldOpponents } from "./FieldFoes";
 import { FieldNote, charterText } from "./FieldNote";
 import { HintLedger } from "./hint-ledger";
@@ -68,6 +71,7 @@ import "./quest-layout.css";
 import "./thumb-deck.css";
 import "./island-paper-ui.css";
 import "./contrast-floors.css";
+import "./voyage-paper.css";
 import "./desktop-key-deck.css";
 import {QuestBook,TaskCard,DesktopField,TouchField,PostcardCompletionCard} from "./QuestPanels";
 import {taskProof,provenPostcardSend,type TaskCompletion} from "./task-completion";
@@ -78,11 +82,12 @@ import { QuestPreference, questPreferenceStorage } from "./quest-preferences";
 const selectShell = ({ panel, room, phase, input, loading, resumed, feedback, error }: HUD) =>
   ({ panel, room, phase, input, loading, resumed, feedback, error });
 const nothing = () => {};
-type Leaf = "home" | "chart" | "gear" | "settings" | "quests";
+type Leaf = "home" | "chart" | "gear" | "settings" | "quests" | "postcard";
 const pausePages: Record<Leaf, string> = {
   home: "海岸手记",
   quests: "任务手记",
   chart: "群岛海图",
+  postcard: "写张明信片",
   gear: "行囊与配装",
   settings: "声音与画面",
 };
@@ -266,6 +271,7 @@ export function PaperPresentation({
     }
     if (v.panel === "pause") {
       if(page==="gear" && packFromField.current){packFromField.current=false;start();return;}
+      if(page==="postcard"){start();return;}
       if (page !== "home") {
         setPage("home");
         feedback("");
@@ -285,6 +291,32 @@ export function PaperPresentation({
   const openPack=()=>{packFromField.current=true;pausePage("gear");};
   const illustratedOpening = v.panel === "title" && !art.unlocked;
   const dialog = useDeckFocus(!playing, [v.panel, page].join("/"));
+  const travelSurface=voyageSurface(v.panel,page);
+  const priorSurface=useRef<typeof travelSurface>(travelSurface);
+  useLayoutEffect(()=>{
+    const edge=voyageEdge(priorSurface.current,travelSurface);
+    priorSurface.current=travelSurface;
+    if(edge&&m)m.audio.playVoyagePaper(edge,m.game.state);
+  },[travelSurface,m]);
+  useLayoutEffect(()=>{
+    if(!m||!playing)return;
+    const state=m.game.state;
+    // An imported ready diary, an old notification, and simply passing the
+    // location are all silent. A newly committed world interaction may open.
+    let seen=livePostcardOpening(state)?.id??0;
+    return listenSimulationBatch(()=>{
+      const e=livePostcardOpening(state);
+      if(!e||e.id===seen||hud.getState().panel!=="playing")return;
+      seen=e.id;
+      setPage("postcard");
+      m.pause();
+    });
+  },[m,playing]);
+  useLayoutEffect(()=>{
+    if(travelSurface==="chart"||travelSurface==="postcard"){
+      if(dialog.current)dialog.current.scrollTop=0;
+    }
+  },[travelSurface,dialog]);
   const liveHud = useMemo(() => createLiveHud(m?.game, listenSimulationBatch, () => performance.now()), [m]);
   const subscribeShell = useCallback((notify: () => void) =>
     playing ? liveHud.subscribe(notify) : nothing, [playing, liveHud]);
@@ -331,7 +363,7 @@ export function PaperPresentation({
   const [side,setSide]=useState<Side>("main");
   useEffect(()=>{
     if(!postcardReceipt)return;
-    if(v.panel!=="pause"||page!=="home"||postcardReceipt.epoch!==s?.epoch){setPostcardReceipt(null);return;}
+    if(v.panel!=="pause"||(page!=="home"&&page!=="postcard")||postcardReceipt.epoch!==s?.epoch){setPostcardReceipt(null);return;}
     const timer=window.setTimeout(()=>setPostcardReceipt(null),900);
     return ()=>window.clearTimeout(timer);
   },[postcardReceipt,v.panel,page,s?.epoch]);
@@ -391,7 +423,7 @@ export function PaperPresentation({
     return ok;
   };
   const sendPostcard=(choice:"boat"|"moss")=>{
-    if(!m||!m.game.state.paused||hud.getState().panel!=="pause"||page!=="home")return;
+    if(!m||!m.game.state.paused||hud.getState().panel!=="pause"||(page!=="home"&&page!=="postcard"))return;
     const read=(live:typeof m.game.state)=>{
       const j=live.journey,goal=objective(live,input,notes,"main");
       return j&&goal?taskProof(live,goal,"main",notes.at(j)):null;
@@ -702,6 +734,7 @@ task={currentGoal&&<TaskCard goal={currentGoal} input={input} on={questView.ligh
             aria-modal="true"
             aria-labelledby="pf-menu-title"
             tabIndex={-1}
+            data-voyage-sheet={travelSurface==="field"||travelSurface==="other"?undefined:travelSurface}
             className={
               illustratedOpening ? "ripple-launch" :
               "pf-sheet " + (v.panel==="pause"&&page==="gear"?"pack-sheet ":"") +
@@ -808,7 +841,7 @@ task={currentGoal&&<TaskCard goal={currentGoal} input={input} on={questView.ligh
                 <div className="pf-eyebrow">
                   {title} / {room}
                 </div>
-                <h2 id="pf-menu-title">{pausePages[page]}</h2>
+                <h2 id="pf-menu-title">{page==="postcard"&&j?.ending==="postcard"?"明信片寄出了":pausePages[page]}</h2>
                 {page === "home" && (
                   <>
                     <button className="pf-primary" {...thumbTap(start)}>
@@ -867,23 +900,12 @@ task={currentGoal&&<TaskCard goal={currentGoal} input={input} on={questView.ligh
                         </div>
                       </div>
                     )}
-                    {j?.ending === "lit" &&
-                      j.flags.includes("postcard-open") && (
-                        <div className="pf-postcard">
-                          <strong>给海风写张明信片</strong>
-                          <p>选一个印在卡片上的图案。</p>
-                          <div className="pf-command-grid">
-                            <button onClick={() => sendPostcard("boat")}>
-                              折纸船
-                            </button>
-                            <button onClick={() => sendPostcard("moss")}>
-                              苔跳怪
-                            </button>
-                          </div>
-                        </div>
-                      )}
-                    {j?.ending === "postcard" && <PostcardCompletionCard choice={j.postcard}
-                      receipt={postcardReceipt?.epoch===s?.epoch?postcardReceipt:null} />}
+                    {j?.ending==="lit"&&j.flags.includes("postcard-open")&&
+                      <VoyagePostcard pattern={null} receipt={null} input={input} submit={sendPostcard}/>}
+                    {j?.ending==="postcard"&&<VoyagePostcard pattern={j.postcard}
+                      receipt={postcardReceipt?.epoch===s?.epoch?postcardReceipt:null} input={input} submit={sendPostcard}>
+                      <PostcardCompletionCard choice={j.postcard} receipt={postcardReceipt?.epoch===s?.epoch?postcardReceipt:null}/>
+                    </VoyagePostcard>}
                     <button
                       className="pf-small-link"
                       onClick={() => menuDetail("settings")}
@@ -896,8 +918,8 @@ task={currentGoal&&<TaskCard goal={currentGoal} input={input} on={questView.ligh
                   </>
                 )}
                 {page === "chart" && j && h && (
-                  <>
-                    <Chart
+                  <div className="voyage-chart">
+                    <VoyageScroll><Chart
                       journey={j}
                       pilot={j.region === "sea" && !j.transition ? h : null}
                       marked={port}
@@ -905,7 +927,8 @@ task={currentGoal&&<TaskCard goal={currentGoal} input={input} on={questView.ligh
                         j.region === "arena" ? ARCHIPELAGO[j.island].center : h
                       }
                       large
-                    />
+                    /></VoyageScroll>
+                    <div className="voyage-chart-notes">
                     <label className="pf-course">
                       标注泊位{" "}
                       <select
@@ -923,6 +946,11 @@ task={currentGoal&&<TaskCard goal={currentGoal} input={input} on={questView.ligh
                         ))}
                       </select>
                     </label>
+                    <ul className="voyage-chart-symbols" aria-label="海图图例">
+                      <li><i data-kind="berth"/>实际泊位</li>
+                      <li><i/>当前位置</li>
+                      <li><i data-kind="arrow"/>航行朝向</li>
+                    </ul>
                     <p>
                       {port
                         ? portBearing(
@@ -942,8 +970,15 @@ task={currentGoal&&<TaskCard goal={currentGoal} input={input} on={questView.ligh
                         空心圆是泊位。绕岸驶入木栈外端的双浮标之间，再互动上岸。虚线只标方向，不是航道。
                       </small>
                     </p>
-                  </>
+                    <button type="button" className="pf-back voyage-chart-return" {...thumbTap(back)}>返回手记</button>
+                    </div>
+                  </div>
                 )}
+                {page==="postcard"&&j&&<VoyagePostcard pattern={j.postcard}
+                  receipt={postcardReceipt?.epoch===s?.epoch?postcardReceipt:null} input={input} submit={sendPostcard} close={start}>
+                  {j.ending==="postcard"&&<PostcardCompletionCard choice={j.postcard}
+                    receipt={postcardReceipt?.epoch===s?.epoch?postcardReceipt:null}/>}
+                </VoyagePostcard>}
                 {page==="quests"&&j&&currentGoal&&<>
                   <div className="q-journal-scroll">
                     <div className="q-view-setting">
@@ -961,7 +996,7 @@ task={currentGoal&&<TaskCard goal={currentGoal} input={input} on={questView.ligh
                 </>}
                 {page === "gear" && j && s && m && <PackInventory state={s} j={j} input={input} tea={tea} playMenu={m.audio.playPackMenu} canDrink={supply} workbench={!packFromField.current} call={command} close={start} drink={()=>{if(!supply)return;start();m.keys.press("tea",input==="touch"?"touch":"keys");m.keys.release("tea");}}/>}
                 {page === "settings" && settings()}
-                {page !== "home" && !(page==="gear" && packFromField.current) && !(page==="quests" && j && currentGoal) && (
+                {page !== "home" && page!=="postcard" && page!=="chart" && !(page==="gear" && packFromField.current) && !(page==="quests" && j && currentGoal) && (
                   <button className="pf-back" onClick={back}>
                     返回手记
                   </button>

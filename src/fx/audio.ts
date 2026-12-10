@@ -1,3 +1,4 @@
+import type {VoyageEdge,VoyageSurface} from '../presentation/voyage-surfaces';
 import {keeperSpeech,type KeeperSpeech} from '../game/npc-dialogue';
 import {FOLEY_LENGTHS,createInkVoiceClock,chestFoley,isIslandFoley,islandVoice,type IslandFoley} from './island-foley';
 import {createBreakReadyGate,heldBreak} from './break-charge';
@@ -49,8 +50,8 @@ export function score(mode:'approach'|'arena'){
 }
 export type PackMenuVoice='ui_open'|'ui_tab';
 export type QuestDoneSound=Readonly<{from:string;to:string;epoch:number;tick:number}>;
-type Voice=PackMenuVoice|'quest_done'|'ui_equip'|IslandFoley|'clapper-load'|'swing'|'hit'|'parry'|'block'|'interrupt'|'hurt'|'slam'|'dodge'|'claim'|'warn'|'wind'|'breeze'|'tide'|'reflect'|'pearl'|'heavy-ready'|'strain'|'heavy'|'shell'|'ember'|'wick'|'unfold'|'settle'|'updraft'|'bell-lo'|'bell-hi'|'bronze-stop'|'stump-snap'|'slate-knock'|ChimeVoice|BladeNib;
-const lengths:Record<Voice,number>={ui_open:.164,ui_tab:.113,quest_done:.337,ui_equip:.246,...FOLEY_LENGTHS,'clapper-load':clapperSeconds,swing:.183,hit:.139,parry:.285,block:.139,interrupt:.236,hurt:.150,slam:.307,dodge:.143,claim:.440,warn:.202,wind:.290,breeze:.152,tide:.35,reflect:.19,pearl:.21,'heavy-ready':.236,strain:.15,heavy:.32,shell:.27,ember:.35,wick:.19,unfold:.31,settle:.20,updraft:.31,'bell-lo':.60,'bell-hi':.51,'bronze-stop':.205,'stump-snap':.228,'slate-knock':.146,...blades,...CHIME_LENGTHS};
+type Voice=PackMenuVoice|'ui_close'|'quest_done'|'ui_equip'|IslandFoley|'clapper-load'|'swing'|'hit'|'parry'|'block'|'interrupt'|'hurt'|'slam'|'dodge'|'claim'|'warn'|'wind'|'breeze'|'tide'|'reflect'|'pearl'|'heavy-ready'|'strain'|'heavy'|'shell'|'ember'|'wick'|'unfold'|'settle'|'updraft'|'bell-lo'|'bell-hi'|'bronze-stop'|'stump-snap'|'slate-knock'|ChimeVoice|BladeNib;
+const lengths:Record<Voice,number>={ui_open:.164,ui_tab:.113,ui_close:.137,quest_done:.337,ui_equip:.246,...FOLEY_LENGTHS,'clapper-load':clapperSeconds,swing:.183,hit:.139,parry:.285,block:.139,interrupt:.236,hurt:.150,slam:.307,dodge:.143,claim:.440,warn:.202,wind:.290,breeze:.152,tide:.35,reflect:.19,pearl:.21,'heavy-ready':.236,strain:.15,heavy:.32,shell:.27,ember:.35,wick:.19,unfold:.31,settle:.20,updraft:.31,'bell-lo':.60,'bell-hi':.51,'bronze-stop':.205,'stump-snap':.228,'slate-knock':.146,...blades,...CHIME_LENGTHS};
 export function voice(kind:Voice){if(isIslandFoley(kind))return islandVoice(kind,SFX_FS);if(kind==='clapper-load')return copperLoad(SFX_FS);if(kind==='blade-wood'||kind==='blade-stone')return cutTap(kind,SFX_FS);if(isSiteChime(kind))return makeSiteChime(kind,SFX_FS);const n=Math.ceil(SFX_FS*lengths[kind]),a=new Float32Array(n),r=rng((kind.charCodeAt(0)<<14)^(kind.length*96117));let low=0,mid=0,hi=0,ph=0;const env=(t:number,d:number,atk=.0012)=>t<0?0:(1-Math.exp(-t/atk))*Math.exp(-t/d);const tone=(t:number,f:number,d:number,atk=.001)=>t<0?0:Math.sin(TAU*f*t)*env(t,d,atk);
  for(let i=0;i<n;i++){const t=i/SFX_FS,x=r()*2-1;low+=.10*(x-low);mid+=.37*(x-mid);hi+=.73*(x-hi);let v=0;
   switch(kind){case 'swing':{const u=clamp((t-.051)/.125),edge=Math.sin(Math.PI*u)**1.7;ph+=TAU*(1570+1880*Math.sin(Math.PI*u))/SFX_FS;v=.145*(hi-low)*edge+.026*Math.sin(ph)*edge+.033*(mid-low)*env(t,.008);break}
@@ -84,6 +85,10 @@ export function voice(kind:Voice){if(isIslandFoley(kind))return islandVoice(kind
     const f=env(t,.043,.009)+.38*env(t-.031,.048,.012);
     v=.18*(mid-low)*f+.097*tone(t-.018,366,.031,.007)+.065*tone(t-.054,484,.030,.006);break;
    }
+   case 'ui_close':{
+    const f=.72*env(t,.027,.006)+env(t-.027,.021,.003);
+    v=.22*(mid-low)*f+.098*tone(t-.024,274,.033,.004)+.035*tone(t-.046,183,.029,.008);break;
+   }
    case 'ui_tab':
     v=.18*(mid-low)*env(t,.007,.0012)+.16*tone(t,241,.021,.0019)+.055*tone(t-.004,658,.014,.003);break;
    case 'quest_done':{
@@ -104,7 +109,7 @@ export function voice(kind:Voice){if(isIslandFoley(kind))return islandVoice(kind
   }a[i]=Math.tanh(v)*clamp((n-1-i)/(SFX_FS*.006));
  }return {channels:[a],sampleRate:SFX_FS};}
 const skillVoices:Partial<Record<Feedback['kind'],Voice>>={'wind-release':'wind','wind-contact':'breeze','tide-parry':'tide',reflect:'reflect','reflect-contact':'pearl','heavy-start':'strain','heavy-impact':'heavy',break:'shell','ember-start':'ember','ember-contact':'wick','glide-start':'unfold','glide-end':'settle',updraft:'updraft',pickup:'claim',landfall:'settle',sail:'unfold',ending:'claim'};
-export function createFieldAudio(){let open=false,dead=false,muted=false,epoch=-1,cursor=-1,mode='',volume=1,cueId=-1,lastSfx=-1;const music:Partial<Record<'approach'|'arena',Howl>>={},sounds:Partial<Record<Voice,Howl>>={};let pending=0,menuSequence=0,doneEpoch=-1;const doneInScene=new Set<string>();const problems:string[]=[];const starts:{id:number,tick:number,kind:string,semantic?:'bag_open'|'equip_click',pulse?:ReturnType<ReturnType<typeof createInkVoiceClock>>,switch?:'on'|'off'|'route'}[]=[];const heardTick=new Map<Voice,number>();const bellWindow=new SiteNoteWindow();const noteWindow=new SiteNoteWindow(),chestWindow=new SiteNoteWindow(),inkVoice=createInkVoiceClock();
+export function createFieldAudio(){let open=false,dead=false,muted=false,epoch=-1,cursor=-1,mode='',volume=1,cueId=-1,lastSfx=-1;const music:Partial<Record<'approach'|'arena',Howl>>={},sounds:Partial<Record<Voice,Howl>>={};let pending=0,menuSequence=0,doneEpoch=-1;const doneInScene=new Set<string>();const problems:string[]=[];const starts:{id:number,tick:number,kind:string,semantic?:'bag_open'|'equip_click',pulse?:ReturnType<ReturnType<typeof createInkVoiceClock>>,switch?:'on'|'off'|'route',paper?:VoyageSurface}[]=[];const heardTick=new Map<Voice,number>();const bellWindow=new SiteNoteWindow();const noteWindow=new SiteNoteWindow(),chestWindow=new SiteNoteWindow(),inkVoice=createInkVoiceClock();
  const breakReady=createBreakReadyGate();
  const ctxReady=()=>Howler.usingWebAudio&&Howler.ctx?.state==='running'&&!!Howler.masterGain;
  const usableOutput=()=>!Howler.usingWebAudio||ctxReady();
@@ -128,7 +133,7 @@ export function createFieldAudio(){let open=false,dead=false,muted=false,epoch=-
  });
 
  function make(w:{channels:Float32Array[];sampleRate:number},loop:boolean,volume:number){const opt:HowlOptions & {stereo:number}={src:[waveURL(w.channels,w.sampleRate)],format:['wav'],html5:false,preload:true,stereo:.00001,loop,volume,mute:muted,onloaderror:(_id,msg)=>{if(problems.length<4)problems.push(String(msg))},onplayerror:(_id,msg)=>{if(problems.length<4)problems.push(String(msg))}};return new Howl(opt)}
- function unlock(){if(dead||!invited||document.hidden)return;if(!open){open=true;const basic:Voice[]=['swing','hit','parry','block','interrupt','hurt','slam','dodge','claim','warn','ui_equip','ui_open','ui_tab','quest_done','heavy-ready',...CHIME_VOICES,...Object.keys(FOLEY_LENGTHS) as IslandFoley[]];for(const k of basic)sounds[k]=make(voice(k),false,.70);
+ function unlock(){if(dead||!invited||document.hidden)return;if(!open){open=true;const basic:Voice[]=['swing','hit','parry','block','interrupt','hurt','slam','dodge','claim','warn','ui_equip','ui_open','ui_tab','ui_close','quest_done','heavy-ready',...CHIME_VOICES,...Object.keys(FOLEY_LENGTHS) as IslandFoley[]];for(const k of basic)sounds[k]=make(voice(k),false,.70);
     // Hand-authored score() is encoded off the hot path. Loading these inline bytes does not fetch.
     const track=(n:'approach'|'arena')=>new Howl({src:[MUSIC[n]],format:['mp3'],preload:true,html5:false,loop:true,volume:0,mute:muted,onload:()=>{mode=''},onloaderror:(_id,msg)=>{if(problems.length<4)problems.push(String(msg))}});
     const jobs:(()=>void)[]=[()=>music.approach=track('approach'),()=>music.arena=track('arena'),...(Object.keys(lengths) as Voice[]).filter(k=>!basic.includes(k)).map(k=>()=>{if(!sounds[k])sounds[k]=make(voice(k),false,.70)})];let loadedJobs=0;const run=()=>{if(dead)return;const j=jobs.shift();j?.();if(++loadedJobs<=2)mode='';if(jobs.length)pending=window.setTimeout(run,25)};pending=window.setTimeout(run,0);
@@ -158,6 +163,16 @@ export function createFieldAudio(){let open=false,dead=false,muted=false,epoch=-
   const q=sounds[k];if(!q||q.state()!=='loaded')return;
   const channel=q.play();q.volume(k==='ui_open'?.51:.43,channel);q.rate(1,channel);q.stereo(0,channel);
   starts.push({id:-(++menuSequence),tick,kind:k,semantic:k==='ui_open'?'bag_open':undefined});if(starts.length>75)starts.shift();
+ }
+ // The committed visible face, never the world-post hover, determines paper audio.
+ // No delayed queue on resume or unmute. The successful send keeps its unique quest_done source.
+ function playVoyagePaper(edge:VoyageEdge,s:GameState){
+  if(!s.playing||!open||dead||muted||volume<.001||document.hidden||!ctxReady()||(edge.stage==='open'&&!s.paused))return;
+  if(edge.sheet==='postcard'&&(s.journey?.keys.length!==5||!s.journey.flags.includes('postcard-open')))return;
+  const k=edge.stage==='open'?'ui_open':'ui_close',q=sounds[k];if(!q||q.state()!=='loaded')return;
+  const rate=edge.sheet==='chart'?.92:edge.sheet==='postcard'?1.08:1;
+  const channel=q.play();q.volume(edge.stage==='open'?.51:.49,channel);q.rate(rate,channel);q.stereo(0,channel);
+  starts.push({id:-(++menuSequence),tick:s.tick,kind:k,paper:edge.sheet});if(starts.length>75)starts.shift();
  }
  // Accept only a proven completion from this live scene. The one paused
  // exception is the terminal postcard command, acknowledged at its commit
@@ -240,4 +255,4 @@ export function createFieldAudio(){let open=false,dead=false,muted=false,epoch=-
   if(s.boss?.phase==='windup'&&(s.cue||s.bell?.phase==='windup')&&s.boss.actionId!==cueId&&show){cueId=s.boss.actionId;play('warn',{id:cueId,tick:s.tick,epoch,kind:'swing',source:'boss',target:null,x:s.boss.x,y:s.boss.y,z:s.boss.z,nx:0,nz:1,variant:0},s.hero.x)}
  }
  function destroy(){dead=true;stopWake();lateWarning.silence();clearTimeout(pending);for(const q of [...Object.values(music),...Object.values(sounds)])q?.unload()}
- return {unlock,sync,setMuted,destroy,playPackMenu,playQuestDone,playQuestPing,playNpcInk,inspect:()=>({unlocked:open,contextState:Howler.ctx?.state??null,muted,mode,tracks:Object.fromEntries(Object.entries(music).map(([k,v])=>[k,{state:v?.state(),playing:v?.playing()}])),starts:starts.slice(),lateWarning:lateWarning.inspect(),errors:problems.slice()})};}
+ return {unlock,sync,setMuted,destroy,playPackMenu,playVoyagePaper,playQuestDone,playQuestPing,playNpcInk,inspect:()=>({unlocked:open,contextState:Howler.ctx?.state??null,muted,mode,tracks:Object.fromEntries(Object.entries(music).map(([k,v])=>[k,{state:v?.state(),playing:v?.playing()}])),starts:starts.slice(),lateWarning:lateWarning.inspect(),errors:problems.slice()})};}

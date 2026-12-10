@@ -1,0 +1,199 @@
+/* Coast notebook, antique scroll, and echo-post are the same stationery.
+   Never select the field mini-map, game input rail, gear/quest sheets or cover. */
+.pf-stage {
+  --voyage-ink:#405445;
+  --voyage-edge:#99724d;
+  --voyage-spring:var(--spring-pop,cubic-bezier(.34,1.47,.66,1));
+}
+.pf-stage .pf-sheet[data-voyage-sheet]{
+  background-image:linear-gradient(166deg,#fffae800 15%,#f5e3b540 100%);
+}
+.pf-stage .pf-sheet[data-voyage-sheet="chart"]{width:min(654px,100%);}
+.pf-stage .pf-sheet[data-voyage-sheet="postcard"]{width:min(548px,100%);}
+.pf-stage .pf-sheet[data-voyage-sheet] .pf-stamp span{
+  height:2px;
+  background:linear-gradient(90deg,#c9a67f00,#c9a67f 35%,#a5845c);
+}
+.pf-stage .pf-sheet[data-voyage-sheet] .pf-stamp span:last-child{
+  transform:scaleX(-1);
+}
+.voyage-chart{
+  display:grid;grid-template-columns:minmax(0,1.27fr) minmax(134px,1fr);
+  gap:clamp(10px,2.3vw,25px);align-items:center;margin:7px 0;
+}
+.voyage-scroll{
+  position:relative;min-width:0;margin:0;padding:6px 13px 7px;
+  color:#694931;background:#f3d4a0;border:1px solid #a88359;
+  border-radius:4px 5px 4px 5px;
+  box-shadow:inset 0 1px #fff2ca,inset 0 -3px #d9b27d,0 3px 0 #98734c3e;
+}
+.voyage-scroll::before,.voyage-scroll::after{
+  content:"";position:absolute;top:-3px;bottom:-3px;width:10px;pointer-events:none;
+  background:linear-gradient(90deg,#8b613a 0,#cea773 18%,#ffe9b7 44%,#c49a61 88%,#967044);
+  border:1px solid #a47b53;border-radius:5px 6px 5px 6px;
+  box-shadow:0 2px 0 #8a644656,inset 0 2px #f8d99e;
+}
+.voyage-scroll::before{left:-4px}.voyage-scroll::after{right:-4px;transform:scaleX(-1)}
+.voyage-scroll-heading{
+  display:grid;align-content:center;position:relative;min-height:36px;
+  padding:0 47px 3px 8px;line-height:1.17;
+  font-family:var(--is-print);font-weight:800;
+}
+.voyage-scroll-heading small{font:700 10px/1.2 var(--is-print);letter-spacing:.12em;}
+.voyage-scroll-heading span{font-size:16px;letter-spacing:.08em;}
+.pf-stage .voyage-compass{
+  position:absolute;top:-5px;right:4px;width:48px;height:48px;
+}
+.pf-stage .voyage-scroll .pf-chart-large{
+  width:min(100%,308px);height:auto;margin:0 auto;border:0;border-radius:3px;overflow:hidden;
+}
+.voyage-chart-notes{min-width:0;color:var(--voyage-ink);}
+.pf-stage .voyage-chart-notes .pf-course{
+  display:grid;grid-template-columns:minmax(0,1fr);gap:5px;font-weight:700;text-align:left;justify-content:stretch;align-items:stretch;
+}
+.pf-stage .voyage-chart-notes .pf-course select{
+  width:100%;max-width:100%;min-height:44px;
+  color:#405347;background:#fbf0ce;border:1px solid #ac8f64;border-radius:9px;
+  padding:4px 10px;font-family:inherit;font-size:14px;font-weight:700;line-height:1.2;
+  box-shadow:inset 0 1px #fffbe5,0 2px #9b784b44;
+}
+  .voyage-chart-symbols{display:flex;flex-wrap:wrap;gap:6px 10px;margin:8px 0 0;padding:0;list-style:none;color:#51614e;font-size:11px;line-height:1.35}
+  .voyage-chart-symbols li{display:inline-flex;align-items:center;gap:4px}
+  .voyage-chart-symbols i{width:10px;height:10px;display:inline-block;flex:none;border:1.35px solid #764a32;border-radius:50%;background:#ffdc81}
+  .voyage-chart-symbols i[data-kind="berth"]{background:transparent}
+  .voyage-chart-symbols i[data-kind="arrow"]{background:#a65440;clip-path:polygon(50% 0,100% 100%,50% 78%,0 100%);border:0;border-radius:0}
+.pf-stage .voyage-chart-notes p{
+  font-size:13px;line-height:1.43;margin:9px 0 2px;
+}
+.pf-stage .voyage-chart-notes p small{
+  display:inline-block;font-size:12px;line-height:1.45;margin-top:5px;
+}
+ .pf-stage .pf-sheet .voyage-chart-return{
+  min-height:44px; margin:2px 0 0;
+}
+.voyage-postcard{
+  margin:9px 0 5px;padding:8px 10px;
+  border:1px solid #c5a77a;border-radius:10px 14px 11px 13px;
+  background:#fff2d1;box-shadow:0 3px 0 #b9986866, inset 0 1px #fff9e6;
+}
+.voyage-postal-header small{
+  display:block;color:#764b32;font-weight:800;letter-spacing:.07em;line-height:1.1;
+  font-size:12px;
+}
+.pf-stage .voyage-postal-header p{margin:3px 0 6px;line-height:1.28;font-size:12px;color:#4b5d4c;}
+.voyage-stamp-choices{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(6px,1.5vw,12px);
+}
+.pf-stage .pf-sheet .voyage-stamp-choice{
+  padding:3px;min-height:44px;background:#efd5a7;border:1px solid #c6a572;border-radius:6px 9px 7px 9px;
+  box-shadow:inset 0 1px #ffefd0,0 3px 0 #aa805c66;
+  color:#384c3d;touch-action:manipulation;
+}
+.pf-stage .pf-sheet .voyage-stamp-choice:hover{
+  background:#f6dea9;border-color:#9c774e;
+}
+.pf-stage .pf-sheet .voyage-stamp-choice:focus-visible{
+  outline:2px solid #855737;outline-offset:2px;
+}
+.voyage-perforation{
+  display:grid;justify-items:center;gap:0;position:relative;
+  padding:4px;min-width:0;background:#fff8e3;
+  /* Continuous serrated paper edge. All ink lies inside it and hit targets stay rectangular. */
+  --voyage-holes:radial-gradient(circle at 50% 0,transparent 2px,#000 2.4px) 0 0/8px 52% repeat-x,
+    radial-gradient(circle at 50% 100%,transparent 2px,#000 2.4px) 0 100%/8px 52% repeat-x;
+  mask: var(--voyage-holes);
+}
+.pf-stage .voyage-postage-art{
+  display:block;width:100%;max-width:128px;height:auto;aspect-ratio:112/70;
+  border:1px solid #dfc594;border-radius:4px;
+  background:linear-gradient(143deg,#f8ebbe,#f0d6a1);
+}
+.voyage-perforation::before,.voyage-perforation::after{
+  position:absolute;content:"";top:1px;bottom:1px;width:5px;pointer-events:none;
+  background:radial-gradient(circle,#efd5a7 0 1.9px,transparent 2.3px) center top/8px 8px repeat-y;
+}
+.voyage-perforation::before{left:-2px}.voyage-perforation::after{right:-2px}
+.voyage-perforation > span{
+  font-size:13px;line-height:1.2;font-weight:750;margin-top:3px;
+}
+.voyage-sent-print{
+  position:relative;display:grid;grid-template-columns: minmax(90px,136px) 1fr;gap:9px;
+  padding:6px;margin:4px 0 5px;align-items:center;overflow:hidden;
+  border:1px solid #c8a978;border-radius:6px;background:#f9e6bc;
+}
+.voyage-sent-print .voyage-perforation::before,.voyage-sent-print .voyage-perforation::after{
+  background-image:radial-gradient(circle,#f9e6bc 0 1.9px,transparent 2.3px);
+}
+.voyage-address-lines{display:grid;gap:7px;padding:6px;align-self:center}
+.voyage-address-lines i{height:1px;background:#ab895c86}
+.voyage-address-lines i:last-child{width:72%}
+.pf-stage .voyage-postmark{
+  position:absolute;left:clamp(55px,22%,111px);top:50%;width:113px;height:68px;
+  transform-origin:30% 52%;transform:translateY(-50%) rotate(-12deg);
+  color:#9f392f;opacity:.87;pointer-events:none;
+}
+.pf-stage .voyage-postcard .q-postcard-finale{margin:5px 0 0;}
+.pf-stage .pf-sheet .voyage-postcard-dismiss{margin-top:3px;}
+@media(prefers-reduced-motion:no-preference){
+  .pf-stage .pf-sheet[data-voyage-sheet]{
+    animation:voyage-lift .25s var(--voyage-spring) both;
+  }
+  .pf-stage .pf-sheet[data-voyage-sheet="chart"] .voyage-chart,
+  .pf-stage .pf-sheet[data-voyage-sheet="postcard"] .voyage-postcard-modal{
+    animation:voyage-open .28s var(--voyage-spring) both;
+  }
+  .pf-stage .pf-sheet .voyage-stamp-choice{
+    transition:transform .21s var(--voyage-spring),background .16s,border-color .16s;
+  }
+  .pf-stage .pf-sheet .voyage-stamp-choice:active{
+    transform:translateY(1px) scale(.93);
+  }
+  .pf-stage [data-postal-strike] .voyage-postmark{
+    animation:voyage-postmark .46s cubic-bezier(.25,.76,.46,1) both;
+  }
+}
+@keyframes voyage-lift{
+  from{opacity:.47;transform:translateY(7px) scale(.977)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+@keyframes voyage-open{
+  from{opacity:.34;transform:translateY(4px) scale(.98)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+@keyframes voyage-postmark{
+  0%{opacity:0;transform:translate(7px,calc(-50% - 11px)) rotate(-17deg) scale(1.28)}
+  29%{opacity:.1;transform:translate(2px,calc(-50% - 5px)) rotate(-14deg) scale(1.13)}
+  43%{opacity:.98;transform:translateY(-50%) rotate(-12deg) scale(.94)}
+  70%{opacity:.92;transform:translateY(-50%) rotate(-11.7deg) scale(1.02)}
+  to{opacity:.87;transform:translateY(-50%) rotate(-12deg) scale(1)}
+}
+@media(max-height:440px) and (orientation:landscape){
+  .voyage-chart{grid-template-columns:minmax(0,1.06fr) minmax(141px,1fr);gap:11px;margin-top:3px;}
+  .pf-stage .voyage-scroll .pf-chart-large{width:min(100%,232px);}
+  .voyage-scroll-heading{min-height:35px;}
+  .voyage-scroll-heading span{font-size:14px;}
+  .pf-stage .voyage-compass{width:39px;height:39px;}
+  .pf-stage .voyage-postage-art{max-width:99px;}
+  .voyage-postal-header small{font-size:11px;}
+  .voyage-postcard{margin-top:4px;padding:6px 8px;}
+  .pf-stage .voyage-postcard .q-postcard-finale{min-height:53px;}
+}
+@media(max-height:345px) and (orientation:landscape){
+ .pf-stage .voyage-scroll .pf-chart-large{width:min(100%,188px);}
+ .voyage-scroll-heading{min-height:31px;}
+ .voyage-chart-symbols{gap:3px 8px;margin-top:5px;}
+ .pf-stage .voyage-chart-notes p{margin-top:6px;}
+ /* In the shortest view the new paper and its existing mission receipt sit
+    side by side. Keep the return visible without covering either with a footer. */
+ .voyage-postcard-modal[data-echo-postal="sent"]{
+   display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);
+   align-items:center;gap:6px;
+ }
+ .voyage-postcard-modal[data-echo-postal="sent"] > :is(.voyage-postal-header,.voyage-postcard-dismiss){grid-column:1/-1;}
+ .voyage-postcard-modal[data-echo-postal="sent"] .voyage-sent-print{grid-template-columns:minmax(90px,116px) 1fr;margin:0;}
+ .pf-stage .voyage-postcard-modal[data-echo-postal="sent"] .q-postcard-finale{margin:0;padding-inline:8px;}
+}
+@media(max-width:380px){
+ .voyage-chart{grid-template-columns:minmax(0,1fr);}
+ .voyage-scroll{max-width:268px;width:100%;margin-inline:auto;}
+}

@@ -2,6 +2,7 @@ import {dealtDamage,receivedDamage} from "./equipment-stats.ts";
 import { stampHealth } from './health-receipt.ts';
 import { chipFoeArmor, newFoeArmor } from "./foe-armor.ts";
 import {trackWorldInteraction,trackFieldAward} from './pickup-receipt.ts';
+import {stampPostcardOpening} from "./postcard-opening.ts";
 import {speakAtTrade,closeKeeperSpeech,keeperSpeech,consumeKeeperPage,advanceKeeperSpeech,protectKeeperInput,keeperApproach,type KeeperSpeech} from "./npc-dialogue.ts";
 import {skillRange,skillHalf,skillIntersects,intactMask,clearReach,exposed} from './player-reach.ts';
 import { WIND_VISUAL_TICKS,windStrokeContact } from "./wind-contract.ts";
@@ -1007,6 +1008,7 @@ export class CampaignGame extends MossGame {
           this.say("漂流瓶里有张空白明信片。等灯塔亮了再打开。");
         else if (j.ending === "lit") {
           mark(j, "postcard-open");
+          stampPostcardOpening(s);
           this.say("明信片已经摊开：在手记里选苔跳怪或折纸船。");
         } else this.say("写好的明信片已经寄出，仍可继续出海。");
         break;
