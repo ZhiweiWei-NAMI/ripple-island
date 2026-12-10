@@ -1,3 +1,4 @@
+import {reserveFrogPaper} from './frog-catch-paper.ts';
 import {useLayoutEffect,useRef,type PointerEvent} from 'react';
 import type {GameState} from '../game/contract';
 import {closeKeeperSpeech,keeperGlyphCount,keeperSpeech,requestKeeperPage,KEEPER_RECOVERY_TICKS} from '../game/npc-dialogue';
@@ -12,7 +13,7 @@ import './npc-bubble.css';
 type Box={l:number;r:number;t:number;b:number};
 type Size={w:number;h:number};
 type ScreenHead={x:number;y:number;w:number;h:number};
-type Place={x:number;y:number;below:boolean;fit:boolean;headX:number;headY:number;rx?:number;ry?:number};
+type Place={x:number;y:number;below:boolean;fit:boolean;headX:number;headY:number;rx?:number;ry?:number;catchSide?:'left'|'right';tipY?:number;insetTag?:boolean;tipX?:number};
 type SpeakerToken=Pick<ScreenSpeaker,'anchor'|'epoch'>;
 const sat=(v:number,lo:number,hi:number)=>Math.max(lo,Math.min(hi,v));
 const overlap=(l:number,t:number,r:number,b:number,q:Box,pad:number)=>
@@ -143,10 +144,12 @@ export function NpcBubble({s,interact,input,onInk}:{s:GameState;interact:()=>voi
    if(s.tick-fadingAt>=KEEPER_RECOVERY_TICKS)hide();
   };
   const place=(p:Place,w:number)=>{
-   const {x,y,below,fit}=p,tip=Math.round(sat(p.headX-x,15,w-19)),key=x+'/'+y+'/'+below+'/'+tip+'/'+fit;
+   const {x,y,below,fit}=p,tip=p.tipX??Math.round(sat(p.headX-x,15,w-19)),key=x+'/'+y+'/'+below+'/'+tip+'/'+fit+'/'+(p.catchSide??'')+'/'+(p.tipY??'')+'/'+(p.insetTag??false);
    pose=p;
    if(layout===key)return;
-   layout=key;el.toggleAttribute('data-overhead-fit',fit);
+   layout=key;el.toggleAttribute('data-overhead-fit',fit);el.toggleAttribute('data-catch-inset',!!p.insetTag);
+   if(p.catchSide){el.dataset.catchSide=p.catchSide;el.style.setProperty('--catch-tip-y',p.tipY+'px');}
+   else if(el.dataset.catchSide){delete el.dataset.catchSide;el.style.removeProperty('--catch-tip-y');}
    el.style.transform='translate3d('+x+'px,'+y+'px,0)';el.style.setProperty('--tip',tip+'px');el.dataset.side=below?'below':'above';
   };
   const matches=(anchor:ScreenSpeaker['anchor'],epoch:number)=>speaker!==null&&speaker.anchor===anchor&&speaker.epoch===epoch&&!el.hidden;
@@ -204,7 +207,10 @@ export function NpcBubble({s,interact,input,onInk}:{s:GameState;interact:()=>voi
      .map(t=>{const b=t.getBoundingClientRect();return{l:b.left-(p?.left??0),r:b.right-(p?.left??0),t:b.top-(p?.top??0),b:b.bottom-(p?.top??0)};});
    }
    if(!l){
-    const size=pose?.fit?compact:full,next=pose&&size&&followExit(e,pose,size,blocks,touch?5:2);
+    const size=pose?.fit?compact:full;
+    // The same confirmed speaker keeps the same lateral sheet for its existing short fade.
+    if((pose?.catchSide||pose?.insetTag)&&size){place({...pose,headX:e.x,headY:e.y},size.w);return;}
+    const next=pose&&size&&followExit(e,pose,size,blocks,touch?5:2);
     if(!next||!size){hide();return;}
     place(next,size.w);return;
    }
@@ -241,8 +247,10 @@ export function NpcBubble({s,interact,input,onInk}:{s:GameState;interact:()=>voi
       for(const x of [e.x-w*.38,...xs])tryPlace(x,y,below,Math.abs(e.x-w*.38-x)*.27);
     }
    }
-   const x=Math.round(best.x),y=Math.round(best.y);
-   place({x,y,below:best.below,fit,headX:e.x,headY:e.y},w);
+   const normal={x:Math.round(best.x),y:Math.round(best.y),below:best.below,fit};
+   const previous=e.frogCatch&&!reflow&&pose&&(pose.catchSide||pose.below)&&Math.abs(e.x-pose.headX)<6&&Math.abs(e.y-pose.headY)<6?pose:normal;
+   const picked=reserveFrogPaper(e,e.frogCatch,blocks,previous,full,compact);
+   place({...picked,headX:e.x,headY:e.y},picked.fit&&compact?compact.w:full.w);
    const p=cue.sample(s,e,blocks,stampObstacles);
    if(p)showKeeperStamp(stamp,p);else if(!stamp.hidden)stamp.hidden=true;
   },matches);

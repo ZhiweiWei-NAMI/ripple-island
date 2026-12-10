@@ -85,3 +85,11 @@
 .pf-touch .ri-npc-talk[data-overhead-fit] .ri-npc-page{grid-template-columns:52px max-content;justify-content:end}
 .pf-touch .ri-npc-talk[data-overhead-fit] .ri-npc-step{position:absolute;top:2px;right:4px;font-variant-numeric:tabular-nums;letter-spacing:0;word-spacing:-.22em;white-space:nowrap}
 .pf-touch .ri-npc-talk[data-overhead-fit] button.ri-npc-turn{padding-inline:1px}
+
+/* Only a genuine frog-ring handoff may use this optional side pocket. All other speakers and
+   the original accessible paper, controls, timing and reduced-motion settings remain intact. */
+.ri-npc-talk[data-catch-side] .ri-npc-tail{top:calc(var(--catch-tip-y) - 7px);bottom:auto;}
+.ri-npc-talk[data-catch-side="right"] .ri-npc-tail{left:-15px;transform:rotate(90deg);}
+.ri-npc-talk[data-catch-side="left"] .ri-npc-tail{left:calc(100% - 9px);transform:rotate(-90deg);}
+
+.pf-stage .ri-npc-talk[data-catch-inset] .ri-npc-label{top:-1px;--tag-lift:0px;}

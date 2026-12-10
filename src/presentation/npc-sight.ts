@@ -1,9 +1,10 @@
+import {projectFrogCatch,type ScreenBox} from './frog-catch-paper.ts';
 import {Vector2,Vector3,Raycaster,Mesh,type Camera,type Scene,type Object3D} from 'three';
 import type {GameState} from '../game/contract.ts';
 import {TALKERS,keeperSpeech,type OpenKeeperSpeech} from '../game/npc-dialogue.ts';
 import {outer} from '../game/campaign-types.ts';
 import {siteOf} from '../islands/world.ts';
-export type ScreenSpeaker={line:OpenKeeperSpeech|null;anchor:Object3D;epoch:number;name:string;asset:string;tint:string;prompt:boolean;reachable:boolean;x:number;y:number;w:number;h:number};
+export type ScreenSpeaker={line:OpenKeeperSpeech|null;anchor:Object3D;epoch:number;name:string;asset:string;tint:string;prompt:boolean;reachable:boolean;frogCatch?:ScreenBox;x:number;y:number;w:number;h:number};
 type Observer={show:(e:ScreenSpeaker|null)=>void;follows:(anchor:Object3D,epoch:number)=>boolean};
 const listeners=new WeakMap<GameState,Set<Observer>>();
 export function watchSpeaker(s:GameState,show:Observer['show'],follows:Observer['follows']){
@@ -35,7 +36,7 @@ export function publishSpeakerScreen(s:GameState,node:Object3D|null,camera:Camer
  if(c.mesh&&(s.tick-c.at>13||c.head.distanceToSquared(head)>.045*.045)){xy.set(clip.x,clip.y);ray.setFromCamera(xy,camera);ray.near=0;ray.far=Math.max(0,ray.ray.origin.distanceTo(head)-.09);
   const hit=ray.intersectObject(c.mesh,false)[0];c.clear=!hit;c.at=s.tick;c.head.copy(head);}
  if(!c.clear){none();return;}
- const e:ScreenSpeaker={line:l,anchor:node,epoch:s.epoch,name:a.name,asset:a.asset,tint:a.tint,prompt:showPrompt,reachable:showPrompt&&s.context?.id==='trade',
+ const e:ScreenSpeaker={line:l,frogCatch:projectFrogCatch(l,scene,camera,size.width,size.height),anchor:node,epoch:s.epoch,name:a.name,asset:a.asset,tint:a.tint,prompt:showPrompt,reachable:showPrompt&&s.context?.id==='trade',
   x:(clip.x+1)*.5*size.width,y:(1-clip.y)*.5*size.height,w:size.width,h:size.height};
  for(const cb of cbs)cb.show(e);
 }
