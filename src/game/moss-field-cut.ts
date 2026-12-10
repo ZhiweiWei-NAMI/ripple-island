@@ -22,7 +22,7 @@ export function startMossCut(s:GameState,hero:Pawn,wish:number):void {
 }
 export const fieldGrip=(age:number)=>.983-.010*smooth((age-7)/4);
 export const fieldPitch=(aim:number,age:number)=>aim+mix(2,-2,smooth((age-6)/5));
-export function fieldBlade(h:Pawn,age:number){return ordinarySteel(h,age,fieldGrip(age),fieldPitch(h.cutPitch??-26,age));}
+export function fieldBlade(h:Pawn,age:number){return ordinarySteel(h,age,fieldGrip(age),fieldPitch(h.cutPitch??-26,age),true);}
 export function nativeMossBodyCut(s:GameState,h:Pawn,l:SteelRay,b:Pawn,limit:number):SteelContact|null {
  if(!eligible(b)||!ordinaryInFront(h,b))return null;
  const ll=Math.hypot(l.dx,l.dz),dx=b.x-l.x,dz=b.z-l.z,proj=(dx*l.dx+dz*l.dz)/ll,across=Math.abs(dx*l.dz-dz*l.dx)/ll,y2=l.y+limit*l.dy;
