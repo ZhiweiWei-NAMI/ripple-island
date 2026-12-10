@@ -1,0 +1,96 @@
+/* A small sheet at the altar, not a new menu surface. The two ink colours
+   and warm unvarnished stock echo the bell seal and the player's journal. */
+.phl-sheet {
+  --phl-cycle:2.85s;
+  position:absolute; z-index:9; left:50%; top:50%; transform:translate(-50%,-50%);
+  width:min(413px,calc(100% - 22px)); margin:0; padding:12px 13px 13px;
+  color:#493f49; background:#fff5dc; border:1.5px solid #8b796e;
+  border-radius:6px 16px 12px 13px; box-shadow:1px 3px 0 #aa9384,1px 7px 16px #3b2d4d48;
+  isolation:isolate; font-family:var(--is-ui-rounded); pointer-events:auto;
+}
+.phl-sheet:before {
+  content:""; position:absolute; z-index:-1; top:-4px; right:16px; width:77px; height:13px;
+  background:#d2abba; border:1px solid #9a7f8c; border-bottom:0; border-radius:5px 4px 0 0;
+  transform:rotate(2deg); clip-path:polygon(0 0,100% 0,96% 82%,3% 90%);
+}
+.phl-heading {display:flex;align-items:center;gap:9px; min-height:43px; margin:0 0 7px; padding:0 0 7px; border-bottom:1px dashed #c6aab6;}
+.phl-sheet .phl-stamp svg {width:34px;height:34px;transform:rotate(-8deg);}
+.phl-heading small {display:block;font-size:10px;line-height:1.15;font-weight:750;color:#795d75;letter-spacing:.12em;}
+.phl-heading h2 {margin:2px 0 0;font:800 24px/1.14 var(--is-ui-rounded);color:#533d5e;letter-spacing:.055em;}
+.phl-sheet .phl-close {
+  align-self:center;display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:62px;min-height:44px;margin:-2px 0 -2px auto;
+  border:1px solid #aaa085;border-radius:8px 10px 8px 10px;background:#f0ecd2;color:#4d5140;
+  font:700 12px/1 var(--is-ui-rounded);touch-action:manipulation;
+}
+.phl-close span {font-size:17px;color:#70745d;}
+.phl-close:hover {background:#e6e9c8;}
+.phl-close:focus-visible {outline-color:#87638d!important;}
+.phl-content {display:grid;grid-template-columns:minmax(0,.93fr) minmax(0,1fr);gap:13px;align-items:stretch;}
+.phl-theatre {
+  position:relative;display:grid;align-content:stretch;grid-template-rows:1fr auto;
+  overflow:hidden;min-width:0;border:1px solid #b59eb1;border-radius:9px 7px 7px 5px;
+  background:radial-gradient(ellipse at 34% 23%,#faf3db 8%,transparent 65%),linear-gradient(144deg,#ece0e8,#f6e7db 74%,#e2d3e5);
+}
+.phl-flip {height:93px;display:grid;place-items:center;}
+.pf-stage .phl-flip .phl-puppet {width:100%;height:91px;}
+.phl-strip {display:flex;justify-content:space-evenly;align-items:center;gap:2px;min-height:20px;background:#eee0e4;border-top:1px solid #ccb8c5;}
+.phl-strip i {padding:1px 3px;line-height:1.2;font-size:10px;font-style:normal;font-weight:750;color:#705770;white-space:nowrap;border-radius:4px;}
+.phl-type {display:flex;justify-content:center;flex-direction:column;gap:6px;min-width:0;}
+.phl-how {margin:0;font-size:13.5px;line-height:1.65;color:#413f44;}
+.phl-how strong {padding:1px 4px;border-radius:4px;border:1px solid #ab9783;background:#f6e7cc;font-weight:800;color:#55435e;white-space:nowrap;}
+.phl-how b {color:#62486a;}
+.phl-uses {margin:0;padding:5px 0 0;list-style:none;display:grid;gap:1px;border-top:1px dashed #cfbfad;}
+.phl-uses li {display:flex;align-items:center;gap:4px;font-size:12.5px;line-height:1.4;color:#585246;}
+.phl-uses b {font-weight:750;color:#4e4a42;}
+.pf-stage .phl-uses svg {width:24px;height:21px;}
+.phl-stills {display:none;}
+/* Neutral joint transform is the first teaching silhouette, raised then
+   released downward into the ground. No input, damage, sound or game clock. */
+.phl-body {transform-box:view-box;transform-origin:44px 63px;transform:rotate(-3deg);}
+.phl-arm {transform-box:view-box;transform-origin:50px 49px;transform:rotate(-32deg);}
+.phl-swish,.phl-shock,.phl-spark {opacity:0;}
+.phl-flip .phl-body {animation:phl-body var(--phl-cycle) ease-in-out infinite;}
+.phl-flip .phl-arm {animation:phl-arm var(--phl-cycle) ease-in-out infinite;}
+.phl-flip .phl-swish {animation:phl-swish var(--phl-cycle) linear infinite;}
+.phl-flip .phl-shock {animation:phl-shock var(--phl-cycle) ease-out infinite;transform-origin:96px 76px;}
+.phl-flip .phl-spark {animation:phl-spark var(--phl-cycle) linear infinite;}
+.phl-strip i:nth-child(1){animation:phl-one var(--phl-cycle) steps(1,end) infinite}
+.phl-strip i:nth-child(2){animation:phl-two var(--phl-cycle) steps(1,end) infinite}
+.phl-strip i:nth-child(3){animation:phl-three var(--phl-cycle) steps(1,end) infinite}
+@keyframes phl-body {0%,15%,100%{transform:rotate(-3deg)}36%,54%{transform:translate(-1px,-1px) rotate(-10deg)}65%,73%{transform:translate(2px,3px) rotate(12deg)}85%{transform:translate(1px,1px) rotate(5deg)}}
+@keyframes phl-arm {0%,15%,100%{transform:rotate(-32deg)}39%,54%{transform:rotate(-94deg)}65%,75%{transform:rotate(22deg)}86%{transform:rotate(8deg)}}
+@keyframes phl-spark {0%,32%,58%,100%{opacity:0}39%,54%{opacity:1}}
+@keyframes phl-swish {0%,54%,70%,100%{opacity:0}60%,64%{opacity:.94}}
+@keyframes phl-shock {0%,62%{opacity:0;transform:scale(.56,.65)}66%{opacity:1;transform:scale(1,1)}74%{opacity:.95;transform:scale(1.09,.91)}86%,100%{opacity:0;transform:scale(1.25,.72)}}
+@keyframes phl-one {0%,91%{background:#775775;color:#fff7e1}31%{background:transparent;color:#705770}}
+@keyframes phl-two {0%,56%{background:transparent;color:#705770}31%{background:#775775;color:#fff7e1}}
+@keyframes phl-three {0%,91%{background:transparent;color:#705770}56%{background:#775775;color:#fff7e1}}
+@media(max-height:490px) and (orientation:landscape) {
+  .phl-sheet {width:min(388px,calc(100% - 16px));padding:8px 10px 10px;top:51%;}
+  .phl-heading {padding-bottom:4px;margin-bottom:5px;gap:7px;}
+  .phl-heading h2 {font-size:21px;}
+  .phl-content {gap:9px;grid-template-columns:minmax(0,.81fr) minmax(0,1fr);}
+  .phl-how {font-size:13px;line-height:1.55;}
+  .phl-flip,.pf-stage .phl-flip .phl-puppet {height:83px;}
+  .phl-type {gap:4px;}
+}
+@media(max-width:400px) {
+  .phl-sheet {padding-inline:8px;}
+  .phl-content {gap:6px;grid-template-columns:minmax(0,.72fr) minmax(0,1fr);}
+  .phl-how {font-size:12px;}
+  .phl-uses li {font-size:12px;}
+}
+@media(prefers-reduced-motion:reduce) {
+  .phl-sheet * {animation:none!important;transition:none!important;}
+  .phl-flip,.phl-strip {display:none;}
+  .phl-stills {display:flex;align-self:center;align-items:stretch;width:100%;padding:5px 1px;}
+  .phl-stills>div {display:flex;flex:1;min-width:0;flex-direction:column;align-items:center;justify-content:center;border-left:1px dashed #c5aeba;}
+  .phl-stills>div:first-child {border:0;}
+  .pf-stage .phl-stills .phl-puppet {display:block;width:100%;height:auto;overflow:visible;}
+  .phl-stills b {font-size:10px;color:#674e6a;}
+  .phl-stills [data-pose=lift] .phl-body {transform:translate(-1px,-1px) rotate(-10deg);}
+  .phl-stills [data-pose=lift] .phl-arm {transform:rotate(-94deg);}
+  .phl-stills [data-pose=lift] .phl-spark,.phl-stills [data-pose=land] .phl-shock {opacity:1;}
+  .phl-stills [data-pose=land] .phl-body {transform:translate(2px,3px) rotate(12deg);}
+  .phl-stills [data-pose=land] .phl-arm {transform:rotate(22deg);}
+}

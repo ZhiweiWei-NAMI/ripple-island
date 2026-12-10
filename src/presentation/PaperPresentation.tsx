@@ -81,6 +81,7 @@ import {taskProof,provenPostcardSend,type TaskCompletion} from "./task-completio
 import {WalkNotes,objective,selectedSide,type Side} from "./quest";
 import {clearTrail,setTrail} from "./trail-link";
 import { QuestPreference, questPreferenceStorage } from "./quest-preferences";
+import { PurpleHeavyLesson } from "./PurpleHeavyLesson";
 
 const selectShell = ({ panel, room, phase, input, loading, resumed, feedback, error }: HUD) =>
   ({ panel, room, phase, input, loading, resumed, feedback, error });
@@ -598,6 +599,7 @@ export function PaperPresentation({
       data-input={input}
       onContextMenu={e=>{if(playing&&input==="touch")e.preventDefault();}}
     >
+      {playing && s && <PurpleHeavyLesson state={s} input={input}/>}
       <div
         className="pf-world"
         aria-label="群岛游戏画面"
