@@ -57,6 +57,7 @@ import {
   closedVaultAt,
   OCEAN_Y,
   SEA_BOUNDS,
+  SEA_REEFS,
   ISLAND_ORDER,
   type WorldSite,
 } from "../islands/world.ts";
@@ -159,6 +160,7 @@ export class CampaignGame extends MossGame {
   private departedFromDeck = false;
   private seaVX = 0;
   private helmWasDriven = false;
+  private reefStop: (V2 & { releaseDot: number }) | null = null;
   private seaVZ = 0;
   private chimeEcho:{epoch:number,start:number,next:number}|null=null;
   private lastRing = "";
@@ -275,6 +277,7 @@ export class CampaignGame extends MossGame {
     this.moonRematchBeat=undefined;
     this.moonCrackedUntil=0;
     this.journey.projectiles.length = 0;
+    this.reefStop = null;
     delete this.journey.mooring;
     this.helmWasDriven = false;
     this.journey.ember = 0;
@@ -404,6 +407,7 @@ export class CampaignGame extends MossGame {
     h.locomotion = "glide";
     h.y = OCEAN_Y + j.glideAltitude;
     h.stamina -= 4;
+    this.reefStop = null;
     this.seaVX = Math.sin(h.yaw) * 3.0;
     this.seaVZ = Math.cos(h.yaw) * 3.0;
     this.emit("glide-start", "hero", null, h, h.y, dir(h.yaw));
@@ -602,13 +606,25 @@ export class CampaignGame extends MossGame {
         zz = to.z;
       let nx = h.x,
         nz = h.z;
-      const clearHullStep = sailable({ x: xx, z: zz }, 0.42);
-      if (clearHullStep) {
-        nx = xx;
-        nz = zz;
-      } else if (sailable({ x: xx, z: h.z }, 0.42)) nx = xx;
-      else if (sailable({ x: h.x, z: zz }, 0.42)) nz = zz;
-      else j.boat.speed = Math.min(0.3, j.boat.speed);
+      const hull = 0.42, clearHullStep = sailable(to, hull);
+      // Only a step that actually hits a reef can latch. Its inward normal
+      // distinguishes a bow-on impact from a genuinely tangential slide.
+      const reef = !clearHullStep && !j.mooring && SEA_REEFS.find(r => len(to, r) < r.r + hull);
+      const normal = reef ? unit(reef.x - h.x, reef.z - h.z) : null;
+      const into = normal ? normal.x * u.x + normal.z * u.z : 0;
+      const stop = this.reefStop, bowOn = Math.SQRT1_2 + 1e-8;
+      if (stop && stop.x * u.x + stop.z * u.z < stop.releaseDot)
+        this.reefStop = null;
+      if (!this.reefStop && into < bowOn) {
+        if (clearHullStep) { nx = xx; nz = zz; }
+        else if (sailable({ x: xx, z: h.z }, hull)) nx = xx;
+        else if (sailable({ x: h.x, z: zz }, hull)) nz = zz;
+      }
+      // Do not creep across the last fraction of a step as thrust rebuilds.
+      // A glancing but completely blocked hull may turn farther out immediately.
+      if (!this.reefStop && normal && into > 0 && nx === h.x && nz === h.z)
+        this.reefStop = { ...normal, releaseDot: Math.min(bowOn, into - 1e-8) };
+      if (this.reefStop) j.boat.speed = 0;
       h.vx = (nx - h.x) / DT;
       h.vz = (nz - h.z) / DT;
       h.x = nx;
