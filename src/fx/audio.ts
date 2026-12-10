@@ -8,6 +8,7 @@ import {Howl,Howler,type HowlOptions} from 'howler';
 import type {GameState,Runtime,Feedback} from '../game/contract';
 import {MUSIC} from './music-inline';
 import {CHIME_LENGTHS,CHIME_VOICES,isSiteChime,makeSiteChime,siteChime,type ChimeVoice} from './puzzle-chimes';
+import {completesChimePhrase,createSolvedChimes,SOLVED_PITCHES} from './solved-chimes';
 import { SiteNoteWindow } from './site-note-window';
 import {canWakeAudio,onAudioActivation} from './audio-activation';
 import {createHeadwindBed} from './headwind-bed';
@@ -130,12 +131,12 @@ export function voice(kind:Voice){if(isIslandFoley(kind))return islandVoice(kind
 const skillVoices:Partial<Record<Feedback['kind'],Voice>>={'wind-release':'wind','wind-contact':'breeze','tide-parry':'tide',reflect:'reflect','reflect-contact':'pearl','heavy-start':'strain','heavy-impact':'heavy',break:'shell','ember-start':'ember','ember-contact':'wick','glide-start':'unfold','glide-end':'settle',updraft:'updraft',pickup:'claim',landfall:'settle',sail:'unfold',ending:'claim'};
 export function createFieldAudio(){let open=false,dead=false,muted=false,epoch=-1,cursor=-1,mode='',volume=1,cueId=-1,lastSfx=-1;const music:Partial<Record<'approach'|'arena',Howl>>={},sounds:Partial<Record<Voice,Howl>>={};let pending=0,menuSequence=0,doneEpoch=-1;const doneInScene=new Set<string>();const problems:string[]=[];const starts:{id:number,tick:number,kind:string,semantic?:'bag_open'|'equip_click',pulse?:ReturnType<ReturnType<typeof createInkVoiceClock>>,switch?:'on'|'off'|'route',paper?:VoyageSurface}[]=[];const heardTick=new Map<Voice,number>();const bellWindow=new SiteNoteWindow();const dryKettleWindow=new SiteNoteWindow(),noteWindow=new SiteNoteWindow(),chestWindow=new SiteNoteWindow(),inkVoice=createInkVoiceClock();
  let denyQuietUntil=-Infinity;
- const breakReady=createBreakReadyGate();
+ const breakReady=createBreakReadyGate(),solvedChimes=createSolvedChimes();
  const ctxReady=()=>Howler.usingWebAudio&&Howler.ctx?.state==='running'&&!!Howler.masterGain;
  const usableOutput=()=>!Howler.usingWebAudio||ctxReady();
  const windBed=createHeadwindBed(err=>{if(problems.length<4)problems.push(String(err));});
  let pageAway=false;
- const leavePage=()=>{pageAway=true;windBed.silence();},backToPage=()=>{pageAway=false;};
+ const leavePage=()=>{pageAway=true;windBed.silence();solvedChimes.silence();},backToPage=()=>{pageAway=false;};
  window.addEventListener('pagehide',leavePage);window.addEventListener('pageshow',backToPage);
  let invited=false,requestedContext:AudioContext|null=null;
  function wakeContext(){
@@ -157,7 +158,7 @@ export function createFieldAudio(){let open=false,dead=false,muted=false,epoch=-
  });
 
  function make(w:{channels:Float32Array[];sampleRate:number},loop:boolean,volume:number){const opt:HowlOptions & {stereo:number}={src:[waveURL(w.channels,w.sampleRate)],format:['wav'],html5:false,preload:true,stereo:.00001,loop,volume,mute:muted,onloaderror:(_id,msg)=>{if(problems.length<4)problems.push(String(msg))},onplayerror:(_id,msg)=>{if(problems.length<4)problems.push(String(msg))}};return new Howl(opt)}
- function unlock(){if(dead||!invited||document.hidden)return;if(!open){open=true;const basic:Voice[]=['tea-empty','swing','hit','parry','block','interrupt','hurt','slam','dodge','claim','warn','ui_equip','ui_open','ui_tab','ui_close','ui_deny','quest_done','heavy-ready',...CHIME_VOICES,...Object.keys(FOLEY_LENGTHS) as IslandFoley[]];for(const k of basic)sounds[k]=make(voice(k),false,.70);
+ function unlock(){if(dead||!invited||document.hidden)return;if(!open){open=true;const basic:Voice[]=['tea-empty','swing','hit','parry','block','interrupt','hurt','slam','dodge','claim','warn','ui_equip','ui_open','ui_tab','ui_close','ui_deny','quest_done','heavy-ready',...CHIME_VOICES,...Object.keys(FOLEY_LENGTHS) as IslandFoley[]];for(const k of basic){const w=voice(k);solvedChimes.keep(k,w.channels[0],w.sampleRate);sounds[k]=make(w,false,.70);}
     // Hand-authored score() is encoded off the hot path. Loading these inline bytes does not fetch.
     const track=(n:'approach'|'arena')=>new Howl({src:[MUSIC[n]],format:['mp3'],preload:true,html5:false,loop:true,volume:0,mute:muted,onload:()=>{mode=''},onloaderror:(_id,msg)=>{if(problems.length<4)problems.push(String(msg))}});
     const jobs:(()=>void)[]=[()=>music.approach=track('approach'),()=>music.arena=track('arena'),...(Object.keys(lengths) as Voice[]).filter(k=>!basic.includes(k)).map(k=>()=>{if(!sounds[k])sounds[k]=make(voice(k),false,.70)})];let loadedJobs=0;const run=()=>{if(dead)return;const j=jobs.shift();j?.();if(++loadedJobs<=2)mode='';if(jobs.length)pending=window.setTimeout(run,25)};pending=window.setTimeout(run,0);
@@ -165,7 +166,7 @@ export function createFieldAudio(){let open=false,dead=false,muted=false,epoch=-
    // Howler may replace its context when choosing a device sample rate.
    if(canWakeAudio())wakeContext();
  }
- function setMuted(m:boolean){muted=!!m;if(muted){lateWarning.silence();windBed.silence();}for(const q of [...Object.values(music),...Object.values(sounds)])q?.mute(muted)}
+ function setMuted(m:boolean){muted=!!m;if(muted){lateWarning.silence();windBed.silence();solvedChimes.silence();}for(const q of [...Object.values(music),...Object.values(sounds)])q?.mute(muted)}
  function play(k:Voice,e:Feedback,heroX:number){const q=sounds[k];if(muted||document.hidden||volume<.001||!q||q.state()!=='loaded'||!usableOutput()||(isSiteChime(k)&&!ctxReady())||(k!=='ui_equip'&&heardTick.get(k)===e.tick))return;if(k!=='ui_equip')heardTick.set(k,e.tick);if(['hit','parry','block','interrupt','hurt','shell','heavy'].includes(k)&&lastSfx>=0){sounds.swing?.fade(.60,0,11,lastSfx);lastSfx=-1}const id=q.play();q.volume(isSiteChime(k)?(e.source==='world'?.51:.84):k==='blade-wood'||k==='blade-stone'?.57:k==='chest_rope'?.66:k==='chest_open'?.72:k==='ui_equip'?.67:k==='warn'?.59:k==='swing'?.74:.77,id);q.rate(k==='tea-empty'||isSiteChime(k)||k==='chest_rope'||k==='chest_open'||k==='claim'||k==='warn'||k==='ui_equip'?1:.98+(e.id%5)*.011,id);q.stereo(clamp((e.x-heroX)*.114,-.38,.38),id);if(k==='swing')lastSfx=id;starts.push({id:e.id,tick:e.tick,kind:k,semantic:k==='ui_equip'?'equip_click':undefined});if(starts.length>75)starts.shift();}
  function playNpcInk(s:GameState,line:KeeperSpeech,visible:number){
   const pulse=inkVoice(line,visible);
@@ -242,8 +243,9 @@ export function createFieldAudio(){let open=false,dead=false,muted=false,epoch=-
    const old=Number(m.volume())||0;m.fade(old,to,show?570:210);
   }}
   windBed.sync(s,show&&!pageAway&&!document.hidden&&!muted&&volume>=.001&&ctxReady()?Howler.masterGain:null);
-  if(epoch!==s.epoch){epoch=s.epoch;cursor=-1;cueId=-1;lastSfx=-1;heardTick.clear();for(const q of Object.values(sounds))q?.stop();}
+  if(epoch!==s.epoch){epoch=s.epoch;cursor=-1;cueId=-1;lastSfx=-1;heardTick.clear();solvedChimes.silence();for(const q of Object.values(sounds))q?.stop();}
   const landLive=!!(show&&!document.hidden&&s.journey?.island==='purple-bell'&&s.journey.region==='land');
+  if(!landLive||volume<.001)solvedChimes.silence();
   noteWindow.advance(s.epoch,s.tick,landLive);
   dryKettleWindow.advance(s.epoch,s.tick,show&&!document.hidden&&!muted&&volume>=.001&&ctxReady());
   const landAudio=!!(show&&!document.hidden&&s.journey?.region==='land');
@@ -289,10 +291,18 @@ export function createFieldAudio(){let open=false,dead=false,muted=false,epoch=-
     continue;
    }
    const jtone=landLive?siteChime(e):undefined;if(!show||(isPlantedBellSound(e)?!bellWindow.contains(e.tick):jtone?!noteWindow.contains(e.tick):s.tick-e.tick>4))continue;if(e.kind==='hurt'&&s.events.some(q=>q.kind==='interrupt'&&q.epoch===e.epoch&&q.tick===e.tick&&q.source===e.source&&q.target===e.target))continue;const kind=e.kind;
+   if(jtone&&completesChimePhrase(e)&&s.journey?.flags.includes('puzzle:purple-bell')){
+    if(!muted&&volume>=.001&&ctxReady())try{
+     if(solvedChimes.play(Howler.ctx,Howler.masterGain))for(const pitch of SOLVED_PITCHES){
+      starts.push({id:e.id,tick:e.tick,kind:pitch});if(starts.length>75)starts.shift();
+     }
+    }catch(err){if(problems.length<4)problems.push(String(err));}
+    continue; // The high voice is already in the chord. Never double the last strike.
+   }
    if(kind==='break'&&e.target==='world'&&e.targetId&&s.events.some(v=>v.tick===e.tick&&v.kind==='cover-crash'&&v.sourceId===e.targetId))continue;
    if((kind==='parry'&&s.events.some(q=>q.tick===e.tick&&q.kind==='tide-parry'))||(kind==='reflect'&&s.events.some(q=>q.tick===e.tick&&q.kind==='tide-parry')))continue;
    const special:Partial<Record<Feedback['kind'],Voice>>=skillVoices;const k:Voice|undefined=jtone??(kind==='blade-cover'?coverNib(e):kind==='cover-crash'&&e.source==='world'&&e.targetId==='moss-roller'?(e.sourceId==='stump-south'?'stump-snap':e.sourceId==='slate-north'?'slate-knock':undefined):kind==='bell-ring'?(e.variant?'bell-hi':'bell-lo'):kind==='block'&&e.source==='boss'&&e.sourceId==='great-bell'?'bronze-stop':strikesHangingCopper(e,s)?'clapper-load':special[kind]??(kind in lengths?kind as Voice:undefined));if(k)play(k,e,s.hero.x);}
   if(s.boss?.phase==='windup'&&(s.cue||s.bell?.phase==='windup')&&s.boss.actionId!==cueId&&show){cueId=s.boss.actionId;play('warn',{id:cueId,tick:s.tick,epoch,kind:'swing',source:'boss',target:null,x:s.boss.x,y:s.boss.y,z:s.boss.z,nx:0,nz:1,variant:0},s.hero.x)}
  }
- function destroy(){dead=true;stopWake();lateWarning.silence();window.removeEventListener('pagehide',leavePage);window.removeEventListener('pageshow',backToPage);windBed.destroy();clearTimeout(pending);for(const q of [...Object.values(music),...Object.values(sounds)])q?.unload()}
+ function destroy(){dead=true;solvedChimes.silence();stopWake();lateWarning.silence();window.removeEventListener('pagehide',leavePage);window.removeEventListener('pageshow',backToPage);windBed.destroy();clearTimeout(pending);for(const q of [...Object.values(music),...Object.values(sounds)])q?.unload()}
  return {unlock,sync,setMuted,destroy,playPackMenu,playUiDeny,playVoyagePaper,playQuestDone,playQuestPing,playNpcInk,inspect:()=>({unlocked:open,contextState:Howler.ctx?.state??null,muted,mode,tracks:Object.fromEntries(Object.entries(music).map(([k,v])=>[k,{state:v?.state(),playing:v?.playing()}])),starts:starts.slice(),lateWarning:lateWarning.inspect(),errors:problems.slice()})};}
