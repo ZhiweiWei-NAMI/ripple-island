@@ -72,6 +72,7 @@ export class NativeCreature implements ActorAdapter{
  this.out=identityFor(this.rest.length);this.prev=identityFor(this.rest.length);this.impact=identityFor(this.rest.length);this.world.userData.source=sources[look]+'.blend'}
  /** Bind-pose vertices, weights, original face indices. Read only; used only by the Morning close-range receiver. */
  fieldTopology(){return this.source;}
+ setHitWhite(weight:number){this.rig.hitWhite.value=weight;}
  dispose(){this.liveBell?.dispose();this.rig.dispose()}
  update(s:GameState,a:Pawn){const r=this.rig,S=this.source;
   const reset=this.epoch!==s.epoch||this.t<0;if(reset){this.epoch=s.epoch;this.t=-1;this.x=a.x;this.z=a.z;this.yaw=a.yaw;this.g=.01;this.mix=1;this.p='';this.event=-1;this.cutTick=-10000;this.hit=this.brace=0;for(const f of this.feet){f.plant=null;f.swing=true}}

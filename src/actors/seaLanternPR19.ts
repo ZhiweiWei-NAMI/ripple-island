@@ -78,7 +78,7 @@ export const seaLanternPR19:AuthoredActor={schema:ACTOR_ADAPTER_ABI,look:'sea-la
   // and fade out the living-stance ground offset so its original lamp/costume can rest
   // on the same physical floor. No live move, hit-window, reward or world root changes.
   if(ph==='dead'){const sunk=1-Math.pow(1-part,2.5);rig.bones.body_hover.position.y-=baseLift/scale*sunk}
-  rig.setFacingYaw(yaw);rig.setSurfaceFeedback({telegraph:0,hitFlash:0});world.updateMatrixWorld(true);st.tasselFold=slam&&a.grounded&&(ph==='active'||ph==='recover')?foldStrip(a.y):0;
+  rig.setFacingYaw(yaw);rig.setSurfaceFeedback({telegraph:0});world.updateMatrixWorld(true);st.tasselFold=slam&&a.grounded&&(ph==='active'||ph==='recover')?foldStrip(a.y):0;
   st.clip=clip;st.u=u;st.angle=yaw;st.realHitAt=lastHit;st.mode=info;st.signedSweepYaw=arc;
- },dispose(){world.remove(rig.root);rig.dispose()}}
+ },setHitWhite(weight:number){rig.setHitFlash(weight);},dispose(){world.remove(rig.root);rig.dispose()}}
 }};

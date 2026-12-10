@@ -1,8 +1,10 @@
 .pf-world>.ri-combat-receipts{position:absolute;z-index:1;inset:0;pointer-events:none!important;overflow:hidden;user-select:none;contain:layout paint}
 .pf-world>.ri-combat-receipts[hidden]{display:none}
-.ri-combat-note{position:absolute;display:block;width:max-content;white-space:nowrap;line-height:1;pointer-events:none;font:900 30px/.94 system-ui,"Noto Sans CJK SC",sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.035em;color:#fff1b5;-webkit-text-stroke:3.5px #3a2b28;paint-order:stroke fill;text-shadow:0 2px 0 #533d32;transform-origin:center bottom}
-.ri-combat-hero{color:#ffd7ce;-webkit-text-stroke-color:#7c2532;text-shadow:0 2px 0 #6d2837}
-.ri-combat-hero:before{content:"";display:inline-block;width:.28em;height:.26em;vertical-align:.15em;background:#e76861;clip-path:polygon(0 0,100% 0,50% 100%)}
+.ri-combat-note{position:absolute;inset:0 auto auto 0;display:block;width:max-content;white-space:nowrap;line-height:1;pointer-events:none;font:900 30px/.94 system-ui,"Noto Sans CJK SC",sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.035em;color:#fffdf5;-webkit-text-stroke:3.5px #332a26;paint-order:stroke fill;text-shadow:0 2px #43332c;transform-origin:center bottom}
+.ri-combat-hero{color:#ff8585;-webkit-text-stroke-color:#581b2b;text-shadow:0 2px #541e2d}
+.ri-combat-hero:before{content:"";display:inline-block;width:.28em;height:.26em;margin-right:.07em;vertical-align:.15em;background:#ff8585;clip-path:polygon(0 0,100% 0,50% 100%)}
 .ri-combat-heal{color:#c9ffd8;-webkit-text-stroke-color:#1d544a}
-.ri-combat-block{color:#e1e9e8;background:#294c51e8;border:1px solid #9ab2a8;border-radius:6px;font-size:14px;line-height:1.25;padding:0 4px;letter-spacing:.03em;-webkit-text-stroke:0;text-shadow:none}
-@media (max-height:500px){.ri-combat-note{font-size:26px}.ri-combat-block{font-size:13px}}
+.ri-combat-block,.ri-combat-parry,.ri-combat-break{border:1px solid #adc4be;border-radius:6px;background:#233e42;color:#f2f9ee;font-size:14px;line-height:1.22;padding:2px 5px;letter-spacing:.03em;-webkit-text-stroke:0;text-shadow:none}
+.ri-combat-parry{background:#225061;color:#cff8ff;border-color:#8fdaed}
+.ri-combat-break{background:#462d51;color:#ffebff;border-color:#d4aed9}
+@media (max-height:500px){.ri-combat-note{font-size:26px}.ri-combat-block,.ri-combat-parry,.ri-combat-break{font-size:13px}}

@@ -13,7 +13,7 @@ export function releaseFieldCast(s:GameState){const p=pools.get(s);if(!p)return;
 function unit(s:GameState,b:Pawn){const p=pool(s),id=b.id!;let u=p.units.get(id);if(!u){u={actor:new NativeCreature(b.look!,id)};p.units.set(id,u);}return u;}
 export function fieldLook(b:Pawn){return b.look==='moss-hopper'||b.look==='moss-roller';}
 export function advanceFieldCast(s:GameState){for(const b of [s.boss,...(s.adds??[])])if(b&&b.id&&fieldLook(b))unit(s,b).actor.update(s,b);}
-export function displayFieldCast(s:GameState,b:Pawn){const a=unit(s,b).actor;a.update(s,b);return {world:a.world,update:()=>{},dispose:()=>{}};}
+export function displayFieldCast(s:GameState,b:Pawn){const a=unit(s,b).actor;a.update(s,b);return {world:a.world,update:()=>{},setHitWhite:(w:number)=>a.setHitWhite(w),dispose:()=>{}};}
 export function fieldNarrowStats(s:GameState){const v=pools.get(s)?.stats;return v?{...v}:null;}
 type Box={min:number[];max:number[];a?:Box;b?:Box;ids?:number[]};
 type Point3={x:number;y:number;z:number};

@@ -6,7 +6,7 @@
 import * as T from 'three';
 import type {GameState,Pawn} from '../game/contract';
 export const ACTOR_ADAPTER_ABI='ripple.actor/v1' as const;
-export interface ActorAdapter { readonly world:T.Group; update(state:GameState,pawn:Pawn):void; dispose():void }
+export interface ActorAdapter { readonly world:T.Group; update(state:GameState,pawn:Pawn):void; setHitWhite?(weight:number):void; dispose():void }
 export interface AuthoredActor { readonly schema:typeof ACTOR_ADAPTER_ABI; readonly look:string; readonly originalSource:string; readonly rights:string; readonly create:(entityId:string)=>ActorAdapter; }
 /** Construct at app composition only; rejected incomplete adapters are explicit errors, not sliding sprites. */
 export function defineActor(o:AuthoredActor):AuthoredActor{

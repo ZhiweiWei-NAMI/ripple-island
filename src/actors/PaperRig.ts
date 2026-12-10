@@ -22,7 +22,7 @@ function linear(c:string):P{let v=cbuf.get(c);if(!v){col.set(c);v=[col.r,col.g,c
 export class PaperRig{
  world=new T.Group();b:Record<string,T.Bone>={};station:Record<string,P>={};index:Record<string,number>={};nodes:T.Bone[]=[];private solid=fill();private glow=fill();private active=this.solid;
  skin!:T.SkinnedMesh; luminous:T.SkinnedMesh|null=null; mat!:T.MeshStandardMaterial; glowMat:T.MeshBasicMaterial|null=null; 
- hit={value:0};brk={value:0};hitAt={value:new T.Vector3(0,-10,0)};braceAt={value:new T.Vector3(0,-10,0)};named:Record<string,T.Object3D>={};private root:T.Bone|null=null;
+ hit={value:0};brk={value:0};hitWhite={value:0};hitAt={value:new T.Vector3(0,-10,0)};braceAt={value:new T.Vector3(0,-10,0)};named:Record<string,T.Object3D>={};private root:T.Bone|null=null;
  constructor(public label:string){this.world.name=label}
  bone(name:string,parent:string|null,pos:P){
   const bone=new T.Bone();bone.name=this.label+'.'+name;this.index[name]=this.nodes.length;this.nodes.push(bone);
@@ -75,11 +75,11 @@ export class PaperRig{
  finish(){
   this.mat=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,flatShading:true,roughness:.94,metalness:0});
   this.mat.name=this.label+'.dyed-card';this.mat.onBeforeCompile=shader=>{
-   shader.uniforms.uHitFlash=this.hit;shader.uniforms.uBreakPulse=this.brk;shader.uniforms.uPaperContact=this.hitAt;shader.uniforms.uPaperBrace=this.braceAt;
+   shader.uniforms.uHitFlash=this.hit;shader.uniforms.uPaperDamageWhite=this.hitWhite;shader.uniforms.uBreakPulse=this.brk;shader.uniforms.uPaperContact=this.hitAt;shader.uniforms.uPaperBrace=this.braceAt;
    shader.vertexShader='varying vec3 vDyedWorld;\n'+shader.vertexShader;
    shader.vertexShader=shader.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvDyedWorld=(modelMatrix*vec4(transformed,1.0)).xyz;');
-   shader.fragmentShader='varying vec3 vDyedWorld;uniform vec3 uPaperContact;uniform vec3 uPaperBrace;uniform float uHitFlash;uniform float uBreakPulse;\n'+shader.fragmentShader;
-   // Printed vermilion pressure crease at the observed contact, never a white silhouette override.
+   shader.fragmentShader='varying vec3 vDyedWorld;uniform vec3 uPaperContact;uniform vec3 uPaperBrace;uniform float uHitFlash;uniform float uPaperDamageWhite;uniform float uBreakPulse;\n'+shader.fragmentShader;
+   // Keep the printed pressure crease after the independent warm-paper hit pulse falls away.
    // The separate cool guard reflex surrounds only the braced wrist. Pigment and facet lighting survive both.
    shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>', `
 vec3 pr=vDyedWorld-uPaperContact;float nearHit=(1.-smoothstep(.10,.73,length(pr)))*min(.82,uHitFlash);
@@ -87,6 +87,7 @@ float foldLine=1.-smoothstep(.010,.041,abs(dot(pr,vec3(.57,.70,.43))));
 outgoingLight=mix(outgoingLight,outgoingLight*vec3(1.10,.75,.48)+vec3(.13,.025,.005),nearHit*(.36+.48*foldLine));
 float brace=(1.-smoothstep(.04,.35,length(vDyedWorld-uPaperBrace)))*min(1.,uBreakPulse);
 outgoingLight=mix(outgoingLight,outgoingLight*vec3(.61,1.04,1.04)+vec3(.008,.036,.028),brace*.46);
+if(uPaperDamageWhite>.001)outgoingLight=mix(outgoingLight,vec3(1.22,1.15,1.085),uPaperDamageWhite);
 #include <opaque_fragment>`);
   };
   this.skin=this.mesh(this.solid,this.mat);this.skin.name=this.label+'.folded-and-bound';this.skin.add(this.root!);this.world.add(this.skin);this.world.updateMatrixWorld(true);const skel=new T.Skeleton(this.nodes);this.skin.bind(skel);this.skin.castShadow=true;this.skin.receiveShadow=true;
