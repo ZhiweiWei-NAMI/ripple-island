@@ -74,7 +74,7 @@ import "./island-paper-ui.css";
 import "./contrast-floors.css";
 import "./voyage-paper.css";
 import "./desktop-key-deck.css";
-import {QuestBook,TaskCard,DesktopField,TouchField,PostcardCompletionCard} from "./QuestPanels";
+import {QuestBook,TaskCard,FieldSurface,PostcardCompletionCard} from "./QuestPanels";
 import {taskProof,provenPostcardSend,type TaskCompletion} from "./task-completion";
 import {WalkNotes,objective,type Side} from "./quest";
 import {clearTrail,setTrail} from "./trail-link";
@@ -379,7 +379,6 @@ export function PaperPresentation({
   const currentGoal=s?objective(s,input,notes,activeSide):null;
   const sceneKey=currentGoal?.id;
   useLayoutEffect(()=>{if(!s)return;setTrail(s,playing&&questView.lights,currentGoal);return()=>clearTrail(s);},[s,playing,questView.lights,sceneKey]);
-  const Front=input==="touch"?TouchField:DesktopField;
   const selectRoute=(kind:Side)=>{
     const before=currentGoal?.id,after=s?objective(s,input,notes,kind)?.id:undefined;
     setSide(kind);setSideIsland(j?.island??null);start();
@@ -604,7 +603,7 @@ export function PaperPresentation({
       {playing && s && <StaminaDenial state={s}/>}
       {playing && s && <LandfallBanner state={s}/>}
       {playing && s && h && m && slots && (
-        <Front
+        <FieldSurface touch={input==="touch"}
 vitals={<>
           <div className="pf-vitals" data-avoid>
             <div className="pf-place">
@@ -664,13 +663,13 @@ chart={<>
             </button>
           )}
         </>}
-field={<>
-          {j?.encounter === "field" ? (
+encounter={j?.encounter === "field" ? (
             <FieldOpponents machine={m} soloPhase={v.phase} />
           ) : (j?.encounter === "boss" || (!j && s.mode === "arena")) && (
             <BossBand game={m.game} phase={v.phase}/>
           )}
-          <NpcBubble s={m.game.state} input={input} onInk={m.audio.playNpcInk} interact={()=>{m.audio.unlock();m.keys.press("interact",input==="touch"?"touch":"keys");m.keys.release("interact");}}/>
+speaker={<NpcBubble s={m.game.state} input={input} onInk={m.audio.playNpcInk} interact={()=>{m.audio.unlock();m.keys.press("interact",input==="touch"?"touch":"keys");m.keys.release("interact");}}/>}
+notices={<>
           {ctx && <NearAction id={ctx.id} label={ctx.label} input={input} />}
           <FieldNote machine={m} ledger={ledger} input={input} />
         </>}

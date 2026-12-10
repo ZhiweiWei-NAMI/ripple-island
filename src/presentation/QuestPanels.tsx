@@ -16,10 +16,25 @@ function GuideLamp({on}:{on:boolean}){return <svg className="q-guide-lamp" viewB
  {on?<path d="M8 1v1.2M2 3l.8.8m10.4 0L14 3M1 7.4h1.25m11.5 0H15" fill="none" stroke="currentColor" strokeWidth="1.05" strokeLinecap="round"/>:<path d="m2.9 2.4 10 9.9" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round"/>}
 </svg>;}
 
-type Sections={vitals:ReactNode;tools:ReactNode;chart:ReactNode;field:ReactNode;task:ReactNode;movement:ReactNode;actions:ReactNode};
-/** Different interaction trees; the desktop toolbar and two thumb zones share only game commands. Neither layout starts a second world. */
-export function DesktopField(p:Sections){return <section className="pf-overlay q-desktop" data-frontend="desktop" aria-label="桌面游戏操作"><header className="q-status">{p.vitals}{p.tools}</header><aside className="q-desk-log">{p.task}{p.chart}</aside>{p.field}<footer className="q-keyboard-deck" aria-label="操作快捷键">{p.movement}{p.actions}</footer></section>;}
-export function TouchField(p:Sections){return <section className="pf-overlay q-touch" data-frontend="touch" aria-label="触屏游戏操作"><div className="q-field-left">{p.vitals}<aside className="q-pocket-task">{p.task}</aside></div><header className="q-pocket-head">{p.tools}{p.chart}</header>{p.field}<div className="q-left-thumb" aria-label="左手移动">{p.movement}</div><div className="q-right-thumb" aria-label="右手动作">{p.actions}</div></section>;}
+type Sections={vitals:ReactNode;tools:ReactNode;chart:ReactNode;encounter:ReactNode;speaker:ReactNode;notices:ReactNode;task:ReactNode;movement:ReactNode;actions:ReactNode};
+type FieldPart={p:Sections;beforeSpeaker?:boolean};
+function DesktopField({p,beforeSpeaker}:FieldPart){
+ if(beforeSpeaker)return <><header className="q-status">{p.vitals}{p.tools}</header><aside className="q-desk-log">{p.task}{p.chart}</aside>{p.encounter}</>;
+ return <>{p.notices}<footer className="q-keyboard-deck" aria-label="操作快捷键">{p.movement}{p.actions}</footer></>;
+}
+function TouchField({p,beforeSpeaker}:FieldPart){
+ if(beforeSpeaker)return <><div className="q-field-left">{p.vitals}<aside className="q-pocket-task">{p.task}</aside></div><header className="q-pocket-head">{p.tools}{p.chart}</header>{p.encounter}</>;
+ return <>{p.notices}<div className="q-left-thumb" aria-label="左手移动">{p.movement}</div><div className="q-right-thumb" aria-label="右手动作">{p.actions}</div></>;
+}
+/** Replace both control subtrees on a device switch, not the speaker between them.
+ * Keeping the same paper here preserves its focus, projection and print cursor.
+ * Leaving the playing surface still unmounts it and ends real reading. */
+export function FieldSurface(p:Sections & {touch:boolean}){
+ const Front=p.touch?TouchField:DesktopField;
+ return <section className={"pf-overlay "+(p.touch?"q-touch":"q-desktop")} data-frontend={p.touch?"touch":"desktop"} aria-label={p.touch?"触屏游戏操作":"桌面游戏操作"}>
+  <Front p={p} beforeSpeaker/>{p.speaker}<Front p={p}/>
+ </section>;
+}
 /** Keep one pair of actual buttons for both the full card and the narrow
  * chime pocket. Collapsing therefore preserves focus and guide state. */
 export function TaskCard({
