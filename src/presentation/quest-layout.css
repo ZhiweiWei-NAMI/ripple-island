@@ -45,3 +45,35 @@
     background:#f5e9cb;border-color:#bcb18f;color:#585446;
   }
 }
+
+/* The player's manual choice is distinct from the chime area's required
+   clearance. The live surface still exposes the original two buttons. */
+.pf-overlay .q-task[data-player-compact]{
+  display:grid;grid-template-columns:minmax(44px,1fr) 46px;width:clamp(106px,20vw,118px);
+}
+.pf-overlay .q-task[data-player-compact] .q-task-switch{
+  min-width:44px;min-height:44px;padding:0 2px;justify-content:center;align-items:center;
+}
+.pf-overlay .q-task[data-player-compact] .q-task-switch>:not(.q-task-pocket-label){display:none;}
+.pf-overlay .q-task[data-player-compact] .q-task-pocket-label{
+  display:flex;align-items:center;gap:4px;color:#28443a;font-size:12px;white-space:nowrap;
+}
+.pf-overlay .q-task[data-player-compact] .q-task-pocket-label small{
+  border:1px solid #a4b58d;border-radius:4px;background:#d8e6be;color:#305641;padding:3px;font-size:10px;
+}
+.pf-overlay .q-task[data-player-compact] .q-task-switch[aria-pressed="false"] .q-task-pocket-label small{
+  background:#f5e9cb;border-color:#bcb18f;color:#585446;
+}
+.q-view-setting{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px;}
+.q-view-setting button{
+  min-width:44px;min-height:44px;flex:none;border:1px solid #a7b595;border-radius:7px;
+  background:#e7eacd;color:#35544b;padding:4px 8px;font-size:13px;font-weight:650;
+}
+.q-view-setting small{font-size:11px;color:#526654;}
+/* Keep the active state legible without a perpetual compositor animation.
+   An ABBA check found continuous opacity costly on the software task. */
+.q-task-switch[aria-pressed="false"] .q-seed{opacity:.63;}
+.q-task-switch[aria-pressed="false"] .q-task-pocket-label small{opacity:.86;}
+@media (prefers-reduced-motion:no-preference){
+  .q-task-switch :is(.q-seed,.q-task-pocket-label small){transition:opacity .16s ease-out;}
+}

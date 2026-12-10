@@ -58,6 +58,7 @@ import "./thumb-deck.css";
 import {QuestBook,TaskCard,DesktopField,TouchField} from "./QuestPanels";
 import {WalkNotes,objective,type Side} from "./quest";
 import {clearTrail,setTrail} from "./trail-link";
+import { QuestPreference, questPreferenceStorage } from "./quest-preferences";
 
 const limit = (n: number, a: number, b: number) =>
   Math.max(a, Math.min(b, Number.isFinite(n) ? n : a));
@@ -382,15 +383,22 @@ export function PaperPresentation({
   const input=useContactLayout(desiredInput,playing);
   const thumbTap=useThumbTap(input);
   const notes=useMemo(()=>new WalkNotes(),[m]);
-  const [tracking,setTracking]=useState(true),[side,setSide]=useState<Side>("main");
+  const [questPreference]=useState(()=>new QuestPreference(questPreferenceStorage()));
+  const [questView,setQuestView]=useState(()=>questPreference.value);
+  const [side,setSide]=useState<Side>("main");
+  const toggleGuide=()=>{
+    const next=questPreference.toggleGuide(performance.now());
+    if(next)setQuestView(next);
+  };
+  const toggleQuestDetails=()=>setQuestView(questPreference.toggleCompact());
   if(s&&playing)notes.observe(s);
   const [sideIsland,setSideIsland]=useState<IslandId|null>(null);
   const activeSide=sideIsland===j?.island?side:"main";
   const currentGoal=s?objective(s,input,notes,activeSide):null;
   const sceneKey=currentGoal?.id;
-  useLayoutEffect(()=>{if(!s)return;setTrail(s,playing&&tracking,currentGoal);return()=>clearTrail(s);},[s,playing,tracking,sceneKey]);
+  useLayoutEffect(()=>{if(!s)return;setTrail(s,playing&&questView.lights,currentGoal);return()=>clearTrail(s);},[s,playing,questView.lights,sceneKey]);
   const Front=input==="touch"?TouchField:DesktopField;
-  const selectRoute=(kind:Side)=>{setSide(kind);setSideIsland(j?.island??null);setTracking(true);start();};
+  const selectRoute=(kind:Side)=>{setSide(kind);setSideIsland(j?.island??null);start();};
   const command = (
     op: CampaignCommand,
     id?: string | number,
@@ -752,7 +760,7 @@ actions={<>
             chargeSource={m.game}
           />
         </>}
-task={currentGoal&&<TaskCard goal={currentGoal} on={tracking} toggle={()=>setTracking(x=>!x)}
+task={currentGoal&&<TaskCard goal={currentGoal} input={input} on={questView.lights} compact={questView.compact} toggle={toggleGuide}
           open={()=>pausePage("quests")}
           byPurpleChime={j?.island==="purple-bell" && j.region==="land" &&
             (ctx?.id==="puzzle-1" || ctx?.id==="puzzle-2" || ctx?.id==="puzzle-3")}/>} />
@@ -1001,7 +1009,16 @@ task={currentGoal&&<TaskCard goal={currentGoal} on={tracking} toggle={()=>setTra
                     </p>
                   </>
                 )}
-                {page==="quests"&&j&&currentGoal&&<><QuestBook j={j} goal={currentGoal} notes={notes} side={activeSide} choose={selectRoute} skip={()=>{notes.skip(j);selectRoute("main");}}/><button className="pf-primary" onClick={start}>继续前行</button></>}
+                {page==="quests"&&j&&currentGoal&&<>
+                  <div className="q-view-setting">
+                    <button type="button" data-quest-fold aria-label="任务栏精简显示" aria-pressed={questView.compact} {...thumbTap(toggleQuestDetails)}>
+                      {questView.compact?"展开任务栏详情":"精简任务栏"}
+                    </button>
+                    <small>{questView.lights?"精简后仍可打开手记看完整任务。":"引路已关闭，换任务不会自动打开。"}</small>
+                  </div>
+                  <QuestBook j={j} goal={currentGoal} notes={notes} side={activeSide} choose={selectRoute} skip={()=>{notes.skip(j);selectRoute("main");}}/>
+                  <button className="pf-primary" {...thumbTap(start)}>继续前行</button>
+                </>}
                 {page === "gear" && j && m && <PackInventory j={j} input={input} tea={tea} canDrink={supply} workbench={!packFromField.current} call={command} close={start} drink={()=>{if(!supply)return;start();m.keys.press("tea",input==="touch"?"touch":"keys");m.keys.release("tea");}}/>}
                 {page === "settings" && settings()}
                 {page !== "home" && !(page==="gear" && packFromField.current) && (

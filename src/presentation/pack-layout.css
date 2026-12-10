@@ -37,3 +37,6 @@
 .pack-empty{padding:18px;background:#e9ecd6;border-radius:8px;}
 @media(max-height:490px) and (orientation:landscape){.pf-veil .pack-sheet{padding:9px 14px;}.pack-sheet h2{font-size:21px;margin:0 0 5px;}.pack-sheet .pack-tabs button,.pack .pack-use{min-height:37px;}.pack-items{max-height:min(44vh,184px);}.pack .pack-close{top:6px;min-height:40px;}}
 @media(max-width:540px) and (orientation:portrait){.pack-layout{grid-template-columns:1fr;}.pack-items{max-height:27vh;}.pf-veil .pack-sheet{padding:12px;}.pack .pack-close{top:6px;}}
+
+/* Keep all backpack category hits finger-sized, including short horizontal screens. */
+.pf-stage.pf-touch .pack-sheet .pack-tabs button{min-width:44px;min-height:44px;}

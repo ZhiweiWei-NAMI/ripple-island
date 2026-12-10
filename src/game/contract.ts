@@ -36,6 +36,7 @@ export type Outcome =
   | "slam"
   | "land"
   | "dodge"
+  | "dodge-denied"
   | "enter"
   | "retreat"
   | "clear"
@@ -281,6 +282,8 @@ export const RULE = {
   activeStart: 6,
   activeEnd: 11,
   dodge: 20,
+  cutInputTail: 6,
+  rollInputTail: 5,
   iframeFirst: 3,
   iframeLast: 12,
   parry: 9,

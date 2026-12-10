@@ -8,6 +8,7 @@ import {isMossPractice} from "./moss-field-cut.ts";
 import {foldTouch, PURPLE_FOLD_WALL} from "../islands/world-data/purple-fold-wall.ts";
 import { chimeContact, CHIME_BEATS, type ChimeResult } from "./chimes.ts";
 import { MIN_STAMINA } from "./stamina.ts";
+import { dodgePhaseReady } from "./action-buffer.ts";
 import {
   MossGame,
   phase,
@@ -133,6 +134,7 @@ export class CampaignGame extends MossGame {
   private dashHeld = 0;
   private charged = false;
   private chargePaused = false;
+  private heavyNeedsRelease = false;
   private heavy: SwingHit | null = null;
   private windPending: { tick: number; yaw: number; id: number } | null = null;
   private actionCursor = 0;
@@ -215,7 +217,7 @@ export class CampaignGame extends MossGame {
   private resetMoves() {
     this.chimeEcho=null;
     this.windPending = this.heavy = null;
-    this.charged = this.chargePaused = false;
+    this.charged = this.chargePaused = this.heavyNeedsRelease = false;
     this.state.chargeAim = this.state.bell = null;
     this.bellPhrase = 0;
     this.rollerCrash = null;
@@ -2063,6 +2065,13 @@ export class CampaignGame extends MossGame {
       }
     }
   }
+  /** A live K before release wins over the cast. Keeping J down after a
+   * cancellation cannot start another charge or attack on that same activation. */
+  private cancelChargeForDodge(heldAttack:boolean) {
+    this.charged=this.chargePaused=false;
+    this.heavyNeedsRelease=heldAttack;
+    this.attackHeld=0;this.edgeAT=0;this.heavy=null;this.state.chargeAim=null;
+  }
   step(fr: Frame) {
     const s = this.state,
       j = s.journey;
@@ -2126,6 +2135,15 @@ export class CampaignGame extends MossGame {
         }
       }
     }
+    if(!fr.heldAttack)this.heavyNeedsRelease=false;
+    if(h.phase==="charge"&&f.edges.has("dodge")&&dodgePhaseReady(h)&&
+      this.staminaAfterRegen(h,this.regen-1)>=MIN_STAMINA.dodge) {
+      // Includes a simultaneous J keyup or finger lift. No heavy-start, 18
+      // point debit or impact is scheduled until this K decision is settled.
+      this.cancelChargeForDodge(fr.heldAttack);
+      f.edges.delete("attack");f.heldAttack=false;
+    }
+    if(this.heavyNeedsRelease){f.edges.delete("attack");f.heldAttack=false;}
     if (this.chargePaused) {
       this.chargePaused = false;
       if (!fr.heldAttack && this.charged) {
@@ -2180,9 +2198,12 @@ export class CampaignGame extends MossGame {
       const e = this.emit("heavy-start", "hero", "world", p, aim.y + 0.04, n);
       e.radius = aim.radius;
     }
-    const ep = s.epoch;
+    const ep = s.epoch, fromCharge=h.phase==="charge";
     super.step(f);
     if (ep !== s.epoch) return;
+    // Stamina may legitimately cross the floor on the base step's regeneration
+    // tick while J is still held; only an actual roll cancels this late case.
+    if(fromCharge&&(h as Pawn).phase==="dodge")this.cancelChargeForDodge(fr.heldAttack);
     if (j.region === "land" && j.equipment.charm === 5 && h.phase === "walk")
       h.stamina = Math.min(100, h.stamina + 0.085);
     if (j.region === "land" && f.run && j.tone === "wind" && h.phase === "walk")

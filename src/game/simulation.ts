@@ -4,6 +4,7 @@ import {isMossPractice,startMossCut,fieldBlade} from "./moss-field-cut.ts";
 import { ordinaryContacts } from "./ordinary-cut.ts";
 import { ORDINARY_CUT,ordinarySteel,steelPoint } from "./ordinary-geometry.ts";
 import { MIN_STAMINA } from "./stamina.ts";
+import { dodgePhaseReady,recoveryInputLife } from "./action-buffer.ts";
 import { savedJourney } from "./campaign-save.ts";
 import type { CampaignCommand, Journey, ItemSlot } from "./campaign-types.ts";
 import { World as ECS } from "miniplex";
@@ -581,8 +582,8 @@ export class MossGame implements Runtime {
   protected heroAction(a: Pawn, fr: Frame) {
     const s = this.state;
     const wish = Math.hypot(fr.x, fr.z) > 0.15 ? Math.atan2(fr.x, fr.z) : a.yaw;
-    if (once(fr.edges, "attack")) this.edgeAT = 7;
-    if (once(fr.edges, "dodge")) this.edgeDO = 7;
+    if (once(fr.edges, "attack")) this.edgeAT = recoveryInputLife(a,"attack");
+    if (once(fr.edges, "dodge")) this.edgeDO = recoveryInputLife(a,"dodge");
     if (
       once(fr.edges, "guard") &&
       this.guardCool <= 0 &&
@@ -599,20 +600,19 @@ export class MossGame implements Runtime {
     }
     if (a.phase === "guard" && !fr.heldGuard && a.phaseT > 3)
       phase(a, "idle", 1);
-    if (
-      this.edgeDO > 0 &&
-      a.stamina >= MIN_STAMINA.dodge &&
-      !["hurt", "dead", "dodge", "rest"].includes(a.phase) &&
-      (a.phase !== "attack" || a.phaseT >= 13)
-    ) {
-      this.dashV = dir(wish);
-      phase(a, "dodge", RULE.dodge);
-      a.attackYaw = wish;
-      a.yaw = wish;
-      a.stamina -= this.state.journey?.tone === "wind" ? 16 : 19;
-      this.regen = 28;
-      this.edgeDO = 0;
-      this.emit("dodge", "hero", null, a, 0.08, this.dashV);
+    if(this.edgeDO>0&&dodgePhaseReady(a)) {
+      // A low-stamina denial is consumed when the roll could have started. It
+      // cannot silently go off a few frames later on passive stamina recovery.
+      this.edgeDO=0;
+      if(a.stamina<MIN_STAMINA.dodge) {
+        this.emit("dodge-denied","hero",null,a,.08,dir(wish));
+      } else {
+        this.dashV=dir(wish);phase(a,"dodge",RULE.dodge);
+        a.attackYaw=a.yaw=wish;
+        a.stamina-=s.journey?.tone==="wind"?16:19;
+        this.regen=28;this.edgeAT=0;
+        this.emit("dodge","hero",null,a,.08,this.dashV);
+      }
     }
     if (
       (this.edgeAT > 0 || fr.heldAttack) &&
@@ -902,6 +902,12 @@ export class MossGame implements Runtime {
     if (a.phase !== "idle" && a.phase !== "walk") return;
     if ((m ? "walk" : "idle") !== a.phase) phase(a, m ? "walk" : "idle", 60);
   }
+  /** Effective stamina before heroAction, after the fixed step's cooldown
+   * decrement. The campaign asks the same rule before committing a charge cast. */
+  protected staminaAfterRegen(a:Pawn,nextCooldown:number) {
+    return nextCooldown>0||["guard","attack","dodge"].includes(a.phase)
+      ?a.stamina:Math.min(100,a.stamina+DT*24);
+  }
   step(fr: Frame) {
     const s = this.state;
     if (!s.playing || s.paused) return;
@@ -942,8 +948,7 @@ export class MossGame implements Runtime {
     this.edgeDO = Math.max(0, this.edgeDO - 1);
     this.regen = Math.max(0, this.regen - 1);
     this.guardCool = Math.max(0, this.guardCool - 1);
-    if (!this.regen && !["guard", "attack", "dodge"].includes(h.phase))
-      h.stamina = Math.min(100, h.stamina + DT * 24);
+    h.stamina=this.staminaAfterRegen(h,this.regen);
     this.heroAction(h, fr);
     if(!isMossPractice(s))this.sword(h);
     const i = unit(fr.x, fr.z),
