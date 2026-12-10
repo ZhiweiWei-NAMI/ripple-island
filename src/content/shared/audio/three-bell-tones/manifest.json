@@ -25,14 +25,14 @@
   "bitrate": "48k",
   "durationSec": 1.74,
   "loop": false,
-  "rawMp3Bytes": 11041,
+  "rawMp3Bytes": 10814,
   "decodedPeak": 0.6808,
-  "decodedRms": 0.1774,
+  "decodedRms": 0.1743,
   "sprites": [
     "large",
     "medium",
     "small"
   ],
-  "runtimeBytes": 22904,
-  "totalDirectoryBytes": 23543
+  "runtimeBytes": 23543,
+  "totalDirectoryBytes": 24182
 }
