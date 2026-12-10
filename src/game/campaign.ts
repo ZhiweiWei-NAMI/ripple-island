@@ -11,6 +11,7 @@ import {isMossPractice} from "./moss-field-cut.ts";
 import {foldTouch, PURPLE_FOLD_WALL} from "../islands/world-data/purple-fold-wall.ts";
 import { chimeContact, CHIME_BEATS, type ChimeResult } from "./chimes.ts";
 import { originalDeckPose, withinOriginalDeck } from "./deck-return.ts";
+import {skiffTarget,paySkiffTrim} from './skiff-drive.ts';
 import { MIN_STAMINA } from "./stamina.ts";
 import { dodgePhaseReady } from "./action-buffer.ts";
 import {
@@ -258,6 +259,7 @@ export class CampaignGame extends MossGame {
   private resetMoves() {
     this.departedFromDeck = false;
     delete this.state.deckReturn;
+    delete this.state.skiffTrim;
     this.postApproachArmed = null;
     this.chimeEcho=null;
     this.windPending = this.heavy = null;
@@ -401,6 +403,7 @@ export class CampaignGame extends MossGame {
     }
     delete j.mooring;
     this.helmWasDriven = false;
+    delete s.skiffTrim;
     j.travel = "glide";
     j.gliding = true;
     j.glideAltitude = GLIDE_LAUNCH_HEIGHT;
@@ -586,7 +589,7 @@ export class CampaignGame extends MossGame {
     };
     if (!j.gliding) {
       const driven = mag > 0.1,
-        target = driven ? (fr.run ? 8.6 : 6.65) * mag : 0;
+        target = skiffTarget(s,mag,fr.run);
       if (driven) delete j.mooring;
       else if (this.helmWasDriven && !j.mooring) {
         const id = this.nearestDock(h);
@@ -636,12 +639,7 @@ export class CampaignGame extends MossGame {
       // Leave a genuine sliding/tangential step and ordinary coasting alone.
       if (j.mooring || (!clearHullStep && h.speed < 0.001))
         j.boat.speed = Math.min(j.boat.speed, h.speed);
-      h.stamina = Math.min(
-        100,
-        h.stamina +
-          (target ? 0.14 : 0.42) +
-          (j.equipment.charm === 5 && !target ? 0.085 : 0),
-      );
+      paySkiffTrim(s,driven,j.equipment.charm===5,DT);
       h.locomotion = "helm";
       j.boat = { x: h.x, z: h.z, yaw: h.yaw, speed: j.boat.speed };
     } else {

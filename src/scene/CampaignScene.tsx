@@ -17,6 +17,7 @@ import {tideGauge} from './tideGauge';
 import {MoonTideBridge} from './MoonTideBridge';
 import {thermalLift} from './thermalLift';
 import {GlideShadow} from './GlideShadow';
+import {HelmSail} from './HelmSail';
 import {skiffCatch,skiffCatchSail} from './skiffCatch';
 import {LaunchWind,FirstWindHoop} from './CliffWind';
 import {cliffCourse} from './cliffCourse';
@@ -219,7 +220,7 @@ function TravelRig({runtime,geo,mat}:{runtime:Runtime;geo:ReturnType<typeof proc
  // the same presentation lift. The exhausted helm catch instead uses its visual Y.
  if(flying||settle){glider.current.position.set(h.x,flying?h.y+thermalLift(runtime.state):(settle?.y??h.y),h.z);glider.current.rotation.set(0,h.yaw,.036*Math.sin(runtime.state.elapsed*2.0)*(1-(settle?.t??0)));}
  const weights=wing.current?.morphTargetInfluences;if(weights){weights[0]=settle?.fold??0;weights[1]=settle?.tuck??0;}
- },-5);return <><group ref={boat} name="one-helmed-skiff"><mesh geometry={geo.boat} material={mat} castShadow/><mesh geometry={geo.helm} material={mat}/></group><group ref={glider} visible={false} name="equipped-fold-umbrella"><mesh ref={wing} args={[geo.glide,mat]}/></group></>}
+ },-5);return <><group ref={boat} name="one-helmed-skiff"><mesh geometry={geo.boat} material={mat} castShadow/><mesh geometry={geo.helm} material={mat}/><HelmSail runtime={runtime} mat={mat}/></group><group ref={glider} visible={false} name="equipped-fold-umbrella"><mesh ref={wing} args={[geo.glide,mat]}/></group></>}
 function Thermal({s,runtime,geo,mat}:{s:WorldSite;runtime:Runtime;geo:T.BufferGeometry;mat:T.Material}){const ref=useRef<T.Group>(null);useFrame(()=>{if(!ref.current)return;let h=runtime.state.hero,j=runtime.state.journey;ref.current.visible=!!j&&(dist(h,s)<15);if(ref.current.visible){ref.current.position.y=OCEAN_Y+1.36+.10*Math.sin(runtime.state.elapsed*2+s.x);ref.current.rotation.y=-runtime.state.elapsed*.57;}});return <group ref={ref} position={[s.x,OCEAN_Y+1.36,s.z]} scale={[1.36,1,1.36]}><mesh geometry={geo} material={mat}/></group>}
 function Settlement({runtime,mat}:{runtime:Runtime;mat:T.Material}){const gp=useRef<T.Group>(null),pose=useRef({x:0,z:0,yaw:0}),models=useRef<(T.Mesh|null)[]>([]);const geom=useMemo(()=>{let b=new Paper();skiff(b,0,.046,0,.44,-Math.PI*.5);beam(b,[0,.085,0],[0,.72,0],.016,.009,'#8c765c');b.tri([0,.23,0],[0,.69,0],[.26,.26,-.03],'#bd6e53');return b.geom()},[]);useEffect(()=>()=>geom.dispose(),[geom]);
  useFrame(()=>{let j=runtime.state.journey;if(!gp.current||!j)return;gp.current.visible=j.ending!=='unlit';if(!gp.current.visible)return;const t=runtime.state.elapsed,age=redSailAge(runtime.state);for(let i=0;i<5;i++){let m=models.current[i];if(!m)continue;const p=redSailPose(i,age,pose.current);m.position.set(p.x,OCEAN_Y+.032*Math.sin(t*1.66+i),p.z);m.rotation.set(0,p.yaw,.034*Math.sin(t*1.42+i));}});

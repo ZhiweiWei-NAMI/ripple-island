@@ -215,6 +215,8 @@ export interface ChargeAim extends V2 {
   radius: number;
 }
 export interface GameState {
+  /** Held fast helm or exhausted hold. No save field; easing to ordinary trim releases it. */
+  skiffTrim?: "pull" | "spent";
   /** Voluntary approach to the original hull. Transient; mid-approach diaries use the anchored hull. */
   deckReturn?: V2 & {tick:number; y:number; yaw:number};
   /** Optional repeat of the Moon boss, not a new journey encounter or save flag. */
