@@ -1,3 +1,7 @@
+import {releaseFieldCast} from '../actors/fieldContactCast.ts';
+import {isMossPractice,startMossCut,mossFieldCut} from "./moss-field-cut.ts";
+import { firstCutContact } from "./cut-contact.ts";
+import { MIN_STAMINA } from "./stamina.ts";
 import { savedJourney } from "./campaign-save.ts";
 import type { CampaignCommand, Journey, ItemSlot } from "./campaign-types.ts";
 import { World as ECS } from "miniplex";
@@ -147,15 +151,15 @@ const once = (v: ReadonlySet<Cmd>, i: Cmd) => v.has(i);
 const bodyGap = WORLD.metrics.heroRadius + WORLD.metrics.bossRadius + 0.035;
 // Dynamic pawns are not stairs. The grounded footprint constraint is swept before each
 // Rapier move, including the opponent's predicted descending footprint.
-function clearDisc(from: V2, dx: number, dz: number, center: V2, fallback: V2) {
+function clearDisc(from: V2, dx: number, dz: number, center: V2, fallback: V2, gap=bodyGap) {
   const x = from.x + dx - center.x,
     z = from.z + dz - center.z,
     l = Math.hypot(x, z);
-  if (l >= bodyGap) return { x: dx, z: dz };
+  if (l >= gap) return { x: dx, z: dz };
   const n = l > 0.0001 ? { x: x / l, z: z / l } : fallback;
   return {
-    x: center.x + n.x * bodyGap - from.x,
-    z: center.z + n.z * bodyGap - from.z,
+    x: center.x + n.x * gap - from.x,
+    z: center.z + n.z * gap - from.z,
   };
 }
 
@@ -294,6 +298,12 @@ export class MossGame implements Runtime {
     this.uiVersion++;
     return e;
   }
+  protected activeArenaCovers() {
+    const ids = this.state.openedCovers;
+    return ids?.length
+      ? WORLD.arena.covers.filter((o) => !ids.includes(o.id))
+      : WORLD.arena.covers;
+  }
   protected makeSurface(mode: WorldMode, at: V2, foe: Pawn | null) {
     return new Surface(mode, at, foe);
   }
@@ -310,6 +320,9 @@ export class MossGame implements Runtime {
     s.epoch++;
     s.events = [];
     s.cue = null;
+    s.chargeAim = null;
+    s.bell = null;
+    s.openedCovers = [];
     s.bossMove = null;
     this.jump = null;
     this.slammed = false;
@@ -528,7 +541,7 @@ export class MossGame implements Runtime {
         if (
           !floorLegal("arena", q, WORLD.metrics.bossRadius) ||
           q.x < FIELD.arenaSafeX + 0.86 ||
-          WORLD.arena.covers.some(
+          this.activeArenaCovers().some(
             (o) => len(q, o) < o.r + WORLD.metrics.bossRadius + 0.03,
           )
         )
@@ -566,7 +579,7 @@ export class MossGame implements Runtime {
       once(fr.edges, "guard") &&
       this.guardCool <= 0 &&
       ["walk", "idle", "attack"].includes(a.phase) &&
-      a.stamina >= 7
+      a.stamina >= MIN_STAMINA.guard
     ) {
       if (a.phase !== "attack" || a.phaseT > 14) {
         phase(a, "guard", 90);
@@ -580,7 +593,7 @@ export class MossGame implements Runtime {
       phase(a, "idle", 1);
     if (
       this.edgeDO > 0 &&
-      a.stamina >= 19 &&
+      a.stamina >= MIN_STAMINA.dodge &&
       !["hurt", "dead", "dodge", "rest"].includes(a.phase) &&
       (a.phase !== "attack" || a.phaseT >= 13)
     ) {
@@ -596,7 +609,7 @@ export class MossGame implements Runtime {
     if (
       (this.edgeAT > 0 || fr.heldAttack) &&
       ["idle", "walk"].includes(a.phase) &&
-      a.stamina >= (s.mode === "arena" ? 8 : 0)
+      a.stamina >= (s.mode === "arena" ? MIN_STAMINA.arenaCut : MIN_STAMINA.fieldCut)
     ) {
       a.attackYaw = wish;
       if (
@@ -605,6 +618,7 @@ export class MossGame implements Runtime {
         Math.abs(delta(ang(a, s.boss), wish)) < 0.56
       )
         a.attackYaw = ang(a, s.boss);
+      if(isMossPractice(s))startMossCut(s,a,wish);else a.cutPitch=undefined;
       phase(a, "attack", RULE.heroAttack, ++this.strike % 2);
       a.yaw = a.attackYaw;
       this.bx = 0;
@@ -617,40 +631,21 @@ export class MossGame implements Runtime {
     }
   }
   protected sword(a: Pawn) {
-    const s = this.state,
-      b = this.outgoingTarget(a),
-      t = a.phaseT;
-    if (this.bx || a.phase !== "attack") return;
-    const n = dir(a.attackYaw);
-    if (
-      b &&
-      b.hp > 0 &&
-      b.y < 0.86 &&
-      t >= RULE.activeStart &&
-      t <= RULE.activeEnd
-    ) {
-      const curr = a.attackYaw + (a.variant ? 1 : -1) * ((t - 8) * 0.29),
-        u = dir(curr),
-        hx = a.x + n.x * 0.26,
-        hz = a.z + n.z * 0.26,
-        vx = b.x - hx,
-        vz = b.z - hz,
-        l = vx * u.x + vz * u.z,
-        edge = Math.hypot(vx - u.x * l, vz - u.z * l),
-        r = WORLD.metrics.bossRadius * 0.91;
-      if (
-        edge < r + 0.06 &&
-        l > 0 &&
-        l - Math.sqrt(Math.max(0, r * r - edge * edge)) < 1.18
-      ) {
-        const span = clamp(
-            l - Math.sqrt(Math.max(0, r * r - edge * edge)),
-            0.14,
-            1.18,
-          ),
-          contact = { x: hx + u.x * span, z: hz + u.z * span };
-        this.bx = 1;
-
+    const s=this.state,t=a.phaseT;
+    if(this.bx || a.phase!=="attack")return;
+    const n=dir(a.attackYaw);
+    if(t>=RULE.activeStart && t<=RULE.activeEnd) {
+      const targets= s.adds?.length ? [s.boss,...s.adds] : [s.boss];
+      const q=isMossPractice(s)?mossFieldCut(s,a,t,targets,this.activeArenaCovers()):firstCutContact(a,t,targets,s.mode==="arena"?this.activeArenaCovers():[],this.outgoingTarget(a));
+      if(q?.type==="cover"){
+        this.bx=1;a.poseHold=2;
+        const e=this.emit("blade-cover","hero","world",q,q.y,{x:q.nx,z:q.nz},a.variant);
+        e.sourceId="hero";e.targetId=q.id;
+        return;
+      }
+      if(q?.type==="body"){
+        const b=q.who,contact={x:q.x,z:q.z};
+        this.bx=1;
         const hit =
           b.phase === "recover" || b.phase === "hurt"
             ? 22
@@ -659,9 +654,19 @@ export class MossGame implements Runtime {
               : 12;
         const damage = this.dealt(hit, b, contact);
         if (damage <= 0) {
-          this.emit("block", "boss", "hero", contact, 1.1, n);
+          const rim = this.emit(
+            "block",
+            "boss",
+            "hero",
+            contact,
+            q.y,
+            unit(contact.x - b.x, contact.z - b.z),
+          );
+          rim.sourceId = b.id;
+          rim.targetId = "hero";
           return;
         }
+        const hpBefore=b.hp;
         b.hp = Math.max(0, b.hp - damage);
         const p = this.poiseOn.get(b),
           count =
@@ -676,16 +681,17 @@ export class MossGame implements Runtime {
           "hero",
           "boss",
           contact,
-          1.1,
+          q.y,
           unit(contact.x - b.x, contact.z - b.z),
           a.variant,
         );
         contactEvent.targetId = b.id;
+        if(isMossPractice(s))contactEvent.fieldCutDamage=hpBefore-b.hp;
         if (b.hp <= 0) {
           this.defeat(b);
         } else if (stopped) {
           this.stagger(b);
-        } else if (b.phase === "recover" && b.phaseT > 9) {
+        } else if (b.phase === "recover" && b.phaseT > 9 && !s.bell) {
           b.phaseT = Math.max(b.phaseT, b.phaseDuration - 24);
         }
       }
@@ -856,7 +862,7 @@ export class MossGame implements Runtime {
           this.setCue(this.aiTurn % 2 === 0 ? "slam" : "sweep", b, h);
         else if (d > 1.63) {
           let v = dir(yaw); // examine actual footprint ahead; sidestep rocky cylinders rather than walking through them
-          for (const o of WORLD.arena.covers) {
+          for (const o of this.activeArenaCovers()) {
             const ax = o.x - b.x,
               az = o.z - b.z,
               pr = ax * v.x + az * v.z,
@@ -879,7 +885,7 @@ export class MossGame implements Runtime {
       } else this.setWalk(b, false);
     }
     if (b.hp > 0) {
-      const safe = clearDisc(b, dx, dz, h, dir(b.yaw + Math.PI));
+      const safe = clearDisc(b, dx, dz, h, dir(b.yaw + Math.PI),isMossPractice(s)&&b.look==="moss-hopper"?.77:bodyGap);
       dx = safe.x;
       dz = safe.z;
     }
@@ -955,7 +961,7 @@ export class MossGame implements Runtime {
     if (!this.regen && !["guard", "attack", "dodge"].includes(h.phase))
       h.stamina = Math.min(100, h.stamina + DT * 24);
     this.heroAction(h, fr);
-    this.sword(h);
+    if(!isMossPractice(s))this.sword(h);
     const i = unit(fr.x, fr.z),
       mag = clamp(Math.hypot(fr.x, fr.z), 0, 1);
     let walk = s.mode === "arena" ? 3.12 : fr.run ? 4.45 : 3.08;
@@ -985,23 +991,20 @@ export class MossGame implements Runtime {
       dz = this.dashV.z * v;
     } else {
       const moving = mag > 0.07 && h.phase !== "hurt";
+      const follow = isMossPractice(s) && h.phase==="attack" && h.phaseDuration===RULE.heroAttack && mag>.07 && (i.x*Math.sin(h.attackYaw)+i.z*Math.cos(h.attackYaw))>.78;
       const speed =
-        h.phase === "attack"
-          ? walk * 0.43
-          : h.phase === "guard"
-            ? walk * 0.35
-            : walk;
-      const gain =
-        (s.mode === "approach" &&
+        h.phase === "charge"
+          ? walk * 0.18
+          : h.phase === "attack"
+            ? walk * (follow ? .74 + (h.phaseT>=3&&h.phaseT<=9 ? .21*Math.sin(Math.PI*(h.phaseT-2)/8):0) : .43)
+            : h.phase === "guard"
+              ? walk * 0.35
+              : walk;
+      const sugar =
+        s.mode === "approach" &&
         (this.body.terrain
           ? this.body.terrain.surface(h) === "sugar"
-          : isSugar(h))
-          ? moving
-            ? 9.2
-            : 2.15
-          : moving
-            ? 33
-            : 41) * DT;
+          : isSugar(h));
       let wx = moving ? i.x * mag * speed : 0,
         wz = moving ? i.z * mag * speed : 0;
       if (
@@ -1013,11 +1016,40 @@ export class MossGame implements Runtime {
         wx += FIELD.wind.vx;
         wz += FIELD.wind.vz;
       }
-      this.hxz.x = approach(this.hxz.x, wx, gain);
-      this.hxz.z = approach(this.hxz.z, wz, gain);
+      if (!sugar && (h.phase === "idle" || h.phase === "walk")) {
+        // The same physical stick deflection should not have 41% more traction
+        // on a diagonal. Catch an intentional counter-step sooner than a new run;
+        // still ease through zero rather than instantly reversing the rig.
+        const vx = this.hxz.x,
+          vz = this.hxz.z,
+          v = Math.hypot(vx, vz),
+          w = Math.hypot(wx, wz);
+        const alignment =
+          v > 0.05 && w > 0.05 ? (vx * wx + vz * wz) / (v * w) : 1;
+        const rate = !moving
+          ? 78
+          : alignment < -0.12
+            ? 90
+            : alignment < 0.55
+              ? 66
+              : 44;
+        const dxv = wx - vx,
+          dzv = wz - vz,
+          d = Math.hypot(dxv, dzv),
+          k = d < 1e-7 ? 1 : Math.min(1, (rate * DT) / d);
+        this.hxz.x = vx + dxv * k;
+        this.hxz.z = vz + dzv * k;
+      } else {
+        const gain = (sugar ? (moving ? 9.2 : 2.15) : moving ? 33 : 41) * DT;
+        this.hxz.x = approach(this.hxz.x, wx, gain);
+        this.hxz.z = approach(this.hxz.z, wz, gain);
+      }
       dx = this.hxz.x;
       dz = this.hxz.z;
-      if (moving && !["attack", "guard"].includes(h.phase))
+      if (moving && h.phase === "charge") {
+        h.yaw = approachYaw(h.yaw, Math.atan2(i.x, i.z), 0.075);
+        h.attackYaw = h.yaw;
+      } else if (moving && !["attack", "guard"].includes(h.phase))
         h.yaw = approachYaw(h.yaw, Math.atan2(i.x, i.z), 0.28);
       this.setWalk(h, mag > 0.075);
     }
@@ -1045,7 +1077,7 @@ export class MossGame implements Runtime {
           z: this.jump.from.z + (this.jump.to.z - this.jump.from.z) * k,
         };
       }
-      const safe = clearDisc(h, hdx, hdz, next, dir(enemy.attackYaw));
+      const safe = clearDisc(h, hdx, hdz, next, dir(enemy.attackYaw),isMossPractice(s)&&enemy.look==="moss-hopper"?.77:bodyGap);
       hdx = safe.x;
       hdz = safe.z;
     }
@@ -1084,6 +1116,7 @@ export class MossGame implements Runtime {
     if (s.tick % 120 === 0) this.saveRevision++;
   }
   dispose() {
+    releaseFieldCast(this.state);
     this.body.dispose();
   }
 }

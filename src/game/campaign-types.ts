@@ -112,6 +112,9 @@ export interface IslandSpace {
   colliders?: readonly (V2 & { r: number; h: number })[];
 }
 export interface SeaShot extends V2 {
+  /** Actual reflected ring ray to the hanging clapper, including its vertical component. */
+  resonator?: V2 & { y: number };
+  vy?: number;
   id: number;
   kind: "bubble" | "wave" | "gust";
   vx: number;
@@ -131,7 +134,16 @@ export type CampaignCommand =
   | "hat"
   | "postcard"
   | "volume";
+export interface Mooring {
+  island: IslandId;
+  anchor: V2;
+  side: -1 | 1;
+  length: number;
+  tension: number;
+}
 export interface Journey {
+  /** Active real berth line, never saved or used to snap an approaching hull. */
+  mooring?: Mooring;
   encounter?: "field" | "boss" | null;
   transition?: { progress: number; kind: "board" | "land" };
   island: IslandId;
@@ -141,6 +153,8 @@ export interface Journey {
   keys: OuterId[];
   clears: OuterId[];
   skills: SkillId[];
+  /** Accepted ordinary cuts since the last learned wind release; absent only in older v2 diaries. */
+  windBeat?: 0 | 1 | 2;
   flags: string[];
   gathered: string[];
   visited: IslandId[];
@@ -174,6 +188,7 @@ export const freshJourney = (): Journey => ({
   keys: [],
   clears: [],
   skills: [],
+  windBeat: 0,
   flags: [],
   gathered: [],
   visited: ["morning-moss"],

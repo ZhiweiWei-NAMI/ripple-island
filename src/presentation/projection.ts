@@ -1,3 +1,4 @@
+import { readChimeSight } from "../scene/chimeSight.ts";
 import { Vector3, type Camera } from "three";
 type XYZ = { x: number; z: number; y?: number };
 type Cue = {
@@ -13,7 +14,7 @@ type WorldInput = {
   hero: XYZ & { phase?: string };
   tick?: number;
   epoch?: number;
-  journey?: { region: string };
+  journey?: { region: string; island?: string };
   boss?: XYZ | null;
   context?: ({ id: string } & XYZ) | null;
   cue?: Cue | null;
@@ -32,10 +33,25 @@ export interface ScreenBox {
 export interface SurfaceProjection {
   w: number;
   h: number;
-  target: (ScreenPoint & { id: string }) | null;
+  target: (ScreenPoint & { id: string; bodies?: ScreenBox[] }) | null;
   hero: ScreenBox;
   warning: ScreenBox | null;
   warnings: ScreenBox[];
+}
+type VisibleSiteBounds = { minX: number; minY: number; minZ: number; maxX: number; maxY: number; maxZ: number };
+const postcardBounds = new WeakMap<object, readonly VisibleSiteBounds[]>();
+/** Only a mounted, visible echo-post bottle owns its physical bounds. No speculative prompt or extra projection loop. */
+export function presentPostcardBounds(s: object, box: readonly VisibleSiteBounds[]) { postcardBounds.set(s,box); }
+export function forgetPostcardBounds(s: object, box: readonly VisibleSiteBounds[]) {
+  if (postcardBounds.get(s)===box) postcardBounds.delete(s);
+}
+const frameSinks = new Set<() => void>();
+/** Uses the renderer’s existing frame; observers must not drive the simulation. */
+export function listenFieldFrame(fn: () => void) {
+  frameSinks.add(fn);
+  return () => {
+    frameSinks.delete(fn);
+  };
 }
 const sinks = new Set<(s: SurfaceProjection) => void>();
 const v = new Vector3();
@@ -78,6 +94,7 @@ export function publishFieldProjection(
   size: { width: number; height: number },
   s: WorldInput,
 ) {
+  for (const fn of frameSinks) fn();
   const allowed = allowWorldLabel(s);
   if (!sinks.size) return;
   const w = size.width,
@@ -124,13 +141,29 @@ export function publishFieldProjection(
     warnings.push(box(ps));
   }
   const c = s.context;
+  // Use these actual copper-body extents only during a live bell interaction.
+  // The normal interaction, simulation, and single rendered camera stay intact.
+  const live = allowed && c
+    ? c.id === "postcard" && s.journey?.island === "lighthouse-center" && s.journey.region === "land"
+      ? postcardBounds.get(s)
+      : readChimeSight(s)
+    : undefined;
+  const bodies = live?.map((b) => {
+    const corners: ScreenPoint[] = [];
+    for (const x of [b.minX, b.maxX])
+      for (const y of [b.minY, b.maxY])
+        for (const z of [b.minZ, b.maxZ]) corners.push(at(x, y, z));
+    return box(corners);
+  });
   latest = {
     w,
     h,
     hero: body,
     warning: warnings[0] || null,
     warnings,
-    target: c && allowed ? { id: c.id, ...at(c.x, c.y || 0.12, c.z) } : null,
+    target: c && allowed
+      ? { id: c.id, ...at(c.x, c.y || 0.12, c.z), ...(bodies ? { bodies } : {}) }
+      : null,
   };
   for (const fn of sinks) fn(latest);
 }
@@ -140,13 +173,14 @@ export const overlap = (a: ScreenBox, b: ScreenBox, m = 3) =>
   a.top - m < b.bottom &&
   a.bottom + m > b.top;
 export function placeLabel(
-  anchor: ScreenPoint,
+  anchor: ScreenPoint & { bodies?: ScreenBox[] },
   w: number,
   h: number,
   screen: { w: number; h: number },
   avoid: ScreenBox[],
   margin = 6,
 ) {
+  if (anchor.bodies?.length) avoid = [...avoid, ...anchor.bodies];
   const x = anchor.x,
     y = anchor.y;
   if (

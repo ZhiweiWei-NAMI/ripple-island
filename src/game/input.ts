@@ -78,6 +78,20 @@ export class Controls {
     this.touchHeld.add(c);
     this.edges.add(c);
   }
+  /** Non-consuming HUD projection of the same live inputs used by frame(). */
+  isHeld(action: ActionName): boolean {
+    if (!this.active()) return false;
+    if (heldBind(this.keys, action) || this.touchHeld.has(action as Cmd))
+      return true;
+    try {
+      const p = Array.from(navigator.getGamepads?.() || []).find(
+        (q) => q?.connected,
+      );
+      return !!p?.buttons[PAD_BINDINGS[action]]?.pressed;
+    } catch {
+      return this.padLast.has(action as Cmd);
+    }
+  }
   release(c: Cmd) {
     this.touchHeld.delete(c);
   }

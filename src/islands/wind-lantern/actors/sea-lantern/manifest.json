@@ -1,0 +1,51 @@
+{
+  "schema": "ripple.asset-manifest.v1",
+  "id": "sea-lantern",
+  "displayName": "风灯守卫·巡海灯灵",
+  "island": "wind-lantern",
+  "category": "boss",
+  "owner": "gemini-collaborator",
+  "license": "Apache-2.0 (100% original procedural TypeScript/Three.js geometry; zero external textures, meshes, or reference pixels embedded)",
+  "sourceUrl": "https://github.com/ZhiweiWei-NAMI/ripple-island/tree/main/src/islands/wind-lantern/actors/sea-lantern",
+  "designReferences": [
+    "docs/asset-assignments-65-zh.md#task-09-A017",
+    "docs/visual-production-spec-v2.1-zh.md",
+    "docs/webgl-asset-production-zh.md",
+    "docs/webgl-contract.md",
+    "@ripple_islands_concepts#22-wind-lantern-boss (visual silhouette, 3-tier cut-paper mantle & hexagonal patrol lantern study only; zero pixels embedded)"
+  ],
+  "verificationStatus": "local-webgl2-audited-awaiting-dario-game-html-integration",
+  "triangles": 3182,
+  "bones": 27,
+  "materials": 3,
+  "runtimeBytes": 63221,
+  "clips": [
+    "idle",
+    "move",
+    "turn",
+    "charge",
+    "attack",
+    "chargeSurge",
+    "attackSurge",
+    "hit",
+    "guardBreak",
+    "recover",
+    "defeat"
+  ],
+  "sockets": [
+    "ground",
+    "centerMass",
+    "chestHit",
+    "weakCore",
+    "headTop",
+    "handR",
+    "handL",
+    "lanternFlame",
+    "lanternBottom",
+    "ribbonTail"
+  ],
+  "boundaryNotes": {
+    "motion": "Articulated 27-bone papercraft boss rig with 3-tier staggered die-cut paper-strip mantle, streaming paper hair, hinged chest weak-point doors revealing faceted glowing spirit core in guardBreak, wide kimono paper sleeves, and zero-gap right-hand grip on a double-eaved hexagonal bronze sea-patrol lantern with swaying brick-red wind tassel.",
+    "combatSeparation": "No hardcoded damage, world-space translation, cliff-crossing navigation, ground telegraph decals, or particle spawners inside actor; telegraph orange rim (#FF8826) and hit flash (#FFFDF7) default strictly to 0 across all 3 materials and are exposed via setSurfaceFeedback(), setTelegraph(), and setHitFlash() for game engine control."
+  }
+}

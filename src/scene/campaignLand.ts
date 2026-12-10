@@ -1,3 +1,5 @@
+import {chimeRack} from './puzzleChimes';
+import {cutStumpPrint} from './stumpBreak';
 import * as T from 'three';
 import {ARCHIPELAGO,ROOM_PROPS,propAnchor,towerAnchor,groundHeight,roomInfo,signedLand,routeDistance,OCEAN_Y,type IslandSpace,type WorldSite,type Room} from '../islands/world';
 import {COASTS} from '../islands/world-data/coast-polygons';
@@ -60,10 +62,10 @@ export function buildIsle(id:IslandId):IslandMesh{
     for(let j of [-1,1]){let xx=x+j*.40,zz=z+.03*j;beam(b,[xx,y,zz],[xx,y+.57,zz],.037,.024,'#6b6d5b');flags.push({at:[xx,y+.52,zz],length:.28,drop:.125,role:'cream'});b.cap(ellipse(xx,zz,.15,.1),y+.017,pal[2]);}
     arc(b,x,y+.015,z,.40,.32,.08,2.61,.025,'#b3aa88',9);break;}
    case'resource':crag(b,x,y,z,.20,.18,.084,s.id.length*31,['#81837b','#8d8f82'],'#a19b85');break;
-   case'puzzle':{if(id==='purple-bell')bell(b,x,y,z,[1.08,.83,.61][(s.order??1)-1]??.77);if(id==='moon-shell'){drum(b,x,z,[y,y+.11],[.32,.28],[['#899490','#94a39b']],7);w.cap(ellipse(x+.29,z+.35,1.04,.76,18,187,.22),y+.026,'#ffffff');}if(id==='red-maple'){box(b,x,y+.005,z,1.56,.052,1.07,'#90705b','#ac8e6b',-.12);}if(id==='wind-lantern')folioCrane(b,flags,x,z);break;}
+   case'puzzle':{if(id==='purple-bell'&&s.order===1)chimeRack(b);if(id==='moon-shell'){drum(b,x,z,[y,y+.11],[.32,.28],[['#899490','#94a39b']],7);w.cap(ellipse(x+.29,z+.35,1.04,.76,18,187,.22),y+.026,'#ffffff');}if(id==='red-maple'){box(b,x,y+.005,z,1.56,.052,1.07,'#90705b','#ac8e6b',-.12);}if(id==='wind-lantern')folioCrane(b,flags,x,z);break;}
    case'chest':{box(b,x,y,z,.53,.22,.34,'#78604c','#b29972');box(b,x,y+.18,z,.56,.046,.36,'#846d55','#a58d66');break;}
    case'updraft':{for(let j=0;j<4;j++){let t=-2+j*.62;arc(b,x,y+.018,z,.68,.58,t,t+.31,.029,'#b9bc9d',4);}beam(b,[x-.48,y,z-.36],[x-.47,y+.73,z-.36],.042,.029,'#847760');flags.push({at:[x-.47,y+.72,z-.36],length:.65,drop:.13,role:'cream'});break;}
-   case'postcard':box(b,x,y,z,.12,.76,.12,'#796350','#9c8768');box(b,x,y+.62,z,.48,.32,.34,'#9a6a58','#b58268');box(b,x,y+.78,z+.176,.25,.034,.014,'#534c47','#534c47');break;
+   case'postcard':break; // Named movable bottle and card are drawn by the postcard site, not baked into land.
   }
  }
  return {solid:b.geom(),plants:plants.geom(),emit:g.geom(),wet:w.geom(),flags,lights,mill,mist,bounds:a.bounds};
@@ -72,6 +74,9 @@ import {WORLD} from '../game/contract';
 import {shelf,northSpur,type Coast,type Sign} from './coastLand';
 export function buildThemeArena(id:IslandId,field=false):Coast{
  const H=WORLD.arena,a=ARCHIPELAGO[id],p=cleanLoop(H.outline.map(x=>[x[0],x[1]]),.54,id.length+67,.065),pal=a.palette,rnd=rand(95+id.length),b=new Paper(),g=new Paper(),plants=new Paper(),wet=new Paper(),hs:Coast['hulls']=[],flags:Flag[]=[],lights:LightSpot[]=[],mo:Vec[]=[],signs:Sign[]=[];
+ // One source buffer: [low remnants | fixed terrain/other cover | intact stump].
+ // Switching span changes only the accepted cover; no hidden whole mesh or extra draw on either tier.
+ const stateful=field&&id==='morning-moss';const sd=H.covers[1];if(stateful)cutStumpPrint(b,sd.x,sd.z,sd.r);const wholeStart=b.p.length/3;
  const col=id==='morning-moss'?'#697968':id==='moon-shell'?'#829493':id==='purple-bell'?'#615b72':id==='red-maple'?'#917268':'#607380';shelf(b,hs,p,0,col,id.length+175);
  const Q=p.map(([x,z],i):Vec=>{let n=normal(p,i),off=.32+.13*Math.sin(x*1.83+z*.8);return [x-n[0]*off,.007,z-n[1]*off]});strips(b,p.map(([x,z])=>[x,.003,z]),Q,[pal[2],color(pal[2],.85),color(pal[2],.91)],19);
  for(let j=0;j<34;j++){let x=rnd()*15-7.5,z=rnd()*8.2-4.1,n=4+Math.floor(rnd()*3),dd=.16+rnd()*.62;b.cap(ellipse(x,z,dd,dd*(.09+rnd()*.2),n,j,.27),.009,color(col,1.06+rnd()*.12));}
@@ -79,11 +84,12 @@ export function buildThemeArena(id:IslandId,field=false):Coast{
  const c=H.covers[0],d=H.covers[1];
  if(id==='purple-bell'){drum(b,c.x,c.z,[0,.09,.17,.80,1.04,1.12],[.61,.62,.49,.43,.52,.47],[['#6e6478'],['#ad9891'],['#796b86','#89768d'],['#b5a39c'],['#7a7085']],7);drum(b,d.x,d.z,[0,.12,.34,.87,1.03],[.64,.69,.58,.46,.42],[['#7c735f'],['#aa9672'],['#8a816a','#9b8c70'],['#b8a480']],9);for(let k=-1;k<=1;k++){arc(b,1,.018,0,3.81+k*.15,2.45+k*.11,-1.79,-.31,.033,'#958998',26);}for(let k=0;k<5;k++){let x=-6.+k*2.7,z=-6.49;crag(b,x,-.5,z,.56,.48,1.40,80+k,['#6d6379','#867588','#544f69']);}bell(b,4.23,.0,-5.81,1.45);}
  else if(id==='moon-shell'){crag(b,c.x,0,c.z,c.r*.98,c.r*.94,c.h*.78,46,['#82928c','#69838a','#a3a897'],'#c8c2a4');shell(b,c.x,c.h*.42,c.z,c.r*.87);crag(b,d.x,0,d.z,d.r*.98,d.r*.93,d.h,678,['#9b9b88','#89988c','#748485'],'#bac0a8');for(let k=0;k<3;k++)shell(b,5.51+k*.51,.01,-5.36+k*.22,.52+.29*k);for(let k=0;k<5;k++)arc(b,4,.016,-1.0,3.4+k*.11,2.10+k*.12,-2.70,-1.57,.035,'#a9b4a1',18);}
- else {northSpur(b,c.x,c.z,c.r,c.h);driftStump(b,d.x,d.z,d.r,d.h);if(id==='morning-moss'){tree(b,plants,-4.25,.0,-5.75,1.02,false,44);rosette(plants,-1.30,.018,-1.83,.18,65);mo.push([-2,.20,3.89]);}
+ else {northSpur(b,c.x,c.z,c.r,c.h);if(!stateful)driftStump(b,d.x,d.z,d.r,d.h);if(id==='morning-moss'){tree(b,plants,-4.25,.0,-5.75,1.02,false,44);rosette(plants,-1.30,.018,-1.83,.18,65);mo.push([-2,.20,3.89]);}
  if(id==='red-maple'){tree(b,plants,4.74,.0,-5.58,1.13,true,38);for(let j=0;j<39;j++){let x=rnd()*13-6.5,z=rnd()*7-3.5,s=.07+rnd()*.10;b.tri([x,.016,z-s],[x+s*.64,.017,z+s*.66],[x-s*.57,.017,z+s*.78],j%4?'#a07e66':'#bd7054');}mo.push([-2.07,.22,3.41]);}
  if(id==='wind-lantern'){folioCrane(b,flags,3.49,-5.99);for(let j=0;j<5;j++){let x=-5+j*2.1,z=-3.65+.12*j;for(let k=0;k<2;k++)ribbon(b,[[x,.014,z+k*.10],[x+.35,.014,z-.07+k*.10],[x+.59,.014,z+.01+k*.10]],.024,'#939e9a');}flags.push({at:[5.32,1.22,-5.21],length:.92,drop:.18,role:'cream'});}}
  const sh=H.shallows,ep=ellipse(sh.x,sh.z,sh.rx,sh.rz,34,71+id.length,.12);b.cap(ep.map(([x,z])=>[sh.x+(x-sh.x)*1.08,sh.z+(z-sh.z)*1.1]),.016,color(pal[1],1.25));wet.cap(ep,.027,'#ffffff');
  // The same measured retreat, reversible from frame one, and inactive reward plinth as the shared physics.
  const ex=H.exit;for(let k of [-1,1]){let xx=ex.x+.22,zz=ex.z+k*.78;beam(b,[xx,0,zz],[xx,.76,zz],.08,.055,'#786a58');lantern(b,g,xx,.74,zz,.30);}signs.push({x:ex.x+.20,y:.65,z:ex.z-.75,text:'return',width:.78});box(b,ex.x+.20,.54,ex.z-.79,.99,.22,.08,'#626e6c','#ad9b80');lights.push([ex.x+.22,.92,ex.z+.78,1.9]);const rw=H.reward;if(!field)drum(b,rw.x,rw.z,[.006,.12],[.36,.31],[[pal[2]]],8,.20,.82);else{flags.push({at:[ex.x+.22,.80,ex.z+.78],length:.47,drop:.13,role:'cream'});}
- return {land:b.geom(),greens:plants.geom(),warm:g.geom(),wet:wet.geom(),hulls:hs,flags,lights,signs,seaY:-2.38,marsh:[sh.x,sh.z],fog:mo,floor:p};
+ const brokenEnd=b.p.length/3;if(stateful)driftStump(b,sd.x,sd.z,sd.r,sd.h);const end=b.p.length/3,land=b.geom();if(stateful)land.setDrawRange(wholeStart,end-wholeStart);
+ return {land,openedRange:stateful?{id:sd.id,wholeStart,brokenEnd,end}:undefined,greens:plants.geom(),warm:g.geom(),wet:wet.geom(),hulls:hs,flags,lights,signs,seaY:-2.38,marsh:[sh.x,sh.z],fog:mo,floor:p};
 }

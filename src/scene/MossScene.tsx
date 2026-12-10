@@ -1,7 +1,10 @@
+import {createLocalWaterSprites} from './localWaterSprites';
+import {createLiveWash,inWetMesh} from './liveWash';
+import {HeadwindStandards} from './HeadwindStandards';
 import {flagsMesh,breezeMaterial} from './windCloth';import type {IslandMesh} from './campaignLand';
 import {CampaignScene} from './CampaignScene';import {buildThemeArena} from './campaignLand';import type {IslandId} from '../islands/contract';
 import {useEffect,useMemo,useRef,useState} from 'react';
-import {useFrame,useThree} from '@react-three/fiber';
+import {useFrame,useThree,flushSync} from '@react-three/fiber';
 import * as T from 'three';
 import {WORLD,FIELD,type WorldMode,type Runtime,type SceneProps} from '../game/contract';
 import {buildCoast,TIDE,type Coast,type Flag} from './coastLand';
@@ -17,6 +20,8 @@ function LookoutBreeze({clock}:{clock:{value:number}}){
 }
 function PlacedSign({data}:{data:Coast['signs'][number]}){const s=useMemo(()=>signMat(data.text),[data.text]);useEffect(()=>()=>{s.mat.dispose();s.tex.dispose()},[s]);return <mesh position={[data.x,data.y,data.z]} material={s.mat}><planeGeometry args={[data.width,.190]}/></mesh>;}
 function WaterAndMist({runtime,model,tier,mode}:{runtime:Runtime;model:Coast;tier:Tier;mode:WorldMode}){
+ const local=useMemo(()=>tier==='low'?createLocalWaterSprites():null,[tier]),floors=useMemo(()=>[model.wet],[model]);useEffect(()=>()=>local?.dispose(),[local]);
+ const wash=useMemo(createLiveWash,[]),contains=useMemo(()=>(x:number,z:number)=>inWetMesh(model.wet,x,z),[model]);
  const {gl}=useThree(),sea=useRef<T.Mesh>(null),wet=useRef<T.Mesh>(null),mist=useRef<T.Group>(null),n=useRef(0),idx=useRef(0),stepTime=useRef(-10),last=useRef({epoch:-1,id:-1}),mirror=useRef(new T.OrthographicCamera());
  const mats=useMemo(()=>{let d=bathymetry(model),empty=new T.DataTexture(new Uint8Array([72,99,99,255]),1,1,T.RGBAFormat);empty.needsUpdate=true;let q=mode==='approach',b:Vec=[model.lights[0][0],model.lights[0][1],model.lights[0][2]],a=waterMat(false,q,d.tex,d.map,empty,b),w=waterMat(true,q,d.tex,d.map,empty,b),m=mistMat();if(tier==='low'){simplifyWater(a);simplifyWater(w);}w.uniforms.pulses=a.uniforms.pulses;m.uniforms.pulses=a.uniforms.pulses;return {d,empty,a,w,m};},[model,mode,tier]);
  const targets=useMemo(()=>tier==='high'?[wetBuffer(),wetBuffer()]:[],[tier]),pp=useMemo(()=>new T.Plane(new T.Vector3(0,1,0),0),[]),v1=useMemo(()=>new T.Vector3(),[]),v2=useMemo(()=>new T.Vector3(),[]),tmpCol=useMemo(()=>new T.Color(),[]);
@@ -28,6 +33,7 @@ function WaterAndMist({runtime,model,tier,mode}:{runtime:Runtime;model:Coast;tie
   for(let e of st.events)if(e.epoch===st.epoch&&e.id>last.current.id){last.current.id=e.id;if(['swing','slam','land','dodge','hit','parry','interrupt'].includes(e.kind))put(e.x,e.z,e.kind==='land'?.68:1);}
   const h=st.hero,sh=WORLD.arena.shallows,s=FIELD.sugar;let onWet=mode==='arena'?((h.x-sh.x)/sh.rx)**2+((h.z-sh.z)/sh.rz)**2<1:Math.abs(h.x-s.x)<s.hw&&Math.abs(h.z-s.z)<s.hz;
   if(h.speed>.35&&h.grounded&&onWet&&t-stepTime.current>.32){put(h.x,h.z,.72);stepTime.current=t;}
+  wash.update(scene,camera,st,mats.a,mats.w,contains);if(local)local.update(mats.a,mats.w,floors,sea.current,t);
   if(!targets.length||!(camera instanceof T.OrthographicCamera)){mats.a.uniforms.useMirror.value=mats.w.uniforms.useMirror.value=0;return;}
   let f=n.current++; // Stagger two different physical planes. Only one small target may render per sample frame.
   if(f!==0&&f!==1&&f%11!==0&&f%11!==5)return;let slot=(f===0||f%11===0)?0:1,mat=slot?mats.w:mats.a,surfaceY=slot?(mode==='arena'?.027:FIELD.sugar.h+.005):TIDE,rt=targets[slot];
@@ -37,9 +43,9 @@ function WaterAndMist({runtime,model,tier,mode}:{runtime:Runtime;model:Coast;tie
   let seaV=sea.current.visible,wetV=wet.current.visible,mistV=mist.current.visible;sea.current.visible=wet.current.visible=mist.current.visible=false;
   // Reflection omits the underside/occluding seabed. Three global clipping applies to all lit terrain.
   pp.constant=-surfaceY+.014;gl.clippingPlanes=[pp];gl.xr.enabled=false;gl.shadowMap.autoUpdate=false;gl.setRenderTarget(rt);gl.autoClear=true;
-  try{gl.clear();gl.render(scene,mc);mat.uniforms.mirrorSurface.value=rt.texture;mat.uniforms.useMirror.value=1;}finally{sea.current.visible=seaV;wet.current.visible=wetV;mist.current.visible=mistV;gl.clippingPlanes=oldClip;gl.shadowMap.autoUpdate=oldShadow;gl.xr.enabled=oldXR;gl.autoClear=oldClear;gl.setRenderTarget(oldRT);gl.setClearColor(tmpCol,alpha);}
+  try{wash.hideMoving(scene);gl.clear();gl.render(scene,mc);mat.uniforms.mirrorSurface.value=rt.texture;mat.uniforms.useMirror.value=1;}finally{wash.restore();sea.current.visible=seaV;wet.current.visible=wetV;mist.current.visible=mistV;gl.clippingPlanes=oldClip;gl.shadowMap.autoUpdate=oldShadow;gl.xr.enabled=oldXR;gl.autoClear=oldClear;gl.setRenderTarget(oldRT);gl.setClearColor(tmpCol,alpha);}
  },-4);
- return <group name="water--two-elevations"><mesh ref={sea} name="tide-depth-foam" position={[0,TIDE,-2]} rotation={[-Math.PI/2,0,0]} material={mats.a}><planeGeometry args={[110,85,tier==='high'?28:12,tier==='high'?22:10]}/></mesh><mesh ref={wet} name="only-laid-wet-stone" geometry={model.wet} material={mats.w}/><group ref={mist} name="slash-porous-paper-mist">{model.fog.map((p,i)=><mesh key={i} position={p} rotation={[-.58,-.10+.06*(i%3),i%2?.026:-.035]} material={mats.m} renderOrder={2}><planeGeometry args={[i%2?2.95:2.15,.66,7,2]}/></mesh>)}</group></group>;
+ return <group name="water--two-elevations">{local&&<primitive object={local.mesh}/>}<mesh ref={sea} name="tide-depth-foam" position={[0,TIDE,-2]} rotation={[-Math.PI/2,0,0]} material={mats.a}><planeGeometry args={[110,85,tier==='high'?28:12,tier==='high'?22:10]}/></mesh><mesh ref={wet} name="only-laid-wet-stone" geometry={model.wet} material={mats.w}/><group ref={mist} name="slash-porous-paper-mist">{model.fog.map((p,i)=><mesh key={i} position={p} rotation={[-.58,-.10+.06*(i%3),i%2?.026:-.035]} material={mats.m} renderOrder={2}><planeGeometry args={[i%2?2.95:2.15,.66,7,2]}/></mesh>)}</group></group>;
 }
 function TideKeepsake({runtime}:{runtime:Runtime}){
  const group=useRef<T.Group>(null),disc=useRef<T.Group>(null),q=WORLD.arena.reward;
@@ -55,7 +61,7 @@ function Land({model,runtime,mode,tier}:{model:Coast;runtime:Runtime;mode:WorldM
  const clock=useRef({value:0}).current,buf=useMemo(()=>{const f=flagsMesh(model.flags);let gg=model.greens;let w=new Float32Array(gg.attributes.position.count);const pat=[0,.23,1,.23,0,1];for(let i=0;i<w.length;i++)w[i]=pat[i%6];gg.setAttribute('flex',new T.BufferAttribute(w,1));return f;},[model]);
  const maps=useMemo(paperMaps,[]),m=useMemo(()=>{let mat=tier==='high'?new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.94,metalness:0,normalMap:maps.normal,normalScale:new T.Vector2(.135,.135),roughnessMap:maps.rough}):new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),g=mat.clone(),f=mat.clone();breezeMaterial(g,clock,false);breezeMaterial(f,clock,true);return {mat,g,f}},[maps,clock,tier]);
  useEffect(()=>()=>{m.mat.dispose();m.g.dispose();m.f.dispose()},[m]);useEffect(()=>()=>{maps.normal.dispose();maps.rough.dispose()},[maps]);useEffect(()=>()=>{buf.dispose()},[buf]);
- useFrame(()=>{clock.value=runtime.state.elapsed});
+ useFrame(()=>{clock.value=runtime.state.elapsed;const v=model.openedRange;if(v){const gone=(runtime.state as {openedCovers?:readonly string[]}).openedCovers?.includes(v.id)===true,a=gone?0:v.wholeStart,n=gone?v.brokenEnd:v.end-a,range=model.land.drawRange;if(range.start!==a||range.count!==n)model.land.setDrawRange(a,n);}},-5);
  return <group name={mode==='approach'?'windmark--departure':'windmark--tide-court'}>
  <mesh name="cut-bedrock-and-built-props" geometry={model.land} material={m.mat} castShadow receiveShadow/>
  <mesh name="folded-oats" geometry={model.greens} material={m.g} castShadow={tier==='high'} receiveShadow/><mesh name="stitched-streamers" geometry={buf} material={m.f} castShadow={tier==='high'}/>
@@ -73,9 +79,9 @@ export function CoastPrototype({runtime,theme}:{runtime:Runtime;theme?:IslandId}
  {tier==='high'&&<directionalLight position={[6,5,-8]} color="#b6d5da" intensity={.67}/>}<Land key={mode} model={geom} runtime={runtime} mode={mode} tier={tier}/></>;
 }
 export function MossScene({runtime}:SceneProps){
- const pick=():'campaign'|'neutral'|IslandId=>runtime.state.journey?(runtime.state.journey.region==='arena'?runtime.state.journey.island:'campaign'):'neutral';
- const [kind,setKind]=useState<'campaign'|'neutral'|IslandId>(pick);const cc=useRef(new Map<IslandId,IslandMesh>()).current;useEffect(()=>()=>{for(const v of cc.values()){v.solid.dispose();v.plants.dispose();v.emit.dispose();v.wet.dispose();}cc.clear();},[cc]);
- useFrame(()=>{const k=pick();if(k!==kind)setKind(k);},-8);
- return kind==='campaign'?<CampaignScene runtime={runtime} reuse={cc}/>:<CoastPrototype key={kind} runtime={runtime} theme={kind==='neutral'?undefined:kind}/>;
+ const pick=():'campaign'|'wind-walk'|'neutral'|IslandId=>{const j=runtime.state.journey;return !j?'neutral':j.region==='arena'?j.island:j.island==='wind-lantern'&&j.region==='land'?'wind-walk':'campaign';};
+ const [kind,setKind]=useState<'campaign'|'wind-walk'|'neutral'|IslandId>(pick);const cc=useRef(new Map<IslandId,IslandMesh>()).current;useEffect(()=>()=>{for(const v of cc.values()){v.solid.dispose();v.plants.dispose();v.emit.dispose();v.wet.dispose();}cc.clear();},[cc]);
+ useFrame(()=>{const k=pick();if(k!==kind)flushSync(()=>setKind(k));},-8);
+ return kind==='campaign'||kind==='wind-walk'?<><CampaignScene runtime={runtime} reuse={cc}/>{kind==='wind-walk'&&<HeadwindStandards runtime={runtime}/>}</>:<CoastPrototype key={kind} runtime={runtime} theme={kind==='neutral'?undefined:kind}/>;
 }
 export default MossScene;

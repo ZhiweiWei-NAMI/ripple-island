@@ -1,7 +1,10 @@
+import { useLayoutEffect, useRef } from "react";
+import { listenSimulationBatch } from "../game/scheduler";
 import { ARCHIPELAGO, ISLAND_ORDER, SEA_BOUNDS } from "../islands/world";
 import { NAMES, type Journey } from "../game/campaign-types";
 import type { IslandId } from "../islands/contract";
 import type { V2 } from "../game/contract";
+import { chartHeading, compass } from "./course";
 const ww = SEA_BOUNDS.maxX - SEA_BOUNDS.minX,
   hh = SEA_BOUNDS.maxZ - SEA_BOUNDS.minZ;
 const coord = (p: V2) => [
@@ -12,23 +15,88 @@ export function portBearing(at: V2, id: IslandId) {
   const d = ARCHIPELAGO[id].dock.water,
     dx = d.x - at.x,
     dz = d.z - at.z,
-    names = ["北", "东北", "东", "东南", "南", "西南", "西", "西北"],
-    dir = names[(Math.round(Math.atan2(dx, -dz) / (Math.PI / 4)) + 8) % 8];
+    dir = compass(dx, dz);
   return (
     NAMES[id] + "泊位 · " + dir + " " + Math.round(Math.hypot(dx, dz)) + " 米"
   );
 }
+export function CourseCaption({ port, at }: { port: IslandId; at: V2 }) {
+  const text = useRef<HTMLSpanElement>(null);
+  const destination = ARCHIPELAGO[port].dock.water;
+  function bearingText() {
+    const dx = destination.x - at.x,
+      dz = destination.z - at.z;
+    const dist = Math.hypot(dx, dz);
+    return dist < 0.5
+      ? "泊位旁"
+      : compass(dx, dz) + " · " + Math.round(dist) + "m";
+  }
+  // A compass-sector crossing may precede a React room update. Read the same
+  // live pawn as the hull after the original simulation batch, without stepping it.
+  useLayoutEffect(() => {
+    const el = text.current;
+    if (!el) return;
+    let last = el.textContent;
+    const sync = () => {
+      const value = bearingText();
+      if (value !== last) {
+        el.textContent = value;
+        last = value;
+      }
+    };
+    sync();
+    return listenSimulationBatch(sync);
+  }, [at, port]);
+  return (
+    <span className="pf-course-caption" data-berth-course id="pf-marked-berth">
+      <b>{NAMES[port]}</b>
+      <span ref={text}>{bearingText()}</span>
+    </span>
+  );
+}
+
 export function Chart({
   journey,
   at,
   large = false,
+  pilot = null,
   marked = null,
 }: {
   journey: Journey;
   at: V2;
   large?: boolean;
+  pilot?: { yaw: number } | null;
   marked?: IslandId | null;
 }) {
+  const head = useRef<SVGGElement>(null),
+    marker = useRef<SVGGElement>(null),
+    ray = useRef<SVGPathElement>(null);
+  useLayoutEffect(() => {
+    if (!pilot) return;
+    const desired = marked ? coord(ARCHIPELAGO[marked].dock.water) : null;
+    let last = "",
+      lastRotation = "";
+    const sync = () => {
+      const loc = coord(at),
+        pos = loc.map((k) => k.toFixed(2)).join(" "),
+        rot = chartHeading(pilot.yaw, 100 / ww, 86 / hh).toFixed(2);
+      if (rot !== lastRotation) {
+        head.current?.setAttribute("transform", "rotate(" + rot + ")");
+        lastRotation = rot;
+      }
+      if (pos !== last) {
+        marker.current?.setAttribute("transform", "translate(" + pos + ")");
+        if (ray.current && desired)
+          ray.current.setAttribute(
+            "d",
+            "M" + pos + "L" + desired[0] + " " + desired[1],
+          );
+        last = pos;
+      }
+    };
+    sync();
+    return listenSimulationBatch(sync);
+  }, [at, pilot, marked]);
   const [hx, hz] = coord(at),
     ports = ISLAND_ORDER.map((id) => {
       const a = ARCHIPELAGO[id],
@@ -43,7 +111,8 @@ export function Chart({
       [p.bx, p.bz, p.id === marked ? 3.4 : 2.3, p.id === marked ? 3.4 : 2.3],
       [p.x, p.z, 4.3, 3.6],
     ]);
-    blocked.push([hx, hz, 4, 4]);
+    const pilotPadding = pilot ? 5.7 : 4;
+    blocked.push([hx, hz, pilotPadding, pilotPadding]);
     for (const p of ports) {
       const hw = Array.from(p.title).length * 1.86 + 0.5;
       const proposals = [
@@ -85,7 +154,8 @@ export function Chart({
       viewBox="0 0 108 92"
       role="img"
       aria-label={
-        "六岛海图，空心圆标示真实泊位，亮点标示" +
+        "六岛海图，空心圆标示真实泊位，" +
+        (pilot ? "箭尖标示朝向和" : "亮点标示") +
         (journey.region === "arena" ? "所在岛中心" : "当前位置") +
         "。海图不能传送。"
       }
@@ -110,6 +180,7 @@ export function Chart({
           const [a, b] = coord(ARCHIPELAGO[marked].dock.water);
           return (
             <path
+              ref={ray}
               d={"M" + hx + " " + hz + "L" + a + " " + b}
               fill="none"
               stroke="#ffd786"
@@ -164,15 +235,43 @@ export function Chart({
           </g>
         );
       })}
-      <circle
-        cx={hx}
-        cy={hz}
-        r="3.3"
-        fill="#343d34"
-        stroke="#254645"
-        strokeWidth=".8"
-      />
-      <circle cx={hx} cy={hz} r="2.3" fill="#ffe29a" />
+      {pilot ? (
+        <g ref={marker} transform={"translate(" + hx + " " + hz + ")"}>
+          <g
+            ref={head}
+            data-helm
+            transform={
+              "rotate(" +
+              chartHeading(pilot.yaw, 100 / ww, 86 / hh).toFixed(3) +
+              ")"
+            }
+          >
+            <title>
+              {journey.travel === "glide" ? "滑翔朝向" : "实际船首朝向"}
+            </title>
+            <path
+              d="M0 -5 L3.45 3.7 0 2.15 -3.45 3.7 Z"
+              fill="#ffe5a2"
+              stroke="#213e39"
+              strokeWidth="1.1"
+              strokeLinejoin="round"
+            />
+            <path d="M0 -2.7V1" stroke="#936b39" strokeWidth=".6" />
+          </g>
+        </g>
+      ) : (
+        <>
+          <circle
+            cx={hx}
+            cy={hz}
+            r="3.3"
+            fill="#343d34"
+            stroke="#254645"
+            strokeWidth=".8"
+          />
+          <circle cx={hx} cy={hz} r="2.3" fill="#ffe29a" />
+        </>
+      )}
     </svg>
   );
 }

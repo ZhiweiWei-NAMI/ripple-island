@@ -1,0 +1,98 @@
+/* The approved 16:9 field plate fixes the four *centres*, not four equal
+   squares. Calculate from the live, safe viewport; only the circles receive
+   touches. The invisible right half is NOT an interception or avoid region. */
+.q-touch .q-right-thumb,.q-touch .q-left-thumb{
+  position:absolute;inset:var(--T) var(--R) var(--B) var(--L);pointer-events:none;
+}
+.q-touch .pf-faces{
+  inset:0;display:block;pointer-events:none;
+  --ax:clamp(46px,9.8%,113px);--ay:clamp(39px,16.3%,95px);
+  --dx:clamp(55px,11.1%,114px);--sx:clamp(37px,7.1%,78px);--ix:clamp(12px,2.8%,30px);
+  --sy:clamp(46px,15.4%,84px);--iy:clamp(53px,18.2%,95px);
+  --main:clamp(62px,min(19.5vh,11.3vw),100px);
+  --sat:clamp(46px,min(13.3vh,7.8vw),67px);
+}
+.q-touch .pf-face{
+  position:absolute;right:var(--x);bottom:var(--y);translate:50% 50%;
+  width:var(--size);height:var(--size);min-width:0;min-height:0;
+  display:flex;flex-direction:column;justify-content:center;align-items:center;
+  gap:0;padding:0 2px;line-height:1;outline-offset:2px;isolation:isolate;
+  border-radius:50%;border:1.5px solid #f9eeceba;
+  color:#fff4d5;background:linear-gradient(140deg,#719187c9,#335954d6 68%);
+  box-shadow:inset 0 0 0 2px #b4d4bd30,0 2px 4px #122f2e93;
+  touch-action:none;text-align:center;
+}
+.q-touch .pf-face>*{pointer-events:none;}
+.q-touch .pf-attack{--size:var(--main);--x:var(--ax);--y:var(--ay);}
+.q-touch .pf-dodge{--size:var(--sat);--x:calc(var(--ax) + var(--dx));--y:calc(var(--ay) - clamp(5px,2.1%,13px));}
+.q-touch .pf-guard{--size:var(--sat);--x:calc(var(--ax) + var(--sx));--y:calc(var(--ay) + var(--sy));}
+.q-touch .pf-interact{--size:var(--sat);--x:calc(var(--ax) - var(--ix));--y:calc(var(--ay) + var(--iy));}
+.q-touch .pf-face>svg{width:53%;height:53%;filter:drop-shadow(0 1px 1px #183b3ab0);}
+.q-touch .pf-attack>svg{width:57%;height:57%;}
+.q-touch .pf-face-name{
+  color:inherit;font-size:clamp(9px,2.45vh,12px);font-weight:700;line-height:1.08;
+  text-shadow:0 1px 2px #123834;white-space:nowrap;max-width:100%;margin-top:-1px;
+}
+.q-touch .pf-attack .pf-face-name{font-size:clamp(11px,2.9vh,14px);}
+.q-touch .pf-face>small{
+  position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap;
+}
+.q-touch .pf-face[data-enabled="0"]{color:#e3e5cf;background:linear-gradient(135deg,#697b737c,#3656539c);border-color:#e8ead278;box-shadow:inset 0 0 0 1px #b8cab12b,0 1px 2px #193e3b5e;}
+.q-touch .pf-face[data-locked="1"]{color:#d2d9c8;border-style:dashed;background:linear-gradient(140deg,#76827575,#304c487f);}
+.q-touch .pf-lock-stamp{left:auto;top:auto;right:0;bottom:1px;border:1px solid #e8dfb991;border-radius:5px;background:#3f5551;padding:2px;color:#fff2cb;}
+.q-touch .pf-face[data-enabled="1"]:hover:not([data-pressed]):not([data-held]){
+  color:#fff4d5;background:linear-gradient(140deg,#719187c9,#335954d6 68%);border-color:#f9eeceba;
+}
+.q-touch .pf-face[data-pressed="1"],.q-touch .pf-face[data-held="1"]{
+  color:#fff9df;background:linear-gradient(136deg,#a18752e6,#47675be8 72%);
+  border-color:#ffe5a2;box-shadow:inset 0 0 0 2px #f6d59683,0 0 0 3px #fff0bf42;
+}
+.q-touch .pf-face[data-enabled="1"]:is(.pf-interact,.pf-guard[data-commit]){border-color:#fff0b4;background:linear-gradient(140deg,#467e70ed,#30594ee6);}
+.q-touch .pf-face[data-needs-stamina]>.pf-effort-hint{top:-13px;bottom:auto;left:50%;right:auto;transform:translateX(-50%);border-radius:6px;padding:2px 4px;background:#fff0bf;color:#56451e;z-index:1;}
+.q-touch .pf-face[data-needs-stamina] .pf-face-name{transform:none;}
+
+/* The left thumb may still pick up as it lands; the quiet rest ring is not an
+   opaque pad. The transform used by pointer capture is additive to translate. */
+.q-touch .pf-left{left:0;bottom:0;width:32%;min-width:134px;height:40%;min-height:97px;pointer-events:none;}
+.q-touch .pf-thumb-reach{width:100%;height:100%;pointer-events:auto;}
+.q-touch .pf-stick{
+  width:clamp(76px,min(24.1vh,14.8vw),119px);height:auto;aspect-ratio:1;
+  left:36.7%;bottom:47.4%;translate:-50% 50%;
+  border:1.5px solid #ffefccaa;background:#445d574a;
+  box-shadow:inset 0 0 0 4px #fff1d21d,0 1px 4px #1a323642;
+}
+.q-touch .pf-stick:before{content:"";position:absolute;inset:6%;border-radius:50%;border:1px solid #faefd460;}
+.q-touch .pf-stick[data-dragging="1"]{border-color:#fff1c6;background:#405f576a;}
+.q-touch .pf-thumb{width:41%;height:41%;left:29.5%;top:29.5%;border:1.3px solid #fff3d4c4;background:#e8dfbfbb;box-shadow:0 1px 3px #28413f8c;}
+.q-touch .pf-stick small,.q-touch .pf-north{display:none;}
+.q-touch .pf-note{max-width:min(40%,370px);bottom:var(--B);}
+
+/* At portrait and near-square sizes, the same order remains usable without
+   collapsing four targets over one another. */
+@media(max-aspect-ratio:1/1){
+ .q-touch .pf-faces{--ax:43px;--ay:50px;--dx:78px;--sx:53px;--ix:10px;--sy:59px;--iy:75px;--main:66px;--sat:49px;}
+ .q-touch .pf-left{width:43%;height:145px;}
+ .q-touch .pf-thumb-reach>.pf-stick{left:41%;bottom:47%;width:83px;}
+ .q-touch .pf-note{bottom:calc(var(--B) + 149px);max-width:85%;}
+}
+/* Keep the original tea count (including 3/3) and crystals with vitals. */
+.q-touch .pf-tools{display:contents;}
+.q-touch .pf-tools .pf-tea,.q-touch .pf-tools .pf-money,.q-touch .pf-tools .pf-pause{
+ position:absolute;display:inline-flex;align-items:center;justify-content:center;
+ border:1px solid #eee3bb9c!important;box-shadow:0 1px 3px #18383760;color:#fff4d4;
+ border-radius:9px;background:#274c47d6;line-height:1;
+}
+.q-touch .pf-tools .pf-tea,.q-touch .pf-tools .pf-money{top:calc(var(--T) + var(--strip));height:28px;min-height:28px;font-weight:700;}
+.q-touch .pf-tools .pf-tea{left:var(--L);width:70px;min-height:44px;height:44px;background:transparent;box-shadow:none;border:none!important;justify-content:flex-start;padding:0 7px;isolation:isolate;}
+.q-touch .pf-tools .pf-tea:before{content:"";position:absolute;inset:6px 0;background:#274c47d6;border:1px solid #eee3bb9c;border-radius:8px;z-index:-1;}
+.q-touch .pf-tools .pf-tea small{display:none;}
+.q-touch .pf-tools .pf-tea>svg{color:#ffdc83;width:24px;height:24px;}
+.q-touch .pf-tools .pf-money{left:calc(var(--L) + 75px);margin-top:7px;padding:0 7px;gap:4px;min-width:46px;}
+.q-touch .pf-tools .pf-money svg{width:16px;height:16px;}
+.q-touch .pf-tools .pf-pause{top:var(--T);right:var(--R);width:44px;height:44px;min-height:44px;min-width:44px;padding:0;}
+.q-touch .pf-mini{top:var(--T);right:calc(var(--R) + 49px);min-width:52px;min-height:44px;}
+.q-touch .pf-mini .pf-chart{width:63px;height:43px;}
+.q-touch{--strip:73px;}
+.q-touch .q-task{top:calc(var(--T) + var(--strip) + 45px);}
+@media (max-height:490px) and (orientation:landscape){.q-touch{--strip:54px;}.q-touch .q-task{width:200px;}}
+@media (max-width:650px) and (orientation:portrait){.q-touch{--strip:65px;}.q-touch .q-task{width:min(62vw,235px);}}

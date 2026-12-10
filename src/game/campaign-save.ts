@@ -20,6 +20,7 @@ export function savedJourney(x: unknown): x is Journey {
   try {
     return (
       j.transition === undefined &&
+      j.mooring === undefined &&
       j.encounter == null &&
       Number.isFinite(j.wind.x) &&
       Number.isFinite(j.wind.z) &&
@@ -36,6 +37,8 @@ export function savedJourney(x: unknown): x is Journey {
       strings(j.skills, SKILLS, 5) &&
       j.skills.length === j.keys.length &&
       j.skills.every((k, i) => k === SKILLS[i]) &&
+      (j.windBeat === undefined ||
+        (whole(j.windBeat, 0, 2) && (j.windBeat === 0 || j.skills.includes("wind")))) &&
       strings(j.visited, ISLAND_IDS) &&
       j.visited.includes(j.island) &&
       (j.keys.length === 5 || !j.visited.includes("lighthouse-center")) &&

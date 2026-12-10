@@ -1094,3 +1094,154 @@
   padding: 4px 7px;
   min-height: 31px;
 }
+/* An invisible thumb reach does not cover the hero or count as an obstacle for
+   world labels. The drawn pad remains exactly the old target at rest. */
+.pf-thumb-reach {
+  position: relative;
+  pointer-events: auto;
+  touch-action: none;
+  width: clamp(145px, 32vw, 266px);
+  height: clamp(118px, 35vh, 175px);
+}
+.pf-thumb-reach > .pf-stick {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+}
+.pf-stick[data-dragging="1"] {
+  border-color: #fff0b9;
+}
+.pf-face[data-held="1"],
+.pf-face[data-pressed="1"] {
+  background: #f8d68b;
+  border-color: #85672e;
+  box-shadow: inset 0 2px 0 #a1864c66;
+}
+.pf-face[data-held="1"] kbd,
+.pf-face[data-pressed="1"] kbd {
+  background: #e7c98c;
+  box-shadow: none;
+}
+.pf-near .pf-near-hand {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 20px;
+  border: 1px solid #a79d74;
+  border-radius: 4px;
+  background: #eadba7;
+  color: #395444;
+}
+.pf-stage .pf-near .pf-near-hand svg {
+  width: 16px;
+  height: 16px;
+}
+.pf-sheet .pf-current-course {
+  font-size: 12px;
+  color: #546947;
+  text-align: center;
+  margin: 6px 0;
+}
+.pf-course-caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0 3px;
+  max-width: 86px;
+  font-size: 10px;
+  color: #ffebbb;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+.pf-course-caption b {
+  font-size: 10px;
+}
+.pf-touch .pf-faces {
+  grid-auto-rows: 54px;
+}
+.pf-touch .pf-face {
+  min-height: 54px;
+  height: 54px;
+  grid-template-columns: 19px minmax(0, 1fr);
+  align-content: center;
+  align-items: center;
+}
+.pf-touch .pf-face small {
+  grid-column: 1/-1;
+  line-height: 1.15;
+  font-size: 9px;
+  white-space: nowrap;
+  justify-self: center;
+}
+@media (max-height: 490px) and (orientation: landscape) {
+  .pf-touch .pf-faces {
+    grid-template-columns: repeat(2, minmax(0, 70px));
+    grid-auto-rows: 49px;
+  }
+  .pf-touch .pf-face {
+    min-height: 49px;
+    height: 49px;
+  }
+}
+@media (hover: none) {
+  .pf-face:hover[data-enabled="1"]:not([data-pressed]):not([data-held]) {
+    background: #fbefd4f5;
+    border-color: #a39672;
+    border-bottom-color: #aca17a;
+  }
+}
+.pf-face {
+  position: relative;
+}
+.pf-commit-label {
+  display: none;
+}
+.pf-face[data-commit] .pf-normal-label {
+  display: none;
+}
+.pf-face[data-commit] .pf-commit-label {
+  display: inline;
+}
+.pf-lock-stamp {
+  position: absolute;
+  left: 3px;
+  top: 3px;
+  display: grid;
+  place-items: center;
+  background: #6d786c;
+  color: #ffefd1;
+  border-radius: 3px;
+}
+.pf-stage .pf-face .pf-lock-stamp svg {
+  width: 10px;
+  height: 10px;
+  stroke-width: 2.35;
+}
+
+/* One brief note AFTER a real insufficient-stamina press, in the existing slot.
+   Absolute placement does not rearrange the four buttons or move a touch target. */
+.pf-effort-hint {
+  display: none;
+}
+.pf-face[data-needs-stamina] > .pf-effort-hint {
+  pointer-events: none;
+  position: absolute;
+  display: block;
+  left: 1px;
+  right: 1px;
+  bottom: 2px;
+  text-align: center;
+  color: #614311;
+  font:
+    700 9px/1.1 system-ui,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.pf-face[data-needs-stamina] small {
+  visibility: hidden;
+}
+.pf-face[data-needs-stamina] .pf-face-name {
+  transform: translateY(-2px);
+}

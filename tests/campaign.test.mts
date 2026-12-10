@@ -15,6 +15,9 @@ import {
 } from "../src/islands/world.ts";
 import { OUTER } from "../src/game/campaign-types.ts";
 import { WORLD } from "../src/game/contract.ts";
+import { validateBellFight } from "./bell-play.ts";
+import { validateMapleDoor } from "./maple-door-play.ts";
+import { validateMoonDoor } from "./moon-door-play.ts";
 import { goSite, route, fight, input, button } from "./route-tools.ts";
 await readyPhysics();
 test("one fresh input-only journey: six island berths, five distinct bosses, finite resources, trades, craft, gliding and ending", () => {
@@ -190,6 +193,7 @@ test("one fresh input-only journey: six island berths, five distinct bosses, fin
     button(g, "interact");
     assert.equal(j.region, "arena");
     if (id === "red-maple") assert.equal(s.adds?.length, 1);
+    if (id === "purple-bell") validateBellFight(g.diary());
     fight(g);
     for (let t = 0; t < 44; t++) g.step(input());
     assert.ok(j.clears.includes(id));
@@ -236,13 +240,16 @@ test("one fresh input-only journey: six island berths, five distinct bosses, fin
       }
     };
     if (id === "morning-moss" || id === "red-maple") {
+      if(id==="red-maple")validateMapleDoor(g,false);
       windOrLamp();
+      if(id==="red-maple")validateMapleDoor(g,true);
       if (id === "red-maple") {
         assert.ok(j.flags.includes("sugar:" + id));
         assert.equal(surfaceAt(id, site, j.flags), "sugar");
       }
     }
     if (id === "moon-shell") {
+      validateMoonDoor(g, false);
       goSite(g, "puzzle");
       while (s.tick % 220 !== 150) g.step(input());
       button(g, "interact");
@@ -252,6 +259,7 @@ test("one fresh input-only journey: six island berths, five distinct bosses, fin
       );
       while (s.tick % 220 !== 11) g.step(input());
       button(g, "interact");
+      validateMoonDoor(g, true);
     }
     if (id === "purple-bell") {
       goSite(g, "puzzle", 2);
@@ -265,8 +273,58 @@ test("one fresh input-only journey: six island berths, five distinct bosses, fin
       g.step(input({ edges: new Set(["attack"]), heldAttack: true }));
       for (let t = 0; t < 305; t++) g.step(input({ heldAttack: true }));
       assert.equal(s.hero.phase, "charge", "long holds do not expire");
+      assert.ok(s.chargeAim, "grounded charge provides a real mark");
+      const heldBefore = { x: s.hero.x, z: s.hero.z };
+      for (let t = 0; t < 29; t++) g.step(input({ x: -1, heldAttack: true }));
+      assert.ok(
+        len(s.hero, heldBefore) < 0.37,
+        "charge plants rather than full-speed strafing",
+      );
+      assert.ok(Math.abs(s.hero.attackYaw - s.hero.yaw) < 1e-6);
+      const stillTick = s.tick,
+        still = structuredClone(s.chargeAim);
+      g.pause(true);
+      for (let t = 0; t < 27; t++) g.step(input());
+      assert.equal(s.tick, stillTick);
+      assert.deepEqual(s.chargeAim, still, "menu cannot advance an aim/impact");
+      g.pause(false);
       g.step(input());
+      assert.equal(s.chargeAim, null);
+      assert.equal(
+        s.events.filter((e) => e.kind === "heavy-start").length,
+        0,
+        "releasing in pause cannot attack on resume",
+      );
+      const trg =
+        a.sites.find((p) => p.kind === "puzzle" && p.order === 1) ?? site;
+      for (let t = 0; t < 39; t++) {
+        const d = len(trg, s.hero),
+          x = d > 0.001 ? (trg.x - s.hero.x) / d : 0,
+          z = d > 0.001 ? (trg.z - s.hero.z) / d : 1;
+        g.step(
+          input({
+            x,
+            z,
+            heldAttack: true,
+            edges: t === 0 ? new Set(["attack"]) : new Set(),
+          }),
+        );
+      }
+      const mark = s.chargeAim;
+      assert.ok(mark);
+      g.step(input());
+      const commit = s.events.findLast((e) => e.kind === "heavy-start");
+      assert.ok(commit);
+      assert.ok(
+        len(mark, commit) < 0.00001,
+        "heavy release uses the last player-visible mark",
+      );
       for (let t = 0; t < 36; t++) g.step(input());
+      const actual = s.events.findLast((e) => e.kind === "heavy-impact");
+      assert.ok(actual);
+      assert.equal(actual.tick - commit.tick, 13);
+      assert.ok(len(mark, actual) < 0.00001);
+      assert.equal(s.chargeAim, null);
       assert.ok(
         j.flags.includes("purple-wall-open"),
         "grounded released heavy opened a physical shortcut",

@@ -1,3 +1,4 @@
+import { QuestTrail } from "../presentation/QuestTrail";
 import { Canvas, useThree, useFrame } from "@react-three/fiber";
 import * as T from "three";
 import { useRef, useLayoutEffect } from "react";
@@ -197,6 +198,7 @@ export function GameView({
     >
       <Loop machine={machine} />
       <MossScene runtime={g} />
+      <QuestTrail runtime={g} />
       <MossActors runtime={g} />
       <FieldFX runtime={g} />
     </Canvas>

@@ -1,3 +1,9 @@
+import {skillRange,skillHalf,skillIntersects,intactMask,clearReach,exposed} from './player-reach.ts';
+import {advanceFieldCast,releaseFieldCast} from '../actors/fieldContactCast.ts';
+import {isMossPractice} from "./moss-field-cut.ts";
+import {foldTouch, PURPLE_FOLD_WALL} from "../islands/world-data/purple-fold-wall.ts";
+import { chimeContact, CHIME_BEATS, type ChimeResult } from "./chimes.ts";
+import { MIN_STAMINA } from "./stamina.ts";
 import {
   MossGame,
   phase,
@@ -7,6 +13,15 @@ import {
   type Diary,
   type Frame,
 } from "./simulation.ts";
+import {
+  BELL,
+  bellStart,
+  bellWaveRadius,
+  touchesBellWave,
+  bellRimRejects,
+} from "./bell.ts";
+import { BERTH_RADIUS, boatCleat, grabMooring, payLine } from "./harbor.ts";
+import { ROLL, previewRoll, touchesRollingBody } from "./roll-lane.ts";
 import { Surface, clamp, len, unit, type TerrainSpec } from "./physics.ts";
 import {
   WORLD,
@@ -28,6 +43,7 @@ import {
   siteOf,
   islandAt,
   GLIDE_RINGS,
+  closedVaultAt,
   OCEAN_Y,
   SEA_BOUNDS,
   ISLAND_ORDER,
@@ -49,6 +65,7 @@ import {
 } from "./campaign-types.ts";
 import {
   grantSeal,
+  advanceWindBeat,
   mark,
   gather,
   exchange,
@@ -109,6 +126,7 @@ export class CampaignGame extends MossGame {
   private attackHeld = 0;
   private dashHeld = 0;
   private charged = false;
+  private chargePaused = false;
   private heavy: SwingHit | null = null;
   private windPending: { tick: number; yaw: number; id: number } | null = null;
   private actionCursor = 0;
@@ -116,11 +134,21 @@ export class CampaignGame extends MossGame {
   private airTap = false;
   private launchIntent = false;
   private seaVX = 0;
+  private helmWasDriven = false;
   private seaVZ = 0;
+  private chimeEcho:{epoch:number,start:number,next:number}|null=null;
   private lastRing = "";
   private lastWave = -1;
   private projectileId = 0;
   private shieldArmor = 0;
+  private bellTouched = false;
+  private bellPhrase = 0;
+  private rollerCrash: {
+    cover: string;
+    nx: number;
+    nz: number;
+    at: number;
+  } | null = null;
   private extraEnt: { pawn: Pawn; role: "boss" } | null = null;
   private twin: TwinBrain = { hit: false, yaw: 0, turn: 0, rest: 55, leg: 0 };
   constructor(quality: "low" | "high" = "high") {
@@ -133,6 +161,23 @@ export class CampaignGame extends MossGame {
     this.clearLayer("approach", d.land);
     this.state.hero.yaw = d.yaw;
     this.syncCtx();
+  }
+  override pause(v = !this.state.paused) {
+    if (v && this.charged) this.chargePaused = true;
+    super.pause(v);
+  }
+  private readyAim() {
+    const h = this.state.hero,
+      n = dir(h.attackYaw),
+      j = this.journey,
+      free=j.region==='arena'?clearReach(h,n.x,n.z,.68,intactMask(this.state.openedCovers)):.68,reach=free<.68?Math.max(0,free-.025):.68,
+      p = { x: h.x + reach * n.x, z: h.z + reach * n.z };
+    return {
+      ...p,
+      y: j.region === "land" ? groundHeight(j.island, p) : 0,
+      yaw: h.attackYaw,
+      radius: skillRange("heavy",j.region==="arena"),
+    };
   }
   get journey() {
     return this.state.journey!;
@@ -153,8 +198,13 @@ export class CampaignGame extends MossGame {
     return new Surface(mode, at, foe, spec);
   }
   private resetMoves() {
+    this.chimeEcho=null;
     this.windPending = this.heavy = null;
-    this.charged = false;
+    this.charged = this.chargePaused = false;
+    this.state.chargeAim = this.state.bell = null;
+    this.bellPhrase = 0;
+    this.rollerCrash = null;
+    this.bellTouched = false;
     this.attackHeld = this.dashHeld = 0;
     this.airTap = this.launchIntent = false;
     this.lastWave = -1;
@@ -163,6 +213,8 @@ export class CampaignGame extends MossGame {
     this.actionCursor = this.next;
     this.shieldArmor = 0;
     this.journey.projectiles.length = 0;
+    delete this.journey.mooring;
+    this.helmWasDriven = false;
     this.journey.ember = 0;
     if (this.extraEnt) {
       this.ecs.remove(this.extraEnt);
@@ -240,7 +292,15 @@ export class CampaignGame extends MossGame {
     this.syncCtx();
     this.saveRevision++;
   }
-  private nearestDock(p: V2, r = 1.79) {
+  private reachedDock(p: V2) {
+    const m = this.journey.mooring;
+    return m &&
+      len(m.anchor, boatCleat(p, this.state.hero.yaw, m.side)) <= m.length + 0.055 &&
+      len(ARCHIPELAGO[m.island].dock.water, p) <= BERTH_RADIUS + 1
+      ? m.island
+      : this.nearestDock(p);
+  }
+  private nearestDock(p: V2, r = BERTH_RADIUS) {
     let a: IslandId | null = null,
       bd = r;
     for (const k of ISLAND_ORDER) {
@@ -259,7 +319,7 @@ export class CampaignGame extends MossGame {
     if (
       !j.skills.includes("glide") ||
       j.keys.length < 5 ||
-      h.stamina < 21 ||
+      h.stamina < MIN_STAMINA.glide ||
       j.region === "arena"
     )
       return false;
@@ -271,6 +331,8 @@ export class CampaignGame extends MossGame {
       this.resetMoves();
       j.region = "sea";
     }
+    delete j.mooring;
+    this.helmWasDriven = false;
     j.travel = "glide";
     j.gliding = true;
     j.glideAltitude = 2.25;
@@ -284,6 +346,13 @@ export class CampaignGame extends MossGame {
     this.saveRevision++;
     return true;
   }
+  // Only a legitimate formerly walkable part of a now-closed vault is a recoverable legacy position.
+  // Retrying the old floor with its single open flag is a pure check, never a progress grant.
+  private coveredAt(id:IslandId|null,p:V2,r:number,flags:readonly string[]) {
+    if(!id)return null;
+    const gate=closedVaultAt(id,p,r,flags);
+    return gate && walkable(id,p,r,[...flags,gate.unlockFlag]) && walkable(id,gate.safeReturn,.32,flags) ? gate : null;
+  }
   private finishGlide() {
     const j = this.journey,
       h = this.state.hero;
@@ -291,8 +360,30 @@ export class CampaignGame extends MossGame {
     if (j.region !== "sea") return;
     const id = islandAt(h),
       yaw = h.yaw,
-      p = p2(h);
-    if (id && walkable(id, h, 0.32)) {
+      p = p2(h),
+      vault=this.coveredAt(id,h,.32,j.flags);
+    // The raised shell canopy is not a landing pad. A voluntary stow may be
+    // retried outside it; if exhausted, settle on its adjacent real dry apron,
+    // never behind the closed barrier or an unrelated distant dock.
+    if (id && vault) {
+      if (h.stamina > 0) {
+        this.say(vault.label+"尚未打开。沿入口外侧落脚。", 1.8);
+        return;
+      }
+      const q = vault.safeReturn;
+      this.visit(id, q, yaw, false);
+      this.emit(
+        "glide-end",
+        "hero",
+        "world",
+        q,
+        groundHeight(id, q),
+        dir(yaw),
+      ).targetId = "shore";
+      this.say("伞翼收起，落在"+vault.label+"外的干地上。");
+      return;
+    }
+    if (id && walkable(id, h, 0.32, j.flags)) {
       this.visit(id, p, yaw, false);
       this.emit("glide-end", "hero", "world", p, groundHeight(id, p), dir(yaw));
       this.say("伞翼收起，双脚落在了" + NAMES[id] + "。");
@@ -375,7 +466,8 @@ export class CampaignGame extends MossGame {
     if (j.gliding && fr.edges.has("dodge") && !this.airTap) {
       this.finishGlide();
       this.dashHeld = 0;
-      return;
+      if (!j.gliding || j.region !== "sea") return;
+      // A refused stow over the closed canopy still advances motion/stamina.
     }
     if (!fr.heldDodge) this.airTap = false;
     if (!j.gliding && this.dashHeld === 14 && this.launchGlide())
@@ -394,15 +486,29 @@ export class CampaignGame extends MossGame {
       z: -0.22 + 0.16 * Math.sin(s.tick * 0.00113),
     };
     if (!j.gliding) {
-      let target = mag > 0.1 ? (fr.run ? 8.6 : 6.65) * mag : 0;
-      j.boat.speed = approach(j.boat.speed, target, (target ? 6.3 : 3.3) * DT);
+      const driven = mag > 0.1,
+        target = driven ? (fr.run ? 8.6 : 6.65) * mag : 0;
+      if (driven) delete j.mooring;
+      else if (this.helmWasDriven && !j.mooring) {
+        const id = this.nearestDock(h);
+        if (id) j.mooring = grabMooring(id, h, h.yaw);
+      }
+      this.helmWasDriven = driven;
+      j.boat.speed = approach(
+        j.boat.speed,
+        target,
+        (driven ? 6.3 : j.mooring ? 38 : 3.3) * DT,
+      );
       const vx = u.x * j.boat.speed,
         vz = u.z * j.boat.speed,
-        xx = h.x + vx * DT,
-        zz = h.z + vz * DT;
+        want = { x: h.x + vx * DT, z: h.z + vz * DT },
+        to = j.mooring ? payLine(j.mooring, want, h.yaw) : want,
+        xx = to.x,
+        zz = to.z;
       let nx = h.x,
         nz = h.z;
-      if (sailable({ x: xx, z: zz }, 0.42)) {
+      const clearHullStep = sailable({ x: xx, z: zz }, 0.42);
+      if (clearHullStep) {
         nx = xx;
         nz = zz;
       } else if (sailable({ x: xx, z: h.z }, 0.42)) nx = xx;
@@ -414,6 +520,11 @@ export class CampaignGame extends MossGame {
       h.z = nz;
       h.y = OCEAN_Y + 0.31 + 0.055 * Math.sin(s.tick * 0.055);
       h.speed = Math.hypot(h.vx, h.vz);
+      // A blocked cardinal slide can legally choose the original position.
+      // A stationary hull cannot bank full forward momentum against a reef.
+      // Leave a genuine sliding/tangential step and ordinary coasting alone.
+      if (j.mooring || (!clearHullStep && h.speed < 0.001))
+        j.boat.speed = Math.min(j.boat.speed, h.speed);
       h.stamina = Math.min(
         100,
         h.stamina +
@@ -507,7 +618,11 @@ export class CampaignGame extends MossGame {
     }
     s.hero.locomotion = "ground";
     this.emit("enter", "world", "hero", s.hero, 0);
-    this.say(bossLabel(id) + " · 西侧双灯之间可随时撤退。");
+    this.say(
+      id === "purple-bell"
+        ? "锤起时绕到钟后；钟声扑近时可闪避或举潮盾。西侧双灯可撤退。"
+        : bossLabel(id) + " · 西侧双灯之间可随时撤退。",
+    );
     this.saveRevision++;
     this.syncCtx();
   }
@@ -582,10 +697,10 @@ export class CampaignGame extends MossGame {
       if (this.transfer) return;
       if (j.gliding) {
         const land = islandAt(h);
-        if (land && walkable(land, h, 0.32))
+        if (land && walkable(land, h, 0.32, j.flags))
           put("land-glide", "收伞落岸", NAMES[land], h);
       } else {
-        const id = this.nearestDock(h);
+        const id = this.reachedDock(h);
         if (id === "lighthouse-center" && j.keys.length < 5) {
           put(
             "dock-sealed:" + id,
@@ -597,7 +712,7 @@ export class CampaignGame extends MossGame {
           put(
             "dock-in:" + id,
             "靠岸下船",
-            NAMES[id] + " · 码头",
+            NAMES[id] + (j.mooring ? " · 已搭缆，再给舵可离开" : " · 松舵搭缆"),
             ARCHIPELAGO[id].dock.water,
           );
       }
@@ -670,7 +785,7 @@ export class CampaignGame extends MossGame {
         this.finishGlide();
         return;
       }
-      const id = this.nearestDock(s.hero);
+      const id = this.reachedDock(s.hero);
       if (id) {
         if (id === "lighthouse-center" && j.keys.length < 5) {
           this.say(
@@ -681,6 +796,8 @@ export class CampaignGame extends MossGame {
           return;
         }
         const d = ARCHIPELAGO[id].dock;
+        delete j.mooring;
+        this.helmWasDriven = false;
         this.transfer = {
           kind: "land",
           island: id,
@@ -769,7 +886,9 @@ export class CampaignGame extends MossGame {
         break;
       case "chest":
         if (!j.flags.includes("puzzle:" + id)) {
-          this.say("绳扣还锁着。附近的机关也许能打开它。");
+          this.say(id !== "morning-moss" ? "绳扣还锁着。附近的机关也许能打开它。"
+            : j.skills.includes("wind") ? "绳头系在瀑帘上。朝那团纸雾挥出回风斩。"
+              : "绳扣上是回风印。先去苔冠斗场取印，再来开匣。");
           break;
         }
         if (mark(j, "chest:" + id)) {
@@ -779,8 +898,15 @@ export class CampaignGame extends MossGame {
         }
         break;
       case "updraft":
-        if (!this.launchGlide())
-          this.say("伞上还缺布。五枚钥印齐了才能从这里滑翔，步道不受影响。");
+        if (!this.launchGlide()) {
+          if (!j.skills.includes("glide") || j.keys.length < 5) {
+            this.say("伞上还缺布。还差 " + (5 - j.keys.length) + " 枚钥印才能起飞，步道不受影响。");
+          } else if (s.hero.stamina < MIN_STAMINA.glide) {
+            this.say("伞布已经缝齐。先歇口气，体力回到 " + MIN_STAMINA.glide + " 再起飞。");
+          } else {
+            this.say("脚下还没对准风眼，靠近上升气流再展伞。");
+          }
+        }
         break;
       case "lighthouse":
         if (j.keys.length < 5) {
@@ -834,6 +960,7 @@ export class CampaignGame extends MossGame {
     s.adds = [q];
     this.extraEnt = { pawn: q, role: "boss" };
     this.ecs.add(this.extraEnt);
+    if(isMossPractice(s))advanceFieldCast(s);
     s.hero.locomotion = "ground";
     this.emit("enter", "world", "hero", s.hero, 0);
     this.say(
@@ -841,25 +968,47 @@ export class CampaignGame extends MossGame {
     );
     this.syncCtx();
   }
+  private ringChime(p:WorldSite, direct:boolean,result?:ChimeResult){
+    const n=p.order;
+    if(n!==1&&n!==2&&n!==3)return;
+    const h=this.state.hero, a=chimeContact(p,n,direct?h:undefined);
+    const e=this.emit(direct?"chime-strike":"chime-recall",direct?"hero":"world","world",a,a.y,
+      direct?unit(a.x-h.x,a.z-h.z):{x:0,z:1},n-1);
+    e.targetId=p.id;e.sourceId=direct?"hero":"echo-chamber";if(result)e.chimeResult=result;
+  }
+  private tickChimes(){
+    const s=this.state,j=this.journey,q=this.chimeEcho;if(!q)return;
+    if(j.region!=="land"||j.island!=="purple-bell"||q.epoch!==s.epoch){this.chimeEcho=null;return;}
+    while(q.next<3 && s.tick-q.start>=CHIME_BEATS[q.next]){
+      const site=ARCHIPELAGO["purple-bell"].sites.find(p=>p.kind==="puzzle"&&p.order===q.next+1);
+      if(site)this.ringChime(site,false);
+      q.next++;
+    }
+    if(q.next===3)this.chimeEcho=null;
+  }
   private solve(p: WorldSite, id: OuterId) {
     const j = this.journey;
-    if (j.flags.includes("puzzle:" + id)) {
-      this.say("机关已解开，纸匣不再上锁。");
+    if (id === "purple-bell") {
+      const n=p.order;if(n!==1&&n!==2&&n!==3)return;
+      const s=this.state,done=j.flags.includes("puzzle:"+id),want=(j.puzzles[id]||0)+1;
+      this.chimeEcho=null; // Any real new strike takes immediate priority over the room echo.
+      if(done){this.ringChime(p,true,"free");this.say(p.label+"。钟门已开，仍可试音。",1.3);return;}
+      if(n!==want){
+        // A new low note can be the first note of the new phrase; no double-E tax.
+        j.puzzles[id]=n===1?1:0;
+        this.ringChime(p,true,"reset");
+        this.chimeEcho={epoch:s.epoch,start:s.tick,next:0};
+        this.say(n===1?"上一句断了。这声低钟可作开头。":"这一声没接上。停一下，听回廊唱的那一句。",2.1);
+      }else{
+        j.puzzles[id]=n;
+        this.ringChime(p,true,n===3?"complete":"progress");
+        if(n===3){mark(j,"puzzle:"+id);this.say("第三声落下，纸匣的绳扣松开了。");}
+        else this.say(n===1?"低钟先起，尾音正长。":"中钟接住了低音。",1.4);
+      }
       return;
     }
-    if (id === "purple-bell") {
-      const want = (j.puzzles[id] || 0) + 1;
-      if (p.order === want) {
-        j.puzzles[id] = want;
-        this.say("钟响第 " + want + "/3 声。");
-        if (want === 3) {
-          mark(j, "puzzle:" + id);
-          this.say("三口钟由大到小齐鸣，纸匣的绳扣松开了。");
-        }
-      } else {
-        j.puzzles[id] = 0;
-        this.say("钟声没接上。从大钟重新敲起。");
-      }
+    if (j.flags.includes("puzzle:" + id)) {
+      this.say("机关已解开，纸匣不再上锁。");
       return;
     }
     if (id === "moon-shell") {
@@ -878,7 +1027,7 @@ export class CampaignGame extends MossGame {
     }
     this.say(
       id === "morning-moss"
-        ? "纸雾挡着扣眼。这里用回风斩能把雾吹散。"
+        ? (j.skills.includes("wind") ? "纸雾挡着扣眼。这里用回风斩能把雾吹散。" : "瀑帘上的绳结要用回风斩解。先去苔冠斗场取印。")
         : id === "red-maple"
           ? "纸藤缠着灯盆。蓄满三片枫叶，再用余烬引燃它。"
           : "风标缺了一张完整的伞翼，赢得五印后再试。",
@@ -949,7 +1098,17 @@ export class CampaignGame extends MossGame {
     }
     return nearest;
   }
+  private greatBell(b: Pawn) {
+    const j = this.state.journey;
+    return (
+      b === this.state.boss &&
+      b.look === "great-bell" &&
+      j?.island === "purple-bell" &&
+      j.encounter === "boss"
+    );
+  }
   protected dealt(d: number, b: Pawn, _p: V2) {
+    if (this.greatBell(b) && bellRimRejects(this.state.bell, _p)) return 0;
     const j = this.journey,
       h = this.state.hero;
     if (
@@ -985,6 +1144,7 @@ export class CampaignGame extends MossGame {
     b.hp = 0;
     phase(b, "dead", 76);
     if (b === s.boss) {
+      s.bell = null;
       s.cue = null;
       s.bossMove = null;
       this.jump = null;
@@ -1014,13 +1174,188 @@ export class CampaignGame extends MossGame {
   protected stagger(b: Pawn) {
     if (b === this.state.boss) {
       super.stagger(b);
+      const m = this.state.bell;
+      if (this.greatBell(b) && m) {
+        b.phaseDuration = BELL.stunned;
+        m.phase = "stunned";
+        m.age = 0;
+        m.duration = BELL.stunned;
+        m.radius = 0;
+        this.bellTouched = true;
+      }
       return;
     }
     phase(b, "hurt", RULE.stun);
     this.state.addCues = [];
     this.twin.hit = true;
   }
+  private plantBell(b: Pawn, h: Pawn) {
+    const s = this.state,
+      yaw = angle(b, h),
+      side = (++this.bellPhrase % 2 ? 1 : -1) as 1 | -1;
+    phase(b, "windup", BELL.tell, side === 1 ? 1 : 0);
+    b.attackYaw = b.yaw = yaw;
+    s.cue = null;
+    s.bossMove = null;
+    this.jump = null;
+    this.bellTouched = false;
+    s.bell = bellStart(b, yaw, side, b.actionId);
+  }
+  private meetBell(b: Pawn, h: Pawn) {
+    const s = this.state,
+      m = s.bell!;
+    const dx = h.x - m.origin.x,
+      dz = h.z - m.origin.z,
+      u = unit(dx, dz);
+    // The closest real point on the arc to the hero. A grazing body can contact a
+    // curved endcap rather than the radial line through the silent gap.
+    const phi = angle(m.origin, h),
+      delta = diff(phi, m.quietYaw),
+      ea =
+        Math.abs(delta) < m.quietHalf
+          ? m.quietYaw + (delta >= 0 ? 1 : -1) * m.quietHalf
+          : phi;
+    const e = dir(ea),
+      project = dx * e.x + dz * e.z,
+      rr = clamp(project, m.radius - m.halfWidth, m.radius + m.halfWidth),
+      p = { x: m.origin.x + e.x * rr, z: m.origin.z + e.z * rr };
+    this.bellTouched = true;
+    if (
+      h.phase === "dodge" &&
+      h.phaseT >= RULE.iframeFirst &&
+      h.phaseT <= RULE.iframeLast
+    ) {
+      this.emit("whiff", "boss", "world", p, 0.085, u).sourceId = b.id;
+      return;
+    }
+    const faced = Math.abs(diff(h.yaw, angle(h, b))) < 1.55,
+      j = this.journey;
+    if (
+      h.phase === "guard" &&
+      faced &&
+      j.skills.includes("tide") &&
+      h.phaseT < RULE.parry
+    ) {
+      const anchor = { ...m.clapper },
+        rx = anchor.x - p.x,
+        rz = anchor.z - p.z,
+        ry = anchor.y - 0.32,
+        rd = Math.hypot(rx, ry, rz) || 1,
+        v = unit(rx, rz);
+      this.emit("tide-parry", "hero", "boss", p, 0.32, {
+        x: -u.x,
+        z: -u.z,
+      }).targetId = b.id;
+      this.emit("reflect", "hero", "boss", p, 0.32, v).targetId = b.id;
+      j.projectiles.push({
+        id: ++this.projectileId,
+        kind: "wave",
+        source: b.id!,
+        x: p.x,
+        z: p.z,
+        y: 0.32,
+        vx: (rx / rd) * 5.7,
+        vz: (rz / rd) * 5.7,
+        vy: (ry / rd) * 5.7,
+        resonator: anchor,
+        radius: 0.17,
+        ttl: 90,
+        reflected: true,
+      });
+      h.stamina = Math.min(100, h.stamina + 7);
+      return;
+    }
+    if (h.phase === "guard" && faced && h.stamina >= 10) {
+      h.stamina -= j.tone === "tide" ? 7 : 10;
+      this.regen = 32;
+      this.emit("block", "hero", "boss", p, 0.32, {
+        x: -u.x,
+        z: -u.z,
+      }).targetId = b.id;
+      h.poseHold = 2;
+      return;
+    }
+    this.hurtOrb(19, p, u, b.id!, 0.32);
+  }
+  protected override bossStep(b: Pawn, h: Pawn) {
+    const s = this.state;
+    if (!this.greatBell(b) || !awake(b)) {
+      super.bossStep(b, h);
+      return;
+    }
+    if (!s.bell) {
+      if (
+        (b.phase === "idle" || b.phase === "walk") &&
+        this.wait <= 0 &&
+        h.x > FIELD.arenaSafeX &&
+        h.phase !== "dead" &&
+        len(b, h) < 4.4
+      )
+        this.plantBell(b, h);
+      else {
+        super.bossStep(b, h);
+        return;
+      }
+    }
+    const m = s.bell!;
+    if (b.phase === "windup" && b.phaseT >= BELL.tell) {
+      phase(b, "active", BELL.wave);
+      m.phase = "wave";
+      m.age = 0;
+      m.duration = BELL.wave;
+      m.radius = 0;
+    } else if (b.phase === "active" && b.phaseT > BELL.wave) {
+      phase(b, "recover", BELL.open);
+      m.phase = "open";
+      m.age = 0;
+      m.duration = BELL.open;
+      m.radius = 0;
+    } else if (
+      (b.phase === "recover" || b.phase === "hurt") &&
+      b.phaseT >= b.phaseDuration
+    ) {
+      s.bell = null;
+      phase(b, "idle", 1);
+      this.wait = 14;
+      this.bellTouched = false;
+      return;
+    }
+    m.age = b.phaseT;
+    if (b.phase === "active" && b.phaseT >= 1) {
+      m.radius = bellWaveRadius(b.phaseT);
+      if (b.phaseT === 1) {
+        const ev = this.emit(
+          "bell-ring",
+          "boss",
+          "world",
+          m.origin,
+          0.07,
+          dir(m.yaw),
+          b.variant,
+        );
+        ev.sourceId = b.id;
+        ev.radius = m.outerRadius;
+      }
+      if (
+        !this.bellTouched &&
+        h.x >= FIELD.arenaSafeX &&
+        h.phase !== "dead" &&
+        touchesBellWave(m, h, WORLD.metrics.heroRadius)
+      )
+        this.meetBell(b, h);
+    }
+    const p = this.body.move("boss", 0, 0, -0.065);
+    b.x = p.x;
+    b.z = p.z;
+    b.y = p.y;
+    b.grounded = p.grounded;
+    b.vx = b.vz = b.speed = 0;
+  }
   protected setCue(m: "slam" | "sweep", b: Pawn, h: Pawn) {
+    if (this.greatBell(b)) {
+      this.plantBell(b, h);
+      return;
+    }
     const id = this.journey.island;
     const me =
       id === "moon-shell" && this.aiTurn % 3 === 1
@@ -1117,13 +1452,36 @@ export class CampaignGame extends MossGame {
       d = len(b, h);
     if (b.phase === "dead") return;
     if (b.phase === "hurt") {
+      if (
+        roll &&
+        this.rollerCrash &&
+        b.phaseT <= 6 &&
+        s.tick - this.rollerCrash.at <= 6
+      ) {
+        const n = this.rollerCrash,
+          v = (1 - b.phaseT / 7) * 1.65 * DT;
+        vx = n.nx * v;
+        vz = n.nz * v;
+      }
       if (b.phaseT >= b.phaseDuration) {
         phase(b, "idle", 1);
         br.rest = 28;
       }
     } else if (b.phase === "windup") {
       const c = s.addCues?.[0];
-      if (c) c.progress = clamp(b.phaseT / b.phaseDuration, 0, 1);
+      if (c) {
+        c.progress = clamp(b.phaseT / b.phaseDuration, 0, 1);
+        if (
+          roll &&
+          c.lane &&
+          (len(c.lane.from, b) > 0.024 || b.phaseT >= b.phaseDuration)
+        ) {
+          c.lane = previewRoll(b, b.attackYaw, this.activeArenaCovers());
+          c.origin = { ...c.lane.from };
+          c.target = { ...c.lane.to };
+          c.distance = c.radius = len(c.origin, c.target);
+        }
+      }
       if (b.phaseT >= b.phaseDuration) {
         phase(b, "active", roll ? 30 : guard ? 26 : 19);
         br.hit = false;
@@ -1131,14 +1489,13 @@ export class CampaignGame extends MossGame {
     } else if (b.phase === "active") {
       const c = s.addCues?.[0],
         t = b.phaseT;
-      if (roll) {
-        const u = dir(b.attackYaw);
-        vx = u.x * 5.15 * DT;
-        vz = u.z * 5.15 * DT;
-        if (!br.hit && d < 1.14 && Math.abs(diff(b.attackYaw, yaw)) < 1.24) {
-          br.hit = true;
-          this.catchSecondary(b, 12);
-        }
+      if (roll && c?.lane) {
+        const lane = c.lane,
+          u = dir(b.attackYaw),
+          left = Math.max(0, (lane.to.x - b.x) * u.x + (lane.to.z - b.z) * u.z);
+        const step = Math.min(ROLL.speed * DT, left + (lane.near ? 0.04 : 0));
+        vx = u.x * step;
+        vz = u.z * step;
       } else if (pinch) {
         if (
           !br.hit &&
@@ -1167,8 +1524,8 @@ export class CampaignGame extends MossGame {
           this.fire(b, "gust", 0.12, 3.8, 0.22);
         }
       }
-      if (b.phase === "active" && t >= b.phaseDuration) {
-        phase(b, "recover", roll ? 49 : pinch ? 36 : 42);
+      if (!roll && b.phase === "active" && t >= b.phaseDuration) {
+        phase(b, "recover", pinch ? 36 : 42);
         s.addCues = [];
       }
     } else if (b.phase === "recover") {
@@ -1179,12 +1536,22 @@ export class CampaignGame extends MossGame {
     } else if (h.x > FIELD.arenaSafeX) {
       b.yaw += clamp(diff(yaw, b.yaw), -0.105, 0.105);
       const distance = roll ? 4.7 : pinch ? 2.02 : guard ? 2.05 : 5.4;
-      if (--br.rest <= 0 && d < distance) {
+      const last =
+        roll && this.rollerCrash && s.tick - this.rollerCrash.at < 235
+          ? this.rollerCrash
+          : null;
+      const seen = last ? previewRoll(b, yaw, this.activeArenaCovers()) : null;
+      const detour = !!(
+        last &&
+        seen?.near?.id === last.cover &&
+        len(seen.from, seen.to) < 1.1
+      );
+      if (--br.rest <= 0 && d < distance && !detour) {
         b.attackYaw = b.yaw = yaw;
         const dur = roll ? 36 : pinch ? 27 : guard ? 51 : lamp ? 52 : 46;
         phase(b, "windup", dur, ++br.turn % 2);
         const c: CombatCue = {
-          activeFirst: guard ? 13 : roll ? 0 : pinch ? 5 : 4,
+          activeFirst: guard ? 13 : roll ? 1 : pinch ? 5 : 4,
           activeLast: guard ? 13 : roll ? 30 : pinch ? 13 : 4,
           kind: guard ? "slam" : "sweep",
           origin: p2(b),
@@ -1223,7 +1590,21 @@ export class CampaignGame extends MossGame {
                   : 0.2,
           progress: 0,
         };
+        if (roll) {
+          c.lane = previewRoll(b, yaw, this.activeArenaCovers());
+          c.target = { ...c.lane.to };
+          c.distance = c.radius = len(c.origin, c.target);
+        }
         s.addCues = [c];
+      } else if (detour && last) {
+        // Once the player baits a real crash it steps around the same stump;
+        // it must not repeatedly stagger/farm itself against an unchanged wall.
+        const cover = WORLD.arena.covers.find((o) => o.id === last.cover)!;
+        const n = unit(b.x - cover.x, b.z - cover.z),
+          sg = Math.sign(diff(angle(cover, h), angle(cover, b))) || 1;
+        vx = (sg * n.z + n.x * 0.07) * 1.99 * DT;
+        vz = (-sg * n.x + n.z * 0.07) * 1.99 * DT;
+        this.setWalk(b, true);
       } else if (d > (pinch || guard ? 1.55 : roll ? 2.0 : 3.45)) {
         const u = dir(
             yaw + (pinch ? 0.42 : lamp ? -0.35 : br.turn % 2 ? 0.3 : -0.3),
@@ -1234,12 +1615,27 @@ export class CampaignGame extends MossGame {
         this.setWalk(b, true);
       } else this.setWalk(b, false);
     }
-    let next = { x: b.x + vx, z: b.z + vz };
+    const wasRolling = roll && b.phase === "active" && !!s.addCues?.[0]?.lane,
+      from = p2(b),
+      wanted = { x: b.x + vx, z: b.z + vz };
+    const rollTouch =
+      wasRolling &&
+      !br.hit &&
+      touchesRollingBody(from, wanted, h, this.activeArenaCovers()) &&
+      (h.x - b.x) * Math.sin(b.attackYaw) +
+        (h.z - b.z) * Math.cos(b.attackYaw) >=
+        -0.025;
+    const ghost =
+      wasRolling &&
+      h.phase === "dodge" &&
+      h.phaseT >= RULE.iframeFirst &&
+      h.phaseT <= RULE.iframeLast;
+    let next = { ...wanted };
     for (const [other, r] of [
       [h, 1.025],
       [s.boss, 1.54],
     ] as const) {
-      if (other && awake(other)) {
+      if (other && awake(other) && !(other === h && ghost)) {
         const dd = len(next, other);
         if (dd < r) {
           const n = unit(next.x - other.x || 0.01, next.z - other.z);
@@ -1247,7 +1643,7 @@ export class CampaignGame extends MossGame {
         }
       }
     }
-    const pos = this.extra.move(next.x - b.x, next.z - b.z);
+    const pos = this.extra.move(next.x - b.x, next.z - b.z, wasRolling);
     b.vx = (pos.x - b.x) * 60;
     b.vz = (pos.z - b.z) * 60;
     b.x = pos.x;
@@ -1255,12 +1651,63 @@ export class CampaignGame extends MossGame {
     b.y = pos.y;
     b.speed = Math.hypot(b.vx, b.vz);
     b.grounded = pos.y < 0.09;
-    if (roll && b.phase === "active" && b.phaseT > 4 && b.speed < 0.28) {
-      phase(b, "recover", 49);
-      s.addCues = [];
+    if (wasRolling && b.phase === "active") {
+      const c = s.addCues?.[0],
+        lane = c?.lane;
+      if (lane) lane.actor = { x: b.x, z: b.z };
+      const hit = pos.cover;
+      if (
+        hit &&
+        hit.nx * Math.sin(b.attackYaw) + hit.nz * Math.cos(b.attackYaw) < -0.12
+      ) {
+        this.rollerCrash = {
+          cover: hit.id,
+          nx: hit.nx,
+          nz: hit.nz,
+          at: s.tick,
+        };
+        phase(b, "hurt", ROLL.stun);
+        s.addCues = [];
+        br.hit = true;
+        const e = this.emit("cover-crash", "world", "boss", hit, hit.y, {
+          x: hit.nx,
+          z: hit.nz,
+        });
+        e.sourceId = hit.id;
+        e.targetId = b.id;
+        if (
+          j.island === "morning-moss" &&
+          j.encounter === "field" &&
+          hit.id === "stump-south" &&
+          this.body.openArenaCover(hit.id)
+        ) {
+          (s.openedCovers ??= []).push(hit.id);
+          const snap = this.emit("break", "boss", "world", hit, hit.y, {
+            x: hit.nx,
+            z: hit.nz,
+          });
+          snap.sourceId = b.id;
+          snap.targetId = hit.id;
+          this.say("枯桩被撞开了。南侧能穿行，北面的石板还在。", 2.1);
+        }
+      } else {
+        if (rollTouch) {
+          br.hit = true;
+          this.catchSecondary(b, 12);
+        }
+        if (
+          b.phase === "active" &&
+          (b.phaseT >= ROLL.ticks ||
+            (rollTouch && !ghost) ||
+            (b.phaseT > 4 && b.speed < 0.28))
+        ) {
+          phase(b, "recover", 49);
+          s.addCues = [];
+        }
+      }
     }
   }
-  private hurtOrb(n: number, at: V2, u: V2, src: string) {
+  private hurtOrb(n: number, at: V2, u: V2, src: string, contactY?: number) {
     const s = this.state,
       h = s.hero;
     if (
@@ -1273,9 +1720,10 @@ export class CampaignGame extends MossGame {
     h.hp = Math.max(0, h.hp - this.received(n));
     h.hitFlash = 0.19;
     if (h.phase === "attack" || h.phase === "charge")
-      this.emit("interrupt", "boss", "hero", at, 0.88, u);
+      this.emit("interrupt", "boss", "hero", at, contactY ?? 0.88, u).sourceId =
+        src;
     phase(h, h.hp ? "hurt" : "dead", h.hp ? 16 : 54);
-    const e = this.emit("hurt", "boss", "hero", at, 0.72, u);
+    const e = this.emit("hurt", "boss", "hero", at, contactY ?? 0.72, u);
     e.sourceId = src;
     this.saveRevision++;
   }
@@ -1305,11 +1753,8 @@ export class CampaignGame extends MossGame {
       if (id === "moon-shell")
         for (const a of j.encounter === "field" ? [0] : [-0.35, 0, 0.35])
           this.fire(b, "bubble", a, 2.8, 0.28);
-      if (id === "purple-bell")
-        for (const a of j.encounter === "field"
-          ? [-0.13, 0.13]
-          : [-0.48, -0.17, 0.17, 0.48])
-          this.fire(b, "wave", a, 3.2, 0.24);
+      if (id === "purple-bell" && j.encounter === "field")
+        for (const a of [-0.13, 0.13]) this.fire(b, "wave", a, 3.2, 0.24);
       if (id === "wind-lantern")
         for (const a of j.encounter === "field"
           ? [-0.18, 0.18]
@@ -1320,14 +1765,38 @@ export class CampaignGame extends MossGame {
     for (const q of j.projectiles) {
       q.x += q.vx * DT;
       q.z += q.vz * DT;
+      if (q.vy) q.y += q.vy * DT;
       q.ttl--;
       if (
         q.x < FIELD.arenaSafeX ||
         Math.abs(q.z) > 5.75 ||
         q.x > 8.2 ||
-        WORLD.arena.covers.some((o) => len(o, q) < o.r + q.radius)
+        this.activeArenaCovers().some((o) => len(o, q) < o.r + q.radius)
       ) {
         q.ttl = 0;
+        continue;
+      }
+      if (q.reflected && q.resonator) {
+        const a = q.resonator,
+          dx = q.x - a.x,
+          dz = q.z - a.z,
+          dy = q.y - a.y,
+          d = Math.hypot(dx, dy, dz);
+        if (d <= 0.19 + q.radius && awake(b)) {
+          const p = {
+            x: a.x + (dx / (d || 1)) * 0.19,
+            z: a.z + (dz / (d || 1)) * 0.19,
+          };
+          this.extraHit(
+            b,
+            23,
+            p,
+            "reflect-contact",
+            a.y + (dy / (d || 1)) * 0.19,
+          );
+          if (awake(b)) this.stagger(b);
+          q.ttl = 0;
+        }
         continue;
       }
       if (q.reflected) {
@@ -1388,14 +1857,9 @@ export class CampaignGame extends MossGame {
     const s = this.state,
       j = this.journey,
       h = s.hero,
-      rad = heavy ? 2.05 : ember ? 2.28 : 2.55,
-      half = 0.88;
-    const hit = (p: V2, r = 0.0) =>
-      len(a, p) <= rad + r &&
-      (heavy ||
-        ember ||
-        Math.abs(diff(a.yaw, angle(a, p))) <
-          half + Math.asin(Math.min(0.65, r / Math.max(0.32, len(a, p)))));
+      kind=heavy?'heavy':ember?'ember':'wind', combat=j.region==='arena',
+      rad=skillRange(kind,combat),half=skillHalf(kind,combat),mask=combat?intactMask(s.openedCovers):0;
+    const hit=(p:V2,r=0)=>skillIntersects(a,a.yaw,p,r,rad,half);
     const y0 = j.region === "land" ? groundHeight(j.island, a) : 0;
     const shape = this.emit(
       heavy ? "heavy-impact" : ember ? "ember-start" : "wind-release",
@@ -1406,7 +1870,8 @@ export class CampaignGame extends MossGame {
       dir(a.yaw),
     );
     shape.radius = rad;
-    shape.halfAngle = heavy || ember ? Math.PI : half;
+    if(combat)shape.skillCoverMask=mask;
+    shape.halfAngle = half;
     const foes = [s.boss, ...(s.adds || [])].filter(
       (b): b is Pawn => !!b && awake(b) && b.y < 0.86,
     );
@@ -1414,6 +1879,25 @@ export class CampaignGame extends MossGame {
       if (hit(b, 0.72)) {
         const u = unit(a.x - b.x, a.z - b.z),
           p = { x: b.x + u.x * 0.71, z: b.z + u.z * 0.71 };
+        // The footprint stops at the first intact solid, before touching a body behind it.
+        if(combat && ((!heavy&&!ember&&(b.x-a.x)*Math.sin(a.yaw)+(b.z-a.z)*Math.cos(a.yaw)<=0) || !exposed(a,p,mask)))continue;
+        if (
+          this.greatBell(b) &&
+          bellRimRejects(s.bell, p) &&
+          !heavy &&
+          !ember
+        ) {
+          const last = s.events.some(
+            (e) =>
+              e.kind === "block" && e.sourceId === b.id && s.tick - e.tick < 9,
+          );
+          if (!last) {
+            const g = this.emit("block", "boss", "hero", p, 0.87, u);
+            g.sourceId = b.id;
+            g.targetId = "hero";
+          }
+          continue;
+        }
         this.extraHit(
           b,
           Math.round(
@@ -1433,6 +1917,18 @@ export class CampaignGame extends MossGame {
       }
     if (j.region === "land" && outer(j.island)) {
       const p = siteOf(j.island, "puzzle");
+      // The fold is beside the first chime. A ground shock tests the existing
+      // oriented slab, not the chime's E hotspot. Other island contacts stay unchanged.
+      if (p && j.island === "purple-bell" && heavy && !j.flags.includes("purple-wall-open")) {
+        const face = foldTouch(p, a, rad);
+        if (face && mark(j, "purple-wall-open")) {
+          const e = this.emit("break", "hero", "world", face,
+            groundHeight(j.island, p) + PURPLE_FOLD_WALL.midY, face.normal);
+          e.targetId = "purple-fold-wall";
+          this.say("紫墙的折层裂开了，露出回廊的小径。");
+          this.saveRevision++;
+        }
+      }
       if (p && hit(p, 0.55)) {
         if (
           (j.island === "morning-moss" && !heavy && !ember) ||
@@ -1456,22 +1952,6 @@ export class CampaignGame extends MossGame {
             );
             this.saveRevision++;
           }
-        }
-        if (
-          j.island === "purple-bell" &&
-          heavy &&
-          mark(j, "purple-wall-open")
-        ) {
-          this.emit(
-            "break",
-            "hero",
-            "world",
-            p,
-            groundHeight(j.island, p) + 0.55,
-            dir(a.yaw),
-          );
-          this.say("紫墙的折层裂开了，露出回廊的小径。");
-          this.saveRevision++;
         }
       }
     }
@@ -1503,7 +1983,8 @@ export class CampaignGame extends MossGame {
       if (e.id <= this.actionCursor) continue;
       this.actionCursor = e.id;
       if (e.kind === "swing" && e.source === "hero") {
-        if (j.skills.includes("wind") && this.strike % 3 === 0) {
+        if (j.skills.includes("wind")) this.saveRevision++;
+        if (advanceWindBeat(j)) {
           const n = dir(h.attackYaw);
           this.windPending = {
             id: h.actionId,
@@ -1511,8 +1992,8 @@ export class CampaignGame extends MossGame {
             yaw: h.attackYaw,
           };
           const fx = this.emit("wind-start", "hero", "world", h, h.y + 0.63, n);
-          fx.radius = 2.55;
-          fx.halfAngle = 0.88;
+          fx.radius=skillRange('wind',j.region==='arena');
+          fx.halfAngle=skillHalf('wind',j.region==='arena');
         }
       }
       if (e.kind === "parry" && j.skills.includes("tide"))
@@ -1578,6 +2059,7 @@ export class CampaignGame extends MossGame {
   step(fr: Frame) {
     const s = this.state,
       j = s.journey;
+    if(!isMossPractice(s))releaseFieldCast(s);
     if (!j) return super.step(fr);
     if (!s.playing || s.paused) return;
     if (j.region === "sea") {
@@ -1600,7 +2082,7 @@ export class CampaignGame extends MossGame {
         fr.heldDodge &&
         pad &&
         len(h, pad) <= pad.reach + 0.12 &&
-        h.stamina >= 21 &&
+        h.stamina >= MIN_STAMINA.glide &&
         ["idle", "walk", "rest"].includes(h.phase)
       ) {
         this.launchIntent = true;
@@ -1628,13 +2110,22 @@ export class CampaignGame extends MossGame {
         }
       }
     }
+    if (this.chargePaused) {
+      this.chargePaused = false;
+      if (!fr.heldAttack && this.charged) {
+        this.charged = false;
+        this.attackHeld = 0;
+        s.chargeAim = null;
+        if (h.phase === "charge") phase(h, "idle", 1);
+      }
+    }
     let releasing = false;
     if (j.skills.includes("break")) {
       if (f.heldAttack) {
         this.attackHeld++;
         if (
           this.attackHeld >= 23 &&
-          h.stamina >= 18 &&
+          h.stamina >= MIN_STAMINA.charge &&
           ["walk", "idle", "attack"].includes(h.phase) &&
           !this.charged
         ) {
@@ -1656,11 +2147,13 @@ export class CampaignGame extends MossGame {
       }
     }
     if (releasing) {
+      const aim = s.chargeAim ?? this.readyAim();
+      h.attackYaw = h.yaw = aim.yaw;
       phase(h, "attack", 29);
       h.stamina -= 18;
       this.regen = 28;
-      const n = dir(h.attackYaw),
-        p = { x: h.x + n.x * 0.68, z: h.z + n.z * 0.68 };
+      const n = dir(aim.yaw),
+        p = { x: aim.x, z: aim.z };
       this.heavy = {
         at: s.tick + 13,
         x: p.x,
@@ -1668,15 +2161,8 @@ export class CampaignGame extends MossGame {
         yaw: h.attackYaw,
         id: h.actionId,
       };
-      const e = this.emit(
-        "heavy-start",
-        "hero",
-        "world",
-        p,
-        (j.region === "land" ? groundHeight(j.island, p) : 0) + 0.04,
-        n,
-      );
-      e.radius = 2.05;
+      const e = this.emit("heavy-start", "hero", "world", p, aim.y + 0.04, n);
+      e.radius = aim.radius;
       this.bx = 1;
     }
     const ep = s.epoch;
@@ -1688,11 +2174,19 @@ export class CampaignGame extends MossGame {
       h.stamina = Math.min(100, h.stamina + 0.02);
     if (j.region === "arena") {
       this.twinStep();
+      // The small targets and hero are all at this tick's real KCC positions.
+      if(isMossPractice(s)){advanceFieldCast(s);this.sword(h);}
       this.shots();
       if (j.tone === "tide" && h.phase !== "guard" && this.regen <= 0)
         h.stamina = Math.min(100, h.stamina + 0.085);
     }
     this.tickSkills();
+    this.tickChimes();
+    // A lost charge (dodge / interrupt / teleport) has no pending impact.
+    s.chargeAim =
+      this.charged && h.phase === "charge" && h.grounded
+        ? this.readyAim()
+        : null;
     this.syncCtx();
   }
   diary(): Diary {
@@ -1709,12 +2203,20 @@ export class CampaignGame extends MossGame {
       copy.room = roomAt(j.island, p);
     }
     if (j.travel === "glide") {
-      const id = islandAt(h);
-      if (id && walkable(id, h, 0.32)) {
+      const id = islandAt(h), vault=this.coveredAt(id,h,.32,j.flags);
+      if (id && walkable(id, h, 0.32, j.flags)) {
         copy.island = id;
         copy.region = "land";
         copy.travel = "foot";
         copy.room = roomAt(id, h);
+        if (!copy.visited.includes(id)) copy.visited.push(id);
+      } else if (id && vault) {
+        // Saving over a closed roof is a safe-land checkpoint, not an unlock.
+        p = vault.safeReturn;
+        copy.island = id;
+        copy.region = "land";
+        copy.travel = "foot";
+        copy.room = roomAt(id, p);
         if (!copy.visited.includes(id)) copy.visited.push(id);
       } else {
         copy.region = "sea";
@@ -1735,6 +2237,7 @@ export class CampaignGame extends MossGame {
       if (!copy.visited.includes(t.island)) copy.visited.push(t.island);
     }
     delete copy.transition;
+    delete copy.mooring;
     copy.encounter = null;
     copy.projectiles = [];
     copy.gliding = false;
@@ -1762,13 +2265,22 @@ export class CampaignGame extends MossGame {
   }
   load(d: Diary) {
     if (!validDiary(d) || d.version !== 2 || !d.journey) return false;
-    const j = structuredClone(d.journey),
-      p = p2(d.hero);
-    if (
-      (j.region === "land" && !walkable(j.island, p, 0.28, j.flags)) ||
-      (j.region === "sea" && !sailable(p, 0.4))
-    )
-      return false;
+    const j = structuredClone(d.journey);
+    let p = p2(d.hero),
+      recoveredFrom = "";
+    if (j.region === "land" && !walkable(j.island, p, 0.28, j.flags)) {
+      // Only the old physically legal vault footprint qualifies. Testing the
+      // former terrain with a temporary flag does not mutate the diary or grant
+      // its latch, chest, trade, crystals, seals, outfit, or future progress.
+      const gate=this.coveredAt(j.island,p,.28,j.flags);
+      if(gate){
+        p=p2(gate.safeReturn);
+        recoveredFrom=gate.label;
+      } else return false;
+    }
+    if (j.region === "sea" && !sailable(p, 0.4)) return false;
+    // Legacy v2 files did not record the learned rhythm. Start their next phrase at one.
+    j.windBeat ??= 0;
     this.state.journey = j;
     this.extra = null;
     this.resetMoves();
@@ -1791,6 +2303,8 @@ export class CampaignGame extends MossGame {
     this.state.hero.hp = d.hero.hp;
     this.state.hero.stamina = d.hero.stamina;
     this.syncCtx();
+    if (recoveredFrom)
+      this.say(recoveredFrom+"尚未打开，已落在入口外。游记和物资保留。", 3);
     this.uiVersion++;
     return true;
   }

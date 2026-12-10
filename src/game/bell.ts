@@ -1,0 +1,82 @@
+/** The purple guardian is one planted, spatially committed bell phrase, not a reskin
+ * of the training guardian's stomp. This module has no renderer or input dependency. */
+import type { BellMeasure, V2 } from "./contract.ts";
+export const BELL = {
+  tell: 55,
+  wave: 34,
+  open: 54,
+  stunned: 62,
+  min: 0.59,
+  max: 3.84,
+  halfWidth: 0.13,
+  quietHalf: 0.91,
+  weakRadius: 0.64,
+} as const;
+const da = (v: number) => Math.atan2(Math.sin(v), Math.cos(v));
+export function bellStart(
+  origin: V2,
+  yaw: number,
+  side: 1 | -1,
+  id: number,
+): BellMeasure {
+  const quietYaw = da(yaw + Math.PI + side * 0.38),
+    x = origin.x,
+    z = origin.z;
+  return {
+    phase: "windup",
+    age: 0,
+    duration: BELL.tell,
+    strikeId: id,
+    side,
+    origin: { x, z },
+    yaw,
+    quietYaw,
+    quietHalf: BELL.quietHalf,
+    innerRadius: BELL.min,
+    outerRadius: BELL.max,
+    halfWidth: BELL.halfWidth,
+    radius: 0,
+    clapper: {
+      x: x + 0.74 * Math.sin(quietYaw),
+      y: 0.81,
+      z: z + 0.74 * Math.cos(quietYaw),
+    },
+    weakRadius: BELL.weakRadius,
+  };
+}
+export function bellWaveRadius(t: number) {
+  return (
+    BELL.min +
+    (BELL.max - BELL.min) * Math.max(0, Math.min(1, (t - 1) / (BELL.wave - 1)))
+  );
+}
+export function touchesBellWave(b: BellMeasure, p: V2, r: number) {
+  if (b.phase !== "wave" || b.age < 1 || b.age > BELL.wave) return false;
+  const dx = p.x - b.origin.x,
+    dz = p.z - b.origin.z,
+    d = Math.hypot(dx, dz);
+  if (Math.abs(d - b.radius) > b.halfWidth + r) return false;
+  // Distance to an annular sector, including its two physical ends: a body
+  // partly inside the quiet notch can brush the real lip, not a hidden full disk.
+  const phi = Math.atan2(dx, dz),
+    a = da(phi - b.quietYaw);
+  if (Math.abs(a) >= b.quietHalf) return true;
+  const e = b.quietYaw + (a >= 0 ? 1 : -1) * b.quietHalf,
+    ux = Math.sin(e),
+    uz = Math.cos(e),
+    v = Math.max(
+      b.radius - b.halfWidth,
+      Math.min(b.radius + b.halfWidth, dx * ux + dz * uz),
+    );
+  return Math.hypot(dx - ux * v, dz - uz * v) <= r;
+}
+export function bellRimRejects(
+  b: BellMeasure | null | undefined,
+  p: V2,
+): boolean {
+  return (
+    !!b &&
+    (b.phase === "windup" || b.phase === "wave") &&
+    Math.hypot(p.x - b.clapper.x, p.z - b.clapper.z) > b.weakRadius
+  );
+}

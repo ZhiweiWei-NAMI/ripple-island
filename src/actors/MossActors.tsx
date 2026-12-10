@@ -1,3 +1,7 @@
+import {displayFieldCast,fieldLook} from './fieldContactCast';
+import {isMossPractice} from '../game/moss-field-cut';
+import './localVisualPacks';
+import {getActorVisualChoice,fieldVisualFactory} from './visualChoices';
 import React,{useMemo,useEffect} from 'react';
 import {useFrame} from '@react-three/fiber';
 import * as T from 'three';
@@ -12,7 +16,7 @@ function contactShade(name:string){
  fragmentShader:'varying vec2 v; uniform float uOpacity; void main(){vec2 k=(v-.5)*2.;float d=dot(k,k);float a=(1.-smoothstep(.08,1.,d))*uOpacity;if(a<.004)discard;gl_FragColor=vec4(.105,.118,.088,a);}'});
  const mesh=new T.Mesh(g,m);mesh.name=name;mesh.renderOrder=1;return mesh;
 }
-type Slot={actor:ActorAdapter,look:string,shade:ReturnType<typeof contactShade>};
+type Slot={borrowEpoch:number,actor:ActorAdapter,look:string,visual:string|null,shade:ReturnType<typeof contactShade>};
 const freeShade=(m:ReturnType<typeof contactShade>)=>{m.geometry.dispose();m.material.dispose()};
 export function MossActors({runtime}:SceneProps){
  const kit=useMemo(()=>{const root=new T.Group();root.name='moss.articulated-cast';const hero:ActorAdapter=approvedHero?verifyHero(approvedHero):(()=>{const rig=makeCourier(),pose=new CourierPose(rig);return{world:rig.world,update:(s:Parameters<CourierPose['update']>[0])=>pose.update(s),dispose:()=>rig.dispose()}})(),trial=makeWarden(),B=new WardenPose(trial);
@@ -29,9 +33,9 @@ export function MossActors({runtime}:SceneProps){
   else{if(kit.trial.world.parent){kit.root.remove(kit.trial.world,kit.bs);kit.trial.world.visible=false}if(b)regular.push(b)}
   regular.push(...(s.adds??[]));const used=new Set<string>();
   for(const p of regular){const id=p.id||p.look||'unnamed-foe',look=p.look&&cast[p.look]?p.look:'moss-king';if(used.has(id))continue;used.add(id);
-   let o=kit.slots.get(id);if(o&&o.look!==look){kit.root.remove(o.actor.world,o.shade);o.actor.dispose();freeShade(o.shade);kit.slots.delete(id);o=undefined}
-   if(!o){let actor=verifyActor(cast[look].create(id),id);if(look!==p.look)actor.world.userData.surrogateFor=p.look||id;
-    const shade=contactShade('moss.foe.'+id+'.contact');o={actor,shade,look};kit.slots.set(id,o);kit.root.add(actor.world,shade)}
+   const eligible=look!=='sea-lantern'||(p===s.boss&&id==='sea-lantern'&&s.journey?.island==='wind-lantern'&&s.journey.encounter==='boss');const visual=eligible?getActorVisualChoice(runtime,look):null;const borrowed=isMossPractice(s)&&fieldLook(p)&&(!visual||visual==='astra-original'),be=borrowed?s.epoch:-1;let o=kit.slots.get(id);if(o&&(o.look!==look||o.visual!==visual||o.borrowEpoch!==be)){kit.root.remove(o.actor.world,o.shade);o.actor.dispose();freeShade(o.shade);kit.slots.delete(id);o=undefined}
+   if(!o){let actor=borrowed?displayFieldCast(s,p):verifyActor((eligible?fieldVisualFactory(runtime,look,cast[look]):cast[look]).create(id),id);if(visual){actor.world.userData.visualChoice=visual;const sm=actor.world.getObjectByName('moss.cast.'+id+'.folded-and-bound');if(sm)sm.userData.visualChoice=visual;}if(look!==p.look)actor.world.userData.surrogateFor=p.look||id;
+    const shade=contactShade('moss.foe.'+id+'.contact');o={actor,shade,look,visual,borrowEpoch:be};kit.slots.set(id,o);kit.root.add(actor.world,shade)}
    o.actor.update(s,p);const soft=look.startsWith('maple-')?.85:['moss-king','crab-king','great-bell','sea-lantern'].includes(look)?1.42:.68;const floor=s.journey?.region==='land'?groundHeight(s.journey.island,p):0,gap=Math.max(0,p.y-floor);o.shade.position.set(p.x,floor+.014,p.z);o.shade.scale.set(soft+gap*.11,1,soft*.59+gap*.09);o.shade.material.uniforms.uOpacity.value=.24/(1+gap*.7);
   }
   for(const [id,o] of kit.slots){if(!used.has(id)){kit.root.remove(o.actor.world,o.shade);o.actor.dispose();freeShade(o.shade);kit.slots.delete(id)}}

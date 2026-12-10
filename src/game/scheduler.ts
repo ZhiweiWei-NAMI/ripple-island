@@ -3,6 +3,10 @@
 import { DT } from "./simulation";
 import type { Machine } from "./GameView";
 import { sampleHUD } from "./ui-store";
+// Read-only post-commit signal for HUD text. It neither schedules another timer
+// nor changes/consumes inputs. An empty subscriber set costs no allocation.
+const batchListeners=new Set<()=>void>();
+export function listenSimulationBatch(f:()=>void){batchListeners.add(f);return ()=>{batchListeners.delete(f)};}
 export function runFixedClock(m: Machine) {
   let last = performance.now(),
     acc = 0,
@@ -26,6 +30,9 @@ export function runFixedClock(m: Machine) {
       if (steps && ((s.tick & 3) === 0 || m.game.uiVersion !== version)) {
         sampleHUD(m.game, m.keys.modality);
         version = m.game.uiVersion;
+      }
+      if(steps && batchListeners.size)for(const sample of batchListeners){
+        try{sample();}catch(err){ console.error("Field display sample failed",err); }
       }
       m.save();
     }

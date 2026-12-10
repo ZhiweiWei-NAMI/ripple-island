@@ -14,12 +14,19 @@ export const mark = (j: Journey, flag: string) => {
   j.flags.push(flag);
   return true;
 };
+/** Count committed ordinary swings only. Guard, charged blows and rejected inputs never enter here. */
+export function advanceWindBeat(j: Journey): boolean {
+  if (!j.skills.includes("wind")) return false;
+  j.windBeat = j.windBeat === 2 ? 0 : j.windBeat === 1 ? 2 : 1;
+  return j.windBeat === 0;
+}
 export function grantSeal(j: Journey, id: OuterId) {
   const i = OUTER.indexOf(id);
   if (j.keys.includes(id) || !j.clears.includes(id) || i !== j.keys.length)
     return false;
   j.keys.push(id);
   j.skills.push(SKILLS[i]);
+  if (SKILLS[i] === "wind") j.windBeat = 0;
   j.crystals += 8;
   mark(j, "patch:" + id);
   return true;

@@ -1,4 +1,19 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { setActorVisualChoices } from "../actors/visualChoices";
+import {
+  AppearancePrefs,
+  appearanceSurface,
+  outerSealCount,
+} from "./asset-preferences";
+import { AssetBook } from "./AssetBook";
+import { fieldFaceLabel, learnedAction } from "./learned-action";
+import {
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { useStore } from "zustand";
 import { hud, type Panel } from "../game/ui-store";
 import {
@@ -12,7 +27,8 @@ import {
   type ItemSlot,
   type Journey,
 } from "../game/campaign-types";
-import { ActionFace, NearAction, Stick, type Face } from "./controls";
+import { useThumbTap } from "./two-thumb-menu";
+import { ActionRail, NearAction, Stick, type Face } from "./controls";
 import {
   FACE_SLOTS,
   bindOf,
@@ -21,20 +37,30 @@ import {
   padcap,
   shortcut,
 } from "./bindings";
-import { Chart, portBearing } from "./Chart";
+import { Chart, portBearing, CourseCaption } from "./Chart";
+import { FieldOpponents } from "./FieldFoes";
+import { FieldNote, charterText } from "./FieldNote";
+import { HintLedger } from "./hint-ledger";
+import { touchVerb } from "./course";
 import type { IslandId } from "../islands/contract";
-import { ARCHIPELAGO, ISLAND_ORDER } from "../islands/world";
+import { ARCHIPELAGO, ISLAND_ORDER, islandAt } from "../islands/world";
 import { Icon } from "./icons";
 import { SaveJournal, Satchel } from "./Journal";
 import { PointerSlots, type Modality } from "./pointers";
 import { tuneName, type PresentationMachine } from "./models";
 import "./field.css";
+import "./quest-layout.css";
+import "./thumb-deck.css";
+import {QuestBook,TaskCard,DesktopField,TouchField} from "./QuestPanels";
+import {WalkNotes,objective,type Side} from "./quest";
+import {clearTrail,setTrail} from "./trail-link";
 
 const limit = (n: number, a: number, b: number) =>
   Math.max(a, Math.min(b, Number.isFinite(n) ? n : a));
-type Leaf = "home" | "chart" | "gear" | "settings";
+type Leaf = "home" | "chart" | "gear" | "settings" | "quests";
 const pausePages: Record<Leaf, string> = {
   home: "海岸手记",
+  quests: "任务手记",
   chart: "群岛海图",
   gear: "行囊与配装",
   settings: "声音与画面",
@@ -73,10 +99,12 @@ function Meter({
     </div>
   );
 }
-function Guide({ j }: { j?: Journey }) {
+function Guide({ j, input }: { j?: Journey; input: Modality }) {
+  if(input==="touch")return <><p className="pf-intro-text">左手掌方向，右手做动作。推着摇杆时，另一指仍可挥击或闪避。</p><dl className="pf-guide">{[
+ ["左侧摇杆","推向行进方向，推满会快跑。掌舵时上下给帆、左右转向。"],["挥击","点右侧武器挥击，学会破壳重击后按住蓄力，松开出招。"],["闪避 / 滑翔","轻点闪避。集齐五印后，在起飞处或船上长按起飞。"],["潮盾","月贝钥印解锁后，面向来招按住。"],["互动","靠近身边有手掌标记的东西，点右侧亮起的动作，例如「交谈」。无对象不会喝茶。"],["补给 / 手记","受伤时点茶壶。点暂停查看海图、行囊或游记；旋转屏幕不会重开。"],["任务引路","点当前任务开关路灯；点它旁边的手记能选支线。"]].map(([title,detail])=><div key={title}><dt>{title}</dt><dd>{detail}</dd></div>)}</dl>{j&&j.skills.length>0&&<details className="pf-skill-guide"><summary>已学会的招式（{j.skills.length}）</summary>{j.skills.map(k=><p key={k}>{SKILL_NAMES[SKILLS.indexOf(k)]}：{learnedAction(k,input,j)}</p>)}</details>}</>;
   const rows = [
-    ["移动", moveCaps(), "键盘可用两套方向键；触屏左手推摇杆。"],
-    ["快跑 / 快航", keycap("run"), "步行或掌舵时按住；触屏把摇杆推满。"],
+    ["移动", moveCaps(), "两套方向键均可移动；海上前后给帆，左右掌舵。"],
+    ["快跑 / 快航", keycap("run"), "步行或掌舵时按住。"],
     [
       "挥击",
       keycap("attack"),
@@ -101,7 +129,7 @@ function Guide({ j }: { j?: Journey }) {
   return (
     <>
       <p className="pf-intro-text">
-        左手掌方向，右手管动作。旋转设备不会重新开始。
+        方向键移动，动作键使用招式。点当前任务开关路灯。
       </p>
       <dl className="pf-guide">
         {rows.map(([a, b, c]) => (
@@ -120,17 +148,7 @@ function Guide({ j }: { j?: Journey }) {
             {j.skills.map((k) => (
               <div key={k}>
                 <dt>{SKILL_NAMES[SKILLS.indexOf(k)]}</dt>
-                <dd>
-                  {
-                    {
-                      wind: "每第三次挥击带一道风弧。",
-                      tide: "面向攻击，在来招前举盾可弹反。",
-                      break: "按住攻击蓄力，松手向面前重击。",
-                      ember: "命中可攒枫叶；第三片触发余烬。",
-                      glide: "在起飞处或船上长按闪避。飞行中再轻点收伞。",
-                    }[k]
-                  }
-                </dd>
+                <dd>{learnedAction(k, input, j)}</dd>
               </div>
             ))}
           </dl>
@@ -157,7 +175,10 @@ function useDeckFocus(active: boolean, token: string) {
         el.querySelectorAll<HTMLElement>(
           'button:not([disabled]),input:not([disabled]):not([hidden]),textarea:not([disabled]),select:not([disabled]),summary,[tabindex="0"]',
         ),
-      ).filter((n) => n.getClientRects().length !== 0);
+      ).filter((n) =>
+        n.getClientRects().length !== 0 &&
+        (!(n instanceof HTMLInputElement) || n.type !== "radio" || n.checked),
+      );
     const handle = (e: KeyboardEvent) => {
       if (e.key !== "Tab") return;
       const all = focusable(),
@@ -194,19 +215,7 @@ function useDeckFocus(active: boolean, token: string) {
   }, [active, token]);
   return ref;
 }
-function charterText(j: Journey) {
-  if (j.encounter === "field" && j.region === "arena")
-    return "练习对手 · 西侧双灯可返回主路。";
-  if (j.region === "arena") return "西侧双灯可返回岛上。";
-  if (j.ending === "postcard") return "灯塔已亮。慢慢逛，海风仍在。";
-  if (j.ending === "lit") return "灯已点亮，最后一张明信片等着你。";
-  if (j.travel === "glide") return "循气流调整方向；短按闪避键收伞。";
-  if (j.region === "sea") return "驶向木栈尽头的双浮标，进入两标之间后靠岸。";
-  if (j.keys.length === 5) return "带着五枚钥印前往中心灯塔。";
-  const next = OUTER[j.keys.length];
-  return "下一枚钥印 · " + NAMES[next];
-}
-/** All displayed resources and capabilities read the live campaign. This file never creates state, storage, clocks or a renderer of its own. */
+/** Campaign progress and action capabilities belong to the live game. Only user-selected visual preferences are kept apart; there is no second renderer or game clock. */
 export function PaperPresentation({
   machine: m,
   view,
@@ -226,13 +235,23 @@ export function PaperPresentation({
     [, paint] = useState(0),
     guideBack = useRef<Panel>("title"),
     lastInput = useRef<Modality | null>(null);
+  const [art] = useState(() => new AppearancePrefs(appearanceSurface()));
+  const sealCount = outerSealCount(j?.keys);
+  useLayoutEffect(() => {
+    if (art.recognize(j?.keys)) paint((n) => n + 1);
+  }, [art, sealCount, j]);
+  const ledger = useMemo(() => new HintLedger(), [m]);
   const worldRef = useRef<HTMLDivElement>(null),
     slots = useMemo(() => (m ? new PointerSlots(m.keys) : null), [m]);
   const panel = (p: Panel) => hud.setState({ panel: p, feedback: "" }),
     feedback = (t: string) => hud.setState({ feedback: t });
   const start = () => {
     setPage("home");
-    m?.start();
+    if (m) {
+      art.recognize(m.game.state.journey?.keys);
+      setActorVisualChoices(m.game, art.choices, { unlocked: art.unlocked });
+      m.start();
+    }
     requestAnimationFrame(() =>
       worldRef.current?.focus({ preventScroll: true }),
     );
@@ -258,6 +277,12 @@ export function PaperPresentation({
       } else start();
     }
   };
+  const openCover = () => {
+    // Called from the already-paused notebook. Keep this exact journey and
+    // position, including when IndexedDB is unavailable. Do not create/reset a game.
+    setPage("home");
+    hud.setState({ panel: "title", resumed: true, feedback: "" });
+  };
   const pausePage = (q: Leaf) => {
     setPage(q);
     m?.pause();
@@ -278,6 +303,7 @@ export function PaperPresentation({
         p = st.hero;
       const k = [
         jj?.room,
+        jj?.tradeStep,jj?.puzzles?.[jj?.island as (typeof OUTER)[number]], jj?.flags.length,jj?.clears.length,st.defeated,p.phase,
         jj?.island,
         jj?.travel,
         jj?.encounter,
@@ -342,6 +368,17 @@ export function PaperPresentation({
       : v.input === "touch" && lastInput.current !== "keys"
         ? "touch"
         : (lastInput.current ?? (media ? "touch" : "keys"));
+  const thumbTap=useThumbTap(input);
+  const notes=useMemo(()=>new WalkNotes(),[m]);
+  const [tracking,setTracking]=useState(true),[side,setSide]=useState<Side>("main");
+  if(s&&playing)notes.observe(s);
+  const [sideIsland,setSideIsland]=useState<IslandId|null>(null);
+  const activeSide=sideIsland===j?.island?side:"main";
+  const currentGoal=s?objective(s,input,notes,activeSide):null;
+  const sceneKey=currentGoal?.id;
+  useLayoutEffect(()=>{if(!s)return;setTrail(s,playing&&tracking,currentGoal);return()=>clearTrail(s);},[s,playing,tracking,sceneKey]);
+  const Front=input==="touch"?TouchField:DesktopField;
+  const selectRoute=(kind:Side)=>{setSide(kind);setSideIsland(j?.island??null);setTracking(true);start();};
   const command = (
     op: CampaignCommand,
     id?: string | number,
@@ -392,23 +429,44 @@ export function PaperPresentation({
     shield = !j || j.skills.includes("tide"),
     charge = j?.skills.includes("break") ?? false,
     wing = j?.skills.includes("glide") ?? false;
-  const title = j ? (sea ? "群岛海域" : NAMES[j.island]) : "晨苔岛",
+  const underWing = glide && h ? islandAt(h) : null;
+  // Journey.island remains the last landed port at sea; it is not a GPS label.
+  const title = j
+      ? glide
+        ? underWing
+          ? NAMES[underWing] + "上空"
+          : "群岛海域"
+        : sea
+          ? "群岛海域"
+          : NAMES[j.island]
+      : "晨苔岛",
     room = j?.room || v.room;
   const faces: Face[] = [
     {
       id: "attack",
-      label: charge ? "攻 / 蓄" : "挥击",
+      weapon: j?.equipment.weapon,
+      label: fieldFaceLabel("attack", j?.skills || [], j?.travel),
       description: sea
         ? "掌舵时不能挥击"
-        : charge
-          ? "轻按挥击，长按蓄力"
-          : "朝面前挥击",
+        : glide
+          ? "滑翔时不能挥击"
+          : (charge ? "轻按挥击，长按蓄力后松开重击" : "朝面前挥击") +
+            (j ? " · " + ITEMS.weapon[j.equipment.weapon] : ""),
       active: !sea && !glide,
       note: sea ? "掌舵中" : glide ? "滑翔中" : charge ? "长按蓄力" : undefined,
+      commit:
+        charge && !sea && !glide
+          ? {
+              phase: "charge",
+              label: "松开重击",
+              note: "已蓄力",
+              description: "已蓄力，松开向面前重击",
+            }
+          : undefined,
     },
     {
       id: "dodge",
-      label: glide ? "收伞" : sea && wing ? "起飞" : wing ? "闪 / 滑" : "闪避",
+      label: fieldFaceLabel("dodge", j?.skills || [], j?.travel),
       description: sea
         ? wing
           ? "长按，从船上起飞"
@@ -422,12 +480,19 @@ export function PaperPresentation({
     },
     {
       id: "guard",
-      label: "潮盾",
+      label: fieldFaceLabel("guard", j?.skills || [], j?.travel),
+      locked: !shield,
+      commit:
+        shield && !sea && !glide
+          ? { phase: "guard", label: "举盾中", description: "正在面朝来招举盾" }
+          : undefined,
       description: !shield
         ? "月贝岛钥印解锁"
         : sea
           ? "掌舵时不能举盾"
-          : "面向来招按住防守",
+          : glide
+            ? "滑翔时不能举盾"
+            : "面向来招按住防守",
       active: shield && !sea && !glide,
       note: !shield
         ? "月贝印解锁"
@@ -440,6 +505,7 @@ export function PaperPresentation({
     {
       id: "interact",
       label: ctx?.label || "互动",
+      touchLabel: ctx ? touchVerb(ctx.label) : undefined,
       description: ctx?.detail || "靠近可互动的对象才会生效",
       active: !!ctx,
       note: ctx ? undefined : "无对象",
@@ -492,28 +558,18 @@ export function PaperPresentation({
       </>
     );
   };
-  const noteActive =
-    !!m && !!m.game.message && s!.tick < (m.game.messageUntil ?? 0);
-  const liveNote =
-    s?.cue || s?.addCues?.length
-      ? ""
-      : noteActive
-        ? m?.game.message || ""
-        : ctx
-          ? j && ctx.detail === NAMES[j.island] + " · " + j.room
-            ? ctx.id === "dock"
-              ? "沿木栈走向岛内，或在这里扬帆。"
-              : ""
-            : ctx.detail
-          : j
-            ? port && j.travel === "boat"
-              ? portBearing(h!, port)
-              : charterText(j)
-            : v.hint;
   const combatants = [...(s?.boss ? [s.boss] : []), ...(s?.adds || [])],
     living = combatants.filter((p) => p.hp > 0);
   const supply = !!h && h.hp > 0 && h.hp < h.maxHp && !!m && m.game.tea > 0,
-    tea = m?.game.tea ?? v.tea;
+    tea = m?.game.tea ?? v.tea,
+    teaReason =
+      tea <= 0
+        ? "茶已用完，到休息处补给"
+        : h && h.hp <= 0
+          ? "倒下时不能饮用"
+          : !supply
+            ? "生命已满，无需饮用"
+            : "喝一口海盐柠檬茶";
   return (
     <main
       className={"pf-stage " + (input === "touch" ? "pf-touch" : "pf-fine")}
@@ -529,10 +585,11 @@ export function PaperPresentation({
         {view}
       </div>
       {playing && s && h && m && slots && (
-        <section className="pf-overlay" aria-label="航行与游戏操作">
+        <Front
+vitals={<>
           <div className="pf-vitals" data-avoid>
             <div className="pf-place">
-              <Icon name={sea ? "boat" : "compass"} />
+              <Icon name={glide ? "glide" : sea ? "boat" : "compass"} />
               <div>
                 <strong id="room">{title}</strong>
                 <span>{room}</span>
@@ -546,26 +603,28 @@ export function PaperPresentation({
               kind="sp"
             />
           </div>
-          <div className="pf-tools" data-avoid>
+        </>}
+tools={<>
+          <div className="pf-tools" data-avoid={input === "touch" ? undefined : ""}>
             <button
-              className="pf-tea"
+              className="pf-tea" data-avoid={input === "touch" ? "" : undefined}
               data-tea={tea}
-              aria-keyshortcuts={shortcut("tea")}
+              aria-keyshortcuts={input==="touch"?undefined:shortcut("tea")}
               aria-label={
                 "海盐柠檬茶 " +
                 tea +
                 " / " +
                 (j?.teaMax ?? 2) +
-                (supply ? "，喝一口" : "，现在无需饮用")
+                ("，" + teaReason)
               }
               aria-disabled={!supply}
-              title={supply ? "喝一口海盐柠檬茶" : "生命已满或没有茶"}
-              onClick={() => {
+              title={teaReason}
+              {...thumbTap(() => {
                 if (supply) {
                   m.keys.press("tea", input === "touch" ? "touch" : "keys");
                   m.keys.release("tea");
                 }
-              }}
+              })}
             >
               <Icon name="tea" />
               <span>
@@ -574,76 +633,73 @@ export function PaperPresentation({
                   {tea}/{j?.teaMax ?? 2}
                 </b>
               </span>
-              <kbd>{input === "pad" ? padcap("tea") : keycap("tea")}</kbd>
+              {input!=="touch"&&<kbd>{input === "pad" ? padcap("tea") : keycap("tea")}</kbd>}
             </button>
             {j && (
-              <span className="pf-money" aria-label={"晶石 " + j.crystals}>
+              <span className="pf-money" data-avoid={input === "touch" ? "" : undefined} aria-label={"晶石 " + j.crystals}>
                 <Icon name="crystal" />
                 <b>{j.crystals}</b>
               </span>
             )}
             <button
-              className="pf-pause"
+              className="pf-pause" data-avoid={input === "touch" ? "" : undefined}
               aria-label="暂停并打开手记"
               title="暂停 · 操作说明"
-              aria-keyshortcuts={shortcut("pause")}
-              onClick={() => pausePage("home")}
+              aria-keyshortcuts={input==="touch"?undefined:shortcut("pause")}
+              {...thumbTap(() => pausePage("home"))}
             >
               <Icon name="pause" />
-              <kbd>{input === "pad" ? padcap("pause") : keycap("pause")}</kbd>
+              {input!=="touch"&&<kbd>{input === "pad" ? padcap("pause") : keycap("pause")}</kbd>}
             </button>
           </div>
+        </>}
+chart={<>
           {j && (
             <button
               className="pf-mini"
               data-avoid
               aria-label="暂停并查看海图"
+              aria-describedby={
+                port && j.region === "sea" && !j.transition
+                  ? "pf-marked-berth"
+                  : undefined
+              }
               title="海图"
-              onClick={() => pausePage("chart")}
+              {...thumbTap(() => pausePage("chart"))}
             >
               <Chart
                 journey={j}
+                pilot={j.region === "sea" && !j.transition ? h : null}
                 marked={port}
                 at={j.region === "arena" ? ARCHIPELAGO[j.island].center : h}
               />
+              {port && j.region === "sea" && !j.transition && (
+                <CourseCaption port={port} at={h} />
+              )}
             </button>
           )}
-          {living.length > 0 && (
-            <aside
-              className="pf-foe"
-              data-avoid
-              aria-label={
-                j?.encounter === "field" ? "练习对手状态" : "守卫状态"
-              }
-            >
+        </>}
+field={<>
+          {j?.encounter === "field" ? (
+            <FieldOpponents machine={m} soloPhase={v.phase} />
+          ) : living.length > 0 && (
+            <aside className="pf-foe" data-avoid aria-label="守卫状态">
               <strong>
-                {j?.encounter === "field"
-                  ? j.room
-                  : j
-                    ? BOSS_NAMES[
-                        OUTER.indexOf(j.island as (typeof OUTER)[number])
-                      ] || "守卫"
-                    : "潮苔守卫"}
+                {j ? BOSS_NAMES[OUTER.indexOf(j.island as (typeof OUTER)[number])] || "守卫" : "潮苔守卫"}
               </strong>
               <span>
-                {combatants.length > 1
-                  ? "尚有 " + living.length + " 位"
-                  : v.phase || "守卫"}{" "}
-                · {Math.ceil(living.reduce((n, p) => n + p.hp, 0))}/
-                {combatants.reduce((n, p) => n + p.maxHp, 0)}
+                {combatants.length > 1 ? "尚有 " + living.length + " 位" : v.phase || "守卫"} · {Math.ceil(living.reduce((n, p) => n + p.hp, 0))}/{combatants.reduce((n, p) => n + p.maxHp, 0)}
               </span>
             </aside>
           )}
           {ctx && <NearAction id={ctx.id} label={ctx.label} input={input} />}
+          <FieldNote machine={m} ledger={ledger} input={input} />
+        </>}
+movement={<>
           <div
-            className={"pf-note " + (noteActive ? "pf-notice" : "")}
-            data-avoid
-            aria-live="polite"
-            aria-atomic
+            className="pf-left"
+            data-avoid={input === "touch" ? undefined : ""}
           >
-            {liveNote}
-          </div>
-          <div className="pf-left" data-avoid>
             {input === "touch" ? (
               <Stick
                 slots={slots}
@@ -667,12 +723,17 @@ export function PaperPresentation({
               </div>
             )}
           </div>
-          <div className="pf-faces" data-avoid aria-label="四个固定动作">
-            {faces.map((f) => (
-              <ActionFace key={f.id} face={f} input={input} slots={slots} />
-            ))}
-          </div>
-        </section>
+        </>}
+actions={<>
+          <ActionRail
+            faces={faces}
+            input={input}
+            slots={slots}
+            port={m.keys}
+            state={s}
+          />
+        </>}
+task={currentGoal&&<TaskCard goal={currentGoal} on={tracking} toggle={()=>setTracking(x=>!x)} open={()=>pausePage("quests")}/>} />
       )}
       {!playing && (
         <div className="pf-veil">
@@ -682,7 +743,12 @@ export function PaperPresentation({
             aria-modal="true"
             aria-labelledby="pf-menu-title"
             tabIndex={-1}
-            className={"pf-sheet " + (v.panel === "title" ? "pf-cover" : "")}
+            className={
+              "pf-sheet " +
+              (v.panel === "title"
+                ? "pf-cover" + (art.unlocked ? " pf-cover-gallery" : "")
+                : "")
+            }
           >
             <div className="pf-stamp">
               <span />
@@ -691,28 +757,50 @@ export function PaperPresentation({
             </div>
             {v.panel === "title" && (
               <>
-                <div className="pf-eyebrow">纸岛航海手记</div>
-                <h1 id="pf-menu-title">涟漪群岛</h1>
-                <p className="pf-intro-text">
-                  渡船泊在晨苔岛。沿着木栈桥走，
-                  <br />
-                  从第一枚钥印开始，去点亮海上的灯塔。
-                </p>
-                <button
-                  className="pf-primary"
-                  disabled={!m || v.loading}
-                  onClick={start}
-                >
-                  {v.loading
-                    ? "海风将至…"
-                    : v.resumed
-                      ? "继续游记"
-                      : "踏上旅途"}{" "}
-                  <span>↗</span>
-                </button>
-                <button className="pf-small-link" onClick={guide}>
-                  查看操作
-                </button>
+                <div className="pf-cover-layout">
+                  <div className="pf-cover-lead">
+                    <div className="pf-eyebrow">纸岛航海手记</div>
+                    <h1 id="pf-menu-title">涟漪群岛</h1>
+                    <p className="pf-intro-text">
+                      {v.resumed && j ? (
+                        <>
+                          游记停在{title} · {room}。<br />
+                          已收集 {sealCount}/{OUTER.length} 枚外岛钥印。
+                        </>
+                      ) : (
+                        <>
+                          先去晨苔码头的针线摊，找阿壳交谈。
+                          <br />
+                          集齐五枚外岛钥印，再去点亮中心灯塔。
+                        </>
+                      )}
+                    </p>
+                    <button
+                      className="pf-primary"
+                      disabled={!m || v.loading}
+                      onClick={start}
+                    >
+                      {v.loading
+                        ? "海风将至…"
+                        : v.resumed
+                          ? "继续游记"
+                          : "踏上旅途"}{" "}
+                      <span>↗</span>
+                    </button>
+                    <button className="pf-small-link" onClick={guide}>
+                      查看操作
+                    </button>
+                  </div>
+                  {m && (
+                    <AssetBook
+                      prefs={art}
+                      seals={sealCount}
+                      select={(key, id) => {
+                        if (art.choose(key, id)) paint((n) => n + 1);
+                      }}
+                    />
+                  )}
+                </div>
                 <small className="pf-folio">群岛纪行 · 01</small>
               </>
             )}
@@ -730,7 +818,7 @@ export function PaperPresentation({
               <>
                 <div className="pf-eyebrow">行旅便笺</div>
                 <h2 id="pf-menu-title">操作说明</h2>
-                <Guide j={j} />
+                <Guide j={j} input={input} />
                 <button className="pf-primary" onClick={back}>
                   知道了
                 </button>
@@ -757,7 +845,9 @@ export function PaperPresentation({
                     <button className="pf-primary" onClick={start}>
                       继续前行 <span>↗</span>
                     </button>
+                    {j && <p className="pf-current-course">{charterText(j)}</p>}
                     <div className="pf-command-grid">
+                      <button onClick={()=>menuDetail("quests")}>任务手记</button>
                       <button onClick={guide}>操作说明</button>
                       <button onClick={() => menuDetail("chart")}>
                         查看海图
@@ -835,12 +925,16 @@ export function PaperPresentation({
                     >
                       声音与画面
                     </button>
+                    <button className="pf-small-link" onClick={openCover}>
+                      返回首页
+                    </button>
                   </>
                 )}
                 {page === "chart" && j && h && (
                   <>
                     <Chart
                       journey={j}
+                      pilot={j.region === "sea" && !j.transition ? h : null}
                       marked={port}
                       at={
                         j.region === "arena" ? ARCHIPELAGO[j.island].center : h
@@ -877,12 +971,15 @@ export function PaperPresentation({
                       <small>
                         {j.region === "arena"
                           ? "当前在试场，亮点标出所在的岛。"
-                          : "亮点表示当前位置。"}{" "}
+                          : j.region === "sea"
+                            ? "金色箭尖表示船首或滑翔方向。"
+                            : "亮点表示当前位置。"}{" "}
                         空心圆是泊位。绕岸驶入木栈外端的双浮标之间，再互动上岸。虚线只标方向，不是航道。
                       </small>
                     </p>
                   </>
                 )}
+                {page==="quests"&&j&&currentGoal&&<><QuestBook j={j} goal={currentGoal} notes={notes} side={activeSide} choose={selectRoute} skip={()=>{notes.skip(j);selectRoute("main");}}/><button className="pf-primary" onClick={start}>继续前行</button></>}
                 {page === "gear" && j && <Satchel j={j} call={command} />}
                 {page === "settings" && settings()}
                 {page !== "home" && (

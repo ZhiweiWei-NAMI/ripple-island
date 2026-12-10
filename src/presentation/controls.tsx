@@ -1,8 +1,21 @@
+import { listenSimulationBatch } from "../game/scheduler";
+import { dodgeEffort } from "./exertion";
 import { useEffect, useLayoutEffect, useRef, type PointerEvent } from "react";
-import { keycap, padcap, shortcut, type FaceName } from "./bindings";
-import { PointerSlots, type Modality } from "./pointers";
+import {
+  FACE_SLOTS,
+  keycap,
+  padcap,
+  shortcut,
+  type FaceName,
+} from "./bindings";
+import { PointerSlots, type Modality, type InputPort } from "./pointers";
+import { thumbOrigin, thumbTravel, type Origin } from "./thumb";
+import { TouchCrest } from "./TouchCrest";
+import { EquipmentIcon } from "./equipment";
+import type { GameState } from "../game/contract";
 import {
   listenProjection,
+  listenFieldFrame,
   placeLabel,
   type SurfaceProjection,
   type ScreenBox,
@@ -11,10 +24,19 @@ import { Icon } from "./icons";
 export type Face = {
   id: FaceName;
   label: string;
+  touchLabel?: string;
+  locked?: boolean;
+  commit?: {
+    phase: "charge" | "guard";
+    label: string;
+    note?: string;
+    description: string;
+  };
   description: string;
   active: boolean;
   note?: string;
   icon?: string;
+  weapon?: number;
 };
 const cap = (slot: FaceName, kind: Modality) =>
   kind === "pad" ? padcap(slot) : keycap(slot);
@@ -58,11 +80,16 @@ export function ActionFace({
       type="button"
       className={"pf-face pf-" + face.id}
       data-command={face.id}
+      data-avoid={input === "touch" ? "" : undefined}
+      data-locked={face.locked ? "1" : undefined}
       data-enabled={face.active ? "1" : "0"}
       aria-disabled={!face.active}
+      data-base-label={face.label + "：" + face.description}
+      data-commit-phase={face.commit?.phase}
+      data-commit-label={face.commit?.description}
       aria-label={face.label + "：" + face.description}
-      aria-keyshortcuts={shortcut(face.id)}
-      title={cap(face.id, input) + " · " + face.description}
+      aria-keyshortcuts={input === "touch" ? undefined : shortcut(face.id)}
+      title={input === "touch" ? face.description : cap(face.id, input) + " · " + face.description}
       onPointerDown={(e) => {
         if (e.button !== 0 || !face.active) return;
         e.preventDefault();
@@ -110,11 +137,211 @@ export function ActionFace({
         }
       }}
     >
-      <Icon name={face.icon || face.id} />
-      <span className="pf-face-name">{face.label}</span>
-      <kbd>{cap(face.id, input)}</kbd>
-      {face.note && <small>{face.note}</small>}
+      {input === "touch" ? <TouchCrest face={face}/> : face.weapon !== undefined ? (
+        <EquipmentIcon slot="weapon" index={face.weapon} />
+      ) : (
+        <Icon name={face.icon || face.id} />
+      )}
+      {face.locked && (
+        <span className="pf-lock-stamp" aria-hidden="true">
+          <Icon name="lock" />
+        </span>
+      )}
+      <span className="pf-face-name">
+        <span className="pf-normal-label">
+          {input === "touch" ? face.touchLabel || face.label : face.label}
+        </span>
+        {face.commit && (
+          <span className="pf-commit-label">{face.commit.label}</span>
+        )}
+      </span>
+      {input !== "touch" && <kbd>{cap(face.id, input)}</kbd>}
+      {face.id === "dodge" && (
+        <span
+          className="pf-effort-hint"
+          id="pf-dodge-effort"
+          role="status"
+          aria-live="polite"
+        />
+      )}
+      {face.note && (
+        <small>
+          <span className="pf-normal-label">{face.note}</span>
+          {face.commit?.note && (
+            <span className="pf-commit-label">{face.commit.note}</span>
+          )}
+        </small>
+      )}
     </button>
+  );
+}
+/** Echo accepted physical holds only: no second call to frame, dispatch or state setter. */
+export function ActionRail({
+  faces,
+  slots,
+  input,
+  port,
+  state,
+}: {
+  faces: Face[];
+  slots: PointerSlots;
+  input: Modality;
+  port: InputPort;
+  state: GameState;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const gates = faces
+    .map((f) =>
+      [f.active ? 1 : 0, f.commit?.phase || "", f.label, f.description].join(
+        "/",
+      ),
+    )
+    .join("|");
+  useLayoutEffect(() => {
+    const root = ref.current;
+    if (!root) return;
+    const buttons = FACE_SLOTS.map((id) =>
+      root.querySelector<HTMLButtonElement>('[data-command="' + id + '"]'),
+    );
+    const dodge = buttons[FACE_SLOTS.indexOf("dodge")];
+    const hintEl = dodge?.querySelector<HTMLSpanElement>(".pf-effort-hint");
+    let cost: {
+      floor: number;
+      ends: number;
+      epoch: number;
+      startEvent: number;
+    } | null = null;
+    const clearCost = () => {
+      if (!dodge || !hintEl || !cost) return;
+      hintEl.textContent = "";
+      dodge.removeAttribute("aria-describedby");
+      dodge.removeAttribute("data-needs-stamina");
+      cost = null;
+    };
+    const refreshCost = () => {
+      if (!cost) return;
+      const latest = state.events.at(-1)?.id || 0;
+      if (
+        cost.epoch !== state.epoch ||
+        state.tick >= cost.ends ||
+        dodgeEffort(state)?.floor !== cost.floor ||
+        (latest > cost.startEvent &&
+          state.events.some(
+            (e) =>
+              e.id > cost!.startEvent &&
+              (e.kind === "dodge" || e.kind === "glide-start"),
+          ))
+      )
+        clearCost();
+    };
+    const noteAttempt = () => {
+      if (!dodge || !hintEl) return;
+      clearCost();
+      const need = dodgeEffort(state);
+      if (!need) return;
+      cost = {
+        floor: need.floor,
+        ends: state.tick + 74,
+        epoch: state.epoch,
+        startEvent: state.events.at(-1)?.id || 0,
+      };
+      hintEl.textContent = need.text;
+      dodge.setAttribute("aria-describedby", hintEl.id);
+      dodge.dataset.needsStamina = String(need.floor);
+    };
+    const phase = () => {
+      const land = state.journey?.region !== "sea",
+        p = state.hero.phase;
+      for (const b of buttons) {
+        if (!b) continue;
+        const on =
+          !!b.dataset.commitPhase &&
+          land &&
+          b.dataset.commitPhase === p &&
+          b.hasAttribute("data-held") &&
+          b.getAttribute("aria-disabled") !== "true";
+        if (on !== b.hasAttribute("data-commit")) {
+          b.toggleAttribute("data-commit", on);
+          b.setAttribute(
+            "aria-label",
+            (on ? b.dataset.commitLabel : b.dataset.baseLabel) || "",
+          );
+        }
+      }
+    };
+    // On a slow renderer multiple real simulation steps can advance between
+    // two R3F draws. While a *held* action can commit, read its phase without
+    // waiting for a paint, and stop this small observer at release/blur/pause.
+    let stopBatch: (() => void) | null = null,
+      holdsCommit = false;
+    const endWatch = () => {
+      stopBatch?.();
+      stopBatch = null;
+    };
+    const echo = () => {
+      let awaiting = false;
+      for (let i = 0; i < FACE_SLOTS.length; i++) {
+        const b = buttons[i];
+        if (!b) continue;
+        const held =
+          b.getAttribute("aria-disabled") !== "true" &&
+          (port.isHeld?.(FACE_SLOTS[i]) ?? b.hasAttribute("data-pressed"));
+        awaiting ||= held && !!b.dataset.commitPhase;
+        if (held !== b.hasAttribute("data-held")) {
+          if (held && FACE_SLOTS[i] === "dodge") noteAttempt();
+          if (held) b.setAttribute("data-held", "1");
+          else b.removeAttribute("data-held");
+        }
+      }
+      phase();
+      refreshCost();
+      holdsCommit = awaiting;
+      if ((holdsCommit || cost) && !stopBatch) {
+        stopBatch = listenSimulationBatch(() => {
+          if (port.modality === "pad") echo();
+          else {
+            phase();
+            refreshCost();
+            if (!holdsCommit && !cost) endWatch();
+          }
+        });
+      }
+      if (!holdsCommit && !cost) endWatch();
+    };
+    const ev = [
+      "keydown",
+      "keyup",
+      "pointerdown",
+      "pointerup",
+      "pointercancel",
+      "blur",
+    ] as const;
+    for (const k of ev) window.addEventListener(k, echo);
+    echo();
+    let previous = "",
+      wasPad = false;
+    const off = listenFieldFrame(() => {
+      refreshCost();
+      const pad = port.modality === "pad",
+        p = state.hero.phase + " " + state.journey?.region;
+      if (pad || wasPad) echo();
+      else if (p !== previous) phase();
+      previous = p;
+      wasPad = pad;
+    });
+    return () => {
+      off();
+      clearCost();
+      endWatch();
+      for (const k of ev) window.removeEventListener(k, echo);
+    };
+  }, [port, state, gates]);
+  return (
+    <div ref={ref} className="pf-faces" data-avoid={input === "touch" ? undefined : ""} aria-label="四个固定动作">
+      {faces.map((f) => (
+        <ActionFace key={f.id} face={f} input={input} slots={slots} />
+      ))}
+    </div>
   );
 }
 export function Stick({
@@ -126,64 +353,90 @@ export function Stick({
   mode: string;
   unlock: () => void;
 }) {
-  const n = useRef<HTMLSpanElement>(null);
+  const thumb = useRef<HTMLSpanElement>(null),
+    ring = useRef<HTMLDivElement>(null),
+    active = useRef<{ origin: Origin; diameter: number } | null>(null);
+  const rest = () => {
+    active.current = null;
+    if (thumb.current) thumb.current.style.transform = "";
+    if (ring.current) {
+      ring.current.style.transform = "";
+      ring.current.removeAttribute("data-dragging");
+    }
+  };
   const move = (e: PointerEvent<HTMLDivElement>) => {
-    if (!slots.wasStick(e.pointerId)) return;
-    const r = e.currentTarget.getBoundingClientRect(),
-      lim = r.width * 0.33,
-      dx = (e.clientX - r.x - r.width / 2) / lim,
-      dz = (e.clientY - r.y - r.height / 2) / lim,
-      mag = Math.max(1, Math.hypot(dx, dz));
-    slots.moveStick(e.pointerId, dx / mag, dz / mag);
-    if (n.current)
-      n.current.style.transform =
-        "translate(" + (dx / mag) * lim + "px," + (dz / mag) * lim + "px)";
+    const p = active.current;
+    if (!p || !slots.wasStick(e.pointerId)) return;
+    const v = thumbTravel({ x: e.clientX, y: e.clientY }, p.origin, p.diameter);
+    slots.moveStick(e.pointerId, v.x, v.z);
+    if (thumb.current)
+      thumb.current.style.transform =
+        "translate(" + v.px + "px," + v.py + "px)";
   };
   const up = (e: PointerEvent<HTMLDivElement>) => {
     if (!slots.wasStick(e.pointerId)) return;
     slots.end(e.pointerId);
-    if (n.current) n.current.style.transform = "";
+    rest();
   };
   useEffect(() => {
-    const f = () => {
+    const clean = () => {
       slots.clear();
-      if (n.current) n.current.style.transform = "";
+      rest();
     };
-    window.addEventListener("resize", f);
-    window.addEventListener("blur", f);
+    window.addEventListener("resize", clean);
+    window.addEventListener("blur", clean);
     return () => {
-      window.removeEventListener("resize", f);
-      window.removeEventListener("blur", f);
-      f();
+      window.removeEventListener("resize", clean);
+      window.removeEventListener("blur", clean);
+      clean();
     };
   }, [slots]);
   return (
     <div
-      data-joy
-      className="pf-stick"
+      className="pf-thumb-reach"
+      data-stick-area
       role="group"
-      aria-label={mode === "foot" ? "移动摇杆，推满快跑" : "方向摇杆"}
+      aria-label={
+        mode === "foot" ? "左手滑动移动，推满快跑" : "左手滑动控制航向"
+      }
       onPointerDown={(e) => {
-        if (e.button !== 0 || !slots.startStick(e.pointerId)) return;
+        const dial = ring.current;
+        if (e.button !== 0 || !dial || !slots.startStick(e.pointerId)) return;
         e.preventDefault();
         unlock();
+        const r = dial.getBoundingClientRect(),
+          center = { x: r.left + r.width / 2, y: r.top + r.height / 2 },
+          origin = thumbOrigin({ x: e.clientX, y: e.clientY }, center, r.width);
+        active.current = { origin, diameter: r.width };
+        dial.setAttribute("data-dragging", "1");
+        // Visual clamp only. A touch at a screen edge still starts at zero and
+        // keeps its original finger origin, rather than accidentally steering.
+        const margin = r.width / 2 + 2,
+          inset = (n: number, lo: number, hi: number) =>
+            Math.min(hi, Math.max(lo, n));
+        const x = inset(origin.x, margin, window.innerWidth - margin),
+          y = inset(origin.y, margin, window.innerHeight - margin);
+        dial.style.transform =
+          "translate(" + (x - center.x) + "px," + (y - center.y) + "px)";
         e.currentTarget.setPointerCapture(e.pointerId);
         move(e);
       }}
       onPointerMove={move}
       onPointerUp={up}
-      onLostPointerCapture={up}
       onPointerCancel={up}
+      onLostPointerCapture={up}
     >
-      <span className="pf-north">⌃</span>
-      <span className="pf-thumb" ref={n} />
-      <small>
-        {mode === "boat"
-          ? "掌舵 · 推满快航"
-          : mode === "glide"
-            ? "调整航向"
-            : "移动 · 推满快跑"}
-      </small>
+      <div data-joy data-avoid className="pf-stick" ref={ring}>
+        <span className="pf-north">⌃</span>
+        <span className="pf-thumb" ref={thumb} />
+        <small>
+          {mode === "boat"
+            ? "掌舵 · 推满快航"
+            : mode === "glide"
+              ? "调整航向"
+              : "移动 · 推满快跑"}
+        </small>
+      </div>
     </div>
   );
 }
@@ -263,7 +516,13 @@ export function NearAction({
       aria-live="polite"
       style={{ visibility: "hidden" }}
     >
-      <kbd>{input === "touch" ? "点右侧" : cap("interact", input)}</kbd>
+      {input === "touch" ? (
+        <span className="pf-near-hand" aria-label="点有手掌图案的互动键">
+          <Icon name="interact" />
+        </span>
+      ) : (
+        <kbd>{cap("interact", input)}</kbd>
+      )}
       <span>{label}</span>
     </div>
   );

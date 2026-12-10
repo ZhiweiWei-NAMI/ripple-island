@@ -1,0 +1,88 @@
+{
+  "schema": "ripple.webgl-item-asset.v1",
+  "id": "warm-maple-clasp",
+  "assetCode": "A039",
+  "displayName": "温热枫糖扣",
+  "category": "trinket",
+  "slotIndex": 3,
+  "states": {
+    "normal": {
+      "teaBonusHp": 6,
+      "awakenGlow": 0.0
+    },
+    "awakened": {
+      "teaMaxCapacity": 3,
+      "awakenGlow": 1.0,
+      "note": "觉醒用同底图加暖珀金辉变化，不算新件"
+    }
+  },
+  "palette": {
+    "paperWhiteEdge": "#FAF6EE",
+    "strapBurgundy": "#7F4352",
+    "strapDeep": "#5D2E3B",
+    "goldBezel": "#DFAF52",
+    "mapleOrange": "#EA7B40",
+    "mapleCrimson": "#CA4B32",
+    "awakenGlow": "#FFB84D",
+    "telegraphRim": "#FF8826",
+    "hitFlashTint": "#FFFDF7"
+  },
+  "bones": [
+    {
+      "name": "root_clasp",
+      "parent": null,
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "strap_band",
+      "parent": "root_clasp",
+      "position": [
+        0.0,
+        0.0,
+        -0.006
+      ]
+    },
+    {
+      "name": "maple_medallion",
+      "parent": "root_clasp",
+      "position": [
+        -0.004,
+        0.0,
+        0.006
+      ]
+    }
+  ],
+  "sockets": {
+    "charmMount": {
+      "bone": "root_clasp",
+      "offset": [
+        0.0,
+        0.0,
+        -0.01
+      ],
+      "purpose": "主角斗篷领扣挂点"
+    },
+    "claspCenter": {
+      "bone": "maple_medallion",
+      "offset": [
+        0.0,
+        0.0,
+        0.014
+      ],
+      "purpose": "觉醒温热琥珀微光中心"
+    },
+    "buckleLoop": {
+      "bone": "strap_band",
+      "offset": [
+        0.068,
+        0.0,
+        0.004
+      ],
+      "purpose": "右侧金方扣挂点"
+    }
+  }
+}

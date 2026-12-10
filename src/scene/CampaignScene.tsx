@@ -1,5 +1,16 @@
+import {createLocalWaterSprites} from './localWaterSprites';
+import {createLiveWash,inWetMesh} from './liveWash';
+import {MossCoveClasp} from './MossCoveClasp';
+import {PostcardBottle} from './PostcardBottle';
+import {MooringLine} from "./MooringLine";
+import {chimeBody} from '../islands/world-data/chime-layout';
+import {PurpleChimes} from './PurpleChimes';
+import {MapleVineThreshold} from './MapleVineThreshold';
+import {tideGauge} from './tideGauge';
+import {MoonTideBridge} from './MoonTideBridge';
 import {GlideShadow} from './GlideShadow';
 import {flagsMesh,breezeMaterial} from './windCloth';
+import {foldWallRoot,foldTouch,PURPLE_FOLD_WALL} from '../islands/world-data/purple-fold-wall';
 import {useEffect,useMemo,useRef,useState} from 'react';import {useThree,useFrame} from '@react-three/fiber';import * as T from 'three';
 import {ISLAND_IDS,type IslandId} from '../islands/contract';import {ARCHIPELAGO,islandAt,towerAnchor,SEA_BOUNDS as B,SEA_REEFS,GLIDE_RINGS,PURPLE_SHORTCUT,OCEAN_Y,groundHeight,signedLand,surfaceAt,dist,type WorldSite} from '../islands/world';import {SEA_RLE,SEA_R8_W,SEA_R8_H} from '../islands/world-data/sea-depth';
 import type {Runtime,SceneProps} from '../game/contract';import {outer,type Journey} from '../game/campaign-types';
@@ -23,26 +34,93 @@ function proceduralProps(){let b=new Paper(),c=new Paper(),ch=new Paper(),fog=ne
 }
 function Rotor({p,rate,geometry,mat,time}:{p:Vec;rate:number;geometry:T.BufferGeometry;mat:T.Material;time:{value:number}}){const ref=useRef<T.Mesh>(null);useFrame(()=>{if(ref.current)ref.current.rotation.z=time.value*rate});return <mesh ref={ref} position={p} geometry={geometry} material={mat}/>;}
 function InstanceFlags({runtime,data,tier}:{runtime:Runtime;data:IslandMesh;tier:Tier}){const clock=useRef({value:0}).current,shape=useMemo(()=>flagsMesh(data.flags),[data]);const mat=useMemo(()=>{let m=new T.MeshLambertMaterial({side:T.DoubleSide,vertexColors:true});breezeMaterial(m,clock,true);return m},[clock]);useEffect(()=>()=>{shape.dispose();mat.dispose()},[shape,mat]);useFrame(()=>{clock.value=runtime.state.elapsed});return <mesh geometry={shape} material={mat} castShadow={tier==='high'}/>}
+// Kept on the original wall's own two paper faces. A correct aim shows a printed
+// fibre line; only the actual true break separates its two solid sheets.
+const foldKnots=[[-.41,.020],[-.265,.064],[-.156,-.019],[-.050,.044],[.078,-.041],[.192,-.003],[.302,.060],[.41,.030]] as const;
+function foldProfile(x:number){for(let n=1;n<foldKnots.length;n++){const a=foldKnots[n-1],b=foldKnots[n];if(x<=b[0])return a[1]+(b[1]-a[1])*Math.max(0,(x-a[0])/(b[0]-a[0]));}return foldKnots[foldKnots.length-1][1];}
+function fibreGuide(){const b=new Paper(),d=PURPLE_FOLD_WALL.depth*.5;for(let n=1;n<foldKnots.length;n++){const a=foldKnots[n-1],c=foldKnots[n];for(const side of [-1,1]){
+ const band=(width:number,z:number,col:string)=>b.quad([a[0],a[1]-width,z],[c[0],c[1]-width,z],[c[0],c[1]+width,z],[a[0],a[1]+width,z],col);
+ band(.034,side*(d+.0011),'#4c4658');band(.014,side*(d+.0026),'#ffedcd');
+ }}return b.geom();}
+function wallSheets(seamAt:number){const half=PURPLE_FOLD_WALL.height*.5,d=PURPLE_FOLD_WALL.depth*.5,offset=foldProfile(seamAt),parts=[new Paper(),new Paper()];
+ for(let n=1;n<foldKnots.length;n++){const [x1,f1]=foldKnots[n-1],[x2,f2]=foldKnots[n],y1=f1-offset,y2=f2-offset;
+ for(const [i,b]of parts.entries()){const up=i===0,outer=up?half:-half,t=up?1:-1,face=up?'#a194a3':'#9b8d9e';for(const z of[-d,d]){
+ b.quad([x1,y1,z],[x2,y2,z],[x2,outer,z],[x1,outer,z],face);
+ // Print a little of the authentic core on both torn edges, not a particle halo.
+ const zz=z+Math.sign(z)*.0008;b.quad([x1,y1,zz],[x2,y2,zz],[x2,y2+t*.030,zz],[x1,y1+t*.030,zz],up?'#efd6ac':'#705b78');}
+ b.quad([x1,y1,-d],[x2,y2,-d],[x2,y2,d],[x1,y1,d],up?'#f0dbb4':'#ddbf99');
+ b.quad([x1,outer,d],[x2,outer,d],[x2,outer,-d],[x1,outer,-d],up?'#b5a5b1':'#8b7d90');
+ for(const[x,y]of [[x1,y1],[x2,y2]])if(Math.abs(Math.abs(x)-PURPLE_FOLD_WALL.width*.5)<1e-7)b.quad([x,y,d],[x,y,-d],[x,outer,-d],[x,outer,d],face);
+ }}return parts.map(b=>b.geom());}
+function RealFoldResponse({runtime,site,baseY,spanRef}:{runtime:Runtime;site:WorldSite;baseY:number;spanRef:React.RefObject<T.Mesh|null>}){
+ const root=useRef<T.Group>(null),saved=useRef<{epoch:number;opened:boolean;at:number;side:number;guide:T.Mesh|null;halves:T.Mesh[]}>({epoch:-1,opened:false,at:-100,side:1,guide:null,halves:[]});
+ useEffect(()=>()=>{const z=saved.current;z.guide?.geometry.dispose();for(const n of z.halves)n.geometry.dispose()},[]);
+ const P=foldWallRoot(site),yaw=PURPLE_FOLD_WALL.yaw,cos=Math.cos(yaw),sin=Math.sin(yaw);
+ useFrame(()=>{const r=root.current,b=spanRef.current,s=runtime.state,j=s.journey,z=saved.current;if(!r||!b||!j)return;if(j.island!=='purple-bell'||j.region!=='land'){r.visible=false;return;}r.visible=true;
+ const reset=()=>{z.at=-100;z.opened=false;if(z.guide)z.guide.visible=false;for(const n of z.halves)n.visible=false;};
+ if(z.epoch!==s.epoch){reset();z.epoch=s.epoch;}
+ const open=j.flags.includes('purple-wall-open');
+ if(!open){z.opened=false;if(z.halves.length)for(const n of z.halves)n.visible=false;
+ let aim=s.chargeAim;
+ // Retain the ivory crease during the real thirteen-tick release, not after a cancellation.
+ if(!aim&&s.hero.phase==='attack'&&j.skills.includes('break')){const h=s.events.find(e=>e.epoch===s.epoch&&e.kind==='heavy-start'&&s.tick-e.tick>=0&&s.tick-e.tick<13);
+  if(h&&h.radius&&!s.events.some(e=>e.tick>=h.tick&&e.kind==='interrupt'&&e.target==='hero'))aim={x:h.x,y:h.y,z:h.z,yaw:Math.atan2(h.nx,h.nz),radius:h.radius};}
+ const face=aim?foldTouch(site,aim,aim.radius):null;
+ if(!face){if(z.guide)z.guide.visible=false;return;}
+ if(!z.guide){z.guide=new T.Mesh(fibreGuide(),b.material);z.guide.name='purple.fold.wall-fibre';r.add(z.guide);}
+ z.guide.visible=true;z.guide.position.y=-foldProfile(cos*(face.x-P.x)-sin*(face.z-P.z));return;
+ }
+ if(z.guide)z.guide.visible=false;
+ if(!z.opened){z.opened=true;const e=s.events.find(q=>q.epoch===s.epoch&&q.kind==='break'&&q.targetId==='purple-fold-wall'&&q.source==='hero'&&s.tick-q.tick>=0&&s.tick-q.tick<21);
+ if(e){const u=cos*(e.x-P.x)-sin*(e.z-P.z);z.side=u<0?-1:1;z.at=e.tick;const geo=wallSheets(u);geo.forEach((g,i)=>{let m=z.halves[i];if(!m){m=new T.Mesh(g,b.material);m.name=i?'purple.fold.wall-lower':'purple.fold.wall-upper';z.halves[i]=m;r.add(m);}else{m.geometry.dispose();m.geometry=g;}});}}
+ if(z.at<0)return;const age=s.tick-z.at;if(age<0||age>=21){for(const n of z.halves)n.visible=false;z.at=-100;return;}
+ const cut=Math.min(1,(age+.62)/6),t=age/20,fall=Math.max(0,(t-.42)/.58),curl=Math.min(1,age/13);
+ const hi=z.halves[0],lo=z.halves[1];if(!hi||!lo)return;hi.visible=lo.visible=true;
+ // The raised corner peels towards the physical touched edge, away from the path.
+ // By the time the player could reach it the old slab is flat and out of the gap.
+ hi.position.set(z.side*(.13*cut+.32*t),.21*cut-.46*fall*fall,.088*cut+.10*t);hi.rotation.set(.12+.94*curl,0,z.side*(.10+.43*cut));hi.scale.set(1,1-.73*fall,1);
+ lo.position.set(-z.side*(.07*cut+.27*t),-.081*cut-.24*fall,.039*cut);lo.rotation.set(-.19-.98*curl,0,-z.side*.16*cut);lo.scale.set(1,1-.68*fall,1);
+ });
+ return <group ref={root} name="purple.fold.real-response" position={[P.x,baseY+PURPLE_FOLD_WALL.midY,P.z]} rotation={[0,yaw,0]}/>;
+}
+
 function StateMechanism({id,s,runtime}:{id:IslandId;s:WorldSite;runtime:Runtime}){
- const closed=useRef<T.Group>(null),open=useRef<T.Group>(null),lever=useRef<T.Group>(null),glass=useRef<T.Mesh>(null),gauge=useRef<T.Mesh>(null),color=useRef<T.MeshBasicMaterial>(null);
+ const spanRef=useRef<T.Mesh>(null),closed=useRef<T.Group>(null),open=useRef<T.Group>(null),lever=useRef<T.Group>(null),glass=useRef<T.Mesh>(null),gauge=useRef<T.Mesh>(null),color=useRef<T.MeshBasicMaterial>(null);
+ const tide=useMemo(()=>id==='moon-shell'?tideGauge():null,[id]);useEffect(()=>()=>{tide?.stave.dispose();tide?.float.dispose()},[tide]);
  const bridge=useMemo(()=>{if(id!=='purple-bell'||s.order!==1)return null;let b=new Paper(),p=PURPLE_SHORTCUT.points;for(let i=1;i<p.length;i++){let a=p[i-1],c=p[i],dx=c.x-a.x,dz=c.z-a.z,len=Math.hypot(dx,dz),yaw=-Math.atan2(dx,dz),N=Math.ceil(len/.32);for(let k=0;k<N;k++){let t=(k+.5)/N,q={x:a.x+dx*t,z:a.z+dz*t};box(b,q.x,groundHeight(id,q)-.062,q.z,1.63,.078,len/N-.018,k%3?'#867586':'#978495',k%2?'#a69a9f':'#ab9ca1',yaw);} }return b.geom();},[id,s.order]);
  useEffect(()=>()=>{bridge?.dispose()},[bridge]);
  useFrame(()=>{let j=runtime.state.journey;if(!j)return;let solved=j.flags.includes('puzzle:'+id),breach=j.flags.includes('purple-wall-open'),stage=outer(id)?j.puzzles[id]??0:0;const opened=id==='purple-bell'?breach:solved;
- if(closed.current)closed.current.visible=!opened;if(open.current)open.current.visible=opened;if(glass.current)glass.current.visible=j.flags.includes('sugar:red-maple');if(lever.current)lever.current.rotation.x=solved?-.97:.14;if(gauge.current){let f=runtime.state.tick%220;gauge.current.position.y=(f<118?.13:.37)+.024*Math.sin(runtime.state.elapsed*1.5);}if(color.current)color.current.color.set(s.order&&stage>=s.order?'#ffd598':'#726858');
+ if(closed.current)closed.current.visible=!opened;if(open.current)open.current.visible=opened;if(glass.current)glass.current.visible=j.flags.includes('sugar:red-maple');if(lever.current)lever.current.rotation.x=solved?-.97:.14;if(gauge.current){let f=runtime.state.tick%220;gauge.current.position.y=(f<118?.156:.540)+.012*Math.sin(runtime.state.elapsed*1.5);}if(color.current)color.current.color.set(s.order&&stage>=s.order?'#ffd598':'#726858');
  });
- const h=groundHeight(id,s);if(id==='purple-bell')return <>{bridge&&<><group ref={open} visible={false}><mesh geometry={bridge} receiveShadow><meshLambertMaterial side={T.DoubleSide} vertexColors/></mesh></group><group ref={closed} position={[s.x-.73,h,s.z+.47]} rotation={[0,-.48,0]}><mesh position={[0,.29,0]}><boxGeometry args={[.82,.57,.14]}/><meshLambertMaterial color="#9e91a1"/></mesh><mesh position={[-.07,.28,.078]} rotation={[0,0,.36]}><boxGeometry args={[.023,.41,.012]}/><meshLambertMaterial color="#645d73"/></mesh></group></>}
- <mesh position={[s.x,h+.45,s.z+.15]}><octahedronGeometry args={[.065,0]}/><meshBasicMaterial ref={color} color="#726858"/></mesh></>;
+ const h=groundHeight(id,s),bell=id==='purple-bell'?chimeBody(s,s.order as 1|2|3):null,wall=bridge?foldWallRoot(s):null;if(id==='purple-bell'&&bell)return <>{bridge&&wall&&<><group ref={open} visible={false}><mesh ref={spanRef} geometry={bridge} receiveShadow><meshLambertMaterial side={T.DoubleSide} vertexColors/></mesh></group><group ref={closed} name="purple.fold-wall" position={[wall.x,h,wall.z]} rotation={[0,PURPLE_FOLD_WALL.yaw,0]}><mesh position={[0,PURPLE_FOLD_WALL.midY,0]}><boxGeometry args={[PURPLE_FOLD_WALL.width,PURPLE_FOLD_WALL.height,PURPLE_FOLD_WALL.depth]}/><meshLambertMaterial color="#9e91a1"/></mesh><mesh position={[-.07,.28,.078]} rotation={[0,0,.36]}><boxGeometry args={[.023,.41,.012]}/><meshLambertMaterial color="#645d73"/></mesh></group><RealFoldResponse runtime={runtime} site={s} baseY={h} spanRef={spanRef}/></>}
+ <mesh position={[bell.x+.17,bell.crown+.075,bell.z+.055]}><octahedronGeometry args={[.039,0]}/><meshBasicMaterial ref={color} color="#726858"/></mesh></>;
  if(id==='red-maple')return <group position={[s.x,h,s.z]}><mesh ref={glass} visible={false} position={[0,.058,0]} rotation={[0,-.12,0]}><boxGeometry args={[1.50,.013,1.02]}/><meshStandardMaterial color="#ad965b" roughness={.21} metalness={.10}/></mesh><mesh position={[.21,.17,-.08]}><cylinderGeometry args={[.17,.11,.25,7]}/><meshLambertMaterial color="#9c7663"/></mesh><group ref={closed}><mesh position={[.2,.36,-.07]} rotation={[.40,.18,.62]}><torusGeometry args={[.15,.025,4,8,.99*Math.PI*2]}/><meshLambertMaterial color="#766249"/></mesh></group><group ref={open} visible={false}><mesh position={[.21,.44,-.08]}><octahedronGeometry args={[.13,1]}/><meshBasicMaterial color="#ffd489"/></mesh></group></group>;
- if(id==='moon-shell')return <group position={[s.x,h,s.z]}><mesh position={[-.24,.32,-.17]}><boxGeometry args={[.10,.64,.09]}/><meshLambertMaterial color="#867b68"/></mesh><mesh ref={gauge} position={[-.18,.13,-.15]}><boxGeometry args={[.13,.064,.10]}/><meshBasicMaterial color="#cde0ce"/></mesh><group ref={lever} position={[.04,.18,0]}><mesh position={[0,.18,.04]} rotation={[.46,0,0]}><boxGeometry args={[.068,.46,.082]}/><meshLambertMaterial color="#aa815d"/></mesh></group></group>;
+ if(id==='moon-shell'&&tide)return <group position={[s.x,h,s.z]}><mesh geometry={tide.stave}><meshLambertMaterial vertexColors side={T.DoubleSide}/></mesh><mesh ref={gauge} name="tide-float-on-banded-staff" position={[tide.x,.156,tide.z+.087]} geometry={tide.float}><meshLambertMaterial vertexColors side={T.DoubleSide}/></mesh><group ref={lever} position={[.04,.18,0]}><mesh position={[0,.18,.04]} rotation={[.46,0,0]}><boxGeometry args={[.068,.46,.082]}/><meshLambertMaterial color="#aa815d"/></mesh></group></group>;
  return null;
 }
-function ActiveSite({s,id,runtime,geo,mat}:{s:WorldSite;id:IslandId;runtime:Runtime;geo:ReturnType<typeof proceduralProps>;mat:T.Material}){const x=useRef<T.Group>(null),xx=useRef<T.Group>(null);
+// The old lit bulb was entirely inside the lighthouse's opaque dormant panes.
+// Use those eight physical pane orientations and the same pooled emissive paper, not more light.
+function BeaconGlass({material}:{material:T.Material}) {
+ const geometry=useMemo(()=>{
+   const b=new Paper(),scale=1.21; // Matches the existing keeper's tower at its registered model scale.
+   const vertex=(i:number,localY:number):Vec=>{const theta=.10+i*Math.PI/4,rad=(.43+(localY-2.55)*.01/.55)*scale+.004;return[Math.cos(theta)*rad,(localY-2.82)*scale,Math.sin(theta)*rad]};
+   const low=['#d59a56','#db9d58','#c58549','#e3a869'],high=['#f7dda3','#ffdfaa','#f5d29c','#ffdf9c'];
+   for(let i=0;i<8;i++){const lb=vertex(i,2.559),rb=vertex(i+1,2.559),lt=vertex(i,3.091),rt=vertex(i+1,3.091),k=i%4;
+     b.tri(lb,lt,rt,low[k],1,[low[k],high[k],high[k]]);b.tri(lb,rt,rb,low[k],1,[low[k],high[k],low[k]]);}
+   return b.geom();
+ },[]);
+ useEffect(()=>()=>geometry.dispose(),[geometry]);
+ return <mesh name="central-beacon.glazed-faces" geometry={geometry} material={material}/>;
+}
+function ActiveSite({s,id,runtime,geo,mat,emission}:{s:WorldSite;id:IslandId;runtime:Runtime;geo:ReturnType<typeof proceduralProps>;mat:T.Material;emission:T.Material}){const x=useRef<T.Group>(null),xx=useRef<T.Group>(null);
  useFrame(()=>{let j=runtime.state.journey;if(!x.current||!j)return;let solved=j.flags.includes('puzzle:'+id);if(s.kind==='resource')x.current.visible=!j.gathered.includes(id);if(s.kind==='chest'){x.current.position.y=groundHeight(id,s);x.current.rotation.x=j.flags.includes('chest:'+id)?-.96:0;}if(s.kind==='puzzle'){x.current.visible=(!solved&&['morning-moss','purple-bell','red-maple'].includes(id))||(solved&&id==='wind-lantern');}if(s.kind==='lighthouse')x.current.visible=j.ending!=='unlit';if(s.kind==='updraft')x.current.rotation.y=-runtime.state.elapsed*.49;if(xx.current)xx.current.rotation.y=runtime.state.elapsed*.33;});
  const t=groundHeight(id,s),col=id==='purple-bell'?'#99829f':id==='red-maple'?'#c68c67':'#a1cab4';
+ if(s.kind==='postcard'&&id==='lighthouse-center')return <PostcardBottle runtime={runtime} x={s.x} y={t} z={s.z}/>;
  if(s.kind==='resource')return <group ref={x} position={[s.x,t+.067,s.z]}><mesh geometry={geo.resource} material={mat}/></group>;
+ if(s.kind==='chest'&&id==='morning-moss')return <MossCoveClasp runtime={runtime} material={mat}/>;
  if(s.kind==='chest')return <group ref={x} position={[s.x,t,s.z]}><mesh geometry={geo.lid} material={mat}/></group>;
  if(s.kind==='updraft')return <group ref={x} position={[s.x,t+.15,s.z]}><mesh geometry={geo.ring} material={mat}/></group>;
- if(s.kind==='lighthouse'){const q=towerAnchor(s),px=q.x,pz=q.z,py=groundHeight(id,{x:px,z:pz})+2.82*1.21;return <group ref={x} position={[px,py,pz]} visible={false}><mesh><cylinderGeometry args={[.41,.39,.40,9]}/><meshBasicMaterial color="#ffe39c" toneMapped={false}/></mesh><pointLight distance={4.2} intensity={6.0} color="#ffca69"/><group ref={xx}><mesh position={[1.06,0,0]} rotation={[0,0,-1.5708]}><coneGeometry args={[.34,2.22,9,1,true]}/><meshBasicMaterial color="#ffe3a9" transparent opacity={.14} depthWrite={false} side={T.DoubleSide}/></mesh></group></group>}
+ if(s.kind==='lighthouse'){const q=towerAnchor(s),px=q.x,pz=q.z,py=groundHeight(id,{x:px,z:pz})+2.82*1.21;return <group ref={x} position={[px,py,pz]} visible={false}><BeaconGlass material={emission}/><pointLight distance={4.2} intensity={6.0} color="#ffca69"/><group ref={xx}><mesh position={[1.06,0,0]} rotation={[0,0,-1.5708]}><coneGeometry args={[.34,2.22,9,1,true]}/><meshBasicMaterial color="#ffe3a9" transparent opacity={.14} depthWrite={false} side={T.DoubleSide}/></mesh></group></group>}
  if(s.kind==='puzzle'&&['red-maple','moon-shell','purple-bell'].includes(id))return <StateMechanism id={id} s={s} runtime={runtime}/>;
  if(s.kind==='puzzle'&&id==='purple-bell')return <group ref={x} position={[s.x,t+.28,s.z]}><mesh><octahedronGeometry args={[.066,0]}/><meshBasicMaterial color={col}/></mesh></group>;
  if(s.kind==='puzzle'&&id==='red-maple')return <group ref={x} position={[s.x,t+.04,s.z]} rotation={[0,-.17,0]}><mesh><boxGeometry args={[.81,.041,.29]}/><meshLambertMaterial color="#8a745c"/></mesh></group>;
@@ -52,6 +130,8 @@ function ActiveSite({s,id,runtime,geo,mat}:{s:WorldSite;id:IslandId;runtime:Runt
 function seaTex(){let s=atob(SEA_RLE),raw=new Uint8Array(SEA_R8_W*SEA_R8_H),i=0;for(let j=0;j<s.length;j+=2){let n=s.charCodeAt(j),v=s.charCodeAt(j+1);raw.fill(v,i,i+n);i+=n;}const t=new T.DataTexture(raw,SEA_R8_W,SEA_R8_H,T.RedFormat);t.magFilter=t.minFilter=T.LinearFilter;t.needsUpdate=true;t.unpackAlignment=1;return t;}
 function planeTarget(){return new T.WebGLRenderTarget(160,96,{stencilBuffer:false,depthBuffer:true,minFilter:T.LinearFilter,magFilter:T.LinearFilter,generateMipmaps:false});}
 function IslandWaters({runtime,tier,models}:{runtime:Runtime;tier:Tier;models:[IslandId,IslandMesh][]}){
+ const local=useMemo(()=>tier==='low'?createLocalWaterSprites():null,[tier]),floors=useMemo(()=>models.map(([,m])=>m.wet).filter(g=>g.attributes.position.count),[models]);useEffect(()=>()=>local?.dispose(),[local]);
+ const wash=useMemo(createLiveWash,[]),contains=useMemo(()=>(x:number,z:number)=>{for(const [,m]of models)if(m.wet.attributes.position.count&&inWetMesh(m.wet,x,z))return true;return false},[models]);
  const {gl}=useThree(),water=useRef<T.Group>(null),last=useRef({step:-10,epoch:-1,id:-1,reflect:-20,seq:0,x:1e5,z:1e5,t:-1}),virtual=useRef(new T.OrthographicCamera()),up=useRef(new T.Vector3()),at=useRef(new T.Vector3()),clp=useRef(new T.Plane(new T.Vector3(0,1,0),0));
  const mats=useMemo(()=>{let dep=seaTex(),empty=new T.DataTexture(new Uint8Array([65,91,97,255]),1,1);empty.needsUpdate=true;let map=new T.Vector4(B.minX,B.minZ,B.maxX-B.minX,B.maxZ-B.minZ),b:Vec=[1e4,1,1e4],s=waterMat(false,false,dep,map,empty,b),w=waterMat(true,false,dep,map,empty,b);w.uniforms.pulses=s.uniforms.pulses;w.uniforms.beacon=s.uniforms.beacon;if(tier==='low'){simplifyWater(w);simplifyWater(s);}return{s,w,dep,empty,rts:tier==='high'?[planeTarget(),planeTarget()]:[]};},[tier]);useEffect(()=>()=>{mats.dep.dispose();mats.s.dispose();mats.w.dispose();mats.empty.dispose();mats.rts.forEach(x=>x.dispose())},[mats]);
  useFrame(({camera,scene})=>{let st=runtime.state,j=st.journey;if(!j)return;let u=last.current,t=st.elapsed,h=st.hero;mats.w.uniforms.time.value=mats.s.uniforms.time.value=t; // A dormant lighthouse cannot throw a lens-glimmer onto this one continuous sea.
@@ -61,6 +141,7 @@ function IslandWaters({runtime,tier,models}:{runtime:Runtime;tier:Tier;models:[I
  if(st.epoch!==u.epoch){u.epoch=st.epoch;u.id=-1;u.step=t-.5;u.reflect=-100;for(let p of mats.s.uniforms.pulses.value as T.Vector4[])p.set(500,500,-100,0);}
  if((j.travel==='boat'&&Math.abs(j.boat.speed)>.2||h.speed>.35&&surf==='shallows')&&t-u.step>.30){let dy=j.travel==='boat'?.6:0;pulse(h.x-Math.sin(h.yaw)*dy,h.z-Math.cos(h.yaw)*dy,j.travel==='boat'?1:.70);u.step=t;}
  for(let e of st.events)if(e.epoch===st.epoch&&e.id>u.id){u.id=e.id;if(['land','swing','dodge','parry'].includes(e.kind))pulse(e.x,e.z,.70);}
+ wash.update(scene,camera,st,mats.s,mats.w,contains);if(local)local.update(mats.s,mats.w,floors,(water.current?.children[0] as T.Mesh)||null,t);
  if(!mats.rts.length||!water.current||!(camera instanceof T.OrthographicCamera))return;
  // No offscreen pass over open water without nearby mesh, inland floor or a stationary paused camera.
  let now=performance.now()*.001;if(now-u.reflect<.37)return;let distCamera=Math.hypot(camera.position.x-u.x,camera.position.z-u.z);if(distCamera<.045&&(!st.playing||st.paused||t-u.t<.95))return;
@@ -69,9 +150,9 @@ function IslandWaters({runtime,tier,models}:{runtime:Runtime;tier:Tier;models:[I
  let active=ARCHIPELAGO[j.island],wetSites=active.sites.filter(s=>s.kind==='puzzle'&&['moon-shell','red-maple'].includes(j.island)),wp=wetSites.find(s=>dist(h,s)<4.2),slot=wp&&Math.floor(now*2)%2===0?1:0,sy=slot&&wp?groundHeight(j.island,wp)+.026:OCEAN_Y,mat=slot?mats.w:mats.s,rt=mats.rts[slot];
  u.x=camera.position.x;u.z=camera.position.z;u.t=t;u.reflect=now;
  let c=virtual.current;c.copy(camera,false);c.position.y=2*sy-c.position.y;camera.getWorldDirection(up.current);up.current.y*=-1;c.up.set(0,1,0).applyQuaternion(camera.quaternion);c.up.y*=-1;at.current.copy(c.position).add(up.current);c.lookAt(at.current);c.updateMatrixWorld();mat.uniforms.mirrorMatrix.value.copy(bias).multiply(c.projectionMatrix).multiply(c.matrixWorldInverse);
- let old=gl.getRenderTarget(),clips=gl.clippingPlanes,shadow=gl.shadowMap.autoUpdate,xr=gl.xr.enabled;water.current.visible=false;clp.current.constant=-sy+.012;try{gl.clippingPlanes=[clp.current];gl.shadowMap.autoUpdate=false;gl.xr.enabled=false;gl.setRenderTarget(rt);gl.clear();gl.render(scene,c);mat.uniforms.mirrorSurface.value=rt.texture;mat.uniforms.useMirror.value=1;}finally{water.current.visible=true;gl.setRenderTarget(old);gl.clippingPlanes=clips;gl.shadowMap.autoUpdate=shadow;gl.xr.enabled=xr;}
+ let old=gl.getRenderTarget(),clips=gl.clippingPlanes,shadow=gl.shadowMap.autoUpdate,xr=gl.xr.enabled;water.current.visible=false;clp.current.constant=-sy+.012;try{wash.hideMoving(scene);gl.clippingPlanes=[clp.current];gl.shadowMap.autoUpdate=false;gl.xr.enabled=false;gl.setRenderTarget(rt);gl.clear();gl.render(scene,c);mat.uniforms.mirrorSurface.value=rt.texture;mat.uniforms.useMirror.value=1;}finally{wash.restore();water.current.visible=true;gl.setRenderTarget(old);gl.clippingPlanes=clips;gl.shadowMap.autoUpdate=shadow;gl.xr.enabled=xr;}
  },-4);
- return <group ref={water} name="one-continuous-navigable-sea"><mesh position={[(B.minX+B.maxX)/2,OCEAN_Y,(B.minZ+B.maxZ)/2]} rotation={[-Math.PI/2,0,0]} material={mats.s}><planeGeometry args={[B.maxX-B.minX+65,B.maxZ-B.minZ+55,tier==='high'?32:12,tier==='high'?30:10]}/></mesh>{models.filter(([,g])=>g.wet.attributes.position.count>0).map(([id,g])=><mesh key={id} geometry={g.wet} material={mats.w}/>)}</group>;
+ return <group ref={water} name="one-continuous-navigable-sea"><mesh position={[(B.minX+B.maxX)/2,OCEAN_Y,(B.minZ+B.maxZ)/2]} rotation={[-Math.PI/2,0,0]} material={mats.s}><planeGeometry args={[B.maxX-B.minX+65,B.maxZ-B.minZ+55,tier==='high'?32:12,tier==='high'?30:10]}/></mesh>{models.filter(([,g])=>g.wet.attributes.position.count>0).map(([id,g])=><mesh key={id} geometry={g.wet} material={mats.w}/>)}{local&&<primitive object={local.mesh}/>}</group>;
 }
 function IslandMist({runtime,data,id,tier}:{runtime:Runtime;data:IslandMesh;id:IslandId;tier:Tier}){
  const x=useRef<T.Group>(null),mat=useMemo(mistMat,[]),last=useRef(-1);useEffect(()=>()=>mat.dispose(),[mat]);useFrame(()=>{let s=runtime.state,j=s.journey;if(!j||!x.current)return;let open=j.flags.includes('puzzle:'+id);x.current.visible=id!=='morning-moss'||!open;mat.uniforms.time.value=s.elapsed;for(let e of s.events)if(e.id>last.current&&e.epoch===s.epoch){last.current=e.id;if(e.kind==='swing'||e.kind==='land'){mat.uniforms.pulses.value[e.id%4].set(e.x,e.z,s.elapsed,.76);}}});
@@ -99,8 +180,8 @@ export function CampaignScene({runtime,reuse}:{runtime:Runtime;reuse:Map<IslandI
  if(sun.current){sun.current.position.set(h.x-6.5,11.3,h.z+4.9);sx.current.position.set(h.x,0,h.z);sx.current.updateMatrixWorld();sun.current.target=sx.current;}
  },-6);
  return <><color attach="background" args={['#b6c2bc']}/><fog attach="fog" args={['#a7b9b4',23,52]}/><hemisphereLight args={['#edf0e5','#8c9fa4',1.47]}/><directionalLight ref={sun} position={[-6,11,5]} color="#ffead7" intensity={2.23} castShadow={tier==='high'} shadow-mapSize-width={768} shadow-mapSize-height={768} shadow-camera-left={-9} shadow-camera-right={9} shadow-camera-top={8} shadow-camera-bottom={-8} shadow-camera-far={34} shadow-bias={-.00072} shadow-normalBias={.003}/>{tier==='high'&&<directionalLight position={[6,5,-8]} color="#bfd9dd" intensity={.56}/>}
- <group dispose={null}>{models.map(([id,g])=><group key={id} name={'coast/'+id}><mesh geometry={g.solid} material={mats.base} receiveShadow castShadow={tier==='high'}/><mesh geometry={g.plants} material={mats.leaf} receiveShadow/><mesh geometry={g.emit} material={mats.amber}/><InstanceFlags runtime={runtime} data={g} tier={tier}/><IslandMist runtime={runtime} data={g} id={id} tier={tier}/>{g.mill.map((m,i)=><Rotor key={i} p={m} rate={i===0?.63:.87} geometry={kit.rotor} mat={mats.base} time={clock}/>)}{ARCHIPELAGO[id].sites.map(s=><ActiveSite key={s.id} s={s} id={id} runtime={runtime} geo={kit} mat={mats.base}/>)}</group>)}
- <LocalWeather runtime={runtime}/>{view.includes('lighthouse-center')&&<Settlement runtime={runtime} mat={mats.base}/>}<IslandWaters runtime={runtime} tier={tier} models={models}/><TravelRig runtime={runtime} geo={kit} mat={mats.base}/><GlideShadow runtime={runtime}/>
+ <group dispose={null}>{models.map(([id,g])=><group key={id} name={'coast/'+id}><mesh geometry={g.solid} material={mats.base} receiveShadow castShadow={tier==='high'}/><mesh geometry={g.plants} material={mats.leaf} receiveShadow/><mesh geometry={g.emit} material={mats.amber}/><InstanceFlags runtime={runtime} data={g} tier={tier}/><IslandMist runtime={runtime} data={g} id={id} tier={tier}/>{id==='purple-bell'&&<PurpleChimes runtime={runtime} material={mats.base}/>}{id==='moon-shell'&&<MoonTideBridge runtime={runtime} material={mats.base}/>}{id==='red-maple'&&<MapleVineThreshold runtime={runtime} material={mats.base}/>}{g.mill.map((m,i)=><Rotor key={i} p={m} rate={i===0?.63:.87} geometry={kit.rotor} mat={mats.base} time={clock}/>)}{ARCHIPELAGO[id].sites.map(s=><ActiveSite key={s.id} s={s} id={id} runtime={runtime} geo={kit} mat={mats.base} emission={mats.amber}/>)}</group>)}
+ <LocalWeather runtime={runtime}/>{view.includes('lighthouse-center')&&<Settlement runtime={runtime} mat={mats.base}/>}<IslandWaters runtime={runtime} tier={tier} models={models}/><TravelRig runtime={runtime} geo={kit} mat={mats.base}/><GlideShadow runtime={runtime}/><MooringLine runtime={runtime}/>
  {GLIDE_RINGS.map(s=><Thermal key={s.id} s={s} runtime={runtime} geo={kit.ring} mat={mats.base}/>)}
  {SEA_REEFS.map((r,i)=><mesh key={i} position={[r.x,OCEAN_Y+.16,r.z]} scale={[r.r,.46,r.r*.83]}><dodecahedronGeometry args={[1,0]}/><meshLambertMaterial color={i%2?'#566867':'#59676b'}/></mesh>)}</group></>;
 }

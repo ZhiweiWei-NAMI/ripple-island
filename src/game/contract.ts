@@ -57,8 +57,14 @@ export type Outcome =
   | "pickup"
   | "sail"
   | "landfall"
+  | "cover-crash"
+  | "blade-cover"
+  | "bell-ring"
+  | "chime-strike"
+  | "chime-recall"
   | "ending";
 export interface Pawn extends V2 {
+  /** Locked ordinary-swing elevation (degrees) only in the two-foe Morning practice. */ cutPitch?: number;
   drinkTick?: number;
   id?: string;
   look?: string;
@@ -83,7 +89,17 @@ export interface Pawn extends V2 {
   grounded: boolean;
   attackYaw: number;
 }
+export interface RollLane {
+  from: V2;
+  to: V2;
+  actor: V2;
+  halfWidth: number;
+  /** Predicted front of a named physical cover, not an impact event. */
+  near?: V2 & { id: string; nx: number; nz: number };
+}
 export interface CombatCue {
+  /** Original centered capsule sweeps the visible centerline, not a sector. */
+  lane?: RollLane;
   /** Inclusive damaging/contact ticks on the actor active phase; projectile paths are then rendered live. */
   activeFirst?: number;
   activeLast?: number;
@@ -98,6 +114,9 @@ export interface CombatCue {
   progress: number;
 }
 export interface Feedback {
+  /** Real intact arena obstacles at the committed player cast; retained by its short-lived ink. */ skillCoverMask?:number;
+  /** Actual health removed by a confirmed blade contact. Never emitted on a shield, cover or miss. */ fieldCutDamage?:number;
+  chimeResult?: "progress" | "reset" | "complete" | "free";
   radius?: number;
   distance?: number;
   halfAngle?: number;
@@ -116,7 +135,39 @@ export interface Feedback {
   nz: number;
   variant: number;
 }
+/** One physically committed Great Bell phrase. World XZ/+Y metres, radians, fixed 60 Hz.
+ * Published only in the Purple main arena. No enemy strike exists during windup.
+ * Front is an expanding band, NOT a filled disk. Quiet gap centered opposite the guard.
+ * When open/stunned the whole body is reachable; otherwise only clapper contact is open. */
+export interface BellMeasure {
+  phase: "windup" | "wave" | "open" | "stunned";
+  age: number;
+  duration: number;
+  strikeId: number;
+  side: 1 | -1;
+  origin: V2;
+  yaw: number;
+  quietYaw: number;
+  quietHalf: number;
+  innerRadius: number;
+  outerRadius: number;
+  radius: number;
+  halfWidth: number;
+  clapper: V2 & { y: number };
+  weakRadius: number;
+}
+export interface ChargeAim extends V2 {
+  /** Actual ground top in world metres, no decorative bias. */ y: number;
+  yaw: number;
+  radius: number;
+}
 export interface GameState {
+  /** Only exists while a controllable, grounded heavy is charged. The exact center and
+   * radius are reused at release; never itself an event or damaging shape. */
+  chargeAim?: ChargeAim | null;
+  bell?: BellMeasure | null;
+  /** Local to this arena occurrence. Openings are not persistent story rewards. */
+  openedCovers?: string[];
   journey?: Journey;
   adds?: Pawn[];
   addCues?: CombatCue[];

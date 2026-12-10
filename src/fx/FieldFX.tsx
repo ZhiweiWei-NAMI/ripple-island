@@ -1,8 +1,13 @@
+import {clearReach,exposed} from '../game/player-reach';
+import {coverNib,inkCoverNib} from './cover-nib';
+import {a017Skin,witness,drawRobeWitness,type RobeWitness} from './a017-surface';
 import {useEffect,useMemo} from 'react';
 import {useFrame,useThree} from '@react-three/fiber';
+import {bellPaper} from './bell-paper';
+import {rollerPaper,rollerContact} from './roll-paper';
 import * as T from 'three';
 import {ARCHIPELAGO,groundHeight,signedLand} from '../islands/world';
-import {windCut,tideVeil,shellShock,splitMaterial,emberCounter,emberEcho,glideWake,liveShot,touchedWick} from './skill-ink';
+import {windCut,tideVeil,heldGuardLip,shellShock,splitMaterial,emberCounter,emberEcho,glideWake,liveShot,touchedWick} from './skill-ink';
 import {WORLD,FIELD,RULE, type CombatCue,type Feedback,type Runtime,type SceneProps} from '../game/contract';
 
 /* A ground gauge is a shader on the actual XZ island, not a screen-space light.
@@ -53,7 +58,7 @@ function pieces(low:boolean){const cap=low?28:56,g=pieceGeo();const mat=new T.Me
  return {mesh,emit,frame,setLow(yes:boolean){const next=yes?Math.min(28,cap):cap;if(next!==limit){limit=next;for(let i=limit;i<cap;i++)particles[i].live=false}},clear(){for(const b of particles)b.live=false;mesh.count=0;cursor=0},dispose(){g.dispose();mat.dispose();mesh.dispose()}};
 }
 const rng=(id:number)=>()=>{id^=id<<13;id^=id>>>17;id^=id<<5;return(id>>>0)/4294967296};
-type Trail={tick:number;h:T.Vector3;tip:T.Vector3};type Mark={e:Feedback,t:number};
+type Trail={tick:number;h:T.Vector3;tip:T.Vector3};type Mark={e:Feedback,t:number,robe?:RobeWitness};
 function cameraAxes(cam:T.Camera){const X=V(1,0,0).applyQuaternion(cam.quaternion),Y=V(0,1,0).applyQuaternion(cam.quaternion),N=V(0,0,1).applyQuaternion(cam.quaternion);return {X,Y,N}}
 function ribbon(batch:Batch,history:Trail[],tick:number,low:boolean){if(history.length<2)return;const maxAge=low?4:5.1;const keep=history.filter(q=>tick-q.tick<=maxAge&&q.tick<=tick);if(keep.length<2)return;let length=0;for(let i=1;i<keep.length;i++)length+=keep[i].tip.distanceTo(keep[i-1].tip);if(length<.094)return;const power=cl((length-.065)/.64);
  for(let i=1;i<keep.length;i++){const a=keep[i-1],b=keep[i];if(a.tip.distanceTo(b.tip)>.97||b.tick-a.tick>3)continue;let k0=cl(1-(tick-a.tick)/maxAge),k1=cl(1-(tick-b.tick)/maxAge);const rail=(s:Trail,k:number,width:number)=>{const D=V().subVectors(s.h,s.tip).normalize(),w=(.013+.075*Math.sin(Math.PI*.80*k))*power;return s.tip.clone().addScaledVector(D,.028+w*width)};
@@ -61,6 +66,14 @@ function ribbon(batch:Batch,history:Trail[],tick:number,low:boolean){if(history.
  batch.quad(outerA,rail(a,k0,.22),rail(b,k1,.22),outerB,'#fff8e5',.8*sm(k0),.97*sm(k1));
  batch.quad(innerA,rail(a,k0,1.14),rail(b,k1,1.14),innerB,'#526363',.43*sm(k0),.60*sm(k1));
  if(!low&&i<keep.length-1&&k0<.65&&power>.42){batch.quad(rail(a,k0,1.67),rail(a,k0,1.86),rail(b,k1,1.86),rail(b,k1,1.67),'#d5dcca',.28*sm(k0),.37*sm(k1))}}
+}
+// Small camera-facing ink numerals stay over the one victim whose HP actually fell.
+// This uses the existing depth-tested triangle batch; no DOM label, sprite/font or extra draw.
+const nibDigits:Record<string,number[][]>={'-':[[.05,.48],[.59,.48]],'0':[[.51,1],[.14,.97],[.03,.72],[.07,.16],[.23,.02],[.51,.12],[.61,.35],[.60,.78],[.51,1]],'1':[[.07,.73],[.35,.98],[.31,.05]],'2':[[.02,.77],[.17,.97],[.46,.98],[.61,.77],[.55,.57],[.05,.08],[.59,.09]],'3':[[.04,.88],[.30,.99],[.55,.89],[.59,.69],[.28,.52],[.53,.44],[.60,.23],[.44,.06],[.13,.04],[.01,.13]],'4':[[.47,.02],[.53,.98],[.04,.36],[.65,.37]],'5':[[.57,.97],[.11,.95],[.06,.52],[.34,.58],[.54,.47],[.58,.26],[.44,.07],[.18,.02],[.02,.13]],'6':[[.52,.95],[.33,.99],[.11,.78],[.04,.40],[.12,.12],[.33,.02],[.55,.14],[.59,.36],[.45,.53],[.19,.54],[.05,.4]],'7':[[.03,.94],[.62,.95],[.21,.02]],'8':[[.30,.53],[.08,.69],[.09,.87],[.25,.98],[.48,.94],[.57,.77],[.44,.60],[.28,.53],[.07,.39],[.04,.21],[.18,.04],[.42,.04],[.57,.19],[.52,.39],[.30,.53]],'9':[[.12,.06],[.34,.03],[.56,.25],[.59,.67],[.51,.88],[.34,.99],[.12,.91],[.04,.70],[.15,.53],[.39,.51],[.57,.65]]};
+function landedInk(b:Batch,e:Feedback,age:number,target:{x:number,y:number,z:number,look?:string},axes:ReturnType<typeof cameraAxes>){
+ if(!e.fieldCutDamage||age<0||age>=36)return;const {X,Y,N}=axes,k=.245,alpha=Math.min(1,(36-age)/9),d='-'+e.fieldCutDamage;
+ const origin=V(target.x,target.y+(target.look==='moss-roller'?1.06:1.15),target.z).addScaledVector(X,.13+.09*Math.min(1,age/11)).addScaledVector(Y,.07+.19*Math.min(1,age/22));
+ for(let j=0;j<d.length;j++){const g=nibDigits[d[j]];if(!g)continue;const v=(p:number[])=>origin.clone().addScaledVector(X,(.78*j+p[0])*k).addScaledVector(Y,k*p[1]);for(let n=1;n<g.length;n++){const a=v(g[n-1]),z=v(g[n]);beam(b,a,z,.058,'#524332',alpha,N);beam(b,a.clone().addScaledVector(N,.003),z.clone().addScaledVector(N,.003),.028,'#fff4c5',alpha,N);}}
 }
 function contact(batch:Batch,m:Mark,now:number,cam:T.Camera){const age=now-m.t;if(age<0||age>19)return;const e=m.e,k=e.kind,P=V(e.x,e.y,e.z),{X,Y,N}=cameraAxes(cam);const inward=e.source==='hero'&&e.target==='boss'&&(k==='hit'||k==='interrupt')?-1:1;const worldDir=V(inward*e.nx,0,inward*e.nz),forward=X.clone().multiplyScalar(worldDir.dot(X)).addScaledVector(Y,worldDir.dot(Y));if(forward.lengthSq()<.003)forward.copy(X);forward.normalize();const up=V().crossVectors(N,forward).normalize();// The geometric hit is a contact on a game collider, not the visible front of a
  // paper figure. Bias only along the camera ray to stop a coat/lamp hiding the
@@ -94,35 +107,54 @@ function contact(batch:Batch,m:Mark,now:number,cam:T.Camera){const age=now-m.t;i
   // A contact ripple at the enemy's real landing, never a replacement hitbox or a false danger ring.
   if(age>8)return;const f=(1-age/9)*.60;for(let i=0;i<3;i++){const a=.35+i*2.1,r=.1+.032*age;const p0=V(P.x+Math.cos(a)*r,.031,P.z+Math.sin(a)*r),p1=V(P.x+Math.cos(a+.36)*r,.031,P.z+Math.sin(a+.36)*r);beam(batch,p0,p1,.032,'#827b5f',f,V(0,1,0));}}
 }
-function createSystem(deviceLow:boolean){let low=deviceLow;const group=new T.Group();group.name='Moss.Typed.FieldFX';const floor=floorGauge(),otherFloor=floorGauge(), ink=batch(low?2400:4100), bits=pieces(low);otherFloor.mesh.name='fx.second-foe-commitment';group.add(floor.mesh,otherFloor.mesh,bits.mesh,ink.mesh);
+function createSystem(deviceLow:boolean){let low=deviceLow;const group=new T.Group();group.name='Moss.Typed.FieldFX';const floor=floorGauge(),otherFloor=floorGauge(), ink=batch(low?2400:4100), bits=pieces(low),bronze=bellPaper(floor.mesh),roller=rollerPaper(floor.mesh);otherFloor.mesh.name='fx.second-foe-commitment';group.add(floor.mesh,otherFloor.mesh,bronze.mesh,roller.mesh,bits.mesh,ink.mesh);
+ let heldCatch:Feedback|null=null,heldAction=-1;let palms:(T.Object3D|null)[]=[null,null];
  let lastId=-1,epoch=-999,lastTick=-1,prevAction=-1,bitRake=-99;let marks:Mark[]=[],hist:Trail[]=[];let ht:T.Object3D|null=null,tp:T.Object3D|null=null,wick:T.Object3D|null=null;let wake:{p:T.Vector3,t:number}[]=[];let glideSamples:T.Vector3[]=[],glideRails:T.Vector3[][]=[[],[]],hem:(T.Object3D|null)[]=[null,null],nextGlide=-1,nextFlake=-1,glideSequence=0;
  function scatter(e:Feedback,count:number,paper:'cut'|'hit'|'shell'|'fold'|'ground'|'glide'|'wind'|'shatter'|'ember'){
   const r=rng(((e.id+17)*1640531513|0)||1),Y=e.y;const pal=paper==='shell'?['#9ab5af','#c1d1bf','#719696']:paper==='cut'?['#d0d3b6','#b8c3ab']:paper==='glide'?['#7b9e70','#b8cec3','#a097a7','#b9745f','#d6b675']:paper==='wind'?['#92bfb5','#c6d7b8','#a4ccbd']:paper==='shatter'?['#9b869e','#cbc0b7','#715c79','#a7a59a']:paper==='ember'?['#b66551','#d7926a','#896758']:paper==='ground'?['#8c866c','#a99e7f','#b1a48a']:['#ddbe85','#b59868','#c4bd87','#858d69'];
   const inside=e.source==='hero'&&e.target==='boss'&&(e.kind==='hit'||e.kind==='interrupt');const base=Math.atan2(e.nx,e.nz)+((paper==='shell'||inside)?Math.PI:0);
   for(let i=0;i<count;i++){const a=base+(r()-.5)*(paper==='ground'?5.5:paper==='fold'?2.45:1.58),v=paper==='cut'?.25+.34*r():paper==='glide'?.36+.54*r():.48+1.15*r(),size=paper==='cut'?.045+.04*r():paper==='fold'?.10+.085*r():paper==='shell'?.038+.044*r():paper==='ground'?.065+.08*r():.062+.064*r();bits.emit({t:e.tick,life:paper==='cut'?.155+.07*r():paper==='glide'?.90+.18*r():paper==='shell'?.21+.05*r():paper==='fold'?.55+.16*r():.42+.14*r(),x:e.x,y:Math.max(.03,Y),z:e.z,vx:Math.sin(a)*v,vy:paper==='cut'?.06+.24*r():paper==='glide'?.25+.64*r():paper==='shell'?.33+.5*r():.75+1.35*r(),vz:Math.cos(a)*v,size,thin:paper==='shell'||paper==='cut',roll:r()*6,pitch:r()*3,spin:(r()-.5)*10,color:pal[(i+(paper==='glide'?Math.abs(e.variant)%pal.length:0))%pal.length]})}}
  function update(runtime:Runtime,scene:T.Scene,camera:T.Camera){const s=runtime.state,t=s.tick;low=deviceLow||runtime.quality==='low';bits.setLow(low);
-  if(epoch!==s.epoch||t<lastTick){epoch=s.epoch;lastTick=-1;lastId=-1;marks=[];hist=[];prevAction=-1;bits.clear();ht=tp=wick=null;wake=[];bitRake=-99;glideSamples=[];glideRails=[[],[]];hem=[null,null];glideSequence=0;nextGlide=nextFlake=-1}
+  if(epoch!==s.epoch||t<lastTick){epoch=s.epoch;lastTick=-1;lastId=-1;marks=[];hist=[];prevAction=-1;bits.clear();ht=tp=wick=null;wake=[];bitRake=-99;glideSamples=[];glideRails=[[],[]];hem=[null,null];glideSequence=0;nextGlide=nextFlake=-1;heldCatch=null;heldAction=-1;palms=[null,null]}
   group.visible=s.playing;if(!s.playing)return;const newTick=t!==lastTick;
-  if(newTick){for(const e of s.events){if(e.epoch!==epoch||e.id<=lastId)continue;lastId=e.id;const age=t-e.tick;if(age>27||age<0)continue;if(e.kind==='hurt'&&s.events.some(q=>q.kind==='interrupt'&&q.epoch===e.epoch&&q.tick===e.tick&&q.source===e.source&&q.target===e.target))continue;
-    if(e.kind==='hit'||e.kind==='hurt'||e.kind==='parry'||e.kind==='block'||e.kind==='interrupt'||e.kind==='slam'){
+  if(newTick){for(const e of s.events){if(e.epoch!==epoch||e.id<=lastId)continue;lastId=e.id;const age=t-e.tick;if(age>(e.fieldCutDamage?35:27)||age<0)continue;if(e.kind==='hurt'&&s.events.some(q=>q.kind==='interrupt'&&q.epoch===e.epoch&&q.tick===e.tick&&q.source===e.source&&q.target===e.target))continue;
+    if(e.kind==='break'&&e.target==='world'&&e.targetId&&s.events.some(v=>v.tick===e.tick&&v.kind==='cover-crash'&&v.sourceId===e.targetId))continue;
+    const robe=a017Skin(scene,e);if(robe){
+      // Use only the actually presented pose at the hit tick. A delayed callback must not
+      // turn a later pass of the blade into proof of an earlier impact.
+      const seen=t===e.tick?witness(robe,e,scene.getObjectByName('moss.hero.knife.hilt'),scene.getObjectByName('moss.hero.knife.tip')):null;
+      if(seen){marks.push({e:{...e},t:e.tick,robe:seen});if(marks.length>18)marks.shift()}continue;
+    }
+    if(e.kind==='blade-cover'){if(coverNib(e)){marks.push({e:{...e},t:e.tick});if(marks.length>22)marks.shift();}continue;}
+    if(e.kind==='cover-crash'&&e.source==='world'&&e.targetId==='moss-roller'){marks.push({e:{...e},t:e.tick});if(marks.length>22)marks.shift();continue;}
+    if((e.kind==='hurt'&&e.target==='hero')||(e.source==='hero'&&(e.kind==='parry'||e.kind==='tide-parry'||e.kind==='dodge')))heldCatch=null;
+    if(e.kind==='block'&&e.source==='hero'&&e.target==='boss'){
+      // In this contract SOURCE is the defender. Never collect a foe shell as the hero's block.
+      // A cluster of intercepted rounds is one loaded sheet, not four pastel hit stars.
+      heldCatch={...e};heldAction=s.hero.actionId;
+    }else if(e.kind==='hit'||e.kind==='hurt'||e.kind==='parry'||e.kind==='block'||e.kind==='interrupt'||e.kind==='slam'){
       marks.push({e:{...e},t:e.tick});if(marks.length>18)marks.shift();const kind=e.kind==='parry'||e.kind==='block'?'shell':e.kind==='interrupt'?'fold':e.kind==='slam'?'ground':'hit';scatter(e,kind==='shell'?(low?1:2):kind==='fold'?(low?3:6):kind==='ground'?(low?4:7):low?2:4,kind)}
     else if(e.kind==='wind-start'||e.kind==='wind-release'||e.kind==='reflect-contact'||e.kind==='wind-contact'||e.kind==='tide-parry'||e.kind==='reflect'||e.kind==='heavy-start'||e.kind==='heavy-impact'||e.kind==='break'||e.kind==='ember-start'||e.kind==='ember-contact'||e.kind==='glide-start'||e.kind==='glide-end'||e.kind==='updraft'){
       marks.push({e:{...e},t:e.tick});if(marks.length>22)marks.shift();
       const k=e.kind;if(k==='wind-contact')scatter(e,low?2:4,'wind');else if(k==='reflect-contact')scatter(e,low?2:3,'shell');else if(k==='break')scatter(e,low?4:6,'shatter');
       else if(k==='ember-contact')scatter(e,low?1:3,'ember');else if(k==='heavy-impact')scatter(e,low?2:4,'ground');else if(k==='glide-start'||k==='glide-end')scatter(e,low?2:3,'glide');
     }
-  }marks=marks.filter(m=>t-m.t<(m.e.kind==='heavy-start'?14:20));}
+  }marks=marks.filter(m=>t-m.t<(m.e.fieldCutDamage?36:m.e.kind==='heavy-start'?14:20));}
   const boss=s.boss,active=boss?.phase==='active',extra=s.adds?.[0];
   function realTell(gauge:ReturnType<typeof floorGauge>,foe:typeof boss,cue:CombatCue|null){
    // Never revive a canceled tell from old render history. The optional secondary
    // is physically independent: guard, roller, pincer, or ranged release can have
    // completely different live windows, even in the same captured scene.
-   if(!foe||!cue||s.mode!=='arena'||foe.hp<=0||foe.phase!=='windup'&&foe.phase!=='active'){gauge.draw(null,false,20);return null;}
+   if(!foe||!cue||cue.lane||s.mode!=='arena'||foe.hp<=0||foe.phase!=='windup'&&foe.phase!=='active'){gauge.draw(null,false,20);return null;}
    const first=cue.activeFirst??(cue.kind==='slam'?RULE.slamImpact:RULE.sweepFirst),last=cue.activeLast??(cue.kind==='slam'?RULE.slamImpact:RULE.sweepLast),action=foe.phase==='active',tt=foe.phaseT;
    if(action&&tt>last){gauge.draw(null,false,20);return null;}const hot=action&&tt>=first&&tt<=last,yd=cue.sweepDirection;
    const ray=hot&&cue.kind==='sweep'&&yd!==undefined&&last>first?yd*(2*cl((tt-first)/(last-first))-1)*cue.halfAngle:20;
    gauge.draw(cue,hot,ray);return cue;
   }
+  bronze.draw(s.mode==='arena'&&boss?.id==='great-bell'&&boss.hp>0?s.bell:null);
+  const lane=s.addCues?.[0];const rc=extra?.id==='moss-roller'&&extra.hp>0&&s.mode==='arena'&&lane?.lane&&
+    (extra.phase==='windup'||extra.phase==='active'&&extra.phaseT>=(lane.activeFirst??0)&&extra.phaseT<=(lane.activeLast??extra.phaseDuration))?lane:null;
+  roller.draw(rc?.lane,extra?.phase==='active',rc?.yaw,rc?.progress);
   const mq=realTell(floor,boss,s.cue),eq=realTell(otherFloor,extra??null,s.addCues?.[0]??null);
   const p=s.hero;if(!ht||!tp){ht=scene.getObjectByName('moss.hero.knife.hilt')||null;tp=scene.getObjectByName('moss.hero.knife.tip')||null}
   if(newTick){if(boss&&active&&mq?.kind==='sweep'&&mq.sweepDirection!==undefined&&boss.phaseT>=(mq.activeFirst??RULE.sweepFirst)&&boss.phaseT<=(mq.activeLast??RULE.sweepLast)){wick=wick||(boss.id?scene.getObjectByName('moss.foe.'+boss.id+'.strike'):scene.getObjectByName('moss.warden.lamp.wick'))||null;if(wick){const pos=wick.getWorldPosition(V());if(wake.length&&pos.distanceTo(wake[wake.length-1].p)>1.45)wake=[];wake.push({p:pos,t})}}else wake=[];wake=wake.filter(v=>t-v.t<4);if(prevAction!==p.actionId){hist=[];prevAction=p.actionId}const at=p.progress*RULE.heroAttack;if(p.phase==='attack'&&at>=4.5&&at<=14.5&&ht&&tp){const h=ht.getWorldPosition(V()),tip=tp.getWorldPosition(V());if(h.distanceTo(tip)>.11&&h.distanceTo(tip)<2.4){const prev=hist[hist.length-1];if(prev&&prev.tip.distanceTo(tip)>1.2)hist=[];hist.push({tick:t,h,tip});if(hist.length>7)hist.shift();if(at>=7&&at<10&&t-bitRake>9&&prev&&tip.distanceTo(prev.tip)>.095){bitRake=t;scatter({id:p.actionId*11+t,tick:t,epoch,kind:'swing',source:'hero',target:null,x:tip.x,y:tip.y,z:tip.z,nx:Math.sin(p.attackYaw),nz:Math.cos(p.attackYaw),variant:p.variant},1,'cut')}}}
@@ -145,9 +177,19 @@ function createSystem(deviceLow:boolean){let low=deviceLow;const group=new T.Gro
   glint(boss,mq);glint(extra??null,eq);
   if(j)for(const shot of j.projectiles)if(shot.ttl>0)liveShot(ink,shot,axes.X,axes.Y,axes.N,low,crowded);
   const floorProbe=j?.region==='land'?(x:number,z:number)=>{const at={x,z};return signedLand(ARCHIPELAGO[j.island],at)<=.015?groundHeight(j.island,at):null}:undefined;
+  // GP02: two pencil cuts bracket the true prospective landing center during a held
+  // charge. No radius/filled promise, emitter, attack-side guess, or damage event.
+  const aim=s.chargeAim;if(aim&&p.phase==='charge'&&p.grounded&&p.hp>0){
+   const f=V(Math.sin(aim.yaw),0,Math.cos(aim.yaw)),lat=V(f.z,0,-f.x),at=V(aim.x,aim.y+.034,aim.z);
+   for(const sg of [-1,1]){const a=at.clone().addScaledVector(lat,sg*.198).addScaledVector(f,-.114),b=at.clone().addScaledVector(lat,sg*.105).addScaledVector(f,.015);
+    if(floorProbe){const aY=floorProbe(a.x,a.z),bY=floorProbe(b.x,b.z);if(aY===null||bY===null)continue;a.y=aY+.034;b.y=bY+.034;}
+    beam(ink,a,b,.058,'#556961',.90,V(0,1,0));beam(ink,a,b,.022,'#bdccab',.95,V(0,1,0));}}
   for(const m of marks){const e=m.e,k=e.kind,age=t-e.tick,pt=V(e.x,e.y,e.z),yaw=Math.atan2(e.nx,e.nz),r=e.radius??0;
-   if(k==='wind-start'){if(age>=0&&age<7&&ht&&tp&&p.phase==='attack'){const h=ht.getWorldPosition(V()),tip=tp.getWorldPosition(V()),a=h.clone().lerp(tip,.41),b=h.clone().lerp(tip,.72);beam(ink,a,b,.029,'#8bb7ae',(.24+.50*age/7),axes.N);}}
-   else if(k==='wind-release'){const reach=e.distance??r,half=e.halfAngle??0;if(reach>0&&half>0)windCut(ink,pt,yaw,reach,half,age,low);}
+   const occult=e.skillCoverMask??0,atFloor=occult?(x:number,z:number)=>exposed(e,{x,z},occult)?0:null:floorProbe;
+   if(e.fieldCutDamage){const target=s.boss?.id===e.targetId?s.boss:s.adds?.find(foe=>foe.id===e.targetId);if(target)landedInk(ink,e,age,target,axes);}
+   if(m.robe)drawRobeWitness(ink,m.robe,age);else if(k==='blade-cover')inkCoverNib(ink,e,age);else if(k==='cover-crash')rollerContact(ink,e,age,s.events.some(v=>v.kind==='break'&&v.tick===e.tick&&v.targetId===e.sourceId),low);
+   else if(k==='wind-start'){if(age>=0&&age<7&&ht&&tp&&p.phase==='attack'){const h=ht.getWorldPosition(V()),tip=tp.getWorldPosition(V()),a=h.clone().lerp(tip,.41),b=h.clone().lerp(tip,.72);beam(ink,a,b,.029,'#8bb7ae',(.24+.50*age/7),axes.N);}}
+   else if(k==='wind-release'){const reach=e.distance??r,half=e.halfAngle??0;if(reach>0&&half>0)windCut(ink,pt,yaw,reach,half,age,low,occult?(a,d)=>clearReach(e,Math.sin(a),Math.cos(a),d,occult)>=d-.00001:undefined);}
    else if(k==='wind-contact'){const d=V(e.nx,0,e.nz).normalize(),z=pt.clone().addScaledVector(d,.15);z.y+=.08;
     if(age<=7){const f=1-sm(age/7);beam(ink,pt,z,.042,'#80b8ad',f,axes.N);}}
    else if(k==='tide-parry'){const projectile=s.events.some(x=>x.tick===e.tick&&x.kind==='reflect'&&Math.abs(x.x-e.x)<.001&&Math.abs(x.z-e.z)<.001);
@@ -158,18 +200,29 @@ function createSystem(deviceLow:boolean){let low=deviceLow;const group=new T.Gro
    else if(k==='reflect-contact'){if(age<=10){const f=1-sm((age-2)/8),o=pt.clone().addScaledVector(axes.N,.23);for(const sg of [-1,1]){const r=.088+.017*age,ca=o.clone().addScaledVector(axes.Y,sg*r),a=ca.clone().addScaledVector(axes.X,-.13),b=ca.clone().addScaledVector(axes.Y,sg*.06),c=ca.clone().addScaledVector(axes.X,.112);beam(ink,a,b,.037,'#b7d8c3',f,axes.N);beam(ink,b,c,.028,'#729a9b',f,axes.N);}}}
    else if(k==='reflect'){if(age<=9){const d=V(e.nx,0,e.nz).normalize(),a=pt.clone().addScaledVector(d,.16),b=pt.clone().addScaledVector(d,.43);beam(ink,a,b,.048,'#a2cabc',1-sm(age/9),axes.N);}}
    else if(k==='heavy-start'){if(age<13&&r>0&&p.phase==='attack'&&!s.events.some(v=>v.tick>e.tick&&v.kind==='interrupt'&&v.target==='hero')){const f=.35+.30*age/13;for(let i=0;i<8;i++){const an=i*Math.PI/4,a=V(pt.x+Math.sin(an)*r,pt.y+.037,pt.z+Math.cos(an)*r),b=V(pt.x+Math.sin(an+.23)*r,pt.y+.037,pt.z+Math.cos(an+.23)*r);if(floorProbe){const ya=floorProbe(a.x,a.z),yb=floorProbe(b.x,b.z);if(ya===null||yb===null)continue;a.y=ya+.044;b.y=yb+.044;}beam(ink,a,b,.038,'#b3a5b8',f,V(0,1,0));}}}
-   else if(k==='heavy-impact'){if(r>0)shellShock(ink,pt,r,age,low,floorProbe);}
+   else if(k==='heavy-impact'){if(r>0)shellShock(ink,pt,r,age,low,atFloor);}
    else if(k==='break'){const d=V(e.nx,0,e.nz),forward=axes.X.clone().multiplyScalar(d.dot(axes.X)).addScaledVector(axes.Y,d.dot(axes.Y));if(forward.lengthSq()<.001)forward.copy(axes.X);forward.normalize();splitMaterial(ink,pt,forward,V().crossVectors(axes.N,forward).normalize(),axes.N,age);}
-   else if(k==='ember-start'){if(r>0)emberEcho(ink,pt,r,age,low,floorProbe);}
+   else if(k==='ember-start'){if(r>0)emberEcho(ink,pt,r,age,low,atFloor);}
    else if(k==='ember-contact'){touchedWick(ink,pt,axes.X,axes.Y,axes.N,age);}
    else if(k==='updraft'&&j?.gliding){if(age<=16){const f=1-sm((age-4)/12);for(const side of [-1,1]){const y=.03+age*.026,a=pt.clone().addScaledVector(axes.X,.30*side),z=pt.clone().addScaledVector(axes.X,.20*side);a.y+=y;z.y+=y+.25;beam(ink,a,z,.019,'#c9d6bd',f*.76,axes.N);}}}
    else if(k==='glide-end'){if(age<=8){const f=1-sm(age/8),side=V(Math.cos(yaw),0,-Math.sin(yaw));for(const n of [-1,1]){const a=pt.clone().addScaledVector(side,n*.12),b=pt.clone().addScaledVector(side,n*(.16+.023*age));a.y+=.031;b.y+=.031;beam(ink,a,b,.025,'#b5b99e',f*.8,V(0,1,0));}}}
    else contact(ink,m,t,camera);}
-  if(j?.skills.includes('tide')&&p.phase==='guard')tideVeil(ink,p,p.yaw,cl((p.phaseT+1)/4),low);
+  if(j?.skills.includes('tide')&&p.phase==='guard'){
+   // The foot-height pressure lip is exclusively a landed low bronze wave on a HELD
+   // shield. Timed return, idle guard without contact, shell and body injury don't qualify.
+   const m=heldCatch,age=m?t-m.tick:100;
+   const load=m&&p.actionId===heldAction&&s.bell&&m.kind==='block'&&m.source==='hero'&&m.targetId==='great-bell'&&age>=0&&age<10&&m.y-p.y>=.14&&m.y-p.y<=.49?{point:m,age}:undefined;
+   tideVeil(ink,p,p.yaw,cl((p.phaseT+1)/4),low,load);
+  }
+  if((p.phase==='guard'||heldCatch&&t-heldCatch.tick<=13&&['idle','walk'].includes(p.phase))&&p.hp>0){
+   palms[0]=palms[0]||scene.getObjectByName('moss.hero.palm.L')||null;palms[1]=palms[1]||scene.getObjectByName('moss.hero.palm.R')||null;
+   const age=heldCatch&&p.actionId===heldAction&&t-heldCatch.tick<=13?t-heldCatch.tick:-1;
+   heldGuardLip(ink,p,p.yaw,palms.map(n=>n?n.getWorldPosition(V()):null),axes.N,age,age<0?{x:p.x,y:p.y+.77,z:p.z}:heldCatch!);
+  }
   if(j?.skills.includes('ember')&&j.ember>0&&j.travel==='foot'&&p.hp>0){const o=V(p.x,p.y+1.69,p.z);emberCounter(ink,o,axes.X,axes.Y,j.ember,t);}
   if(j?.gliding)glideWake(ink,glideRails,axes.N);
   ribbon(ink,hist,t,low);if(wake.length>1){const n=axes.N;for(let k=1;k<wake.length;k++){const a=wake[k-1],b=wake[k];if(a.p.distanceTo(b.p)>.02){beam(ink,a.p,b.p,.035,'#a77841',.38*(k/wake.length),n);beam(ink,a.p,b.p,.015,'#f2c279',.79*(k/wake.length),n)}}}ink.end();lastTick=t;
  }
- return{group,update,dispose(){floor.dispose();otherFloor.dispose();ink.dispose();bits.dispose();group.clear()}};
+ return{group,update,dispose(){roller.dispose();bronze.dispose();floor.dispose();otherFloor.dispose();ink.dispose();bits.dispose();group.clear()}};
 }
 export function FieldFX({runtime}:SceneProps){const {gl,scene,camera}=useThree();const low=useMemo(()=>{const coarse=typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches;return coarse||gl.capabilities.maxTextures<12||gl.domElement.clientWidth<700},[gl]);const system=useMemo(()=>createSystem(low),[low]);useFrame(()=>system.update(runtime,scene,camera),0);useEffect(()=>()=>{system.dispose()},[system]);return <primitive object={system.group} dispose={null}/>}

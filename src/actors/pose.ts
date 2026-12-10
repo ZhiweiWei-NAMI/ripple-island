@@ -1,7 +1,9 @@
+import {PLAYER_REACH} from '../game/player-reach.ts';
+import {fieldGrip,fieldPitch} from '../game/moss-field-cut.ts';
 import * as T from 'three';
 import type {Pawn,GameState} from '../game/contract';
-import {PaperRig,P,p3,v3} from './PaperRig';
-import {HERO_SCALE} from './courier';import {WARDEN_SCALE} from './warden';
+import {PaperRig,type P,p3,v3} from './PaperRig.ts';
+import {ChildContact} from './courierChildContact.ts';import {HERO_SCALE} from './courier.ts';import {WARDEN_SCALE} from './warden.ts';
 const Y=new T.Vector3(0,1,0),X=new T.Vector3(1,0,0),ONE=new T.Vector3(0,0,1),TAU=Math.PI*2,RAD=Math.PI/180;
 const cl=(x:number,l=0,h=1)=>Math.min(h,Math.max(l,x)),sm=(x:number)=>{x=cl(x);return x*x*(3-2*x)},le=(a:number,b:number,t:number)=>a+(b-a)*t;
 const mod=(p:number,n=1)=>((p%n)+n)%n,angle=(a:number,b:number)=>mod(b-a+Math.PI,TAU)-Math.PI;
@@ -32,15 +34,21 @@ const sides=['L','R'] as const;type Side=typeof sides[number];const sgn=(s:Side)
 const center=(s:Side)=>new T.Vector3(sgn(s)*.15,.008,.045);
 type Foot={p:T.Vector3;start:T.Vector3;goal:T.Vector3;mode:'plant'|'swing'|'settle';yaw:number;lift:number;pitch:number;u0:number;age:number;initialLift:number;heel:boolean;serial:number};
 export class CourierPose{
- private ft:Record<Side,Foot>={} as Record<Side,Foot>;private epoch=-1;private tick=-1;private x=0;private z=0;private yaw=0;private phase=0;private speed=0;private walking=false;private prev='idle';private born=0;private hipBase:T.Vector3;private rollBase:T.Vector3;private lockedYaw=0;private bank=0;private heldEvent=-1;private heldYaw=0;private sitting=0;private suspension=0;private airborne=false;private airMix=0;private travel:'ground'|'helm'|'glide'='ground';private bladeRest:T.Vector3;private helm=0;private kite=0;private guardKick=0;private guardEvent=-1;
- constructor(public r:PaperRig){this.hipBase=base(r,'hips');this.rollBase=base(r,'roll');this.bladeRest=base(r,'blade');r.world.scale.setScalar(HERO_SCALE)}
+ private ft:Record<Side,Foot>={} as Record<Side,Foot>;private epoch=-1;private tick=-1;private x=0;private z=0;private yaw=0;private phase=0;private speed=0;private walking=false;private prev='idle';private born=0;private hipBase:T.Vector3;private rollBase:T.Vector3;private lockedYaw=0;private bank=0;private heldEvent=-1;private heldYaw=0;private sitting=0;private suspension=0;private airborne=false;private airMix=0;private travel:'ground'|'helm'|'glide'='ground';private bladeRest:T.Vector3;private helm=0;private kite=0;private guardContact=-1000;private guardAction=-1;private guardEvent=-1;
+ private child:ChildContact|null;
+ constructor(public r:PaperRig){this.child=ChildContact.for(r);this.hipBase=base(r,'hips');this.rollBase=base(r,'roll');this.bladeRest=base(r,'blade');r.world.scale.setScalar(HERO_SCALE)}
  private neutral(a:Pawn,s:Side,yaw=this.yaw){const p=center(s).multiplyScalar(HERO_SCALE);p.z+=.085*this.sitting;return p.applyAxisAngle(Y,yaw).add(new T.Vector3(a.x,a.y-HERO_SCALE*.008,a.z))}
  private init(a:Pawn,S:GameState){
-  this.x=a.x;this.z=a.z;this.epoch=S.epoch;this.yaw=a.yaw;this.phase=.02;this.walking=false;this.speed=0;this.prev='idle';this.tick=-1;this.bank=0;this.heldEvent=-1;this.sitting=0;this.suspension=this.airMix=this.helm=this.kite=0;this.airborne=false;this.travel='ground';this.guardKick=0;this.guardEvent=-1;
+  this.x=a.x;this.z=a.z;this.epoch=S.epoch;this.yaw=a.yaw;this.phase=.02;this.walking=false;this.speed=0;this.prev='idle';this.tick=-1;this.bank=0;this.heldEvent=-1;this.sitting=0;this.suspension=this.airMix=this.helm=this.kite=0;this.airborne=false;this.travel='ground';this.guardContact=-1000;this.guardAction=-1;this.guardEvent=-1;
   for(const s of sides){const p=this.neutral(a,s);this.ft[s]={p,start:p.clone(),goal:p.clone(),mode:'plant',yaw:this.yaw,lift:0,pitch:0,u0:0,age:0,initialLift:0,heel:false,serial:0}}
  }
- private tickFeet(a:Pawn,dt:number,distance:number,moving:boolean){
-  const sc=HERO_SCALE,stride=1.04+.28*cl((this.speed-1.3)/3.1),stance=.39-.077*cl((this.speed-1.7)/2.8),ph0=this.phase; 
+ private tickFeet(a:Pawn,dt:number,distance:number,moving:boolean,journeyStep=false){
+  // A free walk transfers weight heel–sole–toe. Only the fast run receives a genuine flight interval.
+  // Distance drives the feet, including the run key's acceleration and short analogue steps; do not advance on blocked motion.
+  const sc=HERO_SCALE,run=sm((this.speed-3.22)/1.17),pace=cl(this.speed/3.08),
+   corner=journeyStep?sm((Math.abs(this.bank)-.10)/.59):0,
+   stride=journeyStep?(1.00+.20*pace+.34*run)*(1-.30*corner):1.04+.28*cl((this.speed-1.3)/3.1),
+   stance=journeyStep?.525-.160*run:.39-.077*cl((this.speed-1.7)/2.8),ph0=this.phase; 
   const ex=a.vx,ez=a.vz,ve=Math.hypot(ex,ez),dir=ve>.05?new T.Vector3(ex/ve,0,ez/ve):ONE.clone().applyAxisAngle(Y,this.yaw);
   if(moving){
    if(!this.walking){
@@ -48,24 +56,39 @@ export class CourierPose{
     // Retain the boot nearest a forward plant; never force a leg jump on a restart.
     this.phase=mod(score('L')>=score('R')?.05:.55);
    }
-   this.phase+=distance/stride;
+   let advance=distance/stride;
+   // A tight about-face needs a short catch step, not a locked old foot the legs can no longer reach.
+   // Forecast the remaining travel of that planted leg and bring the opposite swing down in time.
+   if(journeyStep&&run<.14){for(const side of sides){const support=this.ft[side],otherSide=side==='L'?'R':'L',swing=this.ft[otherSide];if(support.mode!=='plant'||swing.mode!=='swing')continue;
+    const q=this.neutral(a,side),dx=q.x-support.p.x,dz=q.z-support.p.z,radius=Math.hypot(dx,dz),u=mod(this.phase+(otherSide==='R'?.5:0));
+    const outward=(dx*dir.x+dz*dir.z)/Math.max(.001,radius),rate=Math.max(.06,outward)*distance+corner*.020*dt*60;
+    if(radius>.085&&(outward>.18||corner>.40))advance=Math.max(advance,Math.min(.175,Math.max(.008,1-u)*rate/Math.max(.030,.317-radius)));
+   }}
+   this.phase+=advance;
    for(const s of sides){
     const f=this.ft[s],p=mod(this.phase+(s==='R'?.5:0)),neutral=this.neutral(a,s),behind=Math.hypot(f.p.x-neutral.x,f.p.z-neutral.z);
     // Shorten a stance on a real reversal/ice slide before its leg reaches full extension. The boot pushes off physically;
     // the other foot takes load or both are genuinely in flight for part of a running stride. Never drag a locked sole.
-    const short=f.mode==='plant'&&behind>.285&&p>.027,wantSwing=p>stance||short||(f.mode==='swing'&&p>=f.u0);
+    const along=(f.p.x-neutral.x)*dir.x+(f.p.z-neutral.z)*dir.z;
+    const short=f.mode==='plant'&&(journeyStep?((along<-.36||behind>.415)&&p>.18):(behind>.285&&p>.027));
+    const other=this.ft[s==='L'?'R':'L'],otherPhase=mod(p+.5);
+    // In a walk the outgoing sole stays until the other one actually arrives; the rule also covers a sharp input reversal.
+    const waitForWeight=journeyStep&&run<.13&&f.mode==='plant'&&other.mode==='swing'&&otherPhase>=other.u0;
+    const wantSwing=!waitForWeight&&(p>stance||short||(f.mode==='swing'&&p>=f.u0));
     if(wantSwing){
      if(f.mode!=='swing'){f.mode='swing';f.start.copy(f.p);f.initialLift=f.lift;f.u0=cl(p-.006);f.goal.copy(f.p);f.age=0;f.serial++}
      f.age+=dt;const u=cl((p-f.u0)/(1-f.u0||1));
-     const goal=this.neutral(a,s,this.yaw).addScaledVector(dir,Math.max(0,(1-p)+stance*.5)*stride);
-     if(f.age<=dt*1.05)f.goal.copy(goal);else f.goal.lerp(goal,1-Math.exp(-dt*14));
-     f.p.lerpVectors(f.start,f.goal,sm(u));f.lift=le(f.initialLift,0,sm(u))+.15*sc*Math.sin(Math.PI*u)**1.4*(1+.33*cl(this.speed/4));
-     f.pitch=kc([[0,32],[.20,43],[.53,10],[.81,-13],[1,-10]],u);f.yaw=chase(f.yaw,this.yaw,dt*(7+4*u));f.heel=f.pitch<0;
+     const lead=journeyStep?Math.min(.285+.030*run,stance*stride*.49)*(1-.52*corner):stance*.5*stride;
+     const landingYaw=journeyStep&&ve>.10?this.yaw+angle(this.yaw,Math.atan2(ex,ez))*corner:this.yaw;
+     const goal=this.neutral(a,s,landingYaw).addScaledVector(dir,Math.max(0,(1-p)*stride+lead));
+     if(f.age<=dt*1.05)f.goal.copy(goal);else f.goal.lerp(goal,1-Math.exp(-dt*(journeyStep?25+55*corner:14)));
+     f.p.lerpVectors(f.start,f.goal,sm(u));f.lift=le(f.initialLift,0,sm(u))+(journeyStep?(.090+.059*run)*(1-.27*corner):.15*sc*(1+.33*cl(this.speed/4)))*Math.sin(Math.PI*u)**(journeyStep?1.16:1.4);
+     f.pitch=journeyStep?kc([[0,21+10*run],[.22,26+19*run],[.52,7+8*run],[.83,-9],[1,-7]],u):kc([[0,32],[.20,43],[.53,10],[.81,-13],[1,-10]],u);f.yaw=chase(f.yaw,landingYaw,dt*(7+4*u+12*corner));f.heel=f.pitch<0;
     }else{
      if(f.mode!=='plant'){f.mode='plant';if(f.age>.005){f.p.copy(f.goal);const dx=f.p.x-neutral.x,dz=f.p.z-neutral.z,rv=Math.hypot(dx,dz);
-       if(rv>.230){f.p.x=neutral.x+dx*.23/rv;f.p.z=neutral.z+dz*.23/rv}}
+       const cap=journeyStep?.315-.025*corner:.230;if(rv>cap){f.p.x=neutral.x+dx*cap/rv;f.p.z=neutral.z+dz*cap/rv}}
       f.lift=0;f.serial++}
-     f.pitch=kc([[0,-10],[.09,0],[stance*.58,0],[stance,34]],p);f.heel=p<.095;f.age=0;f.lift=0;
+     f.pitch=journeyStep?kc([[0,-7],[.085,0],[stance*.62,0],[stance,21+10*run]],p):kc([[0,-10],[.09,0],[stance*.58,0],[stance,34]],p);f.heel=p<(journeyStep?.085:.095);f.age=0;f.lift=0;
     }
    }
   }else{
@@ -91,9 +114,13 @@ export class CourierPose{
   r.world.position.set(a.x,a.y,a.z);r.world.rotation.y=this.yaw;r.world.visible=true;r.world.updateMatrixWorld(true);
   this.speed=le(this.speed,(v==='dodge'?0:a.speed)||0,1-Math.exp(-dt*18));
   if(a.hitFlash>0){for(let k=S.events.length-1;k>=0;k--){const e=S.events[k];if(e.target==='hero'&&e.kind==='hurt'){r.hitAt.value.set(e.x,e.y,e.z);break}}} 
+  // Block is emitted by the defender. A foe rejecting our blade is NOT a held-guard response.
+  // Read only the actual contact in this guard action; never replay an old pulse after release, parry or reload.
   if(S.events.length){const last=S.events[S.events.length-1].id;for(let k=S.events.length-1;k>=0;k--){const e=S.events[k];if(e.id<=this.guardEvent)break;
-   if(e.kind==='block'&&e.target==='hero'){this.guardKick=1;break}}this.guardEvent=last}
-  const load=this.guardKick;this.guardKick*=Math.exp(-dt*11.6);
+   if(e.epoch===S.epoch&&e.kind==='block'&&e.source==='hero'&&v==='guard'&&S.tick-e.tick<=a.phaseT){
+    this.guardContact=e.tick;this.guardAction=a.actionId;break}}this.guardEvent=last}
+  const guardAge=S.tick-this.guardContact;
+  const load=v==='guard'&&a.actionId===this.guardAction&&guardAge>=0&&guardAge<13?1-sm((guardAge-2)/10):0;
   let hitAge=a.progress||0;
   if(a.poseHold>0&&v==='attack'){
    const ev=S.events.slice().reverse().find(e=>e.epoch===S.epoch&&e.source==='hero'&&(e.kind==='hit'||e.kind==='interrupt')&&S.tick-e.tick<6);
@@ -115,7 +142,9 @@ export class CourierPose{
   this.airborne=inAir;
   if(helm){for(const s of sides){const g=sgn(s),f=this.ft[s];f.mode='plant';f.lift=0;f.pitch=0;f.heel=false;f.yaw=this.yaw;
     f.p.copy(this.neutral(a,s)).add(new T.Vector3(g*.064,0,g*.061).applyAxisAngle(Y,this.yaw))}this.walking=false}
-  else if(v!=='dodge'&&!inAir)this.tickFeet(a,dt,dist,walks);
+  else if(v!=='dodge'&&!inAir)this.tickFeet(a,dt,dist,walks,!!this.child&&!vehicle&&a.grounded&&sip===0&&seated<.0001&&(v==='walk'||v==='idle'));
+  // Ordinary ground travel alone. All authored guard, attack, drinking, roll, seat and vehicle poses keep their branch.
+  const free=!!this.child&&!vehicle&&!inAir&&a.grounded&&sip===0&&seated<.0001&&(v==='walk'||v==='idle');
   let ph=mod(this.phase),step=Math.cos(TAU*ph),wave=Math.sin(TAU*ph),amp=vehicle?0:cl(this.speed/2.28),br=Math.sin(t*2.85);
   const attack=v==='attack',heavy=attack&&a.phaseDuration===29,charging=v==='charge',guard=v==='guard',hurt=v==='hurt',dead=v==='dead',roll=v==='dodge',u=cl(hitAge),handed=a.variant?-1:1;
   const cut=attack?kc([[0,-.22],[.23,-1],[.33,-.1],[.49,1],[.64,.86],[1,0]],u)*handed:0;
@@ -132,12 +161,34 @@ export class CourierPose{
   // A side glance (~17 degrees at full profile), physical aperture, and separate cheek keep the true E/W distinct from the back.
   const glance=-Math.sign(Math.sin(this.yaw))*Math.abs(Math.sin(this.yaw))**3*(attack?6:18);
   rot(r,'head',-5-7*amp-4*Math.abs(Math.sin(this.yaw))+10*tuck-10*recoil+8*seated-9*this.kite,glance-14*cut+5*osc+5*sip,4*turn-5*tuck+.8*br-4*sip);
+  if(this.child&&sip>0){
+   // Advance the left shoulder as the hand crosses the chest, then turn the chin back to the cup. This is body-relative for every facing.
+   r.b.chest.rotateY(-32*sip*RAD);r.b.head.rotateY(34*sip*RAD);r.b.head.rotateX(18*sip*RAD);
+  }
   rot(r,'capeShoulder',-4-10*amp-8*tuck-10*seated-18*this.kite,3*osc-7*cut,3*turn);rot(r,'capeMid',-3-13*amp-8*tuck-11*seated-22*this.kite+4*Math.sin(4*Math.PI*ph-.7)*amp,5*Math.sin(TAU*ph-.6)*amp-9*cut-7*turn,3*wave*amp);
   rot(r,'capeTip',-2-6*amp+8*Math.sin(4*Math.PI*ph-1.3)*amp+2*br,5*Math.sin(TAU*ph-1.1)*amp-5*turn);for(const s of sides){
    const g=sgn(s);rot(r,'cape'+s,-3-4*amp+g*5*wave*amp+2*br,g*(1+3*amp)+3*turn,g*(1+4*amp));rot(r,'lapel'+s,2+amp*5,5*g+4*cut,g*(2+4*amp));
    rot(r,'arm'+s,(-8+g*(42*step+8*wave))*amp+(guard?-49+9*load:0)+(-68-9*g)*tuck+10*recoil,g*3*amp,g*(8+7*amp+8*tuck));
    rot(r,'elbow'+s,-13-amp*(29-g*13*step)-(guard?56+21*load:0)-59*tuck-18*recoil,3*g*amp,0);
    rot(r,'hand'+s,-3-4*amp-7*tuck,g*4*amp);
+  }
+  if(free){
+   const walk=sm(this.speed/2.65),run=sm((this.speed-3.22)/1.17),rotor=step+.12*wave,
+    trough=-Math.cos(4*Math.PI*(ph-.01)),pitch=1.4+2.2*run;
+   // Keep the pelvis over the load-bearing leg. Its highest point is mid-support, not heel strike.
+   // Subtle lateral transfer and opposite shoulder turn; the child's eyes follow the road rather than peeking sideways.
+   r.b.hips.position.copy(this.hipBase).add(new T.Vector3(.012*walk*wave,-.030-.039*walk-.014*run+(.008+.006*run)*walk*trough,.002));
+   rot(r,'hips',.8+1.2*run,4.8*walk*step,1.6*walk*wave);
+   rot(r,'spine',pitch,-4.6*walk*step,.85*walk*wave-1.15*turn);
+   rot(r,'chest',.55+1.35*run+.35*br,-4.2*walk*step,1.35*turn-.48*walk*wave);
+   rot(r,'head',-.9-2.0*run-.55*walk*trough,-Math.sign(Math.sin(this.yaw))*Math.abs(Math.sin(this.yaw))**3*7+1.6*walk*step,.7*turn-.5*walk*wave+.35*br);
+   for(const s of sides){const g=sgn(s);
+    // Left upper arm goes behind the hip as the left heel takes weight; the opposite arm comes forward.
+    // Soft elbows within a step, not two hands continuously gathered up in front of the chest.
+    rot(r,'arm'+s,2+g*(25+12*run)*rotor*walk-3*run,g*1.2*walk,g*(7.5+1.4*walk));
+    rot(r,'elbow'+s,-12-5*walk-20*run+g*(4+7*run)*walk*step,g*1.6*walk,0);
+    rot(r,'hand'+s,-2-2.2*walk,g*2*walk);
+   }
   }
   // Tail when moving +Z lifts toward -Z. Downward rear bone rotates about +X when trailing, hence inverted relative to the leg pitch.
   for(const s of ['capeShoulder','capeMid','capeTip','capeL','capeR'])r.b[s].rotation.x*=-1;
@@ -146,13 +197,13 @@ export class CourierPose{
    for(const s of sides){const g=sgn(s);rot(r,'thigh'+s,-(79+13*g)*tuck-(30+g*13)*this.airMix+this.kite*(24+g*5),0,5*g*tuck+g*(5+9*this.kite)*this.airMix);rot(r,'shin'+s,(129+6*g)*tuck+(53+g*12)*this.airMix);rot(r,'boot'+s,-35*tuck-22*this.airMix)}
    r.world.updateMatrixWorld(true);
    if(roll){let minimum=Infinity;for(const [n,margin] of [['head',.17],['hips',.11],['shinL',.07],['shinR',.07],['bootL',.09],['bootR',.09]] as [string,number][]){minimum=Math.min(minimum,point(r.b[n]).y-margin*HERO_SCALE)}
-    const liftFix=Math.max(0,a.y-minimum);r.b.roll.position.y+=liftFix/HERO_SCALE;r.world.updateMatrixWorld(true)}
+    const liftFix=Math.max(0,a.y-minimum,this.child?.floorLift(S)??0);r.b.roll.position.y+=liftFix/HERO_SCALE;r.world.updateMatrixWorld(true)}
   }else{
    const goals:Record<string,{ank:T.Vector3,q:T.Quaternion,fw:T.Vector3}>={};let drop=0;
    for(const s of sides){const f=this.ft[s],cy=(f.heel?-.099:.199),pivotLocal=new T.Vector3(.15*sgn(s),.008,cy),fq=qy(f.yaw).multiply(qx(f.pitch*RAD));if(!walks&&f.pitch===0)f.heel=false;
     const pivot=f.p.clone().add(pivotLocal.clone().sub(center(s)).multiplyScalar(HERO_SCALE).applyAxisAngle(Y,f.yaw));pivot.y=a.y+f.lift;
     const ank=pivot.add(v3(r.station['boot'+s]).sub(pivotLocal).multiplyScalar(HERO_SCALE).applyQuaternion(fq));
-    const upper=r.b['thigh'+s],up=point(upper),L=(v3(r.station['thigh'+s]).distanceTo(v3(r.station['shin'+s]))+v3(r.station['shin'+s]).distanceTo(v3(r.station['boot'+s])))*HERO_SCALE-.001;
+    const upper=r.b['thigh'+s],up=point(upper),L=(v3(r.station['thigh'+s]).distanceTo(v3(r.station['shin'+s]))+v3(r.station['shin'+s]).distanceTo(v3(r.station['boot'+s])))*HERO_SCALE-(free?.006:.001);
     const hd=(up.x-ank.x)**2+(up.z-ank.z)**2;if(f.mode==='plant'){drop=Math.max(drop,up.y-ank.y-Math.sqrt(Math.max(.001,L*L-hd)))}
     goals[s]={ank,q:fq,fw:new T.Vector3(.085*sgn(s),0,1).applyAxisAngle(Y,this.yaw)};
    }
@@ -168,7 +219,7 @@ export class CourierPose{
    // Solve the elbow to an attached wrist offset; never relocate the sword independently to chase an enemy.
    const target=localToWorld(r,hand),pole=new T.Vector3(-.96,-.27,-.03).applyAxisAngle(Y,this.yaw);
    const palmQ=qy(a.attackYaw+sg*(age-8)*.112).multiply(qx(-.38)).multiply(new T.Quaternion().setFromAxisAngle(ONE,sg*.12));
-   const desiredGrip=new T.Vector3(a.x+.26*Math.sin(a.attackYaw),a.y+1.038-.012*sm((age-7)/4),a.z+.26*Math.cos(a.attackYaw));
+   const desiredGrip=new T.Vector3(a.x+.26*Math.sin(a.attackYaw),a.y+(a.cutPitch===undefined?1.038-.012*sm((age-7)/4):fieldGrip(age)),a.z+.26*Math.cos(a.attackYaw));
    const wristOffset=v3(r.station.blade).sub(v3(r.station.handR)).multiplyScalar(HERO_SCALE).applyQuaternion(palmQ);
    target.lerp(desiredGrip.sub(wristOffset),reg); chain(r,'arm'+s,'elbow'+s,'hand'+s,target,pole);
    if(reg>.0001)forceQ(r.b.handR,worldq(r.b.handR).slerp(palmQ,reg));
@@ -193,8 +244,19 @@ export class CourierPose{
    const lap=knee.add(new T.Vector3(g*.018,.158+(.012*br),.015).applyAxisAngle(Y,this.yaw));
    chain(r,'arm'+s,'elbow'+s,'hand'+s,idle.lerp(lap,seated),new T.Vector3(g*.82,-.35,-.50).applyAxisAngle(Y,this.yaw))}}
   if(sip>.001){ // Only a successful, real tea use supplies drinkTick. Left-handed prop never alters the physical blade.
+   if(this.child){
+    // The registered smile is on the round child's face, forward of the earlier smaller head.
+    // Aim the actual elbow+wrist using the existing left-palmed cup's lip; the drinking prop itself never teleports.
+    const q=qy(this.yaw).multiply(qx(-.06-.18*sip));const pos=this.child.localMouth.clone().add(new T.Vector3(.003,0,.010));
+    const mouth=r.b.head.localToWorld(pos),rim=new T.Vector3(-.006,.061,-.073).applyAxisAngle(X,-.30*sip)
+      .add(new T.Vector3(.018,.081,.047)).add(r.named['moss.hero.palm.L'].position).multiplyScalar(HERO_SCALE).applyQuaternion(q);
+    const wrist=mouth.sub(rim),joint=r.b.handL,follow=point(joint).lerp(wrist,sip);
+    // A physical approach arc on the child's outside keeps the cup from cutting through the cheek on the way up.
+    const wave=Math.sin(Math.PI*sip);follow.add(new T.Vector3(.071*wave,0,.090*wave).applyAxisAngle(Y,this.yaw));
+    chain(r,'armL','elbowL','handL',follow,new T.Vector3(.85,-.35,.24).applyAxisAngle(Y,this.yaw));forceQ(joint,worldq(joint).slerp(q,sip));
+   }else{
    const mouth=r.b.head.localToWorld(new T.Vector3(.047,.117,.27)),joint=r.b.handL,near=mouth.add(new T.Vector3(.022,-.082,.038).applyAxisAngle(Y,this.yaw)),target=point(joint).lerp(near,sip);
-   chain(r,'armL','elbowL','handL',target,new T.Vector3(.94,-.20,.03).applyAxisAngle(Y,this.yaw));const qe=qy(this.yaw).multiply(qx(-.14-.45*sip));forceQ(joint,worldq(joint).slerp(qe,sip))}
+   chain(r,'armL','elbowL','handL',target,new T.Vector3(.94,-.20,.03).applyAxisAngle(Y,this.yaw));const qe=qy(this.yaw).multiply(qx(-.14-.45*sip));forceQ(joint,worldq(joint).slerp(qe,sip))}}
   // Both palms and the item sockets coincide, whether the boat is stopped or turning.
   // Arms use true two-link geometry; no hull, wheel, sail, ropes or new hero is generated here.
   if(vehicle){for(const s of sides){const g=sgn(s),weight=helm?this.helm:this.kite;
@@ -212,9 +274,15 @@ export class CourierPose{
       targetYaw=Math.atan2(P.x,P.z),targetElev=Math.atan2(P.y,Math.hypot(P.x,P.z))/RAD;
     bladeYaw=a.attackYaw-.64+angle(a.attackYaw-.64,targetYaw)*k;elev=le(82,targetElev,k);unfold=kc([[0,1],[18,1],[29,.0]],age);bladeBank=.61-.39*k}
   }else if(attack){const age=u*24,sg=a.variant?1:-1;bladeYaw=a.attackYaw+sg*(age>=6&&age<=11?(age-8)*.29:kc([[0,-.32],[4,-1.16],[6,-.58],[11,.87],[14,1.16],[19,.62],[24,-.39]],age));
-   elev=kc([[0,49],[4,59],[6,6],[8,3],[11,4],[15,27],[20,42],[24,55]],age);unfold=kc([[0,0],[2,0],[5.8,1],[13.5,1],[20,.08],[24,0]],age);bladeBank=sg*kc([[0,.25],[5,.64],[8,-.27],[12,-.69],[24,-.15]],age)
+   elev=kc([[0,49],[4,59],[6,6],[8,3],[11,4],[15,27],[20,42],[24,55]],age);
+   if(a.cutPitch!==undefined)elev=le(elev,fieldPitch(a.cutPitch,age),sm((age-4)/2)*sm((15-age)/4));
+   unfold=kc([[0,0],[2,0],[5.8,1],[13.5,1],[20,.08],[24,0]],age);bladeBank=sg*kc([[0,.25],[5,.64],[8,-.27],[12,-.69],[24,-.15]],age)
   }else if(seated>0){bladeYaw=this.yaw+le(-.50,1.24,seated);elev=le(58,18,seated);bladeBank=le(-.20,.5,seated)}else if(guard){bladeYaw=this.yaw-.66+.17*load;elev=69+11*load;unfold=.18}
   else if(roll){bladeYaw=this.yaw-.46;elev=37;unfold=0}
+  else if(free){const carry=sm(this.speed/2.85);bladeYaw=this.yaw-.50-1.40*carry;elev=58-31*carry;bladeBank=-.20-.14*carry;}
+  // An extra fold opens longitudinally through the regular damage interval only. No enlarged hilt, grip, body or idle weapon.
+  const extra=attack&&!heavy?sm((u*24-3)/3)*sm((16-u*24)/5):0;
+  r.b.blade.scale.z=1+(PLAYER_REACH.ordinary/PLAYER_REACH.originalBlade-1)*extra;
   rot(r,'bladeLeaf',0,169*(1-unfold),0);
   if(vehicle){ // The one existing folded blade is carried at its actual sheath while both hands are occupied.
    const t=helm?this.helm:this.kite,at=point(r.named['moss.hero.travel.sheath']),hand=r.b.handR;

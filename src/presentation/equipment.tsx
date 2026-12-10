@@ -1,5 +1,18 @@
 import type { ItemSlot } from "../game/campaign-types";
 import type { ReactNode } from "react";
+import svgA027 from "../content/shared/items/bell-toneblade/icon.svg?raw";
+import svgA032 from "../content/shared/items/nacre-shoulders/icon.svg?raw";
+import svgA036 from "../content/shared/items/paper-fourleaf/icon.svg?raw";
+import svgA039 from "../content/shared/items/warm-maple-clasp/icon.svg?raw";
+// Only these four approved slots replace their existing sheet icon. Embed the
+// exact SVG bytes as an image so its filters/gradients stay local to that icon.
+const iconURL = (svg: string) =>
+  "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+const approvedIcon: Partial<Record<ItemSlot, Partial<Record<number, string>>>> = {
+  weapon: { 3: iconURL(svgA027) },
+  armor: { 2: iconURL(svgA032) },
+  charm: { 0: iconURL(svgA036), 3: iconURL(svgA039) },
+};
 interface Art {
   color: string;
   edge: string;
@@ -128,6 +141,13 @@ export function EquipmentIcon({
   slot: ItemSlot;
   index: number;
 }) {
+  const approved = approvedIcon[slot]?.[index];
+  if (approved)
+    return (
+      <svg className="pf-item-art" aria-hidden="true" viewBox="0 0 128 128">
+        <image href={approved} width="128" height="128" />
+      </svg>
+    );
   const s = ({ weapon, armor: coat, charm, hat } as const)[slot],
     i = ({ weapon: 0, armor: 1, charm: 2, hat: 3 } as const)[slot];
   const a: Art = {

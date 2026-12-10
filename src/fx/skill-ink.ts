@@ -19,10 +19,11 @@ function leaf(b:SkillInk,p:V,x:V,y:V,size:number,nib:string,fold:string,alpha:nu
  const edge=[[0,-.82],[-.21,-.39],[-.73,-.23],[-.48,-.07],[-.78,.26],[-.39,.22],[-.46,.60],[-.20,.43],[0,1.04],[.20,.43],[.46,.60],[.39,.22],[.78,.26],[.48,-.07],[.73,-.23],[.24,-.39]];
  for(let i=0;i<edge.length;i++){const a=edge[i],c=edge[(i+1)%edge.length];b.tri(pt(0,-.24),pt(a[0],a[1]),pt(c[0],c[1]),a[0]<0?fold:nib,alpha)}
 }
-export function windCut(b:SkillInk,origin:P,yaw:number,radius:number,half:number,age:number,low:boolean){
+export function windCut(b:SkillInk,origin:P,yaw:number,radius:number,half:number,age:number,low:boolean,visible?:(yaw:number,span:number)=>boolean){
  if(age<0||age>13||!(radius>.01)||!(half>.01))return;
  const n=low?13:21,go=ease((age+.5)/8),alpha=peak(age,3,13),r=radius*(1-.034*go),minAngle=-half+go*half*.12,maxAngle=half;
  for(let j=0;j<n;j++){const u=j/n,w=(j+1)/n,a=yaw+minAngle+(maxAngle-minAngle)*u,c=yaw+minAngle+(maxAngle-minAngle)*w,pp=Math.sin(u*Math.PI)**.7,nn=Math.sin(w*Math.PI)**.7;
+  if(visible&&(!visible(a,r)||!visible(c,r)))continue;
   // Pale leading cut with a blue-green reverse facet. Never fill the whole sector.
   const track=(a:number,k:number,q:number)=>az(origin,a,r-k*(.015+.14*q)*(1-.55*go),.05+.065*q);
   b.quad(track(a,0,pp),track(a,1,pp),track(c,1,nn),track(c,0,nn),'#55aeb6',alpha*(.28+.69*pp),alpha*(.28+.69*nn));
@@ -31,12 +32,90 @@ export function windCut(b:SkillInk,origin:P,yaw:number,radius:number,half:number
 }
 // Surface is folded outward and partly transparent even edge-on. Held guard differs from
 // a confirmed parry and never implies a reflection. Numerically zero opening draws nothing.
-export function tideVeil(b:SkillInk,foot:P,yaw:number,open:number,low:boolean){
+export function tideVeil(b:SkillInk,foot:P,yaw:number,open:number,low:boolean,load?:{point:P;age:number}){
  open=sat(open);if(open<=.015)return;const n=low?5:7,alpha=ease(open),p={x:foot.x,y:foot.y,z:foot.z};
- let prev:{top:V,fold:V,base:V}|null=null;for(let j=0;j<=n;j++){const u=j/n,s=u*2-1,k=Math.sqrt(Math.max(0,1-s*s)),side=s*.36*open,front=.24+.30*k*open;
- const row={top:local(p,yaw,side,.77+open*(.23+.24*k),front-.043),fold:local(p,yaw,side,.81+.12*k,front+.037),base:local(p,yaw,side,.76-open*(.20+.17*k),front-.065)};
- if(prev){b.quad(prev.base,row.base,row.fold,prev.fold,'#72aaa7',alpha*.19);b.quad(prev.fold,row.fold,row.top,prev.top,j%2?'#add1c7':'#a1c9c1',alpha*.21);
-  stroke(b,prev.top,row.top,.023,'#d2e6d8',alpha*.92,yAxis);stroke(b,prev.base,row.base,.014,'#65979c',alpha*.65,yAxis);}prev=row;}
+ const fx=Math.sin(yaw),fz=Math.cos(yaw),sx=Math.cos(yaw),sz=-Math.sin(yaw),pt=load?.point;
+ const rel=pt?{x:pt.x-foot.x,z:pt.z-foot.z}:null;
+ const ff=rel?rel.x*fx+rel.z*fz:0,ss=rel?rel.x*sx+rel.z*sz:0;
+ const valid=!!(load&&pt&&rel&&ff>.06&&ff<.64&&Math.abs(ss)<.40&&Math.hypot(rel.x,rel.z)<.67);
+ const pressure=valid?ease((load!.age+1.35)/2.8)*(1-ease((load!.age-3.5)/5.5)):0;
+ let prev:{top:V,fold:V,base:V,crease:V,w:number}|null=null;
+ for(let j=0;j<=n;j++){const u=j/n,s=u*2-1,k=Math.sqrt(Math.max(0,1-s*s)),side=s*.36*open,front=.24+.30*k*open;
+  const a=front-.065,h=.76-open*(.20+.17*k);const w=pressure*(1-ease(Math.abs(side-ss)/.36));
+  // The existing bottom of the SAME sheet receives the load. It bends back into
+  // the real low source, still occluded by boots, world geometry and the opaque rim.
+  // Folds never travel forwards from a perfect parry or leave an intact shield.
+  const fb=a+w*(ff-a),hb=h+(pt?w*(pt.y-foot.y-h):0);
+  const row={top:local(p,yaw,side,.77+open*(.23+.24*k),front-.043),
+    fold:local(p,yaw,side,.81+.12*k-.06*w,front+.037-.119*w),
+    base:local(p,yaw,side,hb,fb),crease:local(p,yaw,side,hb+.16+.050*k-.062*w,fb+.048+.105*w),w};
+  if(prev){
+   b.quad(prev.base,row.base,row.fold,prev.fold,'#72aaa7',alpha*.19);b.quad(prev.fold,row.fold,row.top,prev.top,j%2?'#add1c7':'#a1c9c1',alpha*.21);
+   stroke(b,prev.top,row.top,.023,'#d2e6d8',alpha*.92,yAxis);stroke(b,prev.base,row.base,.014,'#65979c',alpha*.65,yAxis);
+   const landed=(row.w+prev.w)*.5;if(landed>.008){
+    // Small folded paper lip, not a flare: matte underside bears the load and the
+    // lower rim pins to the actual floor-wave location. Outer unstruck panels do not react.
+    const north=v(sx*.32+fx*.88,.12,sz*.32+fz*.88).normalize(),f=alpha*landed;
+    b.quad(prev.base,row.base,row.crease,prev.crease,'#637e73',f*.92);
+    b.quad(prev.crease,row.crease,row.fold,prev.fold,'#aab49a',f*.48);
+    stroke(b,prev.crease,row.crease,.041,'#c4c6aa',f*.99,north);
+    stroke(b,prev.base,row.base,.036,'#525e53',f*.88,north);
+   }
+  }prev=row;
+ }
+}
+// Local pressure on the *defender*. This is the near lip of the same folded sheet as
+// tideVeil, not an icon hovering on the enemy. Every vertex is in physical shield
+// depth. Camera is used ONLY to choose which side of the sheet is visible, never to
+// translate a hit towards the lens. The field's normal opaque scene depth hides it.
+export function heldGuardLip(b:SkillInk,foot:P,yaw:number,grips:readonly (P|null)[],towardEye:P,age:number,point:P){
+ if(age< -1||age>13)return;const ready=age===-1;
+ const fx=Math.sin(yaw),fz=Math.cos(yaw),sx=Math.cos(yaw),sz=-Math.sin(yaw);
+ const nj=towardEye.x*sx+towardEye.z*sz,side=nj<0?-1:1;
+ // One actual defending palm is the strap. Limit the fitted sheet offset; a foreign
+ // replacement animation must not let it drift or leap to the enemy collider.
+ let hand:P|null=null,depth=-Infinity;
+ for(const q of grips){if(!q)continue;const d=(q.x-foot.x)*towardEye.x+(q.z-foot.z)*towardEye.z;
+  if(d>depth){hand=q;depth=d}}
+ const fe=hand?Math.max(-.065,Math.min(.065,(hand.x-foot.x)*fx+(hand.z-foot.z)*fz-.285)):0,
+  sd=hand?Math.max(-.045,Math.min(.045,(hand.x-foot.x)*sx+(hand.z-foot.z)*sz-side*.245)):0,
+  ud=hand?Math.max(-.10,Math.min(.10,hand.y-(foot.y+.90))):0;
+ const q={x:foot.x+fx*fe+sx*sd,y:foot.y+ud,z:foot.z+fz*fe+sz*sd};
+ const press=ready?0:ease((age+.64)/2.9)*(1-ease((age-4.4)/7.5)),fade=ready?.64:.64+.36*(1-ease((age-7.6)/5.3));
+ const impactSide=(point.x-foot.x)*sx+(point.z-foot.z)*sz;
+ const high=Math.max(-.075,Math.min(.075,(point.y-foot.y-.77)*.16));
+ const map=(u:number,h:number,f:number)=>local(q,yaw,side*u,h+high,f);
+ // Three fixed folds make a broad, recognizably *closed* compressed buckler edge.
+ // The load travels BACK to the grip, never out into the cyan perfect-parry fork.
+ const top=map(.29,1.145,.175),upper=map(.387,1.043,.152-.055*press),
+  notch=map(.430+.025*press,.912,.145-.108*press),low=map(.370,.782,.142-.071*press),
+  toe=map(.299,.676,.151-.022*press),strap=map(.228,.883,.178);
+ const inside=[map(.203,1.151,.265),map(.263,1.045,.255-.077*press),
+  map(.302,.911,.267-.128*press),map(.251,.791,.246-.080*press),map(.208,.686,.226-.022*press)];
+ const edge=[top,upper,notch,low,toe],nearNormal=v(sx*side*.78+fx*.22,.19,sz*side*.78+fz*.22).normalize(),F=fade*(.87+.11*press);
+ const ink='#314741',paper='#d3c498',fold='#928d6b',seam='#e1d5aa';
+ // A real return panel folds 75° BACK around the camera-side knuckle. Without it a
+ // shield seen from either flank is a <3px sliver at the bell. Back corners remain
+ // on the hero's own shoulder side of the contact and still pass normal depth.
+ const rearTop=map(.342,1.055,-.115+.035*press),rearMid=map(.408+.034*press,.916,-.151+.054*press),rearToe=map(.339,.750,-.067+.024*press);
+ b.quad(top,upper,rearMid,rearTop,'#a2a080',F);b.tri(upper,notch,rearMid,paper,F);
+ b.quad(rearMid,notch,low,rearToe,'#b4b08b',F);b.tri(rearToe,low,toe,'#9a9678',F);
+ const nearFace=v(sx*side,.10,sz*side).normalize();
+ for(const [a,z] of [[top,rearTop],[rearTop,rearMid],[rearMid,rearToe],[rearToe,toe]]){
+  stroke(b,a,z,.066,ink,F,nearFace);stroke(b,a,z,.025,seam,F*.96,nearFace);}
+ const spine=map(.446+.027*press,.908,-.020+.006*press);
+ stroke(b,upper,spine,.057,ink,F,nearFace);stroke(b,spine,low,.054,ink,F,nearFace);
+ stroke(b,rearTop,spine,.030,seam,F*.96,nearFace);stroke(b,spine,rearToe,.028,'#e0c99b',F*.94,nearFace);
+ for(let i=0;i<4;i++)b.quad(edge[i],edge[i+1],inside[i+1],inside[i],i%2?paper:fold,F);
+ b.tri(inside[1],inside[2],strap,'#777c62',F);b.tri(inside[2],inside[3],strap,'#bdb18c',F);
+ for(let i=0;i<4;i++){stroke(b,edge[i],edge[i+1],.058,ink,F,nearNormal);stroke(b,edge[i],edge[i+1],.022,seam,F,nearNormal);}
+ // Two pressed paper ridges, never a hit star. The converging notch shifts 9–13cm
+ // towards the physical elbow then opens back to its original position.
+ for(const ij of [[0,1],[1,2],[2,3],[3,4]])stroke(b,inside[ij[0]],inside[ij[1]],.032,ink,F*.93,nearNormal);
+ stroke(b,inside[1],notch,.036,ink,F,nearNormal);stroke(b,notch,inside[3],.031,seam,F,nearNormal);
+ // A tiny crease at the ACTUAL low or off-centre intercepted shot is separate from
+ // the on-body load response. It stays in world depth, and is absent after four ticks.
+ if(!ready&&age<4.1&&Math.abs(impactSide)<.65){const hit=v(point.x,point.y,point.z),A=hit.clone().add(v(-sx*.048,.042,-sz*.048)),Z=hit.clone().add(v(sx*.066,.012,sz*.066));stroke(b,A,Z,.023,fold,(1-age/4.15)*.83,nearNormal);}
 }
 function floorPt(p:P,ang:number,r:number,off:number,sample?:FloorProbe){const q=az(p,ang,r,off);if(sample){const h=sample(q.x,q.z);if(h===null)return null;q.y=h+off;}return q;}
 export function shellShock(b:SkillInk,p:P,reach:number,age:number,low:boolean,sample?:FloorProbe){

@@ -1,0 +1,29 @@
+{
+  "schema": "ripple.asset-manifest.v1",
+  "id": "warm-maple-clasp",
+  "assetCode": "A039",
+  "displayName": "温热枫糖扣",
+  "category": "trinket",
+  "owner": "gemini-task-20",
+  "license": "Apache-2.0 (100% original procedural TypeScript/Three.js geometry + clean SVG vector icon; zero external assets)",
+  "sourceUrl": "https://github.com/ZhiweiWei-NAMI/ripple-island/tree/main/src/content/shared/items/warm-maple-clasp",
+  "designReferences": [
+    "docs/asset-assignments-65-zh.md#task-20-A039",
+    "assets/concept/08a-trinkets-trades-and-tea.png (visual silhouette & palette study only; not embedded)",
+    "src/game/campaign-types.ts#charm-3"
+  ],
+  "verificationStatus": "local-webgl2-audited-awaiting-dario-game-html-integration",
+  "iconPath": "icon.svg",
+  "triangles": 172,
+  "bones": 3,
+  "materials": 2,
+  "runtimeBytes": 13665,
+  "sockets": [
+    "charmMount",
+    "claspCenter",
+    "buckleLoop"
+  ],
+  "boundaryNotes": {
+    "attachmentOnly": "128x128 SVG icon + 3D maple clasp charm attachment supporting normal and awakened visual states via setVariantState(); zero combat or tea-state mutation logic inside asset."
+  }
+}

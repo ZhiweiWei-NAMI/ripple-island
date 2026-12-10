@@ -5,6 +5,7 @@ export interface InputPort {
   release(action: ActionName): unknown;
   stick(x: number, z: number): unknown;
   clear(): unknown;
+  isHeld?(action: ActionName): boolean;
   modality?: Modality;
 }
 type Port = Pick<InputPort, "press" | "release" | "stick">;

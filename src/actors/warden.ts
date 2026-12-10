@@ -2,7 +2,7 @@
  * The Lamplighter. Narrow split porcelain mask, shoulder shawl and a train of
  * separately hinged, overlapping rice-paper slips. It hovers by design; no fake walking feet.
  */
-import {PaperRig,P,W,ve,av,mul,mix,bw} from './PaperRig';
+import {PaperRig,type P,type W,ve,av,mul,mix,bw} from './PaperRig.ts';
 const P3=(x:number,y:number,z:number):P=>[x,y,z],row=(c:P,rx:number,rz:number,w:W)=>({c,rx,rz,w});
 const card=['#e0d7bf','#ffebca','#a79e8d'];
 export const WARDEN_SCALE=.958;

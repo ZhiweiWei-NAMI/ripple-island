@@ -1,0 +1,229 @@
+.pf-cover-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.pf-cover .pf-art-locked {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  margin: 8px 0 0;
+  padding: 8px 0 0;
+  border-top: 1px dashed #b6b59c;
+  font-size: 11px;
+  line-height: 1.3;
+  color: #536450;
+}
+.pf-art-locked svg {
+  width: 15px;
+  height: 15px;
+}
+.pf-art-locked small {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.pf-cover.pf-cover-gallery {
+  width: min(740px, 100%);
+  text-align: left;
+  padding-inline: clamp(16px, 3vw, 30px);
+}
+.pf-cover-gallery .pf-cover-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+  gap: clamp(12px, 3vw, 34px);
+  align-items: center;
+}
+.pf-cover-gallery .pf-cover-lead {
+  text-align: center;
+}
+.pf-cover-gallery .pf-cover-lead h1 {
+  white-space: nowrap;
+  font-size: clamp(30px, 4.7vw, 49px);
+  letter-spacing: 0.06em;
+}
+.pf-cover-gallery .pf-folio {
+  text-align: center;
+}
+.pf-art-book {
+  border-left: 1px dashed #b3b395;
+  padding: 3px 0 3px clamp(12px, 2.2vw, 23px);
+  min-width: 0;
+}
+.pf-art-book header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.pf-art-book header small {
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  color: #557261;
+}
+.pf-sheet .pf-art-book h2 {
+  font-size: clamp(20px, 2.6vw, 28px);
+  margin: 2px 0 8px;
+}
+.pf-art-seal {
+  display: block;
+  white-space: nowrap;
+  font-size: 11px;
+  color: #5a6241;
+  border: 1px solid #a19c66;
+  border-radius: 50% 4px 35% 5px;
+  padding: 3px 6px;
+  letter-spacing: 0.02em;
+  transform: rotate(-3deg);
+}
+.pf-art-entry {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.pf-art-entry + fieldset {
+  margin-top: 10px;
+}
+.pf-art-entry legend {
+  padding: 0;
+  margin: 2px 0 6px;
+  font-size: 13px;
+  font-weight: 750;
+  color: #354d3c;
+}
+.pf-art-choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+.pf-art-option {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  line-height: 1.2;
+  flex-direction: column;
+  gap: 3px;
+  align-items: stretch;
+  min-width: 0;
+  padding: 4px;
+  background: #fff8dd;
+  border: 1px solid #b8ad81;
+  border-radius: 5px 10px 6px 8px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.pf-art-option input {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+.pf-art-option > span {
+  pointer-events: none;
+}
+.pf-art-option:has(input:focus-visible) {
+  outline: 3px solid #496746;
+  outline-offset: 2px;
+}
+.pf-art-option.pf-art-selected {
+  border: 2px solid #466f5b;
+  padding: 3px;
+  background: #e9eed1;
+}
+.pf-art-photo {
+  position: relative;
+  display: block;
+  background: #707d62;
+  overflow: hidden;
+  border-radius: 3px 6px 3px 4px;
+  height: clamp(64px, 13.5vh, 100px);
+}
+.pf-art-photo img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  height: 100%;
+  width: 100%;
+  max-width: none;
+  max-height: 100%;
+  object-fit: contain;
+  object-position: center;
+}
+.pf-art-option-body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px 3px;
+  padding: 2px 3px;
+}
+.pf-art-option-body strong {
+  font-size: 12px;
+  color: #284c39;
+}
+.pf-art-option-body small {
+  font-size: 10px;
+  color: #606846;
+}
+.pf-art-selected .pf-art-option-body small {
+  color: #264b37;
+  font-weight: 750;
+}
+.pf-sheet .pf-art-foot,
+.pf-sheet .pf-art-storage {
+  font-size: 11px;
+  line-height: 1.4;
+  color: #4d6453;
+  margin: 7px 0 0;
+}
+@media (max-width: 610px) and (orientation: portrait) {
+  .pf-cover.pf-cover-gallery {
+    width: min(395px, 100%);
+  }
+  .pf-cover-gallery .pf-cover-layout {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .pf-art-book {
+    border: 0;
+    border-top: 1px dashed #b3b395;
+    padding: 11px 0 0;
+  }
+  .pf-art-photo {
+    height: 77px;
+  }
+  .pf-cover-gallery .pf-intro-text {
+    margin: 9px 0;
+  }
+  .pf-cover-gallery .pf-stamp {
+    margin-bottom: 4px;
+  }
+}
+@media (orientation: landscape) and (max-height: 450px) {
+  .pf-cover.pf-cover-gallery {
+    padding-block: 11px;
+  }
+  .pf-cover-gallery .pf-cover-layout {
+    gap: 14px;
+  }
+  .pf-art-photo {
+    height: 70px;
+  }
+  .pf-art-book header small {
+    display: none;
+  }
+  .pf-cover-gallery .pf-folio {
+    margin-top: 5px;
+  }
+  .pf-art-entry legend {
+    margin-top: 0;
+  }
+  .pf-art-book header h2 {
+    font-size: 20px;
+  }
+}

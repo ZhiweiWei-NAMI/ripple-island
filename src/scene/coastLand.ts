@@ -6,7 +6,7 @@ export type Hull={poly:Pt[];water:Pt[];bb:[number,number,number,number]};
 export type Flag={at:Vec; length:number;drop:number;role:'ochre'|'red'|'cream';angle?:number};
 export type LightSpot=[number,number,number,number];
 export type Sign={x:number;y:number;z:number;text:'trial'|'look'|'return';width:number};
-export type Coast={land:T.BufferGeometry;greens:T.BufferGeometry;warm:T.BufferGeometry;wet:T.BufferGeometry;hulls:Hull[];flags:Flag[];lights:LightSpot[];signs:Sign[];seaY:number;marsh:Pt;fog:Vec[];floor:Pt[]};
+export type Coast={openedRange?:{id:string;wholeStart:number;brokenEnd:number;end:number};land:T.BufferGeometry;greens:T.BufferGeometry;warm:T.BufferGeometry;wet:T.BufferGeometry;hulls:Hull[];flags:Flag[];lights:LightSpot[];signs:Sign[];seaY:number;marsh:Pt;fog:Vec[];floor:Pt[]};
 const stone=['#b4a48b','#cfba99','#b7a48d','#d6c4a5'],slate=['#434651','#4f505a','#39434f','#514e52','#41434d'],brown=['#554343','#694b43','#74584b'],brass=['#8e6741','#d2a56a','#72543e'];const front=['#302f35','#33383f','#494344','#272d34','#524942','#36363c'],nearSea=['#25333b','#263d44','#39444b','#29353b','#323c44'];
 const minmax=(p:Pt[]):[number,number,number,number]=>[Math.min(...p.map(q=>q[0])),Math.max(...p.map(q=>q[0])),Math.min(...p.map(q=>q[1])),Math.max(...p.map(q=>q[1]))];
 function shelf(b:Paper,hulls:Hull[],p:Pt[],topY:number,upper:string,seed:number,opts:{tall?:number;distant?:boolean;capBand?:number}={}){

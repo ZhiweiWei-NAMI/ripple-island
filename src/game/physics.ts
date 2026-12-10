@@ -80,6 +80,7 @@ export interface TerrainSpec {
 }
 export class Surface {
   private pawnHandles = new Set<number>();
+  private arenaCoverByHandle = new Map<number, string>();
   terrain: TerrainSpec | null;
   world: R.World;
   controller: R.KinematicCharacterController;
@@ -158,12 +159,14 @@ export class Surface {
         box(q.x, q.h / 2, q.z, q.hw, q.h / 2, q.hz, 0.9);
     }
     if (mode === "arena")
-      for (const q of WORLD.arena.covers)
-        this.world.createCollider(
+      for (const q of WORLD.arena.covers) {
+        const co = this.world.createCollider(
           R.ColliderDesc.cylinder(q.h / 2, q.r)
             .setTranslation(q.x, q.h / 2, q.z)
             .setFriction(0.75),
         );
+        this.arenaCoverByHandle.set(co.handle, q.id);
+      }
     this.heroBody = this.world.createRigidBody(
       R.RigidBodyDesc.kinematicPositionBased().setTranslation(
         at.x,
@@ -257,6 +260,18 @@ export class Surface {
       dz: m.z,
     };
   }
+  /** Only for a collider that physically registered the prior KCC collision. */
+  openArenaCover(id: string) {
+    for (const [handle, n] of this.arenaCoverByHandle) {
+      if (n !== id) continue;
+      const co = this.world.getCollider(handle);
+      if (!co) return false;
+      this.world.removeCollider(co, true);
+      this.arenaCoverByHandle.delete(handle);
+      return true;
+    }
+    return false;
+  }
   addExtra(p: V2, r: number, half: number) {
     const body = this.world.createRigidBody(
         R.RigidBodyDesc.kinematicPositionBased().setTranslation(
@@ -269,7 +284,7 @@ export class Surface {
       k = this.controllerFor();
     this.pawnHandles.add(c.handle);
     return {
-      move: (dx: number, dz: number) => {
+      move: (dx: number, dz: number, reportCover = false) => {
         const b = body.translation();
         const can = (x: number, z: number) =>
           floorLegal("arena", { x, z }, r) && x > FIELD.arenaSafeX + 0.7;
@@ -288,7 +303,30 @@ export class Surface {
         const v = k.computedMovement(),
           q = { x: b.x + v.x, y: b.y + v.y, z: b.z + v.z };
         body.setNextKinematicTranslation(q);
-        return { x: q.x, z: q.z, y: Math.max(0, q.y - r - half - EPS) };
+        let cover: {
+          id: string;
+          x: number;
+          y: number;
+          z: number;
+          nx: number;
+          nz: number;
+        } | null = null;
+        if (reportCover) {
+          for (let i = 0; i < k.numComputedCollisions(); i++) {
+            const c = k.computedCollision(i),
+              id =
+                c?.collider && this.arenaCoverByHandle.get(c.collider.handle);
+            if (!c || !id) continue;
+            const n = c.normal1,
+              p = c.witness1,
+              m = Math.hypot(n.x, n.z);
+            if (m > 0.55 && dx * n.x + dz * n.z < -0.001) {
+              cover = { id, x: p.x, y: p.y, z: p.z, nx: n.x / m, nz: n.z / m };
+              break;
+            }
+          }
+        }
+        return { x: q.x, z: q.z, y: Math.max(0, q.y - r - half - EPS), cover };
       },
     };
   }

@@ -1,6 +1,10 @@
+import {clapperSeconds,copperLoad,strikesHangingCopper,isPlantedBellSound} from './clapper-contact';
+import {coverNib,cutTap,blades,type BladeNib} from './cover-nib';
 import {Howl,Howler,type HowlOptions} from 'howler';
 import type {Runtime,Feedback} from '../game/contract';
 import {MUSIC} from './music-inline';
+import {CHIMES,isSiteChime,makeSiteChime,siteChime,type ChimeVoice} from './puzzle-chimes';
+import { SiteNoteWindow } from './site-note-window';
 
 /* Original little score: a four-bar headland hum and a separate, metered lantern dance.
    Notes and microfoley are synthesized into memory exactly once. Howler's Web Audio
@@ -37,9 +41,9 @@ export function score(mode:'approach'|'arena'){
  }
  return {channels:[L,R],sampleRate:FS};
 }
-type Voice='swing'|'hit'|'parry'|'block'|'interrupt'|'hurt'|'slam'|'dodge'|'claim'|'warn'|'wind'|'breeze'|'tide'|'reflect'|'pearl'|'strain'|'heavy'|'shell'|'ember'|'wick'|'unfold'|'settle'|'updraft';
-const lengths:Record<Voice,number>={swing:.183,hit:.139,parry:.285,block:.139,interrupt:.236,hurt:.150,slam:.307,dodge:.143,claim:.440,warn:.202,wind:.290,breeze:.152,tide:.35,reflect:.19,pearl:.21,strain:.15,heavy:.32,shell:.27,ember:.35,wick:.19,unfold:.31,settle:.20,updraft:.31};
-export function voice(kind:Voice){const n=Math.ceil(SFX_FS*lengths[kind]),a=new Float32Array(n),r=rng((kind.charCodeAt(0)<<14)^(kind.length*96117));let low=0,mid=0,hi=0,ph=0;const env=(t:number,d:number,atk=.0012)=>t<0?0:(1-Math.exp(-t/atk))*Math.exp(-t/d);const tone=(t:number,f:number,d:number,atk=.001)=>t<0?0:Math.sin(TAU*f*t)*env(t,d,atk);
+type Voice='clapper-load'|'swing'|'hit'|'parry'|'block'|'interrupt'|'hurt'|'slam'|'dodge'|'claim'|'warn'|'wind'|'breeze'|'tide'|'reflect'|'pearl'|'strain'|'heavy'|'shell'|'ember'|'wick'|'unfold'|'settle'|'updraft'|'bell-lo'|'bell-hi'|'bronze-stop'|'stump-snap'|'slate-knock'|ChimeVoice|BladeNib;
+const lengths:Record<Voice,number>={'clapper-load':clapperSeconds,swing:.183,hit:.139,parry:.285,block:.139,interrupt:.236,hurt:.150,slam:.307,dodge:.143,claim:.440,warn:.202,wind:.290,breeze:.152,tide:.35,reflect:.19,pearl:.21,strain:.15,heavy:.32,shell:.27,ember:.35,wick:.19,unfold:.31,settle:.20,updraft:.31,'bell-lo':.60,'bell-hi':.51,'bronze-stop':.205,'stump-snap':.228,'slate-knock':.146,...blades,'site-low':CHIMES['site-low'].seconds,'site-mid':CHIMES['site-mid'].seconds,'site-high':CHIMES['site-high'].seconds};
+export function voice(kind:Voice){if(kind==='clapper-load')return copperLoad(SFX_FS);if(kind==='blade-wood'||kind==='blade-stone')return cutTap(kind,SFX_FS);if(isSiteChime(kind))return makeSiteChime(kind,SFX_FS);const n=Math.ceil(SFX_FS*lengths[kind]),a=new Float32Array(n),r=rng((kind.charCodeAt(0)<<14)^(kind.length*96117));let low=0,mid=0,hi=0,ph=0;const env=(t:number,d:number,atk=.0012)=>t<0?0:(1-Math.exp(-t/atk))*Math.exp(-t/d);const tone=(t:number,f:number,d:number,atk=.001)=>t<0?0:Math.sin(TAU*f*t)*env(t,d,atk);
  for(let i=0;i<n;i++){const t=i/SFX_FS,x=r()*2-1;low+=.10*(x-low);mid+=.37*(x-mid);hi+=.73*(x-hi);let v=0;
   switch(kind){case 'swing':{const u=clamp((t-.051)/.125),edge=Math.sin(Math.PI*u)**1.7;ph+=TAU*(1570+1880*Math.sin(Math.PI*u))/SFX_FS;v=.145*(hi-low)*edge+.026*Math.sin(ph)*edge+.033*(mid-low)*env(t,.008);break}
    case 'hit':ph+=TAU*(88+165*Math.exp(-t/.016))/SFX_FS;v=.49*Math.sin(ph)*env(t,.026)+.37*(hi-low)*env(t,.007,.00045)+.17*tone(t,612,.015);break;
@@ -63,25 +67,37 @@ export function voice(kind:Voice){const n=Math.ceil(SFX_FS*lengths[kind]),a=new 
    case 'unfold':v=(.22*(mid-low)+.055*(hi-mid))*(env(t,.035,.008)+env(t-.068,.059,.012))+.075*tone(t-.095,527,.053,.012);break;
    case 'settle':v=.22*(mid-low)*env(t,.031)+.09*tone(t,.5*329.6,.026);break;
    case 'updraft':{const w=Math.sin(Math.PI*clamp(t/.302))**1.2;v=.16*(mid-low)*w+.043*tone(t,440,.15,.092);break;}
+   case 'bell-lo':case 'bell-hi':{const root=kind==='bell-lo'?176:220,env1=env(t,.165,.004),stem=Math.sin(TAU*root*t+.95*Math.sin(TAU*root*2.64*t)*Math.exp(-t/.075));v=.31*stem*env1+.13*tone(t,root*2.402,.208,.003)+.085*tone(t,root*3.844,.10,.0018)+.115*(hi-low)*env(t,.009,.00065);break;}
+   case 'stump-snap':v=.39*(mid-low)*env(t,.012,.0011)+.31*tone(t,96,.061,.0018)+.14*tone(t,158,.038)+.18*(hi-mid)*env(t-.018,.014,.0017)+.075*(mid-low)*env(t-.043,.037);break;
+   case 'slate-knock':v=.32*(hi-mid)*env(t,.0047,.0007)+.23*tone(t,219,.035,.001)+.17*tone(t,647,.018,.0015)+.084*tone(t-.009,828,.026,.0016);break;
+   case 'bronze-stop':{const f=347;v=.24*(hi-low)*env(t,.006,.0005)+.23*tone(t,f,.049)+.14*tone(t,f*2.71,.036)+.053*tone(t-.009,f*4.22,.027);break;}
    case 'warn':v=.11*tone(t,329.63,.072,.011)+.06*tone(t-.041,494,.050,.009);break;
   }a[i]=Math.tanh(v)*clamp((n-1-i)/(SFX_FS*.006));
  }return {channels:[a],sampleRate:SFX_FS};}
 const skillVoices:Partial<Record<Feedback['kind'],Voice>>={'wind-release':'wind','wind-contact':'breeze','tide-parry':'tide',reflect:'reflect','reflect-contact':'pearl','heavy-start':'strain','heavy-impact':'heavy',break:'shell','ember-start':'ember','ember-contact':'wick','glide-start':'unfold','glide-end':'settle',updraft:'updraft',pickup:'claim',landfall:'settle',sail:'unfold',ending:'claim'};
-export function createFieldAudio(){let open=false,dead=false,muted=false,epoch=-1,cursor=-1,mode='',volume=1,cueId=-1,lastSfx=-1;const music:Partial<Record<'approach'|'arena',Howl>>={},sounds:Partial<Record<Voice,Howl>>={};let pending=0;const problems:string[]=[];const starts:{id:number,tick:number,kind:string}[]=[];const heardTick=new Map<Voice,number>();
+export function createFieldAudio(){let open=false,dead=false,muted=false,epoch=-1,cursor=-1,mode='',volume=1,cueId=-1,lastSfx=-1;const music:Partial<Record<'approach'|'arena',Howl>>={},sounds:Partial<Record<Voice,Howl>>={};let pending=0;const problems:string[]=[];const starts:{id:number,tick:number,kind:string}[]=[];const heardTick=new Map<Voice,number>();const bellWindow=new SiteNoteWindow();const noteWindow=new SiteNoteWindow();
  function make(w:{channels:Float32Array[];sampleRate:number},loop:boolean,volume:number){const opt:HowlOptions & {stereo:number}={src:[waveURL(w.channels,w.sampleRate)],format:['wav'],html5:false,preload:true,stereo:.00001,loop,volume,mute:muted,onloaderror:(_id,msg)=>{if(problems.length<4)problems.push(String(msg))},onplayerror:(_id,msg)=>{if(problems.length<4)problems.push(String(msg))}};return new Howl(opt)}
  function unlock(){if(dead)return;if(!open){open=true;const basic:Voice[]=['swing','hit','parry','block','interrupt','hurt','slam','dodge','claim','warn'];for(const k of basic)sounds[k]=make(voice(k),false,.70);
     // Hand-authored score() is encoded off the hot path. Loading these inline bytes does not fetch.
     const track=(n:'approach'|'arena')=>new Howl({src:[MUSIC[n]],format:['mp3'],preload:true,html5:false,loop:true,volume:0,mute:muted,onloaderror:(_id,msg)=>{if(problems.length<4)problems.push(String(msg))}});
-    const jobs:(()=>void)[]=[()=>music.approach=track('approach'),()=>music.arena=track('arena'),...(Object.keys(lengths) as Voice[]).filter(k=>!basic.includes(k)).map(k=>()=>{sounds[k]=make(voice(k),false,.70)})];let loadedJobs=0;const run=()=>{if(dead)return;const j=jobs.shift();j?.();if(++loadedJobs<=2)mode='';if(jobs.length)pending=window.setTimeout(run,25)};pending=window.setTimeout(run,0);
+    const jobs:(()=>void)[]=[()=>music.approach=track('approach'),()=>music.arena=track('arena'),...(['site-low','site-mid','site-high',...(Object.keys(lengths) as Voice[]).filter(k=>!isSiteChime(k)&&!basic.includes(k))] as Voice[]).map(k=>()=>{if(!sounds[k])sounds[k]=make(voice(k),false,.70)})];let loadedJobs=0;const run=()=>{if(dead)return;const j=jobs.shift();j?.();if(++loadedJobs<=2)mode='';if(jobs.length)pending=window.setTimeout(run,25)};pending=window.setTimeout(run,0);
    }try{if(Howler.ctx?.state==='suspended')void Howler.ctx.resume().catch(()=>{})}catch{ /* no honest foley if the browser disallows playback */ }}
  function setMuted(m:boolean){muted=!!m;for(const q of [...Object.values(music),...Object.values(sounds)])q?.mute(muted)}
- function play(k:Voice,e:Feedback,heroX:number){const q=sounds[k];if(muted||volume<.001||!q||q.state()!=='loaded'||heardTick.get(k)===e.tick)return;heardTick.set(k,e.tick);if(['hit','parry','block','interrupt','hurt','shell','heavy'].includes(k)&&lastSfx>=0){sounds.swing?.fade(.60,0,11,lastSfx);lastSfx=-1}const id=q.play();q.volume(k==='warn'?.59:k==='swing'?.74:.77,id);q.rate(k==='claim'||k==='warn'?1:.98+(e.id%5)*.011,id);q.stereo(clamp((e.x-heroX)*.114,-.38,.38),id);if(k==='swing')lastSfx=id;starts.push({id:e.id,tick:e.tick,kind:k});if(starts.length>75)starts.shift();}
+ function play(k:Voice,e:Feedback,heroX:number){const q=sounds[k];if(muted||volume<.001||!q||q.state()!=='loaded'||heardTick.get(k)===e.tick)return;heardTick.set(k,e.tick);if(['hit','parry','block','interrupt','hurt','shell','heavy'].includes(k)&&lastSfx>=0){sounds.swing?.fade(.60,0,11,lastSfx);lastSfx=-1}const id=q.play();q.volume(isSiteChime(k)?(e.source==='world'?.51:.84):k==='blade-wood'||k==='blade-stone'?.57:k==='warn'?.59:k==='swing'?.74:.77,id);q.rate(isSiteChime(k)||k==='claim'||k==='warn'?1:.98+(e.id%5)*.011,id);q.stereo(clamp((e.x-heroX)*.114,-.38,.38),id);if(k==='swing')lastSfx=id;starts.push({id:e.id,tick:e.tick,kind:k});if(starts.length>75)starts.shift();}
  function sync(rt:Runtime){if(!open||dead)return;const s=rt.state,show=s.playing&&!s.paused,desired=show?(s.journey?(s.journey.region==='arena'?'arena':'approach'):s.mode):'rest';const requested=s.journey?.volume??1;if(Math.abs(volume-requested)>.001){volume=clamp(requested);Howler.volume(volume)}if(mode!==desired){mode=desired;for(const name of ['approach','arena'] as const){const m=music[name];if(!m)continue;const to=name===desired?(name==='arena'?.56:.64):0;if(to>0&&!m.playing()){m.volume(0);m.play()}const old=Number(m.volume())||0;m.fade(old,to,show?570:210)}}
   if(epoch!==s.epoch){epoch=s.epoch;cursor=-1;cueId=-1;lastSfx=-1;heardTick.clear();for(const q of Object.values(sounds))q?.stop();}
-  for(const e of s.events){if(e.epoch!==epoch||e.id<=cursor)continue;cursor=e.id;if(!show||s.tick-e.tick>4)continue;if(e.kind==='hurt'&&s.events.some(q=>q.kind==='interrupt'&&q.epoch===e.epoch&&q.tick===e.tick&&q.source===e.source&&q.target===e.target))continue;const kind=e.kind;
+  const landLive=!!(show&&!document.hidden&&s.journey?.island==='purple-bell'&&s.journey.region==='land');
+  noteWindow.advance(s.epoch,s.tick,landLive);
+  // A foreground fixed-clock batch can contain 15 physical steps before the first audio callback.
+  // Do not drop an actual shield/copper contact merely because it was early in that same batch.
+  // Hidden, paused, exited and previous-epoch histories do not get replay permission.
+  const bellLive=!!(show&&!document.hidden&&s.journey?.island==='purple-bell'&&s.journey.region==='arena'&&s.journey.encounter==='boss'&&s.boss?.id==='great-bell');
+  bellWindow.advance(s.epoch,s.tick,bellLive);
+  for(const e of s.events){if(e.epoch!==epoch||e.id<=cursor)continue;cursor=e.id;const jtone=landLive?siteChime(e):undefined;if(!show||(isPlantedBellSound(e)?!bellWindow.contains(e.tick):jtone?!noteWindow.contains(e.tick):s.tick-e.tick>4))continue;if(e.kind==='hurt'&&s.events.some(q=>q.kind==='interrupt'&&q.epoch===e.epoch&&q.tick===e.tick&&q.source===e.source&&q.target===e.target))continue;const kind=e.kind;
+   if(kind==='break'&&e.target==='world'&&e.targetId&&s.events.some(v=>v.tick===e.tick&&v.kind==='cover-crash'&&v.sourceId===e.targetId))continue;
    if((kind==='parry'&&s.events.some(q=>q.tick===e.tick&&q.kind==='tide-parry'))||(kind==='reflect'&&s.events.some(q=>q.tick===e.tick&&q.kind==='tide-parry')))continue;
-   const special:Partial<Record<Feedback['kind'],Voice>>=skillVoices;const k=special[kind]??(kind in lengths?kind as Voice:undefined);if(k)play(k,e,s.hero.x);}
-  if(s.boss?.phase==='windup'&&s.cue&&s.boss.actionId!==cueId&&show){cueId=s.boss.actionId;play('warn',{id:cueId,tick:s.tick,epoch,kind:'swing',source:'boss',target:null,x:s.boss.x,y:s.boss.y,z:s.boss.z,nx:0,nz:1,variant:0},s.hero.x)}
+   const special:Partial<Record<Feedback['kind'],Voice>>=skillVoices;const k:Voice|undefined=jtone??(kind==='blade-cover'?coverNib(e):kind==='cover-crash'&&e.source==='world'&&e.targetId==='moss-roller'?(e.sourceId==='stump-south'?'stump-snap':e.sourceId==='slate-north'?'slate-knock':undefined):kind==='bell-ring'?(e.variant?'bell-hi':'bell-lo'):kind==='block'&&e.source==='boss'&&e.sourceId==='great-bell'?'bronze-stop':strikesHangingCopper(e,s)?'clapper-load':special[kind]??(kind in lengths?kind as Voice:undefined));if(k)play(k,e,s.hero.x);}
+  if(s.boss?.phase==='windup'&&(s.cue||s.bell?.phase==='windup')&&s.boss.actionId!==cueId&&show){cueId=s.boss.actionId;play('warn',{id:cueId,tick:s.tick,epoch,kind:'swing',source:'boss',target:null,x:s.boss.x,y:s.boss.y,z:s.boss.z,nx:0,nz:1,variant:0},s.hero.x)}
  }
  function destroy(){dead=true;clearTimeout(pending);for(const q of [...Object.values(music),...Object.values(sounds)])q?.unload()}
  return {unlock,sync,setMuted,destroy,inspect:()=>({unlocked:open,muted,mode,tracks:Object.fromEntries(Object.entries(music).map(([k,v])=>[k,{state:v?.state(),playing:v?.playing()}])),starts:starts.slice(),errors:problems.slice()})};}

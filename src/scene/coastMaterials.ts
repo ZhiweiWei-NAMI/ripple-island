@@ -1,3 +1,5 @@
+import {washShader,washUniforms} from './liveWash';
+import {shoreDepth} from './shoreDepth';
 import * as T from 'three';
 import {type Coast} from './coastLand';
 import {sdf,hash2,rand,type Vec} from './paperGeometry';
@@ -10,11 +12,7 @@ export function paperMaps(){
  for(let y=0;y<N;y++)for(let x=0;x<N;x++){let i=y*N+x,k=i*4,l=he[y*N+(x+N-1)%N]-he[y*N+(x+1)%N],m=he[((y+N-1)%N)*N+x]-he[((y+1)%N)*N+x],v=new T.Vector3(l,m,1).normalize();norm[k]=(v.x*.5+.5)*255;norm[k+1]=(v.y*.5+.5)*255;norm[k+2]=(v.z*.5+.5)*255;norm[k+3]=255;rough[k]=222;rough[k+1]=Math.max(143,Math.min(252,195+he[i]*96));rough[k+2]=226;rough[k+3]=255;}
  const make=(a:Uint8Array)=>{let t=new T.DataTexture(a,N,N,T.RGBAFormat);t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.needsUpdate=true;return t};return {normal:make(norm),rough:make(rough)};
 }
-export function bathymetry(model:Coast){const x0=-19,z0=-15,w=38,h=29,W=192,H=144,u=new Uint8Array(W*H);for(let j=0;j<H;j++)for(let i=0;i<W;i++){
- let x=x0+(i+.5)*w/W,z=z0+(j+.5)*h/H,m=3.7;for(const a of model.hulls){let b=a.bb,dx=Math.max(b[0]-x,0,x-b[1]),dz=Math.max(b[2]-z,0,z-b[3]);if(dx*dx+dz*dz>m*m)continue;m=Math.min(m,sdf(a.water,x,z));}
- // Topographic water-plane intersection was interpolated from the actual cliff rings in buildCoast.
- // Signed shore distance modulates bed slope. Stored positive depth is measured in metres, not view-space opacity.
- let depth=Math.max(0,m)*(.49+.09*Math.sin(x*1.63+z*.81));u[j*W+i]=Math.round(255*Math.min(1,depth/1.80));}
+export function bathymetry(model:Coast){const x0=-19,z0=-15,w=38,h=29,W=192,H=144,u=shoreDepth(model.hulls,x0,z0,w,h,W,H);
  let tex=new T.DataTexture(u,W,H,T.RedFormat,T.UnsignedByteType);tex.magFilter=tex.minFilter=T.LinearFilter;tex.unpackAlignment=1;tex.needsUpdate=true;
  return {tex,map:new T.Vector4(x0,z0,w,h)};
 }
@@ -31,7 +29,7 @@ const vert=`uniform float time;uniform float isWet;uniform mat4 mirrorMatrix;var
  vW=w.xyz;vMir=mirrorMatrix*w;gl_Position=projectionMatrix*viewMatrix*w;}`;
 const frag=`
 uniform float time,isWet,useMirror,approach;uniform sampler2D depthField,mirrorSurface;uniform vec4 depthMap;uniform vec4 pulses[4];uniform vec3 beacon;varying vec3 vW;varying vec4 vMir;
-`+noiseGL+`
+`+washShader+noiseGL+`
 void main(){
  vec2 p=vW.xz,uv=(p-depthMap.xy)/depthMap.zw;float inMap=step(.001,uv.x)*step(.001,uv.y)*step(uv.x,.999)*step(uv.y,.999);
  float depth=mix(1.8,texture2D(depthField,clamp(uv,.002,.998)).r*1.8,inMap);
@@ -60,11 +58,11 @@ void main(){
    float bdx=p.x-beacon.x;float bd=p.y-beacon.z;float gl=exp(-bdx*bdx*.83)*exp(-abs(bd-1.4)*1.10)*max(0.,ribbons)*.11;
    c+=gl*vec3(1.,.54,.17)+ir*vec3(.17,.22,.16);
  }
- gl_FragColor=vec4(c,1.);
+ gl_FragColor=vec4(liveWaterWash(c,vW,ribbons),1.);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
 }`;
-export function waterMat(wet:boolean,approach:boolean,depth:T.DataTexture,map:T.Vector4,empty:T.Texture,beacon:Vec){return new T.ShaderMaterial({uniforms:{time:{value:0},isWet:{value:wet?1:0},approach:{value:approach?1:0},depthField:{value:depth},depthMap:{value:map},mirrorMatrix:{value:new T.Matrix4()},mirrorSurface:{value:empty},useMirror:{value:0},pulses:{value:Array.from({length:4},()=>new T.Vector4(200,200,-1e4,0))},beacon:{value:new T.Vector3(...beacon)}},vertexShader:vert,fragmentShader:frag,side:T.DoubleSide});}
+export function waterMat(wet:boolean,approach:boolean,depth:T.DataTexture,map:T.Vector4,empty:T.Texture,beacon:Vec){return new T.ShaderMaterial({uniforms:{...washUniforms(),time:{value:0},isWet:{value:wet?1:0},approach:{value:approach?1:0},depthField:{value:depth},depthMap:{value:map},mirrorMatrix:{value:new T.Matrix4()},mirrorSurface:{value:empty},useMirror:{value:0},pulses:{value:Array.from({length:4},()=>new T.Vector4(200,200,-1e4,0))},beacon:{value:new T.Vector3(...beacon)}},vertexShader:vert,fragmentShader:frag,side:T.DoubleSide});}
 export function mistMat(){return new T.ShaderMaterial({uniforms:{time:{value:0},pulses:{value:Array.from({length:4},()=>new T.Vector4(200,200,-1e4,0))}},vertexShader:`uniform float time;uniform vec4 pulses[4];varying vec2 vUv;varying float con;varying float seed;
  void main(){vUv=uv;vec4 anchor=modelMatrix*vec4(0.,0.,0.,1.);seed=fract(sin(anchor.x*21.17+anchor.z)*7464.1);
  vec4 w=modelMatrix*vec4(position,1.);float disperse=0.;vec2 push=vec2(0.);for(int i=0;i<4;i++){vec4 e=pulses[i];float age=time-e.z;float t=step(0.,age)*(1.-smoothstep(.36,1.35,age))*min(1.,age*5.)*e.w;vec2 d=w.xz-e.xy;float q=(1.-smoothstep(.33,2.6,length(d)))*t;disperse=max(disperse,q);push+=d/(length(d)+.1)*q*.54;}w.xz+=push;w.y+=disperse*(.12+.19*vUv.y);w.x+=.12*sin(.53*time+anchor.z*1.2)+.12*vUv.x*sin(vUv.y*1.6+.65*time+seed*8.);con=1.-disperse;gl_Position=projectionMatrix*viewMatrix*w;}`,

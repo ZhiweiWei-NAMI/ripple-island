@@ -3,9 +3,14 @@
  * live phase/actual locomotion distance and blended on real bones, not sequenced sprites.
  */
 import * as T from 'three';
+import {MossStomp} from './mossStomp.ts';
+import {MoonClawLoad} from './moonClawLoad.ts';
+import {LanternSlam} from './lanternSlam.ts';
+import {HangingBell} from './hangingBell.ts';
+import {withMapleGust} from './mapleGoldGust.ts';
 import {unzlibSync} from 'three/examples/jsm/libs/fflate.module.js';
-import {PaperRig,ve,type P,type W} from './PaperRig';
-import {speciesPacks} from './speciesPacks';import {chain,forceQ} from './pose';import {ACTOR_ADAPTER_ABI,defineActor,type ActorAdapter} from './assetAdapter';
+import {PaperRig,ve,type P,type W} from './PaperRig.ts';
+import {speciesPacks} from './speciesPacks.ts';import {chain,forceQ} from './pose.ts';import {ACTOR_ADAPTER_ABI,defineActor,type ActorAdapter} from './assetAdapter.ts';
 import type {GameState,Pawn} from '../game/contract';
 type Frame=number[];type Track=[number,Frame[]];type Source={b:[string,number,number,number,number][],v:number[][],p:string[],f:number[][],c:Record<string,[number,Track[]]>,e:number[][]};
 const data=new Map<string,Source>(),scale:Record<string,number>={'moss-king':.88,'crab-king':1.00,'great-bell':1.00,'maple-red':.76,'maple-gold':.83,'sea-lantern':.91,'moss-hopper':.42,'moss-roller':.48,'bubble-shell':.82,'scissor-crab':.68,'bell-shell':.82,'echo-bat':.77,'leaf-tanuki':.73,'lantern-sprite':.64,'paper-kite':.78,'wind-guard':.64};
@@ -61,20 +66,25 @@ function legs(r:PaperRig,look:string):Leg[]{const out:Leg[]=[];
 }
 export class NativeCreature implements ActorAdapter{
  readonly rig:PaperRig;readonly world:T.Group;private source:Source;private rest:T.Vector3[];private out:Vecs;private impact:Vecs;private prev:Vecs;
- private feet:Leg[];private t=-1;private epoch=-1;private g=0;private p='';private clip='';private x=0;private z=0;private yaw=0;private mix=1;private event=-1;private hit=0;private brace=0;private thrust=1;
- constructor(readonly look:string,readonly id:string){this.source=unpack(look);this.rig=buildRig(look,id,this.source);this.world=this.rig.world;this.feet=legs(this.rig,look);this.rest=this.rig.nodes.map(b=>b.position.clone());
+ private cutTick=-10000;private forceX=0;private forceZ=0;
+ private mossStomp:MossStomp|null=null;private moonClaws:MoonClawLoad|null=null;private liveBell:HangingBell|null=null;private lampLoad:LanternSlam|null=null;private feet:Leg[];private t=-1;private epoch=-1;private g=0;private p='';private clip='';private x=0;private z=0;private yaw=0;private mix=1;private event=-1;private hit=0;private brace=0;private thrust=1;
+ constructor(readonly look:string,readonly id:string){this.source=unpack(look);this.rig=buildRig(look,id,this.source);this.world=this.rig.world;this.feet=legs(this.rig,look);if(look==='moss-king'&&id==='moss-king')this.mossStomp=new MossStomp(this.rig);if(look==='crab-king')this.moonClaws=new MoonClawLoad(this.rig,id);if(look==='sea-lantern')this.lampLoad=new LanternSlam();if(look==='great-bell')this.liveBell=new HangingBell(this.rig);this.rest=this.rig.nodes.map(b=>b.position.clone());
  this.out=identityFor(this.rest.length);this.prev=identityFor(this.rest.length);this.impact=identityFor(this.rest.length);this.world.userData.source=sources[look]+'.blend'}
- dispose(){this.rig.dispose()}
+ /** Bind-pose vertices, weights, original face indices. Read only; used only by the Morning close-range receiver. */
+ fieldTopology(){return this.source;}
+ dispose(){this.liveBell?.dispose();this.rig.dispose()}
  update(s:GameState,a:Pawn){const r=this.rig,S=this.source;
-  const reset=this.epoch!==s.epoch||this.t<0;if(reset){this.epoch=s.epoch;this.t=-1;this.x=a.x;this.z=a.z;this.yaw=a.yaw;this.g=.01;this.mix=1;this.p='';this.event=-1;this.hit=this.brace=0;for(const f of this.feet){f.plant=null;f.swing=true}}
-  if(s.tick===this.t)return;const dt=this.t<0?1/60:clamp((s.tick-this.t)/60,0,.13);this.t=s.tick;this.world.visible=true;
+  const reset=this.epoch!==s.epoch||this.t<0;if(reset){this.epoch=s.epoch;this.t=-1;this.x=a.x;this.z=a.z;this.yaw=a.yaw;this.g=.01;this.mix=1;this.p='';this.event=-1;this.cutTick=-10000;this.hit=this.brace=0;for(const f of this.feet){f.plant=null;f.swing=true}}
+  if(s.tick===this.t)return;this.mossStomp?.rewind();this.moonClaws?.rewind();this.lampLoad?.rewind();this.liveBell?.rewind();const dt=this.t<0?1/60:clamp((s.tick-this.t)/60,0,.13);this.t=s.tick;this.world.visible=true;
   const travel=Math.hypot(a.x-this.x,a.z-this.z);this.x=a.x;this.z=a.z;const fox=this.look.startsWith('maple-'),moss=this.look==='moss-king',sprout=this.look.startsWith('moss-'),sea=this.look==='sea-lantern',body=r.b.body?'body':'body.CENTER';
   this.g=(this.g+travel/(fox?.96:moss?1.05:1.14))%1;
   const fixed=a.phase==='active'||a.phase==='windup';const to=fixed?a.attackYaw:a.yaw,d=Math.atan2(Math.sin(to-this.yaw),Math.cos(to-this.yaw));this.yaw+=clamp(d,-dt*11,dt*11);
+  if(this.liveBell&&a===s.boss&&s.bell)this.yaw=s.bell.yaw;
   this.world.position.set(a.x,a.y,a.z);this.world.rotation.y=this.yaw;
   for(let j=s.events.length-1;j>=0;j--){const e=s.events[j];if(e.id<=this.event)break;
    const own=e.target==='boss'&&(e.targetId?e.targetId===this.id||e.targetId===a.look:a===s.boss);
    if(!own)continue;if(e.kind==='hit'||e.kind==='interrupt'||e.kind==='wind-contact'||e.kind==='ember-contact'||e.kind==='reflect-contact'||e.kind==='heavy-impact'){
+    if(e.fieldCutDamage && e.fieldCutDamage>0 && e.epoch===s.epoch && s.tick-e.tick<17){this.cutTick=e.tick;this.forceX=-e.nx;this.forceZ=-e.nz;}
     this.hit=1;this.thrust=e.nx*Math.cos(this.yaw)-e.nz*Math.sin(this.yaw);r.hitAt.value.set(e.x,e.y,e.z);break}
    if(e.kind==='parry'||e.kind==='tide-parry'||e.kind==='break'){this.hit=0;this.brace=1;break}}
   if(s.events.length)this.event=s.events[s.events.length-1].id;
@@ -92,9 +102,10 @@ export class NativeCreature implements ActorAdapter{
     this.p=ph;this.mix=reset?1:0}
   this.mix=Math.min(1,this.mix+dt*(ph==='hurt'?29:ph==='active'?24:15));sample(S,this.rest,c,at,this.out);
   const hit=this.hit; if(hit>.04&&ph!=='dead'&&ph!=='hurt'&&S.c.hit){sample(S,this.rest,'hit',clamp(.16+(1-hit)*.69),this.impact);
+   const wp=hit*.44,wr=hit*(fixed?.40:.72),ws=hit*.38;this.mossStomp?.captureHit(s.tick,this.out,this.impact,wp,wr,ws);
    for(let i=0;i<r.nodes.length;i++){const name=S.b[i][0];
     if(/sole|foot|paw|^root|^hind|^fore\..*upper|^leg\./.test(name))continue;
-    this.out[i].pos.lerp(this.impact[i].pos,hit*.44);this.out[i].rot.slerp(this.impact[i].rot,hit*(fixed?.40:.72));this.out[i].sc.lerp(this.impact[i].sc,hit*.38)}} 
+    this.out[i].pos.lerp(this.impact[i].pos,wp);this.out[i].rot.slerp(this.impact[i].rot,wr);this.out[i].sc.lerp(this.impact[i].sc,ws)}} 
   const mix=smooth(this.mix);for(let i=0;i<r.nodes.length;i++){const b=r.nodes[i],v=this.out[i];if(mix<1){b.position.lerpVectors(this.prev[i].pos,v.pos,mix);b.scale.lerpVectors(this.prev[i].sc,v.sc,mix);b.quaternion.slerpQuaternions(this.prev[i].rot,v.rot,mix)}else{b.position.copy(v.pos);b.scale.copy(v.sc);b.quaternion.copy(v.rot)}}
   const turn=(name:string,x=0,y=0,z=0)=>{if(r.b[name])r.b[name].quaternion.multiply(Q.setFromEuler(new T.Euler(x,y,z,'YXZ')))};
   if(moss){
@@ -152,6 +163,19 @@ export class NativeCreature implements ActorAdapter{
   if(ph==='dead'&&!S.c.defeat){const k=smooth(u);turn(body,(moss?.60:fox?.70:.94)*k,0,(moss?.41:fox?1.03:.60)*k);r.b[body].position.y-=k*(sprout?.47:fox?.41:this.look==='paper-kite'?.44:sea?.62:.28);
    if(fox){turn('neck',.42*k);turn('tail.mid',-.40*k);for(const l of ['L','R']){turn('fore.'+l+'.upper',-.66*k);turn('hind.'+l+'.lower',.63*k)}}}
   if(hit>.02&&ph!=='dead'){turn(sprout?'face.CROWN':fox?'neck':r.b['chime.bracket']?'chime.bracket':r.b['hinge.upper']?'hinge.upper':r.b['shell.hinge']?'shell.hinge':r.b.head?'head':body,-.12*hit,this.thrust*.16*hit)}
+  // Ground feet / gameplay roots stay put: load the actual weighted shell, not face.CROWN.
+  // The old generic native-hit mask skipped rootClip.ROLL, ignoring 1,840 roller triangles.
+  const age=s.tick-this.cutTick;
+  if(age>=1&&age<17&&(this.look==='moss-roller'||this.look==='moss-hopper')){
+   const a=age<=3?age/3:age<8?1-(age-3)*.105:age<12?.475-(age-8)*.148:.117*(age-17)/5;
+   const sx=this.forceX*Math.cos(this.yaw)-this.forceZ*Math.sin(this.yaw),sz=this.forceX*Math.sin(this.yaw)+this.forceZ*Math.cos(this.yaw);
+   const name=this.look==='moss-roller'?'rootClip.ROLL':'body.CENTER',core=r.b[name],sc=scale[this.look];
+   // A four-frame compress, a short spring past rest and a full return, on only the struck body.
+   core.position.x+=a*sx*.105/sc;core.position.z+=a*sz*.105/sc;core.position.y-=a*.042/sc;
+   core.scale.x*=1+.072*a;core.scale.y*=1-.14*a;core.scale.z*=1+.048*a;
+   turn(name,.15*a*sz,0,-.15*a*sx);
+  }
+  this.mossStomp?.apply(s,a,hit,this.thrust);this.moonClaws?.apply(s,a);this.lampLoad?.apply(r,s,a);this.liveBell?.apply(s,a);
   // Keep visible weight on each original articulated leg, not on a scrolling foot texture.
   // A stance ends early when a tight turn exceeds its two-link reach; no stretched locked paw.
   this.world.updateMatrixWorld(true);let groundedFeet=0,slip=0;
@@ -175,7 +199,7 @@ export class NativeCreature implements ActorAdapter{
  }
 }
 const lookKnee=(look:string,part:string)=>look.startsWith('maple-')?(part.startsWith('fore')?-.07:.10):.085;
-export const actorCatalog:Readonly<Record<string,ReturnType<typeof defineActor>>>=Object.freeze(Object.fromEntries(Object.keys(sources).map(look=>[look,defineActor({schema:ACTOR_ADAPTER_ABI,look,originalSource:'assets/source/'+sources[look]+'.blend',rights:'Pre-existing, project-original editable rig',create:(id:string)=>new NativeCreature(look,id)})])));
+export const actorCatalog:Readonly<Record<string,ReturnType<typeof defineActor>>>=Object.freeze(Object.fromEntries(Object.keys(sources).map(look=>[look,defineActor({schema:ACTOR_ADAPTER_ABI,look,originalSource:'assets/source/'+sources[look]+'.blend',rights:'Pre-existing, project-original editable rig',create:(id:string)=>{const a=new NativeCreature(look,id);return look==='maple-gold'&&id==='gold-fox'?withMapleGust(a):a}})])));
 /** A lightweight accessory can re-use a real subsection of a project-owned donor.
  * This returns a static copy of native rest triangles; it never instantiates or hijacks another Pawn.
  * Its proportions/hinge transforms become those of the hero's wearable socket. Caller owns geometry. */
