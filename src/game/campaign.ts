@@ -10,6 +10,7 @@ import {advanceFieldCast,advancePaperKite,isPaperKiteField,releaseFieldCast,rele
 import {isMossPractice} from "./moss-field-cut.ts";
 import {foldTouch, PURPLE_FOLD_WALL} from "../islands/world-data/purple-fold-wall.ts";
 import { chimeContact, CHIME_BEATS, type ChimeResult } from "./chimes.ts";
+import { originalDeckPose, withinOriginalDeck } from "./deck-return.ts";
 import { MIN_STAMINA } from "./stamina.ts";
 import { dodgePhaseReady } from "./action-buffer.ts";
 import {
@@ -151,6 +152,7 @@ export class CampaignGame extends MossGame {
   private confirmedSwing = -1;
   private airTap = false;
   private launchIntent = false;
+  private departedFromDeck = false;
   private seaVX = 0;
   private helmWasDriven = false;
   private seaVZ = 0;
@@ -248,6 +250,8 @@ export class CampaignGame extends MossGame {
     return new Surface(mode, at, foe, spec);
   }
   private resetMoves() {
+    this.departedFromDeck = false;
+    delete this.state.deckReturn;
     this.chimeEcho=null;
     this.windPending = this.heavy = null;
     this.charged = this.chargePaused = this.heavyNeedsRelease = false;
@@ -378,6 +382,7 @@ export class CampaignGame extends MossGame {
       j.region === "arena"
     )
       return false;
+    this.departedFromDeck = j.region === "sea" && j.travel === "boat";
     if (j.region === "land") {
       const u = siteOf(j.island, "updraft");
       if (!u || len(h, u) > u.reach + 0.28) return false;
@@ -408,7 +413,7 @@ export class CampaignGame extends MossGame {
     const gate=closedVaultAt(id,p,r,flags);
     return gate && walkable(id,p,r,[...flags,gate.unlockFlag]) && walkable(id,gate.safeReturn,.32,flags) ? gate : null;
   }
-  private finishGlide(exhausted=false) {
+  private finishGlide(exhausted=false, voluntary=false) {
     const j = this.journey,
       h = this.state.hero;
     if (!j.gliding) return;
@@ -442,6 +447,16 @@ export class CampaignGame extends MossGame {
       this.visit(id, p, yaw, false);
       this.emit("glide-end", "hero", "world", p, groundHeight(id, p), dir(yaw));
       this.say("伞翼收起，双脚落在了" + NAMES[id] + "。");
+      return;
+    }
+    if (voluntary && this.departedFromDeck && h.stamina > 0 &&
+        withinOriginalDeck(p, j.boat) && sailable(j.boat, .42)) {
+      // Only an intentional fold above the hull we actually left may use the
+      // physical approach. Dry land, the world edge and exhaustion keep their paths.
+      this.state.deckReturn = {...p, tick:this.state.tick, y:h.y, yaw};
+      this.state.context = null;
+      j.boat.speed = h.vx = h.vz = h.speed = this.seaVX = this.seaVZ = 0;
+      this.say("收起伞翼，落回自己的小舟。", .8);
       return;
     }
     let q = p;
@@ -514,6 +529,23 @@ export class CampaignGame extends MossGame {
       }
       return;
     }
+    const deck = originalDeckPose(s);
+    if (deck) {
+      h.vx = (deck.x-h.x)/DT; h.vz = (deck.z-h.z)/DT;
+      h.x = deck.x; h.y = deck.y; h.z = deck.z; h.yaw = deck.yaw;
+      h.speed = Math.hypot(h.vx,h.vz);
+      j.glideAltitude = h.y-OCEAN_Y;
+      if (deck.t === 1) {
+        delete s.deckReturn;
+        j.gliding = false; j.glideAltitude = 0; j.travel = "boat"; j.room = "连续海域";
+        h.grounded = true; h.locomotion = "helm"; h.vx = h.vz = h.speed = 0;
+        // The same press which closed the sail must not reopen it on a long hold.
+        this.dashHeld = fr.heldDodge ? 14 : 0;
+        this.emit("glide-end", "hero", "world", h, h.y, dir(h.yaw)).targetId = "boat";
+        this.syncCtx(); this.saveRevision++;
+      }
+      return;
+    }
     if (fr.edges.has("interact")) {
       const was = s.epoch;
       this.interact();
@@ -522,9 +554,9 @@ export class CampaignGame extends MossGame {
     if (fr.edges.has("tea")) this.drink();
     this.dashHeld = fr.heldDodge ? this.dashHeld + 1 : 0;
     if (j.gliding && fr.edges.has("dodge") && !this.airTap) {
-      this.finishGlide();
+      this.finishGlide(false, true);
       this.dashHeld = 0;
-      if (!j.gliding || j.region !== "sea") return;
+      if (s.deckReturn || !j.gliding || j.region !== "sea") return;
       // A refused stow over the closed canopy still advances motion/stamina.
     }
     if (!fr.heldDodge) this.airTap = false;
@@ -2363,7 +2395,12 @@ export class CampaignGame extends MossGame {
       p = this.ret;
       copy.room = roomAt(j.island, p);
     }
-    if (j.travel === "glide") {
+    if (s.deckReturn) {
+      // Saving mid-descent resumes safely on the original hull, not a second
+      // boat materialized under the airborne pilot's interpolated coordinates.
+      p = j.boat;
+      copy.region = "sea"; copy.travel = "boat"; copy.room = "连续海域";
+    } else if (j.travel === "glide") {
       const id = islandAt(h), vault=this.coveredAt(id,h,.32,j.flags);
       if (id && walkable(id, h, 0.32, j.flags)) {
         copy.island = id;

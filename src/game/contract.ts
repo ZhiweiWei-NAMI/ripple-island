@@ -215,6 +215,8 @@ export interface ChargeAim extends V2 {
   radius: number;
 }
 export interface GameState {
+  /** Voluntary approach to the original hull. Transient; mid-approach diaries use the anchored hull. */
+  deckReturn?: V2 & {tick:number; y:number; yaw:number};
   /** Optional repeat of the Moon boss, not a new journey encounter or save flag. */
   moonRematch?: true;
   /** Only exists while a controllable, grounded heavy is charged. The exact center and

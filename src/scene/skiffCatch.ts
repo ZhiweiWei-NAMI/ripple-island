@@ -1,13 +1,22 @@
 import * as T from 'three';
+import { originalDeckPose } from '../game/deck-return.ts';
 import type {GameState} from '../game/contract.ts';
 
 const ease=(t:number)=>{t=Math.min(1,Math.max(0,t));return t*t*(3-2*t);};
 let motion:MediaQueryList|undefined;
 const reduced=()=>typeof matchMedia==='function'&&(motion??=matchMedia('(prefers-reduced-motion: reduce)')).matches;
 
-/** An already-caught pilot eases down to the CURRENT deck. No second hull,
- * travel mode, input gate, save field, horizontal smoothing or camera target. */
+function wingShape(t:number){
+  // First crease the panel tips toward the seam; tuck the narrow fan last.
+  const tuck=ease((t-.45)/.55);
+  return {tuck,fold:ease(t/.71)*(1-tuck)};
+}
+
+/** Shared wing shape, distinct physics: an original-hull approach uses the
+ * actual pilot; an emergency catch is already steerable below its visible pilot. */
 export function skiffCatch(s:GameState, calm?:boolean){
+  const home=originalDeckPose(s);
+  if(home)return {y:home.y,lift:home.lift,t:home.t,deckY:home.deckY,rock:home.k,...wingShape(home.t)};
   const j=s.journey;
   if(!j||j.region!=='sea'||j.travel!=='boat'||j.transition||s.hero.locomotion!=='helm')return null;
   for(let i=s.events.length-1;i>=0;i--){
@@ -19,10 +28,7 @@ export function skiffCatch(s:GameState, calm?:boolean){
     const ticks=(calm??reduced())?18:24;
     if(age>=ticks)return null;
     const t=age/ticks,deck=s.hero.y,lift=Math.max(0,e.skiffCatchFromY-deck)*(1-ease(t));
-    // The two quilted wings first crease around the spine; only then does the
-    // narrow fan tuck into the courier's pack rather than blinking out in air.
-    const tuck=ease((t-.45)/.55),fold=ease(t/.71)*(1-tuck);
-    return {y:deck+lift,lift,t,fold,tuck};
+    return {y:deck+lift,lift,t,deckY:deck,rock:1,...wingShape(t)};
   }
   return null;
 }
