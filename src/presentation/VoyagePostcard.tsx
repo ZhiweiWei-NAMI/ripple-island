@@ -37,6 +37,25 @@ function Postmark(){
     <path d="m37 22 5-4 5 4Zm0 40 5 4 5-4Z" fill="currentColor"/>
   </svg>;
 }
+/** The outgoing envelope uses the actual selected illustration and the same ink
+ * impression as its album print. These two sides are the leaf of that paper,
+ * not a second stamped receipt. With motion off they never cover the print. */
+function MailFold(){
+  return <span className="voyage-mail-fold" aria-hidden="true">
+    <svg className="voyage-fold-inner" viewBox="0 0 90 76" preserveAspectRatio="none" focusable="false">
+      <rect x=".8" y="1" width="88.2" height="74" rx="3" fill="#fff6d9" stroke="#977853" strokeWidth="1.5"/>
+      <path d="M4 4v67" fill="none" stroke="#b69a70" strokeDasharray="2 3"/>
+      <path d="M15 23h56m-56 8h45m-45 8h50" fill="none" stroke="#c8ae81" strokeWidth="1.2" strokeLinecap="round"/>
+      <path d="m63 58 5-3 4 2 6-2" fill="none" stroke="#86a085" strokeWidth="1.4" strokeLinecap="round"/>
+    </svg>
+    <svg className="voyage-fold-outer" viewBox="0 0 90 76" preserveAspectRatio="none" focusable="false">
+      <rect x=".8" y="1" width="88.2" height="74" rx="3" fill="#f1dfb4" stroke="#9a7950" strokeWidth="1.5"/>
+      <path d="m2 72 31-30M87 72 57 43" fill="none" stroke="#c0a072" strokeWidth="1.2"/>
+      <path d="M2 3 40 43q5 5 10 0L88 3" fill="#ffedc5" stroke="#ad8a5c" strokeWidth="1.4" strokeLinejoin="round"/>
+      <path d="m37 47 6 4 7-4" fill="none" stroke="#d6b783" strokeWidth="1.15" strokeLinecap="round"/>
+    </svg>
+  </span>;
+}
 const postageClaims=new WeakSet<TaskCompletion>();
 export function VoyagePostcard({
   pattern,receipt,input,submit,close,children,
@@ -64,8 +83,12 @@ export function VoyagePostcard({
       </button>)}
     </div> : <div className="voyage-sent-print" data-postal-ink={fresh?"committed":"stored"}
       data-postal-strike={fresh && receipt===strike ? "" : undefined}>
-      <div className="voyage-perforation"><PostageArt pattern={pattern}/><span>{labels[pattern]}</span></div>
-      <div className="voyage-address-lines" aria-hidden="true"><i/><i/><i/></div><Postmark/>
+      <div className="voyage-mail-window"><div className="voyage-mail-piece">
+        <div className="voyage-perforation"><PostageArt pattern={pattern}/><span>{labels[pattern]}</span></div>
+        <div className="voyage-address-lines" aria-hidden="true"><i/><i/><i/></div>
+        <MailFold/><Postmark/>
+      </div></div>
+      <div className="voyage-post-slot" aria-hidden="true"><span>投信口</span></div>
     </div>}
     {children}
     {close&&<button type="button" className="pf-back voyage-postcard-dismiss" {...thumbTap(close)}>{pattern?"返回岛上":"先不寄，返回岛上"}</button>}

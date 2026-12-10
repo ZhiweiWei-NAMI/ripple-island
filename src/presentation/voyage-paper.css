@@ -116,10 +116,15 @@
   font-size:13px;line-height:1.2;font-weight:750;margin-top:3px;
 }
 .voyage-sent-print{
-  position:relative;display:grid;grid-template-columns: minmax(90px,136px) 1fr;gap:9px;
-  padding:6px;margin:4px 0 5px;align-items:center;overflow:hidden;
+  position:relative;margin:4px 0 5px;overflow:hidden;isolation:isolate;
   border:1px solid #c8a978;border-radius:6px;background:#fcefd0;
 }
+.voyage-mail-window{position:relative;z-index:1;}
+.voyage-mail-piece{
+  position:relative;display:grid;grid-template-columns:minmax(90px,var(--voyage-stamp-width,136px)) 1fr;
+  gap:9px;align-items:center;padding:6px;isolation:isolate;
+}
+.voyage-mail-fold,.voyage-post-slot{display:none;pointer-events:none;}
 .voyage-sent-print .voyage-perforation::before,.voyage-sent-print .voyage-perforation::after{
   background-image:radial-gradient(circle,#fcefd0 0 1.9px,transparent 2.3px);
 }
@@ -147,9 +152,80 @@
   .pf-stage .pf-sheet .voyage-stamp-choice:active{
     transform:translateY(1px) scale(.93);
   }
-  .pf-stage [data-postal-strike] .voyage-postmark{
+  /* Only a newly claimed live command gets a paper passage. Its controls,
+     save, sound and receipt are already live. A restored/motion-reduced album
+     uses the unaltered static print, with no timeline or phantom second send. */
+  [data-postal-strike]{--voyage-mail-time:.84s;}
+  [data-postal-strike] .voyage-mail-window{
+    animation:voyage-slot-window var(--voyage-mail-time) linear both;
+  }
+  [data-postal-strike] .voyage-mail-piece{
+    transform-origin:0 0;
+    animation:voyage-through-slot var(--voyage-mail-time) linear both;
+  }
+  [data-postal-strike] .voyage-mail-piece::before{
+    content:"";position:absolute;z-index:-1;inset:1px 34% 1px 1px;
+    background:#fff8dd;border:1.5px solid #96734f;border-radius:5px 0 0 5px;
+    box-shadow:inset 0 -2px #d7b887,0 1px 1px #866d484d;
+    animation:voyage-fold-surface var(--voyage-mail-time) linear both;
+  }
+  [data-postal-strike] .voyage-address-lines{
+    animation:voyage-letter-lines var(--voyage-mail-time) linear both;
+  }
+  [data-postal-strike] .voyage-mail-fold{
+    display:block;position:absolute;z-index:2;inset:0 0 0 66%;
+    transform-origin:left center;transform-style:preserve-3d;
+    animation:voyage-fold-leaf var(--voyage-mail-time) linear both;
+  }
+  .voyage-mail-fold svg{
+    position:absolute;inset:0;display:block;width:100%;height:100%;
+    backface-visibility:hidden;
+  }
+  .voyage-mail-fold .voyage-fold-outer{transform:rotateY(180deg);}
+  [data-postal-strike] .voyage-post-slot{
+    display:block;position:absolute;z-index:0;left:12%;width:58%;top:calc(80% - 5px);height:11px;
+    border:1px solid #92724e;border-radius:6px;
+    background:linear-gradient(to bottom,#e9cea1 0 17%,#7f694e 18% 34%,#39493e 35% 67%,#b49665 68% 78%,#e2c191 79% 100%);
+    box-shadow:0 1px 0 #fff8da;
+    animation:voyage-fold-surface var(--voyage-mail-time) linear both;
+  }
+  .voyage-post-slot > span{
+    position:absolute;top:calc(100% + 1px);width:100%;
+    color:#6b573d;text-align:center;font:700 9px/1 var(--is-print);letter-spacing:.16em;
+  }
+  .pf-stage [data-postal-strike] .voyage-postmark{z-index:3;
     animation:voyage-postmark .46s cubic-bezier(.25,.76,.46,1) both;
   }
+}
+/* The free edge rotates around the fold, closes before the ink lands, and
+   rides into the opening with the ink. The mouth occludes the paper at its
+   actual lip; tangential movement or a whole-envelope fade would not do so. */
+@keyframes voyage-fold-leaf{
+  0%,2%{transform:perspective(600px) rotateY(0deg);}
+  10%{transform:perspective(600px) rotateY(-86deg);}
+  17%,81%{transform:perspective(600px) rotateY(-180deg);visibility:visible;}
+  81.1%,100%{transform:perspective(600px) rotateY(-180deg);visibility:hidden;}
+}
+@keyframes voyage-through-slot{
+  0%,46%{transform:translate(16%,2%) scale(.72);opacity:1;}
+  60%{transform:translate(16%,19%) scale(.72);opacity:1;}
+  74%{transform:translate(16%,59%) scale(.72);opacity:1;}
+  81%{transform:translate(16%,84%) scale(.72);opacity:1;}
+  81.1%{transform:translate(16%,85%) scale(.72);opacity:0;}
+  82%,86%{transform:none;opacity:0;}
+  100%{transform:none;opacity:1;}
+}
+@keyframes voyage-slot-window{
+  0%,81%{clip-path:inset(0 0 20% 0);}
+  81.1%,100%{clip-path:inset(0);}
+}
+@keyframes voyage-fold-surface{
+  0%,81%{opacity:1;}
+  84%,100%{opacity:0;}
+}
+@keyframes voyage-letter-lines{
+  0%,81%{clip-path:inset(0 54% 0 0);}
+  81.1%,100%{clip-path:inset(0);}
 }
 @keyframes voyage-lift{
   from{opacity:.47;transform:translateY(7px) scale(.977)}
@@ -161,7 +237,10 @@
 }
 @keyframes voyage-postmark{
   0%{opacity:0;transform:translate(7px,calc(-50% - 11px)) rotate(-17deg) scale(1.28)}
-  29%{opacity:.1;transform:translate(2px,calc(-50% - 5px)) rotate(-14deg) scale(1.13)}
+  29%{opacity:0;transform:translate(2px,calc(-50% - 5px)) rotate(-14deg) scale(1.13)}
+  /* The fold is shut at 143 ms. Ink cannot appear on an open sheet; keep
+     the same 198 ms impact and the original single command-tick sound. */
+  34%{opacity:0;transform:translate(1px,calc(-50% - 3px)) rotate(-13deg) scale(1.07)}
   43%{opacity:.98;transform:translateY(-50%) rotate(-12deg) scale(.94)}
   70%{opacity:.92;transform:translateY(-50%) rotate(-11.7deg) scale(1.02)}
   to{opacity:.87;transform:translateY(-50%) rotate(-12deg) scale(1)}
@@ -189,7 +268,7 @@
    align-items:center;gap:6px;
  }
  .voyage-postcard-modal[data-echo-postal="sent"] > :is(.voyage-postal-header,.voyage-postcard-dismiss){grid-column:1/-1;}
- .voyage-postcard-modal[data-echo-postal="sent"] .voyage-sent-print{grid-template-columns:minmax(90px,116px) 1fr;margin:0;}
+ .voyage-postcard-modal[data-echo-postal="sent"] .voyage-sent-print{--voyage-stamp-width:116px;margin:0;}
  .pf-stage .voyage-postcard-modal[data-echo-postal="sent"] .q-postcard-finale{margin:0;padding-inline:8px;}
 }
 @media(max-width:380px){
