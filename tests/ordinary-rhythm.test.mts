@@ -45,7 +45,7 @@ test("three true ordinary impacts share the original 6–11 contact interval and
  assert.deepEqual([135,159,183].map(t=>rows[t-1].beat),[1,2,0]);
  assert.equal(own(got,"wind-start").length,1);
 });
-test("two legitimate bodies on one ordinary sweep still advance exactly one learned beat",()=>{
+test("two same-step target receipts on one ordinary sweep advance exactly one learned beat",()=>{
  const{got,beat}=run("two"),swings=own(got,"swing"),h=damage(got);
  assert.equal(h.length,2);
  assert.deepEqual(h.map(e=>e.targetId).sort(),["bubble-shell","scissor-crab"]);

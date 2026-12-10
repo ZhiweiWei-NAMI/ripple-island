@@ -1,5 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import fs from 'node:fs';
+import {Triangle,Vector3,type SkinnedMesh} from 'three';
+import {displayFieldCast} from '../src/actors/fieldContactCast.ts';
 import {readyPhysics} from "../src/game/physics.ts";
 import {pawn} from "../src/game/simulation.ts";
 import {RULE} from "../src/game/contract.ts";
@@ -8,6 +11,7 @@ import {button} from "./route-tools.ts";
 import {fixture,mount,replay} from "./armor-019-play.ts";
 
 const books=fixture("guard-019-field.json");
+const realFront=JSON.parse(fs.readFileSync(new URL("./fixtures/guard-ordinary-skin-inputs.json",import.meta.url),"utf8"));
 await readyPhysics();
 
 test("each real raised face is directional and single-use; death alone does not lose a plate",()=>{
@@ -43,20 +47,39 @@ for(const [label,id,material,hp,damage,ordinary] of [
       if(id==="wind-guard")assert.ok(arm.events.some(x=>x.tick===e.tick&&x.health?.owner==="paper-kite"&&x.health.after===0));
     }finally{g.dispose();}
   });
-  test(id+" preserves real forward ordinary, unraised heavy and heavy whiff without armor feedback",()=>{
+  test(id+" preserves the old empty approach as a miss, unraised heavy and heavy whiff without armor feedback",()=>{
     for(const suffix of ["front-windup-direct","unraised-hit","empty"]){
       const r=books[label+"-"+suffix],g=mount(r,"skirmish");try{
         button(g,"interact");const z=replay(g,r.legs);
         assert.ok(!z.events.some(e=>e.armorBreak||e.kind==="break"));
         const isOrdinary=suffix==="front-windup-direct",isEmpty=suffix==="empty";
         const hpEvent=z.events.find(e=>e.health?.owner===id);
-        if(isEmpty)assert.equal(hpEvent,undefined);
-        else assert.deepEqual(hpEvent?.health,{before:hp,after:hp-(isOrdinary?ordinary:damage),owner:id});
+        // The old radius-only ordinary path is empty on the live model. Keep the
+        // exact recording as a negative; the new positive below keeps the original damage.
+        if(isEmpty||isOrdinary)assert.equal(hpEvent,undefined);
+        else assert.deepEqual(hpEvent?.health,{before:hp,after:hp-damage,owner:id});
         if(!isOrdinary)assert.ok(z.events.some(e=>e.kind==="heavy-impact"));
         const b=[g.state.boss,...g.state.adds??[]].find(x=>x?.id===id);
         assert.equal(b?.foeArmor?.layers,1);
       }finally{g.dispose();}
     }
+  });
+  test(id+" real raised front is hittable by ordinary steel, without detaching a plate",()=>{
+    const r=books[label+"-front-windup-direct"],g=mount(r,"skirmish");
+    try{button(g,"interact");
+      const z=replay(g,realFront[id==="bell-shell"?"purple":"wind"]),e=z.events.find(e=>e.health?.owner===id);
+      assert.ok(e?.bladeHilt&&e.bladeContactAge!==undefined);assert.deepEqual(e.health,{before:hp,after:hp-ordinary,owner:id});
+      assert.equal(e.tick,g.state.tick);assert.ok(!z.events.some(e=>e.armorBreak||e.kind==="break"));
+      const b=[g.state.boss,...g.state.adds??[]].find(x=>x?.id===id)!;
+      assert.ok(foeArmorRaised(b));assert.equal(b.foeArmor?.layers,1);
+      const dx=e.x-b.x,dz=e.z-b.z;assert.ok(dx*Math.sin(b.attackYaw)+dz*Math.cos(b.attackYaw)>=Math.hypot(dx,dz)*Math.cos(.95));
+      const mesh=displayFieldCast(g.state,b).world.getObjectByName("moss.cast."+id+".folded-and-bound") as SkinnedMesh;
+      const tri=new Triangle(),work=new Vector3(),contact=new Vector3(e.x,e.y,e.z),geo=mesh.geometry,ix=geo.index,n=ix?.count??geo.attributes.position.count;
+      let near=Infinity;for(let i=0;i<n;i+=3){for(const[j,v]of[[i,tri.a],[i+1,tri.b],[i+2,tri.c]] as const)
+        mesh.getVertexPosition(ix?ix.getX(j):j,v).applyMatrix4(mesh.matrixWorld);
+        near=Math.min(near,tri.closestPointToPoint(contact,work).distanceTo(contact));}
+      assert.ok(near<.00001,"ordinary contact must be on the submitted raised actor, not a nominal front radius");
+    }finally{g.dispose();}
   });
   test(id+" uses pre-contact guard, not a lethal health result, to decide whether a plate broke",()=>{
     for(const [suffix,expected] of [["owned-plate-hit",true],["unraised-hit",false]] as const){

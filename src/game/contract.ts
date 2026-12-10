@@ -95,6 +95,8 @@ export interface Pawn extends V2 {
   /** Small lifted grip (metres) for a committed foot-cut facing real suspended bronze; never adds reach. */
   chimeLift?:number;
   /** Locked ordinary-swing elevation (degrees) only in the two-foe Morning practice. */ cutPitch?: number;
+  /** Native shell practice only: locked middle pitch of a flat cut at a close, low target. */
+  flatShellPitch?:number;
   drinkTick?: number;
   id?: string;
   look?: string;

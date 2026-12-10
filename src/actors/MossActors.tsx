@@ -4,8 +4,7 @@ import {skiffCatch} from '../scene/skiffCatch';
 import {MapleFootLeaves} from '../fx/MapleFootLeaves';
 import {SprintDust} from "../fx/SprintDust";
 import { publishSpeakerScreen } from "../presentation/npc-sight";
-import {displayFieldCast,fieldLook,isPaperKiteField} from './fieldContactCast';
-import {isMossPractice} from '../game/moss-field-cut';
+import {displayFieldCast,isFixedFieldCast} from './fieldContactCast';
 import './localVisualPacks';
 import {getActorVisualChoice,fieldVisualFactory} from './visualChoices';
 import React,{useMemo,useEffect} from 'react';
@@ -51,7 +50,7 @@ export function MossActors({runtime}:SceneProps){
   else{if(kit.trial.world.parent){kit.root.remove(kit.trial.world,kit.bs);kit.trial.world.visible=false}if(b)regular.push(b)}
   regular.push(...(s.adds??[]));const used=new Set<string>();
   for(const p of regular){const id=p.id||p.look||'unnamed-foe',look=p.look&&cast[p.look]?p.look:'moss-king';if(used.has(id))continue;used.add(id);
-   const eligible=look!=='sea-lantern'||(p===s.boss&&id==='sea-lantern'&&s.journey?.island==='wind-lantern'&&s.journey.encounter==='boss');const visual=eligible?getActorVisualChoice(runtime,look):null;const borrowed=isPaperKiteField(s,p)||isMossPractice(s)&&fieldLook(p)&&(!visual||visual==='astra-original'),be=borrowed?s.epoch:-1;let o=kit.slots.get(id);if(o&&(o.look!==look||o.visual!==visual||o.borrowEpoch!==be)){kit.root.remove(o.actor.world,o.shade);o.actor.dispose();freeShade(o.shade);kit.slots.delete(id);o=undefined}
+   const eligible=look!=='sea-lantern'||(p===s.boss&&id==='sea-lantern'&&s.journey?.island==='wind-lantern'&&s.journey.encounter==='boss');const visual=eligible?getActorVisualChoice(runtime,look):null;const borrowed=isFixedFieldCast(s,p),be=borrowed?s.epoch:-1;let o=kit.slots.get(id);if(o&&(o.look!==look||o.visual!==visual||o.borrowEpoch!==be)){kit.root.remove(o.actor.world,o.shade);o.actor.dispose();freeShade(o.shade);kit.slots.delete(id);o=undefined}
    if(!o){let actor=borrowed?displayFieldCast(s,p):verifyActor((eligible?fieldVisualFactory(runtime,look,cast[look]):cast[look]).create(id),id);if(visual){actor.world.userData.visualChoice=visual;const sm=actor.world.getObjectByName('moss.cast.'+id+'.folded-and-bound');if(sm)sm.userData.visualChoice=visual;}if(look!==p.look)actor.world.userData.surrogateFor=p.look||id;
     const shade=contactShade('moss.foe.'+id+'.contact');o={actor,shade,look,visual,borrowEpoch:be};kit.slots.set(id,o);kit.root.add(actor.world,shade)}
    o.actor.update(s,p);o.actor.setHitWhite?.(kit.foeWhite.weight(p.id??(p===b?'primary':id),s.tick));const soft=look.startsWith('maple-')?.85:['moss-king','crab-king','great-bell','sea-lantern'].includes(look)?1.42:.68;const floor=s.journey?.region==='land'?groundHeight(s.journey.island,p):0,gap=Math.max(0,p.y-floor);o.shade.position.set(p.x,floor+.014,p.z);o.shade.scale.set(soft+gap*.11,1,soft*.59+gap*.09);o.shade.material.uniforms.uOpacity.value=.24/(1+gap*.7);

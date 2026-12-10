@@ -4,6 +4,8 @@ import { build } from "vite";
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
+import {checkShellIndex} from "./bake-shell-index.mjs";
+checkShellIndex();
 const result = await build({ build: { write: false } }),
   outputs = (Array.isArray(result) ? result : [result]).flatMap(
     (o) => o.output,

@@ -242,3 +242,28 @@ export function firstChimeContact(h:Pawn,age:number,tick:number,poses:Pose[],ton
  }
  const endpoint=seam?frame(age,1):left;return contactOrHull(endpoint,undefined,broad(endpoint,endpoint,TOL)) as Contact|undefined;
 }
+
+/** The two actually fitted, independently open prongs (including their fine paper rims),
+ * or the native folded paper leaves. In grip coordinates after longitudinal stretch.
+ * Share the authored geometry with the bell rather than borrowing its copper or trigger. */
+const workingFaces=()=>{
+ const set:Vector3[][]=[];
+ for(const r of fork)for(const s of r.slots){const v=Array.from({length:8},(_,i)=>new Vector3(s[i&1?3:0],s[i&2?4:1],s[i&4?5:2]).applyMatrix4(r.forward));
+  for(const [a,b,c,d] of [[0,1,3,2],[4,6,7,5],[0,4,5,1],[2,3,7,6],[0,2,6,4],[1,5,7,3]])set.push([v[a],v[b],v[c]],[v[a],v[c],v[d]]);
+ }return set;
+};
+const forkWorking=workingFaces(),nativeWorking=bladeFaces.map(f=>f.v);
+export function workingSteelFaces(tone:boolean){return tone?forkWorking:nativeWorking;}
+/** Registered active wrist/leaf in the same coordinates as the drawable area. */
+// The roll is about the blade's long Z axis, not about the hilt sideways.
+ // Conservative Euclidean vertex-speed bounds on a fixed-root flat cut, ages 6..11.
+ const steelRanges=[nativeWorking,forkWorking].map(faces=>{let radius=0,rollRadius=0,min=Infinity,max=-Infinity;const p=new Vector3();
+  for(const f of faces)for(const v of f){p.copy(v).applyQuaternion(orientNative[1]);radius=Math.max(radius,p.length());rollRadius=Math.max(rollRadius,Math.hypot(p.x,p.y));min=Math.min(min,p.z);max=Math.max(max,p.z);}
+  return {near:min,far:max,width:rollRadius,speed:.005+radius*(.34+.040)+rollRadius*.455+1e-8};
+ });
+ export function workingFlatSpeed(tone:boolean){return steelRanges[tone?1:0].speed;}
+export const workingSteelRange=(tone:boolean)=>steelRanges[tone?1:0];
+export function workingSteelMatrix(l:{x:number;y:number;z:number;dx:number;dy:number;dz:number},h:Pawn,age:number,out:Matrix4){
+ const rot=turn.setFromAxisAngle(Y,Math.atan2(l.dx,l.dz)).multiply(qTmp.setFromAxisAngle(X,-Math.asin(l.dy))).multiply(qTmp.setFromAxisAngle(Z,bladeBank(h.normalCut,h.variant,age))).multiply(orientNative[1]);
+ return out.compose(crown.set(l.x,l.y,l.z),rot,one);
+}

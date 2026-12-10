@@ -4,10 +4,14 @@ import { safeGroundFlinch } from "./ground-flinch.ts";
 import { SLAM_STEP_LIMIT, slamFlinchPoint } from "./slam-flinch.ts";
 import { stampHealth } from './health-receipt.ts';
 import { heroTouchesSweepFootprint } from "./sweep-footprint.ts";
-import {releaseFieldCast} from '../actors/fieldContactCast.ts';
+import {preMoveSkin,recordStoryDecision,rememberStoryCover} from './story-surfaces.ts';
+import {advanceFixedFieldCast} from '../actors/fieldContactCast.ts';
+import {postPoseOrdinary} from './practice-surfaces.ts';
+import {lowShellCandidate} from './practice-shells.ts';
+import {closePurplePitch,releaseFieldCast} from '../actors/fieldContactCast.ts';
 import {isMossPractice,startMossCut,fieldBlade} from "./moss-field-cut.ts";
 import { ordinaryContacts } from "./ordinary-cut.ts";
-import { ORDINARY_CUT,ordinarySteel,steelPoint } from "./ordinary-geometry.ts";
+import { ORDINARY_CUT,ordinarySteel,steelPoint,closeShellPitch } from "./ordinary-geometry.ts";
 import { MIN_STAMINA } from "./stamina.ts";
 import { dodgePhaseReady,recoveryInputLife } from "./action-buffer.ts";
 import { nextOrdinaryStep,normalCutStyle,type NormalCutStep } from "./ordinary-rhythm.ts";
@@ -662,6 +666,9 @@ export class MossGame implements Runtime {
       // unlock, use the same contact semantics but do not mutate its save.
       const j=s.journey;
       a.normalCut=normalCutStyle(j?.skills.includes("wind")?(j.windBeat??0):this.localCutStep);
+      // Lock only the physical height of the existing forward cut, never its yaw or length.
+      const low=a.normalCut==="flat"?lowShellCandidate(s):undefined;
+      a.flatShellPitch=low?closeShellPitch(a,low):a.normalCut==='flat'?closePurplePitch(s,a):undefined;
       this.cutConfirmed=false;
       a.yaw = a.attackYaw;
       this.cutAction=a.actionId;this.cutWorld=false;
@@ -1085,8 +1092,13 @@ export class MossGame implements Runtime {
     this.regen = Math.max(0, this.regen - 1);
     this.guardCool = Math.max(0, this.guardCool - 1);
     h.stamina=this.staminaAfterRegen(h,this.regen);
-    this.heroAction(h, fr);
-    if(!isMossPractice(s))this.sword(h);
+    this.heroAction(h, fr);rememberStoryCover(s);
+    if(!isMossPractice(s)&&!postPoseOrdinary(s)){
+      // Preserve the existing outgoing-action order (drive, armour, phase and interruption):
+      // display borrows this exact pre-movement pose on an active cut, hit OR miss.
+      if(preMoveSkin(s)&&h.phase==='attack'&&h.actionId===this.cutAction&&h.phaseT>=RULE.activeStart&&h.phaseT<=RULE.activeEnd){recordStoryDecision(s);advanceFixedFieldCast(s);}
+      this.sword(h);
+    }
     const i = unit(fr.x, fr.z),
       mag = clamp(Math.hypot(fr.x, fr.z), 0, 1);
     let walk = s.mode === "arena" ? 3.12 : fr.run ? 4.45 : 3.08;

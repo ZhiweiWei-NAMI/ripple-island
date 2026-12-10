@@ -1,5 +1,5 @@
 import type {GameState,Pawn,V2} from './contract.ts';
-import {nativeFieldContact,fieldLook} from '../actors/fieldContactCast.ts';
+import {nativeFieldContact,fieldLook,usesNativeMossFit} from '../actors/fieldContactCast.ts';
 import {ordinarySteel,ordinaryInFront,bladeBlock,ORDINARY_CUT,type SteelRay,type SteelCover,type SteelContact} from './ordinary-geometry.ts';
 /** The two original waist-high targets at Morning's optional flags use their poses, never the prototype boss body. */
 const RAD=Math.PI/180,STEEL=ORDINARY_CUT.radius,clamp=(v:number,a:number,b:number)=>Math.min(b,Math.max(a,v)),mix=(a:number,b:number,k:number)=>a+(b-a)*k;
@@ -26,7 +26,7 @@ export function fieldBlade(h:Pawn,age:number){return ordinarySteel(h,age,fieldGr
 export function nativeMossBodyCut(s:GameState,h:Pawn,l:SteelRay,b:Pawn,limit:number):SteelContact|null {
  if(!eligible(b)||!ordinaryInFront(h,b))return null;
  const ll=Math.hypot(l.dx,l.dz),dx=b.x-l.x,dz=b.z-l.z,proj=(dx*l.dx+dz*l.dz)/ll,across=Math.abs(dx*l.dz-dz*l.dx)/ll,y2=l.y+limit*l.dy;
- if(proj<=0||proj>limit+.65||across>.65||Math.hypot(dx,dz)>limit+.65||Math.max(l.y,y2)<b.y-.035||Math.min(l.y,y2)>b.y+1.30)return null;
+ if((proj<=0||proj>limit+.65||across>.65||Math.hypot(dx,dz)>limit+.65||Math.max(l.y,y2)<b.y-.035||Math.min(l.y,y2)>b.y+1.30)&&usesNativeMossFit(s,b))return null;
  const hit=nativeFieldContact(s,b,l,limit);return hit&&hit.span<limit?hit:null;
 }
 export function mossFieldCut(s:GameState,h:Pawn,age:number,targets:readonly(Pawn|null|undefined)[],covers:readonly SteelCover[]){

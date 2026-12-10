@@ -27,6 +27,8 @@ const anchors:Record<string,[string,string,string]>={
 };
 function unpack(look:string){let s=data.get(look);if(!s){if(!Object.prototype.hasOwnProperty.call(speciesPacks,look))throw Error('No such native cast '+look);
  const bytes=Uint8Array.from(atob(speciesPacks[look]),c=>c.charCodeAt(0));s=JSON.parse(new TextDecoder().decode(unzlibSync(bytes))) as Source;data.set(look,s)}return s}
+/** Only a live, unaltered authored source may borrow its offline spatial index. */
+export const isAuthoredFieldTopology=(look:string,src:object)=>data.get(look)===src;
 export function originalSkin(s:Source,label:string){
  const r=new PaperRig(label);
  for(const [n,par,x,y,z] of s.b)r.bone(n,par<0?null:s.b[par][0],[x/1000,y/1000,z/1000]);
@@ -37,11 +39,14 @@ export function originalSkin(s:Source,label:string){
  return r;
 }
 export type NativeSkinSource=Source;
+/** Only a submitted, un-reindexed original mesh can use its compact source indices. */
+const originalMeshes=new WeakMap<T.BufferGeometry,Source>();
+export const originalBodySource=(m:T.SkinnedMesh)=>!m.geometry.index?originalMeshes.get(m.geometry):undefined;
 function buildRig(look:string,id:string,s:Source){const r=originalSkin(s,'moss.cast.'+id);
  const ref='moss.foe.'+id+'.';for(const [j,key] of ['strike','weak','head'].entries()){const n=anchors[look][j];r.mount(ref+key,n,r.station[n])}
  const rn=s.b[0][0];r.mount(ref+'ground',rn,r.station[rn]);
  if(look==='sea-lantern'){r.mount('moss.warden.lamp.wick','lamp.high.R',r.station['lamp.high.R']);r.mount('moss.warden.lamp.grip','arm.high.R',r.station['arm.high.R'])}
- r.finish();r.world.scale.setScalar(scale[look]??1);return r;
+ r.finish();originalMeshes.set(r.skin.geometry,s);r.world.scale.setScalar(scale[look]??1);return r;
 }
 type Vecs=ReturnType<typeof identityFor>;
 function sample(s:Source,rest:T.Vector3[],which:string,u:number,out:Vecs){
@@ -70,7 +75,7 @@ export class NativeCreature implements ActorAdapter{
  private mossStomp:MossStomp|null=null;private moonClaws:MoonClawLoad|null=null;private liveBell:HangingBell|null=null;private lampLoad:LanternSlam|null=null;private feet:Leg[];private t=-1;private epoch=-1;private g=0;private p='';private clip='';private x=0;private z=0;private yaw=0;private mix=1;private event=-1;private hit=0;private brace=0;private thrust=1;
  constructor(readonly look:string,readonly id:string){this.source=unpack(look);this.rig=buildRig(look,id,this.source);this.world=this.rig.world;this.feet=legs(this.rig,look);if(look==='moss-king'&&id==='moss-king')this.mossStomp=new MossStomp(this.rig);if(look==='crab-king')this.moonClaws=new MoonClawLoad(this.rig,id);if(look==='sea-lantern')this.lampLoad=new LanternSlam();if(look==='great-bell')this.liveBell=new HangingBell(this.rig);this.rest=this.rig.nodes.map(b=>b.position.clone());
  this.out=identityFor(this.rest.length);this.prev=identityFor(this.rest.length);this.impact=identityFor(this.rest.length);this.world.userData.source=sources[look]+'.blend'}
- /** Bind-pose vertices, weights, original face indices. Read only; used only by the Morning close-range receiver. */
+ /** Bind-pose vertices, weights, original face indices. Read only; used by the fixed-step native practice surfaces. */
  fieldTopology(){return this.source;}
  setHitWhite(weight:number){this.rig.hitWhite.value=weight;}
  dispose(){this.liveBell?.dispose();this.rig.dispose()}

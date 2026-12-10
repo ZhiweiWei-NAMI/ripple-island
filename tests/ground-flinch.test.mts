@@ -10,14 +10,17 @@ await readyPhysics();
 const book=(f:string,k:string)=>JSON.parse(readFileSync(new URL("./fixtures/"+f+".json",import.meta.url),"utf8"))[k].book;
 const moon=book("guard-019-moon","moon-first-ordinary-block"),two=book("ordinary-combo-replays","two");
 const legs=[[1,1,1],[15,1,0],[84,1,1],[87,1,0],[104,1,-1],[126,1,0],[142,1,1],[183,1,0],[188,0,0],[247,1,1],[248,0,0]];
-function run(crab:boolean,start:number,press:boolean) {
+// The 097 frontal capsule used to charge J247 even when the real moving claw
+// and wooden blade were 47 cm apart. Keep that tape intact as a negative.
+const livePinch=[...legs.filter(l=>l[0]<188),[188,1,1],[200,0,0],[222,1,0],[223,0,0]];
+function run(crab:boolean,start:number,press:boolean,oldTape=false) {
   const g=new CampaignGame("low");
   try{
     assert.ok(g.load(crab?two:moon));g.start();button(g,"interact");assert.equal(g.journey.region,"arena");
     const id=crab?"scissor-crab":"crab-king",rows=[];
     for(let t=1;t<280;t++) {
-      const [,x,z]=crab?legs.findLast(l=>l[0]<=t)!:(t<=110?[0,1,0]:[0,0,0]);
-      const n=Math.max(1,Math.hypot(x,z)),j=press&&t>=start&&t<start+2;
+      const [,x,z]=crab?(oldTape?legs:livePinch).findLast(l=>l[0]<=t)!:(t<=110?[0,1,0]:[0,0,0]);
+      const n=Math.max(1,Math.hypot(x,z)),j=press&&t>=start&&t<start+(crab&&!oldTape?1:2);
       g.step(input({x:x/n,z:z/n,run:true,heldAttack:j,edges:new Set(j&&t===start?["attack"]:[])}));
       const s=g.state,b=[s.boss,...(s.adds??[])].find(b=>b?.id===id)!,h=s.hero,c=crab?s.addCues?.[0]:s.cue;
       rows[t]={b:{...b},h:{x:h.x,z:h.z},c:structuredClone(c),events:s.events.filter(e=>e.tick===s.tick)};
@@ -27,7 +30,7 @@ function run(crab:boolean,start:number,press:boolean) {
 }
 for(const [title,small,first,hit,last,hp,nextHurt] of [
   ["crab king at first wind-up step",false,205,211,265,[120,107],248],
-  ["scissor crab during active pinch",true,247,254,272,[25,16],258],
+  ["scissor crab during active pinch",true,222,230,250,[25,16],235],
   ["same crab king, seven steps earlier while idle",false,198,204,210,[120,107],0],
 ]as const){
  test(title+": an earned ordinary J physically moves the target away; the matched no-J tape doesn't",()=>{
@@ -52,6 +55,13 @@ for(const [title,small,first,hit,last,hp,nextHurt] of [
    assert.deepEqual(hurt(A,nextHurt),[{before:90,after:small?78:80,owner:"hero"}]);
  });
 }
+test("former J247 airborne gap gives no damage or flinch; the real pincer still hits on 258",()=>{
+ const A=run(true,247,true,true),B=run(true,247,false,true);
+ for(let i=253;i<=257;i++){assert.equal(A[i].b.hp,25);assert.equal(B[i].b.hp,25);
+  assert.ok(!A[i].events.some((e:Feedback)=>e.health?.owner==="scissor-crab"));}
+ const key=(r:typeof A)=>r[258].events.filter((e:Feedback)=>e.kind==="hurt").map((e:Feedback)=>e.health);
+ assert.deepEqual(key(A),key(B));assert.deepEqual(key(A),[{before:90,after:78,owner:"hero"}]);
+});
 test("real arena body cannot be kicked across rock, shoreline, west safe apron or a facing pawn",()=>{
   for(const primary of [true,false]){
     const r=primary?WORLD.metrics.bossRadius:.65,gap=primary?1.215:1.025;

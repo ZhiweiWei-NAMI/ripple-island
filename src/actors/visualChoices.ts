@@ -23,7 +23,11 @@ export function normalizeActorVisualChoices(raw:unknown):Readonly<Record<string,
 /** Call only on actual Start/Continue with separately stored preferences. The title determines a
  * genuine, lasting five-seal unlock. Beginning/importing some other save never rewrites it here. */
 export function setActorVisualChoices(runtime:object,raw:unknown,permission:{unlocked:boolean}):Readonly<Record<string,string>>{
- const result=normalizeActorVisualChoices(permission.unlocked===true?raw:null);selected.set(runtime,result);return result;
+ const result=normalizeActorVisualChoices(permission.unlocked===true?raw:null);selected.set(runtime,result);
+ // Physics and rendering must resolve the same factory, independent of RAF rate.
+ // A visual preference is not a save field or progression permission.
+ const state=(runtime as {state?:object}).state;if(state&&typeof state==='object')selected.set(state,result);
+ return result;
 }
 export function getActorVisualChoice(runtime:object,key:string):string|null{return selected.get(runtime)?.[key]??installed.get(key)?.entry.defaultId??null}
 export function fieldVisualFactory(runtime:object,key:string,base:AuthoredActor):AuthoredActor{const item=installed.get(key);if(!item)return base;const pick=getActorVisualChoice(runtime,key);return item.byId.get(pick??item.entry.defaultId)??base;}

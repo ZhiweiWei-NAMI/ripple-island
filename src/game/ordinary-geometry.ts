@@ -1,4 +1,4 @@
-import {RULE,type Pawn,type V2} from './contract.ts';
+import {RULE,type Pawn,type V2,type GameState,type Feedback} from './contract.ts';
 import {PLAYER_REACH} from './player-reach.ts';
 
 /** One physical swept paper blade. This is an active *arc*, not a solid cone damage pulse.
@@ -11,6 +11,22 @@ export const ORDINARY_CUT=Object.freeze({
 });
 const RAD=Math.PI/180,SLICE=6;
 export const ordinaryBladeYaw=(yaw:number,variant:number,age:number)=>yaw+(variant?1:-1)*(age-ORDINARY_CUT.centerAge)*ORDINARY_CUT.stepRadians;
+/** Two owners may be contacted at different real substeps of one fixed tick.
+ * Return the earlier and later native edges, not the order in which observers read the receipts.
+ * Kept specific to this practice's two original skins; no Boss, bell or skill feedback is rewritten. */
+export function pairedMoonEdges(s:GameState,tick=s.tick):[Feedback,Feedback]|null{
+ if(s.journey?.region!=='arena'||s.journey.encounter!=='field')return null;
+ let one:Feedback|undefined;
+ for(let i=s.events.length-1;i>=0;i--){const e=s.events[i];if(e.tick<tick)break;
+  if(e.tick!==tick||e.epoch!==s.epoch||e.source!=='hero'||(e.kind!=='hit'&&e.kind!=='interrupt')||
+     e.bladeActionId!==s.hero.actionId||e.bladeContactAge===undefined||!e.bladeHilt||!e.health||e.health.after>=e.health.before||
+     (e.targetId!=='bubble-shell'&&e.targetId!=='scissor-crab'))continue;
+  if(!one){one=e;continue;}
+  if(one.targetId===e.targetId||one.bladeContactAge===e.bladeContactAge)continue;
+  return one.bladeContactAge!<e.bladeContactAge?[one,e]:[e,one];
+ }
+ return null;
+}
 export const ordinaryBisector=(yaw:number,variant:number)=>ordinaryBladeYaw(yaw,variant,(ORDINARY_CUT.activeFirst+ORDINARY_CUT.activeLast)*.5);
 export const ordinarySliceCount=(age:number)=>age<=ORDINARY_CUT.activeFirst?1:SLICE;
 export const ordinarySliceAge=(age:number,i:number)=>age-i/SLICE;
@@ -21,6 +37,18 @@ export const ordinaryInFront=(h:Pawn,to:V2)=>{
 const smooth=(x:number)=>{const u=Math.min(1,Math.max(0,x));return u*u*(3-2*u);};
 export const stableTilt=(age:number)=>age<=8?6-3*smooth((age-6)/2):3+smooth((age-8)/3);
 export const ordinaryGrip=(age:number)=>1.038-.012*smooth((age-7)/4);
+// Keep the ordinary hand, length, heading, swing width and active ticks. Only a
+// close, living Moon practice shell in the original frontal heading can lower this plane.
+// Frozen on J, never re-aimed during the stroke; the renderer reads the same pitch.
+export const CLAM_FLAT_AIM=Object.freeze({distance:2.33,halfAngle:.64,crown:.80,minimum:-14});
+export function closeShellPitch(h:Pawn,b:Pawn){
+ const dx=b.x-h.x,dz=b.z-h.z,d=Math.hypot(dx,dz),c=CLAM_FLAT_AIM;
+ if(b.hp<=0||b.phase==='dead'||d<.05||d>c.distance||(dx*Math.sin(h.attackYaw)+dz*Math.cos(h.attackYaw))/d<Math.cos(c.halfAngle))return undefined;
+ const dy=b.y+c.crown-h.y-ordinaryGrip(ORDINARY_CUT.centerAge);
+ if(dy>-.08)return undefined;
+ return Math.max(c.minimum,Math.atan2(dy,Math.max(.35,d-ORDINARY_CUT.hilt))/RAD);
+}
+export const flatSteelTilt=(h:Pawn,age:number)=>stableTilt(age)+(h.normalCut==='flat'&&h.flatShellPitch!==undefined?h.flatShellPitch-stableTilt(ORDINARY_CUT.centerAge):0);
 export const raisedGrip=(h:Pawn,age:number)=> (h.chimeLift??0)*smooth((age-2)/4)*smooth((17-age)/6);
 export type SteelRay={x:number;y:number;z:number;dx:number;dy:number;dz:number};
 export type SteelCover=V2&{id:string;r:number;h:number};
@@ -40,7 +68,7 @@ function course(keys:readonly Key[]){
   const a=slope(i-1),b=slope(i);
   return a*b<=0?0:2*a*b/(a+b);
  });
- return (x:number):number=>{
+ const value=(x:number):number=>{
   if(x<=keys[0][0])return keys[0][1];
   for(let i=0;i<keys.length-1;i++){
    const [a,u]=keys[i],[b,v]=keys[i+1];
@@ -50,6 +78,19 @@ function course(keys:readonly Key[]){
   }
   return keys[keys.length-1][1];
  };
+ // Exact supremum of the absolute derivative: each Hermite piece has a quadratic
+ // velocity, so only interval ends and its one stationary point can maximize it.
+ const speed=(lo:number,hi:number)=>{
+  let top=0;
+  for(let i=0;i<keys.length-1;i++){
+   const [a,u]=keys[i],[b,v]=keys[i+1];if(b<=lo||a>=hi)continue;
+   const h=b-a,t0=Math.max(0,(lo-a)/h),t1=Math.min(1,(hi-a)/h),C=h*tangent[i],
+    B=3*(v-u)-2*C-h*tangent[i+1],A=2*(u-v)+C+h*tangent[i+1];
+   const f=(t:number)=>Math.abs((3*A*t*t+2*B*t+C)/h);top=Math.max(top,f(t0),f(t1));
+   const t=-B/(3*A);if(t>t0&&t<t1)top=Math.max(top,f(t));
+  }return top;
+ };
+ return Object.assign(value,{speed});
 }
 const riseGrip=course([[0,-.215],[2,-.318],[4,-.312],[5,-.291],[6,-.256],[7,-.177],
  [8,-.082],[9,-.034],[10,.011],[11,.064],[12,.105],[14,.142],[16,.088],[20,-.085],[23,-.172],[24,-.205]]);
@@ -76,7 +117,24 @@ const fallGripTurn=course([[0,-1.48],[2,-1.08],[4,-.72],[5,-.31],[6,0],[11,0],
 const fallFieldGrip=course([[0,.058],[2,.190],[4,.125],[5,.058],[6,0],[9,0],[10,-.071],[11,-.110],[12,-.14],[14,-.156],[16,-.17],[20,-.072],[24,-.22]]);
 const fallFieldPitch=course([[0,55],[2,82],[3,70],[4,51],[5,20],[6,0],[9,0],[10,-2.8],[11,-4.5],[12,-7],[14,-8],[16,-5],[20,24],[24,54]]);
 
-export function ordinarySteel(h:Pawn,age:number,grip=ordinaryGrip(age)+raisedGrip(h,age),pitch=stableTilt(age),field=false):SteelRay {
+/** Fixed-root formal combat (no field pitch and no world-chime lift), ages 6..11.
+ * Both keyed grip turns hold one yaw over this interval; vertical blade bank is constant.
+ * Broad-phase motion bound only; no distance below this bound awards a contact. */
+const verticalBounds=[false,true].map(down=>{
+ const G=down?fallGrip:riseGrip,Q=down?fallPitch:risePitch,R=ORDINARY_CUT.radius;
+ const ySpeed=.0045+G.speed(6,11),floorSpeed=down?.032:.06;
+ // Grip height is 1.026..1.038 + the monotone keyed offset; tip-floor is .06.. .36.
+ const maxY=Math.max(Math.abs(1.038+Math.max(G(6),G(11))-.06),Math.abs(1.026+Math.min(G(6),G(11))-.36));
+ const pitchSpeed=Math.max(RAD*Q.speed(6,11),(ySpeed+floorSpeed)/Math.sqrt(R*R-maxY*maxY));
+ // The small XZ retreat turns on only when |true pitch| < |stable tilt| <= 6 deg.
+ const retreatSpeed=R*Math.sin(6*RAD)*(pitchSpeed+.040),retreatMax=R*(1-Math.cos(6*RAD));
+ return {origin:ySpeed+retreatSpeed+.34*retreatMax,angular:.34+pitchSpeed};
+});
+export function verticalCombatSpeed(h:Pawn,edgeRadius:number){
+ if(h.chimeLift||h.cutPitch!==undefined)return 8;
+ const B=verticalBounds[h.normalCut==='cleave'?1:0];return B.origin+edgeRadius*B.angular+1e-7;
+}
+export function ordinarySteel(h:Pawn,age:number,grip=ordinaryGrip(age)+raisedGrip(h,age),pitch=flatSteelTilt(h,age),field=false):SteelRay {
  const a=h.attackYaw,hilt=ORDINARY_CUT.hilt;
  if(h.normalCut==='rising'||h.normalCut==='cleave'){
   const down=h.normalCut==='cleave';

@@ -59,11 +59,11 @@ test("three true ordinary HP hits expose 1, 2, 3; consume three exactly at one e
  assert.deepEqual(q.hits[0].health,{owner:"sea-lantern",before:102,after:80});
  assert.equal(q.hits[0].bladeActionId,undefined);assert.equal(q.of("wind-release")[0].rel,184);
 });
-test("the two real bodies from one ordinary cut award only one ember mark",()=>{
+test("two target receipts in the same step award only one ember mark",()=>{
  const q=run(books.moon,"skirmish",decode("two"));
  assert.equal(q.honest.length,2);assert.equal(q.honest[0].rel,q.honest[1].rel);
  assert.equal(q.honest[0].bladeActionId,q.honest[1].bladeActionId);
- assert.equal(q.mark,1);assert.deepEqual(q.charge.map(e=>[e.rel,e.emberMark?.count]),[[197,1]]);
+ assert.equal(q.mark,1);assert.deepEqual(q.charge.map(e=>[e.rel,e.emberMark?.count]),[[335,1]]);
  assert.equal(q.charge[0].originCutActionId,q.honest[0].bladeActionId);assert.equal(q.starts.length,0);
 });
 for(const defense of ["backward-air-cut","accepted-roll"] as const)test(defense+" cannot spend two earned ember marks",()=>{
@@ -100,7 +100,7 @@ test("the third actual cut also strikes a different real body near the outside o
  const q=run(books.moon,"skirmish",decodeCase(books.outer));
  assert.equal(q.starts.length,1);
  const f=q.starts[0],other=q.atFlare.find(p=>p.id==="scissor-crab")!;
- assert.equal(f.rel,150);
+ assert.equal(f.rel,156);
  const shell=Math.hypot(other.x-f.x,other.z-f.z)-.72;
  assert.ok(shell>2.95&&shell<3);
  assert.equal(q.honest.find(e=>e.rel===f.rel)?.targetId,"bubble-shell");

@@ -9,7 +9,9 @@ import {stampPostcardOpening} from "./postcard-opening.ts";
 import {speakAtTrade,closeKeeperSpeech,keeperSpeech,consumeKeeperPage,advanceKeeperSpeech,protectKeeperInput,keeperApproach,type KeeperSpeech} from "./npc-dialogue.ts";
 import {skillRange,skillHalf,skillIntersects,intactMask,clearReach,exposed} from './player-reach.ts';
 import { WIND_VISUAL_TICKS,windStrokeContact } from "./wind-contract.ts";
-import {advanceFieldCast,advancePaperKite,isPaperKiteField,releaseFieldCast,releasePaperKite} from '../actors/fieldContactCast.ts';
+import {preMoveSkin,storyDecision} from './story-surfaces.ts';
+import {PRACTICE_CAST,postPoseOrdinary} from './practice-surfaces.ts';
+import {advanceFieldCast,advanceFixedFieldCast,isPaperKiteField,releaseFieldCast} from '../actors/fieldContactCast.ts';
 import {isMossPractice} from "./moss-field-cut.ts";
 import {foldTouch, PURPLE_FOLD_WALL} from "../islands/world-data/purple-fold-wall.ts";
 import { chimeGripLift, sweepChime, type ChimeBladeContact } from "./chime-blade.ts";
@@ -102,13 +104,7 @@ const p2 = (a: V2) => ({ x: a.x, z: a.z }),
 // Keep one real lift in reserve for each distinct thermal on a normal crossing.
 const GLIDE_LAUNCH_HEIGHT = 2.25, THERMAL_RISE = 0.62;
 const GLIDE_CEILING = GLIDE_LAUNCH_HEIGHT + GLIDE_RINGS.length * THERMAL_RISE;
-const FIELD_FOES = [
-  ["moss-hopper", "moss-roller"],
-  ["bubble-shell", "scissor-crab"],
-  ["bell-shell", "echo-bat"],
-  ["leaf-tanuki", "lantern-sprite"],
-  ["paper-kite", "wind-guard"],
-] as const;
+const FIELD_FOES = PRACTICE_CAST;
 const FIELD_NAMES = [
   "苔林试手",
   "贝岸试手",
@@ -1150,7 +1146,7 @@ export class CampaignGame extends MossGame {
   protected override clearLayer(mode: WorldMode, at: V2) {
     if(this.state.context?.paper)this.state.context=null;
     // Release before changing epoch, including same-island re-entry and save import.
-    releasePaperKite(this.state);
+    releaseFieldCast(this.state);
     super.clearLayer(mode, at);
   }
   private enterField(id: OuterId) {
@@ -1182,7 +1178,7 @@ export class CampaignGame extends MossGame {
     this.extraEnt = { pawn: q, role: "boss" };
     this.ecs.add(this.extraEnt);
     if(isMossPractice(s))advanceFieldCast(s);
-    else advancePaperKite(s);
+    else advanceFixedFieldCast(s);
     s.hero.locomotion = "ground";
     this.emit("enter", "world", "hero", s.hero, 0);
     this.say(
@@ -2342,7 +2338,7 @@ export class CampaignGame extends MossGame {
   step(fr: Frame) {
     const s = this.state,
       j = s.journey;
-    if(!isMossPractice(s)&&!isPaperKiteField(s))releaseFieldCast(s);
+    if(!isMossPractice(s)&&!isPaperKiteField(s)&&!postPoseOrdinary(s)&&!preMoveSkin(s))releaseFieldCast(s);
     if (!j) return super.step(fr);
     if (!s.playing || s.paused) return;
     if (j.region === "sea") {
@@ -2489,6 +2485,9 @@ export class CampaignGame extends MossGame {
       this.twinStep();
       // The small targets and hero are all at this tick's real KCC positions.
       if(isMossPractice(s)){advanceFieldCast(s);this.sword(h);}
+      // Pose native practice targets after actual movement, before ordinary contact.
+      // Display borrows this exact pose; recoil from a receipt starts next step.
+      else if(postPoseOrdinary(s)){advanceFixedFieldCast(s);this.sword(h);}
       this.shots();
       if (j.tone === "tide" && h.phase !== "guard" && this.regen <= 0)
         h.stamina = Math.min(100, h.stamina + 0.085);
@@ -2504,7 +2503,7 @@ export class CampaignGame extends MossGame {
       }
     }
     this.tickChimes();
-    advancePaperKite(s);
+    if(isPaperKiteField(s)||preMoveSkin(s)&&!storyDecision(s))advanceFixedFieldCast(s);
     // A lost charge (dodge / interrupt / teleport) has no pending impact.
     s.chargeAim =
       this.charged && h.phase === "charge" && h.grounded

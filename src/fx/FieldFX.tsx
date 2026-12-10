@@ -17,6 +17,8 @@ import * as T from 'three';
 import {ARCHIPELAGO,groundHeight,signedLand} from '../islands/world';
 import {createSkillInk} from './skill-ink';
 import {makeInkLines,makeInkPalette,makeInkPoints,writeInkRange} from './frame-ink';
+import {practiceTradeDraw} from '../game/practice-surfaces';
+import {pairedMoonEdges,ORDINARY_CUT} from '../game/ordinary-geometry';
 import {WORLD,FIELD,RULE, type CombatCue,type Feedback,type Runtime,type SceneProps} from '../game/contract';
 
 /* A ground gauge is a shader on the actual XZ island, not a screen-space light.
@@ -292,7 +294,7 @@ function contact(batch:Batch,m:Mark,now:number){const age=now-m.t;if(age<0||age>
     (extra.phase==='windup'||extra.phase==='active'&&extra.phaseT>=(lane.activeFirst??0)&&extra.phaseT<=(lane.activeLast??extra.phaseDuration))?lane:null;
   roller.draw(rc?.lane,extra?.phase==='active',rc?.yaw,rc?.progress);
   const quiet=!!calm?.matches,mq=realTell(floor,s,boss,s.cue,quiet),eq=realTell(otherFloor,s,extra??null,s.addCues?.[0]??null,quiet);
-  const p=s.hero;if(!ht||!tp){ht=scene.getObjectByName('moss.hero.knife.hilt')||null;tp=scene.getObjectByName('moss.hero.knife.tip')||null}
+  const p=practiceTradeDraw(s);if(!ht||!tp){ht=scene.getObjectByName('moss.hero.knife.hilt')||null;tp=scene.getObjectByName('moss.hero.knife.tip')||null}
   if(newTick){
    if(boss&&active&&mq?.kind==='sweep'&&mq.sweepDirection!==undefined&&boss.phaseT>=(mq.activeFirst??RULE.sweepFirst)&&boss.phaseT<=(mq.activeLast??RULE.sweepLast)){
     wick=wick||(boss.id?scene.getObjectByName('moss.foe.'+boss.id+'.strike'):scene.getObjectByName('moss.warden.lamp.wick'))||null;
@@ -305,7 +307,18 @@ function contact(batch:Batch,m:Mark,now:number){const age=now-m.t;if(age<0||age>
    let kept=0;for(const v of wake)if(t-v.t<4)wake[kept++]=v;wake.length=kept;
    if(prevAction!==p.actionId){hist.length=0;prevAction=p.actionId;}
    const at=p.progress*RULE.heroAttack;
-   if(p.phase==='attack'&&at>=4.5&&at<=14.5&&ht&&tp){
+   // Only the live ordinary edge writes fresh ink; inactive frames fade the
+   // submitted history in place. A heavy release keeps its separate dress.
+   const ordinary=p.phaseDuration===RULE.heroAttack;
+   const paint=ordinary?p.phaseT>=RULE.activeStart&&p.phaseT<=RULE.activeEnd:at>=4.5&&at<=14.5;
+   if(p.phase==='attack'&&paint&&ht&&tp){
+    // Keep the true earlier edge of a two-body contact in the swept strip.
+    // It comes from its own damage receipt rather than extending a trail toward the target.
+    const edge=ordinary?pairedMoonEdges(s)?.[0]:undefined;
+    if(edge?.bladeHilt){const q=trailSlots[trailWrite++%trailSlots.length],a=edge.bladeHilt;
+     q.h.set(a.x,a.y,a.z);q.tip.set(edge.x-a.x,edge.y-a.y,edge.z-a.z).normalize().multiplyScalar(ORDINARY_CUT.radius).add(q.h);
+     q.tick=t-(p.phaseT-edge.bladeContactAge!);hist.push(q);if(hist.length>7)hist.shift();
+    }
     const next=trailSlots[trailWrite%trailSlots.length],h=ht.getWorldPosition(next.h),tip=tp.getWorldPosition(next.tip),dist=h.distanceTo(tip);
     if(dist>.11&&dist<2.4){
      const prev=hist[hist.length-1];if(prev&&prev.tip.distanceTo(tip)>1.2)hist.length=0;
@@ -405,6 +418,12 @@ function contact(batch:Batch,m:Mark,now:number){const age=now-m.t;if(age<0||age>
    else if(k==='glide-end'){if(age<=8){const f=1-sm(age/8),yaw=Math.atan2(e.nx,e.nz),side=V(Math.cos(yaw),0,-Math.sin(yaw));for(const n of signs){const a=copy(pt).addScaledVector(side,n*.12),b=copy(pt).addScaledVector(side,n*(.16+.023*age));a.y+=.031;b.y+=.031;beam(ink,a,b,.025,'#b5b99e',f*.8,groundNormal);}}}
    else contact(ink,m,t);}
   if(j?.gliding)glideWake(ink,glideRails,axes.N);
+  // On the very first damaging ray there is not yet a swept area. Show a
+  // short glint on the open blade itself, never a strip to an inactive pose.
+  if(p.phase==='attack'&&p.phaseDuration===RULE.heroAttack&&p.phaseT===RULE.activeStart&&hist.length===1&&hist[0].tick===t){
+   points.rewind();const q=hist[0],inside=V().subVectors(q.h,q.tip).normalize();
+   beam(ink,copy(q.tip).addScaledVector(inside,.16),copy(q.tip).addScaledVector(inside,.028),.014,'#fff8e5',.78,axes.N);
+  }
   ribbon(ink,hist,t,low);if(wake.length>1){const n=axes.N;for(let k=1;k<wake.length;k++){const a=wake[k-1],b=wake[k];if(a.p.distanceTo(b.p)>.02){beam(ink,a.p,b.p,.035,'#a77841',.38*(k/wake.length),n);beam(ink,a.p,b.p,.015,'#f2c279',.79*(k/wake.length),n)}}}ink.end();lastTick=t;
  }
  return{group,update,dispose(){roller.dispose();bronze.dispose();floor.dispose();otherFloor.dispose();ink.dispose();bits.dispose();group.clear()}};

@@ -1,0 +1,11 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';
+import {Triangle,Vector3,type SkinnedMesh} from 'three';
+import {CampaignGame} from '../src/game/campaign.ts';import {readyPhysics} from '../src/game/physics.ts';import {displayFieldCast} from '../src/actors/fieldContactCast.ts';import {isMorningStory} from '../src/game/story-surfaces.ts';import {input,button} from './route-tools.ts';
+await readyPhysics();const run=JSON.parse(readFileSync(new URL('./fixtures/earned-zero-seal-moss-king-gate.json',import.meta.url),'utf8'));const p=new Vector3(),a=new Vector3(),b=new Vector3(),c=new Vector3(),v=new Vector3(),tri=new Triangle();
+function rawGap(m:SkinnedMesh){const g=m.geometry,I=g.index,n=I?I.count:g.attributes.position.count;assert.equal(n,3800*3);const read=(i:number,d:Vector3)=>m.getVertexPosition(I?I.getX(i):i,d).applyMatrix4(m.matrixWorld);let min=Infinity;for(let f=0;f<n;f+=3){read(f,a);read(f+1,b);read(f+2,c);min=Math.min(min,tri.set(a,b,c).closestPointToPoint(p,v).distanceTo(p));}return min;}
+for(const [J,hit,after,opening] of [[1,0,104,undefined],[90,0,104,undefined],[91,100,91,undefined],[100,107,91,undefined],[110,0,104,undefined],[115,122,95,undefined],[140,148,80,'recover']] as const){
+ test('zero-seal formal moss-king, D+J'+J,()=>{const g=new CampaignGame('low');try{assert.ok(g.load(run));g.start();assert.equal(g.state.context?.id,'boss');assert.equal(g.state.journey?.keys.length,0);button(g,'interact');const s=g.state,b=s.boss!;assert.ok(isMorningStory(s));assert.equal(s.journey?.equipment.weapon,1);const events:number[]=[];let misses=0;
+  for(let i=1;i<=J+12;i++){const j=i===J;g.step(input({x:i<=J?1:0,heldAttack:j,edges:j?new Set(['attack']):new Set()}));for(const e of s.events.filter(e=>e.source==='hero'&&e.tick===s.tick)){if(e.kind==='whiff'){misses++;assert.equal(i,J+11);}if(!e.health||e.bladeActionId===undefined)continue;events.push(i);assert.deepEqual(e.health,{before:104,after,owner:'moss-king'});assert.equal(e.cutOpening,opening);p.set(e.x,e.y,e.z);const m=displayFieldCast(s,b).world.getObjectByName('moss.cast.moss-king.folded-and-bound') as SkinnedMesh;assert.ok(rawGap(m)<.000002);}}
+  assert.deepEqual(events,hit?[hit]:[]);assert.equal(b.hp,after);assert.equal(misses,hit?0:1);
+ }finally{g.dispose();}});
+}

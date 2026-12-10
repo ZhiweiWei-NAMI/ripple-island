@@ -2,11 +2,13 @@ import {MoonQuayFeet,moonHelmWeight} from './moonQuayFeet.ts';
 import {nearMoonQuay} from '../islands/moon-berth.ts';
 import {fishingStone,gatherTick} from '../islands/moon-shell/fishingStone.ts';
 import {bearOnFishingStone,beginFishingFeet,fishingFoot,fishingKnee} from './moonFishingRest.ts';
+import {isMapleDuet,storyDecision} from '../game/story-surfaces.ts';
 import {chimeFrameRoot} from '../game/chime-blade.ts';
 import {bladeBank} from '../game/toneblade-profile.ts';
+import {postPoseOrdinary,practiceTradeDraw} from '../game/practice-surfaces.ts';
 import {thermalLift} from "../scene/thermalLift.ts";
 import { hasGroundSprint } from "../game/sprint-observation.ts";
-import {ordinaryBladeYaw,ordinarySteel,ordinaryGrip,raisedGrip} from "../game/ordinary-geometry.ts";
+import {ordinaryBladeYaw,ordinarySteel,ordinaryGrip,raisedGrip,flatSteelTilt,pairedMoonEdges} from "../game/ordinary-geometry.ts";
 import {PLAYER_REACH} from '../game/player-reach.ts';
 import {fieldBlade,fieldGrip,fieldPitch} from '../game/moss-field-cut.ts';
 import * as T from 'three';
@@ -164,8 +166,22 @@ export class CourierPose{
    .multiply(new T.Quaternion().setFromUnitVectors(axis,ONE));
   forceQ(blade,oldBlade.slerp(oriented,mix));
  }
+ /** Orient the real open, scaled blade around its attached wrist. No blade
+  * length/scale is set here. The held torso does not stall a live cutting ray. */
+ private bindFlatSteel(a:Pawn,age:number,contactGrip?:{x:number;y:number;z:number},seat=false){
+  const r=this.r,l=a.cutPitch===undefined?ordinarySteel(a,age):fieldBlade(a,age),sg=a.variant?1:-1;
+  const palm=qy(a.attackYaw+sg*(age-8)*.112).multiply(qx(-.38)).multiply(new T.Quaternion().setFromAxisAngle(ONE,sg*.12));
+  const at=contactGrip??l,grip=new T.Vector3(at.x,at.y,at.z),offset=r.b.blade.position.clone().multiplyScalar(HERO_SCALE).applyQuaternion(palm);
+  grip.sub(offset);if(seat)this.seatChimeWrist(grip);
+  chain(r,'armR','elbowR','handR',grip,new T.Vector3(-.96,-.27,-.03).applyAxisAngle(Y,this.yaw));
+  forceQ(r.b.handR,palm);
+  const working=r.b.blade.worldToLocal(point(r.named['moss.hero.knife.tip'])).multiply(r.b.blade.scale).normalize();
+  const bank=sg*kc([[0,.25],[5,.64],[8,-.27],[12,-.69],[24,-.15]],age);
+  forceQ(r.b.blade,qy(Math.atan2(l.dx,l.dz)).multiply(qx(-Math.asin(l.dy)))
+    .multiply(new T.Quaternion().setFromAxisAngle(ONE,bank)).multiply(new T.Quaternion().setFromUnitVectors(working,ONE)));
+ }
  update(S:GameState,force=false){
-  const a=S.hero,change=Math.hypot(a.x-this.x,a.z-this.z);
+  const a=practiceTradeDraw(S),change=Math.hypot(a.x-this.x,a.z-this.z);
   const j=S.journey,dockStep=!!j?.transition?.moonQuay,quayHelm=moonHelmWeight(S);
   const onQuay=!!this.child&&(dockStep||quayHelm>0||j?.region==='land'&&j.island==='moon-shell'&&nearMoonQuay(a.x,a.z,.48));
   const quay=onQuay?(this.moonQuay??=new MoonQuayFeet(this.r,HERO_SCALE)):null;
@@ -186,7 +202,8 @@ export class CourierPose{
   if(this.shoulderCast){this.r.b.armR.position.copy(this.rightShoulderRest);this.shoulderCast=false;}
   const moonSeat=a.phase==='rest'&&S.journey?.island==='moon-shell'&&S.journey.region==='land'?S.fishingApproach:undefined;
   if(moonSeat)beginFishingFeet(this.r,S.epoch,a.actionId);
-  const registered=chimeFrameRoot(S);
+  const registered=chimeFrameRoot(S),decision=storyDecision(S);
+  const impactOrigin=(age:number)=>{if(!decision||decision.action!==a.actionId)return;const l=ordinarySteel(a,age);return {x:l.x+decision.x-a.x,y:l.y+decision.y-a.y,z:l.z+decision.z-a.z};};
   const footfalls=this.sprintFootfalls;footfalls.tick=S.tick;footfalls.epoch=S.epoch;footfalls.mask=0;
   const r=this.r,t=S.elapsed,v=a.phase,was=this.prev,dist=Math.hypot(a.x-this.x,a.z-this.z);this.x=a.x;this.z=a.z;
   // Optional v1 travel extension. Root altitude already *includes* the deck or glider height.
@@ -210,24 +227,36 @@ export class CourierPose{
   const verticalSteel=a.phaseDuration===24&&(a.normalCut==='rising'||a.normalCut==='cleave');
   let contactHilt:{x:number;y:number;z:number}|undefined;
   if(a.poseHold>0&&v==='attack'){
-   const ev=S.events.slice().reverse().find(e=>e.epoch===S.epoch&&e.source==='hero'&&(e.kind==='hit'||e.kind==='interrupt'||verticalSteel&&e.kind==='blade-cover'&&e.bladeActionId===a.actionId)&&S.tick-e.tick<6);
+   const recent=S.events.slice().reverse().find(e=>e.epoch===S.epoch&&e.source==='hero'&&(e.kind==='hit'||e.kind==='interrupt'||verticalSteel&&e.kind==='blade-cover'&&e.bladeActionId===a.actionId)&&S.tick-e.tick<6);
+   // When one cut crossed two bodies in this step, end at its later surface.
+   const ev=recent&&recent.bladeActionId===a.actionId?(pairedMoonEdges(S,recent.tick)?.[1]??recent):recent;
    const id=ev?.id??(-2-a.actionId);
    if(this.heldEvent===id){
     this.yaw=this.heldYaw;r.world.rotation.y=this.yaw;r.world.updateMatrixWorld(true);
     // The body's impact hold remains. The still-damaging edge takes the next
     // true ray instead of taking two simulation steps in one visible jump.
-    if(verticalSteel&&a.phaseT>=6&&a.phaseT<=11){
-     this.restoreVerticalSteelBase();this.bindVerticalSteel(a,a.phaseT);r.world.updateMatrixWorld(true);
+    if(a.phaseDuration===24&&a.phaseT>=6&&a.phaseT<=11){
+     if(verticalSteel){this.restoreVerticalSteelBase();this.bindVerticalSteel(a,a.phaseT,impactOrigin(a.phaseT),!!decision||!!isMapleDuet(S));}
+     else this.bindFlatSteel(a,a.phaseT,impactOrigin(a.phaseT),!!decision||!!isMapleDuet(S));
+     r.world.updateMatrixWorld(true);
     }
     r.hit.value=cl(a.hitFlash/.11);return;
    }
    // Compute the actual contacting tick before holding it; never freeze the precontact silhouette.
    this.heldEvent=id;this.heldYaw=this.yaw;if(ev)hitAge=cl((ev.bladeActionId===a.actionId&&ev.bladeContactAge!==undefined?ev.bladeContactAge:a.phaseT-(S.tick-ev.tick))/Math.max(1,a.phaseDuration));
-   if(a.normalCut==='cleave'&&ev?.tick===S.tick&&ev.bladeActionId===a.actionId)contactHilt=ev.bladeHilt;
+   if((a.normalCut==='cleave'||a.normalCut==='flat')&&ev?.tick===S.tick&&ev.bladeActionId===a.actionId)contactHilt=ev.bladeHilt;
   }else this.heldEvent=-1;
   // An ordinary blade can meet the bronze on a substep between two integer poses.
   // Present that exact steel and hilt on the strike's own frame, not a shifted next pose.
   let bronzeGrip:typeof contactHilt;
+  if(decision){
+   let ev;for(let i=S.events.length-1;i>=0;i--){const e=S.events[i];if(e.tick!==S.tick)break;
+    if(e.bladeActionId===a.actionId&&(e.bladeHilt||e.kind==='block'&&e.source==='boss'&&e.bladeContactAge!==undefined)){ev=e;break;}}
+   // A rejected cut still touched the visible skin. Draw the witnessed wrist even
+   // without hit-stop or damage; never manufacture a hit to pose a shielded contact.
+   if(ev?.kind==='block'&&ev.bladeContactAge!==undefined)hitAge=ev.bladeContactAge/a.phaseDuration;
+   bronzeGrip=contactHilt=ev?.bladeHilt??impactOrigin(ev?.bladeContactAge??a.phaseT);
+  }
   if(registered){const ray=ordinarySteel(a,a.phaseT);
    bronzeGrip=contactHilt={x:ray.x+registered.x-a.x,y:ray.y+registered.y-a.y,z:ray.z+registered.z-a.z};
   }
@@ -439,6 +468,7 @@ export class CourierPose{
     bladeYaw=a.attackYaw-.64+angle(a.attackYaw-.64,targetYaw)*k;elev=le(82,targetElev,k);unfold=kc([[0,1],[18,1],[29,.0]],age);bladeBank=.61-.39*k}
   }else if(attack){const age=u*24,sg=a.variant?1:-1;bladeYaw=age>=6&&age<=11?ordinaryBladeYaw(a.attackYaw,a.variant,age):a.attackYaw+sg*kc([[0,-.32],[4,-1.16],[6,-.68],[11,1.02],[14,1.16],[19,.62],[24,-.39]],age);
    elev=kc([[0,49],[4,59],[6,6],[8,3],[11,4],[15,27],[20,42],[24,55]],age);
+   if(a.flatShellPitch!==undefined&&a.normalCut==='flat')elev=le(elev,flatSteelTilt(a,age),sm((age-4)/2)*sm((15-age)/4));
    if(a.cutPitch!==undefined)elev=le(elev,fieldPitch(a.cutPitch,age),sm((age-4)/2)*sm((15-age)/4));
    unfold=kc([[0,0],[2,0],[5.8,1],[13.5,1],[20,.08],[24,0]],age);bladeBank=sg*kc([[0,.25],[5,.64],[8,-.27],[12,-.69],[24,-.15]],age);
    if(lead||leave){
@@ -461,7 +491,10 @@ export class CourierPose{
   }
   if(!roll){const ori=qy(bladeYaw).multiply(qx(-elev*RAD)).multiply(new T.Quaternion().setFromAxisAngle(ONE,bladeBank)).multiply(bladeRestToForward);forceQ(r.b.blade,ori)}else rot(r,'blade',-18,-36,-17);
   if(this.handoff.weapon())unfold=cl(1-r.b.bladeLeaf.quaternion.angleTo(OPEN_LEAF)/(169*RAD));
-  if(verticalSteel)this.bindVerticalSteel(a,ordinaryAge,contactHilt,!!registered);
+  if(verticalSteel)this.bindVerticalSteel(a,ordinaryAge,contactHilt,!!registered||!!decision||!!isMapleDuet(S));
+  else if(attack&&!heavy&&a.normalCut==='flat'&&ordinaryAge>=6&&ordinaryAge<=11&&
+     !registered&&(postPoseOrdinary(S)||!!decision))
+   this.bindFlatSteel(a,ordinaryAge,contactHilt,!!decision||!!isMapleDuet(S));
   r.hit.value=cl(a.hitFlash/.12);r.brk.value=0;r.world.updateMatrixWorld(true);
   // Capture the actual planted heel, after both leg IK and pose handoffs.
   if(footfalls.mask&1)r.named['moss.hero.heel.L'].getWorldPosition(footfalls.points[0]);

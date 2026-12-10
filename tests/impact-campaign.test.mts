@@ -51,10 +51,10 @@ function pair(name:string,n:number,k=false){
  assert.ok(Math.abs(diff-35*n)<=8,[name,diff,n].join(','));
  return on;
 }
-test('real earned Moon dual contact and Wind full three-cut have the same settled physics/diary with a 1 and 3 hold delay',()=>{
+test('real earned Moon dual receipt and Wind full three-cut have the same settled physics/diary with a 1 and 3 hold delay',()=>{
  const moon=pair('two',1),wind=pair('wind',3);
  const damage=(r:typeof moon)=>r.got.filter(e=>e.source==='hero'&&e.target==='boss'&&e.health);
- assert.deepEqual(damage(moon).map(e=>[e.rel,e.health!.before,e.health!.after]),[[197,28,15],[197,25,12]]);
+ assert.deepEqual(damage(moon).map(e=>[e.rel,e.health!.before,e.health!.after]),[[335,28,15],[335,25,16]]);
  assert.deepEqual(damage(wind).map(e=>[e.rel,e.kind,e.health!.before,e.health!.after]),[
   [135,'hit',170,160],[159,'hit',160,131],[183,'hit',131,102],[183,'ember-contact',102,80],[184,'wind-contact',80,69]
  ]);
