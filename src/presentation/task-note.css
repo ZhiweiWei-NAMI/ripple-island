@@ -1,0 +1,53 @@
+/* An actual paper folded corner and a printed pin. Preserve the current task
+   size, hot areas, body ink and global HUD theme. */
+.q-task::after {
+ position:absolute; top:0; right:0; width:10px; height:10px; content:"";
+ clip-path:polygon(0 0,100% 0,100% 100%); background:#e8ce9c; pointer-events:none;
+}
+.q-task-line .q-note-pin {
+ font-size:10px; line-height:1; transform:translateY(-1px);
+ text-shadow:0 1px 0 #fff6d1;
+}
+.q-task .q-toggle,.q-task .q-task-pocket-label small {
+ display:inline-flex; align-items:center; justify-content:center; gap:2px;
+}
+.q-task .q-toggle {border-radius:999px;white-space:nowrap;}
+.pf-stage .q-task .q-guide-lamp {width:13px;height:13px;}
+.pf-stage .q-task .q-task-pocket-label small .q-guide-lamp{width:10px;height:10px;}
+.q-task-completed {
+ position:absolute; z-index:2; inset:0 44px 0 0; pointer-events:none;
+ display:flex; align-items:center; justify-content:space-between; gap:6px; padding:4px 7px;
+ background:#fff1c9; color:#486052; border-radius:5px 7px 8px 5px;
+ animation:q-note-turn .66s cubic-bezier(.33,.61,.44,1) both;
+}
+.q-completed-title {display:grid;min-width:0;gap:4px;}
+.q-completed-title small {font-size:10px;line-height:1;font-weight:750;white-space:nowrap;}
+.q-completed-title b {display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;line-height:1.2;}
+.q-completion-seal {
+ flex:none; display:grid; place-content:center; width:28px; height:28px;
+ border:2px solid #597747; outline:1px dashed #92a568; outline-offset:1px;
+ border-radius:50%; color:#3d5d41; background:#dfedc9;
+ animation:q-stamp-ink .34s cubic-bezier(.18,.61,.41,1.13) both;
+}
+.pf-stage .q-completion-seal svg {width:16px;height:16px;}
+.q-task[data-player-compact] .q-completed-title {position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%);}
+.q-task[data-player-compact] .q-task-completed {justify-content:center;inset-inline-end:46px;}
+@media(max-width:700px) and (max-height:390px) and (orientation:landscape){
+ .q-touch .q-task[data-chime-pocket] .q-completed-title {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);}
+ .q-touch .q-task[data-chime-pocket] .q-task-completed {justify-content:center;inset-inline-end:46px;}
+}
+@keyframes q-note-turn {
+ 0%,50%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-5px) scale(.99)}
+}
+@keyframes q-stamp-ink {
+ 0%{opacity:0;transform:rotate(-18deg) scale(1.75)}
+ 48%{opacity:1;transform:rotate(-8deg) scale(.86)}
+ 100%{opacity:1;transform:rotate(-8deg) scale(1)}
+}
+@media(prefers-reduced-motion:reduce){
+ .q-task-completed,.q-completion-seal {animation:none}
+ .q-task-completed {inset:1px 45px auto auto;padding:2px;background:transparent}
+ .q-task .q-completed-title {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .q-completion-seal {width:18px;height:18px;outline:none;}
+ .pf-stage .q-completion-seal svg {width:12px;height:12px;}
+}

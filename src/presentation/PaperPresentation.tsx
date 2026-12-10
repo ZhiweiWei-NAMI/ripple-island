@@ -69,6 +69,7 @@ import "./thumb-deck.css";
 import "./island-paper-ui.css";
 import "./contrast-floors.css";
 import {QuestBook,TaskCard,DesktopField,TouchField} from "./QuestPanels";
+import {taskProof} from "./task-completion";
 import {WalkNotes,objective,type Side} from "./quest";
 import {clearTrail,setTrail} from "./trail-link";
 import { QuestPreference, questPreferenceStorage } from "./quest-preferences";
@@ -665,6 +666,8 @@ actions={<>
           />
         </>}
 task={currentGoal&&<TaskCard goal={currentGoal} input={input} on={questView.lights} compact={questView.compact} toggle={toggleGuide}
+          proof={j?taskProof(s,currentGoal,activeSide,notes.at(j)):null}
+          onComplete={receipt=>m.audio.playQuestDone(receipt,s)}
           open={()=>pausePage("quests")}
           byPurpleChime={j?.island==="purple-bell" && j.region==="land" &&
             (ctx?.id==="puzzle-1" || ctx?.id==="puzzle-2" || ctx?.id==="puzzle-3")}/>} />

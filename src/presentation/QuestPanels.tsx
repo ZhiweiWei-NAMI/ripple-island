@@ -1,10 +1,18 @@
-import type {ReactNode} from "react";
+import {useEffect,useLayoutEffect,useRef,useState,type ReactNode} from "react";
 import { NAMES, OUTER, BOSS_NAMES, type Journey, type OuterId } from "../game/campaign-types";
 import type {Goal, Side, WalkNotes} from "./quest";
 import {visits} from "./quest";
 import {Icon} from "./icons";
 import type {Modality} from "./pointers";
 import {useThumbTap} from "./two-thumb-menu";
+import {provenTaskCompletion,sameTaskScene,type TaskProof,type TaskCompletion} from "./task-completion";
+import "./task-note.css";
+
+function GuideLamp({on}:{on:boolean}){return <svg className="q-guide-lamp" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+ <path d="M4.2 7.3a3.8 3.8 0 1 1 7.6 0c0 1.6-1.1 2.4-1.8 3.4l-.3.7H6.3l-.3-.7c-.7-1-1.8-1.8-1.8-3.4Z" fill={on?"#f6cf75":"none"} stroke="currentColor" strokeWidth="1.2"/>
+ <path d="M6.1 13h3.8M6.9 14.4h2.2" fill="none" stroke="currentColor" strokeLinecap="round" strokeWidth="1.1"/>
+ {on?<path d="M8 1v1.2M2 3l.8.8m10.4 0L14 3M1 7.4h1.25m11.5 0H15" fill="none" stroke="currentColor" strokeWidth="1.05" strokeLinecap="round"/>:<path d="m2.9 2.4 10 9.9" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round"/>}
+</svg>;}
 
 type Sections={vitals:ReactNode;tools:ReactNode;chart:ReactNode;field:ReactNode;task:ReactNode;movement:ReactNode;actions:ReactNode};
 /** Different interaction trees; the desktop toolbar and two thumb zones share only game commands. Neither layout starts a second world. */
@@ -13,29 +21,48 @@ export function TouchField(p:Sections){return <section className="pf-overlay q-t
 /** Keep one pair of actual buttons for both the full card and the narrow
  * chime pocket. Collapsing therefore preserves focus and guide state. */
 export function TaskCard({
-  goal: g, input, on, compact, toggle, open, byPurpleChime,
+  goal: g, input, on, compact, toggle, open, byPurpleChime, proof, onComplete,
 }: {
   goal: Goal; input: Modality; on: boolean; compact: boolean; toggle: () => void; open: () => void;
-  byPurpleChime?: boolean;
+  byPurpleChime?: boolean; proof:TaskProof|null; onComplete?:(receipt:TaskCompletion)=>void;
 }) {
   const tap=useThumbTap(input);
+  const prev=useRef<TaskProof|null>(null);
+  const [stamp,showStamp]=useState<TaskCompletion|null>(null);
+  useLayoutEffect(()=>{
+    const old=prev.current;prev.current=proof;
+    if(!old||!proof)return;
+    if(!sameTaskScene(old,proof)){showStamp(null);return;}
+    const done=provenTaskCompletion(old,proof);
+    if(done){showStamp(done);onComplete?.(done);}
+  },[proof,onComplete]);
+  useEffect(()=>{
+    if(!stamp)return;
+    const timer=window.setTimeout(()=>showStamp(null),680);
+    return ()=>window.clearTimeout(timer);
+  },[stamp]);
   return (
-    <div className={'q-task'+(g.combat?' q-fighting':'')} data-task-id={g.id}
+    <div className={'q-task'+(g.combat?' q-fighting':'')} data-task-id={g.id} data-guide={on?"lit":"unlit"}
       data-chime-pocket={byPurpleChime ? "" : undefined} data-player-compact={compact ? "" : undefined} data-avoid>
       <button type="button" className="q-task-switch" {...tap(toggle)} aria-pressed={on}
         aria-label={'当前任务：'+g.title+'，'+(on?'关闭引路':'开启引路')}>
         <span className="q-task-line">
-          <span className="q-seed" aria-hidden="true">◈</span>
+          <span className="q-seed q-note-pin" aria-hidden="true">●</span>
           <small>{g.combat?'迎战 · 路灯暂隐':g.optional?'支线任务':'当前任务'}</small>
-          <span className={'q-toggle'+(!on?' q-off':'')}>{on?'关闭引路':'开启引路'}</span>
+          <span className={'q-toggle'+(!on?' q-off':'')}><GuideLamp on={on}/>{on?'引路开':'引路关'}</span>
         </span>
         <strong>{g.title}</strong>
         <span className="q-task-instruction">{g.instruction}</span>
-        <span className="q-task-pocket-label" aria-hidden="true"><b>引路</b><small>{on?'开':'关'}</small></span>
+        <span className="q-task-pocket-label" aria-hidden="true"><b>引路</b><small><GuideLamp on={on}/>{on?'开':'关'}</small></span>
       </button>
       <button type="button" className="q-log-open" {...tap(open)} aria-label="打开任务手记" title="打开任务手记">
         <Icon name="compass"/><span>手记</span>
       </button>
+      {stamp&&<span className="q-task-completed" role="status" aria-live="polite" key={stamp.epoch+":"+stamp.tick+":"+stamp.from}
+        data-quest-stamp={stamp.from} data-quest-next={stamp.to}>
+        <span className="q-completed-title"><small>已完成</small><b>{stamp.title}</b></span>
+        <span className="q-completion-seal" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="m5.1 10.3 3.2 3.1 6.4-6.6" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"/></svg></span>
+      </span>}
     </div>
   );
 }
