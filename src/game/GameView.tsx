@@ -6,6 +6,7 @@ import { useRef, useLayoutEffect } from "react";
 import { MossScene } from "../scene/MossScene";
 import { MossActors } from "../actors/MossActors";
 import { FieldFX } from "../fx/FieldFX";
+import { shiftTideCamera } from "../fx/tide-ink";
 import type { createFieldAudio } from "../fx/audio";
 import { MossGame } from "./simulation";
 import { Controls } from "./input";
@@ -25,10 +26,12 @@ export interface Machine {
 function Loop({ machine: m }: { machine: Machine }) {
   const epoch = useRef(-1),
     target = useRef(new T.Vector3()),
-    vs = useRef(0);
+    vs = useRef(0),
+    calm = useRef<MediaQueryList | null>(null);
   const { gl, size, camera, scene } = useThree();
   const cam = camera as T.OrthographicCamera;
   useLayoutEffect(() => {
+    calm.current = typeof matchMedia === "function" ? matchMedia("(prefers-reduced-motion: reduce)") : null;
     m.ready();
     return () => {};
   }, [m]);
@@ -106,6 +109,7 @@ function Loop({ machine: m }: { machine: Machine }) {
     cam.zoom = 1;
     cam.position.copy(target.current).add(new T.Vector3(0, 8.2, 11.15));
     cam.lookAt(target.current);
+    shiftTideCamera(cam, s, vs.current / Math.max(1, size.width), !!calm.current?.matches);
     cam.updateProjectionMatrix();
     cam.updateMatrixWorld();
     publishFieldProjection(cam, size, s);

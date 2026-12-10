@@ -31,58 +31,8 @@ export function pluckedCut(b:SkillInk,p:P,cx:V,cy:V,normal:V,age:number,directio
   b.quad(I,P,Z,K,'#144b57',f);b.tri(at(-.036,.036),at(.125,.102),at(.294+.10*motion,.216+.07*motion),'#fbefb5',f);
  }
 }
-// The ocean parry has a distinct ONLY-ON-SUCCESS silhouette: a return curl with
-// three forked fold tips. Its root stays exactly on the actual shield contact.
-export function returnCrest(b:SkillInk,p:P,cx:V,cy:V,normal:V,outward:P,age:number,low:boolean){
- if(age<0||age>=17)return;const f=peak(age,4.5,17),t=ease((age+.8)/8),q=v(outward.x,0,outward.z),
-  dir=cx.clone().multiplyScalar(q.dot(cx)).addScaledVector(cy,q.dot(cy));if(dir.lengthSq()<.002)dir.copy(cx);dir.normalize();
- const perp=v().crossVectors(normal,dir).normalize(),o=v(p.x,p.y,p.z).addScaledVector(normal,.39),s=.62+.38*t;
- const at=(x:number,y:number)=>o.clone().addScaledVector(dir,x*s).addScaledVector(perp,y*s);
- for(const sign of [-1,1]){
-  const A=at(-.055,0),B=at(.18,sign*.22),C=at(.41,sign*.33),D=at(.72,sign*(.31+.07*t)),E=at(.53,sign*.23),F=at(.40,sign*.16),G=at(.26,sign*.09);
-  b.quad(A,B,C,F,'#154c63',f);b.quad(F,C,D,E,'#154c63',f);b.tri(A,F,G,'#154c63',f);
-  b.quad(at(.01,sign*.035),at(.206,sign*.205),at(.42,sign*.29),at(.343,sign*.162),'#38c6d8',f);
-  b.tri(at(.343,sign*.162),at(.42,sign*.29),at(.65,sign*(.29+.05*t)),'#bce8cf',f);
-  if(!low||sign===1){const u=.46+.30*t,w=.43+.10*t;b.tri(at(u-.07,sign*(w-.028)),at(u+.10,sign*(w+.045)),at(u+.01,sign*(w-.057)),'#d8f5d5',f);}
- }
- const pulse=1-ease((age-2)/9);if(pulse>.008){b.tri(at(-.06,-.07),at(.423,0),at(-.01,.06),'#eaffcf',pulse);}
-}
-// Surface is folded outward and partly transparent even edge-on. Held guard differs from
-// a confirmed parry and never implies a reflection. Numerically zero opening draws nothing.
-export function tideVeil(b:SkillInk,foot:P,yaw:number,open:number,low:boolean,load?:{point:P;age:number}){
- open=sat(open);if(open<=.015)return;const n=low?5:7,alpha=ease(open),p={x:foot.x,y:foot.y,z:foot.z};
- const fx=Math.sin(yaw),fz=Math.cos(yaw),sx=Math.cos(yaw),sz=-Math.sin(yaw),pt=load?.point;
- const rel=pt?{x:pt.x-foot.x,z:pt.z-foot.z}:null;
- const ff=rel?rel.x*fx+rel.z*fz:0,ss=rel?rel.x*sx+rel.z*sz:0;
- const valid=!!(load&&pt&&rel&&ff>.06&&ff<.64&&Math.abs(ss)<.40&&Math.hypot(rel.x,rel.z)<.67);
- const pressure=valid?ease((load!.age+1.35)/2.8)*(1-ease((load!.age-3.5)/5.5)):0;
- let prev:{top:V,fold:V,base:V,crease:V,w:number}|null=null;
- for(let j=0;j<=n;j++){const u=j/n,s=u*2-1,k=Math.sqrt(Math.max(0,1-s*s)),side=s*.36*open,front=.24+.30*k*open;
-  const a=front-.065,h=.76-open*(.20+.17*k);const w=pressure*(1-ease(Math.abs(side-ss)/.36));
-  // The existing bottom of the SAME sheet receives the load. It bends back into
-  // the real low source, still occluded by boots, world geometry and the opaque rim.
-  // Folds never travel forwards from a perfect parry or leave an intact shield.
-  const fb=a+w*(ff-a),hb=h+(pt?w*(pt.y-foot.y-h):0);
-  const row={top:local(p,yaw,side,.77+open*(.23+.24*k),front-.043),
-    fold:local(p,yaw,side,.81+.12*k-.06*w,front+.037-.119*w),
-    base:local(p,yaw,side,hb,fb),crease:local(p,yaw,side,hb+.16+.050*k-.062*w,fb+.048+.105*w),w};
-  if(prev){
-   b.quad(prev.base,row.base,row.fold,prev.fold,'#477e82',alpha*.34);b.quad(prev.fold,row.fold,row.top,prev.top,j%2?'#80b8af':'#b4ceba',alpha*.34);
-   stroke(b,prev.top,row.top,.059,'#365d64',alpha*.90,yAxis);stroke(b,prev.top,row.top,.026,'#e7e4c4',alpha*.97,yAxis);stroke(b,prev.base,row.base,.014,'#65979c',alpha*.65,yAxis);
-   const landed=(row.w+prev.w)*.5;if(landed>.008){
-    // Small folded paper lip, not a flare: matte underside bears the load and the
-    // lower rim pins to the actual floor-wave location. Outer unstruck panels do not react.
-    const north=v(sx*.32+fx*.88,.12,sz*.32+fz*.88).normalize(),f=alpha*landed;
-    b.quad(prev.base,row.base,row.crease,prev.crease,'#637e73',f*.92);
-    b.quad(prev.crease,row.crease,row.fold,prev.fold,'#aab49a',f*.48);
-    stroke(b,prev.crease,row.crease,.041,'#c4c6aa',f*.99,north);
-    stroke(b,prev.base,row.base,.036,'#525e53',f*.88,north);
-   }
-  }prev=row;
- }
-}
 // Local pressure on the *defender*. This is the near lip of the same folded sheet as
-// tideVeil, not an icon hovering on the enemy. Every vertex is in physical shield
+// the courier’s shield, not an icon hovering on the enemy. Every vertex is in physical shield
 // depth. Camera is used ONLY to choose which side of the sheet is visible, never to
 // translate a hit towards the lens. The field's normal opaque scene depth hides it.
 export function heldGuardLip(b:SkillInk,foot:P,yaw:number,grips:readonly (P|null)[],towardEye:P,age:number,point:P){

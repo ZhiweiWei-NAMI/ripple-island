@@ -1,5 +1,6 @@
 import {exposed} from '../game/player-reach';
 import {createWindInk} from './wind-ink';
+import {createTideInk,isTideParry,tideReflect} from './tide-ink';
 import {coverNib,inkCoverNib} from './cover-nib';
 import {a017Skin,witness,drawRobeWitness,type RobeWitness} from './a017-surface';
 import {useEffect,useMemo} from 'react';
@@ -9,7 +10,7 @@ import {chargeInk,releaseFraction,warningInkGLSL} from './warning-rim';
 import {rollerPaper,rollerContact} from './roll-paper';
 import * as T from 'three';
 import {ARCHIPELAGO,groundHeight,signedLand} from '../islands/world';
-import {pluckedCut,returnCrest,tideVeil,heldGuardLip,shellShock,splitMaterial,emberCounter,emberEcho,glideWake,liveShot,touchedWick} from './skill-ink';
+import {pluckedCut,heldGuardLip,shellShock,splitMaterial,emberCounter,emberEcho,glideWake,liveShot,touchedWick} from './skill-ink';
 import {WORLD,FIELD,RULE, type CombatCue,type Feedback,type Runtime,type SceneProps} from '../game/contract';
 
 /* A ground gauge is a shader on the actual XZ island, not a screen-space light.
@@ -127,7 +128,7 @@ function contact(batch:Batch,m:Mark,now:number,cam:T.Camera){const age=now-m.t;i
   // A contact ripple at the enemy's real landing, never a replacement hitbox or a false danger ring.
   if(age>8)return;const f=(1-age/9)*.60;for(let i=0;i<3;i++){const a=.35+i*2.1,r=.1+.032*age;const p0=V(P.x+Math.cos(a)*r,.031,P.z+Math.sin(a)*r),p1=V(P.x+Math.cos(a+.36)*r,.031,P.z+Math.sin(a+.36)*r);beam(batch,p0,p1,.032,'#827b5f',f,V(0,1,0));}}
 }
-function createSystem(deviceLow:boolean){let low=deviceLow;const calm=typeof matchMedia==='function'?matchMedia('(prefers-reduced-motion: reduce)'):null;const group=new T.Group();group.name='Moss.Typed.FieldFX';const floor=floorGauge(),otherFloor=floorGauge(), ink=batch(low?2400:4100), wind=createWindInk(), bits=pieces(low),bronze=bellPaper(floor.mesh),roller=rollerPaper(floor.mesh);otherFloor.mesh.name='fx.second-foe-commitment';group.add(floor.mesh,otherFloor.mesh,bronze.mesh,roller.mesh,bits.mesh,ink.mesh);
+function createSystem(deviceLow:boolean){let low=deviceLow;const calm=typeof matchMedia==='function'?matchMedia('(prefers-reduced-motion: reduce)'):null;const group=new T.Group();group.name='Moss.Typed.FieldFX';const floor=floorGauge(),otherFloor=floorGauge(), ink=batch(low?2400:4100), wind=createWindInk(),tide=createTideInk(), bits=pieces(low),bronze=bellPaper(floor.mesh),roller=rollerPaper(floor.mesh);otherFloor.mesh.name='fx.second-foe-commitment';group.add(floor.mesh,otherFloor.mesh,bronze.mesh,roller.mesh,bits.mesh,ink.mesh);
  let heldCatch:Feedback|null=null,heldAction=-1;let palms:(T.Object3D|null)[]=[null,null];
  let lastId=-1,epoch=-999,lastTick=-1,prevAction=-1,bitRake=-99;let marks:Mark[]=[],hist:Trail[]=[];let ht:T.Object3D|null=null,tp:T.Object3D|null=null,wick:T.Object3D|null=null;let wake:{p:T.Vector3,t:number}[]=[];let glideSamples:T.Vector3[]=[],glideRails:T.Vector3[][]=[[],[]],hem:(T.Object3D|null)[]=[null,null],nextGlide=-1,nextFlake=-1,glideSequence=0;
  function scatter(e:Feedback,count:number,paper:'cut'|'hit'|'shell'|'fold'|'ground'|'glide'|'wind'|'shatter'|'ember'){
@@ -154,7 +155,7 @@ function createSystem(deviceLow:boolean){let low=deviceLow;const calm=typeof mat
       heldCatch={...e};heldAction=s.hero.actionId;
     }else if(e.kind==='hit'||e.kind==='hurt'||e.kind==='parry'||e.kind==='block'||e.kind==='interrupt'||e.kind==='slam'){
       marks.push({e:{...e},t:e.tick});if(marks.length>18)marks.shift();const kind=e.kind==='parry'||e.kind==='block'?'shell':e.kind==='interrupt'?'fold':e.kind==='slam'?'ground':'hit';scatter(e,kind==='shell'?(low?1:2):kind==='fold'?(low?3:6):kind==='ground'?(low?4:7):low?2:4,kind)}
-    else if(e.kind==='wind-start'||e.kind==='reflect-contact'||e.kind==='wind-contact'||e.kind==='tide-parry'||e.kind==='reflect'||e.kind==='heavy-start'||e.kind==='heavy-impact'||e.kind==='break'||e.kind==='ember-start'||e.kind==='ember-contact'||e.kind==='glide-start'||e.kind==='glide-end'||e.kind==='updraft'){
+    else if(e.kind==='wind-start'||e.kind==='reflect-contact'||e.kind==='wind-contact'||e.kind==='tide-parry'||e.kind==='heavy-start'||e.kind==='heavy-impact'||e.kind==='break'||e.kind==='ember-start'||e.kind==='ember-contact'||e.kind==='glide-start'||e.kind==='glide-end'||e.kind==='updraft'){
       marks.push({e:{...e},t:e.tick});if(marks.length>22)marks.shift();
       const k=e.kind;if(k==='wind-contact')scatter(e,low?2:4,'wind');else if(k==='reflect-contact')scatter(e,low?2:3,'shell');else if(k==='break')scatter(e,low?4:6,'shatter');
       else if(k==='ember-contact')scatter(e,low?1:3,'ember');else if(k==='heavy-impact')scatter(e,low?2:4,'ground');else if(k==='glide-start'||k==='glide-end')scatter(e,low?2:3,'glide');
@@ -199,6 +200,20 @@ function createSystem(deviceLow:boolean){let low=deviceLow;const calm=typeof mat
   glint(boss,mq);glint(extra??null,eq);
   if(j)for(const shot of j.projectiles)if(shot.ttl>0)liveShot(ink,shot,axes.X,axes.Y,axes.N,low,crowded);
   wind.draw(ink,t,low,!!calm?.matches);
+  // Real projectiles already occupy the stream. Keep the defensive sheet and
+  // confirmed counter legible before optional fragments; no tide event is authored here.
+  const learnedTide=!!j?.skills.includes('tide');
+  if(learnedTide&&p.phase==='guard'){
+   const m=heldCatch,age=m?t-m.tick:100;
+   const load=m&&p.actionId===heldAction&&s.bell&&m.kind==='block'&&m.source==='hero'&&m.targetId==='great-bell'&&age>=0&&age<10&&m.y-p.y>=.14&&m.y-p.y<=.49?m:null;
+   tide.shield(ink,p,axes.N,!!calm?.matches,load,age);
+  }
+  if(learnedTide)for(const m of marks){const age=t-m.t;if(age>=0&&age<12&&isTideParry(m.e))tide.counter(ink,m.e,tideReflect(s.events,m.e),age,!!calm?.matches);}
+  if((!learnedTide&&p.phase==='guard'||heldCatch&&(p.phase==='guard'||t-heldCatch.tick<=13&&['idle','walk'].includes(p.phase)))&&p.hp>0){
+   palms[0]=palms[0]||scene.getObjectByName('moss.hero.palm.L')||null;palms[1]=palms[1]||scene.getObjectByName('moss.hero.palm.R')||null;
+   const age=heldCatch&&p.actionId===heldAction&&t-heldCatch.tick<=13?t-heldCatch.tick:-1;
+   if(!learnedTide||age>=0)heldGuardLip(ink,p,p.yaw,palms.map(n=>n?n.getWorldPosition(V()):null),axes.N,age,age<0?{x:p.x,y:p.y+.77,z:p.z}:heldCatch!);
+  }
   const floorProbe=j?.region==='land'?(x:number,z:number)=>{const at={x,z};return signedLand(ARCHIPELAGO[j.island],at)<=.015?groundHeight(j.island,at):null}:undefined;
   // GP02: two pencil cuts bracket the true prospective landing center during a held
   // charge. No radius/filled promise, emitter, attack-side guess, or damage event.
@@ -214,13 +229,8 @@ function createSystem(deviceLow:boolean){let low=deviceLow;const calm=typeof mat
    else if(k==='wind-start'){if(age>=0&&age<7&&ht&&tp&&p.phase==='attack'){const h=ht.getWorldPosition(V()),tip=tp.getWorldPosition(V()),a=h.clone().lerp(tip,.41),b=h.clone().lerp(tip,.72);beam(ink,a,b,.029,'#8bb7ae',(.24+.50*age/7),axes.N);}}
    else if(k==='wind-contact'){const d=V(e.nx,0,e.nz).normalize();
     pluckedCut(ink,pt,axes.X,axes.Y,axes.N,age,d);}
-   else if(k==='tide-parry'){const projectile=s.events.some(x=>x.tick===e.tick&&x.kind==='reflect'&&Math.abs(x.x-e.x)<.001&&Math.abs(x.z-e.z)<.001);
-    // Projectile parry supplies outward surface normal; the folded bracket basis
-    // uses incoming travel. Ordinary melee catch already provides its impulse.
-    const nx=projectile?-e.nx:e.nx,nz=projectile?-e.nz:e.nz;contact(ink,{e:{...e,kind:'parry',nx,nz},t:m.t},t,camera);returnCrest(ink,pt,axes.X,axes.Y,axes.N,{x:-nx,y:0,z:-nz},age,low);}
-   else if(k==='parry'&&marks.some(q=>q.t===m.t&&q.e.kind==='tide-parry'))continue;
+   else if(k==='tide-parry'||k==='parry'&&learnedTide&&marks.some(q=>q.t===m.t&&isTideParry(q.e)))continue;
    else if(k==='reflect-contact'){if(age<=10){const f=1-sm((age-2)/8),o=pt.clone().addScaledVector(axes.N,.23);for(const sg of [-1,1]){const r=.088+.017*age,ca=o.clone().addScaledVector(axes.Y,sg*r),a=ca.clone().addScaledVector(axes.X,-.13),b=ca.clone().addScaledVector(axes.Y,sg*.06),c=ca.clone().addScaledVector(axes.X,.112);beam(ink,a,b,.037,'#b7d8c3',f,axes.N);beam(ink,b,c,.028,'#729a9b',f,axes.N);}}}
-   else if(k==='reflect'){if(age<=9){const d=V(e.nx,0,e.nz).normalize(),a=pt.clone().addScaledVector(d,.16),b=pt.clone().addScaledVector(d,.43);beam(ink,a,b,.048,'#a2cabc',1-sm(age/9),axes.N);}}
    else if(k==='heavy-start'){if(age<13&&r>0&&p.phase==='attack'&&!s.events.some(v=>v.tick>e.tick&&v.kind==='interrupt'&&v.target==='hero')){const f=.35+.30*age/13;for(let i=0;i<8;i++){const an=i*Math.PI/4,a=V(pt.x+Math.sin(an)*r,pt.y+.037,pt.z+Math.cos(an)*r),b=V(pt.x+Math.sin(an+.23)*r,pt.y+.037,pt.z+Math.cos(an+.23)*r);if(floorProbe){const ya=floorProbe(a.x,a.z),yb=floorProbe(b.x,b.z);if(ya===null||yb===null)continue;a.y=ya+.044;b.y=yb+.044;}beam(ink,a,b,.038,'#b3a5b8',f,V(0,1,0));}}}
    else if(k==='heavy-impact'){if(r>0)shellShock(ink,pt,r,age,low,atFloor);}
    else if(k==='break'){const d=V(e.nx,0,e.nz),forward=axes.X.clone().multiplyScalar(d.dot(axes.X)).addScaledVector(axes.Y,d.dot(axes.Y));if(forward.lengthSq()<.001)forward.copy(axes.X);forward.normalize();splitMaterial(ink,pt,forward,V().crossVectors(axes.N,forward).normalize(),axes.N,age);}
@@ -229,18 +239,6 @@ function createSystem(deviceLow:boolean){let low=deviceLow;const calm=typeof mat
    else if(k==='updraft'&&j?.gliding){if(age<=16){const f=1-sm((age-4)/12);for(const side of [-1,1]){const y=.03+age*.026,a=pt.clone().addScaledVector(axes.X,.30*side),z=pt.clone().addScaledVector(axes.X,.20*side);a.y+=y;z.y+=y+.25;beam(ink,a,z,.019,'#c9d6bd',f*.76,axes.N);}}}
    else if(k==='glide-end'){if(age<=8){const f=1-sm(age/8),side=V(Math.cos(yaw),0,-Math.sin(yaw));for(const n of [-1,1]){const a=pt.clone().addScaledVector(side,n*.12),b=pt.clone().addScaledVector(side,n*(.16+.023*age));a.y+=.031;b.y+=.031;beam(ink,a,b,.025,'#b5b99e',f*.8,V(0,1,0));}}}
    else contact(ink,m,t,camera);}
-  if(j?.skills.includes('tide')&&p.phase==='guard'){
-   // The foot-height pressure lip is exclusively a landed low bronze wave on a HELD
-   // shield. Timed return, idle guard without contact, shell and body injury don't qualify.
-   const m=heldCatch,age=m?t-m.tick:100;
-   const load=m&&p.actionId===heldAction&&s.bell&&m.kind==='block'&&m.source==='hero'&&m.targetId==='great-bell'&&age>=0&&age<10&&m.y-p.y>=.14&&m.y-p.y<=.49?{point:m,age}:undefined;
-   tideVeil(ink,p,p.yaw,cl((p.phaseT+1)/4),low,load);
-  }
-  if((p.phase==='guard'||heldCatch&&t-heldCatch.tick<=13&&['idle','walk'].includes(p.phase))&&p.hp>0){
-   palms[0]=palms[0]||scene.getObjectByName('moss.hero.palm.L')||null;palms[1]=palms[1]||scene.getObjectByName('moss.hero.palm.R')||null;
-   const age=heldCatch&&p.actionId===heldAction&&t-heldCatch.tick<=13?t-heldCatch.tick:-1;
-   heldGuardLip(ink,p,p.yaw,palms.map(n=>n?n.getWorldPosition(V()):null),axes.N,age,age<0?{x:p.x,y:p.y+.77,z:p.z}:heldCatch!);
-  }
   if(j?.skills.includes('ember')&&j.ember>0&&j.travel==='foot'&&p.hp>0){const o=V(p.x,p.y+1.69,p.z);emberCounter(ink,o,axes.X,axes.Y,j.ember,t);}
   if(j?.gliding)glideWake(ink,glideRails,axes.N);
   ribbon(ink,hist,t,low);if(wake.length>1){const n=axes.N;for(let k=1;k<wake.length;k++){const a=wake[k-1],b=wake[k];if(a.p.distanceTo(b.p)>.02){beam(ink,a.p,b.p,.035,'#a77841',.38*(k/wake.length),n);beam(ink,a.p,b.p,.015,'#f2c279',.79*(k/wake.length),n)}}}ink.end();lastTick=t;
