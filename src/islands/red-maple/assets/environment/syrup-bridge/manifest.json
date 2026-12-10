@@ -1,0 +1,36 @@
+{
+  "id": "A086",
+  "code": "E22",
+  "title": "枫桥糖浆两态 (Syrup Bridge)",
+  "owner": "task-43",
+  "island": "red-maple",
+  "path": "src/islands/red-maple/assets/environment/syrup-bridge",
+  "license": "MIT",
+  "sourceUrl": "procedural-ts:ripple-island/A086-syrup-bridge",
+  "states": [
+    "dry",
+    "syrup"
+  ],
+  "triangles": 914,
+  "bones": 0,
+  "materials": 3,
+  "drawCalls": 4,
+  "runtimeBytes": 33025,
+  "boundsMetres": {
+    "widthX": 3.58,
+    "heightY": 0.995,
+    "depthZ": 1.88,
+    "minY": 0,
+    "maxY": 0.995
+  },
+  "clips": [
+    "dry-timber-deck",
+    "syrup-viscous-sheen"
+  ],
+  "sockets": [
+    "bridge-entry-west",
+    "bridge-entry-east",
+    "bridge-arch-crown",
+    "syrup-flow-tongue"
+  ]
+}

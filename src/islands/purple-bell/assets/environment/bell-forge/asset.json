@@ -1,0 +1,84 @@
+{
+  "id": "A085",
+  "code": "E21",
+  "name": "锻钟装置",
+  "slug": "bell-forge",
+  "island": "purple-bell",
+  "category": "environment",
+  "states": [
+    "dormant",
+    "resonating"
+  ],
+  "defaultState": "dormant",
+  "palette": {
+    "stonePrimary": "#7C688A",
+    "stoneShadow": "#624D7D",
+    "stoneHighlight": "#9C849C",
+    "paperCutEdge": "#FAF6EE",
+    "brassPrimary": "#E9C477",
+    "brassSecondary": "#D4A95E",
+    "bronzeBand": "#9E7035",
+    "soundwaveAmber": "#FFD598",
+    "malletBandRed": "#C85A48"
+  },
+  "triangles": 926,
+  "drawCallsMax": 7,
+  "directoryBytes": 35926,
+  "boundsMetres": {
+    "widthX": 2.81,
+    "heightY": 2.46,
+    "depthZ": 2.98,
+    "minY": 0,
+    "maxY": 2.46
+  },
+  "anchors": [
+    {
+      "id": "tuning-handwheel",
+      "position": [
+        -0.14,
+        0.92,
+        0.56
+      ]
+    },
+    {
+      "id": "mallet-rack",
+      "position": [
+        -0.8,
+        0.58,
+        0.5
+      ]
+    },
+    {
+      "id": "crystal-cluster",
+      "position": [
+        0.8,
+        0.62,
+        0.5
+      ]
+    },
+    {
+      "id": "three-bells-focus",
+      "position": [
+        0.0,
+        1.54,
+        -0.08
+      ]
+    },
+    {
+      "id": "shortcut-top",
+      "position": [
+        0.0,
+        0.48,
+        -0.82
+      ]
+    },
+    {
+      "id": "shortcut-bottom",
+      "position": [
+        0.0,
+        0.0,
+        -1.78
+      ]
+    }
+  ]
+}

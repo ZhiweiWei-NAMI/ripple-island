@@ -1,0 +1,67 @@
+{
+  "id": "A086",
+  "code": "E22",
+  "name": "枫桥糖浆两态",
+  "slug": "syrup-bridge",
+  "island": "red-maple",
+  "category": "environment",
+  "states": [
+    "dry",
+    "syrup"
+  ],
+  "defaultState": "dry",
+  "palette": {
+    "plankPrimary": "#DFB97A",
+    "plankSecondary": "#C89D62",
+    "paperCutEdge": "#FAF6EE",
+    "archRailRed": "#C85A48",
+    "syrupPrimary": "#9B4DCA",
+    "syrupBright": "#B468E0",
+    "syrupDeep": "#7633A3",
+    "swirlHighlight": "#F4E6FF"
+  },
+  "triangles": 914,
+  "drawCallsMax": 4,
+  "directoryBytes": 33025,
+  "boundsMetres": {
+    "widthX": 3.58,
+    "heightY": 0.995,
+    "depthZ": 1.88,
+    "minY": 0,
+    "maxY": 0.995
+  },
+  "anchors": [
+    {
+      "id": "bridge-entry-west",
+      "position": [
+        -1.62,
+        0.24,
+        0.0
+      ]
+    },
+    {
+      "id": "bridge-entry-east",
+      "position": [
+        1.62,
+        0.24,
+        0.0
+      ]
+    },
+    {
+      "id": "bridge-arch-crown",
+      "position": [
+        0.0,
+        0.62,
+        0.0
+      ]
+    },
+    {
+      "id": "syrup-flow-tongue",
+      "position": [
+        -0.95,
+        0.46,
+        0.2
+      ]
+    }
+  ]
+}
