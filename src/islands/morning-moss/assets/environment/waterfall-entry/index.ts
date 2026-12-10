@@ -1,18 +1,19 @@
 export {
-  COMPASS_YAW_RAD,
   WaterfallEntryProp,
   createWaterfallEntryProp,
-  type CompassDirection8,
   type DeepPartial,
-  type NavigationBoxLocal,
+  type FootColliderBox,
+  type NavigationProxy,
   type PropBudgetStats,
+  type PropCoordinateSystem,
   type SurfaceFeedbackState,
-  type WaterfallCurtainState,
+  type WalkableCorridor,
   type WaterfallEntryAssetSpec,
+  type WaterfallEntryBoneDef,
   type WaterfallEntryBoneName,
-  type WaterfallEntryNavigationProxy,
-  type WaterfallEntryPalette,
-  type WaterfallEntrySocketName
+  type WaterfallEntrySocketDef,
+  type WaterfallEntrySocketName,
+  type WaterfallEntryState
 } from './WaterfallEntryProp';
 import assetSpec from './asset.json';
 import manifest from './manifest.json';

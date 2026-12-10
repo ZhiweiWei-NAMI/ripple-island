@@ -1,9 +1,8 @@
 {
-  "schema": "ripple.environment-prop.v1",
+  "schema": "ripple.webgl-prop-asset.v1",
   "id": "waterfall-entry",
-  "assetCode": "A078",
-  "moduleCode": "E14",
-  "taskNumber": "39",
+  "code": "A078",
+  "slot": "E14",
   "displayName": "瀑布与水帘入口",
   "island": "morning-moss",
   "category": "environment-mechanism",
@@ -14,202 +13,106 @@
     "groundY": 0,
     "unit": "meter"
   },
+  "defaultState": "curtain-closed",
+  "states": ["curtain-closed", "parted-reveal"],
   "palette": {
-    "cliffRockLight": "#A88F9C",
-    "cliffRockPrimary": "#85707F",
-    "cliffRockMid": "#6D5969",
-    "cliffRockShadow": "#544353",
-    "mossSunlit": "#8DB460",
-    "mossPrimary": "#6FA86E",
-    "mossDeep": "#4A7A4E",
-    "leafLight": "#96BA5B",
-    "leafDark": "#598347",
-    "caveVoid": "#261E2A",
-    "caveInnerWall": "#392D3D",
-    "alcoveFloor": "#87965F",
-    "alcovePedestal": "#6B7A4B",
-    "cloverLeafLight": "#A3C653",
-    "cloverLeafShade": "#7EA33D",
-    "cloverStem": "#557742",
-    "waterCyanMid": "#58B4C4",
-    "waterCyanLight": "#7FD0DC",
-    "waterTealDeep": "#2E7D8F",
     "paperWhiteEdge": "#FAF6EE",
+    "cliffPurpleLight": "#7E697F",
+    "cliffPurpleMid": "#6A566C",
+    "cliffPurpleDark": "#554357",
+    "cliffCreaseShadow": "#423345",
+    "alcoveDarkDeep": "#2A1F30",
+    "alcoveDarkMid": "#392B40",
+    "mossCapBright": "#8DB865",
+    "mossCapShade": "#689754",
+    "cloverBright": "#9FD068",
+    "cloverShade": "#73A348",
+    "waterTealDeep": "#4FB5C6",
+    "waterAquaLight": "#7BD1DF",
     "foamWhite": "#FAF6EE",
-    "foamShadow": "#CFEAF0",
-    "poolTurquoise": "#54B0C0",
-    "poolDeep": "#37899B",
-    "shoreSand": "#9FAD73",
-    "shoreSide": "#7E8D58",
+    "alcoveGoldCore": "#FFE38E",
+    "alcoveGoldWarm": "#FFB649",
+    "sandBank": "#DFCDB4",
     "telegraphRim": "#FF8826",
     "hitFlashTint": "#FFFDF7"
   },
   "proportions": {
-    "cliffWidth": 2.58,
-    "cliffHeight": 2.22,
-    "cliffDepth": 1.82,
-    "archWidth": 1.04,
-    "archApexY": 1.54,
-    "alcoveDepth": 0.78,
-    "curtainTopY": 1.84,
-    "curtainFootY": 0.056,
-    "curtainClosedWidth": 0.98,
-    "curtainThickness": 0.048,
-    "poolSurfaceY": 0.054,
-    "minGroundClearanceY": 0.004
+    "cliffWidth": 2.48,
+    "cliffHeight": 2.02,
+    "cliffDepth": 1.24,
+    "poolRadiusX": 1.08,
+    "poolRadiusZ": 0.76,
+    "poolCenterZ": 0.22,
+    "alcoveHalfWidth": 0.49,
+    "alcoveApexY": 1.38,
+    "paperEdgeThickness": 0.016
   },
   "bones": [
-    {
-      "name": "root_ground",
-      "parent": null,
-      "position": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "cliff_arch",
-      "parent": "root_ground",
-      "position": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "alcove_secret",
-      "parent": "cliff_arch",
-      "position": [
-        0.2,
-        0.11,
-        -0.24
-      ]
-    },
-    {
-      "name": "curtain_crest",
-      "parent": "cliff_arch",
-      "position": [
-        -0.03,
-        1.84,
-        0.16
-      ]
-    },
-    {
-      "name": "curtain_knee_l",
-      "parent": "cliff_arch",
-      "position": [
-        -0.46,
-        1.04,
-        0.3
-      ]
-    },
-    {
-      "name": "curtain_knee_r",
-      "parent": "cliff_arch",
-      "position": [
-        0.46,
-        1.04,
-        0.3
-      ]
-    },
-    {
-      "name": "curtain_foot_l",
-      "parent": "cliff_arch",
-      "position": [
-        -0.5,
-        0.056,
-        0.44
-      ]
-    },
-    {
-      "name": "curtain_foot_r",
-      "parent": "cliff_arch",
-      "position": [
-        0.46,
-        0.056,
-        0.44
-      ]
-    },
-    {
-      "name": "foam_left",
-      "parent": "root_ground",
-      "position": [
-        -0.38,
-        0.054,
-        0.54
-      ]
-    },
-    {
-      "name": "foam_right",
-      "parent": "root_ground",
-      "position": [
-        0.18,
-        0.054,
-        0.52
-      ]
-    }
+    { "name": "root_ground", "parent": null, "position": [0.0, 0.0, 0.0] },
+    { "name": "cliff_base", "parent": "root_ground", "position": [0.0, 0.04, -0.10] },
+    { "name": "alcove_glow", "parent": "cliff_base", "position": [0.14, 0.48, -0.22] },
+    { "name": "alcove_clover", "parent": "cliff_base", "position": [0.15, 0.08, -0.08] },
+    { "name": "fern_top", "parent": "cliff_base", "position": [0.34, 1.84, 0.06] },
+    { "name": "vine_l", "parent": "cliff_base", "position": [-0.78, 1.48, 0.26] },
+    { "name": "vine_r", "parent": "cliff_base", "position": [0.78, 1.48, 0.26] },
+    { "name": "pool_ripple", "parent": "root_ground", "position": [0.0, 0.036, 0.44] },
+    { "name": "curtain_u0", "parent": "cliff_base", "position": [-0.41, 1.64, 0.22] },
+    { "name": "curtain_l0", "parent": "curtain_u0", "position": [-0.41, 0.84, 0.27] },
+    { "name": "curtain_u1", "parent": "cliff_base", "position": [-0.14, 1.64, 0.23] },
+    { "name": "curtain_l1", "parent": "curtain_u1", "position": [-0.14, 0.84, 0.28] },
+    { "name": "curtain_u2", "parent": "cliff_base", "position": [0.13, 1.64, 0.22] },
+    { "name": "curtain_l2", "parent": "curtain_u2", "position": [0.13, 0.84, 0.27] },
+    { "name": "curtain_u3", "parent": "cliff_base", "position": [0.39, 1.64, 0.21] },
+    { "name": "curtain_l3", "parent": "curtain_u3", "position": [0.39, 0.84, 0.26] },
+    { "name": "foam_0", "parent": "root_ground", "position": [-0.44, 0.038, 0.34] },
+    { "name": "foam_1", "parent": "root_ground", "position": [-0.15, 0.038, 0.38] },
+    { "name": "foam_2", "parent": "root_ground", "position": [0.15, 0.038, 0.37] },
+    { "name": "foam_3", "parent": "root_ground", "position": [0.43, 0.038, 0.33] }
   ],
   "sockets": {
     "ground": {
       "bone": "root_ground",
-      "offset": [
-        0,
-        0,
-        0
-      ],
-      "purpose": "World ground origin anchor at y=0"
+      "offset": [0.0, 0.0, 0.0],
+      "purpose": "瀑布入口世界地面锚点 (Y=0)"
     },
-    "waterfallCrest": {
-      "bone": "curtain_crest",
-      "offset": [
-        0,
-        0.02,
-        0.04
-      ],
-      "purpose": "Upper waterfall lip & mist VFX anchor"
+    "waterfallCrestSocket": {
+      "bone": "cliff_base",
+      "offset": [-0.02, 1.64, 0.20],
+      "purpose": "上方水帘跌水口锚点"
     },
-    "splashFoam": {
-      "bone": "foam_left",
-      "offset": [
-        0.08,
-        0.12,
-        0.08
-      ],
-      "purpose": "Plunge pool cut-paper foam cloud & water splash audio/VFX anchor"
+    "splashPoolSocket": {
+      "bone": "pool_ripple",
+      "offset": [0.0, 0.02, 0.06],
+      "purpose": "半圆浅潭水花与涟漪中心锚点"
     },
-    "caveEntry": {
-      "bone": "cliff_arch",
-      "offset": [
-        0.12,
-        0.06,
-        0.34
-      ],
-      "purpose": "Front entrance threshold of the waterfall cave mouth"
+    "secretAlcoveSocket": {
+      "bone": "alcove_clover",
+      "offset": [0.0, 0.34, 0.0],
+      "purpose": "水帘后方拱形密室暗龛与四叶草微光锚点"
     },
-    "hiddenAlcove": {
-      "bone": "alcove_secret",
-      "offset": [
-        0,
-        0.02,
-        0
-      ],
-      "purpose": "Inner dry pedestal anchor for hidden chest, key seal, or four-leaf clover collectible"
+    "chestSocket": {
+      "bone": "cliff_base",
+      "offset": [0.15, 0.045, -0.04],
+      "purpose": "密室暗龛内宝箱/奖励交互放置锚点"
     }
   },
-  "states": {
-    "closed": {
-      "defaultProgress": 0,
-      "cavePassable": false
-    },
-    "parted": {
-      "defaultProgress": 1,
-      "cavePassable": true
-    },
-    "passableThreshold": 0.82,
-    "transitionSpeedPerSec": 2.1,
-    "flowPulseHz": 0.65,
-    "curtainShimmerAmp": 0.014,
-    "foamBreathAmp": 0.055
+  "navigation": {
+    "corridorCenterX": 0.16,
+    "corridorWidth": 0.68,
+    "corridorDepth": 1.12,
+    "corridorHeight": 1.32,
+    "passableProgressThreshold": 0.85
+  },
+  "animation": {
+    "waterWaveHz": 1.25,
+    "waterWaveAmpZ": 0.024,
+    "waterWaveAmpX": 0.012,
+    "foamBobHz": 1.65,
+    "foamBobAmp": 0.022,
+    "foliageSwayHz": 0.52,
+    "foliageSwayRad": 0.042,
+    "goldBreathHz": 0.85,
+    "closedGlowIntensity": 0.35,
+    "revealedGlowIntensity": 1.45
   }
 }
