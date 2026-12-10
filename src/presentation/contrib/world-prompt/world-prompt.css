@@ -1,0 +1,53 @@
+.ri-u07-prompt {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: 248px;
+  padding: 5px 11px 6px 8px;
+  background: #faf6ee;
+  border: 2px solid #48635d;
+  border-radius: 9px 12px 9px 9px;
+  box-shadow: 0 3px 0 #344a45, 0 6px 14px rgba(18, 28, 26, 0.28);
+  color: #21302d;
+  pointer-events: none;
+  z-index: 18;
+  white-space: nowrap;
+}
+.ri-u07-prompt::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -6px;
+  width: 9px;
+  height: 9px;
+  background: #faf6ee;
+  border-right: 2px solid #48635d;
+  border-bottom: 2px solid #48635d;
+  transform: translateX(-50%) rotate(45deg);
+}
+.ri-u07-key {
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: #315450;
+  color: #ffe9ad;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+}
+.ri-u07-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+.ri-u07-text b {
+  font-size: 12.5px;
+}
+.ri-u07-text small {
+  font-size: 10.5px;
+  color: #546661;
+  max-width: 176px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

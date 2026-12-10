@@ -1,0 +1,22 @@
+{
+  "schema": "ripple.ui-hud-asset.v1",
+  "id": "boss-hp",
+  "assetCode": "A114",
+  "uiCode": "U08",
+  "displayName": "Boss 血条",
+  "category": "hud-ui",
+  "renderer": "dom-react-svg-css",
+  "authority": "read-only-state-and-single-source-bindings",
+  "palette": {
+    "paperCutEdge": "#FAF6EE",
+    "warmParchment": "#F3EAD6",
+    "deepPineInk": "#283834",
+    "brassAccent": "#D8A34E"
+  },
+  "reads": [
+    "boss.hp",
+    "boss.maxHp",
+    "boss.phase",
+    "hud.phase"
+  ]
+}

@@ -1,0 +1,100 @@
+.ri-u08-boss {
+  width: min(336px, 31vw);
+  padding: 7px 14px 9px;
+  background: #f4ebd8;
+  border: 2px solid #faf6ee;
+  border-radius: 10px 10px 14px 14px;
+  box-shadow: 0 3px 0 #7a4236, 0 6px 16px rgba(22, 18, 20, 0.28);
+  color: #2b2422;
+  user-select: none;
+}
+.ri-u08-boss.is-vulnerable {
+  background: #fbf3dc;
+  box-shadow: 0 3px 0 #c9922e, 0 0 0 2px #ffe6a3;
+}
+.ri-u08-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 5px;
+}
+.ri-u08-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13.5px;
+}
+.ri-u08-seal {
+  width: 10px;
+  height: 10px;
+  background: #b54534;
+  border: 1.5px solid #faf6ee;
+  transform: rotate(45deg);
+}
+.ri-u08-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+}
+.ri-u08-cue {
+  font-style: normal;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: #f5d8b8;
+  color: #8f3918;
+}
+.ri-u08-boss.is-vulnerable .ri-u08-cue {
+  background: #dcefe6;
+  color: #216154;
+}
+.ri-u08-num {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+.ri-u08-track {
+  position: relative;
+  height: 13px;
+  background: #36292a;
+  border: 1.5px solid #faf6ee;
+  border-radius: 4px 8px 4px 8px;
+  overflow: hidden;
+}
+.ri-u08-trail {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: #f0c97d;
+  transition: width 280ms ease-out;
+}
+.ri-u08-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: linear-gradient(90deg, #9e3528 0%, #d45b43 60%, #e5835a 100%);
+  border-right: 1.5px solid #faf6ee;
+  transition: width 90ms linear;
+}
+.ri-u08-notch {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1.5px;
+  background: rgba(250, 246, 238, 0.42);
+}
+@media (max-height: 500px), (max-width: 920px) {
+  .ri-u08-boss {
+    width: min(228px, 28vw);
+    padding: 4px 9px 5px;
+  }
+  .ri-u08-title {
+    font-size: 11.5px;
+  }
+  .ri-u08-right {
+    font-size: 10px;
+    gap: 4px;
+  }
+  .ri-u08-track {
+    height: 9px;
+  }
+}
