@@ -1,3 +1,4 @@
+import {lookoutRail} from './lookoutRail';
 import {paperDaybook,duskInlay,meadowLeaves,emberLeaves} from './daylight-palette';
 import {chimeRack} from './puzzleChimes';
 import {cliffCourse} from './cliffCourse';
@@ -31,7 +32,7 @@ function makePier(b:Paper,a:IslandSpace){let r=a.routes.find(q=>q.kind==='pier')
 
 export function buildIsle(id:IslandId):IslandMesh{
  const a=ARCHIPELAGO[id],pal=paperDaybook(id).paper,rnd=rand(320+id.length*23),b=new Paper(),g=new Paper(),plants=new Paper(),w=new Paper(),flags:Flag[]=[],lights:LightSpot[]=[],mill:Vec[]=[],mist:Vec[]=[],rings=COASTS[id] as Pt[][];
- flattenTop(b,id,rings,pal,rnd);makePier(b,a);const prop=(x:number,z:number)=>groundHeight(id,{x,z});
+ flattenTop(b,id,rings,pal,rnd);makePier(b,a);if(id==='lighthouse-center')lookoutRail(b);const prop=(x:number,z:number)=>groundHeight(id,{x,z});
  for(let inx=0;inx<rings.length;inx++){
   let p=cleanLoop(rings[inx],.54,39+inx,.013);if(inx)p=p.reverse();const n=p.length;
   let normals=p.map((_,i)=>normal(p,i)),c=p.map(([x,z])=>prop(x,z)),t=[0,.05,.14,.21,.33,.45,.50,.72,1,1.48],offs=[0,.012,.041,-.014,.02,-.055,-.021,-.061,-.074,-.16];let rr=t.map((k,j)=>p.map(([x,z],i):Vec=>{let nr=normals[i],y=c[i]-(c[i]-OCEAN_Y)*k,sc=offs[j]+.025*(j>1?Math.sin(x*2.13+z*1.04+j*.25):0);return[x+nr[0]*sc,y,z+nr[1]*sc]}));

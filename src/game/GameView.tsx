@@ -1,3 +1,4 @@
+import {newTowerLook,updateTowerLook,towerSurvey} from '../scene/lighthouseLookout';
 import { harbourLook } from "../scene/beaconFleet";
 import { CombatReceipts } from "../presentation/CombatReceipts";
 import { QuestTrail } from "../presentation/QuestTrail";
@@ -30,6 +31,8 @@ function Loop({ machine: m }: { machine: Machine }) {
     target = useRef(new T.Vector3()),
     vs = useRef(0),
     runway = useRef(newCliffView()),
+    tower = useRef(newTowerLook()), towerFocus = useRef(new T.Vector3()),
+    oldFog = useRef<{fog:T.Fog,near:number,far:number}|null>(null),
     coarse = useRef<MediaQueryList | null>(null),
     calm = useRef<MediaQueryList | null>(null);
   const { gl, size, camera, scene } = useThree();
@@ -121,14 +124,27 @@ function Loop({ machine: m }: { machine: Machine }) {
     const k = 1 - Math.exp(-Math.min(0.15, dt) * 5.7);
     target.current.lerp(focus, k);
     vs.current = T.MathUtils.lerp(vs.current, want, k * 0.72);
-    cam.left = -vs.current / 2;
-    cam.right = vs.current / 2;
-    cam.top = vs.current / (aspect * 2);
+    const look=updateTowerLook(tower.current,s);
+    // Maintain the native follow pose underneath this one local pull-back.
+    // Leave the screen-space direction of movement unchanged throughout.
+    const overview=!!thumbDeck, mid=towerFocus.current.copy(target.current);
+    const frameWidth=vs.current+(towerSurvey.width(aspect,overview)-vs.current)*look;
+    if(look){mid.x+=(towerSurvey.x-(overview?8.8:0)-mid.x)*look;mid.z+=(towerSurvey.z-(overview?1.5:0)-mid.z)*look;mid.y+=(.20-mid.y)*look;}
+    cam.userData.towerLook=look;cam.userData.nearFollowWidth=vs.current;
+    cam.left = -frameWidth / 2;
+    cam.right = frameWidth / 2;
+    cam.top = frameWidth / (aspect * 2);
     cam.bottom = -cam.top;
     cam.zoom = 1;
-    cam.position.copy(target.current).add(new T.Vector3(0, 8.2, 11.15));
+    const back=1+4.7*look; // Pull back along the SAME sightline to bring the southern shore inside the near plane.
+    cam.position.copy(mid);cam.position.y+=8.2*back;cam.position.z+=11.15*back;
+    cam.far=110+68*look;
+    if(look&&scene.fog instanceof T.Fog) {
+      if(!oldFog.current||oldFog.current.fog!==scene.fog)oldFog.current={fog:scene.fog,near:scene.fog.near,far:scene.fog.far};
+      scene.fog.near=oldFog.current.near+67*look;scene.fog.far=oldFog.current.far+127*look;
+    } else if(oldFog.current){const f=oldFog.current;f.fog.near=f.near;f.fog.far=f.far;oldFog.current=null;}
     cam.position.y += cv.rise*.99;
-    cam.lookAt(target.current);
+    cam.lookAt(mid);
     shiftTideCamera(cam, s, vs.current / Math.max(1, size.width), !!calm.current?.matches);
     cam.updateProjectionMatrix();
     cam.updateMatrixWorld();
@@ -155,8 +171,8 @@ function Loop({ machine: m }: { machine: Machine }) {
         camera: {
           x: cam.position.x,
           z: cam.position.z,
-          width: vs.current,
-          center: [target.current.x, target.current.y, target.current.z],
+          width: frameWidth,
+          center: [mid.x,mid.y,mid.z],
         },
         width: size.width,
         height: size.height,
