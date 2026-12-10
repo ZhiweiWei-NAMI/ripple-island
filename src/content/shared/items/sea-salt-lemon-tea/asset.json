@@ -1,0 +1,90 @@
+{
+  "schema": "ripple.webgl-item-asset.v1",
+  "id": "sea-salt-lemon-tea",
+  "assetCode": "A057",
+  "displayName": "海盐柠檬茶",
+  "category": "consumable-flask",
+  "defaults": {
+    "remainingSips": 2,
+    "maxSips": 2
+  },
+  "palette": {
+    "paperWhiteEdge": "#FAF6EE",
+    "creamUpperLight": "#F5ECD9",
+    "creamUpperMid": "#F2E8D5",
+    "creamUpperShade": "#DFD1B8",
+    "seaSaltBaseLight": "#5B9190",
+    "seaSaltBaseMid": "#538786",
+    "seaSaltBaseDeep": "#3E6B6B",
+    "lidTealTop": "#689E9D",
+    "lidTealSide": "#4E8180",
+    "knobWoodTop": "#C8B796",
+    "knobWoodSide": "#A79575",
+    "spoutInnerShade": "#6E5A44",
+    "strapOchreLight": "#C59653",
+    "strapOchreMid": "#B18241",
+    "strapOchreDark": "#9E7339",
+    "lemonRindGold": "#E8B338",
+    "lemonPulpBright": "#FCE488",
+    "lemonPulpMid": "#F4C84B",
+    "lemonPithCream": "#FAF6EE",
+    "handleBambooLight": "#E3C288",
+    "handleBambooMid": "#D7B377",
+    "handleBambooShade": "#B58F52",
+    "gripCordRed": "#B85D50",
+    "gripCordShade": "#964438",
+    "steamPaper": "#FFFDF8",
+    "awakenTeaGlow": "#FFD584",
+    "telegraphRim": "#FF8826",
+    "hitFlashTint": "#FFFDF7"
+  },
+  "bones": [
+    {
+      "name": "root",
+      "parent": null,
+      "position": [0.0, 0.0, 0.0]
+    },
+    {
+      "name": "pot_body",
+      "parent": "root",
+      "position": [0.0, 0.0, 0.0]
+    },
+    {
+      "name": "pot_lid",
+      "parent": "pot_body",
+      "position": [0.0, 0.142, 0.0]
+    },
+    {
+      "name": "handle_pivot",
+      "parent": "pot_body",
+      "position": [0.0, 0.140, 0.0]
+    }
+  ],
+  "sockets": {
+    "ground": {
+      "bone": "root",
+      "offset": [0.0, 0.0, 0.0],
+      "purpose": "茶壶静止态底面接地锚点（y = 0.000 m）"
+    },
+    "palmGrip": {
+      "bone": "pot_body",
+      "offset": [0.0, 0.076, 0.0],
+      "purpose": "角色手掌托持/饮茶握持中心挂点"
+    },
+    "handleTop": {
+      "bone": "handle_pivot",
+      "offset": [0.0, 0.072, 0.0],
+      "purpose": "竹藤拱形提梁顶部砖红防烫绳拎持挂点"
+    },
+    "spoutTip": {
+      "bone": "pot_body",
+      "offset": [-0.116, 0.145, 0.0],
+      "purpose": "左侧折纸壶嘴倾倒茶水与蒸汽发射挂点"
+    },
+    "lidTop": {
+      "bone": "pot_lid",
+      "offset": [0.0, 0.032, 0.0],
+      "purpose": "米木色扁圆盖钮顶端挂点"
+    }
+  }
+}
