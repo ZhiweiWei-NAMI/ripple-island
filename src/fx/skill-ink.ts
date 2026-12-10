@@ -85,33 +85,6 @@ export function heldGuardLip(b:SkillInk,foot:P,yaw:number,grips:readonly (P|null
  if(!ready&&age<4.1&&Math.abs(impactSide)<.65){const hit=v(point.x,point.y,point.z),A=hit.clone().add(v(-sx*.048,.042,-sz*.048)),Z=hit.clone().add(v(sx*.066,.012,sz*.066));stroke(b,A,Z,.023,fold,(1-age/4.15)*.83,nearNormal);}
 }
 function floorPt(p:P,ang:number,r:number,off:number,sample?:FloorProbe){const q=az(p,ang,r,off);if(sample){const h=sample(q.x,q.z);if(h===null)return null;q.y=h+off;}return q;}
-export function shellShock(b:SkillInk,p:P,reach:number,age:number,low:boolean,sample?:FloorProbe){
- if(age<0||age>=19||reach<=0)return;
- const f=peak(age,6,19),open=ease((age+.90)/5),r=reach*(.36+.64*open),n=low?12:17;
- // Fracture spokes grow out of the point that actually struck. Angular stone slabs
- // lift, expose their violet underside, then fall back as the pale fold line remains.
- // This is an after-impact effect, never a filling circle before a fictitious hit.
- for(let i=0;i<n;i++){
-  const a=(i+.22*Math.sin(4.3*i))/n*tau,c=a+tau/n*(i%4===1?.53:.80),mid=(a+c)*.5,ph=(i*7%11)/10;
-  const r0=r*(.72+.12*ph),r1=r*(.9+.1*Math.sin((i+.5)/n*Math.PI)**2);
-  const get=(angle:number,r:number,dy=.045)=>floorPt(p,angle,r,dy,sample);
-  const A=get(a,r0),B=get(a+.025,r1),C=get(mid,r),D=get(c,r*.93),E=get(c,r0*.98),F=get(mid,r*.72);
-  if(!A||!B||!C||!D||!E||!F)continue;
-  b.quad(A,B,C,F,'#554058',f);b.quad(F,C,D,E,'#735a70',f);
-  b.quad(B,B.clone().lerp(A,.34),C.clone().lerp(F,.38),C,'#edcfa2',f*.95);b.tri(C,C.clone().lerp(F,.27),D,'#d9a96f',f*.97);
-  const lift=.37*Math.sin(Math.PI*sat((age+.5)/14))*(.65+.35*ph),foot=get(mid-.16,r*(.40+.08*ph)),knee=get(mid-.085,r*.59),toe=get(mid,r*.76);
-  if(foot&&knee&&toe){
-   stroke(b,foot,knee,.075,'#4b394d',f,yAxis);stroke(b,knee,toe,.051,'#4b394d',f,yAxis);
-   if(i%2===0){const lip=knee.clone();lip.y+=lift*.45;b.tri(foot,lip,toe,'#bc937f',f*.90);}
-   if(i%3!==1&&lift>.007){
-    // Wider triangular bases in world space, not dots thrown towards the camera.
-    const side=v(Math.cos(mid),0,-Math.sin(mid)).multiplyScalar(reach*(.045+.012*ph)),up=v(0,lift,0),L=knee.clone().sub(side),R=knee.clone().add(side),crest=toe.clone().add(up);
-    b.tri(L,crest,R,'#584453',f);b.tri(L,R,foot.clone().addScaledVector(up,.28),'#ac8f81',f);
-    b.tri(R,crest,crest.clone().lerp(L,.34),'#f0c89b',f);
-   }
-  }
- }
-}
 export function splitMaterial(b:SkillInk,p:P,toward:V,up:V,normal:V,age:number){
  if(age<0||age>19)return;const f=peak(age,5,19),gap=.025+.20*ease((age+.5)/7);
  const o=v(p.x,p.y,p.z).addScaledVector(normal,.20),pt=(x:number,y:number)=>o.clone().addScaledVector(toward,x).addScaledVector(up,y);

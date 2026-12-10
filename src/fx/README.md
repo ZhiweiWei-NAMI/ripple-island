@@ -12,7 +12,7 @@
 |---|---|
 |回风斩|回风是被动：斗场第 3 次真正扣血的普攻后 1 拍放风，探索保留第 3 次挥刀后 7 拍的纸雾解谜；不是独立按钮，也不是第 3 套挥刀姿势自动打风。wind-start 只蓄风；wind-release 的真实起点、朝向、radius、halfAngle、skillCoverMask 画青白月牙，按 windVisualTicks 收尾（不是反复判伤）。wind-contact 才扬起受击处纸屑。减少动态仍按同范围和持续时间淡出，去移动纸叶。|
 |潮盾|已学 tide 且真实 guard 才展开海蓝折纸罩，菲涅尔缝峰值 0.72。金浪只在相位龄 0–8，普通 block 留下哑光受压折痕；真正 tide-parry 才有触点水柱和 6 拍微震（减少动态无微震）；reflect 继续绘制实际弹体，reflect-contact 才是后续真击中的珠裂。|
-|破壳重击|heavy-start 给出锁定点/范围；heavy-impact 是真正落点，出现短贴地紫灰波；真正裂盾/墙另须 break，才显折裂面和碎甲。|
+|破壳重击|读真实 chargeStatus。按住时折纸向心，真实满量一次局部亮章和提示音；松手只保留实际落点小折纹，heavy-impact 才绘制实半径及真实礁石阴影约束的多层断纹与抛片。仍区分真破护/开墙与普通重击。|
 |余烬回响|三片枫叶只照 journey.ember 的实数 0–3 显示；ember-start 的实际半径绘砖红三瓣环，ember-contact 的命中点才显火种。灯盆、纸藤两态归场景。|
 |滑翔|journey.travel=glide 且 gliding；在真的位移上取左右衣摆/真实手部边缘轨迹。五色碎屑次序循环，停住不冒尾气。真实 glide-end 触发落边，updraft 是通过气流时的短提振。|
 

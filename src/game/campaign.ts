@@ -1911,6 +1911,13 @@ export class CampaignGame extends MossGame {
           if(!hit(b,0.72))continue;
           p={x:b.x+u.x*.71,z:b.z+u.z*.71};
           if(combat&&!exposed(a,p,mask))continue;
+          // The .72m hull can meet the outer rim a few mm before the old
+          // .71m visual point. Keep the proven damage/cover test, but place
+          // heavy feedback on the intersecting part of that same body.
+          if (heavy) {
+            const d = len(a, p);
+            if (d > rad) p = { x: a.x + ((p.x - a.x) * rad) / d, z: a.z + ((p.z - a.z) * rad) / d };
+          }
         }
         if (
           this.greatBell(b) &&
