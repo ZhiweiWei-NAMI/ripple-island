@@ -1,37 +1,240 @@
-"""Player-facing gate regressions on the exact offline file. First run
-RIPPLE_ROUTE_EVIDENCE=/tmp/ripple-earned npm test to earn the 0/4/5 checkpoint
-inputs through normal controls. Imports are genuine menu actions, not a fresh
-human playthrough. Requires Python Playwright, never edits a successful save."""
-import argparse,hashlib,json,math,re
+#!/usr/bin/env python3
+"""Fail-closed packet preflight for the independent A6 game QA gate; never signs closed ticks.
+
+Stdlib, local inputs only. Remote and A6 judgements stay out of candidate-authored packets.
+See ../GATES.md for trust scope, examples, and manual release requirements.
+"""
+from argparse import ArgumentParser
+from collections import Counter
+from datetime import datetime
+from hashlib import sha256
 from pathlib import Path
-from playwright.sync_api import sync_playwright
-a=argparse.ArgumentParser();a.add_argument('file',type=Path);a.add_argument('earned',type=Path);a.add_argument('--browser');a.add_argument('--out',type=Path,default=Path('qa/device-check/gates'));a=a.parse_args();a.out.mkdir(parents=True,exist_ok=True)
-output={'sha256':hashlib.sha256(a.file.read_bytes()).hexdigest(),'cases':{}}
-def view(page):return page.evaluate('window.__TIDE_OBSERVE__()')
-def wait(page,expr,arg=None):page.wait_for_function('(arg)=>{const o=window.__TIDE_OBSERVE__?.();return !!o&&('+expr+')}',arg=arg,timeout=20000,polling=23)
-def run(br,name):
- ctx=br.new_context(offline=True,viewport={'width':916,'height':526},device_scale_factor=1)
- p=ctx.new_page();r=output['cases'][name]={'requests':[],'errors':[],'samples':[]};p.on('request',lambda req:r['requests'].append(req.url[:130]));p.on('pageerror',lambda e:r['errors'].append(str(e)))
- def snap(tag):
-  o=view(p);s=o['state'];j=s['journey'];h=s['hero'];r['samples'].append({'tag':tag,'tick':s['tick'],'island':j['island'],'travel':j['travel'],'seals':len(j['keys']),'context':s['context'],'hp':h['hp'],'stamina':h['stamina'],'x':h['x'],'z':h['z'],'events':[e['kind'] for e in s['events'][-8:]]});p.screenshot(path=str(a.out/(name+'-'+tag+'.png')),timeout=16000);return o
- try:
-  path=a.earned/(name+'.json');r['earnedInputSHA256']=hashlib.sha256(path.read_bytes()).hexdigest()
-  p.goto(a.file.resolve().as_uri()+'#observe');p.get_by_role('button',name=re.compile('踏上旅途')).click();wait(p,"o.state.tick>2");p.keyboard.press('Escape');p.get_by_role('button',name='管理游记').click();p.get_by_label('导入游记文件').set_input_files(str(path));p.get_by_role('group',name='确认替换进度').wait_for();p.get_by_role('button',name='确认读入').click();p.get_by_role('button',name=re.compile('继续前行')).click();wait(p,"o.hud.panel==='playing'");d=snap('arrived');s=d['state'];j=s['journey'];h=s['hero']
-  if name.startswith('center'):
-   n=int(name.split('-')[-1]);assert len(j['keys'])==n and j['region']=='sea' and s['context']['id']==('dock-sealed:' if n<5 else 'dock-in:')+'lighthouse-center'
-   p.keyboard.press('e')
-   if n<5:
-    wait(p,"o.hud.hint.includes(arg+' 枚钥印')",str(5-n));d=snap('denied');assert d['state']['journey']['region']=='sea' and 'lighthouse-center' not in d['state']['journey']['visited']
-    p.keyboard.down('a');p.keyboard.down('s');wait(p,"Math.hypot(o.state.hero.x-arg[0],o.state.hero.z-arg[1])>2.5",[h['x'],h['z']]);p.keyboard.up('s');p.keyboard.up('a');snap('free-to-sail')
-   else:
-    wait(p,"o.state.journey.island==='lighthouse-center'&&o.state.journey.region==='land'&&!o.state.journey.transition");d=snap('landed');assert d['state']['boss'] is None
-  else:
-   assert s['context']['id']=='updraft' and len(j['keys'])==5;st=h['stamina'];p.keyboard.down('k');wait(p,"o.state.journey.gliding&&o.state.events.some(e=>e.kind==='glide-start')");p.keyboard.up('k');p.keyboard.down('w');wait(p,"o.state.hero.stamina<arg-5",st);p.keyboard.up('w');snap('held-K-flight');p.keyboard.press('k');wait(p,"!o.state.journey.gliding&&o.state.events.some(e=>e.kind==='glide-end')");snap('stowed')
-  assert all(url.startswith('file:///') for url in r['requests']) and not r['errors'];r['result']='PASS'
- except Exception as e:r['result']='HOLD '+repr(e)
- finally:print(name,r['result'],flush=True);ctx.close()
-with sync_playwright() as pw:
- br=pw.chromium.launch(executable_path=a.browser,headless=True,args=['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
- for k in ('center-harbor-0','center-harbor-4','center-harbor-5','wind-launch'):run(br,k)
- br.close()
-(a.out/'results.json').write_text(json.dumps(output,ensure_ascii=False,indent=2));assert all(r['result']=='PASS' for r in output['cases'].values())
+import json
+import math
+import re
+import sys
+
+ID = r'T-[A-Z0-9]+-[0-9]{3}'
+TICK = re.compile(r'^- \[([ xX])\] `(' + ID + r')` +(.*)$', re.M)
+SHA256 = re.compile(r'^[0-9a-f]{64}$')
+GITSHA = re.compile(r'^[0-9a-f]{40}$')
+REF = re.compile(r'^refs/heads/[A-Za-z0-9][A-Za-z0-9._/-]*$')
+REPO = 'ZhiweiWei-NAMI/ripple-island'
+ISLANDS = ('morning-moss','moon-shell','purple-bell','red-maple','wind-lantern')
+MANUAL = {
+    'T-SYS-007': ('whole_save_round_trip',),
+    'T-SYS-009': ('desktop_zero_save_full_route',),
+    'T-SYS-010': ('physical_phone_full_route','touch_simulation_full_route'),
+    'T-CHK-096': ('wind_five_volleys_shown',),
+    'T-CHK-105': ('two_hour_offline_play',),
+    'T-SYS-011': ('whole_save_round_trip','desktop_zero_save_full_route',
+                  'physical_phone_full_route','touch_simulation_full_route',
+                  'wind_five_volleys_shown','two_hour_offline_play','all_signed_evidence_index'),
+}
+CORE = ('before/after same registered camera', 'positive triggered event', 'negative did not trigger',
+        'max frame time <=50ms software desktop', '844×390 actual touch input', 'exact GitHub ref verified')
+def dig(path):
+    digest=sha256()
+    with path.open('rb') as fd:
+        while block:=fd.read(1024*1024):
+            digest.update(block)
+    return digest.hexdigest()
+def read(p):
+    return json.loads(p.read_text(encoding='utf-8'))
+def plan(path):
+    s=path.read_text(encoding='utf-8')
+    hits=list(TICK.finditer(s))
+    entries={m[2]:{'line':s.count('\n',0,m.start())+1,'spec':m[3],'checked':m[1].lower()=='x',
+                    'spec_sha256':sha256(m[0].encode('utf-8')).hexdigest()} for m in hits}
+    if not entries or len(entries)!=len(hits):
+        raise ValueError('authoritative checkbox IDs absent or repeated')
+    return entries
+def obj(x):
+    return x if isinstance(x,dict) else {}
+def string(x):
+    return x if isinstance(x,str) else ''
+def match(pattern,x):
+    return bool(pattern.fullmatch(string(x)))
+def digest_pointer(root,pointer,errors,label,formats=()):
+    ptr=obj(pointer); text=string(ptr.get('path')); sig=string(ptr.get('sha256'))
+    if not text or not match(SHA256,sig):
+        errors.append(label+': missing relative path or SHA-256')
+        return None
+    p=Path(text)
+    if p.is_absolute() or any(i in ('..','.git','.hg','.svn') for i in p.parts):
+        errors.append(label+': unsafe relative path')
+        return None
+    f=(root/p).resolve()
+    if not f.is_relative_to(root) or not f.is_file():
+        errors.append(label+': artifact missing or outside evidence root')
+        return None
+    if dig(f)!=sig:
+        errors.append(label+': artifact SHA-256 mismatch')
+        return None
+    if formats:
+        with f.open('rb')as fd: sample=fd.read(12)
+        if not any(sample.startswith(prefix) for prefix in formats):
+            errors.append(label+': artifact is not an original PNG/JPEG')
+            return None
+    return f
+def attachment_json(root,p,errors,label):
+    f=digest_pointer(root,p,errors,label)
+    if not f:return {}
+    try:
+        x=read(f)
+        if not isinstance(x,dict):raise TypeError('not a JSON object')
+        return x
+    except (ValueError,TypeError,UnicodeError) as e:
+        errors.append(label+': invalid JSON ('+str(e)+')')
+        return {}
+def intervals(raw,label,errors,failures,minimum):
+    if not isinstance(raw,list):
+        errors.append(label+': raw intervals missing')
+        raw=[]
+    valid=[x for x in raw if type(x) in (float,int) and math.isfinite(x) and x>0]
+    if len(valid)!=len(raw):
+        errors.append(label+': nonpositive/nonfinite interval in raw record; not a clean window')
+    raw=valid
+    n=len(raw);maximum=max(raw)if raw else None
+    over=sum(x>50 and not math.isclose(x,50,rel_tol=0,abs_tol=1e-6) for x in raw)
+    if over:failures.append(f'{label}: {over}/{n} over 50ms, max {maximum:.3f}ms')
+    if n<minimum:errors.append(f'{label}: only {n} intervals (need {minimum}, never inferred from FPS)')
+    return {'n':n,'max_ms':maximum,'count_over_50':over}
+def perf(root,ptr,html,errors,failures):
+    z=attachment_json(root,ptr,errors,'desktop_software')
+    if z.get('sha256')!=html:errors.append('desktop_software: HTML hash did not match target')
+    if z.get('viewport')!=[1280,720]:errors.append('desktop_software: desktop 1280×720 scope missing')
+    arms=obj(z.get('arms')); detail={}
+    for il in ISLANDS:
+        arm=obj(arms.get(il)); d=detail[il]={}
+        prefix='desktop '+il
+        if arm.get('confirmed_actual_battle') is not True or not obj(arm.get('battleIn')).get('foe'):
+            errors.append(prefix+': no verified real game encounter started')
+            continue
+        if 'SwiftShader' not in string(arm.get('renderer')):
+            errors.append(prefix+': no browser attestation for software renderer')
+        if arm.get('error') or arm.get('external'):
+            failures.append(prefix+': app errors or network attempts present')
+        if arm.get('battle_present_at_end') is not True:
+            errors.append(prefix+': encounter did not remain active until end of this timing window')
+        for phase,data in [('enter',obj(arm.get('transition'))),('battle',obj(arm.get('battle')))]:
+            min_n=2 if phase=='enter' else 120
+            # Both untrimmed presentation and wall-clock samples must qualify. Count exactly 50 as permitted.
+            d[phase]={k:intervals(data.get(k),prefix+' '+phase+' '+k,errors,failures,min_n) for k in ('present','callback')}
+            if d[phase]['present']['n']!=d[phase]['callback']['n']:
+                errors.append(prefix+' '+phase+': presentation/callback counts differ')
+    ms=attachment_json(root,z.get('memory_stability'),errors,'desktop_software memory_stability')
+    if ms.get('sha256')!=html or ms.get('status') != 'NO_CONTINUING_RISE' or not ms.get('method'):
+        errors.append('desktop_software: independent longer memory/stability receipt not present; short samples cannot sign no leak')
+    return detail
+def evidence_arm(root,arm,title,required,errors):
+    z=obj(arm)
+    digest_pointer(root,z.get('log'),errors,title+' log')
+    if not string(z.get('input')).strip() or not string(z.get('result')).strip():
+        errors.append(title+': exact native input and outcome omitted')
+    if any(not isinstance(z.get(k),dict) or not z[k] for k in ('before_state','after_state')):
+        errors.append(title+': before/after state with actual values needed')
+    pos=z.get('world_xyz')
+    if not isinstance(pos,list) or len(pos)!=3 or any(type(x) not in (int,float) or not math.isfinite(x) for x in pos):
+        errors.append(title+': finite player/interaction world xyz needed')
+    audio=obj(z.get('audio')); mode=audio.get('status')
+    if mode=='ACTUALLY_PLAYED':
+        if not audio.get('names') or not isinstance(audio['names'],list) or not all(string(n).strip() for n in audio['names']):
+            errors.append(title+': actual audio event names missing')
+    elif mode in ('MUST_NOT_PLAY','STATIC_TEST_NO_AUDIO_EXPECTED'):
+        if not string(audio.get('why')).strip():
+            errors.append(title+': reason for no audio is required; A6 must separately adjudicate applicability')
+    else:
+        errors.append(title+': explicit audio outcome missing; mute-only test cannot prove hot-path sound')
+    if z.get('triggered') is not required:
+        errors.append(title+': real crossed/suppressed trigger not clear')
+    if not required and not string(z.get('cause')).strip():
+        errors.append(title+': precise negative trigger boundary/guard needed (button absent is not equivalent)')
+def remote_ok(receipt,target,errors):
+    if not receipt:
+        errors.append('verified remote: separate A6/maintainer GitHub ref readback missing (local git SHA is not remote proof)')
+        return
+    try:
+        d=read(receipt)
+        if d.get('repo')!=REPO or d.get('source')!='github-ref-readback' \
+          or d.get('ref')!=target.get('ref') or d.get('commit')!=target.get('commit'):
+            raise ValueError('incorrect repository/ref/commit')
+        ts=datetime.fromisoformat(d['observed_at'].replace('Z','+00:00'))
+        if ts.tzinfo is None or ts.utcoffset() is None:
+            raise ValueError('timezone missing')
+    except (ValueError,TypeError,KeyError,AssertionError,AttributeError,UnicodeError):
+        errors.append('verified remote: proof did not bind repository, exact ref, commit and timezone-aware timestamp')
+
+def validate(spec, path, root, remote):
+    ids=plan(spec);pdata=read(path); root=root.resolve(); errors=[];failures=[];target=obj(pdata.get('target'))
+    psha=dig(spec)
+    if pdata.get('schema')!='ripple-a6-evidence-v1' or pdata.get('repo')!=REPO or pdata.get('plan_sha256')!=psha:
+        errors.append('packet schema/repository/exact source plan hash do not match')
+    if not match(GITSHA,target.get('commit')) or not match(GITSHA,target.get('baseline_commit')) or target.get('commit')==target.get('baseline_commit'):
+        errors.append('target: candidate and distinct baseline Git commit SHAs required')
+    ref=string(target.get('ref'))
+    if not match(REF,ref) or any(i in ('..','//','@{') for i in ref) or ref.endswith(('/','.')):
+        errors.append('target: exact remote development ref required')
+    if not target.get('changed_functions') or not isinstance(target['changed_functions'],list) or not all(string(s).strip() for s in target['changed_functions']):
+        errors.append('target: changed paths/functions must be listed')
+    fa=digest_pointer(root,target.get('html'),errors,'target built HTML')
+    fb=digest_pointer(root,target.get('baseline_html'),errors,'baseline HTML')
+    h=obj(target.get('html')).get('sha256')
+    hbase=obj(target.get('baseline_html')).get('sha256')
+    if fa and fb and h==hbase:errors.append('before and after cannot be the same HTML bytes')
+    remote_ok(remote,target,errors)
+    checks=pdata.get('ticks')
+    round_id=pdata.get('iteration')
+    if type(round_id)is not int or not (38<=round_id<=1000):
+        errors.append('missing genuine iteration number in the plan range 038–1,000')
+    if not isinstance(checks,list)or not checks:errors.append('no candidate Tick to review');checks=[]
+    seen=set()
+    for raw in checks:
+        t=obj(raw);k=string(t.get('id'))
+        if not match(re.compile('^'+ID+'$'),k) or k not in ids or k in seen:
+            errors.append('unknown or duplicate Tick '+repr(k));continue
+        seen.add(k)
+        if t.get('spec_sha256')!=ids[k]['spec_sha256']:
+            errors.append(k+': evidence must bind full canonical checkbox requirement, not narrower paraphrase')
+        reg=obj(t.get('registered_frames'));a=digest_pointer(root,reg.get('before'),errors,k+' before frame',(b'\x89PNG\r\n\x1a\n',b'\xff\xd8\xff'))
+        b=digest_pointer(root,reg.get('after'),errors,k+' after frame',(b'\x89PNG\r\n\x1a\n',b'\xff\xd8\xff'))
+        r=attachment_json(root,reg.get('registration'),errors,k+' camera/pose receipt')
+        if r.get('candidate_sha256')!=h or r.get('baseline_sha256')!=hbase or r.get('same_camera_and_pose') is not True:
+            errors.append(k+': independent registered camera/pose receipt not tied to both build hashes')
+        if a and b and dig(a)==dig(b):
+            errors.append(k+': identical before/after image bytes cannot prove a visible improvement')
+        evidence_arm(root,t.get('positive'),k+' positive',True,errors)
+        evidence_arm(root,t.get('negative'),k+' negative',False,errors)
+        # All clauses are reviewed against canonical row by a person; a supplied claim is not signoff.
+        clauses=t.get('covered_clauses')
+        if not clauses or not isinstance(clauses,list) or any(not string(v).strip() for v in clauses):
+            errors.append(k+': no proposed clause-by-clause coverage')
+        for c in MANUAL.get(k,()):
+            paper=attachment_json(root,obj(t.get('manual')).get(c),errors,k+' '+c)
+            if paper.get('sha256')!=h or paper.get('status')!='EVIDENCE_RECORDED':
+                errors.append(k+' '+c+': no same-release manual evidence')
+    mob=obj(pdata.get('mobile_844'))
+    mi=attachment_json(root,mob.get('artifact'),errors,'touch 844×390 actual controls')
+    if mob.get('status')=='FAIL' or mi.get('status')=='FAIL':
+        failures.append('touch 844×390 observed failure')
+    if mi.get('html_sha256')!=h or mi.get('viewport')!=[844,390] or mi.get('native_touch')is not True or mi.get('status')!='PASS':
+        errors.append('touch 844×390: exact candidate and genuine native touch evidence not verified')
+    detail=perf(root,pdata.get('desktop_software'),h,errors,failures)
+    return {
+        'result':'REJECTED' if failures else 'INCOMPLETE' if errors else 'READY_FOR_A6_REVIEW',
+        'canonical_plan_sha256':psha,'candidate_ticks':sorted(seen),'failures':failures,'unmet_inputs':errors,
+        'desktop_software_raw_derived':detail,'formally_closed_ticks':[],
+        'message':'This validator never closes a Tick or signs a release. Final decision belongs to independent A6 with actual remote readback.'
+    }
+
+def main(argv=None):
+    p=ArgumentParser(description=__doc__);p.add_argument('masterplan',type=Path);p.add_argument('--packet',type=Path);p.add_argument('--evidence-root',type=Path);p.add_argument('--verified-remote',type=Path);p.add_argument('--list',action='store_true');a=p.parse_args(argv)
+    canon=plan(a.masterplan)
+    if a.packet:
+        if not a.evidence_root:p.error('--packet requires --evidence-root')
+        data=validate(a.masterplan,a.packet,a.evidence_root,a.verified_remote)
+        print(json.dumps(data,ensure_ascii=False,indent=2))
+        return {'READY_FOR_A6_REVIEW':0,'INCOMPLETE':1,'REJECTED':2}[data['result']]
+    print(json.dumps({'plan_sha256':dig(a.masterplan),'unique_checkbox_count':len(canon),'author_text_checks':sum(v['checked']for v in canon.values()),'per_group':dict(Counter(k.split('-')[1]for k in canon)),**({'ticks':canon}if a.list else {})},ensure_ascii=False,indent=2))
+    return 0
+if __name__=='__main__':sys.exit(main())
