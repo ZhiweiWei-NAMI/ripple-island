@@ -68,6 +68,7 @@ import "./quest-layout.css";
 import "./thumb-deck.css";
 import "./island-paper-ui.css";
 import "./contrast-floors.css";
+import "./desktop-key-deck.css";
 import {QuestBook,TaskCard,DesktopField,TouchField,PostcardCompletionCard} from "./QuestPanels";
 import {taskProof,provenPostcardSend,type TaskCompletion} from "./task-completion";
 import {WalkNotes,objective,type Side} from "./quest";

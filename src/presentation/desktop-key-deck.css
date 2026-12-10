@@ -1,0 +1,79 @@
+/* Desktop input only. The key is a raised piece of paper, with its printed
+   face sinking inside the same hit rectangle when the real input is held. */
+.pf-stage[data-input="keys"] .q-desktop .pf-faces {
+  display: flex; align-items: stretch; justify-content: end; gap: 8px;
+  padding: 0; border: 0; background: none; box-shadow: none;
+  max-width: calc(100% - var(--L) - var(--R) - 158px);
+}
+.pf-stage[data-input="keys"] .q-desktop .pf-faces > .pf-face {
+  --key-drop: 0px; --key-paper: #fff5d9; --key-edge: #a9af8d; --key-depth: #a8ac8b;
+  --key-shadow: 0 3px 0 var(--key-depth), 0 5px 8px #294c3c45;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-content: center; column-gap: 6px;
+  min-width: 0; min-height: 44px; padding: 4px 8px;
+  background: none; border: 0; box-shadow: none; border-radius: 15px;
+  color: #365449; isolation: isolate;
+}
+.pf-stage[data-input="keys"] .q-desktop .pf-faces > .pf-face::before {
+  content: ""; position: absolute; inset: 0 0 2px; z-index: -1;
+  border: 1px solid var(--key-edge); border-radius: inherit;
+  background: var(--key-paper); box-shadow: var(--key-shadow); pointer-events: none;
+}
+.pf-stage[data-input="keys"] .q-desktop .pf-faces > .pf-face > svg {
+  width: 21px; height: 21px;
+}
+.pf-stage[data-input="keys"] .q-desktop .pf-faces > .pf-face > kbd {
+  min-width: 22px; min-height: 22px; padding: 1px 4px; white-space: nowrap;
+  background: #f9eac0; color: #453d28; border-color: #b4a57d;
+  box-shadow: 0 2px 0 #b4a57d; border-radius: 6px;
+}
+.pf-stage[data-input="keys"] .q-desktop .pf-faces > .pf-face[data-enabled="0"] {
+  --key-paper: #e7e9df; --key-edge: #a2ada0; --key-shadow: 0 1px 0 #aab3a8;
+  color: #4e6357;
+}
+.pf-stage[data-input="keys"] .q-desktop .pf-faces > .pf-face[data-enabled="0"] > kbd {
+  background: #dfe4d8; color: #475b4e; border-color: #a3ac9b; box-shadow: none;
+}
+@media (hover: hover) {
+  .pf-stage[data-input="keys"] .q-desktop .pf-faces > .pf-face[data-enabled="1"]:hover {
+    --key-paper: #fff1c5; --key-edge: #a6a178;
+  }
+}
+.pf-stage[data-input="keys"] .q-desktop .pf-faces > .pf-face[data-enabled="1"]:is([data-held="1"],[data-pressed="1"]) {
+  --key-drop: 2px; --key-paper: #f1e3b8; --key-edge: #95875f;
+  --key-shadow: 0 1px 0 #92865f, inset 0 2px 0 #cfbf945e;
+  color: #394c3b;
+}
+.pf-stage[data-input="keys"] .q-desktop .pf-faces > .pf-face::before,
+.pf-stage[data-input="keys"] .q-desktop .pf-faces > .pf-face > :is(kbd,svg,.pf-face-name,small,.pf-lock-stamp) {
+  translate: 0 var(--key-drop); transition: translate .12s cubic-bezier(.22,.72,.32,1);
+}
+.pf-stage[data-input="keys"] .q-desktop .pf-faces > .pf-face[data-enabled="1"]:is([data-held="1"],[data-pressed="1"])::before,
+.pf-stage[data-input="keys"] .q-desktop .pf-faces > .pf-face[data-enabled="1"]:is([data-held="1"],[data-pressed="1"]) > :is(kbd,svg,.pf-face-name,small,.pf-lock-stamp) {
+  transition-duration: 0s;
+}
+.pf-stage[data-input="keys"] .q-desktop .pf-faces > .pf-face[data-enabled="1"]:is([data-held="1"],[data-pressed="1"]) > kbd {
+  background: #edddac; box-shadow: inset 0 1px 0 #c0aa74;
+}
+.pf-stage[data-input="keys"] .q-desktop .pf-faces > .pf-face:focus-visible {
+  outline: 2px solid #684c2e; outline-offset: 2px;
+}
+@media (max-width: 760px) {
+  .pf-stage[data-input="keys"] .q-desktop .pf-faces {
+    display: grid; grid-template-columns: repeat(2,minmax(0,1fr));
+    width: min(292px, calc(100% - var(--L) - var(--R) - 145px));
+    max-width: none; gap: 6px;
+  }
+}
+@media (max-width: 470px) {
+  .pf-stage[data-input="keys"] .q-desktop .pf-faces {
+    bottom: calc(var(--B) + 52px);
+    width: min(292px, calc(100% - var(--L) - var(--R)));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pf-stage[data-input="keys"] .q-desktop .pf-faces > .pf-face::before,
+  .pf-stage[data-input="keys"] .q-desktop .pf-faces > .pf-face > :is(kbd,svg,.pf-face-name,small,.pf-lock-stamp) {
+    transition: none;
+  }
+}
