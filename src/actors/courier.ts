@@ -1,7 +1,8 @@
+import {NATIVE_BLADE,NATIVE_ROOT,NATIVE_FOLD,NATIVE_TIP,COURIER_SCALE} from '../game/native-blade-profile.ts';
 import {PaperRig,type P,type W,av,ve,bw} from './PaperRig.ts';
 import {strFromU8,unzlibSync} from 'fflate';
 const p=(x:number,y:number,z:number):P=>[x,y,z];const side=['R','L'] as const;
-export const HERO_SCALE=.788;
+export const HERO_SCALE=COURIER_SCALE;
 /* The owned editable native source contributed 35 volumetric rest-space parts, not an atlas or baked motion:
    tide-courier.blend (sha256 96defe58b34a61de311a3cd419ceecd62173cfafb363afe515b2ec7ca9e967bd).
    Geometry quantized to 0.0001 rest units. Source asymmetric locks, facial topology, shoe cuts and
@@ -17,7 +18,7 @@ export function makeCourier(){
  for(const s of side){const t=s==='L'?1:-1;b('thigh'+s,'hips',t*.123,.785,0);b('shin'+s,'thigh'+s,t*.14,.443,.022);b('boot'+s,'shin'+s,t*.15,.132,0);
   b('arm'+s,'chest',t*.22,1.322,.015);b('elbow'+s,'arm'+s,t*.278,1.075,.022);b('hand'+s,'elbow'+s,t*.311,.848,.089);b('cape'+s,'capeMid',t*.20,.875,-.20);b('lapel'+s,'chest',t*.174,1.30,.080);
  }
- b('blade','handR',-.326,.801,.127);b('bladeLeaf','blade',-.309,.811,.845);
+ b('blade','handR',...NATIVE_ROOT);b('bladeLeaf','blade',...av(NATIVE_ROOT,NATIVE_FOLD));
 
  const row=(c:P,rx:number,rz:number,w:W)=>({c,rx,rz,w});
  const tint:{mantle:[number,number][],weapon:[number,number][]}={mantle:[],weapon:[]};
@@ -113,20 +114,9 @@ export function makeCourier(){
  r.oval(av(root,[0,0,-.139]),.037,.038,.034,'blade',['#e7bd72','#ab783e'],7,4);
  const h=av(root,[0,0,.085]);r.shape([av(h,[-.102,.010,-.025]),av(h,[-.104,.015,.010]),av(h,[.055,.014,.038]),av(h,[.101,.02,.018]),av(h,[.076,.012,-.018])],'blade','#ab7652',av(h,[0,.03,.017]),'#80523e');
  const bladeTintStart=r.vertexCount;
- const a=av(root,[0,0,.100]),t1=av(root,[.011,.003,.432]),t2=av(root,[.018,.009,.748]);
- const pt=(p:P)=>ve(p,'blade');r.quad(pt(av(a,[-.053,0,0])),pt(av(t1,[-.046,0,0])),pt(av(t1,[0,.021,0])),pt(av(a,[0,.024,0])),'#c0d9c3');
- r.quad(pt(av(a,[0,.024,0])),pt(av(t1,[0,.021,0])),pt(av(t1,[.046,0,0])),pt(av(a,[.052,0,0])),'#fff0c8');
- r.tri(pt(av(t1,[-.046,0,0])),pt(t2),pt(av(t1,[0,.021,0])),'#d2e7da');r.tri(pt(av(t1,[0,.021,0])),pt(t2),pt(av(t1,[.046,0,0])),'#fff3d3');
- // Real hinged distal leaf: compact carried silhouette; opens into a full-length paper sabre before the collision window.
- const hinge=r.station.bladeLeaf,end=av(root,[.058,.018,1.498]),mid=av(hinge,[.016,.012,.374]),v=(x:P)=>ve(x,'bladeLeaf');
- r.quad(v(av(hinge,[-.047,.005,-.025])),v(av(mid,[-.042,0,0])),v(av(mid,[0,.013,0])),v(av(hinge,[0,.021,-.025])),'#d1dfc5');
- r.quad(v(av(hinge,[0,.021,-.025])),v(av(mid,[0,.013,0])),v(av(mid,[.046,0,0])),v(av(hinge,[.052,.004,-.025])),'#ffedbf');
- r.tri(v(av(mid,[-.042,0,0])),v(end),v(av(mid,[0,.013,0])),'#d0e7d9');r.tri(v(av(mid,[0,.013,0])),v(end),v(av(mid,[.046,0,0])),'#fff2d4');
- const lower=(sap:P,col:string,bb:string,oa:P,ob:P,width0:number,width1:number)=>{
-  const wa=(x:P)=>ve(x,bb);for(const k of [-1,1]){const A=av(oa,[k*width0,0,0]),B=av(ob,[k*width1,0,0]);r.quad(wa(A),wa(B),wa(av(B,[0,-.012,0])),wa(av(A,[0,-.012,0])),col)}
- };
- lower(root,'#a49972','blade',a,t1,.053,.046);lower(root,'#c1b496','blade',t1,t2,.046,.001);
- lower(root,'#a99e76','bladeLeaf',hinge,mid,.047,.042);lower(root,'#baaf8c','bladeLeaf',mid,end,.042,.001);
+ // The five conventional items share these exact authored facets; only their dyes differ.
+ for(const face of NATIVE_BLADE){const vv=face.xyz.map(q=>ve(av(root,q),face.bone));r.tri(vv[0],vv[1],vv[2],face.paint);}
+ const hinge=r.station.bladeLeaf,end=av(root,NATIVE_TIP);
  tint.weapon.push([bladeTintStart,r.vertexCount]);
  r.oval(av(hinge,[0,.018,0]),.034,.015,.034,'blade',['#c49b5b','#9f7946'],8,4);
 

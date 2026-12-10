@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {FORK} from '../../../game/toneblade-profile.ts';
 import assetSpecJson from './asset.json';
 
 export type BellTonebladeBoneName = 'root_grip' | 'blade_body' | 'bell_pendulum';
@@ -180,10 +181,10 @@ export class BellTonebladeMesh {
     this.addPart(this.bones.blade_body, paintSolid(new THREE.BoxGeometry(0.115, 0.055, 0.032), pal.stoneDeep), this.surfaceMaterial, [0, 0.055, 0], [0, 0, 0], [1, 1, 1], 'fork_bridge');
     // Twin parallel purple tuning-fork prongs with gold inner edge
     for (const side of [-1, 1] as const) {
-      const prong = new THREE.BoxGeometry(0.034, 0.34, 0.028);
+      const prong = new THREE.BoxGeometry(FORK.rails[0].width, FORK.rails[0].height, FORK.rails[0].depth);
       paintGeometry(prong, (v) => (v.x * side < -0.008 ? new THREE.Color(pal.goldTrim) : new THREE.Color(pal.stonePurple)));
-      this.addPart(this.bones.blade_body, prong, this.surfaceMaterial, [side * 0.042, 0.245, 0], [0, 0, 0], [1, 1, 1], `prong_${side < 0 ? 'l' : 'r'}`);
-      this.addPart(this.bones.blade_body, paintSolid(new THREE.BoxGeometry(0.038, 0.346, 0.014), pal.paperWhiteEdge), this.cutEdgeMaterial, [side * 0.042, 0.245, 0], [0, 0, 0], [1, 1, 1], `prong_edge_${side < 0 ? 'l' : 'r'}`);
+      this.addPart(this.bones.blade_body, prong, this.surfaceMaterial, [side * FORK.offset, FORK.at, 0], [0, 0, 0], [1, 1, 1], `prong_${side < 0 ? 'l' : 'r'}`);
+      this.addPart(this.bones.blade_body, paintSolid(new THREE.BoxGeometry(FORK.rails[1].width, FORK.rails[1].height, FORK.rails[1].depth), pal.paperWhiteEdge), this.cutEdgeMaterial, [side * FORK.offset, FORK.at, 0], [0, 0, 0], [1, 1, 1], `prong_edge_${side < 0 ? 'l' : 'r'}`);
     }
     // Hanging golden bronze mini-bell + pearl clapper on bell_pendulum
     this.addPart(this.bones.bell_pendulum, paintSolid(new THREE.ConeGeometry(0.036, 0.058, 7), pal.goldBell), this.surfaceMaterial, [0, -0.042, 0], [0, 0, 0], [1, 1, 1], 'mini_bell');

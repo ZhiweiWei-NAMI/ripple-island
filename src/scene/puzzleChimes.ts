@@ -59,11 +59,11 @@ export function makeChimes(){
  const mount=new T.Group(),tips=range.map(q=>{let o=new T.Object3D();o.name='world.purple.chime.'+q.id+'.clapper-tip';o.position.set(q.x+.031*q.size,q.y+.32*q.size,q.z);mount.add(o);return o;});
  const point=new T.Vector3(),norm=new T.Vector3(),pivot=new T.Vector3(),cone=new T.Vector3(),rot=new T.Quaternion(),inr=new T.Quaternion(),ax=new T.Vector3();
  // Roll around the suspended crown, not around the ground. Loose tongue has its own pin.
- const pose=(i:number,age:number,recall=false,dir=1)=>{
+ const pose=(i:number,age:number,recall=false,dir=1,witnessAngle?:number)=>{
   // The three real bodies are different sizes: the same tiny angular room pulse displaced the little lip only 1.6 native pixels.
   // Couple the returning vibration to the bell's length. The smallest gets more angle but still less than a hand strike;
   // give echo its own short decay so the next bell is not obscured by the previous one's third swing.
-  const s=range[i],duration=recall?24:35,active=age>=0&&age<duration,key=active?age+':'+recall+':'+dir:'idle';
+  const s=range[i],duration=recall?24:35,active=age>=0&&age<duration,key=(active?age+':'+recall+':'+dir:'idle')+(witnessAngle===undefined?'':':w'+witnessAngle);
   if(key===s.prev)return false;s.prev=key;
   const heat=!recall&&age>=0&&age<8?(1-age/8)**1.45:0;
   if(s.heat!==heat){
@@ -77,19 +77,19 @@ export function makeChimes(){
    color.addUpdateRange(s.copper*3,(s.mid-s.copper)*3);color.needsUpdate=true;
   }
   const t=active?(age+.67):0,energy=chimeEnergy(s.size,age,recall,dir);
-  const a=chimeSwing(s.size,age,energy);
+  const a=witnessAngle??chimeSwing(s.size,age,energy);
   const c=-energy*.72*Math.sin(t*(.37+.017*s.size)+.19);
   ax.set(...CHIME_CAST.axis).normalize();rot.setFromAxisAngle(ax,a);inr.setFromAxisAngle(ax,c);
   pivot.set(s.x,s.root,s.z);cone.set(s.x,s.y+.72*s.size,s.z);
   for(let k=s.start;k<s.end;k++){
    const j=k*3;
-   if(!active){p.setXYZ(k,ps[j],ps[j+1],ps[j+2]);n.setXYZ(k,ns[j],ns[j+1],ns[j+2]);continue;}
+   if(!active&&!witnessAngle){p.setXYZ(k,ps[j],ps[j+1],ps[j+2]);n.setXYZ(k,ns[j],ns[j+1],ns[j+2]);continue;}
    point.fromArray(ps,j);norm.fromArray(ns,j);
    if(k>=s.mid){point.sub(cone).applyQuaternion(inr).add(cone);norm.applyQuaternion(inr);}
    point.sub(pivot).applyQuaternion(rot).add(pivot);norm.applyQuaternion(rot);
    p.setXYZ(k,point.x,point.y,point.z);n.setXYZ(k,norm.x,norm.y,norm.z);
   }
-  point.set(s.x+.031*s.size,s.y+.32*s.size,s.z);if(active)point.sub(cone).applyQuaternion(inr).add(cone).sub(pivot).applyQuaternion(rot).add(pivot);tips[i].position.copy(point);
+  point.set(s.x+.031*s.size,s.y+.32*s.size,s.z);if(active||witnessAngle)point.sub(cone).applyQuaternion(inr).add(cone).sub(pivot).applyQuaternion(rot).add(pivot);tips[i].position.copy(point);
   p.addUpdateRange(s.start*3,(s.end-s.start)*3);n.addUpdateRange(s.start*3,(s.end-s.start)*3);p.needsUpdate=n.needsUpdate=true;bounds(i);return true;
  };
  for(const s of range)s.prev='idle';

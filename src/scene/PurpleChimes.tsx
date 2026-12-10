@@ -1,3 +1,4 @@
+import {chimeEnergy,chimeSwing} from '../islands/world-data/chime-cast.ts';
 import {makeChimeFinish} from './chimeFinish';
 import {placeChimeSight,leaveChimeSight} from './chimeSight';
 import {makeChimeNotes} from './chimeNotes';
@@ -24,7 +25,17 @@ export function PurpleChimes({runtime,material}:{runtime:Runtime;material:T.Mate
    if(siteChime(e)&&(!echo||e.sourceId==='echo-chamber'))notes.play(e.tick,k,ch.range[k].id,echo);
   }
   finish.frame(s.tick-mark.wrongAt,s.journey.flags.includes('puzzle:purple-bell'));
-  for(let i=0;i<hits.length;i++)ch.pose(i,s.tick-hits[i].at,hits[i].echo,hits[i].dir);
+  // Present the actual suspended metal at the SAME fractional instant as a
+  // registered blade witness. Feedback (including its new hot paint, note,
+  // clapper and voices) still begins on the real event; E is unchanged.
+  let hit:typeof s.events[number]|undefined;
+  for(let k=s.events.length-1;k>=0;k--){const e=s.events[k];if(e.tick!==s.tick)break;if(e.epoch===s.epoch&&e.kind==='chime-strike'&&e.bladeActionId===s.hero.actionId&&e.bladeContactAge!==undefined){hit=e;break;}}
+  for(let i=0;i<hits.length;i++){
+   const active=hits[i];let witnessAngle:number|undefined;
+   if(hit){const t=hit.tick-(s.hero.phaseT-hit.bladeContactAge!),id=ch.range[i].id,prev=[...s.events].reverse().find(e=>e.id<hit!.id&&e.epoch===s.epoch&&e.tick<=t&&e.targetId===id&&(e.kind==='chime-strike'||e.kind==='chime-recall'));
+    const age=prev?t-prev.tick:-1,size=ch.range[i].size;witnessAngle=prev?chimeSwing(size,age,chimeEnergy(size,age,prev.kind==='chime-recall',prev.nx<-.12?-1:1)):0;}
+   ch.pose(i,s.tick-active.at,active.echo,active.dir,witnessAngle);
+  }
   notes.frame(s.tick,ch.sight,s.journey.puzzles['purple-bell']??0);
   placeChimeSight(s,ch.sight);
  },-92); // Camera publishes its matching frame at -90; no separate HUD update.

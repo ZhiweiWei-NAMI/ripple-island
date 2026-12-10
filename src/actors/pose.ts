@@ -1,3 +1,5 @@
+import {chimeFrameRoot} from '../game/chime-blade.ts';
+import {bladeBank} from '../game/toneblade-profile.ts';
 import {thermalLift} from "../scene/thermalLift.ts";
 import { hasGroundSprint } from "../game/sprint-observation.ts";
 import {ordinaryBladeYaw,ordinarySteel,ordinaryGrip,raisedGrip} from "../game/ordinary-geometry.ts";
@@ -42,10 +44,11 @@ const center=(s:Side)=>new T.Vector3(sgn(s)*.15,.008,.045);
 type Foot={p:T.Vector3;start:T.Vector3;goal:T.Vector3;mode:'plant'|'swing'|'settle';yaw:number;lift:number;pitch:number;u0:number;age:number;initialLift:number;heel:boolean;serial:number};
 export class CourierPose{
  private ft:Record<Side,Foot>={} as Record<Side,Foot>;private epoch=-1;private tick=-1;private x=0;private z=0;private yaw=0;private phase=0;private speed=0;private walking=false;private prev='idle';private born=0;private hipBase:T.Vector3;private rollBase:T.Vector3;private lockedYaw=0;private bank=0;private heldEvent=-1;private heldYaw=0;private sitting=0;private suspension=0;private airborne=false;private airMix=0;private travel:'ground'|'helm'|'glide'='ground';private bladeRest:T.Vector3;private helm=0;private kite=0;private guardContact=-1000;private guardAction=-1;private guardEvent=-1;
+ private rightShoulderRest:T.Vector3;private shoulderCast=false;
  private child:ChildContact|null;private handoff:CourierHandoff;
  private verticalSteelVisible=false;private readonly verticalSteelCanonical=VERTICAL_STEEL_BONES.map(()=>new T.Quaternion());
  readonly sprintFootfalls={tick:-1,epoch:-1,mask:0,points:[new T.Vector3(),new T.Vector3()] as const};
- constructor(public r:PaperRig){this.child=ChildContact.for(r);this.handoff=new CourierHandoff(r);this.hipBase=base(r,'hips');this.rollBase=base(r,'roll');this.bladeRest=base(r,'blade');r.world.scale.setScalar(HERO_SCALE)}
+ constructor(public r:PaperRig){this.rightShoulderRest=base(r,"armR");this.child=ChildContact.for(r);this.handoff=new CourierHandoff(r);this.hipBase=base(r,'hips');this.rollBase=base(r,'roll');this.bladeRest=base(r,'blade');r.world.scale.setScalar(HERO_SCALE)}
  private neutral(a:Pawn,s:Side,yaw=this.yaw){const p=center(s).multiplyScalar(HERO_SCALE);p.z+=.085*this.sitting;return p.applyAxisAngle(Y,yaw).add(new T.Vector3(a.x,a.y-HERO_SCALE*.008,a.z))}
  private init(a:Pawn,S:GameState,carry=false){
   if(!carry)this.handoff.reset();
@@ -117,7 +120,15 @@ export class CourierPose{
   for(let i=0;i<VERTICAL_STEEL_BONES.length;i++)this.r.b[VERTICAL_STEEL_BONES[i]].quaternion.copy(this.verticalSteelCanonical[i]);
   this.verticalSteelVisible=false;
  }
- private bindVerticalSteel(a:Pawn,age:number,contactHilt?:{x:number;y:number;z:number}){
+ // The right shoulder girdle yields only the amount a committed active
+ // wrist exceeds two-link reach. This keeps palm, grip and sleeve connected,
+ // including the late raised guard; never stretch or translate the weapon.
+ private seatChimeWrist(target:T.Vector3){
+  const r=this.r,shoulder=r.b.armR,A=point(shoulder),B=point(r.b.elbowR),C=point(r.b.handR),delta=target.clone().sub(A),dist=delta.length();
+  const d=Math.max(Math.abs(A.distanceTo(B)-B.distanceTo(C))+.00011,Math.min(A.distanceTo(B)+B.distanceTo(C)-.00011,dist));
+  if(dist>0&&Math.abs(dist-d)>.0000005){shoulder.position.copy(shoulder.parent!.worldToLocal(A.addScaledVector(delta,(dist-d)/dist)));shoulder.updateWorldMatrix(true,true);this.shoulderCast=true;}
+ }
+ private bindVerticalSteel(a:Pawn,age:number,contactHilt?:{x:number;y:number;z:number},registered=false){
   const mix=sm(age/1.6)*sm((24-age)/5.2);
   if(mix<=0)return;
   const r=this.r,blade=r.b.blade,wrist=r.b.handR;
@@ -135,6 +146,7 @@ export class CourierPose{
   // Articulated hand, with the elbow leading at the right shoulder. If IK
   // can't reach the authored position, the blade never detaches from it.
   const wristAt=point(wrist).lerp(target,mix),oldWrist=worldq(wrist),oldBlade=worldq(blade);
+  if(registered)this.seatChimeWrist(wristAt);
   chain(r,'armR','elbowR','handR',wristAt,new T.Vector3(-1.15,down?-.25:-.41,down?-.46:-.26).applyAxisAngle(Y,this.yaw));
   forceQ(wrist,oldWrist.slerp(palm,mix));
   // Use the actual folded/scaled distal socket before orienting the weapon.
@@ -143,7 +155,7 @@ export class CourierPose{
   const shaft=v3(r.station.bladeLeaf).sub(v3(r.station.blade)).multiply(blade.scale);
   const unfolded=sm((age-2.25)/2.25)*sm((20-age)/4.6);
   const axis=shaft.normalize().lerp(tip.normalize(),unfolded).normalize();
-  const oriented=qy(yaw).multiply(qx(-pitch)).multiply(new T.Quaternion().setFromAxisAngle(ONE,down ? .17+.11*sg : -.56+.08*sg))
+  const oriented=qy(yaw).multiply(qx(-pitch)).multiply(new T.Quaternion().setFromAxisAngle(ONE,bladeBank(a.normalCut,a.variant,age)))
    .multiply(new T.Quaternion().setFromUnitVectors(axis,ONE));
   forceQ(blade,oldBlade.slerp(oriented,mix));
  }
@@ -162,6 +174,8 @@ export class CourierPose{
    this.init(a,S,!!lift||arrival);
   }
   if(this.tick===S.tick&&!force)return;const dt=this.tick<0?1/60:cl((S.tick-this.tick)/60,0,.10);this.tick=S.tick;
+  if(this.shoulderCast){this.r.b.armR.position.copy(this.rightShoulderRest);this.shoulderCast=false;}
+  const registered=chimeFrameRoot(S);
   const footfalls=this.sprintFootfalls;footfalls.tick=S.tick;footfalls.epoch=S.epoch;footfalls.mask=0;
   const r=this.r,t=S.elapsed,v=a.phase,was=this.prev,dist=Math.hypot(a.x-this.x,a.z-this.z);this.x=a.x;this.z=a.z;
   // Optional v1 travel extension. Root altitude already *includes* the deck or glider height.
@@ -203,6 +217,9 @@ export class CourierPose{
   // An ordinary blade can meet the bronze on a substep between two integer poses.
   // Present that exact steel and hilt on the strike's own frame, not a shifted next pose.
   let bronzeGrip:typeof contactHilt;
+  if(registered){const ray=ordinarySteel(a,a.phaseT);
+   bronzeGrip=contactHilt={x:ray.x+registered.x-a.x,y:ray.y+registered.y-a.y,z:ray.z+registered.z-a.z};
+  }
   if(v==='attack'&&a.normalCut&&S.journey?.island==='purple-bell'&&S.journey.region==='land'){
    for(let i=S.events.length-1;i>=0;i--){const e=S.events[i];if(e.tick!==S.tick)break;
     if(e.epoch===S.epoch&&e.kind==='chime-strike'&&e.bladeActionId===a.actionId&&e.bladeContactAge!==undefined){
@@ -347,7 +364,7 @@ export class CourierPose{
    const desiredGrip=new T.Vector3(a.x+.26*Math.sin(a.attackYaw),a.y+(a.cutPitch===undefined?ordinaryGrip(age)+raisedGrip(a,age):fieldGrip(age)),a.z+.26*Math.cos(a.attackYaw));
    if(bronzeGrip)desiredGrip.set(bronzeGrip.x,bronzeGrip.y,bronzeGrip.z);
    const wristOffset=v3(r.station.blade).sub(v3(r.station.handR)).multiplyScalar(HERO_SCALE).applyQuaternion(palmQ);
-   target.lerp(desiredGrip.sub(wristOffset),reg); chain(r,'arm'+s,'elbow'+s,'hand'+s,target,pole);
+   target.lerp(desiredGrip.sub(wristOffset),reg);if(registered&&!verticalSteel)this.seatChimeWrist(target); chain(r,'arm'+s,'elbow'+s,'hand'+s,target,pole);
    if(reg>.0001)forceQ(r.b.handR,worldq(r.b.handR).slerp(palmQ,reg));
    const off=vcurve([[0,[.32,1.02,.18]],[.2,[.24,1.23,.24]],[.35,[.39,1.11,.07]],[.55,[.45,1.01,-.02]],[1,[.315,.88,.13]]],u);
    if(sweepUp){ off.x-=.105*freeHand;off.y-=.155*freeHand;off.z+=.106*freeHand; }
@@ -426,7 +443,7 @@ export class CourierPose{
   }
   if(!roll){const ori=qy(bladeYaw).multiply(qx(-elev*RAD)).multiply(new T.Quaternion().setFromAxisAngle(ONE,bladeBank)).multiply(bladeRestToForward);forceQ(r.b.blade,ori)}else rot(r,'blade',-18,-36,-17);
   if(this.handoff.weapon())unfold=cl(1-r.b.bladeLeaf.quaternion.angleTo(OPEN_LEAF)/(169*RAD));
-  if(verticalSteel)this.bindVerticalSteel(a,ordinaryAge,contactHilt);
+  if(verticalSteel)this.bindVerticalSteel(a,ordinaryAge,contactHilt,!!registered);
   r.hit.value=cl(a.hitFlash/.12);r.brk.value=0;r.world.updateMatrixWorld(true);
   // Capture the actual planted heel, after both leg IK and pose handoffs.
   if(footfalls.mask&1)r.named['moss.hero.heel.L'].getWorldPosition(footfalls.points[0]);
