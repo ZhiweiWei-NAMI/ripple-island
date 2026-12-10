@@ -96,7 +96,7 @@ export function objective(s:GameState,m:Modality,notes:WalkNotes,side:Side='main
    const p=loc.sites.find(q=>q.kind==='puzzle'&&(seq===undefined||q.order===seq))!;
    if(here==='morning-moss'&&!j.skills.includes('wind'))return {id:'locked-cove',title:'选做：瀑帘有回风印',instruction:'先取晨苔钥印学会回风斩，再回来。手记里可以切回主线。',optional:true};
    if(here==='red-maple'&&!j.skills.includes('ember'))return {id:'locked-maple',title:'选做：灯盆缠着枯藤',instruction:'先取赤枫钥印学会余烬回响，再回来。手记里可以切回主线。',optional:true};
-   if(here==='wind-lantern'&&!j.skills.includes('glide'))return {id:'locked-wind',title:'选做：风标缺一张伞翼',instruction:'先取风灯钥印，缝齐五色伞，再回来校正风标。',optional:true};
+   if(here==='wind-lantern'&&!j.skills.includes('glide'))return {id:'locked-wind',title:'选做：风标卡住了',instruction:`还差 ${5 - j.keys.length} 枚钥印。集齐五岛印记后，借五色滑翔伞稳住阵风，再拨正风标。`,optional:true};
    const phrase=here==='morning-moss'?`面向瀑帘纸结，${actionWord('attack',m,j)}普通挥击。每第三击带出回风斩。`:here==='moon-shell'?`等潮位标尺下降，再${use('查看转动潮闸')}扳下贝闸。`:here==='red-maple'?`面对灯盆，${actionWord('attack',m,j)}挥击。集齐三片枫叶可点燃纸藤。`:here==='wind-lantern'?`带着五色伞，到风标旁${use('校正风灯')}拨正灯芯。`:c?.id===p.id?`${use(c.label)}，听这一声。`:'走到对应钟前，再敲响它。';
    return target('side:puzzle:'+here+(seq?':'+seq:''),seq?'选做：第'+seq+'声 · '+p.label:'选做：'+p.label,phrase,p,p.reach,'land',{optional:true});
   }

@@ -90,7 +90,7 @@ export function FieldNote({
           } else if (j.region === "land" && j.island === "wind-lantern" &&
                      j.keys.length < 5 && dist(s.hero, windVane) <= windVane.reach) {
             // The locked plaque is read by proximity. It never offers an E/touch action.
-            helper = `风灯还缺 ${5 - j.keys.length} 枚钥印。缝齐五色伞，再来拨正灯芯。`;
+            helper = `还差 ${5 - j.keys.length} 枚钥印。集齐五岛印记后，借五色滑翔伞稳住阵风，再拨正风标。`;
             key = "wind-vane-lock/" + j.keys.length;
           } else {
             helper = charterText(j);
