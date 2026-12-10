@@ -10,7 +10,7 @@ type Command = (op: CampaignCommand,id?: string|number,slot?: ItemSlot) => boole
 export function Satchel({j,call,change}:{j:Journey;call:Command;change?:PackEquipReceipt|null}) {
   return <GearWorkshop j={j} call={call} change={change}/>;
 }
-type Pending = { data: Diary; name: string };
+type Pending = { data: Diary; name: string; request: number };
 export function SaveJournal({
   m,
   feedback,
@@ -19,37 +19,50 @@ export function SaveJournal({
   feedback: (s: string) => void;
 }) {
   const chooser = useRef<HTMLInputElement>(null),
+    selection = useRef(0),
     [pending, setPending] = useState<Pending | null>(null),
     [paste, setPaste] = useState(false),
     [code, setCode] = useState(""),
     [busy, setBusy] = useState(false);
   const storage = hud.getState().storage;
-  const preview = (raw: string, name: string) => {
+  const invalidatePreview = () => {
+    const request = ++selection.current;
+    setPending(null);
+    return request;
+  };
+  const preview = (raw: string, name: string, request: number) => {
+    if (request !== selection.current) return;
     const d = parseDiary(raw);
     if (!d || (m.game.state.journey ? d.version !== 2 : d.version !== 1)) {
       setPending(null);
       feedback("游记格式或数据不正确。当前进度没有改变。");
       return;
     }
-    setPending({ data: d, name });
+    setPending({ data: d, name, request });
     feedback("");
   };
-  const receive = async (f?: File) => {
+  const receive = async (input: HTMLInputElement) => {
+    const f = input.files?.[0];
     if (!f) return;
+    input.value = "";
+    if (busy) return;
+    // A new selection supersedes the old preview even if it cannot be read.
+    const request = invalidatePreview();
+    if (f.size > 1024 * 1024) {
+      feedback("文件过大。当前进度没有改变。");
+      return;
+    }
+    feedback("");
     try {
-      if (f.size > 1024 * 1024) {
-        feedback("文件过大。当前进度没有改变。");
-        return;
-      }
-      preview(await f.text(), f.name);
+      const raw = await f.text();
+      if (chooser.current === input) preview(raw, f.name, request);
     } catch {
-      feedback("无法读取文件。当前进度没有改变。");
-    } finally {
-      if (chooser.current) chooser.current.value = "";
+      if (chooser.current === input && request === selection.current)
+        feedback("无法读取文件。当前进度没有改变。");
     }
   };
   const apply = async () => {
-    if (!pending || busy) return;
+    if (!pending || busy || pending.request !== selection.current) return;
     setBusy(true);
     try {
       await m.restore(pending.data);
@@ -96,7 +109,7 @@ export function SaveJournal({
         >
           导出 JSON
         </button>
-        <button onClick={() => chooser.current?.click()}>导入 JSON</button>
+        <button disabled={busy} onClick={() => chooser.current?.click()}>导入 JSON</button>
         <button onClick={() => setPaste(!paste)}>游记码</button>
       </div>
       <input
@@ -105,7 +118,7 @@ export function SaveJournal({
         type="file"
         hidden
         accept=".json,application/json"
-        onChange={(e) => void receive(e.target.files?.[0])}
+        onChange={(e) => void receive(e.currentTarget)}
       />
       {paste && (
         <div className="pf-codes">
@@ -127,8 +140,8 @@ export function SaveJournal({
             列出当前游记码
           </button>{" "}
           <button
-            disabled={!code.trim()}
-            onClick={() => preview(code, "粘贴的游记码")}
+            disabled={busy || !code.trim()}
+            onClick={() => preview(code, "粘贴的游记码", invalidatePreview())}
           >
             核对游记码
           </button>
@@ -144,7 +157,7 @@ export function SaveJournal({
           <button
             disabled={busy}
             onClick={() => {
-              setPending(null);
+              invalidatePreview();
               feedback("保留了当前进度。");
             }}
           >
