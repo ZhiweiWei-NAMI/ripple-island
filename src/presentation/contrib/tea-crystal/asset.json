@@ -1,0 +1,25 @@
+{
+  "schema": "ripple.ui-hud-asset.v1",
+  "id": "tea-crystal",
+  "assetCode": "A109",
+  "uiCode": "U03",
+  "displayName": "动态茶壶／晶数",
+  "category": "hud-ui",
+  "renderer": "dom-react-svg-css",
+  "authority": "read-only-state-and-single-source-bindings",
+  "palette": {
+    "paperCutEdge": "#FAF6EE",
+    "warmParchment": "#F3EAD6",
+    "deepPineInk": "#283834",
+    "brassAccent": "#D8A34E"
+  },
+  "reads": [
+    "game.tea",
+    "journey.teaMax",
+    "journey.awakened",
+    "journey.crystals"
+  ],
+  "commands": [
+    "tea"
+  ]
+}

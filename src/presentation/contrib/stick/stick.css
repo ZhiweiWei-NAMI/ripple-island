@@ -1,0 +1,63 @@
+.ri-u04-stick {
+  position: relative;
+  width: 124px;
+  height: 124px;
+  display: grid;
+  place-items: center;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+}
+.ri-u04-stick.is-active {
+  cursor: grabbing;
+}
+.ri-u04-rose {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 4px 10px rgba(24, 34, 32, 0.24));
+}
+.ri-u04-stick.is-sprint .ri-u04-rose polygon:first-child {
+  stroke: #e2b452;
+}
+.ri-u04-thumb {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  transform: rotate(0deg);
+  background: #477f7c;
+  border: 2.5px solid #faf6ee;
+  box-shadow: 0 3px 0 #294c4a, 0 4px 10px rgba(18, 30, 28, 0.32);
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.ri-u04-thumb i {
+  width: 14px;
+  height: 14px;
+  background: #faf6ee;
+  transform: rotate(45deg);
+  border-radius: 2px;
+}
+.ri-u04-caption {
+  position: absolute;
+  bottom: -18px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(38, 52, 48, 0.85);
+  color: #faf6ee;
+  font-size: 10.5px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+@media (max-height: 500px) {
+  .ri-u04-stick {
+    width: 106px;
+    height: 106px;
+  }
+  .ri-u04-thumb {
+    width: 38px;
+    height: 38px;
+  }
+}
