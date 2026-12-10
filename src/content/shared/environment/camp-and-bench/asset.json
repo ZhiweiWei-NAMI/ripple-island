@@ -1,11 +1,10 @@
 {
-  "schema": "ripple.webgl-environment-prop.v1",
+  "schema": "ripple.webgl-environment-asset.v1",
   "id": "camp-and-bench",
   "assetCode": "A075",
-  "envCode": "E11",
+  "slotCode": "E11",
   "displayName": "营火／长椅",
-  "island": "shared",
-  "category": "environment",
+  "category": "shared-environment",
   "coordinateSystem": {
     "up": "+Y",
     "forward": "+Z",
@@ -13,134 +12,198 @@
     "groundY": 0,
     "unit": "meter"
   },
-  "defaults": {
-    "variant": "combo",
-    "campState": "lit",
-    "paperPlaneVisible": true
-  },
   "palette": {
     "paperWhiteEdge": "#FAF6EE",
-    "paperPlaneTop": "#FAF6EE",
-    "paperPlaneFoldShade": "#E9DFCE",
-    "woodWarmTop": "#CB905D",
-    "woodWarmMid": "#B67B4B",
-    "woodDeepShadow": "#8A5936",
-    "woodTenonEnd": "#DFAB79",
-    "stonePurpleTop": "#7C6A86",
-    "stonePurpleShadow": "#584862",
-    "stoneWarmTop": "#8F766B",
-    "stoneWarmShadow": "#68534B",
-    "logBarkDark": "#7A5543",
-    "logSplitHeart": "#CCA06E",
-    "ashUnlit": "#4F4A50",
-    "emberGlowMid": "#D84D2A",
-    "emberGlowBright": "#F78839",
-    "flameCoralOuter": "#E05A44",
-    "flameOrangeMid": "#F7943C",
-    "flameHoneyCore": "#FFE492",
+    "timberLight": "#C59F70",
+    "timberMid": "#A57E52",
+    "timberDeep": "#78593A",
+    "charredLogDark": "#4A382D",
+    "charredLogWarm": "#6B4B39",
+    "stoneLight": "#B8AE9C",
+    "stoneMid": "#8D8579",
+    "stoneDeep": "#645E56",
+    "ashBed": "#3C3633",
+    "clothBrickRed": "#C85A48",
+    "clothBrickShade": "#9E4234",
+    "paperTokenCream": "#F3EBDD",
+    "emberCoalRed": "#C9462C",
+    "emberCoalBright": "#F27D35",
+    "flameOuterOrange": "#FF852B",
+    "flameMidGold": "#FFB93E",
+    "flameCoreCream": "#FFF2BF",
+    "litEmissive": "#FF8A2B",
+    "emberEmissive": "#A8321E",
     "telegraphRim": "#FF8826",
     "hitFlashTint": "#FFFDF7"
   },
   "proportions": {
-    "benchWidth": 1.32,
-    "benchSeatHeight": 0.42,
-    "benchSeatDepth": 0.38,
-    "benchBackHeight": 0.83,
-    "benchBackReclineRad": 0.22,
-    "benchLegSpanX": 1.04,
-    "paperCutThickness": 0.006,
-    "paperPlaneLength": 0.21,
-    "paperPlaneSpan": 0.145,
-    "campfireOuterRadius": 0.36,
-    "campfireStoneHeight": 0.135,
-    "campfireFlameHeight": 0.44
+    "benchWidth": 1.06,
+    "benchSeatHeight": 0.355,
+    "benchBackTopY": 0.63,
+    "benchCenterZ": -0.50,
+    "hearthCenterX": 0.08,
+    "hearthCenterZ": 0.40,
+    "hearthRingRadius": 0.26,
+    "litFlamePeakY": 0.56,
+    "paperCutThickness": 0.022
   },
   "bones": [
-    {
-      "name": "root_ground",
-      "parent": null,
-      "position": [0.0, 0.0, 0.0]
-    },
-    {
-      "name": "bench_root",
-      "parent": "root_ground",
-      "position": [0.0, 0.0, -0.48]
-    },
-    {
-      "name": "paper_plane",
-      "parent": "bench_root",
-      "position": [0.46, 0.434, 0.03]
-    },
-    {
-      "name": "campfire_root",
-      "parent": "root_ground",
-      "position": [0.0, 0.0, 0.36]
-    },
-    {
-      "name": "flame_outer",
-      "parent": "campfire_root",
-      "position": [0.0, 0.082, 0.0]
-    },
-    {
-      "name": "flame_core",
-      "parent": "campfire_root",
-      "position": [0.0, 0.095, 0.0]
-    }
+    { "name": "root_ground", "parent": null, "position": [0.0, 0.0, 0.0] },
+    { "name": "bench_frame", "parent": "root_ground", "position": [0.0, 0.0, -0.50] },
+    { "name": "bench_cloth", "parent": "bench_frame", "position": [0.25, 0.356, 0.02] },
+    { "name": "bench_token", "parent": "bench_frame", "position": [-0.35, 0.358, 0.02] },
+    { "name": "hearth_ring", "parent": "root_ground", "position": [0.08, 0.0, 0.40] },
+    { "name": "ember_bed", "parent": "hearth_ring", "position": [0.0, 0.012, 0.0] },
+    { "name": "fire_logs", "parent": "hearth_ring", "position": [0.0, 0.068, 0.0] },
+    { "name": "flame_outer", "parent": "hearth_ring", "position": [0.0, 0.098, 0.0] },
+    { "name": "flame_inner", "parent": "flame_outer", "position": [0.0, 0.035, 0.0] },
+    { "name": "flame_spark", "parent": "flame_outer", "position": [0.015, 0.30, -0.01] }
   ],
   "sockets": {
     "ground": {
       "bone": "root_ground",
       "offset": [0.0, 0.0, 0.0],
-      "purpose": "组件世界地面脚底原点 (y = 0)"
+      "purpose": "组件地面摆放原点（y = 0）"
     },
-    "seatCenter": {
-      "bone": "bench_root",
-      "offset": [0.0, 0.426, 0.02],
-      "purpose": "观海木长椅居中坐姿挂点"
+    "benchSeat": {
+      "bone": "bench_frame",
+      "offset": [-0.04, 0.358, 0.02],
+      "purpose": "角色落座休整锚点（面向 +Z 营火）"
     },
-    "seatLeft": {
-      "bone": "bench_root",
-      "offset": [-0.36, 0.426, 0.02],
-      "purpose": "观海木长椅左侧双人同坐挂点"
-    },
-    "seatRight": {
-      "bone": "bench_root",
-      "offset": [0.36, 0.426, 0.02],
-      "purpose": "观海木长椅右侧坐姿或物件摆放挂点"
-    },
-    "paperPlane": {
-      "bone": "paper_plane",
-      "offset": [0.0, 0.012, 0.0],
-      "purpose": "长椅右端可复用折纸白飞机挂点"
+    "paperPlaneAnchor": {
+      "bone": "bench_token",
+      "offset": [0.0, 0.032, 0.0],
+      "purpose": "观海长椅折纸飞机小件锚点"
     },
     "fireCore": {
-      "bone": "campfire_root",
-      "offset": [0.0, 0.18, 0.0],
-      "purpose": "石圈营火火焰核心点光源/粒子挂点"
+      "bone": "flame_inner",
+      "offset": [0.0, 0.11, 0.0],
+      "purpose": "点燃态暖光与火星挂点"
     },
-    "smokeTop": {
-      "bone": "campfire_root",
-      "offset": [0.0, 0.66, 0.0],
-      "purpose": "营火上方暖烟飘散起点挂点"
+    "emberCore": {
+      "bone": "ember_bed",
+      "offset": [0.0, 0.048, 0.0],
+      "purpose": "余烬态炭火微光与轻烟挂点"
+    },
+    "promptAnchor": {
+      "bone": "root_ground",
+      "offset": [0.0, 0.86, -0.10],
+      "purpose": "U07 可交互休整提示挂点"
     }
   },
-  "motion": {
-    "flameFlickerHz": 2.35,
-    "flameSwayRad": 0.11,
-    "flameBreathAmp": 0.1,
-    "planeBreezeHz": 1.45,
-    "planeRockRad": 0.045,
-    "planeLiftAmp": 0.004
-  },
-  "navigation": {
-    "benchBox": {
-      "center": [0.0, 0.415, -0.48],
-      "size": [1.34, 0.83, 0.52]
+  "states": {
+    "lit": {
+      "flameScale": [1.0, 1.0, 1.0],
+      "flameOffsetY": 0.0,
+      "logSettleY": 0.0,
+      "emissiveHex": "#FF8A2B",
+      "emissiveIntensity": 0.92,
+      "glowMix": 1.0,
+      "lightRadiusMeters": 3.4,
+      "flickerAmp": 0.14
     },
-    "campfireCylinder": {
-      "center": [0.0, 0.0, 0.36],
-      "radius": 0.4,
-      "height": 0.52
+    "ember": {
+      "flameScale": [0.16, 0.07, 0.16],
+      "flameOffsetY": -0.038,
+      "logSettleY": -0.008,
+      "emissiveHex": "#A8321E",
+      "emissiveIntensity": 0.30,
+      "glowMix": 0.22,
+      "lightRadiusMeters": 1.15,
+      "flickerAmp": 0.05
+    }
+  },
+  "clips": {
+    "lit": {
+      "durationSec": 2.4,
+      "loop": true,
+      "flameSwayRad": 0.13,
+      "flamePulseScale": 0.11,
+      "sparkBobY": 0.042,
+      "clothFlutterRad": 0.035
+    },
+    "ember": {
+      "durationSec": 3.2,
+      "loop": true,
+      "coalBreathScale": 0.045,
+      "clothFlutterRad": 0.018
+    },
+    "ignite": {
+      "durationSec": 0.75,
+      "loop": false,
+      "flarePeakScale": 1.18
+    },
+    "bank": {
+      "durationSec": 0.85,
+      "loop": false
+    }
+  },
+  "collisionProxy": {
+    "cylinders": [
+      { "id": "bench-leg-left", "x": -0.38, "z": -0.50, "r": 0.15, "h": 0.63 },
+      { "id": "bench-leg-right", "x": 0.38, "z": -0.50, "r": 0.15, "h": 0.63 },
+      { "id": "bench-center", "x": 0.0, "z": -0.50, "r": 0.16, "h": 0.63 },
+      { "id": "campfire-hearth", "x": 0.08, "z": 0.40, "r": 0.28, "h": 0.54 }
+    ],
+    "boxes": [
+      {
+        "id": "bench-obb",
+        "center": [0.0, 0.315, -0.51],
+        "halfExtents": [0.54, 0.315, 0.18],
+        "passableOverhead": false
+      },
+      {
+        "id": "hearth-obb",
+        "center": [0.08, 0.22, 0.40],
+        "halfExtents": [0.28, 0.22, 0.28],
+        "passableOverhead": false
+      }
+    ]
+  },
+  "navigationProxy": {
+    "agentRadiusMeters": 0.32,
+    "obstaclePolygonsXZ": [
+      [
+        [-0.55, -0.69],
+        [0.55, -0.69],
+        [0.55, -0.33],
+        [-0.55, -0.33]
+      ],
+      [
+        [-0.15, 0.21],
+        [0.08, 0.10],
+        [0.31, 0.21],
+        [0.38, 0.40],
+        [0.31, 0.59],
+        [0.08, 0.70],
+        [-0.15, 0.59],
+        [-0.22, 0.40]
+      ]
+    ],
+    "walkableCorridor": {
+      "id": "camp-bench-sit-nook",
+      "passable": true,
+      "widthMeters": 0.38,
+      "minClearanceY": 2.0,
+      "centerlineXZ": [
+        [-0.68, 0.08],
+        [-0.18, -0.04]
+      ],
+      "polygonXZ": [
+        [-0.72, -0.24],
+        [-0.14, -0.24],
+        [-0.14, 0.14],
+        [-0.72, 0.14]
+      ]
+    },
+    "sitApproachXZ": [-0.48, 0.08],
+    "sitFacingYawRad": 0.0,
+    "interactionMarker": {
+      "id": "camp-rest",
+      "kind": "rest",
+      "at": [-0.18, -0.04],
+      "reach": 1.15,
+      "label": "营火长椅"
     }
   }
 }

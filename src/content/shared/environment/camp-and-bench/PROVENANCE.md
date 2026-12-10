@@ -1,37 +1,15 @@
-# PROVENANCE — `A075` `E11` 营火／长椅 (`camp-and-bench`)
+# 素材出处与零外部侵权声明（PROVENANCE）
 
-## 1. Asset Identity & Ownership
-- **Asset Code / Env ID**: `A075` / `E11`
-- **Module ID**: `camp-and-bench` (`CampAndBenchProp`, `createCampAndBenchProp`)
-- **Repository Path**: `src/content/shared/environment/camp-and-bench`
-- **Category / Island**: `environment` / `shared` (reusable across Harbor Dock, Maple Cliff Overlook, Wind-Lantern Promenade, and Lighthouse Rest Stops)
-- **Author / Maintainer**: `gemini-collaborator` (Task 38)
-- **License**: `Apache-2.0` — 100% original procedural TypeScript / Three.js `BufferGeometry` construction. Zero external 3D meshes, textures, or concept-art pixels are embedded in runtime code or JSON.
+- **资产编号与名称**：`A075` · `E11` 营火／长椅（`camp-and-bench`）
+- **所属任务与路径**：任务号 `38` · `src/content/shared/environment/camp-and-bench/`
+- **制作方式**：100% 原创纯代码化 TypeScript / Three.js 程序纸雕几何与骨骼分件生成（`CampAndBenchProp.ts` + `asset.json`）。
+- **设计参考来源**：
+  - 仓库内部规范：`docs/asset-assignments-65-zh.md`、`docs/webgl-asset-production-zh.md`、`docs/visual-production-spec-v2.1-zh.md`、`docs/webgl-contract.md`、`src/islands/contract.ts`。
+  - 项目视觉设定对照：严格参照 `assets/concept/05-six-location-studies.png` 中的码头／工坊暖木纸雕家具造型与 V2.1 色板规范，构建双层暖木座板观海休整长椅（含砖红 `#C85A48` 折纸坐垫与左端 `#FAF6EE` 折纸小飞机信物）及五石围合折纸营火堆（焦木交叉柴堆、五角炭灰底座、三层折纸火焰与跃升火星），全件层叠边缘均采用 `#FAF6EE` 暖纸白切边材质，**未嵌入、未采样、未打包任何参考图像素、GIF 帧、外部 `.glb`/`.blend` 模型或第三方贴图/字体**。
+- **开源许可与再分发条件**：`Apache-2.0`（与主仓库一致，支持单文件离线 HTML 零外部请求内嵌分发）。
+- **职责边界确认**：仅包含单 `THREE.SkinnedMesh` 局部骨骼姿态与发光状态切换（`setState`、`setTransitionProgress`、`sampleAnimation`、`sampleState`、`sampleClip`）、标准挂点（`sockets`）、统一顶层契约的局部／世界碰撞与导航代理（`getCollisionProxies`、`getNavigationProxy`，含 `state`、`passable: false`、`footColliders`、`walkableCorridor`）及显式显存回收（`dispose()` 含 `skeleton.dispose()`）；不包含任何硬编码回血、存档触发、伤害判定或越界修改公共引擎状态逻辑。
 
-## 2. Visual & Design References (Read-Only Study)
-- `assets/concept/05-six-location-studies.png` — studied for sea-view origami timber bench proportions, dual-slat warm wood seat, splayed A-frame legs with protruding mortise-and-tenon ends, and `#FAF6EE` warm paper-white cut edges.
-- `assets/concept/12-lighthouse-finale.png` — studied for warm stone-ring campfire silhouette, layered honey-gold / coral-orange origami flame tongues, and cozy coastal rest-point color harmony.
-- `docs/visual-production-spec-v2.1-zh.md` & `docs/webgl-asset-production-zh.md` — V2.1 modular reuse rule ("长椅的纸飞机另做可复用小件"): folded white paper dart airplane mounted on the bench's right-end `paperPlane` socket and independently toggleable via `setPaperPlaneVisible(boolean)` (default `true`).
-
-## 3. Audited Budget & Topology Metrics
-| Metric | Measured Value | Target / Budget | Status |
-| --- | ---: | --- | --- |
-| Triangles (`combo` full state) | `284` | `180–295` tris (env prop `30–300` limit) | PASS |
-| Part Breakdown | `148 + 18 + 82 + 24 + 12` | `bench_body` (148), `paper_plane` (18), `campfire_base` (82), `flame_outer` (24), `flame_core` (12) | PASS |
-| Bones (`THREE.Bone`) | `6` | `4–8` bones (`root_ground`, `bench_root`, `paper_plane`, `campfire_root`, `flame_outer`, `flame_core`) | PASS |
-| Materials | `2` | `<= 2` (`surfaceMaterial` + `cutEdgeMaterial` `#FAF6EE`) | PASS |
-| Batched Meshes / Draw Calls | `5` / `9` | `<= 6` meshes / `<= 10` Draw Calls (`mergeTwoGroupGeometries` per bone) | PASS |
-| Minified Runtime Bundle (`esbuild --minify`) | `26,160` bytes | Compact procedural module (`external:three`) | PASS |
-| Outward CCW Winding / Normals | `0` degenerate, `0` flipped | 100% outward CCW (`cross.dot(normal) > 0`), unit normals | PASS |
-| Ground Clamping (`minWorldY`) | `0.000000` m | `worldY >= 0` across all states, variants, 20 animation steps, and `DeepPartial` overrides | PASS |
-
-## 4. State, Variant & Boundary Contract
-- **Campfire States**: `setCampState('unlit' | 'ember' | 'lit')` updates bone transforms and per-vertex `color` + `aSelfIllum` attributes (`unlit` hides flame tongues and cools charcoal bed; `ember` glows deep ruby charcoal with low ember tongue; `lit` expands multi-layer swaying origami flame tongues). Per-instance vertex attributes keep multi-instance R3F state changes independent without uniform collisions.
-- **Variants & Reusable Sub-Prop**: `setVariant('combo' | 'bench-only' | 'campfire-only')` and `setPaperPlaneVisible(boolean)` toggle visibility and dynamically filter `getNavigationProxy()` colliders.
-- **Sockets**: `ground`, `seatCenter`, `seatLeft`, `seatRight`, `paperPlane`, `fireCore`, `smokeTop`.
-- **System Boundary**: Visuals and read-only `getNavigationProxy()` footprint only; zero checkpoint, save, or healing game logic embedded. `uTelegraph` and `uHitFlash` default strictly to `0` with `aFeedbackMask` isolating `cutEdgeMaterial` (`0.18`).
-
-## 5. Verification Record
-- `tsc --noEmit` against project strict `ES2022` / `Bundler` TypeScript config: `0 errors`.
-- Automated Node ESM geometry, `DeepPartial` override (`0 NaN`), and double `dispose()` idempotency audit: `PASS`.
-- Headless Chromium WebGL2 (`ANGLE / SwiftShader`) 9-view inspection sheet (`A075_camp_and_bench.png`): visually verified front/side/back silhouettes, `unlit / ember / lit` contrast, paper airplane toggle, and `bench-only` / `campfire-only` variants.
+## 实机工程与渲染核验记录
+- **单 `THREE.SkinnedMesh` 合批与预算**：`296` 三角面（满足 `30–300 tris` 预算：纸雕主面 `153` tris、`#FAF6EE` 暖白切边 `120` tris、动态火焰/炭火发光层 `23` tris）、`10` 骨骼、`3` 材质组（`<= 3`）、单 `SkinnedMesh`（`meshes = 1`，`3` Draw Calls）、`esbuild` 最小化打包不动点运行时增量 `25311 B（24.7 KB）`（与 `manifest.json` `runtimeBytes` 零字节误差对齐）（满足常规环境模块 `20–90 KB` 目标）。
+- **几何完整性与贴地稳定性**：全顶点蒙皮权重和 `1.0`（`badWeights = 0`），退化三角面 `0`，法线异常 `0`，绕序反转 `0`；在 `lit`、`ember` 及 `transitionProgress ∈ [0, 1]` 全时段采样下蒙皮包围盒最低点 `minY = 0.0000 m`（零穿地），根节点零世界位移漂移，`dispose()` 后 WebGL2 `leakedGeometries = 0`、`leakedTextures = 0`。
+- **碰撞／导航代理与类型校验**：提供 4 组与 `IslandSpace['colliders']` 兼容的圆柱碰撞体、2 组 OBB 盒代理、统一 `footColliders` 与 `walkableCorridor`、`kind: "rest"` 交互标记及满足 `r = 0.32 m` 角色无遮挡接近的入座点 `sitApproachXZ`；已通过严格 `tsc --noEmit` 零报错校验与无头 Chromium WebGL2 四视图渲染验收。

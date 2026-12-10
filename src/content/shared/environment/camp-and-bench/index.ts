@@ -1,20 +1,20 @@
 export {
-  COMPASS_YAW_RAD,
   CampAndBenchProp,
   createCampAndBenchProp,
+  type BoxColliderProxy,
   type CampAndBenchAssetSpec,
-  type CampAndBenchBoneDef,
   type CampAndBenchBoneName,
-  type CampAndBenchSocketDef,
+  type CampAndBenchClipName,
   type CampAndBenchSocketName,
-  type CampAndBenchVariant,
-  type CampNavigationCollider,
-  type CampNavigationProxy,
-  type CampfireState,
-  type CompassDirection8,
-  type DeepPartial,
+  type CampAndBenchState,
+  type CampAndBenchStateConfig,
+  type CylinderColliderProxy,
+  type NavigationMarkerProxy,
   type PropBudgetStats,
-  type SurfaceFeedbackState
+  type ResolvedCollisionProxies,
+  type ResolvedNavigationProxy,
+  type SurfaceFeedbackState,
+  type WalkableCorridorProxy
 } from './CampAndBenchProp';
 import assetSpec from './asset.json';
 import manifest from './manifest.json';

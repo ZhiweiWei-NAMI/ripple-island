@@ -1,48 +1,79 @@
 import * as THREE from 'three';
 import assetSpecJson from './asset.json';
 
-export type CampfireState = 'unlit' | 'ember' | 'lit';
-
-export type CampAndBenchVariant = 'combo' | 'bench-only' | 'campfire-only';
-
-export type CompassDirection8 = 'S' | 'SE' | 'E' | 'NE' | 'N' | 'NW' | 'W' | 'SW';
-
-export type CampAndBenchSocketName =
-  | 'ground'
-  | 'seatCenter'
-  | 'seatLeft'
-  | 'seatRight'
-  | 'paperPlane'
-  | 'fireCore'
-  | 'smokeTop';
+export type CampAndBenchState = 'lit' | 'ember';
+export type CampAndBenchClipName = 'lit' | 'ember' | 'ignite' | 'bank';
 
 export type CampAndBenchBoneName =
   | 'root_ground'
-  | 'bench_root'
-  | 'paper_plane'
-  | 'campfire_root'
+  | 'bench_frame'
+  | 'bench_cloth'
+  | 'bench_token'
+  | 'hearth_ring'
+  | 'ember_bed'
+  | 'fire_logs'
   | 'flame_outer'
-  | 'flame_core';
+  | 'flame_inner'
+  | 'flame_spark';
 
-export interface CampAndBenchBoneDef {
-  name: string;
-  parent: string | null;
-  position: [number, number, number];
+export type CampAndBenchSocketName =
+  | 'ground'
+  | 'benchSeat'
+  | 'paperPlaneAnchor'
+  | 'fireCore'
+  | 'emberCore'
+  | 'promptAnchor';
+
+export interface CylinderColliderProxy {
+  id: string;
+  x: number;
+  z: number;
+  r: number;
+  h: number;
 }
 
-export interface CampAndBenchSocketDef {
-  bone: CampAndBenchBoneName;
-  offset: [number, number, number];
-  purpose: string;
+export interface BoxColliderProxy {
+  id: string;
+  center: [number, number, number];
+  halfExtents: [number, number, number];
+  yawRad?: number;
+  passableOverhead: boolean;
+}
+
+export interface NavigationMarkerProxy {
+  id: string;
+  kind: 'rest';
+  at: [number, number];
+  reach: number;
+  label: string;
+}
+
+export interface WalkableCorridorProxy {
+  id: string;
+  passable: boolean;
+  widthMeters: number;
+  minClearanceY: number;
+  centerlineXZ: Array<[number, number]>;
+  polygonXZ: Array<[number, number]>;
+}
+
+export interface CampAndBenchStateConfig {
+  flameScale: [number, number, number];
+  flameOffsetY: number;
+  logSettleY: number;
+  emissiveHex: string;
+  emissiveIntensity: number;
+  glowMix: number;
+  lightRadiusMeters: number;
+  flickerAmp: number;
 }
 
 export interface CampAndBenchAssetSpec {
   schema: string;
   id: string;
   assetCode: string;
-  envCode: string;
+  slotCode: string;
   displayName: string;
-  island: string;
   category: string;
   coordinateSystem: {
     up: string;
@@ -51,63 +82,75 @@ export interface CampAndBenchAssetSpec {
     groundY: number;
     unit: string;
   };
-  defaults: {
-    variant: CampAndBenchVariant;
-    campState: CampfireState;
-    paperPlaneVisible: boolean;
-  };
   palette: Record<string, string>;
   proportions: {
     benchWidth: number;
     benchSeatHeight: number;
-    benchSeatDepth: number;
-    benchBackHeight: number;
-    benchBackReclineRad: number;
-    benchLegSpanX: number;
+    benchBackTopY: number;
+    benchCenterZ: number;
+    hearthCenterX: number;
+    hearthCenterZ: number;
+    hearthRingRadius: number;
+    litFlamePeakY: number;
     paperCutThickness: number;
-    paperPlaneLength: number;
-    paperPlaneSpan: number;
-    campfireOuterRadius: number;
-    campfireStoneHeight: number;
-    campfireFlameHeight: number;
   };
-  bones: CampAndBenchBoneDef[];
-  sockets: Record<CampAndBenchSocketName, CampAndBenchSocketDef>;
-  motion: {
-    flameFlickerHz: number;
-    flameSwayRad: number;
-    flameBreathAmp: number;
-    planeBreezeHz: number;
-    planeRockRad: number;
-    planeLiftAmp: number;
+  bones: Array<{
+    name: CampAndBenchBoneName;
+    parent: CampAndBenchBoneName | null;
+    position: [number, number, number];
+  }>;
+  sockets: Record<
+    CampAndBenchSocketName,
+    {
+      bone: CampAndBenchBoneName;
+      offset: [number, number, number];
+      purpose: string;
+    }
+  >;
+  states: Record<CampAndBenchState, CampAndBenchStateConfig>;
+  clips: {
+    lit: {
+      durationSec: number;
+      loop: boolean;
+      flameSwayRad: number;
+      flamePulseScale: number;
+      sparkBobY: number;
+      clothFlutterRad: number;
+    };
+    ember: {
+      durationSec: number;
+      loop: true;
+      coalBreathScale: number;
+      clothFlutterRad: number;
+    };
+    ignite: {
+      durationSec: number;
+      loop: false;
+      flarePeakScale: number;
+    };
+    bank: {
+      durationSec: number;
+      loop: boolean;
+    };
   };
-  navigation: {
-    benchBox: {
-      center: [number, number, number];
-      size: [number, number, number];
-    };
-    campfireCylinder: {
-      center: [number, number, number];
-      radius: number;
-      height: number;
-    };
+  collisionProxy: {
+    cylinders: CylinderColliderProxy[];
+    boxes: BoxColliderProxy[];
+  };
+  navigationProxy: {
+    agentRadiusMeters: number;
+    obstaclePolygonsXZ: Array<Array<[number, number]>>;
+    walkableCorridor: WalkableCorridorProxy;
+    sitApproachXZ: [number, number];
+    sitFacingYawRad: number;
+    interactionMarker: NavigationMarkerProxy;
   };
 }
 
-export type DeepPartial<T> = {
-  [K in keyof T]?: T[K] extends Array<infer U>
-    ? Array<DeepPartial<U>>
-    : T[K] extends ReadonlyArray<infer U>
-      ? ReadonlyArray<DeepPartial<U>>
-      : T[K] extends object
-        ? DeepPartial<T[K]>
-        : T[K];
-};
-
 export interface SurfaceFeedbackState {
-  /** Game-controlled warm-orange telegraph rim intensity in [0, 1]. Defaults to 0. */
+  /** Game-controlled warm-orange telegraph rim intensity in [0, 1]. Default 0. */
   telegraph?: number;
-  /** Game-controlled hit flash mix in [0, 1]. Defaults to 0. */
+  /** Game-controlled hit flash mix in [0, 1]. Default 0. */
   hitFlash?: number;
 }
 
@@ -116,142 +159,52 @@ export interface PropBudgetStats {
   bones: number;
   materials: number;
   meshes: number;
-  drawCalls: number;
 }
 
-export interface CampNavigationCollider {
-  readonly id: 'bench' | 'campfire';
-  readonly shape: 'obb' | 'cylinder';
-  readonly center: readonly [number, number, number];
-  readonly size?: readonly [number, number, number];
-  readonly radius?: number;
-  readonly height?: number;
-  readonly yawRad: number;
-  readonly blocksMovement: boolean;
+export interface ResolvedCollisionProxies {
+  cylinders: CylinderColliderProxy[];
+  boxes: BoxColliderProxy[];
 }
 
-export interface CampNavigationProxy {
-  readonly assetId: string;
-  readonly variant: CampAndBenchVariant;
-  readonly groundY: number;
-  readonly colliders: readonly CampNavigationCollider[];
+export interface ResolvedNavigationProxy {
+  state: CampAndBenchState;
+  passable: boolean;
+  footColliders: CylinderColliderProxy[];
+  walkableCorridor: WalkableCorridorProxy;
+  agentRadiusMeters: number;
+  obstaclePolygonsXZ: Array<Array<[number, number]>>;
+  sitApproachXZ: [number, number];
+  sitSeatWorld: [number, number, number];
+  sitFacingYawRad: number;
+  interactionMarker: NavigationMarkerProxy;
+  isPointBlocked: (x: number, z: number, agentRadius?: number) => boolean;
 }
 
-export const COMPASS_YAW_RAD: Record<CompassDirection8, number> = {
-  S: 0,
-  SE: Math.PI * 0.25,
-  E: Math.PI * 0.5,
-  NE: Math.PI * 0.75,
-  N: Math.PI,
-  NW: -Math.PI * 0.75,
-  W: -Math.PI * 0.5,
-  SW: -Math.PI * 0.25
-};
+interface PropUniforms {
+  uTelegraph: { value: number };
+  uHitFlash: { value: number };
+  uGlowMix: { value: number };
+  uFlicker: { value: number };
+  uTelegraphColor: { value: THREE.Color };
+  uHitFlashColor: { value: THREE.Color };
+  uEmberTint: { value: THREE.Color };
+}
+
+interface TaggedPart {
+  geom: THREE.BufferGeometry;
+  materialIndex: 0 | 1 | 2;
+}
 
 const DEFAULT_SPEC = assetSpecJson as unknown as CampAndBenchAssetSpec;
 
-interface SurfaceUniforms {
-  uTelegraph: { value: number };
-  uHitFlash: { value: number };
-  uTelegraphColor: { value: THREE.Color };
-  uHitFlashColor: { value: THREE.Color };
-}
-
-type GlowRole = 'static' | 'charcoal' | 'flameOuter' | 'flameCore' | 'flameEdge';
-
-function isPlainRecord(val: unknown): val is Record<string, unknown> {
-  return typeof val === 'object' && val !== null && !Array.isArray(val);
-}
-
-function isFiniteNum(v: unknown, fallback: number): number {
-  return typeof v === 'number' && Number.isFinite(v) ? v : fallback;
-}
-
-function deepMergeValue<T>(base: T, override: unknown): T {
-  if (override === undefined || override === null) {
-    if (Array.isArray(base)) {
-      return base.map((item) => deepMergeValue(item, undefined)) as unknown as T;
-    }
-    if (isPlainRecord(base)) {
-      const copy: Record<string, unknown> = {};
-      for (const k of Object.keys(base)) {
-        copy[k] = deepMergeValue(base[k], undefined);
-      }
-      return copy as T;
-    }
-    return base;
-  }
-
-  if (Array.isArray(base)) {
-    if (!Array.isArray(override)) {
-      return base.map((item) => deepMergeValue(item, undefined)) as unknown as T;
-    }
-    return base.map((baseElem, idx) =>
-      idx < override.length ? deepMergeValue(baseElem, override[idx]) : deepMergeValue(baseElem, undefined)
-    ) as unknown as T;
-  }
-
-  if (isPlainRecord(base)) {
-    if (!isPlainRecord(override)) {
-      return deepMergeValue(base, undefined);
-    }
-    const merged: Record<string, unknown> = {};
-    const keys = new Set([...Object.keys(base), ...Object.keys(override)]);
-    for (const k of keys) {
-      if (k in base) {
-        merged[k] = deepMergeValue(base[k], override[k]);
-      } else if (override[k] !== undefined) {
-        merged[k] = override[k];
-      }
-    }
-    return merged as T;
-  }
-
-  if (typeof base === 'number') {
-    return isFiniteNum(override, base) as unknown as T;
-  }
-  return (typeof override === typeof base ? override : base) as T;
-}
-
-function resolveCampAndBenchSpec(custom?: DeepPartial<CampAndBenchAssetSpec>): CampAndBenchAssetSpec {
-  const merged = deepMergeValue(DEFAULT_SPEC, custom);
-
-  const explicitBones = new Map<string, DeepPartial<CampAndBenchBoneDef>>();
-  if (custom?.bones) {
-    for (const b of custom.bones) {
-      if (b && typeof b.name === 'string') {
-        explicitBones.set(b.name, b);
-      }
-    }
-  }
-
-  merged.bones = DEFAULT_SPEC.bones.map((baseBone) => {
-    const ov = explicitBones.get(baseBone.name);
-    const pos: [number, number, number] = ov?.position
-      ? [
-          isFiniteNum(ov.position[0], baseBone.position[0]),
-          isFiniteNum(ov.position[1], baseBone.position[1]),
-          isFiniteNum(ov.position[2], baseBone.position[2])
-        ]
-      : [baseBone.position[0], baseBone.position[1], baseBone.position[2]];
-
-    return {
-      name: baseBone.name,
-      parent: ov && ov.parent !== undefined ? (ov.parent ?? null) : baseBone.parent,
-      position: pos
-    };
-  });
-
-  return merged;
-}
-
 function createPaperMaterial(
-  uniforms: SurfaceUniforms,
+  uniforms: PropUniforms,
   opts: {
     flatShading: boolean;
     roughness: number;
-    isCutEdge: boolean;
-    cacheKey: string;
+    emissiveHex?: string;
+    emissiveIntensity?: number;
+    isGlowChannel?: boolean;
   }
 ): THREE.MeshStandardMaterial {
   const mat = new THREE.MeshStandardMaterial({
@@ -259,63 +212,50 @@ function createPaperMaterial(
     vertexColors: true,
     flatShading: opts.flatShading,
     roughness: opts.roughness,
-    metalness: 0.02,
-    emissive: opts.isCutEdge ? new THREE.Color(0x241f1a) : new THREE.Color(0x000000),
-    emissiveIntensity: opts.isCutEdge ? 0.18 : 0.0
+    metalness: 0.04,
+    emissive: opts.emissiveHex ? new THREE.Color(opts.emissiveHex) : new THREE.Color(0x000000),
+    emissiveIntensity: opts.emissiveIntensity ?? 0.0
   });
 
-  const edgeBoost = opts.isCutEdge ? '1.0' : '0.0';
-  mat.userData.surfaceUniforms = uniforms;
-  mat.customProgramCacheKey = () => opts.cacheKey;
-
   mat.onBeforeCompile = (shader) => {
-    const u = (mat.userData.surfaceUniforms as SurfaceUniforms | undefined) ?? uniforms;
-    shader.uniforms.uTelegraph = u.uTelegraph;
-    shader.uniforms.uHitFlash = u.uHitFlash;
-    shader.uniforms.uTelegraphColor = u.uTelegraphColor;
-    shader.uniforms.uHitFlashColor = u.uHitFlashColor;
+    shader.uniforms.uTelegraph = uniforms.uTelegraph;
+    shader.uniforms.uHitFlash = uniforms.uHitFlash;
+    shader.uniforms.uGlowMix = uniforms.uGlowMix;
+    shader.uniforms.uFlicker = uniforms.uFlicker;
+    shader.uniforms.uTelegraphColor = uniforms.uTelegraphColor;
+    shader.uniforms.uHitFlashColor = uniforms.uHitFlashColor;
+    shader.uniforms.uEmberTint = uniforms.uEmberTint;
 
-    shader.vertexShader =
-      `attribute float aFeedbackMask;\nattribute float aSelfIllum;\nvarying float vFeedbackMask;\nvarying float vSelfIllum;\n` +
-      shader.vertexShader.replace(
-        '#include <begin_vertex>',
-        `#include <begin_vertex>\nvFeedbackMask = aFeedbackMask;\nvSelfIllum = aSelfIllum;`
-      );
+    shader.fragmentShader =
+      `
+      uniform float uTelegraph;
+      uniform float uHitFlash;
+      uniform float uGlowMix;
+      uniform float uFlicker;
+      uniform vec3 uTelegraphColor;
+      uniform vec3 uHitFlashColor;
+      uniform vec3 uEmberTint;
+      ` + shader.fragmentShader;
 
-    let frag =
-      `uniform float uTelegraph;\nuniform float uHitFlash;\nuniform vec3 uTelegraphColor;\nuniform vec3 uHitFlashColor;\nvarying float vFeedbackMask;\nvarying float vSelfIllum;\n` +
-      shader.fragmentShader;
+    const glowBlock = opts.isGlowChannel
+      ? `
+      float gMix = clamp(uGlowMix, 0.0, 1.0);
+      gl_FragColor.rgb = mix(uEmberTint, gl_FragColor.rgb, gMix);
+      gl_FragColor.rgb *= (0.72 + 0.34 * gMix + uFlicker);
+      `
+      : '';
 
-    if (frag.includes('#include <opaque_fragment>')) {
-      frag = frag.replace(
-        '#include <opaque_fragment>',
-        `
-        if (vFeedbackMask < 0.5) {
-          outgoingLight = diffuseColor.rgb;
-        } else if (vSelfIllum > 0.001) {
-          vec3 selfLit = diffuseColor.rgb * (1.08 + 0.32 * vSelfIllum);
-          outgoingLight = mix(outgoingLight, max(outgoingLight, selfLit), clamp(vSelfIllum, 0.0, 1.0));
-        }
-        #include <opaque_fragment>
-        `
-      );
-    }
-
-    shader.fragmentShader = frag.replace(
+    shader.fragmentShader = shader.fragmentShader.replace(
       '#include <dithering_fragment>',
       `
-      if (vFeedbackMask >= 0.5) {
-        if (uTelegraph > 0.001) {
-          vec3 viewDir = normalize(vViewPosition);
-          float ndv = clamp(abs(dot(normalize(normal), viewDir)), 0.0, 1.0);
-          float rim = pow(1.0 - ndv, 1.85);
-          float cutOutline = mix(rim, max(rim, 0.72), ${edgeBoost});
-          float wTel = clamp(uTelegraph, 0.0, 1.0);
-          gl_FragColor.rgb += uTelegraphColor * cutOutline * wTel * 1.45;
-        }
-        if (uHitFlash > 0.001) {
-          gl_FragColor.rgb = mix(gl_FragColor.rgb, uHitFlashColor, clamp(uHitFlash, 0.0, 1.0));
-        }
+      ${glowBlock}
+      if (uTelegraph > 0.001) {
+        vec3 viewDir = normalize(vViewPosition);
+        float rim = pow(1.0 - clamp(abs(dot(normalize(normal), viewDir)), 0.0, 1.0), 2.0);
+        gl_FragColor.rgb += uTelegraphColor * rim * clamp(uTelegraph, 0.0, 1.0) * 1.55;
+      }
+      if (uHitFlash > 0.001) {
+        gl_FragColor.rgb = mix(gl_FragColor.rgb, uHitFlashColor, clamp(uHitFlash, 0.0, 1.0));
       }
       #include <dithering_fragment>
       `
@@ -325,635 +265,248 @@ function createPaperMaterial(
   return mat;
 }
 
-interface RawPartData {
-  surfPos: number[];
-  surfCol: number[];
-  surfRole: GlowRole[];
-  edgePos: number[];
-  edgeCol: number[];
-  edgeRole: GlowRole[];
+function paintGeometry(
+  geom: THREE.BufferGeometry,
+  colorFn: (pos: THREE.Vector3, index: number) => THREE.Color
+): THREE.BufferGeometry {
+  const pos = geom.getAttribute('position');
+  const colors = new Float32Array(pos.count * 3);
+  const v = new THREE.Vector3();
+  for (let i = 0; i < pos.count; i++) {
+    v.fromBufferAttribute(pos, i);
+    const c = colorFn(v, i);
+    colors[i * 3] = c.r;
+    colors[i * 3 + 1] = c.g;
+    colors[i * 3 + 2] = c.b;
+  }
+  geom.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  return geom;
 }
 
-function createEmptyPart(): RawPartData {
-  return {
-    surfPos: [],
-    surfCol: [],
-    surfRole: [],
-    edgePos: [],
-    edgeCol: [],
-    edgeRole: []
-  };
+function ensureOutwardWinding(
+  nonIndexedGeom: THREE.BufferGeometry,
+  center: THREE.Vector3
+): THREE.BufferGeometry {
+  const pos = nonIndexedGeom.getAttribute('position') as THREE.BufferAttribute;
+  const a = new THREE.Vector3();
+  const b = new THREE.Vector3();
+  const c = new THREE.Vector3();
+  const ab = new THREE.Vector3();
+  const ac = new THREE.Vector3();
+  const cross = new THREE.Vector3();
+  const mid = new THREE.Vector3();
+
+  for (let i = 0; i < pos.count; i += 3) {
+    a.fromBufferAttribute(pos, i);
+    b.fromBufferAttribute(pos, i + 1);
+    c.fromBufferAttribute(pos, i + 2);
+    ab.subVectors(b, a);
+    ac.subVectors(c, a);
+    cross.crossVectors(ab, ac);
+    mid.copy(a).add(b).add(c).multiplyScalar(1 / 3).sub(center);
+    if (cross.dot(mid) < 0) {
+      pos.setXYZ(i + 1, c.x, c.y, c.z);
+      pos.setXYZ(i + 2, b.x, b.y, b.z);
+    }
+  }
+  pos.needsUpdate = true;
+  nonIndexedGeom.computeVertexNormals();
+  return nonIndexedGeom;
 }
 
-function pushOrientedTriTo(
-  posArr: number[],
-  colArr: number[],
-  roleArr: GlowRole[],
+function pushNonDegenerateTri(
+  out: number[],
   a: THREE.Vector3,
   b: THREE.Vector3,
-  c: THREE.Vector3,
-  col: THREE.Color,
-  expectedOutward: THREE.Vector3,
-  role: GlowRole = 'static'
+  c: THREE.Vector3
 ): void {
-  const abx = b.x - a.x;
-  const aby = b.y - a.y;
-  const abz = b.z - a.z;
-  const acx = c.x - a.x;
-  const acy = c.y - a.y;
-  const acz = c.z - a.z;
-  const nx = aby * acz - abz * acy;
-  const ny = abz * acx - abx * acz;
-  const nz = abx * acy - aby * acx;
-  const area2 = nx * nx + ny * ny + nz * nz;
-  if (area2 <= 1e-14) return;
+  const e1 = new THREE.Vector3().subVectors(b, a);
+  const e2 = new THREE.Vector3().subVectors(c, a);
+  if (e1.cross(e2).lengthSq() < 1e-11) return;
+  out.push(a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z);
+}
 
-  if (nx * expectedOutward.x + ny * expectedOutward.y + nz * expectedOutward.z >= 0) {
-    posArr.push(a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z);
-  } else {
-    posArr.push(a.x, a.y, a.z, c.x, c.y, c.z, b.x, b.y, b.z);
+/**
+ * Builds a convex 2D cardstock plate extruded across [-thickness/2, +thickness/2] along local Z:
+ * - Front & back faces use `faceMaterialIndex` (0 for opaque paper, 2 for luminous flame/ember)
+ * - Perimeter cut-edge thickness uses `materialIndex = 1` (#FAF6EE warm-white paper edge)
+ */
+function buildConvexCardPlate(
+  outlineCCW: Array<[number, number]>,
+  thickness: number,
+  faceColorFn: (pos: THREE.Vector3) => THREE.Color,
+  edgeColorHex: string,
+  transform?: THREE.Matrix4,
+  faceMaterialIndex: 0 | 2 = 0
+): TaggedPart[] {
+  const k = outlineCCW.length;
+  const hz = thickness * 0.5;
+  const frontPts = outlineCCW.map(([x, y]) => new THREE.Vector3(x, y, hz));
+  const backPts = outlineCCW.map(([x, y]) => new THREE.Vector3(x, y, -hz));
+
+  let cx = 0;
+  let cy = 0;
+  for (const [x, y] of outlineCCW) {
+    cx += x;
+    cy += y;
   }
-  for (let k = 0; k < 3; k++) {
-    colArr.push(col.r, col.g, col.b);
-    roleArr.push(role);
+  const center = new THREE.Vector3(cx / k, cy / k, 0);
+
+  if (transform) {
+    for (const p of frontPts) p.applyMatrix4(transform);
+    for (const p of backPts) p.applyMatrix4(transform);
+    center.applyMatrix4(transform);
   }
-}
 
-function pushOrientedQuadTo(
-  posArr: number[],
-  colArr: number[],
-  roleArr: GlowRole[],
-  a: THREE.Vector3,
-  b: THREE.Vector3,
-  c: THREE.Vector3,
-  d: THREE.Vector3,
-  col: THREE.Color,
-  expectedOutward: THREE.Vector3,
-  role: GlowRole = 'static'
-): void {
-  pushOrientedTriTo(posArr, colArr, roleArr, a, b, c, col, expectedOutward, role);
-  pushOrientedTriTo(posArr, colArr, roleArr, a, c, d, col, expectedOutward, role);
-}
-
-interface DynamicGeometryBinding {
-  geom: THREE.BufferGeometry;
-  baseColors: Float32Array;
-  roles: GlowRole[];
-}
-
-function mergeTwoGroupGeometries(
-  parts: RawPartData[],
-  feedbackMask = 1.0
-): DynamicGeometryBinding {
-  const surfPos: number[] = [];
-  const surfCol: number[] = [];
-  const surfRole: GlowRole[] = [];
+  const capPos: number[] = [];
   const edgePos: number[] = [];
-  const edgeCol: number[] = [];
-  const edgeRole: GlowRole[] = [];
 
-  for (const p of parts) {
-    for (let i = 0; i < p.surfPos.length; i++) surfPos.push(p.surfPos[i]);
-    for (let i = 0; i < p.surfCol.length; i++) surfCol.push(p.surfCol[i]);
-    for (let i = 0; i < p.surfRole.length; i++) surfRole.push(p.surfRole[i]);
-
-    for (let i = 0; i < p.edgePos.length; i++) edgePos.push(p.edgePos[i]);
-    for (let i = 0; i < p.edgeCol.length; i++) edgeCol.push(p.edgeCol[i]);
-    for (let i = 0; i < p.edgeRole.length; i++) edgeRole.push(p.edgeRole[i]);
+  for (let i = 1; i < k - 1; i++) {
+    pushNonDegenerateTri(capPos, frontPts[0], frontPts[i], frontPts[i + 1]);
+    pushNonDegenerateTri(capPos, backPts[0], backPts[i + 1], backPts[i]);
   }
 
-  const totalVerts = (surfPos.length + edgePos.length) / 3;
-  const posBuf = new Float32Array(surfPos.length + edgePos.length);
-  posBuf.set(surfPos, 0);
-  posBuf.set(edgePos, surfPos.length);
+  for (let i = 0; i < k; i++) {
+    const j = (i + 1) % k;
+    pushNonDegenerateTri(edgePos, frontPts[i], backPts[i], backPts[j]);
+    pushNonDegenerateTri(edgePos, frontPts[i], backPts[j], frontPts[j]);
+  }
 
-  const colBuf = new Float32Array(surfCol.length + edgeCol.length);
-  colBuf.set(surfCol, 0);
-  colBuf.set(edgeCol, surfCol.length);
-
-  const baseColors = new Float32Array(colBuf);
-  const roles: GlowRole[] = [...surfRole, ...edgeRole];
-
-  const fbBuf = new Float32Array(totalVerts);
-  fbBuf.fill(feedbackMask);
-
-  const illumBuf = new Float32Array(totalVerts);
-  illumBuf.fill(0);
-
-  const geom = new THREE.BufferGeometry();
-  geom.setAttribute('position', new THREE.BufferAttribute(posBuf, 3));
-  geom.setAttribute('color', new THREE.BufferAttribute(colBuf, 3));
-  geom.setAttribute('aFeedbackMask', new THREE.BufferAttribute(fbBuf, 1));
-  geom.setAttribute('aSelfIllum', new THREE.BufferAttribute(illumBuf, 1));
-
-  geom.clearGroups();
+  const parts: TaggedPart[] = [];
+  if (capPos.length > 0) {
+    const capGeom = new THREE.BufferGeometry();
+    capGeom.setAttribute('position', new THREE.Float32BufferAttribute(capPos, 3));
+    ensureOutwardWinding(capGeom, center);
+    paintGeometry(capGeom, (p) => faceColorFn(p));
+    parts.push({ geom: capGeom, materialIndex: faceMaterialIndex });
+  }
   if (edgePos.length > 0) {
-    geom.addGroup(0, surfPos.length / 3, 0);
-    geom.addGroup(surfPos.length / 3, edgePos.length / 3, 1);
-  } else {
-    geom.addGroup(0, surfPos.length / 3, 0);
+    const edgeCol = new THREE.Color(edgeColorHex);
+    const edgeGeom = new THREE.BufferGeometry();
+    edgeGeom.setAttribute('position', new THREE.Float32BufferAttribute(edgePos, 3));
+    ensureOutwardWinding(edgeGeom, center);
+    paintGeometry(edgeGeom, () => edgeCol);
+    parts.push({ geom: edgeGeom, materialIndex: 1 });
   }
-
-  geom.computeVertexNormals();
-  geom.computeBoundingBox();
-  geom.computeBoundingSphere();
-
-  return { geom, baseColors, roles };
-}
-
-function addCardstockBox(
-  dst: RawPartData,
-  size: [number, number, number],
-  matrix: THREE.Matrix4,
-  opts: {
-    colTop: THREE.Color;
-    colSide: THREE.Color;
-    colBottom: THREE.Color;
-    colEdge: THREE.Color;
-    cutFaces: Array<'+x' | '-x' | '+y' | '-y' | '+z' | '-z'>;
-    clampBottomY0?: boolean;
-  }
-): void {
-  const [sx, sy, sz] = size;
-  const hx = sx * 0.5;
-  const hy = sy * 0.5;
-  const hz = sz * 0.5;
-
-  const corners = [
-    new THREE.Vector3(-hx, -hy, -hz),
-    new THREE.Vector3(hx, -hy, -hz),
-    new THREE.Vector3(hx, -hy, hz),
-    new THREE.Vector3(-hx, -hy, hz),
-    new THREE.Vector3(-hx, hy, -hz),
-    new THREE.Vector3(hx, hy, -hz),
-    new THREE.Vector3(hx, hy, hz),
-    new THREE.Vector3(-hx, hy, hz)
-  ].map((p) => {
-    p.applyMatrix4(matrix);
-    if (opts.clampBottomY0 && p.y < 0) {
-      p.y = 0;
-    }
-    return p;
-  });
-
-  if (opts.clampBottomY0) {
-    for (let i = 0; i < 4; i++) {
-      corners[i].y = 0;
-    }
-  }
-
-  const center = new THREE.Vector3();
-  for (const c of corners) center.add(c);
-  center.multiplyScalar(1 / 8);
-
-  const cutSet = new Set(opts.cutFaces);
-  const faces: Array<{
-    tag: '+x' | '-x' | '+y' | '-y' | '+z' | '-z';
-    idx: [number, number, number, number];
-    baseCol: THREE.Color;
-  }> = [
-    { tag: '+y', idx: [4, 7, 6, 5], baseCol: opts.colTop },
-    { tag: '-y', idx: [0, 1, 2, 3], baseCol: opts.colBottom },
-    { tag: '+z', idx: [3, 2, 6, 7], baseCol: opts.colSide },
-    { tag: '-z', idx: [1, 0, 4, 5], baseCol: opts.colSide },
-    { tag: '+x', idx: [2, 1, 5, 6], baseCol: opts.colSide },
-    { tag: '-x', idx: [0, 3, 7, 4], baseCol: opts.colSide }
-  ];
-
-  for (const f of faces) {
-    const a = corners[f.idx[0]];
-    const b = corners[f.idx[1]];
-    const c = corners[f.idx[2]];
-    const d = corners[f.idx[3]];
-    const fCenter = new THREE.Vector3().add(a).add(b).add(c).add(d).multiplyScalar(0.25);
-    const outDir = fCenter.sub(center);
-    if (outDir.lengthSq() < 1e-12) outDir.set(0, 1, 0);
-
-    if (cutSet.has(f.tag)) {
-      pushOrientedQuadTo(dst.edgePos, dst.edgeCol, dst.edgeRole, a, b, c, d, opts.colEdge, outDir, 'static');
-    } else {
-      pushOrientedQuadTo(dst.surfPos, dst.surfCol, dst.surfRole, a, b, c, d, f.baseCol, outDir, 'static');
-    }
-  }
+  return parts;
 }
 
 /**
- * Sea-View Origami Timber Bench (148 triangles, closed watertight manifold, y = 0 grounded):
- * - 2 warm timber seat slats with #FAF6EE warm paper-white cut edges
- * - Slightly reclined dual-rail backrest with mortise-and-tenon protruding pegs
- * - Splayed front/rear timber legs, mortised seat bearers with proud tenons, triangular braces & tie stretcher
+ * Builds an N-sided upright frustum from y0 to y1 around (0, y, 0), optionally omitting
+ * hidden caps (e.g. bottom cap resting on ground y=0) and optionally adding a #FAF6EE top cut-bevel lip.
  */
-function buildSeaViewBenchPart(spec: CampAndBenchAssetSpec): RawPartData {
-  const part = createEmptyPart();
-  const p = spec.palette;
-  const prop = spec.proportions;
+function buildTaperedPrismParts(opts: {
+  sides: number;
+  rxBottom: number;
+  rzBottom: number;
+  rxTop: number;
+  rzTop: number;
+  y0: number;
+  y1: number;
+  yawOffset?: number;
+  includeBottomCap?: boolean;
+  includeTopCap?: boolean;
+  cutLipHeight?: number;
+  edgeColorHex: string;
+  faceMaterialIndex?: 0 | 2;
+  sideColorFn: (pos: THREE.Vector3) => THREE.Color;
+  topColorFn?: (pos: THREE.Vector3) => THREE.Color;
+  transform?: THREE.Matrix4;
+}): TaggedPart[] {
+  const n = opts.sides;
+  const yaw = opts.yawOffset ?? Math.PI / n;
+  const lipH = opts.cutLipHeight ?? 0;
+  const yMid = lipH > 0 ? opts.y1 - lipH : opts.y1;
+  const tMid = opts.y1 > opts.y0 ? (yMid - opts.y0) / (opts.y1 - opts.y0) : 1;
+  const rxMid = THREE.MathUtils.lerp(opts.rxBottom, opts.rxTop, tMid) + (lipH > 0 ? 0.008 : 0);
+  const rzMid = THREE.MathUtils.lerp(opts.rzBottom, opts.rzTop, tMid) + (lipH > 0 ? 0.008 : 0);
 
-  const colTop = new THREE.Color(p.woodWarmTop);
-  const colMid = new THREE.Color(p.woodWarmMid);
-  const colShade = new THREE.Color(p.woodDeepShadow);
-  const colTenon = new THREE.Color(p.woodTenonEnd);
-  const colEdge = new THREE.Color(p.paperWhiteEdge);
-
-  const seatY = prop.benchSeatHeight;
-  const legX = prop.benchLegSpanX * 0.5;
-  const recline = prop.benchBackReclineRad;
-
-  const m = new THREE.Matrix4();
-  const q = new THREE.Quaternion();
-  const e = new THREE.Euler();
-  const pos = new THREE.Vector3();
-  const scl = new THREE.Vector3(1, 1, 1);
-
-  const place = (x: number, y: number, z: number, rx = 0, ry = 0, rz = 0): THREE.Matrix4 => {
-    pos.set(x, y, z);
-    e.set(rx, ry, rz, 'YXZ');
-    q.setFromEuler(e);
-    return m.compose(pos, q, scl).clone();
-  };
-
-  // 1. Two warm timber seat slats with crisp #FAF6EE die-cut long & end edges (2 x 12 = 24 tris)
-  const slatDepth = prop.benchSeatDepth * 0.44;
-  addCardstockBox(part, [prop.benchWidth, 0.028, slatDepth], place(0, seatY, 0.105), {
-    colTop,
-    colSide: colMid,
-    colBottom: colShade,
-    colEdge,
-    cutFaces: ['+z', '+x', '-x']
-  });
-  addCardstockBox(part, [prop.benchWidth, 0.028, slatDepth], place(0, seatY, -0.095), {
-    colTop,
-    colSide: colMid,
-    colBottom: colShade,
-    colEdge,
-    cutFaces: ['-z', '+x', '-x']
-  });
-
-  // 2. Reclined dual-rail backrest slats with #FAF6EE paper-white cut edges (2 x 12 = 24 tris)
-  const railHeights = [seatY + 0.19, prop.benchBackHeight - 0.055];
-  for (const ry of railHeights) {
-    const dy = ry - seatY;
-    const rz = -0.175 - Math.sin(recline) * dy;
-    addCardstockBox(part, [prop.benchWidth * 0.96, 0.072, 0.024], place(0, ry, rz, -recline, 0, 0), {
-      colTop,
-      colSide: colTop,
-      colBottom: colMid,
-      colEdge,
-      cutFaces: ['+y', '-y', '+x', '-x']
+  const ring = (rx: number, rz: number, y: number): THREE.Vector3[] =>
+    Array.from({ length: n }, (_, i) => {
+      const a = yaw + (i * Math.PI * 2) / n;
+      const p = new THREE.Vector3(Math.cos(a) * rx, y, Math.sin(a) * rz);
+      if (opts.transform) p.applyMatrix4(opts.transform);
+      return p;
     });
-  }
 
-  // 3. Left & right trestle frames: rear leg/upright (12), front leg (12), tenon bearer (12), triangular brace (8) -> 2 x 44 = 88 tris
-  for (const side of [-1, 1]) {
-    const lx = side * legX;
+  const bot = ring(opts.rxBottom, opts.rzBottom, opts.y0);
+  const mid = ring(rxMid, rzMid, yMid);
+  const top = ring(opts.rxTop, opts.rzTop, opts.y1);
+  const center = new THREE.Vector3(0, (opts.y0 + opts.y1) * 0.5, 0);
+  if (opts.transform) center.applyMatrix4(opts.transform);
 
-    const rearMidY = prop.benchBackHeight * 0.5;
-    addCardstockBox(
-      part,
-      [0.056, prop.benchBackHeight, 0.056],
-      place(lx, rearMidY, -0.195 - Math.sin(recline * 0.55) * (rearMidY - seatY), -recline * 0.55, 0, -side * 0.045),
-      {
-        colTop: colTenon,
-        colSide: colMid,
-        colBottom: colShade,
-        colEdge,
-        cutFaces: ['+y'],
-        clampBottomY0: true
-      }
-    );
+  const sidePos: number[] = [];
+  const topPos: number[] = [];
+  const lipPos: number[] = [];
 
-    addCardstockBox(
-      part,
-      [0.056, seatY, 0.056],
-      place(lx, seatY * 0.5, 0.155, 0.14, 0, -side * 0.05),
-      {
-        colTop: colMid,
-        colSide: colMid,
-        colBottom: colShade,
-        colEdge,
-        cutFaces: [],
-        clampBottomY0: true
-      }
-    );
-
-    addCardstockBox(
-      part,
-      [0.074, 0.052, prop.benchSeatDepth + 0.11],
-      place(lx, seatY - 0.036, -0.015),
-      {
-        colTop: colTenon,
-        colSide: colMid,
-        colBottom: colShade,
-        colEdge,
-        cutFaces: ['+z', '-z']
-      }
-    );
-
-    // Closed triangular-prism diagonal timber strut (8 tris)
-    const hw = 0.02;
-    const fTop = new THREE.Vector3(lx - hw, 0.27, 0.13);
-    const fTopR = new THREE.Vector3(lx + hw, 0.27, 0.13);
-    const fBot = new THREE.Vector3(lx, 0.22, 0.14);
-    const bTop = new THREE.Vector3(lx - hw, 0.16, -0.18);
-    const bTopR = new THREE.Vector3(lx + hw, 0.16, -0.18);
-    const bBot = new THREE.Vector3(lx, 0.11, -0.17);
-
-    pushOrientedQuadTo(part.surfPos, part.surfCol, part.surfRole, fTop, fTopR, bTopR, bTop, colTenon, new THREE.Vector3(0, 1, 0));
-    pushOrientedQuadTo(part.surfPos, part.surfCol, part.surfRole, fBot, fTop, bTop, bBot, colShade, new THREE.Vector3(-1, -0.4, 0));
-    pushOrientedQuadTo(part.surfPos, part.surfCol, part.surfRole, fTopR, fBot, bBot, bTopR, colShade, new THREE.Vector3(1, -0.4, 0));
-    pushOrientedTriTo(part.surfPos, part.surfCol, part.surfRole, fTop, fBot, fTopR, colMid, new THREE.Vector3(0, 0, 1));
-    pushOrientedTriTo(part.surfPos, part.surfCol, part.surfRole, bTop, bTopR, bBot, colMid, new THREE.Vector3(0, 0, -1));
-  }
-
-  // 4. Long lower mortise-and-tenon tie stretcher protruding proud past both leg frames (12 tris)
-  addCardstockBox(
-    part,
-    [prop.benchLegSpanX + 0.18, 0.046, 0.05],
-    place(0, 0.155, -0.03),
-    {
-      colTop: colTenon,
-      colSide: colMid,
-      colBottom: colShade,
-      colEdge,
-      cutFaces: ['+x', '-x']
+  for (let i = 0; i < n; i++) {
+    const j = (i + 1) % n;
+    pushNonDegenerateTri(sidePos, bot[i], mid[i], mid[j]);
+    pushNonDegenerateTri(sidePos, bot[i], mid[j], bot[j]);
+    if (lipH > 0) {
+      pushNonDegenerateTri(lipPos, mid[i], top[i], top[j]);
+      pushNonDegenerateTri(lipPos, mid[i], top[j], mid[j]);
     }
-  );
-
-  return part;
-}
-
-/**
- * Reusable folded white origami paper dart airplane (18 triangles) on the `paperPlane` socket.
- */
-function buildPaperPlanePart(spec: CampAndBenchAssetSpec): RawPartData {
-  const part = createEmptyPart();
-  const p = spec.palette;
-  const prop = spec.proportions;
-
-  const colWing = new THREE.Color(p.paperPlaneTop);
-  const colFold = new THREE.Color(p.paperPlaneFoldShade);
-  const colEdge = new THREE.Color(p.paperWhiteEdge);
-
-  const len = prop.paperPlaneLength;
-  const halfSpan = prop.paperPlaneSpan * 0.5;
-  const thick = prop.paperCutThickness * 0.65;
-
-  const noseT = new THREE.Vector3(0, 0.016 + thick, len * 0.55);
-  const noseB = new THREE.Vector3(0, 0.016, len * 0.55);
-  const noseKeel = new THREE.Vector3(0, 0.004, len * 0.44);
-
-  const creaseLT = new THREE.Vector3(-0.011, 0.02 + thick, -len * 0.45);
-  const creaseRT = new THREE.Vector3(0.011, 0.02 + thick, -len * 0.45);
-  const creaseLB = new THREE.Vector3(-0.011, 0.02, -len * 0.45);
-  const creaseRB = new THREE.Vector3(0.011, 0.02, -len * 0.45);
-  const tailKeel = new THREE.Vector3(0, 0.002, -len * 0.42);
-
-  const wingLT = new THREE.Vector3(-halfSpan, 0.036 + thick, -len * 0.48);
-  const wingLB = new THREE.Vector3(-halfSpan, 0.036, -len * 0.48);
-  const wingRT = new THREE.Vector3(halfSpan, 0.036 + thick, -len * 0.48);
-  const wingRB = new THREE.Vector3(halfSpan, 0.036, -len * 0.48);
-
-  const upL = new THREE.Vector3(-0.22, 1, 0.05).normalize();
-  const upR = new THREE.Vector3(0.22, 1, 0.05).normalize();
-
-  pushOrientedTriTo(part.surfPos, part.surfCol, part.surfRole, noseT, creaseLT, wingLT, colWing, upL);
-  pushOrientedTriTo(part.surfPos, part.surfCol, part.surfRole, noseB, wingLB, creaseLB, colFold, upL.clone().negate());
-
-  pushOrientedTriTo(part.surfPos, part.surfCol, part.surfRole, noseT, wingRT, creaseRT, colWing, upR);
-  pushOrientedTriTo(part.surfPos, part.surfCol, part.surfRole, noseB, creaseRB, wingRB, colFold, upR.clone().negate());
-
-  pushOrientedQuadTo(
-    part.surfPos,
-    part.surfCol,
-    part.surfRole,
-    noseB,
-    noseKeel,
-    tailKeel,
-    creaseLB,
-    colFold,
-    new THREE.Vector3(-1, -0.2, 0)
-  );
-  pushOrientedQuadTo(
-    part.surfPos,
-    part.surfCol,
-    part.surfRole,
-    noseB,
-    creaseRB,
-    tailKeel,
-    noseKeel,
-    colFold,
-    new THREE.Vector3(1, -0.2, 0)
-  );
-  pushOrientedTriTo(part.surfPos, part.surfCol, part.surfRole, noseT, creaseRT, creaseLT, colFold, new THREE.Vector3(0, 1, 0));
-
-  pushOrientedQuadTo(part.edgePos, part.edgeCol, part.edgeRole, noseT, wingLT, wingLB, noseB, colEdge, new THREE.Vector3(-1, 0, 0.5));
-  pushOrientedQuadTo(part.edgePos, part.edgeCol, part.edgeRole, noseT, noseB, wingRB, wingRT, colEdge, new THREE.Vector3(1, 0, 0.5));
-  pushOrientedQuadTo(part.edgePos, part.edgeCol, part.edgeRole, wingLT, creaseLT, creaseLB, wingLB, colEdge, new THREE.Vector3(0, 0, -1));
-  pushOrientedQuadTo(part.edgePos, part.edgeCol, part.edgeRole, creaseRT, wingRT, wingRB, creaseRB, colEdge, new THREE.Vector3(0, 0, -1));
-  pushOrientedTriTo(part.edgePos, part.edgeCol, part.edgeRole, creaseLB, tailKeel, creaseRB, colEdge, new THREE.Vector3(0, 0, -1));
-
-  return part;
-}
-
-/**
- * Stone-Ring Campfire Base (82 triangles, closed watertight manifold, y = 0 grounded):
- * - 6 chunky polyhedral grey-purple / warm-brown hearth boulders
- * - Faceted charcoal & glowing ember mound (`GlowRole = 'charcoal'`)
- * - 3 crossed split firewood wedge logs with bark, cleaved heartwood, and #FAF6EE end-grain cut edges
- */
-function buildCampfireBasePart(spec: CampAndBenchAssetSpec): RawPartData {
-  const part = createEmptyPart();
-  const p = spec.palette;
-  const prop = spec.proportions;
-
-  const colStonePTop = new THREE.Color(p.stonePurpleTop);
-  const colStonePShade = new THREE.Color(p.stonePurpleShadow);
-  const colStoneWTop = new THREE.Color(p.stoneWarmTop);
-  const colStoneWShade = new THREE.Color(p.stoneWarmShadow);
-  const colAsh = new THREE.Color(p.ashUnlit);
-  const colBark = new THREE.Color(p.logBarkDark);
-  const colHeart = new THREE.Color(p.logSplitHeart);
-  const colEdge = new THREE.Color(p.paperWhiteEdge);
-
-  // 1. 6 Chunky chiseled low-poly hearth boulders (6 x 8 = 48 tris, flat base on y = 0)
-  const stoneCount = 6;
-  const ringR = prop.campfireOuterRadius * 0.87;
-  for (let i = 0; i < stoneCount; i++) {
-    const a = (i / stoneCount) * Math.PI * 2 + 0.24;
-    const isWarm = i % 2 === 1;
-    const cTop = isWarm ? colStoneWTop : colStonePTop;
-    const cSide = isWarm ? colStoneWShade : colStonePShade;
-
-    const radJitter = ringR * (i % 2 === 0 ? 1.02 : 0.96);
-    const h = prop.campfireStoneHeight * (0.86 + 0.2 * ((i * 19) % 3) * 0.5);
-    const wTan = 0.146;
-    const wRad = 0.092;
-
-    const cx = Math.cos(a) * radJitter;
-    const cz = Math.sin(a) * radJitter;
-    const rDir = new THREE.Vector3(Math.cos(a), 0, Math.sin(a));
-    const tDir = new THREE.Vector3(-Math.sin(a), 0, Math.cos(a));
-
-    const mkPt = (dr: number, dt: number, py: number): THREE.Vector3 =>
-      new THREE.Vector3(cx, py, cz).addScaledVector(rDir, dr).addScaledVector(tDir, dt);
-
-    const b0 = mkPt(-wRad, -wTan, 0);
-    const b1 = mkPt(wRad, -wTan * 0.84, 0);
-    const b2 = mkPt(wRad, wTan * 0.84, 0);
-    const b3 = mkPt(-wRad, wTan, 0);
-    const r0 = mkPt(-wRad * 0.12, -wTan * 0.5, h);
-    const r1 = mkPt(wRad * 0.08, wTan * 0.5, h * 0.92);
-
-    pushOrientedQuadTo(part.surfPos, part.surfCol, part.surfRole, b0, b1, b2, b3, cSide, new THREE.Vector3(0, -1, 0));
-    pushOrientedQuadTo(part.surfPos, part.surfCol, part.surfRole, b3, r1, r0, b0, cTop, rDir.clone().negate().add(new THREE.Vector3(0, 0.7, 0)));
-    pushOrientedQuadTo(part.surfPos, part.surfCol, part.surfRole, b1, b2, r1, r0, cSide, rDir.clone().add(new THREE.Vector3(0, 0.6, 0)));
-    pushOrientedTriTo(part.surfPos, part.surfCol, part.surfRole, b0, r0, b1, cTop, tDir.clone().negate().add(new THREE.Vector3(0, 0.4, 0)));
-    pushOrientedTriTo(part.surfPos, part.surfCol, part.surfRole, b2, b3, r1, cSide, tDir.clone().add(new THREE.Vector3(0, 0.4, 0)));
   }
 
-  // 2. Closed 5-sided charcoal & ember mound (10 tris, GlowRole = 'charcoal')
-  const bedSegs = 5;
-  const bedR = ringR * 0.76;
-  const bedApex = new THREE.Vector3(0, 0.072, 0);
-  const bedBaseCenter = new THREE.Vector3(0, 0.001, 0);
-  const bedRing: THREE.Vector3[] = [];
-  for (let i = 0; i < bedSegs; i++) {
-    const a = (i / bedSegs) * Math.PI * 2 + 0.35;
-    bedRing.push(new THREE.Vector3(Math.cos(a) * bedR, 0.002, Math.sin(a) * bedR));
+  const capRing = lipH > 0 ? top : mid;
+  if (opts.includeTopCap !== false) {
+    for (let i = 1; i < n - 1; i++) {
+      pushNonDegenerateTri(topPos, capRing[0], capRing[i + 1], capRing[i]);
+    }
   }
-  for (let i = 0; i < bedSegs; i++) {
-    const ni = (i + 1) % bedSegs;
-    pushOrientedTriTo(
-      part.surfPos,
-      part.surfCol,
-      part.surfRole,
-      bedApex,
-      bedRing[i],
-      bedRing[ni],
-      colAsh,
-      new THREE.Vector3(0, 1, 0),
-      'charcoal'
-    );
-    pushOrientedTriTo(
-      part.surfPos,
-      part.surfCol,
-      part.surfRole,
-      bedBaseCenter,
-      bedRing[ni],
-      bedRing[i],
-      colAsh,
-      new THREE.Vector3(0, -1, 0),
-      'charcoal'
-    );
+  if (opts.includeBottomCap) {
+    for (let i = 1; i < n - 1; i++) {
+      pushNonDegenerateTri(sidePos, bot[0], bot[i], bot[i + 1]);
+    }
   }
 
-  // 3. 3 Crossed split firewood logs (3 x 8 = 24 tris)
-  const logAngles = [0.2, 2.25, 4.32];
-  for (let i = 0; i < 3; i++) {
-    const yaw = logAngles[i];
-    const dir = new THREE.Vector3(Math.cos(yaw), 0.36, Math.sin(yaw)).normalize();
-    const side = new THREE.Vector3(-Math.sin(yaw), 0, Math.cos(yaw));
-    const up = new THREE.Vector3().crossVectors(side, dir).normalize();
-
-    const pStart = new THREE.Vector3().addScaledVector(dir, -0.21).setY(0.032);
-    const pEnd = new THREE.Vector3().addScaledVector(dir, 0.16).setY(0.175 + i * 0.014);
-
-    const rLog = 0.042;
-    const s0 = pStart.clone().addScaledVector(up, -rLog * 0.7);
-    const s1 = pStart.clone().addScaledVector(side, -rLog).addScaledVector(up, rLog * 0.55);
-    const s2 = pStart.clone().addScaledVector(side, rLog).addScaledVector(up, rLog * 0.55);
-
-    const e0 = pEnd.clone().addScaledVector(up, -rLog * 0.65);
-    const e1 = pEnd.clone().addScaledVector(side, -rLog * 0.92).addScaledVector(up, rLog * 0.5);
-    const e2 = pEnd.clone().addScaledVector(side, rLog * 0.92).addScaledVector(up, rLog * 0.5);
-
-    pushOrientedQuadTo(part.surfPos, part.surfCol, part.surfRole, s1, s2, e2, e1, colHeart, up);
-    pushOrientedQuadTo(part.surfPos, part.surfCol, part.surfRole, s0, s1, e1, e0, colBark, side.clone().negate().addScaledVector(up, -0.5));
-    pushOrientedQuadTo(part.surfPos, part.surfCol, part.surfRole, s2, s0, e0, e2, colBark, side.clone().addScaledVector(up, -0.5));
-    pushOrientedTriTo(part.edgePos, part.edgeCol, part.edgeRole, s0, s2, s1, colEdge, dir.clone().negate());
-    pushOrientedTriTo(part.edgePos, part.edgeCol, part.edgeRole, e0, e1, e2, colEdge, dir);
+  const matIdx = opts.faceMaterialIndex ?? 0;
+  const parts: TaggedPart[] = [];
+  if (sidePos.length > 0) {
+    const sg = new THREE.BufferGeometry();
+    sg.setAttribute('position', new THREE.Float32BufferAttribute(sidePos, 3));
+    ensureOutwardWinding(sg, center);
+    paintGeometry(sg, (p) => opts.sideColorFn(p));
+    parts.push({ geom: sg, materialIndex: matIdx });
   }
-
-  return part;
+  if (topPos.length > 0) {
+    const tg = new THREE.BufferGeometry();
+    tg.setAttribute('position', new THREE.Float32BufferAttribute(topPos, 3));
+    ensureOutwardWinding(tg, center);
+    const fn = opts.topColorFn ?? opts.sideColorFn;
+    paintGeometry(tg, (p) => fn(p));
+    parts.push({ geom: tg, materialIndex: matIdx });
+  }
+  if (lipPos.length > 0) {
+    const ec = new THREE.Color(opts.edgeColorHex);
+    const lg = new THREE.BufferGeometry();
+    lg.setAttribute('position', new THREE.Float32BufferAttribute(lipPos, 3));
+    ensureOutwardWinding(lg, center);
+    paintGeometry(lg, () => ec);
+    parts.push({ geom: lg, materialIndex: 1 });
+  }
+  return parts;
 }
 
-/**
- * Closed 3D folded origami flame pyramid blade (6 triangles: 4 creased flame facets + 2 #FAF6EE cut-edge facets,
- * or 6 pure flame facets when withEdgeFin = false).
- */
-function appendOrigamiFlameBlade(
-  dst: RawPartData,
-  yawRad: number,
-  tiltOutRad: number,
-  radialOffset: number,
-  height: number,
-  halfWidth: number,
-  colOuter: THREE.Color,
-  colInner: THREE.Color,
-  colEdge: THREE.Color,
-  role: GlowRole,
-  withCutEdgeRim: boolean
-): void {
-  const rDir = new THREE.Vector3(Math.cos(yawRad), 0, Math.sin(yawRad));
-  const tDir = new THREE.Vector3(-Math.sin(yawRad), 0, Math.cos(yawRad));
-  const axis = new THREE.Vector3(
-    Math.cos(yawRad) * Math.sin(tiltOutRad),
-    Math.cos(tiltOutRad),
-    Math.sin(yawRad) * Math.sin(tiltOutRad)
-  ).normalize();
+function rotateXZ(x: number, z: number, yawRad: number): [number, number] {
+  const c = Math.cos(yawRad);
+  const s = Math.sin(yawRad);
+  return [x * c + z * s, -x * s + z * c];
+}
 
-  const root = rDir.clone().multiplyScalar(radialOffset);
-  const waist = root.clone().addScaledVector(axis, height * 0.36);
-  const tip = root.clone().addScaledVector(axis, height);
-
-  // 4-point diamond waist + root + tip = 8-tri closed octahedron, or 3-point creased triangular spire + root = 6 tris!
-  const wOut = waist.clone().addScaledVector(rDir, 0.032);
-  const wL = waist.clone().addScaledVector(tDir, -halfWidth).addScaledVector(rDir, -0.012);
-  const wR = waist.clone().addScaledVector(tDir, halfWidth).addScaledVector(rDir, -0.012);
-
-  // Upper 3 spire faces + lower 3 base faces = 6 watertight triangles per origami flame tongue!
-  pushOrientedTriTo(dst.surfPos, dst.surfCol, dst.surfRole, wL, wOut, tip, colOuter, rDir.clone().addScaledVector(tDir, -0.6), role);
-  pushOrientedTriTo(dst.surfPos, dst.surfCol, dst.surfRole, wOut, wR, tip, colOuter, rDir.clone().addScaledVector(tDir, 0.6), role);
-  if (withCutEdgeRim) {
-    pushOrientedTriTo(dst.edgePos, dst.edgeCol, dst.edgeRole, wR, wL, tip, colEdge, rDir.clone().negate(), 'flameEdge');
-  } else {
-    pushOrientedTriTo(dst.surfPos, dst.surfCol, dst.surfRole, wR, wL, tip, colInner, rDir.clone().negate(), role);
+function pointInPolygonXZ(px: number, pz: number, poly: Array<[number, number]>): boolean {
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const xi = poly[i][0];
+    const zi = poly[i][1];
+    const xj = poly[j][0];
+    const zj = poly[j][1];
+    if (zi > pz !== zj > pz && px < ((xj - xi) * (pz - zi)) / (zj - zi) + xi) {
+      inside = !inside;
+    }
   }
-
-  pushOrientedTriTo(dst.surfPos, dst.surfCol, dst.surfRole, root, wOut, wL, colOuter, rDir.clone().addScaledVector(tDir, -0.6).add(new THREE.Vector3(0, -0.4, 0)), role);
-  pushOrientedTriTo(dst.surfPos, dst.surfCol, dst.surfRole, root, wR, wOut, colOuter, rDir.clone().addScaledVector(tDir, 0.6).add(new THREE.Vector3(0, -0.4, 0)), role);
-  pushOrientedTriTo(dst.surfPos, dst.surfCol, dst.surfRole, root, wL, wR, colInner, rDir.clone().negate().add(new THREE.Vector3(0, -0.4, 0)), role);
-}
-
-function buildOuterFlamesPart(spec: CampAndBenchAssetSpec): RawPartData {
-  const part = createEmptyPart();
-  const p = spec.palette;
-  const h = spec.proportions.campfireFlameHeight;
-
-  const colCoral = new THREE.Color(p.flameCoralOuter);
-  const colOrange = new THREE.Color(p.flameOrangeMid);
-  const colEdge = new THREE.Color(p.paperWhiteEdge);
-
-  // 4 surrounding folded coral/warm-orange origami flame tongues (4 x 6 = 24 tris)
-  appendOrigamiFlameBlade(part, 0.25, 0.24, 0.048, h * 0.78, 0.068, colCoral, colOrange, colEdge, 'flameOuter', true);
-  appendOrigamiFlameBlade(part, 1.82, 0.21, 0.046, h * 0.72, 0.064, colOrange, colCoral, colEdge, 'flameOuter', true);
-  appendOrigamiFlameBlade(part, 3.39, 0.23, 0.048, h * 0.76, 0.066, colCoral, colOrange, colEdge, 'flameOuter', true);
-  appendOrigamiFlameBlade(part, 4.96, 0.2, 0.045, h * 0.7, 0.062, colOrange, colCoral, colEdge, 'flameOuter', true);
-  return part;
-}
-
-function buildCoreFlamePart(spec: CampAndBenchAssetSpec): RawPartData {
-  const part = createEmptyPart();
-  const p = spec.palette;
-  const h = spec.proportions.campfireFlameHeight;
-
-  const colOrange = new THREE.Color(p.flameOrangeMid);
-  const colHoney = new THREE.Color(p.flameHoneyCore);
-  const colEdge = new THREE.Color(p.paperWhiteEdge);
-
-  // 2 inner bright honey-gold/orange core flame spires (2 x 6 = 12 tris, single surface group -> saves 1 draw call!)
-  appendOrigamiFlameBlade(part, 0.95, 0.07, 0.01, h * 1.0, 0.062, colHoney, colOrange, colEdge, 'flameCore', false);
-  appendOrigamiFlameBlade(part, 4.05, 0.09, 0.014, h * 0.86, 0.056, colHoney, colOrange, colEdge, 'flameCore', false);
-  return part;
+  return inside;
 }
 
 export class CampAndBenchProp {
@@ -963,30 +516,37 @@ export class CampAndBenchProp {
   public readonly sockets: Record<CampAndBenchSocketName, THREE.Object3D>;
   public readonly surfaceMaterial: THREE.MeshStandardMaterial;
   public readonly cutEdgeMaterial: THREE.MeshStandardMaterial;
+  public readonly glowMaterial: THREE.MeshStandardMaterial;
+
+  public skinnedMesh!: THREE.SkinnedMesh;
+  public skeleton!: THREE.Skeleton;
 
   private readonly restBonePositions: Record<CampAndBenchBoneName, THREE.Vector3>;
-  private readonly uniforms: SurfaceUniforms;
+  private readonly uniforms: PropUniforms;
+  private readonly boneList: THREE.Bone[] = [];
+  private readonly boneIndexMap = new Map<THREE.Bone, number>();
+  private readonly skinBuckets: [
+    { pos: number[]; norm: number[]; col: number[]; si: number[]; sw: number[] },
+    { pos: number[]; norm: number[]; col: number[]; si: number[]; sw: number[] },
+    { pos: number[]; norm: number[]; col: number[]; si: number[]; sw: number[] }
+  ] = [
+    { pos: [], norm: [], col: [], si: [], sw: [] },
+    { pos: [], norm: [], col: [], si: [], sw: [] },
+    { pos: [], norm: [], col: [], si: [], sw: [] }
+  ];
   private readonly ownedGeometries: THREE.BufferGeometry[] = [];
-  private readonly dynamicBindings: DynamicGeometryBinding[] = [];
-
-  private benchMesh!: THREE.Mesh;
-  private paperPlaneMesh!: THREE.Mesh;
-  private campfireBaseMesh!: THREE.Mesh;
-  private flameOuterMesh!: THREE.Mesh;
-  private flameCoreMesh!: THREE.Mesh;
-
-  private campState: CampfireState;
-  private variant: CampAndBenchVariant;
-  private paperPlaneVisible: boolean;
-  private facingYawRad = 0;
+  private state: CampAndBenchState = 'lit';
+  private transitionProgress = 1.0;
   private elapsedSec = 0;
-  private disposed = false;
 
-  constructor(customSpec?: DeepPartial<CampAndBenchAssetSpec>) {
-    this.spec = resolveCampAndBenchSpec(customSpec);
-    this.campState = this.spec.defaults.campState;
-    this.variant = this.spec.defaults.variant;
-    this.paperPlaneVisible = this.spec.defaults.paperPlaneVisible;
+  constructor(customSpec?: Partial<CampAndBenchAssetSpec>) {
+    this.spec = customSpec
+      ? ({
+          ...DEFAULT_SPEC,
+          ...customSpec,
+          palette: { ...DEFAULT_SPEC.palette, ...(customSpec.palette ?? {}) }
+        } as CampAndBenchAssetSpec)
+      : DEFAULT_SPEC;
 
     this.root = new THREE.Group();
     this.root.name = this.spec.id;
@@ -994,39 +554,50 @@ export class CampAndBenchProp {
     this.uniforms = {
       uTelegraph: { value: 0 },
       uHitFlash: { value: 0 },
-      uTelegraphColor: { value: new THREE.Color(this.spec.palette.telegraphRim) },
-      uHitFlashColor: { value: new THREE.Color(this.spec.palette.hitFlashTint) }
+      uGlowMix: { value: 1.0 },
+      uFlicker: { value: 0.0 },
+      uTelegraphColor: { value: new THREE.Color(this.spec.palette.telegraphRim ?? '#FF8826') },
+      uHitFlashColor: { value: new THREE.Color(this.spec.palette.hitFlashTint ?? '#FFFDF7') },
+      uEmberTint: { value: new THREE.Color(this.spec.palette.emberCoalRed ?? '#C9462C') }
     };
 
     this.surfaceMaterial = createPaperMaterial(this.uniforms, {
       flatShading: true,
-      roughness: 0.89,
-      isCutEdge: false,
-      cacheKey: 'camp_and_bench_surface_v1'
+      roughness: 0.88
     });
-    this.surfaceMaterial.name = 'camp_and_bench_paper_surface';
+    this.surfaceMaterial.name = `${this.spec.id}_paper_surface`;
 
     this.cutEdgeMaterial = createPaperMaterial(this.uniforms, {
       flatShading: false,
-      roughness: 0.93,
-      isCutEdge: true,
-      cacheKey: 'camp_and_bench_cut_edge_v1'
+      roughness: 0.92,
+      emissiveHex: this.spec.palette.paperWhiteEdge ?? '#FAF6EE',
+      emissiveIntensity: 0.22
     });
-    this.cutEdgeMaterial.name = 'camp_and_bench_paper_cut_edge';
+    this.cutEdgeMaterial.name = `${this.spec.id}_paper_cut_edge`;
+
+    this.glowMaterial = createPaperMaterial(this.uniforms, {
+      flatShading: true,
+      roughness: 0.56,
+      emissiveHex: this.spec.states.lit.emissiveHex,
+      emissiveIntensity: this.spec.states.lit.emissiveIntensity,
+      isGlowChannel: true
+    });
+    this.glowMaterial.name = `${this.spec.id}_fire_glow`;
 
     const boneMap = {} as Record<CampAndBenchBoneName, THREE.Bone>;
     const restMap = {} as Record<CampAndBenchBoneName, THREE.Vector3>;
 
     for (const bDef of this.spec.bones) {
-      const bName = bDef.name as CampAndBenchBoneName;
       const bone = new THREE.Bone();
-      bone.name = bName;
+      bone.name = bDef.name;
       bone.position.set(bDef.position[0], bDef.position[1], bDef.position[2]);
-      restMap[bName] = bone.position.clone();
-      boneMap[bName] = bone;
+      restMap[bDef.name] = bone.position.clone();
+      this.boneIndexMap.set(bone, this.boneList.length);
+      this.boneList.push(bone);
+      boneMap[bDef.name] = bone;
 
-      if (bDef.parent && boneMap[bDef.parent as CampAndBenchBoneName]) {
-        boneMap[bDef.parent as CampAndBenchBoneName].add(bone);
+      if (bDef.parent) {
+        boneMap[bDef.parent].add(bone);
       } else {
         this.root.add(bone);
       }
@@ -1045,340 +616,738 @@ export class CampAndBenchProp {
     }
     this.sockets = socketMap;
 
-    this.assembleMeshes();
-    this.applyVariantVisibility();
-    this.applyCampStateVisuals();
-    this.update(0);
+    this.root.updateMatrixWorld(true);
+    this.assembleParts();
+    this.finalizeSkinnedMesh();
+    this.setState('lit');
   }
 
-  private registerBinding(binding: DynamicGeometryBinding): THREE.BufferGeometry {
-    this.ownedGeometries.push(binding.geom);
-    this.dynamicBindings.push(binding);
-    return binding.geom;
-  }
+  private attachBoneBatch(bone: THREE.Bone, parts: TaggedPart[]): void {
+    const boneIdx = this.boneIndexMap.get(bone) ?? 0;
+    const worldMat = bone.matrixWorld;
+    const normalMat = new THREE.Matrix3().getNormalMatrix(worldMat);
+    const v = new THREE.Vector3();
+    const n = new THREE.Vector3();
 
-  private makeTwoMatMesh(name: string, binding: DynamicGeometryBinding): THREE.Mesh {
-    const geom = this.registerBinding(binding);
-    const mat = geom.groups.length > 1 ? [this.surfaceMaterial, this.cutEdgeMaterial] : this.surfaceMaterial;
-    const mesh = new THREE.Mesh(geom, mat);
-    mesh.name = name;
-    mesh.castShadow = true;
-    mesh.receiveShadow = true;
-    return mesh;
-  }
+    for (const part of parts) {
+      const g = part.geom.index ? part.geom.toNonIndexed() : part.geom;
+      if (!g.getAttribute('normal')) g.computeVertexNormals();
+      const pos = g.getAttribute('position');
+      const norm = g.getAttribute('normal');
+      const col = g.getAttribute('color');
+      const bucket = this.skinBuckets[part.materialIndex];
 
-  private assembleMeshes(): void {
-    this.benchMesh = this.makeTwoMatMesh(
-      'part_bench_body',
-      mergeTwoGroupGeometries([buildSeaViewBenchPart(this.spec)])
-    );
-    this.bones.bench_root.add(this.benchMesh);
+      for (let i = 0; i < pos.count; i++) {
+        v.fromBufferAttribute(pos, i).applyMatrix4(worldMat);
+        n.fromBufferAttribute(norm, i).applyMatrix3(normalMat).normalize();
+        bucket.pos.push(v.x, v.y, v.z);
+        bucket.norm.push(n.x, n.y, n.z);
+        if (col) bucket.col.push(col.getX(i), col.getY(i), col.getZ(i));
+        else bucket.col.push(1, 1, 1);
+        bucket.si.push(boneIdx, 0, 0, 0);
+        bucket.sw.push(1, 0, 0, 0);
+      }
 
-    this.paperPlaneMesh = this.makeTwoMatMesh(
-      'part_paper_plane',
-      mergeTwoGroupGeometries([buildPaperPlanePart(this.spec)])
-    );
-    this.bones.paper_plane.add(this.paperPlaneMesh);
-
-    this.campfireBaseMesh = this.makeTwoMatMesh(
-      'part_campfire_base',
-      mergeTwoGroupGeometries([buildCampfireBasePart(this.spec)])
-    );
-    this.bones.campfire_root.add(this.campfireBaseMesh);
-
-    this.flameOuterMesh = this.makeTwoMatMesh(
-      'part_flame_outer',
-      mergeTwoGroupGeometries([buildOuterFlamesPart(this.spec)])
-    );
-    this.bones.flame_outer.add(this.flameOuterMesh);
-
-    this.flameCoreMesh = this.makeTwoMatMesh(
-      'part_flame_core',
-      mergeTwoGroupGeometries([buildCoreFlamePart(this.spec)])
-    );
-    this.bones.flame_core.add(this.flameCoreMesh);
-  }
-
-  private applyVariantVisibility(): void {
-    const showBench = this.variant === 'combo' || this.variant === 'bench-only';
-    const showFire = this.variant === 'combo' || this.variant === 'campfire-only';
-
-    this.benchMesh.visible = showBench;
-    this.paperPlaneMesh.visible = showBench && this.paperPlaneVisible;
-    this.campfireBaseMesh.visible = showFire;
-    this.applyFlameMeshVisibility(showFire);
-  }
-
-  private applyFlameMeshVisibility(showFireGroup: boolean): void {
-    if (!showFireGroup || this.campState === 'unlit') {
-      this.flameOuterMesh.visible = false;
-      this.flameCoreMesh.visible = false;
-    } else if (this.campState === 'ember') {
-      this.flameOuterMesh.visible = false;
-      this.flameCoreMesh.visible = true;
-    } else {
-      this.flameOuterMesh.visible = true;
-      this.flameCoreMesh.visible = true;
+      if (g !== part.geom) g.dispose();
+      part.geom.dispose();
     }
   }
 
-  private applyCampStateVisuals(): void {
+  private finalizeSkinnedMesh(): void {
+    const [b0, b1, b2] = this.skinBuckets;
+    const geom = new THREE.BufferGeometry();
+    geom.setAttribute(
+      'position',
+      new THREE.Float32BufferAttribute([...b0.pos, ...b1.pos, ...b2.pos], 3)
+    );
+    geom.setAttribute(
+      'normal',
+      new THREE.Float32BufferAttribute([...b0.norm, ...b1.norm, ...b2.norm], 3)
+    );
+    geom.setAttribute(
+      'color',
+      new THREE.Float32BufferAttribute([...b0.col, ...b1.col, ...b2.col], 3)
+    );
+    geom.setAttribute(
+      'skinIndex',
+      new THREE.Uint16BufferAttribute([...b0.si, ...b1.si, ...b2.si], 4)
+    );
+    geom.setAttribute(
+      'skinWeight',
+      new THREE.Float32BufferAttribute([...b0.sw, ...b1.sw, ...b2.sw], 4)
+    );
+
+    const c0 = b0.pos.length / 3;
+    const c1 = b1.pos.length / 3;
+    const c2 = b2.pos.length / 3;
+    geom.clearGroups();
+    if (c0 > 0) geom.addGroup(0, c0, 0);
+    if (c1 > 0) geom.addGroup(c0, c1, 1);
+    if (c2 > 0) geom.addGroup(c0 + c1, c2, 2);
+
+    for (const b of this.skinBuckets) {
+      b.pos.length = b.norm.length = b.col.length = b.si.length = b.sw.length = 0;
+    }
+
+    geom.computeBoundingSphere();
+    this.ownedGeometries.push(geom);
+
+    this.skeleton = new THREE.Skeleton(this.boneList);
+    const materials = [this.surfaceMaterial, this.cutEdgeMaterial, this.glowMaterial];
+    this.skinnedMesh = new THREE.SkinnedMesh(geom, materials);
+    this.skinnedMesh.name = `${this.spec.id}_skinned_mesh`;
+    this.skinnedMesh.castShadow = true;
+    this.skinnedMesh.receiveShadow = true;
+    this.skinnedMesh.frustumCulled = false;
+    this.root.add(this.skinnedMesh);
+    this.root.updateMatrixWorld(true);
+    this.skinnedMesh.bind(this.skeleton, new THREE.Matrix4());
+  }
+
+  private assembleParts(): void {
     const p = this.spec.palette;
-    const colAsh = new THREE.Color(p.ashUnlit);
-    const colEmberMid = new THREE.Color(p.emberGlowMid);
-    const colEmberBright = new THREE.Color(p.emberGlowBright);
+    const edgeHex = p.paperWhiteEdge;
+    const cTimberLight = new THREE.Color(p.timberLight);
+    const cTimberMid = new THREE.Color(p.timberMid);
+    const cTimberDeep = new THREE.Color(p.timberDeep);
+    const cLogDark = new THREE.Color(p.charredLogDark);
+    const cLogWarm = new THREE.Color(p.charredLogWarm);
+    const cStoneLight = new THREE.Color(p.stoneLight);
+    const cStoneMid = new THREE.Color(p.stoneMid);
+    const cStoneDeep = new THREE.Color(p.stoneDeep);
+    const cAsh = new THREE.Color(p.ashBed);
+    const cCloth = new THREE.Color(p.clothBrickRed);
+    const cClothShade = new THREE.Color(p.clothBrickShade);
+    const cToken = new THREE.Color(p.paperTokenCream);
+    const cCoalRed = new THREE.Color(p.emberCoalRed);
+    const cCoalBright = new THREE.Color(p.emberCoalBright);
+    const cFlameOrange = new THREE.Color(p.flameOuterOrange);
+    const cFlameGold = new THREE.Color(p.flameMidGold);
+    const cFlameCream = new THREE.Color(p.flameCoreCream);
 
-    for (const binding of this.dynamicBindings) {
-      const colAttr = binding.geom.getAttribute('color') as THREE.BufferAttribute;
-      const illumAttr = binding.geom.getAttribute('aSelfIllum') as THREE.BufferAttribute;
-      let dirty = false;
+    // 1. Papercraft Rest Bench (`bench_frame` bone)
+    const benchParts: TaggedPart[] = [];
+    for (const side of [-1, 1] as const) {
+      const lx = side * 0.38;
+      // Sled timber leg base (10 tris each = 20 tris)
+      benchParts.push(
+        ...buildTaperedPrismParts({
+          sides: 4,
+          rxBottom: 0.065,
+          rzBottom: 0.16,
+          rxTop: 0.058,
+          rzTop: 0.15,
+          y0: 0.0,
+          y1: 0.312,
+          yawOffset: Math.PI * 0.25,
+          includeBottomCap: false,
+          includeTopCap: true,
+          edgeColorHex: edgeHex,
+          sideColorFn: () => cTimberDeep,
+          topColorFn: () => cTimberMid,
+          transform: new THREE.Matrix4().makeTranslation(lx, 0, 0)
+        })
+      );
 
-      for (let i = 0; i < binding.roles.length; i++) {
-        const role = binding.roles[i];
-        if (role === 'static') continue;
-        dirty = true;
-
-        if (role === 'charcoal') {
-          if (this.campState === 'unlit') {
-            colAttr.setXYZ(i, colAsh.r, colAsh.g, colAsh.b);
-            illumAttr.setX(i, 0.0);
-          } else if (this.campState === 'ember') {
-            const c = colEmberMid.clone().lerp(colEmberBright, (i % 3) * 0.35);
-            colAttr.setXYZ(i, c.r, c.g, c.b);
-            illumAttr.setX(i, 0.78);
-          } else {
-            const c = colEmberMid.clone().lerp(colEmberBright, 0.55 + (i % 2) * 0.3);
-            colAttr.setXYZ(i, c.r, c.g, c.b);
-            illumAttr.setX(i, 0.92);
-          }
-        } else if (role === 'flameOuter') {
-          illumAttr.setX(i, this.campState === 'lit' ? 0.94 : 0.0);
-        } else if (role === 'flameCore') {
-          if (this.campState === 'ember') {
-            colAttr.setXYZ(i, colEmberBright.r, colEmberBright.g, colEmberBright.b);
-            illumAttr.setX(i, 0.86);
-          } else {
-            colAttr.setXYZ(
-              i,
-              binding.baseColors[i * 3],
-              binding.baseColors[i * 3 + 1],
-              binding.baseColors[i * 3 + 2]
-            );
-            illumAttr.setX(i, this.campState === 'lit' ? 1.0 : 0.0);
-          }
-        } else if (role === 'flameEdge') {
-          illumAttr.setX(i, this.campState === 'unlit' ? 0.0 : 0.85);
-        }
-      }
-
-      if (dirty) {
-        colAttr.needsUpdate = true;
-        illumAttr.needsUpdate = true;
-      }
+      // Rear backrest upright post (10 tris each = 20 tris)
+      benchParts.push(
+        ...buildTaperedPrismParts({
+          sides: 4,
+          rxBottom: 0.044,
+          rzBottom: 0.038,
+          rxTop: 0.038,
+          rzTop: 0.034,
+          y0: 0.31,
+          y1: 0.625,
+          yawOffset: Math.PI * 0.25,
+          includeBottomCap: false,
+          includeTopCap: true,
+          edgeColorHex: edgeHex,
+          sideColorFn: () => cTimberDeep,
+          topColorFn: () => cTimberLight,
+          transform: new THREE.Matrix4().makeTranslation(lx, 0, -0.135)
+        })
+      );
     }
 
-    const showFire = this.variant === 'combo' || this.variant === 'campfire-only';
-    this.applyFlameMeshVisibility(showFire);
+    // Two layered cardstock seat planks with #FAF6EE warm-white perimeter cut edges (12 * 2 = 24 tris)
+    const plankOutline: Array<[number, number]> = [
+      [-0.53, -0.062],
+      [0.53, -0.062],
+      [0.53, 0.062],
+      [-0.53, 0.062]
+    ];
+    for (const [pz, shade] of [
+      [0.068, cTimberLight],
+      [-0.066, cTimberMid]
+    ] as const) {
+      const mPlank = new THREE.Matrix4()
+        .makeTranslation(0, 0.334, pz)
+        .multiply(new THREE.Matrix4().makeRotationX(-Math.PI * 0.5));
+      benchParts.push(
+        ...buildConvexCardPlate(plankOutline, 0.042, () => shade, edgeHex, mPlank, 0)
+      );
+    }
+
+    // Chamfered 5-gon warm-teak backrest board with #FAF6EE cut edge (16 tris)
+    const backOutline: Array<[number, number]> = [
+      [-0.51, -0.075],
+      [0.51, -0.075],
+      [0.52, 0.052],
+      [0.0, 0.088],
+      [-0.52, 0.052]
+    ];
+    const mBack = new THREE.Matrix4()
+      .makeTranslation(0, 0.53, -0.15)
+      .multiply(new THREE.Matrix4().makeRotationX(-0.08));
+    benchParts.push(
+      ...buildConvexCardPlate(
+        backOutline,
+        0.034,
+        (pos) => (pos.y > 0.53 ? cTimberLight : cTimberMid),
+        edgeHex,
+        mBack,
+        0
+      )
+    );
+    this.attachBoneBatch(this.bones.bench_frame, benchParts);
+
+    // 2. Folded Brick-Red Rest Mat & Front Draped Flap (`bench_cloth` bone: 12 + 12 = 24 tris)
+    const clothParts: TaggedPart[] = [];
+    const seatMatOutline: Array<[number, number]> = [
+      [-0.125, -0.072],
+      [0.125, -0.072],
+      [0.125, 0.072],
+      [-0.125, 0.072]
+    ];
+    const mSeatCloth = new THREE.Matrix4()
+      .makeTranslation(0, 0.008, 0.035)
+      .multiply(new THREE.Matrix4().makeRotationX(-Math.PI * 0.5));
+    clothParts.push(
+      ...buildConvexCardPlate(seatMatOutline, 0.014, () => cCloth, edgeHex, mSeatCloth, 0)
+    );
+
+    const flapOutline: Array<[number, number]> = [
+      [-0.115, -0.068],
+      [0.115, -0.068],
+      [0.122, 0.055],
+      [-0.122, 0.055]
+    ];
+    const mFlap = new THREE.Matrix4()
+      .makeTranslation(0, -0.048, 0.112)
+      .multiply(new THREE.Matrix4().makeRotationX(0.14));
+    clothParts.push(
+      ...buildConvexCardPlate(flapOutline, 0.013, () => cClothShade, edgeHex, mFlap, 0)
+    );
+    this.attachBoneBatch(this.bones.bench_cloth, clothParts);
+
+    // 3. Folded Origami Paper-Plane Rest Token (`bench_token` bone: 8 + 8 = 16 tris)
+    const tokenParts: TaggedPart[] = [];
+    const wingOutline: Array<[number, number]> = [
+      [-0.048, -0.025],
+      [0.062, 0.0],
+      [-0.038, 0.036]
+    ];
+    for (const side of [-1, 1] as const) {
+      const mWing = new THREE.Matrix4()
+        .makeRotationY(0.38)
+        .multiply(new THREE.Matrix4().makeTranslation(0, 0.018, side * 0.012))
+        .multiply(new THREE.Matrix4().makeRotationX(side * 1.12));
+      tokenParts.push(
+        ...buildConvexCardPlate(wingOutline, 0.008, () => cToken, edgeHex, mWing, 0)
+      );
+    }
+    this.attachBoneBatch(this.bones.bench_token, tokenParts);
+
+    // 4. Five-Stone Chamfered Hearth Ring (`hearth_ring` bone: 5 * 18 = 90 tris)
+    const stoneParts: TaggedPart[] = [];
+    const stoneSpecs = [
+      { ang: 0.18, r: 0.255, rx: 0.105, rz: 0.088, h: 0.135, shade: cStoneMid },
+      { ang: 1.42, r: 0.25, rx: 0.112, rz: 0.086, h: 0.118, shade: cStoneDeep },
+      { ang: 2.66, r: 0.26, rx: 0.102, rz: 0.092, h: 0.142, shade: cStoneMid },
+      { ang: 3.92, r: 0.252, rx: 0.115, rz: 0.085, h: 0.125, shade: cStoneDeep },
+      { ang: 5.18, r: 0.258, rx: 0.108, rz: 0.09, h: 0.132, shade: cStoneMid }
+    ];
+    for (const st of stoneSpecs) {
+      const sx = Math.cos(st.ang) * st.r;
+      const sz = Math.sin(st.ang) * st.r;
+      const mStone = new THREE.Matrix4()
+        .makeTranslation(sx, 0, sz)
+        .multiply(new THREE.Matrix4().makeRotationY(-st.ang + 0.35));
+      stoneParts.push(
+        ...buildTaperedPrismParts({
+          sides: 4,
+          rxBottom: st.rx,
+          rzBottom: st.rz,
+          rxTop: st.rx * 0.78,
+          rzTop: st.rz * 0.78,
+          y0: 0.0,
+          y1: st.h,
+          yawOffset: Math.PI * 0.25,
+          includeBottomCap: false,
+          includeTopCap: true,
+          cutLipHeight: 0.02,
+          edgeColorHex: edgeHex,
+          sideColorFn: () => st.shade,
+          topColorFn: () => cStoneLight,
+          transform: mStone
+        })
+      );
+    }
+    this.attachBoneBatch(this.bones.hearth_ring, stoneParts);
+
+    // 5. Charcoal Ash Disc & Glowing Ember Coal Bed (`ember_bed` bone: 13 + 13 = 26 tris)
+    const emberParts: TaggedPart[] = [];
+    emberParts.push(
+      ...buildTaperedPrismParts({
+        sides: 5,
+        rxBottom: 0.205,
+        rzBottom: 0.205,
+        rxTop: 0.175,
+        rzTop: 0.175,
+        y0: 0.0,
+        y1: 0.036,
+        includeBottomCap: false,
+        includeTopCap: true,
+        edgeColorHex: edgeHex,
+        faceMaterialIndex: 0,
+        sideColorFn: () => cAsh,
+        topColorFn: () => cAsh
+      })
+    );
+    emberParts.push(
+      ...buildTaperedPrismParts({
+        sides: 5,
+        rxBottom: 0.135,
+        rzBottom: 0.135,
+        rxTop: 0.068,
+        rzTop: 0.068,
+        y0: 0.028,
+        y1: 0.088,
+        yawOffset: 0.42,
+        includeBottomCap: false,
+        includeTopCap: true,
+        edgeColorHex: edgeHex,
+        faceMaterialIndex: 2,
+        sideColorFn: () => cCoalRed,
+        topColorFn: () => cCoalBright
+      })
+    );
+    this.attachBoneBatch(this.bones.ember_bed, emberParts);
+
+    // 6. Crossed Split Charred Firewood Logs (`fire_logs` bone: 2 * 12 = 24 tris)
+    const logParts: TaggedPart[] = [];
+    for (const [yaw, pitchZ, dy, shade] of [
+      [0.52, Math.PI * 0.5 - 0.19, 0.024, cLogDark],
+      [-0.68, -Math.PI * 0.5 + 0.21, 0.04, cLogWarm]
+    ] as const) {
+      const mLog = new THREE.Matrix4()
+        .makeTranslation(0, dy, 0)
+        .multiply(new THREE.Matrix4().makeRotationY(yaw))
+        .multiply(new THREE.Matrix4().makeRotationZ(pitchZ));
+      logParts.push(
+        ...buildTaperedPrismParts({
+          sides: 4,
+          rxBottom: 0.033,
+          rzBottom: 0.033,
+          rxTop: 0.028,
+          rzTop: 0.028,
+          y0: -0.17,
+          y1: 0.17,
+          yawOffset: Math.PI * 0.25,
+          includeBottomCap: true,
+          includeTopCap: true,
+          edgeColorHex: edgeHex,
+          sideColorFn: () => shade,
+          topColorFn: () => cTimberLight,
+          transform: mLog
+        })
+      );
+    }
+    this.attachBoneBatch(this.bones.fire_logs, logParts);
+
+    // 7. Articulated Origami Folded Paper Flames (`flame_outer`, `flame_inner`, `flame_spark`: 20 + 8 + 8 = 36 tris)
+    const outerFlameParts: TaggedPart[] = [];
+    const mainFlameOutline: Array<[number, number]> = [
+      [0.0, 0.0],
+      [0.105, 0.11],
+      [-0.012, 0.38],
+      [-0.098, 0.125]
+    ];
+    const sideFlameOutline: Array<[number, number]> = [
+      [-0.065, 0.02],
+      [0.088, 0.06],
+      [0.035, 0.295]
+    ];
+    outerFlameParts.push(
+      ...buildConvexCardPlate(
+        mainFlameOutline,
+        0.018,
+        (pos) => (pos.y > 0.22 ? cFlameGold : cFlameOrange),
+        edgeHex,
+        new THREE.Matrix4().makeRotationY(0.24),
+        2
+      )
+    );
+    outerFlameParts.push(
+      ...buildConvexCardPlate(
+        sideFlameOutline,
+        0.016,
+        (pos) => (pos.y > 0.18 ? cFlameGold : cFlameOrange),
+        edgeHex,
+        new THREE.Matrix4().makeRotationY(-1.05),
+        2
+      )
+    );
+    this.attachBoneBatch(this.bones.flame_outer, outerFlameParts);
+
+    const innerCoreOutline: Array<[number, number]> = [
+      [-0.052, 0.01],
+      [0.052, 0.015],
+      [0.0, 0.235]
+    ];
+    this.attachBoneBatch(
+      this.bones.flame_inner,
+      buildConvexCardPlate(
+        innerCoreOutline,
+        0.014,
+        (pos) => (pos.y > 0.12 ? cFlameCream : cFlameGold),
+        edgeHex,
+        new THREE.Matrix4().makeRotationY(-0.32),
+        2
+      )
+    );
+
+    const sparkOutline: Array<[number, number]> = [
+      [-0.024, 0.0],
+      [0.024, 0.012],
+      [0.0, 0.072]
+    ];
+    this.attachBoneBatch(
+      this.bones.flame_spark,
+      buildConvexCardPlate(
+        sparkOutline,
+        0.011,
+        () => cFlameCream,
+        edgeHex,
+        new THREE.Matrix4().makeRotationY(0.45),
+        2
+      )
+    );
   }
 
-  public setCampState(state: CampfireState): void {
-    this.campState = state;
-    this.applyCampStateVisuals();
-    this.applyAnimatedBones();
+  private resetPoseToRest(): void {
+    for (const [bName, bone] of Object.entries(this.bones) as Array<[CampAndBenchBoneName, THREE.Bone]>) {
+      bone.position.copy(this.restBonePositions[bName]);
+      bone.rotation.set(0, 0, 0);
+      bone.scale.set(1, 1, 1);
+    }
   }
 
-  public getCampState(): CampfireState {
-    return this.campState;
+  private applyBlendedStatePose(litFactor: number, timeSec: number, breezeStrength: number): void {
+    const k = THREE.MathUtils.clamp(litFactor, 0, 1.25);
+    const k01 = THREE.MathUtils.clamp(litFactor, 0, 1);
+    const w = THREE.MathUtils.clamp(breezeStrength, 0, 2.5);
+    const litCfg = this.spec.states.lit;
+    const embCfg = this.spec.states.ember;
+    const litClip = this.spec.clips.lit;
+    const embClip = this.spec.clips.ember;
+
+    this.resetPoseToRest();
+
+    // Logs settle gently downward in ember state while staying strictly above y = 0
+    const settleY = THREE.MathUtils.lerp(embCfg.logSettleY, litCfg.logSettleY, k01);
+    this.bones.fire_logs.position.y = this.restBonePositions.fire_logs.y + settleY;
+
+    // Ember bed slow coal breathing
+    const coalPulse =
+      1 + Math.sin(timeSec * 2.1) * THREE.MathUtils.lerp(embClip.coalBreathScale, 0.028, k01);
+    this.bones.ember_bed.scale.set(coalPulse, 1, coalPulse);
+
+    // Origami flames fold down into the hearth when banked (`ember`) and dance upright when `lit`
+    const sx = THREE.MathUtils.lerp(embCfg.flameScale[0], litCfg.flameScale[0], k);
+    const sy = THREE.MathUtils.lerp(embCfg.flameScale[1], litCfg.flameScale[1], k);
+    const sz = THREE.MathUtils.lerp(embCfg.flameScale[2], litCfg.flameScale[2], k);
+    const pulse = 1 + Math.sin(timeSec * 6.4) * litClip.flamePulseScale * k01;
+
+    this.bones.flame_outer.position.y =
+      this.restBonePositions.flame_outer.y +
+      THREE.MathUtils.lerp(embCfg.flameOffsetY, litCfg.flameOffsetY, k01);
+    this.bones.flame_outer.scale.set(sx, sy * pulse, sz);
+    this.bones.flame_outer.rotation.z =
+      Math.sin(timeSec * 4.2) * litClip.flameSwayRad * k01 * (0.65 + 0.35 * w);
+    this.bones.flame_outer.rotation.x =
+      Math.cos(timeSec * 3.5 + 0.7) * litClip.flameSwayRad * 0.72 * k01;
+
+    this.bones.flame_inner.rotation.z = -Math.sin(timeSec * 5.8 + 0.5) * 0.11 * k01;
+    this.bones.flame_inner.scale.y = 1 + Math.cos(timeSec * 8.2) * 0.09 * k01;
+
+    this.bones.flame_spark.position.y =
+      this.restBonePositions.flame_spark.y +
+      (Math.sin(timeSec * 5.1) * 0.5 + 0.5) * litClip.sparkBobY * k01;
+    this.bones.flame_spark.rotation.y = timeSec * 1.6 * k01;
+
+    // Bench draped cloth & folded paper plane gently respond to breeze + warm updraft
+    const flutterAmp =
+      THREE.MathUtils.lerp(embClip.clothFlutterRad, litClip.clothFlutterRad, k01) * w;
+    this.bones.bench_cloth.rotation.x = Math.sin(timeSec * 2.4) * flutterAmp;
+    this.bones.bench_token.rotation.z = Math.sin(timeSec * 2.0 + 1.1) * 0.032 * w;
+
+    // Emissive material & shader glow transition
+    const cEmb = new THREE.Color(embCfg.emissiveHex);
+    const cLit = new THREE.Color(litCfg.emissiveHex);
+    this.glowMaterial.color.set('#B5422C').lerp(new THREE.Color('#FFFFFF'), k01);
+    this.glowMaterial.emissive.copy(cEmb).lerp(cLit, k01);
+    const baseInt = THREE.MathUtils.lerp(embCfg.emissiveIntensity, litCfg.emissiveIntensity, k01);
+    const flickAmp = THREE.MathUtils.lerp(embCfg.flickerAmp, litCfg.flickerAmp, k01);
+    const flickWave = Math.sin(timeSec * 7.8) * 0.6 + Math.cos(timeSec * 13.1) * 0.4;
+    this.glowMaterial.emissiveIntensity = Math.max(0.08, baseInt + flickWave * flickAmp);
+    this.uniforms.uGlowMix.value = k01;
+    this.uniforms.uFlicker.value = flickWave * flickAmp * 0.45;
+
+    this.root.updateMatrixWorld(true);
   }
 
-  public setVariant(variant: CampAndBenchVariant): void {
-    this.variant = variant;
-    this.applyVariantVisibility();
+  public setState(state: CampAndBenchState): void {
+    this.state = state;
+    this.transitionProgress = state === 'lit' ? 1.0 : 0.0;
+    this.applyBlendedStatePose(this.transitionProgress, this.elapsedSec, 1.0);
   }
 
-  public getVariant(): CampAndBenchVariant {
-    return this.variant;
+  public getState(): CampAndBenchState {
+    return this.state;
   }
 
-  public setPaperPlaneVisible(visible: boolean): void {
-    this.paperPlaneVisible = Boolean(visible);
-    this.applyVariantVisibility();
+  public setTransitionProgress(progress: number): void {
+    const clamped = THREE.MathUtils.clamp(progress, 0, 1);
+    this.transitionProgress = clamped;
+    this.state = clamped >= 0.5 ? 'lit' : 'ember';
+    this.applyBlendedStatePose(clamped, this.elapsedSec, 1.0);
   }
 
-  public isPaperPlaneVisible(): boolean {
-    return this.paperPlaneVisible;
+  public getTransitionProgress(): number {
+    return this.transitionProgress;
   }
 
-  public setFacingYaw(yawRad: number): void {
-    this.facingYawRad = isFiniteNum(yawRad, 0);
-    this.bones.root_ground.rotation.y = this.facingYawRad;
+  public sampleAnimation(timeSec: number): void {
+    this.elapsedSec = timeSec;
+    this.applyBlendedStatePose(this.transitionProgress, timeSec, 1.0);
   }
 
-  public setCompassDirection(dir: CompassDirection8): void {
-    this.setFacingYaw(COMPASS_YAW_RAD[dir]);
+  public sampleState(timeSec: number, breezeStrength = 1.0): void {
+    this.elapsedSec = timeSec;
+    this.applyBlendedStatePose(this.transitionProgress, timeSec, breezeStrength);
   }
 
-  public getFacingYaw(): number {
-    return this.facingYawRad;
+  public sampleClip(clipName: CampAndBenchClipName, timeSec: number, breezeStrength = 1.0): void {
+    this.elapsedSec = timeSec;
+    if (clipName === 'lit') {
+      this.state = 'lit';
+      this.transitionProgress = 1.0;
+      this.applyBlendedStatePose(1.0, timeSec, breezeStrength);
+      return;
+    }
+    if (clipName === 'ember') {
+      this.state = 'ember';
+      this.transitionProgress = 0.0;
+      this.applyBlendedStatePose(0.0, timeSec, breezeStrength);
+      return;
+    }
+    if (clipName === 'ignite') {
+      const dur = Math.max(0.05, this.spec.clips.ignite.durationSec);
+      const u = THREE.MathUtils.clamp(timeSec / dur, 0, 1);
+      const flare =
+        u < 0.68
+          ? THREE.MathUtils.smoothstep(u / 0.68, 0, 1) * this.spec.clips.ignite.flarePeakScale
+          : THREE.MathUtils.lerp(this.spec.clips.ignite.flarePeakScale, 1.0, (u - 0.68) / 0.32);
+      this.transitionProgress = u;
+      this.state = u >= 0.5 ? 'lit' : 'ember';
+      this.applyBlendedStatePose(flare, timeSec, breezeStrength);
+      return;
+    }
+    const dur = Math.max(0.05, this.spec.clips.bank.durationSec);
+    const u = THREE.MathUtils.clamp(timeSec / dur, 0, 1);
+    const factor = 1 - THREE.MathUtils.smoothstep(u, 0, 1);
+    this.transitionProgress = factor;
+    this.state = u >= 0.5 ? 'ember' : 'lit';
+    this.applyBlendedStatePose(factor, timeSec, breezeStrength);
   }
 
-  public setTelegraph(weight: number): void {
-    this.uniforms.uTelegraph.value = THREE.MathUtils.clamp(isFiniteNum(weight, 0), 0, 1);
-  }
-
-  public setHitFlash(weight: number): void {
-    this.uniforms.uHitFlash.value = THREE.MathUtils.clamp(isFiniteNum(weight, 0), 0, 1);
+  public update(dtSec: number, breezeStrength = 1.0): void {
+    this.elapsedSec += Math.max(0, dtSec);
+    this.sampleState(this.elapsedSec, breezeStrength);
   }
 
   public setSurfaceFeedback(feedback: SurfaceFeedbackState): void {
     if (feedback.telegraph !== undefined) {
-      this.setTelegraph(feedback.telegraph);
+      this.uniforms.uTelegraph.value = THREE.MathUtils.clamp(feedback.telegraph, 0, 1);
     }
     if (feedback.hitFlash !== undefined) {
-      this.setHitFlash(feedback.hitFlash);
+      this.uniforms.uHitFlash.value = THREE.MathUtils.clamp(feedback.hitFlash, 0, 1);
     }
   }
 
-  private applyAnimatedBones(): void {
-    const m = this.spec.motion;
-    const t = this.elapsedSec;
-    const b = this.bones;
-    const rest = this.restBonePositions;
-
-    b.root_ground.rotation.y = this.facingYawRad;
-
-    const pPhase = t * m.planeBreezeHz * Math.PI * 2;
-    b.paper_plane.position.set(
-      rest.paper_plane.x,
-      rest.paper_plane.y + Math.max(0, Math.sin(pPhase)) * m.planeLiftAmp,
-      rest.paper_plane.z
-    );
-    b.paper_plane.rotation.set(
-      -0.08 + Math.sin(pPhase * 0.7) * (m.planeRockRad * 0.4),
-      0.46 + Math.cos(pPhase * 0.5) * (m.planeRockRad * 0.35),
-      Math.sin(pPhase) * m.planeRockRad
-    );
-
-    const fPhase = t * m.flameFlickerHz * Math.PI * 2;
-    if (this.campState === 'unlit') {
-      b.flame_outer.position.copy(rest.flame_outer);
-      b.flame_outer.rotation.set(0, 0, 0);
-      b.flame_outer.scale.set(0.2, 0.1, 0.2);
-
-      b.flame_core.position.copy(rest.flame_core);
-      b.flame_core.rotation.set(0, 0, 0);
-      b.flame_core.scale.set(0.2, 0.1, 0.2);
-    } else if (this.campState === 'ember') {
-      const emberPulse = 1 + Math.sin(fPhase * 1.1) * (m.flameBreathAmp * 0.8);
-      b.flame_outer.scale.set(0.5, 0.2, 0.5);
-      b.flame_core.position.copy(rest.flame_core);
-      b.flame_core.rotation.set(
-        Math.sin(fPhase) * (m.flameSwayRad * 0.5),
-        Math.sin(fPhase * 0.4) * 0.12,
-        Math.cos(fPhase * 0.85) * (m.flameSwayRad * 0.5)
-      );
-      b.flame_core.scale.set(0.76, 0.42 * emberPulse, 0.76);
-    } else {
-      const breathOuter = 1 + Math.sin(fPhase) * m.flameBreathAmp;
-      const breathCore = 1 + Math.sin(fPhase * 1.35 + 0.7) * (m.flameBreathAmp * 1.15);
-
-      b.flame_outer.position.copy(rest.flame_outer);
-      b.flame_outer.rotation.set(
-        Math.sin(fPhase * 0.9) * m.flameSwayRad,
-        Math.sin(fPhase * 0.45) * 0.14,
-        Math.cos(fPhase * 0.75) * m.flameSwayRad
-      );
-      b.flame_outer.scale.set(1 - (breathOuter - 1) * 0.35, breathOuter, 1 - (breathOuter - 1) * 0.35);
-
-      b.flame_core.position.copy(rest.flame_core);
-      b.flame_core.rotation.set(
-        Math.cos(fPhase * 1.15) * (m.flameSwayRad * 0.85),
-        -Math.sin(fPhase * 0.6) * 0.18,
-        Math.sin(fPhase * 1.05) * (m.flameSwayRad * 0.85)
-      );
-      b.flame_core.scale.set(1 - (breathCore - 1) * 0.3, breathCore, 1 - (breathCore - 1) * 0.3);
-    }
+  public setTelegraph(weight: number): void {
+    this.setSurfaceFeedback({ telegraph: weight });
   }
 
-  public update(dtSec: number): void {
-    const dt = Math.max(0, isFiniteNum(dtSec, 0));
-    this.elapsedSec += dt;
-    this.applyAnimatedBones();
+  public setHitFlash(weight: number): void {
+    this.setSurfaceFeedback({ hitFlash: weight });
   }
 
-  public getSocketWorldPosition(socket: CampAndBenchSocketName, target = new THREE.Vector3()): THREE.Vector3 {
+  public getSocketWorldPosition(
+    socket: CampAndBenchSocketName,
+    target = new THREE.Vector3()
+  ): THREE.Vector3 {
     this.root.updateWorldMatrix(true, true);
     return this.sockets[socket].getWorldPosition(target);
   }
 
-  public getNavigationProxy(): Readonly<CampNavigationProxy> {
-    const nav = this.spec.navigation;
-    const cosY = Math.cos(this.facingYawRad);
-    const sinY = Math.sin(this.facingYawRad);
-    const rotXZ = (pt: [number, number, number]): readonly [number, number, number] =>
-      Object.freeze([
-        pt[0] * cosY + pt[2] * sinY,
-        pt[1],
-        -pt[0] * sinY + pt[2] * cosY
-      ] as const);
+  public getLightSample(): {
+    state: CampAndBenchState;
+    position: THREE.Vector3;
+    colorHex: string;
+    intensity: number;
+    radiusMeters: number;
+  } {
+    const cfg = this.spec.states[this.state];
+    const sock: CampAndBenchSocketName = this.state === 'lit' ? 'fireCore' : 'emberCore';
+    return {
+      state: this.state,
+      position: this.getSocketWorldPosition(sock),
+      colorHex: cfg.emissiveHex,
+      intensity: this.glowMaterial.emissiveIntensity,
+      radiusMeters: cfg.lightRadiusMeters
+    };
+  }
 
-    const colliders: CampNavigationCollider[] = [];
-    if (this.variant === 'combo' || this.variant === 'bench-only') {
-      colliders.push(
-        Object.freeze({
-          id: 'bench',
-          shape: 'obb',
-          center: rotXZ(nav.benchBox.center),
-          size: Object.freeze([...nav.benchBox.size] as const),
-          yawRad: this.facingYawRad,
-          blocksMovement: true
-        })
-      );
-    }
-    if (this.variant === 'combo' || this.variant === 'campfire-only') {
-      colliders.push(
-        Object.freeze({
-          id: 'campfire',
-          shape: 'cylinder',
-          center: rotXZ(nav.campfireCylinder.center),
-          radius: nav.campfireCylinder.radius,
-          height: nav.campfireCylinder.height,
-          yawRad: this.facingYawRad,
-          blocksMovement: true
-        })
-      );
-    }
-
-    return Object.freeze({
-      assetId: this.spec.id,
-      variant: this.variant,
-      groundY: 0,
-      colliders: Object.freeze(colliders)
+  public getCollisionProxies(
+    worldOrigin: { x: number; y?: number; z: number } = { x: 0, y: 0, z: 0 },
+    worldYawRad = 0
+  ): ResolvedCollisionProxies {
+    const oy = worldOrigin.y ?? 0;
+    const cylinders = this.spec.collisionProxy.cylinders.map((c) => {
+      const [rx, rz] = rotateXZ(c.x, c.z, worldYawRad);
+      return {
+        id: c.id,
+        x: Number((worldOrigin.x + rx).toFixed(4)),
+        z: Number((worldOrigin.z + rz).toFixed(4)),
+        r: c.r,
+        h: c.h
+      };
     });
+
+    const boxes = this.spec.collisionProxy.boxes.map((b) => {
+      const [rx, rz] = rotateXZ(b.center[0], b.center[2], worldYawRad);
+      return {
+        id: b.id,
+        center: [
+          Number((worldOrigin.x + rx).toFixed(4)),
+          Number((oy + b.center[1]).toFixed(4)),
+          Number((worldOrigin.z + rz).toFixed(4))
+        ] as [number, number, number],
+        halfExtents: [...b.halfExtents] as [number, number, number],
+        yawRad: worldYawRad,
+        passableOverhead: b.passableOverhead
+      };
+    });
+
+    return { cylinders, boxes };
+  }
+
+  public getNavigationProxy(
+    worldOrigin = { x: 0, z: 0 },
+    worldYawRad = 0
+  ): ResolvedNavigationProxy {
+    const nav = this.spec.navigationProxy;
+    const cols = this.getCollisionProxies(worldOrigin, worldYawRad).cylinders;
+
+    const obstaclePolygonsXZ = nav.obstaclePolygonsXZ.map((poly) =>
+      poly.map(([px, pz]): [number, number] => {
+        const [rx, rz] = rotateXZ(px, pz, worldYawRad);
+        return [
+          Number((worldOrigin.x + rx).toFixed(4)),
+          Number((worldOrigin.z + rz).toFixed(4))
+        ];
+      })
+    );
+
+    const walkableCorridor: WalkableCorridorProxy = {
+      ...nav.walkableCorridor,
+      centerlineXZ: nav.walkableCorridor.centerlineXZ.map(([px, pz]): [number, number] => {
+        const [rx, rz] = rotateXZ(px, pz, worldYawRad);
+        return [
+          Number((worldOrigin.x + rx).toFixed(4)),
+          Number((worldOrigin.z + rz).toFixed(4))
+        ];
+      }),
+      polygonXZ: nav.walkableCorridor.polygonXZ.map(([px, pz]): [number, number] => {
+        const [rx, rz] = rotateXZ(px, pz, worldYawRad);
+        return [
+          Number((worldOrigin.x + rx).toFixed(4)),
+          Number((worldOrigin.z + rz).toFixed(4))
+        ];
+      })
+    };
+
+    const [ax, az] = rotateXZ(nav.sitApproachXZ[0], nav.sitApproachXZ[1], worldYawRad);
+    const [mx, mz] = rotateXZ(nav.interactionMarker.at[0], nav.interactionMarker.at[1], worldYawRad);
+    const seatLocal = this.spec.sockets.benchSeat.offset;
+    const frameLocal = this.spec.bones.find((b) => b.name === 'bench_frame')!.position;
+    const [sx, sz] = rotateXZ(
+      frameLocal[0] + seatLocal[0],
+      frameLocal[2] + seatLocal[2],
+      worldYawRad
+    );
+
+    return {
+      state: this.state,
+      passable: false,
+      footColliders: cols,
+      walkableCorridor,
+      agentRadiusMeters: nav.agentRadiusMeters,
+      obstaclePolygonsXZ,
+      sitApproachXZ: [
+        Number((worldOrigin.x + ax).toFixed(4)),
+        Number((worldOrigin.z + az).toFixed(4))
+      ],
+      sitSeatWorld: [
+        Number((worldOrigin.x + sx).toFixed(4)),
+        Number((frameLocal[1] + seatLocal[1]).toFixed(4)),
+        Number((worldOrigin.z + sz).toFixed(4))
+      ],
+      sitFacingYawRad: worldYawRad + nav.sitFacingYawRad,
+      interactionMarker: {
+        ...nav.interactionMarker,
+        at: [
+          Number((worldOrigin.x + mx).toFixed(4)),
+          Number((worldOrigin.z + mz).toFixed(4))
+        ]
+      },
+      isPointBlocked: (x: number, z: number, agentRadius = nav.agentRadiusMeters): boolean => {
+        if (cols.some((c) => Math.hypot(x - c.x, z - c.z) < c.r + Math.max(0, agentRadius))) {
+          return true;
+        }
+        return obstaclePolygonsXZ.some((poly) => pointInPolygonXZ(x, z, poly));
+      }
+    };
   }
 
   public getBudgetStats(): PropBudgetStats {
     let triangles = 0;
     let bones = 0;
     let meshes = 0;
-    let drawCalls = 0;
     const matSet = new Set<THREE.Material>();
 
-    this.root.traverse((obj) => {
-      if ((obj as THREE.Bone).isBone) {
-        bones += 1;
-      }
+    this.root.traverse((obj: THREE.Object3D) => {
+      if ((obj as THREE.Bone).isBone) bones += 1;
       if ((obj as THREE.Mesh).isMesh) {
-        const mesh = obj as THREE.Mesh;
         meshes += 1;
+        const mesh = obj as THREE.Mesh;
         const geom = mesh.geometry;
         triangles += geom.index ? geom.index.count / 3 : geom.getAttribute('position').count / 3;
-        drawCalls += Math.max(1, geom.groups.length);
-        if (Array.isArray(mesh.material)) {
-          mesh.material.forEach((m) => matSet.add(m));
-        } else if (mesh.material) {
-          matSet.add(mesh.material);
-        }
+        if (Array.isArray(mesh.material)) mesh.material.forEach((m) => matSet.add(m));
+        else if (mesh.material) matSet.add(mesh.material);
       }
     });
 
@@ -1386,24 +1355,21 @@ export class CampAndBenchProp {
       triangles: Math.round(triangles),
       bones,
       materials: matSet.size,
-      meshes,
-      drawCalls
+      meshes
     };
   }
 
   public dispose(): void {
-    if (this.disposed) return;
-    this.disposed = true;
-    for (const g of this.ownedGeometries) {
-      g.dispose();
-    }
-    this.ownedGeometries.length = 0;
-    this.dynamicBindings.length = 0;
+    for (const g of this.ownedGeometries) g.dispose();
+    this.skeleton?.dispose();
     this.surfaceMaterial.dispose();
     this.cutEdgeMaterial.dispose();
+    this.glowMaterial.dispose();
   }
 }
 
-export function createCampAndBenchProp(customSpec?: DeepPartial<CampAndBenchAssetSpec>): CampAndBenchProp {
+export function createCampAndBenchProp(
+  customSpec?: Partial<CampAndBenchAssetSpec>
+): CampAndBenchProp {
   return new CampAndBenchProp(customSpec);
 }
