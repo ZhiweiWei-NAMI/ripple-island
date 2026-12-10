@@ -55,7 +55,7 @@ export function ActionFace({
   const pressed = useRef(new Set<number>()),
     ref = useRef<HTMLButtonElement>(null);
   const releaseAll = () => {
-    for (const id of pressed.current) slots.end(id);
+    for (const id of pressed.current) slots.cancel(id);
     pressed.current.clear();
     ref.current?.removeAttribute("data-pressed");
   };
@@ -63,9 +63,12 @@ export function ActionFace({
     -1000 -
     ["attack", "dodge", "guard", "interact"].indexOf(face.id) * 2 -
     (key === "Enter" ? 1 : 0);
-  const release = (e: PointerEvent<HTMLButtonElement>) => {
+  const finish = (e: PointerEvent<HTMLButtonElement>, cancelled = false) => {
+    // A browser normally dispatches lostpointercapture after pointerup.
+    // Only the still-owned ID can end a contact, exactly once.
     if (!pressed.current.delete(e.pointerId)) return;
-    slots.end(e.pointerId);
+    if (cancelled) slots.cancel(e.pointerId);
+    else slots.end(e.pointerId);
     if (!pressed.current.size) ref.current?.removeAttribute("data-pressed");
   };
   useEffect(
@@ -105,9 +108,9 @@ export function ActionFace({
         e.currentTarget.dataset.pressed = "1";
         e.currentTarget.setPointerCapture(e.pointerId);
       }}
-      onPointerUp={release}
-      onPointerCancel={release}
-      onLostPointerCapture={release}
+      onPointerUp={(e) => finish(e)}
+      onPointerCancel={(e) => finish(e, true)}
+      onLostPointerCapture={(e) => finish(e, true)}
       onKeyDown={(e) => {
         if (e.key !== "Enter" && e.key !== " ") return;
         e.preventDefault();

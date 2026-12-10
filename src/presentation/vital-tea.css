@@ -108,6 +108,19 @@
   box-shadow:inset 0 -2px 0 #e5d7ad, 0 2px 0 #48645457; z-index:-1;
 }
 .pf-stage .q-touch .pf-tea small { display:none; }
+/* An exhausted pot is distinct from having tea but being at full health.
+   Keep the same 44px receipt, shells and legible count; only its paper dims. */
+.pf-stage .q-touch .pf-provision-shelf > .pf-tea[data-tea="0"]::before {
+  background:#ebede8;
+  border-color:#9ca7a0;
+  box-shadow:inset 0 -2px 0 #c7cfc8, 0 2px 0 #48594f57;
+}
+.pf-stage .q-touch .pf-provision-shelf > .pf-tea[data-tea="0"] .pf-tea-count {
+  background:#dbe0dc; color:#435049;
+}
+.pf-stage .q-touch .pf-provision-shelf > .pf-tea[data-tea="0"] :is(.pf-cup-shell,.pf-cup-handle) {
+  stroke:#53605a;
+}
 .pf-stage .q-touch .pf-provision-shelf > .pf-money {
   display:flex; align-items:center; justify-content:center; gap:3px;
   min-height:28px; min-width:44px; padding:0 4px;

@@ -24,6 +24,7 @@ export interface PresentationMachine {
     setMuted(v: boolean): unknown;
     pause(v: boolean): unknown;
     cancelContactIntents?(): void;
+    cancelAttackContactIntent?(): void;
     muted: boolean;
     quality: "high" | "low";
     tea: number;

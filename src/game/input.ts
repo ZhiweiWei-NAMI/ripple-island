@@ -95,6 +95,13 @@ export class Controls {
   release(c: Cmd) {
     this.touchHeld.delete(c);
   }
+  /** A cancelled contact is not a release command. Keep an independent
+   * hardware hold, and discard only an unconsumed attack edge. */
+  abandonPointerAttack(): boolean {
+    if (!this.touchHeld.delete("attack") || this.isHeld("attack")) return false;
+    this.edges.delete("attack");
+    return true;
+  }
   stick(x: number, z: number) {
     this.modality = "touch";
     this.joy = { x, z };

@@ -3,16 +3,17 @@ export type Modality = "keys" | "touch" | "pad";
 export interface InputPort {
   press(action: ActionName, kind?: "keys" | "touch"): unknown;
   release(action: ActionName): unknown;
+  abandonPointerAttack?(): boolean;
   stick(x: number, z: number): unknown;
   clear(): unknown;
   isHeld?(action: ActionName): boolean;
   modality?: Modality;
 }
-type Port = Pick<InputPort, "press" | "release" | "stick">;
+type Port = Pick<InputPort, "press" | "release" | "abandonPointerAttack" | "stick">;
 /** A finger belongs to its origin until release or cancel. Rotating or leaving game clears all owners. */
 export class PointerSlots {
   private slots = new Map<number, ActionName | "stick">();
-  constructor(private readonly port: Port) {}
+  constructor(private readonly port: Port, private readonly onAttackCancelled?: () => void) {}
   startStick(id: number) {
     if (this.slots.has(id) || [...this.slots.values()].includes("stick"))
       return false;
@@ -32,12 +33,18 @@ export class PointerSlots {
     if (!old) this.port.press(cmd, kind);
     return true;
   }
-  end(id: number) {
+  end(id: number) { return this.finish(id, false); }
+  cancel(id: number) { return this.finish(id, true); }
+  private finish(id: number, cancelled: boolean) {
     const s = this.slots.get(id);
     if (!s) return false;
     this.slots.delete(id);
     if (s === "stick") this.port.stick(0, 0);
-    else if (![...this.slots.values()].includes(s)) this.port.release(s);
+    else if (![...this.slots.values()].includes(s)) {
+      if (cancelled && s === "attack" && this.port.abandonPointerAttack) {
+        if (this.port.abandonPointerAttack()) this.onAttackCancelled?.();
+      } else this.port.release(s);
+    }
     return true;
   }
   clear() {

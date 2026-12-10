@@ -226,7 +226,7 @@ export function PaperPresentation({
   }, [art, sealCount, j]);
   const ledger = useMemo(() => new HintLedger(), [m]);
   const worldRef = useRef<HTMLDivElement>(null),
-    slots = useMemo(() => (m ? new PointerSlots(m.keys) : null), [m]);
+    slots = useMemo(() => m ? new PointerSlots(m.keys, () => m.game.cancelAttackContactIntent?.()) : null, [m]);
   const cancelLayoutContacts=useCallback(()=>{
     m?.game.cancelContactIntents?.();
     slots?.clear();

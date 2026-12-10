@@ -190,13 +190,20 @@ export class CampaignGame extends MossGame {
     if (v && this.charged) this.chargePaused = true;
     super.pause(v);
   }
+  /** Losing the last attack contact discards only the uncommitted attack.
+   * Do not clear a scheduled impact, movement, guard or another command. */
+  cancelAttackContactIntent() {
+    this.edgeAT=this.attackHeld=0;
+    this.charged=this.chargePaused=this.heavyNeedsRelease=false;
+    this.state.chargeAim=null;
+    if(this.state.hero.phase==="charge")phase(this.state.hero,"idle",1);
+  }
   /** A physical surface disappeared. Discard pending intent before its
    * contacts are cleared; an already-committed heavy still owns its impact. */
   cancelContactIntents() {
-    this.edgeAT=this.edgeDO=this.attackHeld=this.dashHeld=0;
-    this.charged=this.chargePaused=this.heavyNeedsRelease=this.launchIntent=false;
-    this.state.chargeAim=null;
-    if(this.state.hero.phase==="charge")phase(this.state.hero,"idle",1);
+    this.cancelAttackContactIntent();
+    this.edgeDO=this.dashHeld=0;
+    this.launchIntent=false;
   }
   private readyAim() {
     const h = this.state.hero,
