@@ -21,3 +21,27 @@
 @media(min-width:760px){.q-desktop .pf-faces{background:#254e49ed;border:1px solid #a6b598;border-radius:8px;padding:3px;gap:0;}.q-desktop .pf-face{border:0;border-radius:3px;background:none;color:#fff4db;font-size:12px!important;min-height:38px;padding:3px 10px;}.q-desktop .pf-face+.pf-face{border-left:1px solid #79988766;}.q-desktop .pf-face[data-enabled="0"]{color:#c0cbb4;}.q-desktop .pf-face small{color:#d5d7b6;}.q-desktop .pf-face[data-held="1"],.q-desktop .pf-face[data-pressed="1"],.q-desktop .pf-face:hover[data-enabled="1"]{background:#4d705a;}.q-desktop .pf-face svg{width:19px;height:19px;}}
 @media(max-height:490px) and (orientation:landscape){.q-touch .q-task,.q-desktop .q-task{top:calc(var(--T) + 62px);width:205px;}.q-touch .q-task strong{line-height:1.35;}.q-touch .q-task-switch{padding:4px 5px;}.q-touch .q-task-line{line-height:1;}}
 @media(max-width:650px) and (orientation:portrait){.q-touch .q-task{top:calc(var(--T) + 77px);width:min(61vw,235px);}.q-touch .q-fighting{top:calc(var(--T) + 126px);}.q-desktop .q-task{top:calc(var(--T) + 90px);}}
+
+/* Only a short, narrow touch viewport needs to yield the left side of the
+   actual three-bell field. The full task stays available in the same journal. */
+.q-task-pocket-label{display:none;}
+@media (max-width:700px) and (max-height:390px) and (orientation:landscape){
+  .q-touch .q-task[data-chime-pocket]{
+    display:grid;grid-template-columns:minmax(44px,1fr) 46px;width:clamp(96px,20vw,118px);
+  }
+  .q-touch .q-task[data-chime-pocket] .q-task-switch{
+    min-width:44px;min-height:44px;padding:0 2px;justify-content:center;align-items:center;
+  }
+  .q-touch .q-task[data-chime-pocket] .q-task-switch>:not(.q-task-pocket-label){display:none;}
+  .q-touch .q-task[data-chime-pocket] .q-task-pocket-label{
+    display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;
+    font-size:12px;line-height:1;color:#28443a;
+  }
+  .q-touch .q-task[data-chime-pocket] .q-task-pocket-label small{
+    display:grid;place-items:center;padding:3px;border:1px solid #a4b58d;border-radius:4px;
+    background:#d8e6be;color:#305641;font-size:10px;
+  }
+  .q-touch .q-task[data-chime-pocket] .q-task-switch[aria-pressed="false"] .q-task-pocket-label small{
+    background:#f5e9cb;border-color:#bcb18f;color:#585446;
+  }
+}

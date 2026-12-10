@@ -749,7 +749,10 @@ actions={<>
             state={s}
           />
         </>}
-task={currentGoal&&<TaskCard goal={currentGoal} on={tracking} toggle={()=>setTracking(x=>!x)} open={()=>pausePage("quests")}/>} />
+task={currentGoal&&<TaskCard goal={currentGoal} on={tracking} toggle={()=>setTracking(x=>!x)}
+          open={()=>pausePage("quests")}
+          byPurpleChime={j?.island==="purple-bell" && j.region==="land" &&
+            (ctx?.id==="puzzle-1" || ctx?.id==="puzzle-2" || ctx?.id==="puzzle-3")}/>} />
       )}
       {!playing && (
         <div className="pf-veil">
