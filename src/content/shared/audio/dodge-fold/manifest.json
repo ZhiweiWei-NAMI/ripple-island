@@ -1,0 +1,37 @@
+{
+  "schema": "ripple.asset-manifest.v1",
+  "id": "dodge-fold",
+  "assetCode": "A121",
+  "audioCode": "A03",
+  "displayName": "翻滚纸声",
+  "category": "audio",
+  "subCategory": "sfx",
+  "owner": "gemini-task-61",
+  "license": "Apache-2.0 (100% original procedural synthesis + FFmpeg libmp3lame inline MP3; zero external audio or WAV)",
+  "sourceUrl": "https://github.com/ZhiweiWei-NAMI/ripple-island/tree/main/src/content/shared/audio/dodge-fold",
+  "designReferences": [
+    "docs/asset-assignments-65-zh.md#task-61-A121",
+    "docs/webgl-asset-production-zh.md",
+    "src/fx/audio.ts",
+    "src/fx/music-inline.ts"
+  ],
+  "verificationStatus": "local-ffprobe-pcm-and-tsc-audited-awaiting-dario-game-html-integration",
+  "triangles": 0,
+  "bones": 0,
+  "materials": 0,
+  "audioFormat": "audio/mpeg (inline base64 MP3 + editable TS PCM synth)",
+  "sampleRate": 22050,
+  "channels": 1,
+  "bitrate": "48k",
+  "durationSec": 0.68,
+  "loop": false,
+  "rawMp3Bytes": 4772,
+  "decodedPeak": 0.8225,
+  "decodedRms": 0.1688,
+  "sprites": [
+    "fold_roll",
+    "unfold_land"
+  ],
+  "runtimeBytes": 14387,
+  "totalDirectoryBytes": 14979
+}
