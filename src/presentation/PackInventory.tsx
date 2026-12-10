@@ -38,7 +38,7 @@ export function PackInventory({input,state,j,tea,canDrink,drink,workbench,close,
  const action=chosen&&(chosen.key==="tea"||!!equip||chosen.ref.kind==="material");
  return <section className="pack" aria-label="可查看和操作的背包">
    <button type="button" className="pack-close" {...thumbTap(close)} aria-label="收起背包，回到游戏" title="收起背包，回到游戏"><span aria-hidden="true">×</span> 收起背包</button>
-   <div className="pack-tabs" aria-label="背包分类">{groups.map(g=><button type="button" key={g} aria-pressed={g===group} data-pack-group={g} onClick={()=>{setPick("");setGroup(g);}}>{g==="制作"?"制作配装":g}</button>)}</div>
+   <div className="pack-tabs" aria-label="背包分类">{groups.map(g=><button type="button" key={g} aria-pressed={g===group} data-pack-group={g} {...thumbTap(()=>{setPick("");setGroup(g);})}>{g==="制作"?"制作配装":g}</button>)}</div>
    {group==="制作"?<Satchel j={j} call={submit} change={change}/>:<div className="pack-layout">
      <div className="pack-items" role="group" aria-label={group+"口袋"} data-pack-columns={columns}>
        {visible.map(row=><button type="button" className="pack-tile" data-pack-item={row.key} key={row.key}
