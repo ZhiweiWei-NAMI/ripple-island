@@ -353,15 +353,41 @@
   background: #d9ebe3; border-color: #a8c2b6;
 }
 
-/* A short phone still gets a visible way back from an ordinary long journal.
-   Its own list remains the sole scroll surface; no new modal, callback or hit zone. */
-.pf-stage.pf-touch[data-panel="pause"] .pf-sheet:has(.q-book) {
-  scroll-padding-bottom: 50px;
+/* Keep the original notebook flow on desktop. On touch only the middle
+   paper scrolls; both actions sit in their own row, never over the writing. */
+.q-journal-scroll,
+.q-journal-footer { display: contents; }
+
+.pf-stage.pf-touch[data-panel="pause"] .pf-sheet:has(> .q-journal-scroll) {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
 }
-.pf-stage.pf-touch[data-panel="pause"] .pf-sheet:has(.q-book) > .pf-primary {
-  position: sticky;
-  bottom: 0;
-  z-index: 1;
+.pf-stage.pf-touch[data-panel="pause"] .pf-sheet:has(> .q-journal-scroll) > :not(.q-journal-scroll) {
+  flex: none;
+}
+.pf-stage.pf-touch[data-panel="pause"] .q-journal-scroll {
+  display: block;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior-y: contain;
+  touch-action: pan-y pinch-zoom;
+  padding: 3px 3px 2px;
+}
+.pf-stage.pf-touch[data-panel="pause"] .q-journal-footer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content;
+  align-items: stretch;
+  gap: 9px;
+  margin-top: 6px;
+  padding-top: 7px;
+  border-top: 1px solid #d8d4b0;
+}
+.pf-stage.pf-touch[data-panel="pause"] .q-journal-footer .pf-back {
+  min-width: 44px;
+  margin: 0;
+  padding-inline: 9px;
 }
 
 /* A real pickup reads like a little printed receipt, not a separate gold HUD.

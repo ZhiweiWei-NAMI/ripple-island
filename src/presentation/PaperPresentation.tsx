@@ -920,18 +920,23 @@ task={currentGoal&&<TaskCard goal={currentGoal} input={input} on={questView.ligh
                   </>
                 )}
                 {page==="quests"&&j&&currentGoal&&<>
-                  <div className="q-view-setting">
-                    <button type="button" data-quest-fold aria-label="任务栏精简显示" aria-pressed={questView.compact} {...thumbTap(toggleQuestDetails)}>
-                      {questView.compact?"展开任务栏详情":"精简任务栏"}
-                    </button>
-                    <small>{questView.lights?"精简后仍可打开手记看完整任务。":"引路已关闭，换任务不会自动打开。"}</small>
+                  <div className="q-journal-scroll">
+                    <div className="q-view-setting">
+                      <button type="button" data-quest-fold aria-label="任务栏精简显示" aria-pressed={questView.compact} {...thumbTap(toggleQuestDetails)}>
+                        {questView.compact?"展开任务栏详情":"精简任务栏"}
+                      </button>
+                      <small>{questView.lights?"精简后仍可打开手记看完整任务。":"引路已关闭，换任务不会自动打开。"}</small>
+                    </div>
+                    <QuestBook j={j} goal={currentGoal} notes={notes} side={activeSide} choose={selectRoute} skip={()=>{notes.skip(j);selectRoute("main");}}/>
                   </div>
-                  <QuestBook j={j} goal={currentGoal} notes={notes} side={activeSide} choose={selectRoute} skip={()=>{notes.skip(j);selectRoute("main");}}/>
-                  <button className="pf-primary" {...thumbTap(start)}>继续前行</button>
+                  <footer className="q-journal-footer">
+                    <button className="pf-primary" {...thumbTap(start)}>继续前行</button>
+                    <button className="pf-back" onClick={back}>返回手记</button>
+                  </footer>
                 </>}
                 {page === "gear" && j && m && <PackInventory j={j} input={input} tea={tea} canDrink={supply} workbench={!packFromField.current} call={command} close={start} drink={()=>{if(!supply)return;start();m.keys.press("tea",input==="touch"?"touch":"keys");m.keys.release("tea");}}/>}
                 {page === "settings" && settings()}
-                {page !== "home" && !(page==="gear" && packFromField.current) && (
+                {page !== "home" && !(page==="gear" && packFromField.current) && !(page==="quests" && j && currentGoal) && (
                   <button className="pf-back" onClick={back}>
                     返回手记
                   </button>
