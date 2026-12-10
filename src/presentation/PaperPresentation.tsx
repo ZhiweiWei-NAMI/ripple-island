@@ -1,4 +1,5 @@
 import {PickupReceipt} from "./PickupReceipt";
+import {StaminaDenial} from "./StaminaDenial";
 import {NpcBubble} from "./NpcBubble";
 import { setActorVisualChoices } from "../actors/visualChoices";
 import {
@@ -9,15 +10,21 @@ import {
 import { AssetBook } from "./AssetBook";
 import { fieldFaceLabel, learnedAction } from "./learned-action";
 import {
+  useCallback,
   useEffect,
   useLayoutEffect,
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
   type ReactNode,
 } from "react";
 import { useStore } from "zustand";
-import { hud, type Panel } from "../game/ui-store";
+import { useShallow } from "zustand/react/shallow";
+import { hud, type HUD, type Panel } from "../game/ui-store";
+import { listenSimulationBatch } from "../game/scheduler";
+import { createLiveHud } from "./live-hud";
+import { FieldMeters, FieldProvisions } from "./FieldHud";
 import {
   BOSS_NAMES,
   ITEMS,
@@ -60,8 +67,9 @@ import {WalkNotes,objective,type Side} from "./quest";
 import {clearTrail,setTrail} from "./trail-link";
 import { QuestPreference, questPreferenceStorage } from "./quest-preferences";
 
-const limit = (n: number, a: number, b: number) =>
-  Math.max(a, Math.min(b, Number.isFinite(n) ? n : a));
+const selectShell = ({ panel, room, phase, input, loading, resumed, feedback, error }: HUD) =>
+  ({ panel, room, phase, input, loading, resumed, feedback, error });
+const nothing = () => {};
 type Leaf = "home" | "chart" | "gear" | "settings" | "quests";
 const pausePages: Record<Leaf, string> = {
   home: "海岸手记",
@@ -74,36 +82,6 @@ const coarse = () =>
   !!(
     typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches
   );
-function Meter({
-  title,
-  value,
-  max,
-  kind,
-}: {
-  title: string;
-  value: number;
-  max: number;
-  kind: string;
-}) {
-  const m = Math.max(1, Math.round(max)),
-    v = limit(Math.round(value), 0, m);
-  return (
-    <div className={"pf-meter-row pf-" + kind}>
-      <span>{title}</span>
-      <i
-        role="meter"
-        aria-label={title}
-        aria-valuenow={v}
-        aria-valuemin={0}
-        aria-valuemax={m}
-        aria-valuetext={v + " / " + m}
-      >
-        <s style={{ width: (100 * v) / m + "%" }} />
-      </i>
-      <b>{v}</b>
-    </div>
-  );
-}
 function Guide({ j, input }: { j?: Journey; input: Modality }) {
   if(input==="touch")return <><p className="pf-intro-text">左手掌方向，右手做动作。推着摇杆时，另一指仍可挥击或闪避。</p><dl className="pf-guide">{[
  ["左侧摇杆","推向行进方向，推满会快跑。掌舵时上下给帆、左右转向。"],["挥击","点右侧武器挥击，学会破壳重击后按住蓄力，松开出招。"],["闪避 / 滑翔","轻点闪避。集齐五印后，在起飞处或船上长按起飞。"],["潮盾","月贝钥印解锁后，面向来招按住。"],["互动","靠近可互动的对象，点右侧对应的图案和动作，例如「交谈」。无对象不会喝茶。"],["补给 / 手记","受伤时点茶壶。点暂停查看海图、行囊或游记；旋转屏幕不会重开。"],["任务引路","点当前任务开关路灯；点它旁边的手记能选支线。"]].map(([title,detail])=><div key={title}><dt>{title}</dt><dd>{detail}</dd></div>)}</dl>{j&&j.skills.length>0&&<details className="pf-skill-guide"><summary>已学会的招式（{j.skills.length}）</summary>{j.skills.map(k=><p key={k}>{SKILL_NAMES[SKILLS.indexOf(k)]}：{learnedAction(k,input,j)}</p>)}</details>}</>;
@@ -228,7 +206,7 @@ export function PaperPresentation({
   machine: PresentationMachine | null;
   view: ReactNode;
 }) {
-  const v = useStore(hud),
+  const v = useStore(hud, useShallow(selectShell)),
     s = m?.game.state,
     j = s?.journey,
     h = s?.hero,
@@ -302,44 +280,10 @@ export function PaperPresentation({
     mq.addEventListener?.("change", adapt);
     return () => mq.removeEventListener?.("change", adapt);
   }, []);
-  useEffect(() => {
-    if (!playing || !m) return;
-    let prev = "";
-    const t = window.setInterval(() => {
-      const st = m.game.state,
-        jj = st.journey,
-        p = st.hero;
-      const k = [
-        jj?.room,
-        jj?.tradeStep,jj?.puzzles?.[jj?.island as (typeof OUTER)[number]], jj?.flags.length,jj?.clears.length,st.defeated,p.phase,
-        jj?.island,
-        jj?.travel,
-        jj?.encounter,
-        st.boss?.hp,
-        ...(st.adds || []).map((b) => b.hp),
-        jj?.keys.length,
-        jj?.teaMax,
-        jj?.crystals,
-        jj?.blessing,
-        jj?.ending,
-        jj?.equipment.weapon,
-        p.hp,
-        p.maxHp,
-        Math.round(p.stamina),
-        p.maxStamina,
-        m.game.tea,
-        st.context?.id,
-        st.context?.label,
-        Math.round(p.x * 2),
-        Math.round(p.z * 2),
-      ].join(":");
-      if (k !== prev) {
-        prev = k;
-        paint((n) => n + 1);
-      }
-    }, 160);
-    return () => window.clearInterval(t);
-  }, [playing, m]);
+  const liveHud = useMemo(() => createLiveHud(m?.game, listenSimulationBatch, () => performance.now()), [m]);
+  const subscribeShell = useCallback((notify: () => void) =>
+    playing ? liveHud.subscribe(notify) : nothing, [playing, liveHud]);
+  useSyncExternalStore(subscribeShell, liveHud.shell);
   // Native pointer captures and retained actions are both dropped when the surface disappears.
   useEffect(() => {
     if (!playing) slots?.clear();
@@ -582,16 +526,8 @@ export function PaperPresentation({
   };
   const combatants = [...(s?.boss ? [s.boss] : []), ...(s?.adds || [])],
     living = combatants.filter((p) => p.hp > 0);
-  const supply = !!h && h.hp > 0 && h.hp < h.maxHp && !!m && m.game.tea > 0,
-    tea = m?.game.tea ?? v.tea,
-    teaReason =
-      tea <= 0
-        ? "茶已用完，到休息处补给"
-        : h && h.hp <= 0
-          ? "倒下时不能饮用"
-          : !supply
-            ? "生命已满，无需饮用"
-            : "喝一口海盐柠檬茶";
+  const tea = m?.game.tea ?? 2;
+  const supply = !!h && h.hp > 0 && h.hp < h.maxHp && tea > 0;
   return (
     <main
       className={"pf-stage " + (input === "touch" ? "pf-touch" : "pf-fine")}
@@ -608,6 +544,7 @@ export function PaperPresentation({
         {view}
       </div>
       {playing && s && <PickupReceipt state={s}/>}
+      {playing && s && <StaminaDenial state={s}/>}
       {playing && s && h && m && slots && (
         <Front
 vitals={<>
@@ -619,52 +556,12 @@ vitals={<>
                 <span>{room}</span>
               </div>
             </div>
-            <Meter title="生命" value={h.hp} max={h.maxHp} kind="hp" />
-            <Meter
-              title="体力"
-              value={h.stamina}
-              max={h.maxStamina}
-              kind="sp"
-            />
+            <FieldMeters feed={liveHud}/>
           </div>
         </>}
 tools={<>
           <div className="pf-tools" data-avoid={input === "touch" ? undefined : ""}>
-            <button
-              className="pf-tea" data-avoid={input === "touch" ? "" : undefined}
-              data-tea={tea}
-              aria-keyshortcuts={input==="touch"?undefined:shortcut("tea")}
-              aria-label={
-                "海盐柠檬茶 " +
-                tea +
-                " / " +
-                (j?.teaMax ?? 2) +
-                ("，" + teaReason)
-              }
-              aria-disabled={!supply}
-              title={teaReason}
-              {...thumbTap(() => {
-                if (supply) {
-                  m.keys.press("tea", input === "touch" ? "touch" : "keys");
-                  m.keys.release("tea");
-                }
-              })}
-            >
-              <Icon name="tea" />
-              <span>
-                <small>柠檬茶</small>
-                <b className="pf-tea-count">
-                  {tea}/{j?.teaMax ?? 2}
-                </b>
-              </span>
-              {input!=="touch"&&<kbd>{input === "pad" ? padcap("tea") : keycap("tea")}</kbd>}
-            </button>
-            {j && (
-              <span className="pf-money" data-avoid={input === "touch" ? "" : undefined} aria-label={"晶石 " + j.crystals}>
-                <Icon name="crystal" />
-                <b>{j.crystals}</b>
-              </span>
-            )}
+            <FieldProvisions feed={liveHud} input={input} machine={m}/>
             {j && <button type="button" className="pf-pack-shortcut" data-avoid={input==="touch"?"":undefined} data-pack-entry aria-label="打开背包" aria-keyshortcuts={input==="keys"?"B":undefined} title={input==="keys"?"打开背包 · B":"打开背包"} {...thumbTap(openPack)}><Icon name="bag"/><b>背包</b>{input==="keys"&&<kbd>B</kbd>}</button>}
             <button
               className="pf-pause" data-avoid={input === "touch" ? "" : undefined}

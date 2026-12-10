@@ -1,0 +1,23 @@
+.pf-stamina-denial {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+  clip-path: inset(50%);
+  pointer-events: none;
+}
+
+/* The flash is a still high-contrast state, not a looping effect, animation,
+   timeout or movement. Its ten simulation ticks also apply in reduced motion. */
+.pf-stage:has(> .pf-stamina-denial[data-stamina-denial]) .pf-meter-row.pf-sp > i {
+  background: #572826;
+  border-color: #ffa17e;
+  box-shadow: 0 0 0 1px #612f29, 0 0 0 2px #ec704c8f;
+}
+.pf-stage:has(> .pf-stamina-denial[data-stamina-denial]) .pf-meter-row.pf-sp > i > s {
+  background: #ff9a77;
+}
+.pf-stage:has(> .pf-stamina-denial[data-stamina-denial]) .pf-meter-row.pf-sp > b {
+  color: #ffc099;
+}

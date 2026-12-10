@@ -6,7 +6,7 @@ import { GameView, type Machine } from "./game/GameView";
 import { readyPhysics } from "./game/physics";
 import { type Diary } from "./game/simulation";
 import { Controls } from "./game/input";
-import { hud, sampleHUD } from "./game/ui-store";
+import { hud, sampleHUD, type HUD } from "./game/ui-store";
 import { readDiary, writeDiary } from "./game/save";
 import { runFixedClock } from "./game/scheduler";
 import "./base.css";
@@ -170,8 +170,9 @@ class ViewBoundary extends Component<
     return this.state.failed ? null : this.props.children;
   }
 }
+const qualityOf = (h: HUD) => h.quality;
 function App() {
-  const v = useStore(hud),
+  const quality = useStore(hud, qualityOf),
     [m, setM] = useState<Tool | null>(null);
   useEffect(() => {
     let alive = true;
@@ -196,7 +197,7 @@ function App() {
       view={
         m ? (
           <ViewBoundary>
-            <GameView machine={m} quality={v.quality} />
+            <GameView machine={m} quality={quality} />
           </ViewBoundary>
         ) : null
       }
