@@ -322,33 +322,86 @@
 }
 .pf-stage .pack-sheet :is(.pack-use,.gear-actions button):not(:disabled):hover { background: #ccdfbb; }
 
-/* Speaker names remain their own accent; the original anchors/page events
-   and transient page-turn stays. No moving drop-shadow or endless badge bob. */
+/* The folded sheet keeps the same hit surface, spacing, tail, name slot and
+   controls as before. Its cloud die and letterpress are painted behind ink.
+   Separating the print from its hit shape also preserves mobile touch adjustment. */
 .pf-stage .ri-npc-talk,
 .pf-stage .ri-npc-ready { filter: none; }
 .pf-stage .ri-npc-talk .ri-npc-card {
   color: var(--is-ink);
-  background: #fff7df;
-  border-color: #b2ae8a;
+  background: transparent;
+  border-color: transparent;
   border-radius: 18px 25px 20px 19px / 19px 19px 18px 22px;
-  box-shadow: inset 0 -3px 0 #ebdbad, 0 2px 1px #463f2b3a;
+  box-shadow: none;
 }
+.pf-stage .ri-npc-talk .ri-npc-card::before,
+.pf-stage .ri-npc-talk .ri-npc-card::after {
+  content: ''; position: absolute; box-sizing: border-box; pointer-events: none;
+}
+.pf-stage .ri-npc-talk .ri-npc-card::before {
+  z-index: -2; inset: -1px; border: 28px solid transparent; border-radius: 28px;
+  border-image: url('./npc-dialogue-cloud.svg?inline') 28 fill / 28px stretch;
+}
+.pf-stage .ri-npc-talk .ri-npc-card::after {
+  z-index: -1; inset: 5px 5px 6px; border: 1px dashed #c9a267;
+  border-radius: 22px 23px 21px 23px;
+  box-shadow: 0 1px 0 #fffae8;
+}
+.pf-stage .ri-npc-talk {
+  --tag-milk: #cde5a3; --tag-ink: #304e33; --tag-edge: #81a165;
+  --tag-lift: 0px;
+}
+.pf-stage .ri-npc-talk[data-mark="reed"] { --tag-milk: #a8e1d6; --tag-ink: #214f4a; --tag-edge: #71a798; }
+.pf-stage .ri-npc-talk[data-mark="bell"] { --tag-milk: #dec9ef; --tag-ink: #50375f; --tag-edge: #a58bb9; }
+.pf-stage .ri-npc-talk[data-mark="leaf"] { --tag-milk: #ffbda8; --tag-ink: #68382e; --tag-edge: #be806d; }
+.pf-stage .ri-npc-talk[data-mark="lamp"] { --tag-milk: #ffde89; --tag-ink: #62471f; --tag-edge: #bf9b51; }
+/* On the legitimate below-head fallback there is still the original 10px
+   top margin available. Lift only coloured ink within that reserve. */
+.pf-stage .ri-npc-talk[data-side="below"] { --tag-lift: -5px; }
 .pf-stage .ri-npc-talk .ri-npc-label {
-  background: #e4eed6;
-  color: #395c4c;
-  border-color: #aabd9b;
-  box-shadow: 0 1px 0 #9daf8b;
-  font-family: var(--is-print);
+  isolation: isolate; background: transparent; color: var(--tag-ink);
+  border-color: transparent; box-shadow: none; font-family: var(--is-print);
 }
-.pf-stage .ri-npc-talk .ri-npc-label svg { color: var(--speaker-ink); }
+.pf-stage .ri-npc-talk .ri-npc-label::before {
+  content: ''; position: absolute; inset: -1px; z-index: -1; pointer-events: none;
+  border-radius: 999px; border: 1px solid var(--tag-edge); background: var(--tag-milk);
+  box-shadow: inset 0 1px 0 #fff9, inset 0 -1px 0 #8c743d2b, 0 2px 0 #8d744f65;
+  transform: translateY(var(--tag-lift));
+}
+.pf-stage .ri-npc-talk .ri-npc-label > :is(svg,b) {
+  color: var(--tag-ink); transform: translateY(var(--tag-lift)); pointer-events: none;
+}
 .pf-stage .ri-npc-talk .ri-npc-line { color: #40574b; }
-.pf-stage .ri-npc-talk .ri-npc-step { color: #5c6d56; }
+.pf-stage .ri-npc-talk .ri-npc-step { color: #596448; }
 .pf-stage .ri-npc-talk .ri-npc-tail,
-.pf-stage .ri-npc-talk[data-side="below"] .ri-npc-tail { background: #b4af8a; }
-.pf-stage .ri-npc-talk .ri-npc-tail:after,
-.pf-stage .ri-npc-talk[data-side="below"] .ri-npc-tail:after { background: #f7ebc5; }
-.pf-stage .ri-npc-talk :is(.ri-npc-turn,.ri-npc-exit) { color: #4d6d59; }
+.pf-stage .ri-npc-talk[data-side="below"] .ri-npc-tail { background: #ac895a; }
+.pf-stage .ri-npc-talk .ri-npc-tail:after { background: #f7dda7; }
+.pf-stage .ri-npc-talk[data-side="below"] .ri-npc-tail:after { background: #fff7dc; }
+.pf-stage .ri-npc-talk :is(.ri-npc-turn,.ri-npc-exit) { color: #405e4d; }
 .pf-stage .ri-npc-talk :is(.ri-npc-turn,.ri-npc-exit):hover { background: #ecedd0; }
+/* In the rare 146px overhead fit the page number lives in the curved
+   shoulder and the ink starts only 6px from the edge. Give the folio its
+   own opaque press and run the stitching just outside the body copy.
+   The index, its text origin, both buttons and the physical sheet do not move. */
+.pf-stage.pf-touch .ri-npc-talk[data-overhead-fit] .ri-npc-card::after {
+  inset: 3px 3px 5px; border-radius: 18px 19px 18px 19px;
+}
+.pf-stage.pf-touch .ri-npc-talk[data-overhead-fit] .ri-npc-step:not(:empty) { isolation: isolate; }
+.pf-stage.pf-touch .ri-npc-talk[data-overhead-fit] .ri-npc-step:not(:empty)::before {
+  content: ''; position: absolute; inset: -1px -3px; z-index: -1; pointer-events: none;
+  border: 1px solid #bea174; border-radius: 999px; background: #fff3d1;
+}
+/* The shape always reserves the same 14/22px slot. Only the printed triangle
+   moves, never its label, button or semantic focus ring. The last page has
+   its real closing verb without a misleading next-page cue. */
+.pf-stage .ri-npc-talk .ri-npc-page-pip { pointer-events: none; visibility: hidden; color: #805322; }
+.pf-stage .ri-npc-talk[data-phase="present"][data-ink-complete="true"][data-next-page] .ri-npc-page-pip { visibility: visible; }
+@media (prefers-reduced-motion: no-preference) {
+  .pf-stage .ri-npc-talk[data-phase="present"][data-ink-complete="true"][data-next-page] .ri-npc-page-pip {
+    animation: npc-print-bob .96s ease-in-out infinite;
+  }
+  @keyframes npc-print-bob { 0%,100% { transform: translateY(-1.5px); } 50% { transform: translateY(1.5px); } }
+}
 .pf-stage .ri-npc-ready:not([hidden]) span {
   animation: none;
   color: #5a583b;
@@ -366,11 +419,6 @@
 }
 .pf-stage[data-panel="playing"] .pf-overlay button:focus-visible,
 .pf-stage[data-panel="playing"] .ri-npc-talk button:focus-visible { outline-offset: -3px; }
-.pf-stage .ri-npc-talk[data-mark="shell"] .ri-npc-label { background: #e1ebc9; border-color: #a8ba91; }
-.pf-stage .ri-npc-talk:is([data-mark="reed"],[data-mark="bell"]) .ri-npc-label {
-  background: #d9ebe3; border-color: #a8c2b6;
-}
-
 /* Keep the original notebook flow on desktop. On touch only the middle
    paper scrolls; both actions sit in their own row, never over the writing. */
 .q-journal-scroll,

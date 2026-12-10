@@ -19,6 +19,26 @@
 .q-book li small{float:right;font-size:11px;color:#5a695a;}.q-book .q-past{color:#6c786a;}.q-itinerary{display:flex;flex-wrap:wrap;gap:4px;}
 .q-itinerary span,.q-live{background:#e8ecd7;border-radius:6px;color:#44584b;}.q-itinerary span{padding:4px;font-size:12px;}.q-itinerary .q-sealed{background:#cbe2c8;}.q-live{padding:9px;display:grid;gap:3px;font-size:13px;}.q-live strong{font-size:16px;}
 @media(max-height:490px) and (orientation:landscape){.q-touch .q-task,.q-desktop .q-task{top:calc(var(--T) + 62px);width:205px;}.q-touch .q-task strong{line-height:1.35;}.q-touch .q-task-switch{padding:4px 5px;}.q-touch .q-task-line{line-height:1;}}
+/* The short desktop HUD has variable-height place names. Keep the original
+   task baseline as a floor, but flow past the actual status paper and its shadow. */
+@media (max-height:490px) and (orientation:landscape) {
+  .q-desktop .q-status { padding:var(--T) 0 0 var(--L); min-height:calc(var(--T) + 58px); }
+  .q-desktop .q-status > .pf-vitals { position:static; }
+  .q-desktop .q-desk-log > .q-task { position:relative; top:auto; margin-top:4px; }
+  .q-desktop .q-desk-log .q-task-switch { padding:3px 5px; }
+  .q-desktop .q-desk-log .q-task-line { gap:3px; white-space:nowrap; }
+  .q-desktop .q-desk-log .q-task strong { line-height:1.28; }
+}
+@media (max-width:700px) and (max-height:490px) and (orientation:landscape) {
+  /* Keep the courier visible at rest stops. At the playable bells reuse
+     the real pocket label and the same buttons; the journal keeps the full text. */
+  .q-desktop:has([data-context-id="rest"]) .q-desk-log > .q-task { max-width:190px; }
+  .q-desktop .q-desk-log > .q-task[data-chime-pocket] { width:112px; }
+  .q-desktop .q-task[data-chime-pocket] .q-task-switch { min-width:44px; min-height:44px; align-items:center; justify-content:center; }
+  .q-desktop .q-task[data-chime-pocket] .q-log-open { min-width:44px; }
+  .q-desktop .q-task[data-chime-pocket] .q-task-switch > :not(.q-task-pocket-label) { display:none; }
+  .q-desktop .q-task[data-chime-pocket] .q-task-pocket-label { display:flex; align-items:center; gap:3px; white-space:nowrap; font-size:12px; }
+}
 @media(max-width:650px) and (orientation:portrait){.q-touch .q-task{top:calc(var(--T) + 77px);width:min(61vw,235px);}.q-touch .q-fighting{top:calc(var(--T) + 126px);}.q-desktop .q-task{top:calc(var(--T) + 90px);}}
 
 /* Only a short, narrow touch viewport needs to yield the left side of the
