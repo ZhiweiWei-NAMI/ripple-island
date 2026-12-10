@@ -1,0 +1,21 @@
+{
+  "schema": "ripple.ui-hud-asset.v1",
+  "id": "stamina",
+  "assetCode": "A108",
+  "uiCode": "U02",
+  "displayName": "体力条",
+  "category": "hud-ui",
+  "renderer": "dom-react-svg-css",
+  "authority": "read-only-state-and-single-source-bindings",
+  "palette": {
+    "paperCutEdge": "#FAF6EE",
+    "warmParchment": "#F3EAD6",
+    "deepPineInk": "#283834",
+    "brassAccent": "#D8A34E"
+  },
+  "reads": [
+    "hero.stamina",
+    "hero.maxStamina",
+    "journey.gliding"
+  ]
+}

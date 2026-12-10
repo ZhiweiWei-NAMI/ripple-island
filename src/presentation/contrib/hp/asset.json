@@ -1,0 +1,22 @@
+{
+  "schema": "ripple.ui-hud-asset.v1",
+  "id": "hp",
+  "assetCode": "A107",
+  "uiCode": "U01",
+  "displayName": "血条",
+  "category": "hud-ui",
+  "renderer": "dom-react-svg-css",
+  "authority": "read-only-state-and-single-source-bindings",
+  "palette": {
+    "paperCutEdge": "#FAF6EE",
+    "warmParchment": "#F3EAD6",
+    "deepPineInk": "#283834",
+    "brassAccent": "#D8A34E"
+  },
+  "reads": [
+    "hero.hp",
+    "hero.maxHp",
+    "hero.hitFlash",
+    "journey.blessing"
+  ]
+}
