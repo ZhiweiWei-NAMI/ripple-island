@@ -1,0 +1,36 @@
+{
+  "schema": "ripple.asset-manifest.v1",
+  "id": "bgm-gale",
+  "assetCode": "A129",
+  "audioCode": "A11",
+  "displayName": "疾风调循环",
+  "category": "audio",
+  "subCategory": "bgm",
+  "owner": "gemini-task-65",
+  "license": "Apache-2.0 (100% original procedural synthesis + FFmpeg libmp3lame inline MP3; zero external audio or WAV)",
+  "sourceUrl": "https://github.com/ZhiweiWei-NAMI/ripple-island/tree/main/src/content/shared/audio/bgm-gale",
+  "designReferences": [
+    "docs/asset-assignments-65-zh.md#task-65-A129",
+    "docs/webgl-asset-production-zh.md",
+    "src/fx/audio.ts",
+    "src/fx/music-inline.ts"
+  ],
+  "verificationStatus": "local-ffprobe-pcm-and-tsc-audited-awaiting-dario-game-html-integration",
+  "triangles": 0,
+  "bones": 0,
+  "materials": 0,
+  "audioFormat": "audio/mpeg (inline base64 MP3 + editable TS PCM synth)",
+  "sampleRate": 16000,
+  "channels": 2,
+  "bitrate": "24k",
+  "durationSec": 12.8,
+  "loop": true,
+  "rawMp3Bytes": 38664,
+  "decodedPeak": 0.9424,
+  "decodedRms": 0.1965,
+  "sprites": [
+    "gale_loop"
+  ],
+  "runtimeBytes": 62717,
+  "totalDirectoryBytes": 63356
+}
