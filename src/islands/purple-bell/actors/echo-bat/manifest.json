@@ -1,0 +1,52 @@
+{
+  "schema": "ripple.asset-manifest.v1",
+  "id": "echo-bat",
+  "assetCode": "A007",
+  "taskNumber": "04",
+  "displayName": "回音蝠",
+  "island": "purple-bell",
+  "category": "mob",
+  "owner": "gemini-collaborator",
+  "license": "Apache-2.0 (100% original procedural TypeScript/Three.js papercraft geometry, rigging, and keyframe curves; zero external textures, meshes, or reference pixels embedded)",
+  "sourceUrl": "src/islands/purple-bell/actors/echo-bat",
+  "designReferences": [
+    "docs/art-review-index-zh.md (03b low-hover revision supersedes grounded 03 bat)",
+    "docs/visual-production-spec-v2.1-zh.md",
+    "docs/webgl-asset-production-zh.md",
+    "docs/rig-acceptance-zh.md",
+    "assets/concept/03b-two-low-hover-revisions.png (left half approved low-hover echo-bat; silhouette & palette study only, not embedded)"
+  ],
+  "verificationStatus": "local-webgl2-headless-rendered-and-audited-awaiting-dario-game-html-integration",
+  "triangles": 642,
+  "bones": 14,
+  "materials": 2,
+  "meshes": 1,
+  "drawCalls": 2,
+  "runtimeBytes": 33041,
+  "clips": [
+    "idle",
+    "move",
+    "turn",
+    "charge",
+    "attack",
+    "hit",
+    "recover",
+    "defeat"
+  ],
+  "sockets": [
+    "ground",
+    "shadowCenter",
+    "sonicMouth",
+    "chestHit",
+    "centerMass",
+    "headTop",
+    "wingTipL",
+    "wingTipR",
+    "footL",
+    "footR"
+  ],
+  "boundaryNotes": {
+    "motion": "Articulated 14-bone low-hovering papercraft bat rig batched into a single 2-material SkinnedMesh (melee-hittable hoverCenterY = 0.35m, fixed y = 0.003m dark plum solid ground shadow disc, 8-petal lavender-mauve origami crown cap with prominent center-front V-lobe, pointed plum/rose-pink origami ears, slanted cream D-wedge eyes, two-segment scalloped bat wings with dark plum leading spars and finger ribs, dorsal bell-tail pleat, and tucked cloven paws).",
+    "combatSeparation": "Zero world-space translation, zero built-in ground warning decals, and zero damage/collision triggers inside actor. uTelegraph and uHitFlash both default to 0 and are gated by per-vertex aFeedbackMask (1.0 on bat body/wings/ears/paws, 0.0 on ground shadow disc) via setSurfaceFeedback(), setTelegraph(), and setHitFlash()."
+  }
+}
