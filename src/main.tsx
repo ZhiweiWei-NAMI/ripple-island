@@ -42,10 +42,15 @@ async function boot(): Promise<Tool> {
     throw Error(
       "这里没有可用的 WebGL 2。请在支持 WebGL 2 的浏览器中打开本文件，并启用硬件加速。",
     );
-  const [, saved] = await Promise.all([readyPhysics(), readDiary()]);
+  // Capture genuinely activated input even while the cover is waiting for
+  // physics or IndexedDB. Audio assets and scene playback still await entry.
+  const a = createFieldAudio();
+  const [, saved] = await Promise.all([readyPhysics(), readDiary()]).catch(err => {
+    a.destroy();
+    throw err;
+  });
   const g = new CampaignGame(LOW || gpu.software ? "low" : "high");
   const restored = saved.found ? g.load(saved.found) : false;
-  const a = createFieldAudio();
   a.setMuted(g.muted);
   const c = new Controls(
     () => hud.getState().panel === "playing",
