@@ -123,13 +123,17 @@ function liveShot(b:SkillInk,q:SeaShot,camX:V,camY:V,camN:V,low:boolean,crowded:
   if(!crowded){const p=copy(o).addScaledVector(camX,-.25*radius).addScaledVector(camY,.27*radius),d=copy(p).addScaledVector(camX,.28*radius).addScaledVector(camY,.17*radius);stroke(b,p,d,Math.max(.018,radius*.105),'#e6e4d6',.9,camN);}
  }else{
   const wave=q.kind==='wave',color=friend?'#99ccc3':wave?'#b198bd':'#a8c4b3',edge=friend?'#54898b':wave?'#6b5479':'#687e71';
+  // Maple twin wind keeps the sage front arc; the trailing fold catches warm gold.
+  const goldGust=q.kind==='gust'&&q.source==='gold-fox'&&!q.reflected;
   const a=v(),c=v(),sin=Math.sin(yaw),cos=Math.cos(yaw);
   for(let j=0;j<(crowded?1:2);j++){
    shotPoint(a,o,sin,cos,radius,wave,0,j);
    for(let i=1;i<=n;i++){
     shotPoint(c,o,sin,cos,radius,wave,i/n,j);
-    stroke(b,a,c,radius*(j?.102:.21),edge,.95,yAxis);
-    if(!crowded)stroke(b,a,c,radius*(j?.05:.083),color,.95,yAxis);
+    // In the one-arc crowd budget the central facets carry the gilding instead.
+    const foil=goldGust&&(j===1||(crowded&&i>n*.25&&i<=n*.75));
+    stroke(b,a,c,radius*(foil&&j?.19:j?.102:.21),foil?'#d5ad48':edge,.95,yAxis);
+    if(!crowded)stroke(b,a,c,radius*(foil?.124:j?.05:.083),foil?'#f9dc78':color,.95,yAxis);
     a.copy(c);
    }
   }
