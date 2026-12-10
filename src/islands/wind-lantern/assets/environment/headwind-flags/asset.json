@@ -1,0 +1,43 @@
+{
+  "id": "A089",
+  "code": "E25",
+  "name": "headwind-flags",
+  "titleZh": "逆风旗阵",
+  "island": "wind-lantern",
+  "type": "environment-mechanism",
+  "version": "1.0.0",
+  "states": [
+    "calm-breeze",
+    "headwind-gale"
+  ],
+  "defaultState": "calm-breeze",
+  "triangles": 932,
+  "drawCalls": 5,
+  "directoryBytes": 35692,
+  "palette": {
+    "sandstoneLight": "#EAE0CA",
+    "sandstoneMid": "#DFD2B7",
+    "sandstoneShadow": "#D7C8AE",
+    "paperCutEdge": "#FAF6EE",
+    "vermilionWood": "#B84C3E",
+    "slateWall": "#4E6E7A",
+    "slateEave": "#3B5661",
+    "lanternCore": "#FFE29A",
+    "flagRed": "#C85A48",
+    "flagSlate": "#688894",
+    "flagGold": "#E9C477"
+  },
+  "boundsMetres": {
+    "widthX": 2.88,
+    "heightY": 2.778,
+    "depthZ": 4.291,
+    "minY": 0,
+    "maxY": 2.778
+  },
+  "navigation": {
+    "corridorClearWidthMetres": 1.48,
+    "innerBannerAnchorAbsX": 0.35,
+    "lanternAnchorAbsX": 0.67,
+    "outerBannerAnchorAbsX": 1.3
+  }
+}

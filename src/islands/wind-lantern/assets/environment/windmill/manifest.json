@@ -1,0 +1,38 @@
+{
+  "id": "A090",
+  "code": "E26",
+  "name": "windmill",
+  "titleZh": "风车",
+  "island": "wind-lantern",
+  "category": "environment",
+  "owner": "task-45-wind-lantern-env",
+  "license": "MIT",
+  "sourceUrl": "local-procedural:ripple-island/wind-lantern/windmill",
+  "triangles": 912,
+  "bones": 0,
+  "materials": 5,
+  "drawCalls": 6,
+  "runtimeBytes": 40404,
+  "states": [
+    "braked",
+    "spinning",
+    "gale-spin"
+  ],
+  "clips": [
+    "braked",
+    "spinning",
+    "gale-spin"
+  ],
+  "sockets": [
+    "front-door-step",
+    "rotor-hub-center",
+    "weathervane-apex"
+  ],
+  "boundsMetres": {
+    "widthX": 2.517,
+    "heightY": 3.119,
+    "depthZ": 2.359,
+    "minY": 0,
+    "maxY": 3.119
+  }
+}
