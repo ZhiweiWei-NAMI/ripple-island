@@ -23,6 +23,7 @@ export interface PresentationMachine {
     setQuality(v: "high" | "low"): unknown;
     setMuted(v: boolean): unknown;
     pause(v: boolean): unknown;
+    cancelContactIntents?(): void;
     muted: boolean;
     quality: "high" | "low";
     tea: number;

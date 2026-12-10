@@ -41,7 +41,7 @@ import {
   type Journey,
 } from "../game/campaign-types";
 import { useThumbTap } from "./two-thumb-menu";
-import { useContactLayout } from "./use-contact-layout";
+import { useDeviceInput } from "./use-device-input";
 import { ActionRail, NearAction, Stick, type Face } from "./controls";
 import {
   FACE_SLOTS,
@@ -85,10 +85,6 @@ const pausePages: Record<Leaf, string> = {
   gear: "行囊与配装",
   settings: "声音与画面",
 };
-const coarse = () =>
-  !!(
-    typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches
-  );
 function Guide({ j, input }: { j?: Journey; input: Modality }) {
   if(input==="touch")return <><p className="pf-intro-text">左手掌方向，右手做动作。推着摇杆时，另一指仍可挥击或闪避。</p><dl className="pf-guide">{[
  ["左侧摇杆","推向行进方向，推满会快跑。掌舵时上下给帆、左右转向。"],["挥击","点右侧武器挥击，学会破壳重击后按住蓄力，松开出招。"],["闪避 / 滑翔","轻点闪避。集齐五印后，在起飞处或船上长按起飞。"],["潮盾","月贝钥印解锁后，面向来招按住。"],["互动","靠近可互动的对象，点右侧对应的图案和动作，例如「交谈」。无对象不会喝茶。"],["补给 / 手记","受伤时点茶壶。点暂停查看海图、行囊或游记；旋转屏幕不会重开。"],["任务引路","点当前任务开关路灯；点它旁边的手记能选支线。"]].map(([title,detail])=><div key={title}><dt>{title}</dt><dd>{detail}</dd></div>)}</dl>{j&&j.skills.length>0&&<details className="pf-skill-guide"><summary>已学会的招式（{j.skills.length}）</summary>{j.skills.map(k=><p key={k}>{SKILL_NAMES[SKILLS.indexOf(k)]}：{learnedAction(k,input,j)}</p>)}</details>}</>;
@@ -221,10 +217,8 @@ export function PaperPresentation({
     playing = !!m && v.panel === "playing";
   const [page, setPage] = useState<Leaf>("home"),
     [port, setPort] = useState<IslandId | null>(null),
-    [media, setMedia] = useState(coarse),
     [, paint] = useState(0),
-    guideBack = useRef<Panel>("title"),
-    lastInput = useRef<Modality | null>(null);
+    guideBack = useRef<Panel>("title");
   const [art] = useState(() => new AppearancePrefs(appearanceSurface()));
   const sealCount = outerSealCount(j?.keys);
   useLayoutEffect(() => {
@@ -233,6 +227,12 @@ export function PaperPresentation({
   const ledger = useMemo(() => new HintLedger(), [m]);
   const worldRef = useRef<HTMLDivElement>(null),
     slots = useMemo(() => (m ? new PointerSlots(m.keys) : null), [m]);
+  const cancelLayoutContacts=useCallback(()=>{
+    m?.game.cancelContactIntents?.();
+    slots?.clear();
+    m?.keys.clear();
+  },[m,slots]);
+  const {input,lastInput,contactGeneration}=useDeviceInput(v.input,playing,cancelLayoutContacts);
   const panel = (p: Panel) => hud.setState({ panel: p, feedback: "" }),
     feedback = (t: string) => hud.setState({ feedback: t });
   const packFromField=useRef(false);
@@ -284,12 +284,6 @@ export function PaperPresentation({
   const openPack=()=>{packFromField.current=true;pausePage("gear");};
   const illustratedOpening = v.panel === "title" && !art.unlocked;
   const dialog = useDeckFocus(!playing, [v.panel, page].join("/"));
-  useEffect(() => {
-    const mq = matchMedia("(pointer: coarse)"),
-      adapt = () => setMedia(coarse());
-    mq.addEventListener?.("change", adapt);
-    return () => mq.removeEventListener?.("change", adapt);
-  }, []);
   const liveHud = useMemo(() => createLiveHud(m?.game, listenSimulationBatch, () => performance.now()), [m]);
   const subscribeShell = useCallback((notify: () => void) =>
     playing ? liveHud.subscribe(notify) : nothing, [playing, liveHud]);
@@ -328,13 +322,6 @@ export function PaperPresentation({
       window.removeEventListener("pointerdown", touch, true);
     };
   }, [v.panel, page, m, playing]);
-  const desiredInput: Modality =
-    v.input === "pad"
-      ? "pad"
-      : v.input === "touch" && lastInput.current !== "keys"
-        ? "touch"
-        : (lastInput.current ?? (media ? "touch" : "keys"));
-  const input=useContactLayout(desiredInput,playing);
   const thumbTap=useThumbTap(input);
   const notes=useMemo(()=>new WalkNotes(),[m]);
   const [questPreference]=useState(()=>new QuestPreference(questPreferenceStorage()));
@@ -689,6 +676,7 @@ movement={<>
         </>}
 actions={<>
           <ActionRail
+            key={contactGeneration}
             faces={faces}
             input={input}
             slots={slots}

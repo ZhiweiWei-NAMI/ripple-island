@@ -190,6 +190,14 @@ export class CampaignGame extends MossGame {
     if (v && this.charged) this.chargePaused = true;
     super.pause(v);
   }
+  /** A physical surface disappeared. Discard pending intent before its
+   * contacts are cleared; an already-committed heavy still owns its impact. */
+  cancelContactIntents() {
+    this.edgeAT=this.edgeDO=this.attackHeld=this.dashHeld=0;
+    this.charged=this.chargePaused=this.heavyNeedsRelease=this.launchIntent=false;
+    this.state.chargeAim=null;
+    if(this.state.hero.phase==="charge")phase(this.state.hero,"idle",1);
+  }
   private readyAim() {
     const h = this.state.hero,
       n = dir(h.attackYaw),
