@@ -6,6 +6,11 @@
 }
 .q-touch .pf-pack-shortcut:before{z-index:-1;content:"";position:absolute;inset:6px 0;border-radius:8px;background:#294f48e5;border:1px solid #eee3bb9c;}
 .q-touch .pf-tools .pf-pack-shortcut svg{width:18px;height:18px;color:#ffda85;}
+/* The 71px chart sits 49px inboard from the safe right edge. Leave 8px
+   between it and the same physical backpack button, on the top rail. */
+@media(orientation:landscape){
+ .q-touch .pf-tools .pf-pack-shortcut{left:auto;right:calc(var(--R) + 128px);top:var(--T);}
+}
 .pf-veil .pack-sheet{position:relative;width:min(702px,100%);padding:18px 18px 16px;}
 .pack-sheet>.pf-stamp{display:none;}
 .pack-sheet h2{font-size:24px;margin:1px 0 10px;text-align:left;}
