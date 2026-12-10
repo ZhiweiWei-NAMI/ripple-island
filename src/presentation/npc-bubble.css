@@ -12,7 +12,6 @@
 .pf-stage:has(.ri-npc-talk:not([hidden])) .pf-near,.pf-stage:has(.ri-npc-talk:not([hidden])) .pf-note{visibility:hidden}
 .pf-touch .ri-npc-talk{width:clamp(192px,29vw,266px)}.pf-touch .ri-npc-talk button{min-width:33px;min-height:34px}
 @media(max-height:415px){.ri-npc-card{min-height:56px;padding:16px 23px 12px 13px}.ri-npc-line{font-size:13px;line-height:1.4}.ri-npc-label{font-size:12px}}
-@media(prefers-reduced-motion:no-preference){.ri-npc-talk:not([hidden]) .ri-npc-card{animation:npc-paper-pop .18s ease-out both;transform-origin:var(--tip) 100%}@keyframes npc-paper-pop{from{opacity:0;transform:translateY(3px) scale(.96)}to{opacity:1;transform:none}}}
 .pf-stage:has(.ri-npc-talk:not([hidden])) .pf-near,.pf-stage:has(.ri-npc-talk:not([hidden])) .pf-note,.pf-stage:has(.ri-npc-ready[data-reachable=true]:not([hidden])) .pf-near{visibility:hidden!important}
 .ri-npc-ready{width:44px;height:47px;position:absolute;left:0;top:0;z-index:6;filter:drop-shadow(0 2px 1px #42311f6e);text-align:center;padding:0;border:0;background:transparent;display:grid;place-items:center;cursor:pointer;color:#59452e;pointer-events:auto;touch-action:manipulation}
 .ri-npc-ready[hidden]{display:none!important}.ri-npc-ready:disabled{pointer-events:none;cursor:default}
@@ -35,9 +34,13 @@
 .ri-npc-talk[data-phase=leaving],.ri-npc-talk[data-phase=leaving] button{pointer-events:none}
 @media(max-height:415px){.ri-npc-talk{width:clamp(214px,30vw,260px)}.ri-npc-talk .ri-npc-card{padding:17px 38px 0 12px}.ri-npc-talk .ri-npc-page{margin-right:-34px}}
 @media(prefers-reduced-motion:no-preference){
- .ri-npc-talk[data-phase=present]:not([hidden]) .ri-npc-card{animation:npc-page-in .20s cubic-bezier(.18,.83,.34,1.1) both}
- .ri-npc-talk[data-phase=present]:not([hidden]) .ri-npc-tail{animation:npc-tail-in .19s ease-out both}
+ /* Retain the same entrance tracks and freeze their current sample until the
+    paper is hidden. The parent is the sole emitter of exit opacity, even if
+    someone closes before the opening pop has finished. */
+ .ri-npc-talk:is([data-phase=present],[data-phase=leaving]):not([hidden]) .ri-npc-card{animation:npc-page-in .20s cubic-bezier(.18,.83,.34,1.1) both;transform-origin:var(--tip) 100%}
+ .ri-npc-talk:is([data-phase=present],[data-phase=leaving]):not([hidden]) .ri-npc-tail{animation:npc-tail-in .19s ease-out both}
  .ri-npc-talk[data-phase=leaving]:not([hidden]){animation:npc-page-out .12s ease-in both}
+ .ri-npc-talk[data-phase=leaving]:not([hidden]) :is(.ri-npc-card,.ri-npc-tail){animation-play-state:paused}
  @keyframes npc-page-in{from{opacity:.49;transform:translateY(3px) scale(.85)}75%{opacity:1;transform:scale(1.019)}to{opacity:1;transform:scale(1)}}
  @keyframes npc-tail-in{from{opacity:0}to{opacity:1}}
  @keyframes npc-page-out{from{opacity:1}to{opacity:0}}
