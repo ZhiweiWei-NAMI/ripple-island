@@ -1,7 +1,7 @@
 import {useLayoutEffect,useRef} from 'react';
 import type {GameState} from '../game/contract';
 import {closeKeeperSpeech,keeperGlyphCount,keeperSpeech,requestKeeperPage,KEEPER_RECOVERY_TICKS} from '../game/npc-dialogue';
-import {watchSpeaker} from './npc-sight';
+import {watchSpeaker,type ScreenSpeaker} from './npc-sight';
 import {useThumbTap} from './two-thumb-menu';
 import type {Modality} from './pointers';
 import {keycap,padcap} from './bindings';
@@ -10,6 +10,8 @@ import './npc-bubble.css';
 type Box={l:number;r:number;t:number;b:number};
 type Size={w:number;h:number};
 type ScreenHead={x:number;y:number;w:number;h:number};
+type Place={x:number;y:number;below:boolean;fit:boolean;headX:number;headY:number;rx?:number;ry?:number};
+type SpeakerToken=Pick<ScreenSpeaker,'anchor'|'epoch'>;
 const sat=(v:number,lo:number,hi:number)=>Math.max(lo,Math.min(hi,v));
 const overlap=(l:number,t:number,r:number,b:number,q:Box,pad:number)=>
  Math.max(0,Math.min(q.r+pad,r)-Math.max(q.l-pad,l))*Math.max(0,Math.min(q.b+pad,b)-Math.max(q.t-pad,t));
@@ -37,6 +39,36 @@ function clearAbove(e:ScreenHead,{w,h}:Size,blocks:Box[]){
  }
  return best;
 }
+/** During the short exit, keep the last side and size. Move with the live
+ * head, or skim the nearest safe edge without snapping across the screen. */
+function followExit(e:ScreenHead,old:Place,{w,h}:Size,blocks:Box[],pad:number):Place|null{
+ const {below,fit}=old,gap=11,slip=14;
+ const wx=old.x+e.x-old.headX+(old.rx??0),wy=old.y+e.y-old.headY+(old.ry??0);
+ const loX=Math.ceil(Math.max(gap,e.x-w+19)),hiX=Math.floor(Math.min(e.w-w-gap,e.x-15));
+ const loY=below?Math.max(gap,Math.ceil(e.y+6)):gap;
+ const hiY=Math.floor(Math.min(e.h-h-gap,below?Infinity:e.y-h-10));
+ if(loX>hiX||loY>hiY)return null;
+ const x0=sat(Math.round(wx),loX,hiX),y0=sat(Math.round(wy),loY,hiY);
+ const near=(x:number,y:number)=>Math.hypot(x-wx,y-wy)<=slip;
+ const safe=(x:number,y:number)=>{const t=below?y:y+h-4;
+  return near(x,y)&&!blocks.some(b=>overlap(x,y-(below?0:3),x+w,y+h,b,pad)>0||
+   overlap(e.x-12,t,e.x+12,t+14,b,pad)>0);
+ };
+ // Carry subpixel drift unless a real clamp changed the proposed placement.
+ const at=(x:number,y:number):Place=>({x,y,below,fit,headX:e.x,headY:e.y,
+  rx:x===Math.round(wx)?wx-x:0,ry:y===Math.round(wy)?wy-y:0});
+ if(safe(x0,y0))return at(x0,y0);
+ const xs=new Set([x0]),ys=new Set([y0]);
+ for(const b of blocks){
+  xs.add(sat(Math.floor(b.l-w-pad),loX,hiX));xs.add(sat(Math.ceil(b.r+pad),loX,hiX));
+  ys.add(sat(Math.floor(b.t-h-(below?0:10)-pad),loY,hiY));ys.add(sat(Math.ceil(b.b+pad+(below?0:3)),loY,hiY));
+ }
+ let best:Place|null=null,d=Infinity;
+ for(const x of xs)for(const y of ys){
+  const cost=Math.hypot(x-wx,y-wy);if(cost<d&&safe(x,y)){best=at(x,y);d=cost;}
+ }
+ return best;
+}
 type InkNotice=(s:GameState,line:NonNullable<ReturnType<typeof keeperSpeech>>,shown:number)=>void;
 export function NpcBubble({s,interact,input,onInk}:{s:GameState;interact:()=>void;input:Modality;onInk?:InkNotice}){
  const ref=useRef<HTMLElement>(null),ready=useRef<HTMLButtonElement>(null),turn=useRef<HTMLButtonElement>(null),close=useRef<HTMLButtonElement>(null);
@@ -45,43 +77,56 @@ export function NpcBubble({s,interact,input,onInk}:{s:GameState;interact:()=>voi
   const el=ref.current,mark=ready.current,advance=turn.current,exit=close.current;if(!el||!mark||!advance||!exit)return;
   const name=el.querySelector('.ri-npc-name')!,line=el.querySelector('.ri-npc-ink')!,rest=el.querySelector('.ri-npc-veiled')!,ann=el.querySelector('.ri-npc-announcement')!,count=el.querySelector('.ri-npc-step')!,verb=el.querySelector('.ri-npc-turn-label')!;
   let id=-1,pg=-1,glyphs=-1,full:Size={w:0,h:0},compact:Size|null=null,blocks:Box[]=[],last=-99,lastW=0,lastH=0,layout='',fadingAt=-1,wasTouch=false,rewardPhase='';
+  let speaker:SpeakerToken|null=null,pose:Place|null=null;
   const shape=()=>{const r=el.getBoundingClientRect();return {w:r.width||el.offsetWidth,h:r.height||el.offsetHeight};};
   const stage=el.closest('.pf-stage');
-  const hide=()=>{el.hidden=true;id=-1;pg=-1;glyphs=-1;fadingAt=-1;layout='';};
+  const hide=()=>{el.hidden=true;id=-1;pg=-1;glyphs=-1;fadingAt=-1;layout='';speaker=pose=null;};
   const fade=()=>{if(el.hidden)return;if(s.paused||s.hero.hp<=0||!s.playing||s.journey?.region!=='land'){hide();return;}
    if(fadingAt<0){fadingAt=s.tick;el.dataset.phase='leaving';exit.disabled=advance.disabled=true;}
    if(s.tick-fadingAt>=KEEPER_RECOVERY_TICKS)hide();
   };
+  const place=(p:Place,w:number)=>{
+   const {x,y,below,fit}=p,tip=Math.round(sat(p.headX-x,15,w-19)),key=x+'/'+y+'/'+below+'/'+tip+'/'+fit;
+   pose=p;
+   if(layout===key)return;
+   layout=key;el.toggleAttribute('data-overhead-fit',fit);
+   el.style.transform='translate3d('+x+'px,'+y+'px,0)';el.style.setProperty('--tip',tip+'px');el.dataset.side=below?'below':'above';
+  };
+  const matches=(anchor:ScreenSpeaker['anchor'],epoch:number)=>speaker!==null&&speaker.anchor===anchor&&speaker.epoch===epoch&&!el.hidden;
   const stop=watchSpeaker(s,e=>{
-   // Obscured speakers must not show their card through a wall. Physical departure instead gets a last-paper fold.
-   if(!e){if(keeperSpeech(s))hide();else fade();mark.hidden=true;return;}
-   if(!e.line){
-    fade();mark.hidden=!el.hidden;
+   // Don't freeze a ghost paper when the rig, scene or unobstructed anchor vanishes.
+   if(!e){hide();mark.hidden=true;return;}
+   const l=e.line;
+   let newPage=false;
+   if(!l){
+    if(matches(e.anchor,e.epoch))fade();else hide();
+    mark.hidden=!el.hidden||!e.prompt;
     if(!mark.hidden){mark.style.transform='translate3d('+Math.round(e.x-22)+'px,'+Math.round(e.y-48)+'px,0)';
      const reachable=String(e.reachable);if(mark.dataset.speaker!==e.asset||mark.dataset.reachable!==reachable){
       mark.dataset.speaker=e.asset;mark.dataset.reachable=reachable;mark.disabled=!e.reachable;
       mark.setAttribute('aria-label',(e.reachable?'与':'靠近')+e.name+'交谈');mark.title=e.reachable?'与'+e.name+'交谈':'靠近后可以交谈';
      }}
-    return;
-   }
-   const l=e.line, fresh=id!==l.id, newPage=fresh||pg!==l.page;
-   mark.hidden=true;exit.disabled=advance.disabled=false;
-   if(fresh){id=l.id;name.textContent=l.name;el.dataset.phase='present';el.hidden=false;el.style.setProperty('--speaker-ink',l.tint);el.dataset.mark=l.mark;el.dataset.speaker=l.asset;el.dataset.line=String(l.id);fadingAt=-1;}
-   if(newPage){pg=l.page;glyphs=-1;ann.textContent=l.pages[pg].text;el.dataset.page=String(pg+1);
-    count.textContent=l.pages.length>1?(pg+1)+' / '+l.pages.length:'';}
-   const visible=keeperGlyphCount(l,s.tick);
-   if(visible!==glyphs){
-    glyphs=visible;const chars=l.pages[pg].glyphs;line.textContent=chars.slice(0,visible).join('');rest.textContent=chars.slice(visible).join('');
-    const next=visible<chars.length?'读完':pg<l.pages.length-1?'下一句':'收起';
-    if(verb.textContent!==next){verb.textContent=next;advance.setAttribute('aria-label',next==='收起'?'合上对话':next==='读完'?'显示本页全文':'下一句');}
-    el.dataset.inkComplete=String(visible===chars.length);
-    onInk?.(s,l,visible);
+    if(el.hidden)return;
+   }else{
+    const fresh=id!==l.id;newPage=fresh||pg!==l.page;
+    mark.hidden=true;exit.disabled=advance.disabled=false;
+    if(fresh){id=l.id;speaker={anchor:e.anchor,epoch:e.epoch};name.textContent=l.name;el.dataset.phase='present';el.hidden=false;el.style.setProperty('--speaker-ink',l.tint);el.dataset.mark=l.mark;el.dataset.speaker=l.asset;el.dataset.line=String(l.id);fadingAt=-1;}
+    if(newPage){pg=l.page;glyphs=-1;ann.textContent=l.pages[pg].text;el.dataset.page=String(pg+1);
+     count.textContent=l.pages.length>1?(pg+1)+' / '+l.pages.length:'';}
+    const visible=keeperGlyphCount(l,s.tick);
+    if(visible!==glyphs){
+     glyphs=visible;const chars=l.pages[pg].glyphs;line.textContent=chars.slice(0,visible).join('');rest.textContent=chars.slice(visible).join('');
+     const next=visible<chars.length?'读完':pg<l.pages.length-1?'下一句':'收起';
+     if(verb.textContent!==next){verb.textContent=next;advance.setAttribute('aria-label',next==='收起'?'合上对话':next==='读完'?'显示本页全文':'下一句');}
+     el.dataset.inkComplete=String(visible===chars.length);
+     onInk?.(s,l,visible);
+    }
    }
    const touch=!!stage?.classList.contains('pf-touch');
    const reflow=newPage||e.w!==lastW||e.h!==lastH||touch!==wasTouch;
    const reward=stage?.querySelector<HTMLElement>('[data-ripple-pickup]');
    const nextReward=reward?reward.dataset.pickupId+':'+reward.dataset.pickupPhase:'';
-   if(reflow||s.tick-last>=14||nextReward!==rewardPhase){
+   if(reflow||(!l&&s.tick===fadingAt)||s.tick-last>=14||nextReward!==rewardPhase){
     if(reflow){
      const fitted=el.hasAttribute('data-overhead-fit');
      el.removeAttribute('data-overhead-fit');
@@ -99,6 +144,11 @@ export function NpcBubble({s,interact,input,onInk}:{s:GameState;interact:()=>voi
     blocks=Array.from(stage?.querySelectorAll<HTMLElement>('[data-avoid],.pf-vitals,.pf-task,.pf-task-card,.pf-mini,.pf-pause,.pf-right,.pf-action-rail')||[])
      .filter(t=>t!==el&&!t.contains(el)&&!!t.offsetWidth&&(!touch||getComputedStyle(t).visibility!=='hidden'))
      .map(t=>{const b=t.getBoundingClientRect();return{l:b.left-(p?.left??0),r:b.right-(p?.left??0),t:b.top-(p?.top??0),b:b.bottom-(p?.top??0)};});
+   }
+   if(!l){
+    const size=pose?.fit?compact:full,next=pose&&size&&followExit(e,pose,size,blocks,touch?5:2);
+    if(!next||!size){hide();return;}
+    place(next,size.w);return;
    }
    // Prefer a full above-head card, then use the more tightly packed
    // action row if it genuinely opens a clean overhead corridor. No
@@ -133,9 +183,8 @@ export function NpcBubble({s,interact,input,onInk}:{s:GameState;interact:()=>voi
       for(const x of [e.x-w*.38,...xs])tryPlace(x,y,below,Math.abs(e.x-w*.38-x)*.27);
     }
    }
-   const x=Math.round(best.x),y=Math.round(best.y),tip=sat(e.x-x,15,w-19),key=x+'/'+y+'/'+best.below+'/'+Math.round(tip)+'/'+fit;
-   if(layout!==key){layout=key;el.toggleAttribute('data-overhead-fit',fit);el.style.transform='translate3d('+x+'px,'+y+'px,0)';el.style.setProperty('--tip',Math.round(tip)+'px');el.dataset.side=best.below?'below':'above';}
-  });
+   place({x:Math.round(best.x),y:Math.round(best.y),below:best.below,fit,headX:e.x,headY:e.y},w);
+  },matches);
   return()=>{stop();closeKeeperSpeech(s);};
  },[s,onInk]);
  const onTalk=()=>{if(ready.current&&!ready.current.hidden&&!ready.current.disabled&&s.context?.id==='trade')interact();};
