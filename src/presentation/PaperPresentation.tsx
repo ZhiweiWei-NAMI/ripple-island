@@ -963,7 +963,7 @@ task={currentGoal&&<TaskCard goal={currentGoal} input={input} on={questView.ligh
                   </div>
                   <footer className="q-journal-footer">
                     <button className="pf-primary" {...thumbTap(start)}>继续前行</button>
-                    <button className="pf-back" onClick={back}>返回手记</button>
+                    <button className="pf-back" {...thumbTap(back)}>返回手记</button>
                   </footer>
                 </>}
                 {page === "gear" && j && s && m && <PackInventory state={s} j={j} input={input} tea={tea} playMenu={m.audio.playPackMenu} canDrink={supply} workbench={!packFromField.current} call={command} close={start} drink={()=>{if(!supply)return;start();m.keys.press("tea",input==="touch"?"touch":"keys");m.keys.release("tea");}}/>}
