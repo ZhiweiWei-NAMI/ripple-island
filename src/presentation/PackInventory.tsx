@@ -37,6 +37,7 @@ export function PackInventory({input,state,j,tea,canDrink,drink,workbench,close,
  const vacancies=Math.max(1,Math.ceil(visible.length/columns))*columns-visible.length;
  const rule=equip?.slot==="weapon"?"每级武器增伤 +"+percent(weaponFactor(1)-weaponFactor(0))
    :equip?.slot==="armor"?"每级护具减伤 "+percent(armorFactor(0)-armorFactor(1)):null;
+ const receipt=equip&&change&&change.key===chosen?.key?<EquipReadout receipt={change}/>:null;
  const action=chosen&&(chosen.key==="tea"||!!equip||chosen.ref.kind==="material");
  return <section className="pack" aria-label="可查看和操作的行囊">
    <button type="button" className="pack-close" {...thumbTap(close)} aria-label="收起背包，回到游戏" title="收起背包，回到游戏"><span aria-hidden="true">×</span> 收起背包</button>
@@ -71,12 +72,13 @@ export function PackInventory({input,state,j,tea,canDrink,drink,workbench,close,
          {equip?<GearComparison j={j} slot={equip.slot} index={equip.index} compact/>:<p>{chosen.use}</p>}
        </div>
        {action&&<footer className="pack-detail-action">
-         {equip&&change?.key===chosen.key&&<EquipReadout receipt={change}/>}
+         {input!=="touch"&&receipt}
          {chosen.key==="tea"&&<button type="button" className="pack-use" disabled={!canDrink} onClick={drink}>{!tea?"已喝完":!canDrink?"目前不能饮用":"喝一口并回到游戏"}</button>}
          {equip&&<button type="button" className="pack-use gear-equip-button" disabled={!!chosen.equipped&&equip.slot!=="hat"} onClick={()=>submit(equip.slot==="hat"?"hat":"equip",chosen.equipped&&equip.slot==="hat"?-1:equip.index,equip.slot)}>{chosen.equipped?equip.slot==="hat"?"摘下纸帽":"当前已装备":"装备此物"}</button>}
          {chosen.ref.kind==="material"&&<button type="button" className="pack-use" onClick={()=>select("制作")}>查看制作配方</button>}
        </footer>}
      </article>:<p className="pack-empty">{group==="换物"?"现在没有待交换的物件。跟着岛民的线索继续。":group==="纸帽"?"还没有纸帽。可到「装备打造」的纸帽配方制作。":group==="钥印"?"还没有钥印。先去晨苔岛挑战苔跳王，胜利后拾取。":"这一栏目前没有物品。"}</p>}
+     {input==="touch"&&receipt}
    </div>}
  </section>
 }

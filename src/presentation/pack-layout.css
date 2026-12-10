@@ -176,3 +176,66 @@
 .pf-stage .pack-sheet .pack-forge-tabs button{min-width:44px;min-height:36px;padding:4px 12px;border-radius:14px 15px 12px 14px;border:1px solid #cfbd96;background:#fdf5df;color:#4e5d46;font-size:12px;font-weight:700;white-space:nowrap;}
 .pf-stage .pack-sheet .pack-forge-tabs button[aria-pressed="true"]{background:#e4ebd1;border-color:#9db292;}
 .pf-stage.pf-touch .pack-sheet .pack-forge-tabs button{min-height:44px;}
+
+/* A touch receipt is a separate piece of paper; do not put it in the action
+   footer (which used to squeeze out both the current comparison and the CTA).
+   Keep it after the two pages in DOM order, with the existing live region. */
+.pf-touch .pack-layout > .pack-equip-readout {grid-column:1; margin:0;}
+/* On a short touch screen the reader and the pocket list are separate pages.
+   The equipment switch belongs above the pockets, not above both pages.
+   Size the sheet first: a percentage max-height inside an auto-height flex
+   sheet otherwise collapses the reading pane. The closing controls and the
+   existing action never overlap either native scrolling region. */
+@media (orientation:landscape) and (max-height:490px) {
+  .pf-stage.pf-touch .pf-veil .pack-sheet:has(.pack-layout) {
+    height:100%; padding:6px 10px 9px;
+  }
+  .pf-touch .pack-sheet:has(.pack-layout) > :is(.pf-eyebrow,h2) {
+    margin-right:clamp(178px,32%,230px);
+  }
+  .pf-stage.pf-touch .pack-sheet:has(.pack-layout) > h2 {
+    font-size:21px;line-height:1.16;margin-top:2px;margin-bottom:6px;
+  }
+  .pf-touch .pack-sheet:has(.pack-layout) .pack-close {
+    top:5px;right:10px;min-height:44px;
+  }
+  .pf-touch .pack-sheet:has(.pack-layout) > .pf-back {
+    position:absolute;top:5px;right:111px;margin:0;min-width:72px;min-height:44px;
+  }
+  .pf-touch .pack-sheet .pack:has(.pack-layout) {
+    display:grid;grid-template-columns:minmax(0,1.04fr) minmax(0,1fr);
+    grid-template-rows:auto minmax(0,1fr) auto;
+    grid-template-areas:"tabs tabs" "pockets detail" "receipt detail";gap:0 8px;
+  }
+  .pf-touch .pack-sheet .pack:has(.pack-forge-tabs):has(.pack-layout) {
+    grid-template-rows:auto auto minmax(0,1fr) auto;
+    grid-template-areas:"tabs tabs" "forge detail" "pockets detail" "receipt detail";
+  }
+  .pf-touch .pack:has(.pack-layout) > .pack-tabs {
+    grid-area:tabs;margin:0 0 5px;
+  }
+  .pf-touch .pack:has(.pack-layout) > .pack-forge-tabs {
+    grid-area:forge;padding:0 2px;margin:0 0 5px;
+  }
+  .pf-touch .pack .pack-layout {display:contents;}
+  .pf-touch .pack-layout > .pack-items {
+    grid-area:pockets;min-width:0;align-self:stretch;max-height:none;grid-auto-rows:max-content;
+  }
+  .pf-touch .pack-layout > :is(.pack-detail,.pack-empty) {
+    grid-area:detail;align-self:stretch;max-height:none;
+  }
+  .pf-touch .pack-layout > .pack-equip-readout {grid-area:receipt;margin:4px 0 0;}
+  .pf-touch .pack-layout .pack-detail {padding:6px 8px;}
+  .pf-touch .pack-detail > header {gap:6px;}
+  .pf-stage.pf-touch .pack-sheet .pack-layout .pack-detail-art {flex-basis:44px;height:44px;}
+  .pf-touch .pack-detail > header > div {
+    flex:1;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto;
+    align-items:baseline;line-height:1.15;
+  }
+  .pf-touch .pack-detail > header > div > small:first-child {grid-column:1;grid-row:1;}
+  .pf-touch .pack-detail > header h3 {grid-column:1 / -1;grid-row:2;}
+  .pf-touch .pack-detail > header [data-pack-count] {grid-column:2;grid-row:1;}
+  .pf-touch .pack-detail .pack-stat-rule {grid-column:1 / -1;grid-row:3;margin-top:0;}
+  .pf-touch .pack-detail .pack-detail-reading {margin-block-start:4px;}
+  .pf-touch .pack-detail .pack-detail-action {margin-top:3px;padding-top:3px;}
+}
