@@ -1,0 +1,20 @@
+/* Strong ink on the already printed paper. Do not resize focus rings, text
+   or hit areas, and do not use motion as the selected/completed cue. */
+.pf-stage .pf-overlay .q-task .q-log-open > span { color: #294f45; }
+.pf-stage .pack-sheet .pack-layout .pack-tile[aria-pressed="true"] .pack-pocket {
+  border-color: #765429;
+}
+/* Not clickable, but the reason/status is still information for the player.
+   Keep the original disabled behavior, spacing, fill and dull paper edge. */
+.pf-stage .pack-sheet :is(.gear-equip-button:disabled,[data-gear-action="craft"]:disabled) {
+  opacity: 1;
+  color: #50563d;
+}
+.pf-stage[data-panel="playing"]:has(.ri-tea-bloom) .pf-overlay .pf-meter-row.pf-hp > i > s {
+  background: #416f42;
+}
+/* The real golden equip flourish must not paint over the dark selection
+   edge. Retain the gold stroke/shape/timing, change only its two-pixel key. */
+.pf-stage .pack-sheet .pack-pocket > .pack-equip-ink {
+  box-shadow: 0 0 0 2px #765429, inset 0 0 10px #f1b32b9c;
+}
