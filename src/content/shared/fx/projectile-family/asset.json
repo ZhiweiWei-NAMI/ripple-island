@@ -1,0 +1,36 @@
+{
+  "schema": "ripple.webgl-fx-asset.v1",
+  "id": "projectile-family",
+  "assetCode": "A106",
+  "fxCode": "F12",
+  "displayName": "潮泡／音波／风刃投射物族",
+  "category": "fx",
+  "authority": "read-only-simulation-consumer",
+  "variants": [
+    "bubble",
+    "wave",
+    "gust"
+  ],
+  "affiliations": [
+    "hostile",
+    "reflected"
+  ],
+  "signals": [
+    "journey.projectiles",
+    "events:reflect",
+    "events:reflect-contact"
+  ],
+  "poolCap": {
+    "high": 48,
+    "low": 24,
+    "mobileSharedLimit": 96
+  },
+  "palette": {
+    "paperCutEdge": "#FAF6EE",
+    "hostileBubbleIndigo": "#685E85",
+    "hostileWaveViolet": "#8E6FA8",
+    "hostileGustSage": "#769484",
+    "reflectedBubbleTeal": "#5AA8A4",
+    "reflectedCrestJade": "#8ED6C8"
+  }
+}
