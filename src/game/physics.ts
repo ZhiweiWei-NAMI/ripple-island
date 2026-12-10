@@ -77,10 +77,13 @@ export interface TerrainSpec {
   height: (p: V2) => number;
   surface: (p: V2) => string;
   colliders: readonly (V2 & { r: number; h: number })[];
+  /** Optional flush, grid-aligned walkway. The dense ground does not overlap its single sole contact. */
+  flatDeck?: {minX:number;maxX:number;minZ:number;maxZ:number;y:number;cheek:{x:number;z:number;w:number;h:number;d:number}};
 }
 export class Surface {
   private pawnHandles = new Set<number>();
   private arenaCoverByHandle = new Map<number, string>();
+  private flatFloor: {top:number;apron:number}|null=null;
   terrain: TerrainSpec | null;
   world: R.World;
   controller: R.KinematicCharacterController;
@@ -125,6 +128,7 @@ export class Surface {
         z0 = Math.floor(a.minZ) - 1,
         nx = Math.ceil((a.maxX - x0 + 1) * 2),
         nz = Math.ceil((a.maxZ - z0 + 1) * 2);
+      const deck = terrain.flatDeck;
       const verts: number[] = [],
         tri: number[] = [];
       for (let z = 0; z <= nz; z++)
@@ -132,17 +136,24 @@ export class Surface {
           const xx = x0 + x * 0.5,
             zz = z0 + z * 0.5;
           verts.push(xx, terrain.height({ x: xx, z: zz }), zz);
-          if (x < nx && z < nz) {
+          if (x < nx && z < nz && !(deck && xx >= deck.minX && xx+.5 <= deck.maxX &&
+              zz >= deck.minZ && zz+.5 <= deck.maxZ)) {
             const i = z * (nx + 1) + x;
             tri.push(i, i + nx + 1, i + 1, i + 1, i + nx + 1, i + nx + 2);
           }
         }
-      this.world.createCollider(
+      const ground = this.world.createCollider(
         R.ColliderDesc.trimesh(
           new Float32Array(verts),
           new Uint32Array(tri),
         ).setFriction(0.8),
       );
+      if (deck) {
+        const {minX,maxX,minZ,maxZ,y,cheek:q} = deck;
+        const panel=box((minX+maxX)/2,y-.12,(minZ+maxZ)/2,(maxX-minX)/2,.12,(maxZ-minZ)/2,.8);
+        this.flatFloor={top:panel.handle,apron:ground.handle};
+        box(q.x,y+q.h/2,q.z,q.w/2,q.h/2,q.d/2,.8);
+      }
       for (const c of terrain.colliders)
         this.world.createCollider(
           R.ColliderDesc.cylinder(c.h * 0.5, c.r).setTranslation(
@@ -232,6 +243,34 @@ export class Surface {
       (c) => !this.pawnHandles.has(c.handle),
     );
     let m = k.computedMovement();
+    const grounded = k.computedGrounded(), contacts = k.numComputedCollisions();
+    const deck=this.terrain?.flatDeck, floor=this.flatFloor;
+    if (hero && deck && floor && contacts && dy<=0 && dy>-.035 && (dx!==0||dz!==0) &&
+        Math.abs(b.y-l-EPS-deck.y)<.025) {
+      const inside=(x:number,z:number)=>x>=deck.minX&&x<=deck.maxX&&z>=deck.minZ&&z<=deck.maxZ;
+      const next={x:b.x+dx,z:b.z+dz};
+      if ((inside(b.x,b.z)||inside(next.x,next.z)) && this.terrain!.height(b)===deck.y &&
+          this.terrain!.height(next)===deck.y) {
+        // Separately resolve tangential motion on the actual flat support. Mixing the
+        // downward grounding bias with a near-up coplanar normal can terminate the
+        // cast at first toe contact and consume the rest of the horizontal stride.
+        // Check every witness first. A side hit, shoulder, prop or off-deck step is
+        // never converted to a support; the second KCC sweep still includes obstacles.
+        let onlyTop=true;
+        for(let i=0;i<contacts;i++){
+          const hit=k.computedCollision(i), id=hit?.collider?.handle;
+          if (!hit || (id!==floor.top && id!==floor.apron) ||
+              hit.normal1.y<.997 || Math.abs(hit.witness1.y-deck.y)>.003){onlyTop=false;break;}
+        }
+        if (onlyTop) {
+          const normalY=m.y;
+          k.computeColliderMovement(co,{x:dx,y:0,z:dz},undefined,undefined,c=>
+            !this.pawnHandles.has(c.handle)&&c.handle!==floor.top&&c.handle!==floor.apron);
+          const tangent=k.computedMovement();
+          m={x:tangent.x,y:normalY,z:tangent.z};
+        }
+      }
+    }
     const x = b.x + m.x,
       z = b.z + m.z;
     if (!can(x, z)) m = { x: 0, y: m.y, z: 0 };
@@ -239,10 +278,10 @@ export class Surface {
     body.setNextKinematicTranslation(pos);
     if (hero) {
       this.grounded =
-        k.computedGrounded() ||
+        grounded ||
         pos.y - l <
           (this.terrain?.height(pos) ?? surfaceHeight(this.mode, pos)) + 0.03;
-      this.contacts += k.numComputedCollisions();
+      this.contacts += contacts;
       this.lastFriction = (
         this.terrain
           ? this.terrain.surface(pos) === "sugar"
@@ -255,7 +294,7 @@ export class Surface {
       x: pos.x,
       y: Math.max(0, pos.y - l - EPS),
       z: pos.z,
-      grounded: k.computedGrounded(),
+      grounded,
       dx: m.x,
       dz: m.z,
     };

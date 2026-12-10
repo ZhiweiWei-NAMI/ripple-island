@@ -36,6 +36,7 @@ import {
 import { BERTH_RADIUS, boatCleat, grabMooring, payLine } from "./harbor.ts";
 import { ROLL, previewRoll, touchesRollingBody } from "./roll-lane.ts";
 import { heroTouchesSweepFootprint } from "./sweep-footprint.ts";
+import { MAPLE_DECK } from "../islands/world-data/maple-footbridge.ts";
 import { Surface, clamp, len, unit, type TerrainSpec } from "./physics.ts";
 import {
   WORLD,
@@ -268,6 +269,7 @@ export class CampaignGame extends MossGame {
         height: (p) => groundHeight(id, p),
         surface: (p) => surfaceAt(id, p, j.flags),
         colliders: a.colliders,
+        flatDeck: id === "red-maple" ? MAPLE_DECK : undefined,
       };
     return new Surface(mode, at, foe, spec);
   }

@@ -1,6 +1,7 @@
 import {paintHatMirror} from './hat-mirror';
 import {FoeHitWhite} from './FoeHitWhite';
 import {skiffCatch} from '../scene/skiffCatch';
+import {MapleFootLeaves} from '../fx/MapleFootLeaves';
 import {SprintDust} from "../fx/SprintDust";
 import { publishSpeakerScreen } from "../presentation/npc-sight";
 import {displayFieldCast,fieldLook,isPaperKiteField} from './fieldContactCast';
@@ -25,8 +26,8 @@ type Slot={borrowEpoch:number,actor:ActorAdapter,look:string,visual:string|null,
 const freeShade=(m:ReturnType<typeof contactShade>)=>{m.geometry.dispose();m.material.dispose()};
 export function MossActors({runtime}:SceneProps){
  const kit=useMemo(()=>{const root=new T.Group();root.name='moss.articulated-cast';let courier:CourierPose|undefined;const hero:ActorAdapter=approvedHero?verifyHero(approvedHero):(()=>{const rig=makeCourier(),pose=new CourierPose(rig);courier=pose;return{world:rig.world,update:(s:Parameters<CourierPose['update']>[0])=>pose.update(s),dispose:()=>rig.dispose()}})(),trial=makeWarden(),B=new WardenPose(trial);
-  const hs=contactShade('moss.hero.contact'),bs=contactShade('moss.warden.contact'),slots=new Map<string,Slot>();const vendors=new StallKeepers(),dust=new SprintDust();root.add(hs,hero.world,vendors.group,dust.mesh);return{root,hero,courier,dust,vendors,gear:new CourierEquipment(hero),trial,B,hs,bs,slots,foeWhite:new FoeHitWhite()}},[]);
- useEffect(()=>()=>{kit.dust.dispose();kit.vendors.dispose();kit.gear.dispose();kit.hero.dispose();kit.trial.dispose();freeShade(kit.hs);freeShade(kit.bs);for(const i of kit.slots.values()){i.actor.dispose();freeShade(i.shade)}kit.slots.clear()},[kit]);
+  const hs=contactShade('moss.hero.contact'),bs=contactShade('moss.warden.contact'),slots=new Map<string,Slot>();const vendors=new StallKeepers(),dust=new SprintDust(),mapleLeaves=new MapleFootLeaves();root.add(hs,hero.world,vendors.group,dust.mesh,mapleLeaves.mesh);return{root,hero,courier,dust,mapleLeaves,vendors,gear:new CourierEquipment(hero),trial,B,hs,bs,slots,foeWhite:new FoeHitWhite()}},[]);
+ useEffect(()=>()=>{kit.dust.dispose();kit.mapleLeaves.dispose();kit.vendors.dispose();kit.gear.dispose();kit.hero.dispose();kit.trial.dispose();freeShade(kit.hs);freeShade(kit.bs);for(const i of kit.slots.values()){i.actor.dispose();freeShade(i.shade)}kit.slots.clear()},[kit]);
  useEffect(()=>{
   if(!kit.foeWhite.usesWall)return;
   const drop=()=>kit.foeWhite.discard(runtime.state),visibility=()=>{if(document.hidden)drop();};
@@ -37,7 +38,7 @@ export function MossActors({runtime}:SceneProps){
  useFrame(({camera,scene,size,gl})=>{const s=runtime.state,h=s.hero;kit.vendors.update(s);publishSpeakerScreen(s,kit.vendors.speakerAnchor(),camera,scene,size);
   const landing=skiffCatch(s);
   if(landing){const visualHero={...h,y:landing.y};kit.hero.update({...s,hero:visualHero},visualHero);}else kit.hero.update(s,h);
-  kit.dust.sync(s,kit.courier?.sprintFootfalls??null);if(s.journey)kit.gear.update(s.journey.equipment);kit.gear.action(s);
+  const footfalls=kit.courier?.sprintFootfalls??null;kit.dust.sync(s,footfalls);kit.mapleLeaves.sync(s,footfalls);if(s.journey)kit.gear.update(s.journey.equipment);kit.gear.action(s);
   paintHatMirror(gl,kit.hero.world,kit.gear);
   const helm=h.locomotion==='helm',glide=h.locomotion==='glide';kit.hs.visible=!glide;
   const ySupport=helm||h.grounded?h.y:s.journey?.region==='land'?groundHeight(s.journey.island,h):0;kit.hs.position.set(h.x,ySupport+.011,h.z);const gap=Math.max(0,(landing?.y??h.y)-ySupport);
