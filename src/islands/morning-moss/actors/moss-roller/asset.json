@@ -1,0 +1,117 @@
+{
+  "schema": "ripple.webgl-actor-asset.v1",
+  "id": "moss-roller",
+  "code": "A003",
+  "look": "moss-roller",
+  "displayName": "滚苔球",
+  "island": "morning-moss",
+  "category": "foe-minion",
+  "targetPath": "src/islands/morning-moss/actors/moss-roller/",
+  "coordinateSystem": {
+    "up": "+Y",
+    "forward": "+Z",
+    "right": "+X",
+    "groundY": 0,
+    "unit": "meter"
+  },
+  "dimensionsMeters": {
+    "width": 0.94,
+    "height": 0.89,
+    "depth": 0.93,
+    "coreCenterY": 0.445
+  },
+  "palette": {
+    "coreVisor": "#4F6A46",
+    "coreMid": "#58744D",
+    "coreDeep": "#445C3C",
+    "coreCrown": "#627F54",
+    "crownSun": "#ACBF60",
+    "crownShade": "#90A64C",
+    "upperSun": "#9EB455",
+    "midSun": "#8BA24A",
+    "lowerSun": "#799041",
+    "skirtSun": "#667D38",
+    "footTop": "#6B823B",
+    "paperWhiteTrim": "#FAF6EE"
+  },
+  "skeleton": {
+    "boneCount": 15,
+    "bones": [
+      "root",
+      "pelvis_lift",
+      "roll_spinner",
+      "core_body",
+      "eye_brow",
+      "crown_leaves",
+      "petal_front_upper",
+      "petal_front_lower",
+      "petal_left_upper",
+      "petal_right_upper",
+      "petal_left_lower",
+      "petal_right_lower",
+      "petal_back",
+      "foot_L",
+      "foot_R"
+    ]
+  },
+  "sockets": [
+    "moss.foe.<id>.strike",
+    "moss.foe.<id>.weak",
+    "moss.foe.<id>.head",
+    "moss.foe.<id>.ground"
+  ],
+  "clips": {
+    "idle": {
+      "loop": true,
+      "groundContact": "minY === 0.000m",
+      "description": "Spherical moss-leaf ball breathing with inward-slanted #FAF6EE almond eyes peeking from soft deep-moss visor and curved bottom-skirt leaves planted at y = 0.000m."
+    },
+    "move": {
+      "loop": true,
+      "groundContact": "minY === 0.000m",
+      "description": "Tucks bottom-skirt support leaves into spherical contour and rolls continuously 360 deg around roll_spinner."
+    },
+    "turn": {
+      "loop": true,
+      "groundContact": "minY === 0.000m",
+      "description": "Alternating bottom-skirt moss leaf steps with banked body twist and scale shingle rustle."
+    },
+    "charge": {
+      "loop": false,
+      "groundContact": "minY === 0.000m",
+      "description": "Clamps all leaf tiers into tight sphere, tucks almond eyes inward beneath lowered brow, and leans backward shivering in windup."
+    },
+    "attack": {
+      "loop": false,
+      "groundContact": "minY === 0.000m",
+      "description": "High-speed 360 deg continuous 3D dash roll around roll_spinner with zero ground penetration."
+    },
+    "hit": {
+      "loop": false,
+      "groundContact": "minY === 0.000m",
+      "description": "Startled backward jolt with squinted eyes and outer origami moss scales popping outward."
+    },
+    "recover": {
+      "loop": false,
+      "groundContact": "minY === 0.000m",
+      "description": "Crash-stop dizzy circular wobble, flaring leaves open and settling bottom-skirt support leaves onto ground."
+    },
+    "defeat": {
+      "loop": false,
+      "groundContact": "minY === 0.000m",
+      "description": "Settles flat onto ground with origami leaf tiers splayed outward motionlessly."
+    }
+  },
+  "shaderControls": {
+    "setTelegraph": {
+      "range": [0, 1],
+      "default": 0,
+      "uniform": "uTelegraph"
+    },
+    "setHitFlash": {
+      "range": [0, 1],
+      "default": 0,
+      "uniform": "uHitFlash"
+    }
+  }
+}
