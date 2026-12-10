@@ -1,0 +1,84 @@
+{
+  "schema": "ripple.webgl-vfx-asset.v1",
+  "id": "dodge-dust",
+  "code": "A099",
+  "fxSlot": "F05",
+  "displayName": "翻滚尘与残影",
+  "island": "shared",
+  "category": "vfx",
+  "targetPath": "src/content/shared/fx/dodge-dust/",
+  "coordinateSystem": {
+    "up": "+Y",
+    "forward": "+Z",
+    "right": "+X",
+    "groundY": 0,
+    "unit": "meter"
+  },
+  "anchorsConsumed": [],
+  "eventsConsumed": [
+    "dodge",
+    "land"
+  ],
+  "stateSignalsRead": [
+    "hero.phase === 'dodge'",
+    "hero.progress / hero.phaseT",
+    "hero.actionId",
+    "hero.x / hero.y / hero.z",
+    "hero.yaw / hero.dodgeYaw"
+  ],
+  "palette": {
+    "puffCreamSand": "#F3EAD6",
+    "puffMidSand": "#DFD2B7",
+    "puffWarmTaupe": "#C2B397",
+    "afterimageHoodTeal": "#4A8E98",
+    "afterimageHoodLight": "#66AEBA",
+    "afterimageCloakGold": "#E2B868",
+    "afterimageCloakShade": "#C6994B",
+    "afterimagePaperTrim": "#FAF6EE",
+    "afterimageInkSeam": "#35585E"
+  },
+  "timing": {
+    "simulatorHz": 60,
+    "dodgeDurationTicks": 20,
+    "iframeFirstTick": 3,
+    "iframeLastTick": 12,
+    "afterimageCaptureTicks": [
+      3,
+      7,
+      11
+    ],
+    "afterimageFadeTicks": 9.5,
+    "maxEventCatchupTicks": 20,
+    "puffLifetimeSecTakeoff": [
+      0.34,
+      0.52
+    ],
+    "puffLifetimeSecLand": [
+      0.28,
+      0.44
+    ]
+  },
+  "budgets": {
+    "groundRestY": 0.024,
+    "gravityMps2": 3.4,
+    "airDragCoeff": 1.35,
+    "lowMaxPuffs": 24,
+    "highMaxPuffs": 48,
+    "takeoffPuffsLow": 5,
+    "takeoffPuffsHigh": 8,
+    "skimPuffsLow": 2,
+    "skimPuffsHigh": 3,
+    "landPuffsLow": 4,
+    "landPuffsHigh": 7,
+    "puffTrianglesPerInstance": 12,
+    "maxAfterimages": 3,
+    "minGhostSeparationMeters": 0.14,
+    "inkMaxVerticesLow": 540,
+    "inkMaxVerticesHigh": 900,
+    "materials": 2
+  },
+  "variants": {
+    "takeoffAndIframe": "Symmetric backYaw +/- 0.42 rad twin heel origami dust lobes on dodge kickoff plus up to 3 world-frozen paper-cut silhouette afterimages strictly during i-frame ticks 3..12.",
+    "landingSettle": "Radial low-lying origami sand puff ring settling cleanly at y >= 0.024m on dodge finish or land event without lingering ghost silhouettes."
+  }
+}
