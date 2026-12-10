@@ -76,7 +76,7 @@ import "./voyage-paper.css";
 import "./desktop-key-deck.css";
 import {QuestBook,TaskCard,FieldSurface,PostcardCompletionCard} from "./QuestPanels";
 import {taskProof,provenPostcardSend,type TaskCompletion} from "./task-completion";
-import {WalkNotes,objective,type Side} from "./quest";
+import {WalkNotes,objective,selectedSide,type Side} from "./quest";
 import {clearTrail,setTrail} from "./trail-link";
 import { QuestPreference, questPreferenceStorage } from "./quest-preferences";
 
@@ -375,13 +375,14 @@ export function PaperPresentation({
   const toggleQuestDetails=()=>setQuestView(questPreference.toggleCompact());
   if(s&&playing)notes.observe(s);
   const [sideIsland,setSideIsland]=useState<IslandId|null>(null);
-  const activeSide=sideIsland===j?.island?side:"main";
+  const sideOwner=useRef<Journey|undefined>(undefined);
+  const activeSide=selectedSide(side,sideIsland,sideOwner.current,j);
   const currentGoal=s?objective(s,input,notes,activeSide):null;
   const sceneKey=currentGoal?.id;
   useLayoutEffect(()=>{if(!s)return;setTrail(s,playing&&questView.lights,currentGoal);return()=>clearTrail(s);},[s,playing,questView.lights,sceneKey]);
   const selectRoute=(kind:Side)=>{
     const before=currentGoal?.id,after=s?objective(s,input,notes,kind)?.id:undefined;
-    setSide(kind);setSideIsland(j?.island??null);start();
+    sideOwner.current=j;setSide(kind);setSideIsland(j?.island??null);start();
     if(s&&m&&before&&after&&before!==after)m.audio.playQuestPing(s,"route");
   };
   const command = (

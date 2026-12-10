@@ -1,0 +1,276 @@
+{
+ "beforeApprentice": {
+  "file": "direct4-wind-lantern.json",
+  "sourceSha256": "cf88c1ee86f25cf2f75c236af777a936b7dafa215078fa460e95cce218ef27da",
+  "diary": {
+   "version": 2,
+   "island": "archipelago",
+   "journey": {
+    "island": "wind-lantern",
+    "region": "land",
+    "travel": "foot",
+    "room": "寄居蟹工坊终站",
+    "keys": [],
+    "clears": [],
+    "skills": [],
+    "windBeat": 0,
+    "flags": [
+     "trade:0",
+     "trade:1",
+     "trade:2",
+     "trade:3",
+     "sugar:red-maple"
+    ],
+    "gathered": [],
+    "visited": [
+     "morning-moss",
+     "moon-shell",
+     "purple-bell",
+     "red-maple",
+     "wind-lantern"
+    ],
+    "keeperTalk": {
+     "fromStart": true,
+     "spokenTo": [
+      "morning-moss",
+      "moon-shell",
+      "purple-bell",
+      "red-maple"
+     ]
+    },
+    "tradeStep": 4,
+    "gliding": false,
+    "ending": "unlit",
+    "postcard": null,
+    "crystals": 3,
+    "materials": {
+     "morning-moss": 0,
+     "moon-shell": 0,
+     "purple-bell": 0,
+     "red-maple": 0,
+     "wind-lantern": 0
+    },
+    "equipment": {
+     "weapon": 0,
+     "armor": 0,
+     "charm": 0,
+     "hat": -1
+    },
+    "owned": {
+     "weapon": [
+      0
+     ],
+     "armor": [
+      0
+     ],
+     "charm": [
+      0
+     ],
+     "hat": []
+    },
+    "awakened": false,
+    "teaMax": 2,
+    "tone": "wind",
+    "assist": false,
+    "blessing": 0,
+    "ember": 0,
+    "puzzles": {},
+    "attempts": {},
+    "boat": {
+     "x": 55.86123454092342,
+     "z": 5.427426902425725,
+     "yaw": 4.943275157402378,
+     "speed": 0
+    },
+    "glideAltitude": 0,
+    "wind": {
+     "x": -0.2991029528135786,
+     "z": -0.23991212256157324
+    },
+    "projectiles": [],
+    "volume": 0.75,
+    "encounter": null
+   },
+   "keeperLogVersion": 1,
+   "hero": {
+    "x": 69.76591489778403,
+    "z": -5.943536738014178,
+    "hp": 100,
+    "stamina": 100
+   },
+   "tea": 2,
+   "claimed": false,
+   "defeated": false,
+   "attempts": 0,
+   "quality": "low",
+   "muted": false,
+   "lookout": false
+  }
+ },
+ "fiveSealsAtSea": {
+  "file": "center-harbor-5.json",
+  "sourceSha256": "60306e9ffb6676166ff8920db635babebd601fc3e18dfa8a0e665f941f75c4e3",
+  "diary": {
+   "version": 2,
+   "island": "archipelago",
+   "journey": {
+    "island": "wind-lantern",
+    "region": "sea",
+    "travel": "boat",
+    "room": "连续海域",
+    "keys": [
+     "morning-moss",
+     "moon-shell",
+     "purple-bell",
+     "red-maple",
+     "wind-lantern"
+    ],
+    "clears": [
+     "morning-moss",
+     "moon-shell",
+     "purple-bell",
+     "red-maple",
+     "wind-lantern"
+    ],
+    "skills": [
+     "wind",
+     "tide",
+     "break",
+     "ember",
+     "glide"
+    ],
+    "flags": [
+     "trade:0",
+     "field:morning-moss",
+     "patch:morning-moss",
+     "puzzle:morning-moss",
+     "chest:morning-moss",
+     "trade:1",
+     "field:moon-shell",
+     "patch:moon-shell",
+     "puzzle:moon-shell",
+     "chest:moon-shell",
+     "trade:2",
+     "field:purple-bell",
+     "patch:purple-bell",
+     "puzzle:purple-bell",
+     "purple-wall-open",
+     "chest:purple-bell",
+     "trade:3",
+     "sugar:red-maple",
+     "field:red-maple",
+     "patch:red-maple",
+     "puzzle:red-maple",
+     "chest:red-maple",
+     "trade:4",
+     "field:wind-lantern",
+     "patch:wind-lantern",
+     "puzzle:wind-lantern",
+     "chest:wind-lantern"
+    ],
+    "gathered": [
+     "morning-moss",
+     "moon-shell",
+     "purple-bell",
+     "red-maple",
+     "wind-lantern"
+    ],
+    "visited": [
+     "morning-moss",
+     "moon-shell",
+     "purple-bell",
+     "red-maple",
+     "wind-lantern"
+    ],
+    "tradeStep": 5,
+    "gliding": false,
+    "ending": "unlit",
+    "postcard": null,
+    "crystals": 110,
+    "materials": {
+     "morning-moss": 8,
+     "moon-shell": 8,
+     "purple-bell": 8,
+     "red-maple": 3,
+     "wind-lantern": 8
+    },
+    "equipment": {
+     "weapon": 5,
+     "armor": 5,
+     "charm": 0,
+     "hat": -1
+    },
+    "owned": {
+     "weapon": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "armor": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "charm": [
+      0,
+      3
+     ],
+     "hat": []
+    },
+    "awakened": true,
+    "teaMax": 3,
+    "tone": "wind",
+    "assist": false,
+    "blessing": 0,
+    "ember": 0,
+    "puzzles": {
+     "morning-moss": 1,
+     "moon-shell": 1,
+     "purple-bell": 3,
+     "red-maple": 1,
+     "wind-lantern": 1
+    },
+    "attempts": {
+     "morning-moss": 1,
+     "moon-shell": 1,
+     "purple-bell": 1,
+     "red-maple": 1,
+     "wind-lantern": 1
+    },
+    "boat": {
+     "x": 20.51003023179659,
+     "z": -26.438923420288976,
+     "yaw": -2.343662287753474,
+     "speed": 0
+    },
+    "glideAltitude": 0,
+    "wind": {
+     "x": 0.3108065618896045,
+     "z": -0.06857764568129554
+    },
+    "projectiles": [],
+    "volume": 0.75,
+    "encounter": null
+   },
+   "hero": {
+    "x": 20.51003023179659,
+    "z": -26.438923420288976,
+    "hp": 84,
+    "stamina": 100
+   },
+   "tea": 3,
+   "claimed": true,
+   "defeated": true,
+   "attempts": 1,
+   "quality": "low",
+   "muted": false,
+   "lookout": true
+  }
+ }
+}

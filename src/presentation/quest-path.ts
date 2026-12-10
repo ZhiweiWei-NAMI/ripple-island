@@ -55,7 +55,8 @@ export function spaceFor(s:GameState,g:Goal):PlanSpace|null{
  }
  if(g.island!==j.island)return null;
  const a=ARCHIPELAGO[j.island],opt=a.sites.find(p=>p.kind==='skirmish'),r=walkable(j.island,s.hero,.365,j.flags)?.365:.32;
- const protect=opt&&!g.optional&&dist(s.hero,opt)>opt.reach+.25?opt:null;
+ // A delivery is optional, but its light trail must not lead through a practice flag.
+ const protect=opt&&(!g.optional||g.id.startsWith('trade:'))&&dist(s.hero,opt)>opt.reach+.25?opt:null;
  const clear=(p:P,body:number,pad:number)=>walkable(j.island,p,body+pad,j.flags)&&(!protect||dist(p,protect)>protect.reach+.22+pad);
  return {bounds:a.bounds,cell:.49,sample:.065,legal:p=>clear(p,r,0),
   lead:(a,b)=>clearByCover(a,b,(p,d)=>clear(p,.32,d)),turn:(a,b)=>clearByCover(a,b,(p,d)=>clear(p,.365,d))};

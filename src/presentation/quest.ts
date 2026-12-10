@@ -1,12 +1,24 @@
 import { ARCHIPELAGO, dist, roomInfo, siteOf, type WorldPoint } from '../islands/world.ts';
 import { WORLD, type GameState } from '../game/contract.ts';
-import { NAMES, OUTER, BOSS_NAMES, type Journey, type OuterId } from '../game/campaign-types.ts';
+import { NAMES, OUTER, BOSS_NAMES, TRADES, type Journey, type OuterId } from '../game/campaign-types.ts';
 import type { IslandId } from '../islands/contract.ts';
 import type { Modality } from './pointers.ts';
 import { keycap, padcap, moveCaps, displayCode, PAPER_BINDINGS, type ActionName } from './bindings.ts';
 import { touchVerb } from './course.ts';
 import { fieldFaceLabel } from './learned-action.ts';
-export type Side='main'|'field'|'secret';
+export type Side='main'|'field'|'secret'|'trade';
+/** There is no parcel before the first exchange or after 阿壳 receives the eyemask.
+ * Read the same earned step as the pack; selecting a guide never awards an item. */
+export function pendingTrade(j:Journey|undefined){
+ if(!j||j.tradeStep<1||j.tradeStep>=TRADES.length)return null;
+ const island=OUTER[j.tradeStep]??OUTER[0];
+ return {step:j.tradeStep,item:TRADES[j.tradeStep-1],island,port:NAMES[island].replace(/岛$/,'')+'码头'};
+}
+/** A cargo itinerary crosses scene epochs but must never leak onto a newly imported diary. */
+export function selectedSide(side:Side,origin:IslandId|null,owner:Journey|undefined,j:Journey|undefined):Side{
+ if(side==='trade')return j&&owner===j&&pendingTrade(j)?'trade':'main';
+ return j&&origin===j.island?side:'main';
+}
 export interface Goal { id:string; title:string; instruction:string; target?:WorldPoint; reach?:number; region?:'land'|'sea'|'arena'; island?:IslandId; optional?:boolean; combat?:boolean; }
 export interface Visit { id:string; label:string; room?:string; kind?:'trade'|'rest'; }
 export const visits:Record<OuterId,Visit[]>={
@@ -51,6 +63,25 @@ export function objective(s:GameState,m:Modality,notes:WalkNotes,side:Side='main
   if(!j.keys.includes(here as OuterId)&&j.clears.includes(here as OuterId))return target('claim:'+here,'到石座拾取钥印',c?.id==='reward'?`${use(c.label)}，把钥印缝上伞。`:'首领已退场。走到东侧亮起的石座，靠近后拾取。',WORLD.arena.reward,1.05);
   if(j.keys.includes(here as OuterId)&&s.defeated)return target('exit:'+here,'从西侧双灯回岛',c?.id==='return'?`${use(c.label)}回到岛上。`:'钥印已经收好；回到西侧双灯。',WORLD.arena.exit,.95);
   return {id:'boss-fight:'+here,title:'迎战'+(BOSS_NAMES[OUTER.indexOf(here as OuterId)]||'守卫'),instruction:`${actionWord('dodge',m,j)}避开地面预警，等它收招再${actionWord('attack',m,j)}。`,combat:true};
+ }
+ if(side==='trade'){
+  const parcel=pendingTrade(j);
+  if(parcel){
+   const {island,port,item,step}=parcel,prefix='trade:'+step+':',recipient=siteOf(island,'trade')!;
+   if(j.region==='sea'){
+    if(j.gliding){
+     const canLand=c?.id==='land-glide'&&c.detail===NAMES[island];
+     return {id:prefix+'glide:'+island,title:'把'+item+'送到'+port,instruction:canLand?use(c!.label)+'收伞落岸。':'飞向'+port+'，或在海面收伞回船，跟随海上光点。',optional:true};
+    }
+    const near=c?.id==='dock-in:'+island;
+    return target(prefix+'sail:'+island,(near?'在':'驶向')+port+(near?'靠岸':''),near?use(c!.label)+'靠岸，带上「'+item+'」。':'沿海上光点驶向'+port+'，在双浮标间松舵靠泊。',ARCHIPELAGO[island].dock.water,.65,'sea',{island,optional:true});
+   }
+   const spot=here===island?recipient:siteOf(here,'dock')!;
+   if(here===island)return target(prefix+'give:'+island,'把'+(step===5?'眼罩交给阿壳':item+'送到交换摊'),c?.id===spot.id?use(c.label)+'，交出「'+item+'」。':'沿光点去'+recipient.label+'，交出「'+item+'」。',spot,spot.reach,'land',{optional:true});
+   return target(prefix+'leave:'+here,'回'+NAMES[here].replace(/岛$/,'')+'码头上船',c?.id===spot.id?use(c.label)+'扬帆，前往'+port+'。':'带着「'+item+'」去泊船木栈，扬帆前往'+port+'。',spot,spot.reach,'land',{optional:true});
+  }
+  // A completed delivery is not a continuing side quest.
+  side='main';
  }
  if(j.ending==='postcard'&&(side==='main'||j.region!=='land'||here==='lighthouse-center'||(side==='field'?j.flags.includes('field:'+here):j.flags.includes('chest:'+here))))return {id:'done',title:'灯塔已亮，明信片已寄出',instruction:'主线完成。可以返航、换物，或选择尚未探访的支线。'};
  if(j.region==='sea'){
