@@ -6,7 +6,7 @@ import type * as T from 'three';import type {Runtime} from '../game/contract';im
 /** The hero's actual chime strike and the island's quieter recall are different events.
  * Never derives a hammer hit from E or the puzzle stage, never drives sound or input. */
 export function PurpleChimes({runtime,material}:{runtime:Runtime;material:T.Material}){
- const ch=useMemo(makeChimes,[]),notes=useMemo(makeChimeNotes,[]),last=useRef({epoch:-1,id:-1}),hits=useRef(ch.range.map(()=>({at:-1e6,echo:false,dir:1}))).current;
+ const ch=useMemo(makeChimes,[]),notes=useMemo(()=>makeChimeNotes(ch.range),[ch]),last=useRef({epoch:-1,id:-1}),hits=useRef(ch.range.map(()=>({at:-1e6,echo:false,dir:1}))).current;
  useEffect(()=>()=>{leaveChimeSight(runtime.state,ch.sight);notes.dispose();ch.geom.dispose();},[ch,notes,runtime]);
  useFrame(()=>{const s=runtime.state,mark=last.current;
   if(s.epoch!==mark.epoch){mark.epoch=s.epoch;mark.id=-1;for(const h of hits)h.at=-1e6;notes.clear();}
@@ -21,8 +21,8 @@ export function PurpleChimes({runtime,material}:{runtime:Runtime;material:T.Mate
    if(siteChime(e)&&(!echo||e.sourceId==='echo-chamber'))notes.play(e.tick,k,ch.range[k].id,echo);
   }
   for(let i=0;i<hits.length;i++)ch.pose(i,s.tick-hits[i].at,hits[i].echo,hits[i].dir);
-  notes.frame(s.tick,ch.sight);
+  notes.frame(s.tick,ch.sight,s.journey.puzzles['purple-bell']??0);
   placeChimeSight(s,ch.sight);
  },-92); // Camera publishes its matching frame at -90; no separate HUD update.
- return <group dispose={null}><mesh geometry={ch.geom} material={material} castShadow receiveShadow name="placed-purple-chime-bodies"/><primitive object={ch.mount}/><primitive object={notes.sprite}/></group>;
+ return <group dispose={null}><mesh geometry={ch.geom} material={material} castShadow receiveShadow name="placed-purple-chime-bodies"/><primitive object={ch.mount}/><primitive object={notes.mount}/></group>;
 }
