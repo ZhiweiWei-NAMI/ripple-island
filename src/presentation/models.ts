@@ -1,4 +1,5 @@
 import type { PackMenuVoice, QuestDoneSound } from '../fx/audio';
+import type { KeeperSpeech } from '../game/npc-dialogue';
 import type { Diary } from "../game/simulation";
 import type { HUD } from "../game/ui-store";
 import type { GameState } from "../game/contract";
@@ -29,7 +30,7 @@ export interface PresentationMachine {
     messageUntil?: number;
   };
   keys: InputPort;
-  audio: { unlock(): unknown; setMuted(v: boolean): unknown; playPackMenu(k:PackMenuVoice,tick:number):void; playQuestDone(receipt:QuestDoneSound,live:GameState):void };
+  audio: { unlock(): unknown; setMuted(v: boolean): unknown; playPackMenu(k:PackMenuVoice,tick:number):void; playQuestDone(receipt:QuestDoneSound,live:GameState):void; playQuestPing(s:GameState,kind:"on"|"off"|"route"):void; playNpcInk(s:GameState,line:KeeperSpeech,visible:number):void };
   start(): unknown;
   pause(): unknown;
   store(): Promise<unknown>;

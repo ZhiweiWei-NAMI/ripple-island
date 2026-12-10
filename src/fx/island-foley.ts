@@ -1,0 +1,84 @@
+import type {KeeperSpeech} from '../game/npc-dialogue.ts';
+import type {Feedback,GameState} from '../game/contract.ts';
+
+/** Drawn glyphs, not per-page timers or simulated speech. Each resident has
+ * a different original short paper/reed voice. None is an external recording. */
+export const KEEPER_VOICE={
+ ake:{voice:'ink_ake',hz:514,seconds:.058,O:.18,bend:.12},
+ frog:{voice:'ink_frog',hz:273,seconds:.061,O:.33,bend:.19},
+ bell:{voice:'ink_bell',hz:412,seconds:.064,O:.40,bend:.075},
+ fox:{voice:'ink_fox',hz:697,seconds:.050,O:.28,bend:.17},
+ apprentice:{voice:'ink_apprentice',hz:829,seconds:.054,O:.29,bend:.093},
+} as const;
+type KeeperKey=keyof typeof KEEPER_VOICE;
+type InkVoice=(typeof KEEPER_VOICE)[KeeperKey]['voice'];
+const keys=Object.keys(KEEPER_VOICE) as KeeperKey[];
+const byVoice=Object.fromEntries(keys.map(i=>[KEEPER_VOICE[i].voice,KEEPER_VOICE[i]])) as Record<InkVoice,(typeof KEEPER_VOICE)[KeeperKey]>;
+export const FOLEY_LENGTHS={ink_ake:.058,ink_frog:.061,ink_bell:.064,ink_fox:.050,ink_apprentice:.054,quest_ping:.154,chest_rope:.216,chest_open:.366} as const;
+export type IslandFoley=keyof typeof FOLEY_LENGTHS;
+type NpcPulse=Readonly<{key:KeeperKey;voice:InkVoice;line:number;page:number;letters:number;shown:number;ordinal:number;rate:number}>;
+
+const significant=/[\p{L}\p{N}]/u;
+/** One note for every alternately two/three newly shown non-punctuation
+ * characters. On a dropped paint use only its final crossed beat, never
+ * queue stale chatter. An explicit reveal consumes text silently. */
+export function createInkVoiceClock(){
+ let id=-1,page=-1,visible=0,letters=0,next=2,ordinal=0;
+ return (l:KeeperSpeech,shown:number):NpcPulse|null=>{
+  if(l.id!==id||l.page!==page){id=l.id;page=l.page;visible=letters=ordinal=0;next=2;}
+  const chars=l.pages[page]?.glyphs;
+  if(!chars||!Object.hasOwn(KEEPER_VOICE,l.asset))return null;
+  let arrived=false;
+  const until=Math.min(chars.length,Math.max(0,Math.floor(shown)));
+  for(;visible<until;visible++){
+   if(significant.test(chars[visible])&&++letters===next){ordinal++;next+=ordinal%2?3:2;arrived=true;}
+  }
+  if(!arrived||l.revealed)return null;
+  const key=l.asset as KeeperKey,seed=((l.id*31+page*19+ordinal*37+KEY_SEED[key])*2654435761)>>>0;
+  return {key,voice:KEEPER_VOICE[key].voice,line:l.id,page,letters,shown:until,ordinal,rate:1+((seed%13)-6)*.010};
+ };
+}
+const KEY_SEED:Record<KeeperKey,number>={ake:7,frog:31,bell:213,fox:36,apprentice:113};
+const TAU=2*Math.PI;
+function env(t:number,decay:number,attack=.002){return t<=0?0:(1-Math.exp(-t/attack))*Math.exp(-t/decay);}
+export const isIslandFoley=(k:string):k is IslandFoley=>Object.hasOwn(FOLEY_LENGTHS,k);
+export function islandVoice(voice:IslandFoley,fs:number){
+ const n=Math.ceil(fs*FOLEY_LENGTHS[voice]),a=new Float32Array(n);
+ let seed=14615,noise=0,soft=0,w=0;
+ const piece=Object.hasOwn(byVoice,voice)?byVoice[voice as InkVoice]:null;
+ const tone=(t:number,f:number,d:number,attack?:number)=>Math.sin(TAU*f*t)*env(t,d,attack);
+ for(let i=0;i<n;i++){
+  const t=i/fs;
+  seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;
+  const raw=(seed>>>0)/2147483648-1;
+  noise+=.48*(raw-noise);soft+=.13*(raw-soft);
+  let v=0;
+  if(piece){
+   w+=TAU*piece.hz*(1+piece.bend*(Math.exp(-t/.017)-.25))/fs;
+   v=.39*(Math.sin(w)*.83+piece.O*Math.sin((voice==='ink_bell'?2.31:2)*w))*
+     env(t,voice==='ink_frog'?.033:.023,.0032)+.05*(noise-soft)*env(t,.012);
+  }else if(voice==='quest_ping'){
+   v=.23*tone(t,523.25,.045,.0042)+.17*tone(t-.048,698.46,.038,.0031)+.031*(noise-soft)*env(t,.015);
+  }else if(voice==='chest_rope'){
+   const slide=env(t-.009,.058,.018)+.67*env(t-.069,.031,.009),knot=env(t-.112,.018,.0009);
+   w+=TAU*(423-808*Math.max(0,t-.037))/fs;
+   v=.32*(noise-soft)*slide+.12*Math.sin(w)*slide+.29*(noise-.25*soft)*knot+.16*tone(t-.125,228,.025,.0016);
+  }else{
+   // Soft lid corner, then the two-bell reward sheen. Not a generic pickup or
+   // a duplicate claim. The original crystal award still happens in the same step.
+   v=.22*tone(t,151,.028,.0031)+.16*(noise-soft)*env(t,.029,.0015)+.245*tone(t-.051,659.25,.082,.0035)
+       +.193*tone(t-.118,987.77,.070,.0045)+.06*tone(t-.121,1318.5,.053,.004);
+  }
+  a[i]=v*Math.min(1,(n-1-i)/(fs*(piece?.008:.027)));
+ }
+ return {channels:[a],sampleRate:fs};
+}
+
+/** These are committed, named game effects. A reward of the same amount from
+ * another source, a locked touch or a note's incorrect order is not a chest cue. */
+export function chestFoley(e:Feedback,s:GameState):'chest_rope'|'chest_open'|undefined{
+ const j=s.journey;if(j?.region!=='land'||e.epoch!==s.epoch||!j.flags.includes('puzzle:'+j.island))return;
+ const id='chest:'+j.island;
+ if(e.kind==='chest-rope'&&e.source==='world'&&e.target==='world'&&e.targetId===id)return 'chest_rope';
+ if(e.kind==='pickup'&&e.source==='world'&&e.target==='hero'&&e.sourceId===id&&e.targetId==='hero'&&j.flags.includes(id))return 'chest_open';
+}

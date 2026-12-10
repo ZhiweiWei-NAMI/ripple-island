@@ -349,7 +349,7 @@ export function PaperPresentation({
   },[postcardReceipt,v.panel,page,s?.epoch]);
   const toggleGuide=()=>{
     const next=questPreference.toggleGuide(performance.now());
-    if(next)setQuestView(next);
+    if(next){setQuestView(next);if(s&&m)m.audio.playQuestPing(s,next.lights?"on":"off");}
   };
   const toggleQuestDetails=()=>setQuestView(questPreference.toggleCompact());
   if(s&&playing)notes.observe(s);
@@ -359,7 +359,11 @@ export function PaperPresentation({
   const sceneKey=currentGoal?.id;
   useLayoutEffect(()=>{if(!s)return;setTrail(s,playing&&questView.lights,currentGoal);return()=>clearTrail(s);},[s,playing,questView.lights,sceneKey]);
   const Front=input==="touch"?TouchField:DesktopField;
-  const selectRoute=(kind:Side)=>{setSide(kind);setSideIsland(j?.island??null);start();};
+  const selectRoute=(kind:Side)=>{
+    const before=currentGoal?.id,after=s?objective(s,input,notes,kind)?.id:undefined;
+    setSide(kind);setSideIsland(j?.island??null);start();
+    if(s&&m&&before&&after&&before!==after)m.audio.playQuestPing(s,"route");
+  };
   const command = (
     op: CampaignCommand,
     id?: string | number,
@@ -650,7 +654,7 @@ field={<>
               </span>
             </aside>
           )}
-          <NpcBubble s={m.game.state} input={input} interact={()=>{m.audio.unlock();m.keys.press("interact",input==="touch"?"touch":"keys");m.keys.release("interact");}}/>
+          <NpcBubble s={m.game.state} input={input} onInk={m.audio.playNpcInk} interact={()=>{m.audio.unlock();m.keys.press("interact",input==="touch"?"touch":"keys");m.keys.release("interact");}}/>
           {ctx && <NearAction id={ctx.id} label={ctx.label} input={input} />}
           <FieldNote machine={m} ledger={ledger} input={input} />
         </>}

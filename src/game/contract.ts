@@ -59,6 +59,7 @@ export type Outcome =
   | "glide-end"
   | "updraft"
   | "pickup"
+  | "chest-rope"
   | "sail"
   | "landfall"
   | "cover-crash"

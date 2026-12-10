@@ -956,7 +956,8 @@ export class CampaignGame extends MossGame {
         }
         if (mark(j, "chest:" + id)) {
           j.crystals += 7;
-          this.emit("pickup", "world", "hero", p, groundHeight(id, p) + 0.5);
+          const picked=this.emit("pickup", "world", "hero", p, groundHeight(id, p) + 0.5);
+          picked.sourceId="chest:"+id;picked.targetId="hero";
           this.say("掀开纸匣，涟漪晶 +7。");
         }
         break;
@@ -1051,6 +1052,13 @@ export class CampaignGame extends MossGame {
     }
     if(q.next===3)this.chimeEcho=null;
   }
+  private loosenedChest(id:OuterId) {
+    // The rope snap is at the shared chest, not at a remote lever or wind cast.
+    // This observation is only emitted from the completed unlock branches.
+    const at=siteOf(id,"chest");if(!at)return;
+    const e=this.emit("chest-rope","world","world",at,groundHeight(id,at)+.42);
+    e.sourceId="puzzle:"+id;e.targetId="chest:"+id;
+  }
   private solve(p: WorldSite, id: OuterId) {
     const j = this.journey;
     if (id === "purple-bell") {
@@ -1067,7 +1075,7 @@ export class CampaignGame extends MossGame {
       }else{
         j.puzzles[id]=n;
         this.ringChime(p,true,n===3?"complete":"progress");
-        if(n===3){mark(j,"puzzle:"+id);this.say("第三声落下，纸匣的绳扣松开了。");}
+        if(n===3){if(mark(j,"puzzle:"+id))this.loosenedChest(id);this.say("第三声落下，纸匣的绳扣松开了。");}
         else this.say(n===1?"低钟先起，尾音正长。":"中钟接住了低音。",1.4);
       }
       return;
@@ -1079,14 +1087,14 @@ export class CampaignGame extends MossGame {
     if (id === "moon-shell") {
       if (this.state.tick % 220 < 118) {
         j.puzzles[id] = 1;
-        mark(j, "puzzle:" + id);
+        if(mark(j, "puzzle:" + id))this.loosenedChest(id);
         this.say("退潮时扳下贝闸，回音贝洞的纸匣解开了。");
       } else this.say("潮线正高。等水纹退下再扳贝闸。");
       return;
     }
     if (id === "wind-lantern" && j.skills.includes("glide")) {
       j.puzzles[id] = 1;
-      mark(j, "puzzle:" + id);
+      if(mark(j, "puzzle:" + id))this.loosenedChest(id);
       this.say("五色伞拨正风标，工坊的纸匣解开了。");
       return;
     }
@@ -2034,6 +2042,7 @@ export class CampaignGame extends MossGame {
               dir(a.yaw),
             );
             e.targetId = "puzzle:" + j.island;
+            this.loosenedChest(j.island);
             this.say(
               ember
                 ? "灯盆亮了，纸藤沿着折痕卷开。"

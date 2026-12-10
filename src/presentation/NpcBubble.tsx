@@ -9,7 +9,8 @@ import './npc-bubble.css';
 
 type Box={l:number;r:number;t:number;b:number};
 const sat=(v:number,lo:number,hi:number)=>Math.max(lo,Math.min(hi,v));
-export function NpcBubble({s,interact,input}:{s:GameState;interact:()=>void;input:Modality}){
+type InkNotice=(s:GameState,line:NonNullable<ReturnType<typeof keeperSpeech>>,shown:number)=>void;
+export function NpcBubble({s,interact,input,onInk}:{s:GameState;interact:()=>void;input:Modality;onInk?:InkNotice}){
  const ref=useRef<HTMLElement>(null),ready=useRef<HTMLButtonElement>(null),turn=useRef<HTMLButtonElement>(null),close=useRef<HTMLButtonElement>(null);
  const tap=useThumbTap(input);
  useLayoutEffect(()=>{
@@ -45,6 +46,7 @@ export function NpcBubble({s,interact,input}:{s:GameState;interact:()=>void;inpu
     const next=visible<chars.length?'读完':pg<l.pages.length-1?'下一句':'收起';
     if(verb.textContent!==next){verb.textContent=next;advance.setAttribute('aria-label',next==='收起'?'合上对话':next==='读完'?'显示本页全文':'下一句');}
     el.dataset.inkComplete=String(visible===chars.length);
+    onInk?.(s,l,visible);
    }
    const touch=!!stage?.classList.contains('pf-touch');
    if(newPage||e.w!==lastW||e.h!==lastH||s.tick-last>=14||touch!==wasTouch){
@@ -86,7 +88,7 @@ export function NpcBubble({s,interact,input}:{s:GameState;interact:()=>void;inpu
    if(layout!==key){layout=key;el.style.transform='translate3d('+x+'px,'+y+'px,0)';el.style.setProperty('--tip',Math.round(tip)+'px');el.dataset.side=best.below?'below':'above';}
   });
   return()=>{stop();closeKeeperSpeech(s);};
- },[s]);
+ },[s,onInk]);
  const onTalk=()=>{if(ready.current&&!ready.current.hidden&&!ready.current.disabled&&s.context?.id==='trade')interact();};
  return <>
   <button ref={ready} hidden type="button" className="ri-npc-ready" aria-label="岛民可交谈" {...tap(onTalk)}><span aria-hidden="true">!</span>{input!=="touch"&&<kbd aria-hidden="true">{input==="pad"?padcap("interact"):keycap("interact")}</kbd>}</button>
