@@ -5,7 +5,7 @@ import {visits} from "./quest";
 import {Icon} from "./icons";
 import type {Modality} from "./pointers";
 import {useThumbTap} from "./two-thumb-menu";
-import {provenTaskCompletion,sameTaskScene,type TaskProof,type TaskCompletion} from "./task-completion";
+import {provenSailLanding,provenTaskCompletion,sameTaskScene,type TaskProof,type TaskCompletion} from "./task-completion";
 import "./task-note.css";
 
 function GuideLamp({on}:{on:boolean}){return <svg className="q-guide-lamp" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
@@ -28,22 +28,31 @@ export function TaskCard({
 }) {
   const tap=useThumbTap(input);
   const prev=useRef<TaskProof|null>(null);
-  const [stamp,showStamp]=useState<TaskCompletion|null>(null);
+  const [card,showStamp]=useState<{receipt:TaskCompletion;landing:boolean}|null>(null);
+  const stamp=card?.receipt;
   useLayoutEffect(()=>{
     const old=prev.current;prev.current=proof;
     if(!old||!proof)return;
-    if(!sameTaskScene(old,proof)){showStamp(null);return;}
+    if(!sameTaskScene(old,proof)){
+      const arrival=provenSailLanding(old,proof);
+      showStamp(arrival?{receipt:arrival,landing:true}:null);
+      if(arrival)onComplete?.(arrival);
+      return;
+    }
     const done=provenTaskCompletion(old,proof);
-    if(done){showStamp(done);onComplete?.(done);}
+    if(done){showStamp({receipt:done,landing:false});onComplete?.(done);}
   },[proof,onComplete]);
   useEffect(()=>{
-    if(!stamp)return;
-    const timer=window.setTimeout(()=>showStamp(null),680);
+    if(!card)return;
+    // The world scene swap may queue a slower paint than an ordinary note.
+    // Keep an opaque printed receipt through several paints after a landing.
+    const timer=window.setTimeout(()=>showStamp(null),card.landing?1180:680);
     return ()=>window.clearTimeout(timer);
-  },[stamp]);
+  },[card]);
   return (
     <div className={'q-task'+(g.combat?' q-fighting':'')} data-task-id={g.id} data-guide={on?"lit":"unlit"}
-      data-chime-pocket={byPurpleChime ? "" : undefined} data-player-compact={compact ? "" : undefined} data-avoid>
+      data-chime-pocket={byPurpleChime ? "" : undefined} data-player-compact={compact ? "" : undefined}
+      data-dock-receipt={card?.landing ? "" : undefined} data-avoid>
       <button type="button" className="q-task-switch" {...tap(toggle)} aria-pressed={on}
         aria-label={'当前任务：'+g.title+'，'+(on?'关闭引路':'开启引路')}>
         <span className="q-task-line">
@@ -58,7 +67,7 @@ export function TaskCard({
       <button type="button" className="q-log-open" {...tap(open)} aria-label="打开任务手记" title="打开任务手记">
         <Icon name="compass"/><span>手记</span>
       </button>
-      {stamp&&<span className="q-task-completed" role="status" aria-live="polite" key={stamp.epoch+":"+stamp.tick+":"+stamp.from}
+      {stamp&&<span className={card?.landing?"q-landfall-stamp":"q-task-completed"} role="status" aria-live="polite" key={stamp.epoch+":"+stamp.tick+":"+stamp.from}
         data-quest-stamp={stamp.from} data-quest-next={stamp.to}>
         <span className="q-completed-title"><small>已完成</small><b>{stamp.title}</b></span>
         <span className="q-completion-seal" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="m5.1 10.3 3.2 3.1 6.4-6.6" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"/></svg></span>

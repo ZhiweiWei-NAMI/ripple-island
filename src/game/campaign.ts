@@ -246,6 +246,7 @@ export class CampaignGame extends MossGame {
   private visit(id: IslandId, p: V2, yaw: number, emit = false) {
     const s = this.state,
       j = this.journey;
+    const from = j.island, via = j.travel, firstVisit = !j.visited.includes(id);
     this.resetMoves();
     this.transfer = null;
     delete j.transition;
@@ -255,7 +256,7 @@ export class CampaignGame extends MossGame {
     j.travel = "foot";
     j.gliding = false;
     j.glideAltitude = 0;
-    if (!j.visited.includes(id)) j.visited.push(id);
+    if (firstVisit) j.visited.push(id);
     s.defeated = outer(id) && j.clears.includes(id);
     s.claimed = outer(id) && j.keys.includes(id);
     s.attempts = outer(id) ? j.attempts[id] || 0 : 0;
@@ -266,7 +267,8 @@ export class CampaignGame extends MossGame {
     s.hero.locomotion = "ground";
     s.hero.y = groundHeight(id, p);
     if (emit) {
-      this.emit("landfall", "world", "hero", p, s.hero.y);
+      const arrival = this.emit("landfall", "world", "hero", p, s.hero.y);
+      if (via === "boat" || via === "glide") arrival.landfall = {from, to:id, via, firstVisit};
       this.say("靠岸 · " + NAMES[id] + "。小径和码头不需要钥印。");
     }
     this.syncCtx();

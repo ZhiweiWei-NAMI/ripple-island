@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import {test} from "node:test";
-import {provenPostcardSend,provenTaskCompletion,type TaskProof} from "../src/presentation/task-completion.ts";
+import {provenPostcardSend,provenSailLanding,provenTaskCompletion,type TaskProof} from "../src/presentation/task-completion.ts";
 
 const journey={} as TaskProof["journey"];
-const base:TaskProof={journey,epoch:3,tick:10,island:"morning-moss",region:"land",side:"main",route:0,phase:"idle",x:1,z:2,trade:0,key:false,clear:false,field:false,puzzle:false,puzzleStep:0,chest:false,ending:"unlit",postcardOpen:false,postcardSent:false,postcardDesign:null,sealCount:0,
+const base:TaskProof={journey,epoch:3,tick:10,island:"morning-moss",region:"land",side:"main",route:0,phase:"idle",x:1,z:2,trade:0,key:false,clear:false,field:false,puzzle:false,puzzleStep:0,chest:false,ending:"unlit",postcardOpen:false,postcardSent:false,postcardDesign:null,sealCount:0,travel:"foot",landfall:undefined,
   goal:{id:"morning-moss:trade",title:"去码头找阿壳",instruction:"互动",target:{x:1,z:2}}};
 const grove={id:"morning-moss:visit:grove",title:"穿过苔林广场",instruction:"走到广场",target:{x:3,z:4}};
 const arrived={...base,tick:11,route:1,trade:1,goal:grove};
@@ -52,4 +52,43 @@ test("failed, already-sent, imported, unopened, mismatched or unsent choices can
  assert.equal(provenPostcardSend(ready,sent,true,"moss"),null);
  assert.equal(provenPostcardSend({...ready,postcardOpen:false},sent,true,"boat"),null);
  assert.equal(provenPostcardSend({...ready,sealCount:4},sent,true,"boat"),null);
+});
+
+const departure:TaskProof={...base,island:"wind-lantern",region:"sea",travel:"boat",sealCount:5,tick:30,
+  goal:{id:"sail:lighthouse-center",title:"靠泊中心灯塔",instruction:"靠岸下船",island:"lighthouse-center",region:"sea"}};
+const evidence:NonNullable<TaskProof["landfall"]>={id:57,kind:"landfall",source:"world",target:"hero",
+  epoch:4,tick:31,x:21,y:0,z:-28,nx:0,nz:1,variant:0,
+  landfall:{from:"wind-lantern",to:"lighthouse-center",via:"boat",firstVisit:true}};
+const inland:TaskProof={...departure,island:"lighthouse-center",region:"land",travel:"foot",epoch:4,tick:32,landfall:evidence,
+  goal:{id:"lighthouse-center:lighthouse",title:"点亮中心灯塔",instruction:"去聚光镜",island:"lighthouse-center",region:"land"}};
+
+test("a proven first docking to the live sail target crosses exactly one epoch",()=>{
+ assert.deepEqual(provenSailLanding(departure,inland),{from:"sail:lighthouse-center",to:"lighthouse-center:lighthouse",title:"靠泊中心灯塔",epoch:4,tick:31});
+ assert.equal(provenTaskCompletion(departure,inland),null);
+ assert.equal(provenSailLanding(inland,inland),null);
+ const lit:TaskProof={...inland,tick:33,ending:"lit",goal:{id:"lighthouse-center:postcard",title:"到回声邮亭写明信片",instruction:"沿坡道走"}};
+ assert.equal(provenSailLanding(inland,lit),null);
+ assert.equal(provenTaskCompletion(inland,lit)?.from,"lighthouse-center:lighthouse");
+});
+
+test("non-landing, load, revisit, wrong island, wrong side or stale receipt never complete sailing",()=>{
+ for(const b of [
+  {...inland,landfall:undefined},
+  {...inland,journey:{} as TaskProof["journey"]},
+  {...inland,epoch:5},
+  {...inland,ending:"lit"},
+  {...inland,side:"secret" as const},
+  {...inland,tick:47},
+  {...inland,tick:30},
+  {...inland,landfall:{...evidence,epoch:3}},
+  {...inland,landfall:{...evidence,landfall:{...evidence.landfall!,firstVisit:false}}},
+  {...inland,landfall:{...evidence,landfall:{...evidence.landfall!,to:"red-maple" as const}}},
+  {...inland,landfall:{...evidence,landfall:{...evidence.landfall!,from:"red-maple" as const}}},
+  {...inland,landfall:{...evidence,landfall:{...evidence.landfall!,via:"glide" as const}}},
+ ])assert.equal(provenSailLanding(departure,b),null);
+ const wrongGoal:TaskProof={...departure,goal:{id:"sail:red-maple",title:"靠泊中心灯塔",instruction:"相同文字不算",region:"sea",island:"red-maple"}};
+ assert.equal(provenSailLanding(wrongGoal,inland),null);
+ assert.equal(provenSailLanding({...departure,goal:{...departure.goal,island:"red-maple"}},inland),null);
+ assert.equal(provenSailLanding({...departure,travel:"glide"},inland),null);
+ assert.equal(provenSailLanding({...departure,side:"field"},inland),null);
 });

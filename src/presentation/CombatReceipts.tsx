@@ -4,7 +4,7 @@ import {Vector3} from 'three';
 import {WORLD,type Feedback,type Runtime,type Pawn,type GameState} from '../game/contract.ts';
 import './combat-receipts.css';
 
-type Flair='enemy'|'hero'|'heal'|'block'|'parry'|'break';
+type Flair='enemy'|'opening'|'hero'|'heal'|'block'|'parry'|'break';
 type Label={who:string,kind:Flair,text:string,desc:string};
 type Note=Label&{el:HTMLSpanElement,id:number,born:number,x:number,y:number,z:number,w:number,h:number};
 type Box={l:number,r:number,t:number,b:number};
@@ -20,10 +20,12 @@ export function readFlair(e:Feedback,s:GameState):Label|undefined{
  if(amount){
   const n=amount.after-amount.before;
   if(!Number.isFinite(n)||n===0)return;
-  // There is no critical-outcome flag in the current combat ledger. A high
-  // amount, vulnerable stance, heavy hit or reflected shot is not a crit.
-  const kind=n>0?'heal':amount.owner==='hero'?'hero':'enemy';
-  return {who:amount.owner,kind,text:(n>0?'+':'−')+Math.abs(n),desc:(n>0?'恢复':kind==='hero'?'自己受到伤害':'目标受到伤害')+Math.abs(n)};
+  // A real pre-contact opening is not a random critical. Damage magnitude,
+  // the later enemy pose and fixed skill damage cannot infer this mark.
+  const opening=(e.cutOpening==='recover'||e.cutOpening==='hurt')&&e.bladeActionId!==undefined&&
+    (e.kind==='hit'||e.kind==='interrupt')&&e.source==='hero'&&e.target==='boss';
+  const kind=n>0?'heal':amount.owner==='hero'?'hero':opening?'opening':'enemy';
+  return {who:amount.owner,kind,text:(n>0?'+':'−')+Math.abs(n),desc:(n>0?'恢复':kind==='hero'?'自己受到伤害':kind==='opening'?'击中破绽，目标受到伤害':'目标受到伤害')+Math.abs(n)};
  }
  if(e.kind==='block'&&(e.source==='hero'||e.source==='boss')){
   const who=e.source==='hero'?'hero':e.sourceId??s.boss?.id??'primary';
@@ -83,7 +85,11 @@ export function CombatReceipts({runtime}:{runtime:Runtime}){
     const q=readFlair(e,s);if(!q)continue;
     const p=pick(s,q.who),el=document.createElement('span');el.className='ri-combat-note ri-combat-'+q.kind;
     el.dataset.rippleFloatingNumber=q.kind;el.dataset.event=String(e.id);el.dataset.owner=q.who;
-    el.textContent=q.text;el.setAttribute('aria-label',q.desc);el.style.visibility='hidden';host.appendChild(el);
+    el.textContent=q.text;
+    if(q.kind==='opening'){
+     const caption=document.createElement('span');caption.className='ri-combat-opening-tag';caption.setAttribute('aria-hidden','true');caption.textContent='破绽';el.prepend(caption);
+    }
+    el.setAttribute('aria-label',q.desc);el.style.visibility='hidden';host.appendChild(el);
     b.notes.push({...q,el,id:e.id,born:now,x:p?.x??e.x,y:p?.y??e.y,z:p?.z??e.z,w:0,h:0});spawned=true;
    }
    b.id=last.id;

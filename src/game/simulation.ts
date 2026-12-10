@@ -668,7 +668,8 @@ export class MossGame implements Runtime {
       }
       const b=q.who;
       this.cutSeen.add(b);
-      const hit=b.phase==="recover"||b.phase==="hurt"?22:b.phase==="active"?8:12;
+      const opening=b.phase==="recover"||b.phase==="hurt"?b.phase:undefined;
+      const hit=opening?22:b.phase==="active"?8:12;
       const damage=this.dealt(hit,b,k);
       if(damage<=0){
         const e=this.emit("block","boss","hero",k,k.y,{x:k.nx,z:k.nz});
@@ -690,6 +691,7 @@ export class MossGame implements Runtime {
       e.targetId=b.id;e.bladeActionId=a.actionId;e.bladeContactAge=q.age;e.normalCut=a.normalCut;
       e.bladeHilt={x:q.l.x,y:q.l.y,z:q.l.z};
       stampHealth(e,hpBefore,b.hp,b.id??"primary");
+      if(opening&&e.health&&e.health.before>e.health.after)e.cutOpening=opening;
       if(field)e.fieldCutDamage=hpBefore-b.hp;
       if(b.hp<=0)this.defeat(b);
       else {

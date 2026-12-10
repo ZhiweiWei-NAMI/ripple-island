@@ -1,4 +1,5 @@
 import type { ItemSlot, Journey } from "./campaign-types.ts";
+import type { IslandId } from "../islands/contract.ts";
 // XZ floor; Three.js +Y up, metres. Model faces +Z. World yaw = atan2(dx,dz).
 export interface V2 {
   x: number;
@@ -124,11 +125,15 @@ export interface CombatCue {
 export type HealthReceipt = { before:number; after:number; owner:string };
 export interface Feedback {
   health?:HealthReceipt;
+  /** Destination, departure and visit status of a real landing, never a diary restore. */
+  landfall?: Readonly<{ from:IslandId; to:IslandId; via:"boat"|"glide"; firstVisit:boolean }>;
   /** Only a real, distinct worn item changed; not a selection, craft, or no-op. */
   equipment?: { slot: ItemSlot; before: number; after: number };
   /** Only the ordinary steel stroke owns these. Heavy, wind, ember and parry damage are not ordinary replay. */
   bladeActionId?:number;
   bladeContactAge?:number;
+  /** Positive ordinary damage from the pre-contact 22-base recovery/stagger branch. */
+  cutOpening?:"recover"|"hurt";
   /** Ordinary style receipt; also labels its optional wind follow-up. */
   normalCut?:NormalCutStyle;
   /** Origin attribution for skill follow-ups only; not an ordinary damage ID. */

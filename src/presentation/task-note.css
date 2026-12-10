@@ -52,6 +52,40 @@
  .pf-stage .q-completion-seal svg {width:12px;height:12px;}
 }
 
+/* A real docking changes the world and its HUD together. Do not put its
+   success on a fading overlay above the new task. The ink is opaque from its
+   first paint and the optional little check finishes below the live buttons. */
+.q-task[data-dock-receipt] { display:grid; }
+.q-task[data-dock-receipt]:not([data-player-compact]):not([data-chime-pocket]) {
+ grid-template-columns:minmax(0,1fr) auto;
+}
+.q-task > .q-landfall-stamp {
+ grid-column:1 / -1; grid-row:2; pointer-events:none;
+ min-width:0; min-height:34px; padding:4px 7px;
+ display:flex; align-items:center; justify-content:space-between; gap:6px;
+ border-top:1px solid #d9bb8e; background:#fcecc7; color:#584233;
+}
+.q-landfall-stamp .q-completed-title {
+ display:flex; align-items:baseline; gap:6px;
+}
+.q-landfall-stamp .q-completed-title b { font-size:12px; white-space:normal; }
+.q-landfall-stamp .q-completion-seal {
+ width:22px; height:22px; border-color:#924833; outline-color:#b47659;
+ color:#773b2a; background:#fff2d6; animation:none;
+}
+.pf-stage .q-landfall-stamp .q-completion-seal svg {width:14px;height:14px;}
+.q-task[data-player-compact] .q-landfall-stamp .q-completed-title {
+ position:static; width:auto; height:auto; clip-path:none;
+ display:grid; gap:2px;
+}
+@media(prefers-reduced-motion:no-preference){
+ .q-landfall-stamp .q-completion-seal path {
+  stroke-dasharray:20;
+  animation:q-landfall-check .27s ease-out both;
+ }
+ @keyframes q-landfall-check { from{stroke-dashoffset:7} to{stroke-dashoffset:0} }
+}
+
 /* Final postcard feedback is anchored in the pause journal, not in the
    unmounted field task slot. Its normal message is durable; its stamp isn't. */
 .q-postcard-finale {
