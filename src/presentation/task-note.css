@@ -14,6 +14,19 @@
 .q-task .q-toggle {border-radius:999px;white-space:nowrap;}
 .pf-stage .q-task .q-guide-lamp {width:13px;height:13px;}
 .pf-stage .q-task .q-task-pocket-label small .q-guide-lamp{width:10px;height:10px;}
+/* Breathe on the amber ink behind the bulb, not on the card, text or route.
+   Steps are small and shallow: no expanding box, layered filter or repaint
+   over the world. Off has no aura; reduced motion keeps the static ink. */
+.q-guide-lamp .q-guide-aura {opacity:.34;}
+@media(prefers-reduced-motion:no-preference){
+ .q-task[data-guide="lit"] .q-guide-aura {
+  animation:q-guide-breath 2.8s steps(14,end) infinite;
+ }
+ @keyframes q-guide-breath {
+  0%,100%{opacity:.14}
+  50%{opacity:.60}
+ }
+}
 .q-task-completed {
  position:absolute; z-index:2; inset:0 44px 0 0; pointer-events:none;
  display:flex; align-items:center; justify-content:space-between; gap:6px; padding:4px 7px;

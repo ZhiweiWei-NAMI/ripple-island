@@ -9,6 +9,7 @@ import {provenSailLanding,provenTaskCompletion,sameTaskScene,type TaskProof,type
 import "./task-note.css";
 
 function GuideLamp({on}:{on:boolean}){return <svg className="q-guide-lamp" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+ {on&&<circle className="q-guide-aura" cx="8" cy="7.4" r="6.4" fill="#f6b942"/>}
  <path d="M4.2 7.3a3.8 3.8 0 1 1 7.6 0c0 1.6-1.1 2.4-1.8 3.4l-.3.7H6.3l-.3-.7c-.7-1-1.8-1.8-1.8-3.4Z" fill={on?"#f6cf75":"none"} stroke="currentColor" strokeWidth="1.2"/>
  <path d="M6.1 13h3.8M6.9 14.4h2.2" fill="none" stroke="currentColor" strokeLinecap="round" strokeWidth="1.1"/>
  {on?<path d="M8 1v1.2M2 3l.8.8m10.4 0L14 3M1 7.4h1.25m11.5 0H15" fill="none" stroke="currentColor" strokeWidth="1.05" strokeLinecap="round"/>:<path d="m2.9 2.4 10 9.9" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round"/>}
