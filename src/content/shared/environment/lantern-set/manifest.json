@@ -2,38 +2,44 @@
   "schema": "ripple.asset-manifest.v1",
   "id": "lantern-set",
   "assetCode": "A076",
-  "envCode": "E12",
+  "slotCode": "E12",
   "displayName": "灯具群",
-  "island": "shared",
-  "category": "environment",
-  "owner": "gemini-collaborator",
-  "license": "Apache-2.0 (100% original procedural TypeScript/Three.js geometry; zero external textures, meshes, or reference pixels embedded)",
-  "sourceUrl": "src/content/shared/environment/lantern-set",
+  "category": "shared-environment",
+  "owner": "gemini-task-38",
+  "license": "Apache-2.0 (100% original procedural TypeScript/Three.js papercraft geometry; zero external textures, meshes, or reference pixels embedded)",
+  "sourceUrl": "https://github.com/ZhiweiWei-NAMI/ripple-island/tree/main/src/content/shared/environment/lantern-set",
   "designReferences": [
     "docs/asset-assignments-65-zh.md#task-38-A076",
+    "docs/webgl-asset-production-zh.md",
     "docs/visual-production-spec-v2.1-zh.md",
-    "docs/webgl-asset-production-zh.md#E12",
-    "assets/concept/05-six-location-studies.png (silhouette & palette study only; not embedded)",
-    "assets/concept/12-lighthouse-finale.png (silhouette & palette study only; not embedded)"
+    "assets/concept/05-six-location-studies.png (visual silhouette & palette study only; not embedded)"
   ],
-  "verificationStatus": "local-webgl2-audited-awaiting-dario-game-html-integration",
-  "triangles": 364,
-  "bones": 5,
-  "materials": 2,
-  "meshes": 4,
-  "drawCalls": 8,
-  "runtimeBytes": 22515,
-  "states": ["unlit", "dim", "lit"],
-  "variants": ["trio-set", "step-lantern", "post-lantern", "guide-pair"],
+  "verificationStatus": "verified-single-skinnedmesh-webgl2-renders-proxies-and-tsc-noemit",
+  "triangles": 266,
+  "bones": 10,
+  "materials": 3,
+  "runtimeBytes": 26605,
+  "clips": [
+    "lit",
+    "unlit",
+    "breeze"
+  ],
+  "states": [
+    "lit",
+    "unlit",
+    "breeze"
+  ],
   "sockets": [
     "ground",
-    "postLampWick",
-    "postHook",
-    "stepLampWick",
-    "guideLampWick"
+    "tallLightCore",
+    "midLightCore",
+    "lowLightCore",
+    "tasselTip",
+    "promptAnchor"
   ],
   "boundaryNotes": {
-    "visuals": "Three-piece modular papercraft lantern suite: (1) stone-stair hexagonal standing lantern with 6 slender wooden ribs, umbrella eaves cap, and origami glowing wick; (2) harbor L-cantilever timber post on faceted reef-stone base with wind-swaying hanging hexagonal paper lantern; (3) twin staggered low timber-bollard path guide lamps.",
-    "systemSeparation": "Read-only getNavigationProxy() collision footprint filtered by active variant; uTelegraph and uHitFlash default to 0."
-  }
+    "environmentOnly": "Single THREE.SkinnedMesh 3-tier staggered papercraft lantern cluster (tall L-arm hexagonal dock/trail hanging lantern + mid angled pentagonal hanging lantern + low stone-plinth guide lantern) with #FAF6EE warm-white paper cut edges, lit/unlit/breeze state switching, and foot-only collision + overhead-passable navigation proxies; zero hardcoded gameplay trigger or world physics side effects."
+  },
+  "meshes": 1,
+  "drawCalls": 3
 }

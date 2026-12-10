@@ -1,20 +1,21 @@
 export {
-  COMPASS_YAW_RAD,
   LanternSetProp,
   createLanternSetProp,
-  type CompassDirection8,
-  type DeepPartial,
-  type LanternLightState,
-  type LanternNavigationCollider,
+  type BoxColliderProxy,
+  type CylinderColliderProxy,
+  type LanternLightingState,
   type LanternSetAssetSpec,
-  type LanternSetBoneDef,
   type LanternSetBoneName,
-  type LanternSetNavigationProxy,
-  type LanternSetSocketDef,
+  type LanternSetClipName,
   type LanternSetSocketName,
-  type LanternSetVariant,
+  type LanternSetState,
+  type LanternSetStateConfig,
+  type NavigationMarkerProxy,
   type PropBudgetStats,
-  type SurfaceFeedbackState
+  type ResolvedCollisionProxies,
+  type ResolvedNavigationProxy,
+  type SurfaceFeedbackState,
+  type WalkableCorridorProxy
 } from './LanternSetProp';
 import assetSpec from './asset.json';
 import manifest from './manifest.json';

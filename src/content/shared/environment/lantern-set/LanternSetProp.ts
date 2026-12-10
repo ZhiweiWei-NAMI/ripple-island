@@ -1,45 +1,79 @@
 import * as THREE from 'three';
 import assetSpecJson from './asset.json';
 
-export type LanternLightState = 'unlit' | 'dim' | 'lit';
-
-export type LanternSetVariant = 'trio-set' | 'step-lantern' | 'post-lantern' | 'guide-pair';
-
-export type CompassDirection8 = 'S' | 'SE' | 'E' | 'NE' | 'N' | 'NW' | 'W' | 'SW';
-
-export type LanternSetSocketName =
-  | 'ground'
-  | 'postLampWick'
-  | 'postHook'
-  | 'stepLampWick'
-  | 'guideLampWick';
+export type LanternSetState = 'lit' | 'unlit' | 'breeze';
+export type LanternLightingState = 'lit' | 'unlit';
+export type LanternSetClipName = 'lit' | 'unlit' | 'breeze';
 
 export type LanternSetBoneName =
   | 'root_ground'
-  | 'post_root'
-  | 'hanging_lantern'
-  | 'step_lantern_root'
-  | 'guide_pair_root';
+  | 'post_tall'
+  | 'lantern_tall_cord'
+  | 'lantern_tall_body'
+  | 'lantern_tall_tassel'
+  | 'post_mid'
+  | 'lantern_mid_body'
+  | 'lantern_mid_tassel'
+  | 'lantern_low_base'
+  | 'lantern_low_body';
 
-export interface LanternSetBoneDef {
-  name: string;
-  parent: string | null;
-  position: [number, number, number];
+export type LanternSetSocketName =
+  | 'ground'
+  | 'tallLightCore'
+  | 'midLightCore'
+  | 'lowLightCore'
+  | 'tasselTip'
+  | 'promptAnchor';
+
+export interface CylinderColliderProxy {
+  id: string;
+  x: number;
+  z: number;
+  r: number;
+  h: number;
 }
 
-export interface LanternSetSocketDef {
-  bone: LanternSetBoneName;
-  offset: [number, number, number];
-  purpose: string;
+export interface BoxColliderProxy {
+  id: string;
+  center: [number, number, number];
+  halfExtents: [number, number, number];
+  yawRad?: number;
+  passableOverhead: boolean;
+}
+
+export interface NavigationMarkerProxy {
+  id: string;
+  kind: 'sign';
+  at: [number, number];
+  reach: number;
+  label: string;
+}
+
+export interface WalkableCorridorProxy {
+  id: string;
+  passable: boolean;
+  widthMeters: number;
+  minClearanceY: number;
+  centerlineXZ: Array<[number, number]>;
+  polygonXZ: Array<[number, number]>;
+}
+
+export interface LanternSetStateConfig {
+  litMix: number;
+  emissiveHex: string;
+  emissiveIntensity: number;
+  breezeStrength: number;
+  staticPhaseRad: number;
+  lightRadiusMeters: number;
+  flickerAmp: number;
 }
 
 export interface LanternSetAssetSpec {
   schema: string;
   id: string;
   assetCode: string;
-  envCode: string;
+  slotCode: string;
   displayName: string;
-  island: string;
   category: string;
   coordinateSystem: {
     up: string;
@@ -48,67 +82,70 @@ export interface LanternSetAssetSpec {
     groundY: number;
     unit: string;
   };
-  defaults: {
-    variant: LanternSetVariant;
-    lightState: LanternLightState;
-    windSway: number;
-  };
   palette: Record<string, string>;
   proportions: {
-    postHeight: number;
-    postArmReachZ: number;
-    postStoneRadius: number;
-    postStoneHeight: number;
-    hangingLanternHeight: number;
-    hangingLanternRadius: number;
-    stepLanternHeight: number;
-    stepLanternCapRadius: number;
-    stepLanternBaseRadius: number;
-    guideLeadHeight: number;
-    guideSubHeight: number;
+    tallPostHeight: number;
+    midPostHeight: number;
+    lowLanternTopY: number;
+    overheadPassableClearanceY: number;
     paperCutThickness: number;
   };
-  bones: LanternSetBoneDef[];
-  sockets: Record<LanternSetSocketName, LanternSetSocketDef>;
-  motion: {
-    swayPrimaryHz: number;
-    swaySecondaryHz: number;
-    maxSwingPitchRad: number;
-    maxSwingRollRad: number;
-    maxTwistYawRad: number;
+  bones: Array<{
+    name: LanternSetBoneName;
+    parent: LanternSetBoneName | null;
+    position: [number, number, number];
+  }>;
+  sockets: Record<
+    LanternSetSocketName,
+    {
+      bone: LanternSetBoneName;
+      offset: [number, number, number];
+      purpose: string;
+    }
+  >;
+  states: Record<LanternSetState, LanternSetStateConfig>;
+  clips: {
+    lit: {
+      durationSec: number;
+      loop: boolean;
+      tallSwingRad: number;
+      midSwingRad: number;
+      tasselWhipRad: number;
+    };
+    unlit: {
+      durationSec: number;
+      loop: boolean;
+      tallSwingRad: number;
+      midSwingRad: number;
+      tasselWhipRad: number;
+    };
+    breeze: {
+      durationSec: number;
+      loop: boolean;
+      tallSwingRad: number;
+      midSwingRad: number;
+      tasselWhipRad: number;
+      postFlexRad: number;
+      windAzimuthRad: number;
+    };
   };
-  navigation: {
-    postCylinder: {
-      center: [number, number, number];
-      radius: number;
-      height: number;
-    };
-    stepCylinder: {
-      center: [number, number, number];
-      radius: number;
-      height: number;
-    };
-    guideBox: {
-      center: [number, number, number];
-      size: [number, number, number];
-    };
+  collisionProxy: {
+    cylinders: CylinderColliderProxy[];
+    boxes: BoxColliderProxy[];
+  };
+  navigationProxy: {
+    agentRadiusMeters: number;
+    overheadPassableClearanceY: number;
+    obstaclePolygonsXZ: Array<Array<[number, number]>>;
+    walkableCorridor: WalkableCorridorProxy;
+    interactionMarker: NavigationMarkerProxy;
   };
 }
 
-export type DeepPartial<T> = {
-  [K in keyof T]?: T[K] extends Array<infer U>
-    ? Array<DeepPartial<U>>
-    : T[K] extends ReadonlyArray<infer U>
-      ? ReadonlyArray<DeepPartial<U>>
-      : T[K] extends object
-        ? DeepPartial<T[K]>
-        : T[K];
-};
-
 export interface SurfaceFeedbackState {
-  /** Game-controlled warm-orange telegraph rim intensity in [0, 1]. Defaults to 0. */
+  /** Game-controlled warm-orange telegraph rim intensity in [0, 1]. Default 0. */
   telegraph?: number;
-  /** Game-controlled hit flash mix in [0, 1]. Defaults to 0. */
+  /** Game-controlled hit flash mix in [0, 1]. Default 0. */
   hitFlash?: number;
 }
 
@@ -117,142 +154,50 @@ export interface PropBudgetStats {
   bones: number;
   materials: number;
   meshes: number;
-  drawCalls: number;
 }
 
-export interface LanternNavigationCollider {
-  readonly id: 'post-lantern' | 'step-lantern' | 'guide-pair';
-  readonly shape: 'cylinder' | 'obb';
-  readonly center: readonly [number, number, number];
-  readonly radius?: number;
-  readonly height?: number;
-  readonly size?: readonly [number, number, number];
-  readonly yawRad: number;
-  readonly blocksMovement: boolean;
+export interface ResolvedCollisionProxies {
+  cylinders: CylinderColliderProxy[];
+  boxes: BoxColliderProxy[];
 }
 
-export interface LanternSetNavigationProxy {
-  readonly assetId: string;
-  readonly variant: LanternSetVariant;
-  readonly groundY: number;
-  readonly colliders: readonly LanternNavigationCollider[];
+export interface ResolvedNavigationProxy {
+  state: LanternSetState;
+  passable: boolean;
+  footColliders: CylinderColliderProxy[];
+  walkableCorridor: WalkableCorridorProxy;
+  agentRadiusMeters: number;
+  overheadPassableClearanceY: number;
+  obstaclePolygonsXZ: Array<Array<[number, number]>>;
+  interactionMarker: NavigationMarkerProxy;
+  isPointBlocked: (x: number, z: number, agentRadius?: number) => boolean;
 }
 
-export const COMPASS_YAW_RAD: Record<CompassDirection8, number> = {
-  S: 0,
-  SE: Math.PI * 0.25,
-  E: Math.PI * 0.5,
-  NE: Math.PI * 0.75,
-  N: Math.PI,
-  NW: -Math.PI * 0.75,
-  W: -Math.PI * 0.5,
-  SW: -Math.PI * 0.25
-};
+interface LanternUniforms {
+  uTelegraph: { value: number };
+  uHitFlash: { value: number };
+  uLitMix: { value: number };
+  uFlicker: { value: number };
+  uTelegraphColor: { value: THREE.Color };
+  uHitFlashColor: { value: THREE.Color };
+  uUnlitShadeColor: { value: THREE.Color };
+}
+
+interface TaggedPart {
+  geom: THREE.BufferGeometry;
+  materialIndex: 0 | 1 | 2;
+}
 
 const DEFAULT_SPEC = assetSpecJson as unknown as LanternSetAssetSpec;
 
-interface SurfaceUniforms {
-  uTelegraph: { value: number };
-  uHitFlash: { value: number };
-  uTelegraphColor: { value: THREE.Color };
-  uHitFlashColor: { value: THREE.Color };
-}
-
-type LampGlowRole = 'static' | 'wickCore' | 'wickGold' | 'paperShade' | 'wickCutEdge';
-
-function isPlainRecord(val: unknown): val is Record<string, unknown> {
-  return typeof val === 'object' && val !== null && !Array.isArray(val);
-}
-
-function isFiniteNum(v: unknown, fallback: number): number {
-  return typeof v === 'number' && Number.isFinite(v) ? v : fallback;
-}
-
-function deepMergeValue<T>(base: T, override: unknown): T {
-  if (override === undefined || override === null) {
-    if (Array.isArray(base)) {
-      return base.map((item) => deepMergeValue(item, undefined)) as unknown as T;
-    }
-    if (isPlainRecord(base)) {
-      const copy: Record<string, unknown> = {};
-      for (const k of Object.keys(base)) {
-        copy[k] = deepMergeValue(base[k], undefined);
-      }
-      return copy as T;
-    }
-    return base;
-  }
-
-  if (Array.isArray(base)) {
-    if (!Array.isArray(override)) {
-      return base.map((item) => deepMergeValue(item, undefined)) as unknown as T;
-    }
-    return base.map((baseElem, idx) =>
-      idx < override.length ? deepMergeValue(baseElem, override[idx]) : deepMergeValue(baseElem, undefined)
-    ) as unknown as T;
-  }
-
-  if (isPlainRecord(base)) {
-    if (!isPlainRecord(override)) {
-      return deepMergeValue(base, undefined);
-    }
-    const merged: Record<string, unknown> = {};
-    const keys = new Set([...Object.keys(base), ...Object.keys(override)]);
-    for (const k of keys) {
-      if (k in base) {
-        merged[k] = deepMergeValue(base[k], override[k]);
-      } else if (override[k] !== undefined) {
-        merged[k] = override[k];
-      }
-    }
-    return merged as T;
-  }
-
-  if (typeof base === 'number') {
-    return isFiniteNum(override, base) as unknown as T;
-  }
-  return (typeof override === typeof base ? override : base) as T;
-}
-
-function resolveLanternSetSpec(custom?: DeepPartial<LanternSetAssetSpec>): LanternSetAssetSpec {
-  const merged = deepMergeValue(DEFAULT_SPEC, custom);
-
-  const explicitBones = new Map<string, DeepPartial<LanternSetBoneDef>>();
-  if (custom?.bones) {
-    for (const b of custom.bones) {
-      if (b && typeof b.name === 'string') {
-        explicitBones.set(b.name, b);
-      }
-    }
-  }
-
-  merged.bones = DEFAULT_SPEC.bones.map((baseBone) => {
-    const ov = explicitBones.get(baseBone.name);
-    const pos: [number, number, number] = ov?.position
-      ? [
-          isFiniteNum(ov.position[0], baseBone.position[0]),
-          isFiniteNum(ov.position[1], baseBone.position[1]),
-          isFiniteNum(ov.position[2], baseBone.position[2])
-        ]
-      : [baseBone.position[0], baseBone.position[1], baseBone.position[2]];
-
-    return {
-      name: baseBone.name,
-      parent: ov && ov.parent !== undefined ? (ov.parent ?? null) : baseBone.parent,
-      position: pos
-    };
-  });
-
-  return merged;
-}
-
 function createPaperMaterial(
-  uniforms: SurfaceUniforms,
+  uniforms: LanternUniforms,
   opts: {
     flatShading: boolean;
     roughness: number;
-    isCutEdge: boolean;
-    cacheKey: string;
+    emissiveHex?: string;
+    emissiveIntensity?: number;
+    isLanternShade?: boolean;
   }
 ): THREE.MeshStandardMaterial {
   const mat = new THREE.MeshStandardMaterial({
@@ -260,63 +205,49 @@ function createPaperMaterial(
     vertexColors: true,
     flatShading: opts.flatShading,
     roughness: opts.roughness,
-    metalness: 0.02,
-    emissive: opts.isCutEdge ? new THREE.Color(0x241f1a) : new THREE.Color(0x000000),
-    emissiveIntensity: opts.isCutEdge ? 0.18 : 0.0
+    metalness: 0.04,
+    emissive: opts.emissiveHex ? new THREE.Color(opts.emissiveHex) : new THREE.Color(0x000000),
+    emissiveIntensity: opts.emissiveIntensity ?? 0.0
   });
 
-  const edgeBoost = opts.isCutEdge ? '1.0' : '0.0';
-  mat.userData.surfaceUniforms = uniforms;
-  mat.customProgramCacheKey = () => opts.cacheKey;
-
   mat.onBeforeCompile = (shader) => {
-    const u = (mat.userData.surfaceUniforms as SurfaceUniforms | undefined) ?? uniforms;
-    shader.uniforms.uTelegraph = u.uTelegraph;
-    shader.uniforms.uHitFlash = u.uHitFlash;
-    shader.uniforms.uTelegraphColor = u.uTelegraphColor;
-    shader.uniforms.uHitFlashColor = u.uHitFlashColor;
+    shader.uniforms.uTelegraph = uniforms.uTelegraph;
+    shader.uniforms.uHitFlash = uniforms.uHitFlash;
+    shader.uniforms.uLitMix = uniforms.uLitMix;
+    shader.uniforms.uFlicker = uniforms.uFlicker;
+    shader.uniforms.uTelegraphColor = uniforms.uTelegraphColor;
+    shader.uniforms.uHitFlashColor = uniforms.uHitFlashColor;
+    shader.uniforms.uUnlitShadeColor = uniforms.uUnlitShadeColor;
 
-    shader.vertexShader =
-      `attribute float aFeedbackMask;\nattribute float aSelfIllum;\nvarying float vFeedbackMask;\nvarying float vSelfIllum;\n` +
-      shader.vertexShader.replace(
-        '#include <begin_vertex>',
-        `#include <begin_vertex>\nvFeedbackMask = aFeedbackMask;\nvSelfIllum = aSelfIllum;`
-      );
+    shader.fragmentShader =
+      `
+      uniform float uTelegraph;
+      uniform float uHitFlash;
+      uniform float uLitMix;
+      uniform float uFlicker;
+      uniform vec3 uTelegraphColor;
+      uniform vec3 uHitFlashColor;
+      uniform vec3 uUnlitShadeColor;
+      ` + shader.fragmentShader;
 
-    let frag =
-      `uniform float uTelegraph;\nuniform float uHitFlash;\nuniform vec3 uTelegraphColor;\nuniform vec3 uHitFlashColor;\nvarying float vFeedbackMask;\nvarying float vSelfIllum;\n` +
-      shader.fragmentShader;
+    const shadeBlock = opts.isLanternShade
+      ? `
+      float litK = clamp(uLitMix, 0.0, 1.0);
+      gl_FragColor.rgb = mix(uUnlitShadeColor * 0.78, gl_FragColor.rgb * (1.0 + uFlicker), litK);
+      `
+      : '';
 
-    if (frag.includes('#include <opaque_fragment>')) {
-      frag = frag.replace(
-        '#include <opaque_fragment>',
-        `
-        if (vFeedbackMask < 0.5) {
-          outgoingLight = diffuseColor.rgb;
-        } else if (vSelfIllum > 0.001) {
-          vec3 warmPaperGlow = diffuseColor.rgb * (1.10 + 0.34 * vSelfIllum);
-          outgoingLight = mix(outgoingLight, max(outgoingLight, warmPaperGlow), clamp(vSelfIllum, 0.0, 1.0));
-        }
-        #include <opaque_fragment>
-        `
-      );
-    }
-
-    shader.fragmentShader = frag.replace(
+    shader.fragmentShader = shader.fragmentShader.replace(
       '#include <dithering_fragment>',
       `
-      if (vFeedbackMask >= 0.5) {
-        if (uTelegraph > 0.001) {
-          vec3 viewDir = normalize(vViewPosition);
-          float ndv = clamp(abs(dot(normalize(normal), viewDir)), 0.0, 1.0);
-          float rim = pow(1.0 - ndv, 1.85);
-          float cutOutline = mix(rim, max(rim, 0.72), ${edgeBoost});
-          float wTel = clamp(uTelegraph, 0.0, 1.0);
-          gl_FragColor.rgb += uTelegraphColor * cutOutline * wTel * 1.45;
-        }
-        if (uHitFlash > 0.001) {
-          gl_FragColor.rgb = mix(gl_FragColor.rgb, uHitFlashColor, clamp(uHitFlash, 0.0, 1.0));
-        }
+      ${shadeBlock}
+      if (uTelegraph > 0.001) {
+        vec3 viewDir = normalize(vViewPosition);
+        float rim = pow(1.0 - clamp(abs(dot(normalize(normal), viewDir)), 0.0, 1.0), 2.0);
+        gl_FragColor.rgb += uTelegraphColor * rim * clamp(uTelegraph, 0.0, 1.0) * 1.55;
+      }
+      if (uHitFlash > 0.001) {
+        gl_FragColor.rgb = mix(gl_FragColor.rgb, uHitFlashColor, clamp(uHitFlash, 0.0, 1.0));
       }
       #include <dithering_fragment>
       `
@@ -326,697 +257,306 @@ function createPaperMaterial(
   return mat;
 }
 
-interface RawLampPartData {
-  surfPos: number[];
-  surfCol: number[];
-  surfRole: LampGlowRole[];
-  edgePos: number[];
-  edgeCol: number[];
-  edgeRole: LampGlowRole[];
+function paintGeometry(
+  geom: THREE.BufferGeometry,
+  colorFn: (pos: THREE.Vector3, index: number) => THREE.Color
+): THREE.BufferGeometry {
+  const pos = geom.getAttribute('position');
+  const colors = new Float32Array(pos.count * 3);
+  const v = new THREE.Vector3();
+  for (let i = 0; i < pos.count; i++) {
+    v.fromBufferAttribute(pos, i);
+    const c = colorFn(v, i);
+    colors[i * 3] = c.r;
+    colors[i * 3 + 1] = c.g;
+    colors[i * 3 + 2] = c.b;
+  }
+  geom.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  return geom;
 }
 
-function createEmptyLampPart(): RawLampPartData {
-  return {
-    surfPos: [],
-    surfCol: [],
-    surfRole: [],
-    edgePos: [],
-    edgeCol: [],
-    edgeRole: []
-  };
+function ensureOutwardWinding(
+  nonIndexedGeom: THREE.BufferGeometry,
+  center: THREE.Vector3
+): THREE.BufferGeometry {
+  const pos = nonIndexedGeom.getAttribute('position') as THREE.BufferAttribute;
+  const a = new THREE.Vector3();
+  const b = new THREE.Vector3();
+  const c = new THREE.Vector3();
+  const ab = new THREE.Vector3();
+  const ac = new THREE.Vector3();
+  const cross = new THREE.Vector3();
+  const mid = new THREE.Vector3();
+
+  for (let i = 0; i < pos.count; i += 3) {
+    a.fromBufferAttribute(pos, i);
+    b.fromBufferAttribute(pos, i + 1);
+    c.fromBufferAttribute(pos, i + 2);
+    ab.subVectors(b, a);
+    ac.subVectors(c, a);
+    cross.crossVectors(ab, ac);
+    mid.copy(a).add(b).add(c).multiplyScalar(1 / 3).sub(center);
+    if (cross.dot(mid) < 0) {
+      pos.setXYZ(i + 1, c.x, c.y, c.z);
+      pos.setXYZ(i + 2, b.x, b.y, b.z);
+    }
+  }
+  pos.needsUpdate = true;
+  nonIndexedGeom.computeVertexNormals();
+  return nonIndexedGeom;
 }
 
-function pushOrientedTriTo(
-  posArr: number[],
-  colArr: number[],
-  roleArr: LampGlowRole[],
+function pushNonDegenerateTri(
+  out: number[],
   a: THREE.Vector3,
   b: THREE.Vector3,
-  c: THREE.Vector3,
-  col: THREE.Color,
-  expectedOutward: THREE.Vector3,
-  role: LampGlowRole = 'static'
+  c: THREE.Vector3
 ): void {
-  const abx = b.x - a.x;
-  const aby = b.y - a.y;
-  const abz = b.z - a.z;
-  const acx = c.x - a.x;
-  const acy = c.y - a.y;
-  const acz = c.z - a.z;
-  const nx = aby * acz - abz * acy;
-  const ny = abz * acx - abx * acz;
-  const nz = abx * acy - aby * acx;
-  if (nx * nx + ny * ny + nz * nz <= 1e-14) return;
+  const e1 = new THREE.Vector3().subVectors(b, a);
+  const e2 = new THREE.Vector3().subVectors(c, a);
+  if (e1.cross(e2).lengthSq() < 1e-11) return;
+  out.push(a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z);
+}
 
-  if (nx * expectedOutward.x + ny * expectedOutward.y + nz * expectedOutward.z >= 0) {
-    posArr.push(a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z);
-  } else {
-    posArr.push(a.x, a.y, a.z, c.x, c.y, c.z, b.x, b.y, b.z);
+function buildConvexCardPlate(
+  outlineCCW: Array<[number, number]>,
+  thickness: number,
+  faceColorFn: (pos: THREE.Vector3) => THREE.Color,
+  edgeColorHex: string,
+  transform?: THREE.Matrix4,
+  faceMaterialIndex: 0 | 2 = 0
+): TaggedPart[] {
+  const k = outlineCCW.length;
+  const hz = thickness * 0.5;
+  const frontPts = outlineCCW.map(([x, y]) => new THREE.Vector3(x, y, hz));
+  const backPts = outlineCCW.map(([x, y]) => new THREE.Vector3(x, y, -hz));
+
+  let cx = 0;
+  let cy = 0;
+  for (const [x, y] of outlineCCW) {
+    cx += x;
+    cy += y;
   }
-  for (let k = 0; k < 3; k++) {
-    colArr.push(col.r, col.g, col.b);
-    roleArr.push(role);
+  const center = new THREE.Vector3(cx / k, cy / k, 0);
+
+  if (transform) {
+    for (const p of frontPts) p.applyMatrix4(transform);
+    for (const p of backPts) p.applyMatrix4(transform);
+    center.applyMatrix4(transform);
   }
-}
 
-function pushOrientedQuadTo(
-  posArr: number[],
-  colArr: number[],
-  roleArr: LampGlowRole[],
-  a: THREE.Vector3,
-  b: THREE.Vector3,
-  c: THREE.Vector3,
-  d: THREE.Vector3,
-  col: THREE.Color,
-  expectedOutward: THREE.Vector3,
-  role: LampGlowRole = 'static'
-): void {
-  pushOrientedTriTo(posArr, colArr, roleArr, a, b, c, col, expectedOutward, role);
-  pushOrientedTriTo(posArr, colArr, roleArr, a, c, d, col, expectedOutward, role);
-}
-
-interface LampGeometryBinding {
-  geom: THREE.BufferGeometry;
-  roles: LampGlowRole[];
-}
-
-function mergeTwoGroupGeometries(
-  parts: RawLampPartData[],
-  feedbackMask = 1.0
-): LampGeometryBinding {
-  const surfPos: number[] = [];
-  const surfCol: number[] = [];
-  const surfRole: LampGlowRole[] = [];
+  const capPos: number[] = [];
   const edgePos: number[] = [];
-  const edgeCol: number[] = [];
-  const edgeRole: LampGlowRole[] = [];
 
-  for (const p of parts) {
-    for (let i = 0; i < p.surfPos.length; i++) surfPos.push(p.surfPos[i]);
-    for (let i = 0; i < p.surfCol.length; i++) surfCol.push(p.surfCol[i]);
-    for (let i = 0; i < p.surfRole.length; i++) surfRole.push(p.surfRole[i]);
-
-    for (let i = 0; i < p.edgePos.length; i++) edgePos.push(p.edgePos[i]);
-    for (let i = 0; i < p.edgeCol.length; i++) edgeCol.push(p.edgeCol[i]);
-    for (let i = 0; i < p.edgeRole.length; i++) edgeRole.push(p.edgeRole[i]);
+  for (let i = 1; i < k - 1; i++) {
+    pushNonDegenerateTri(capPos, frontPts[0], frontPts[i], frontPts[i + 1]);
+    pushNonDegenerateTri(capPos, backPts[0], backPts[i + 1], backPts[i]);
+  }
+  for (let i = 0; i < k; i++) {
+    const j = (i + 1) % k;
+    pushNonDegenerateTri(edgePos, frontPts[i], backPts[i], backPts[j]);
+    pushNonDegenerateTri(edgePos, frontPts[i], backPts[j], frontPts[j]);
   }
 
-  const totalVerts = (surfPos.length + edgePos.length) / 3;
-  const posBuf = new Float32Array(surfPos.length + edgePos.length);
-  posBuf.set(surfPos, 0);
-  posBuf.set(edgePos, surfPos.length);
-
-  const colBuf = new Float32Array(surfCol.length + edgeCol.length);
-  colBuf.set(surfCol, 0);
-  colBuf.set(edgeCol, surfCol.length);
-
-  const roles: LampGlowRole[] = [...surfRole, ...edgeRole];
-
-  const fbBuf = new Float32Array(totalVerts);
-  fbBuf.fill(feedbackMask);
-
-  const illumBuf = new Float32Array(totalVerts);
-  illumBuf.fill(0);
-
-  const geom = new THREE.BufferGeometry();
-  geom.setAttribute('position', new THREE.BufferAttribute(posBuf, 3));
-  geom.setAttribute('color', new THREE.BufferAttribute(colBuf, 3));
-  geom.setAttribute('aFeedbackMask', new THREE.BufferAttribute(fbBuf, 1));
-  geom.setAttribute('aSelfIllum', new THREE.BufferAttribute(illumBuf, 1));
-
-  geom.clearGroups();
+  const parts: TaggedPart[] = [];
+  if (capPos.length > 0) {
+    const cg = new THREE.BufferGeometry();
+    cg.setAttribute('position', new THREE.Float32BufferAttribute(capPos, 3));
+    ensureOutwardWinding(cg, center);
+    paintGeometry(cg, (p) => faceColorFn(p));
+    parts.push({ geom: cg, materialIndex: faceMaterialIndex });
+  }
   if (edgePos.length > 0) {
-    geom.addGroup(0, surfPos.length / 3, 0);
-    geom.addGroup(surfPos.length / 3, edgePos.length / 3, 1);
-  } else {
-    geom.addGroup(0, surfPos.length / 3, 0);
+    const ec = new THREE.Color(edgeColorHex);
+    const eg = new THREE.BufferGeometry();
+    eg.setAttribute('position', new THREE.Float32BufferAttribute(edgePos, 3));
+    ensureOutwardWinding(eg, center);
+    paintGeometry(eg, () => ec);
+    parts.push({ geom: eg, materialIndex: 1 });
+  }
+  return parts;
+}
+
+function buildTaperedPrismParts(opts: {
+  sides: number;
+  rxBottom: number;
+  rzBottom: number;
+  rxTop: number;
+  rzTop: number;
+  y0: number;
+  y1: number;
+  yawOffset?: number;
+  includeBottomCap?: boolean;
+  includeTopCap?: boolean;
+  cutLipHeight?: number;
+  edgeColorHex: string;
+  faceMaterialIndex?: 0 | 2;
+  sideColorFn: (pos: THREE.Vector3) => THREE.Color;
+  topColorFn?: (pos: THREE.Vector3) => THREE.Color;
+  transform?: THREE.Matrix4;
+}): TaggedPart[] {
+  const n = opts.sides;
+  const yaw = opts.yawOffset ?? Math.PI / n;
+  const lipH = opts.cutLipHeight ?? 0;
+  const yMid = lipH > 0 ? opts.y1 - lipH : opts.y1;
+  const tMid = opts.y1 > opts.y0 ? (yMid - opts.y0) / (opts.y1 - opts.y0) : 1;
+  const rxMid = THREE.MathUtils.lerp(opts.rxBottom, opts.rxTop, tMid) + (lipH > 0 ? 0.007 : 0);
+  const rzMid = THREE.MathUtils.lerp(opts.rzBottom, opts.rzTop, tMid) + (lipH > 0 ? 0.007 : 0);
+
+  const ring = (rx: number, rz: number, y: number): THREE.Vector3[] =>
+    Array.from({ length: n }, (_, i) => {
+      const a = yaw + (i * Math.PI * 2) / n;
+      const p = new THREE.Vector3(Math.cos(a) * rx, y, Math.sin(a) * rz);
+      if (opts.transform) p.applyMatrix4(opts.transform);
+      return p;
+    });
+
+  const bot = ring(opts.rxBottom, opts.rzBottom, opts.y0);
+  const mid = ring(rxMid, rzMid, yMid);
+  const top = ring(opts.rxTop, opts.rzTop, opts.y1);
+  const center = new THREE.Vector3(0, (opts.y0 + opts.y1) * 0.5, 0);
+  if (opts.transform) center.applyMatrix4(opts.transform);
+
+  const sidePos: number[] = [];
+  const topPos: number[] = [];
+  const lipPos: number[] = [];
+
+  for (let i = 0; i < n; i++) {
+    const j = (i + 1) % n;
+    pushNonDegenerateTri(sidePos, bot[i], mid[i], mid[j]);
+    pushNonDegenerateTri(sidePos, bot[i], mid[j], bot[j]);
+    if (lipH > 0) {
+      pushNonDegenerateTri(lipPos, mid[i], top[i], top[j]);
+      pushNonDegenerateTri(lipPos, mid[i], top[j], mid[j]);
+    }
   }
 
-  geom.computeVertexNormals();
-  geom.computeBoundingBox();
-  geom.computeBoundingSphere();
+  const capRing = lipH > 0 ? top : mid;
+  if (opts.includeTopCap !== false) {
+    for (let i = 1; i < n - 1; i++) {
+      pushNonDegenerateTri(topPos, capRing[0], capRing[i + 1], capRing[i]);
+    }
+  }
+  if (opts.includeBottomCap) {
+    for (let i = 1; i < n - 1; i++) {
+      pushNonDegenerateTri(sidePos, bot[0], bot[i], bot[i + 1]);
+    }
+  }
 
-  return { geom, roles };
+  const matIdx = opts.faceMaterialIndex ?? 0;
+  const parts: TaggedPart[] = [];
+  if (sidePos.length > 0) {
+    const sg = new THREE.BufferGeometry();
+    sg.setAttribute('position', new THREE.Float32BufferAttribute(sidePos, 3));
+    ensureOutwardWinding(sg, center);
+    paintGeometry(sg, (p) => opts.sideColorFn(p));
+    parts.push({ geom: sg, materialIndex: matIdx });
+  }
+  if (topPos.length > 0) {
+    const tg = new THREE.BufferGeometry();
+    tg.setAttribute('position', new THREE.Float32BufferAttribute(topPos, 3));
+    ensureOutwardWinding(tg, center);
+    const fn = opts.topColorFn ?? opts.sideColorFn;
+    paintGeometry(tg, (p) => fn(p));
+    parts.push({ geom: tg, materialIndex: matIdx });
+  }
+  if (lipPos.length > 0) {
+    const ec = new THREE.Color(opts.edgeColorHex);
+    const lg = new THREE.BufferGeometry();
+    lg.setAttribute('position', new THREE.Float32BufferAttribute(lipPos, 3));
+    ensureOutwardWinding(lg, center);
+    paintGeometry(lg, () => ec);
+    parts.push({ geom: lg, materialIndex: 1 });
+  }
+  return parts;
 }
 
 /**
- * Appends a closed N-gon prism/frustum (`4*segs - 4` triangles) with optional cut-edge side walls or glow role.
+ * Builds an N-sided pitched pagoda lantern roof cap with a crisp #FAF6EE eave cut-edge band
+ * and zero degenerate apex triangles (1 clean triangle per roof slope + 1 quad per eave rim).
  */
-function addPolygonFrustum(
-  dst: RawLampPartData,
-  opts: {
-    segs: number;
-    cx: number;
-    cz: number;
-    y0: number;
-    y1: number;
-    r0: number;
-    r1: number;
-    yawOffset?: number;
-    colTop: THREE.Color;
-    colSideA: THREE.Color;
-    colSideB?: THREE.Color;
-    colBottom: THREE.Color;
-    sideAsCutEdge?: boolean;
-    role?: LampGlowRole;
-    altRole?: LampGlowRole;
+function buildPagodaCapParts(opts: {
+  sides: number;
+  radiusEave: number;
+  yEaveBottom: number;
+  yEaveTop: number;
+  yApex: number;
+  yawOffset?: number;
+  includeBottomClosure?: boolean;
+  roofColorFn: (pos: THREE.Vector3) => THREE.Color;
+  edgeColorHex: string;
+}): TaggedPart[] {
+  const n = opts.sides;
+  const yaw = opts.yawOffset ?? Math.PI / n;
+  const rBot = Array.from({ length: n }, (_, i) => {
+    const a = yaw + (i * Math.PI * 2) / n;
+    return new THREE.Vector3(
+      Math.cos(a) * opts.radiusEave,
+      opts.yEaveBottom,
+      Math.sin(a) * opts.radiusEave
+    );
+  });
+  const rTop = Array.from({ length: n }, (_, i) => {
+    const a = yaw + (i * Math.PI * 2) / n;
+    return new THREE.Vector3(
+      Math.cos(a) * (opts.radiusEave * 0.96),
+      opts.yEaveTop,
+      Math.sin(a) * (opts.radiusEave * 0.96)
+    );
+  });
+  const apex = new THREE.Vector3(0, opts.yApex, 0);
+  const center = new THREE.Vector3(0, (opts.yEaveBottom + opts.yApex) * 0.45, 0);
+
+  const roofPos: number[] = [];
+  const eaveEdgePos: number[] = [];
+
+  for (let i = 0; i < n; i++) {
+    const j = (i + 1) % n;
+    pushNonDegenerateTri(roofPos, rTop[i], apex, rTop[j]);
+    pushNonDegenerateTri(eaveEdgePos, rBot[i], rTop[i], rTop[j]);
+    pushNonDegenerateTri(eaveEdgePos, rBot[i], rTop[j], rBot[j]);
   }
-): void {
-  const { segs, cx, cz, y0, y1, r0, r1 } = opts;
-  const yaw0 = opts.yawOffset ?? 0;
-  const role = opts.role ?? 'static';
-  const altRole = opts.altRole ?? role;
-
-  const botRing: THREE.Vector3[] = [];
-  const topRing: THREE.Vector3[] = [];
-  for (let i = 0; i < segs; i++) {
-    const a = yaw0 + (i / segs) * Math.PI * 2;
-    const ca = Math.cos(a);
-    const sa = Math.sin(a);
-    botRing.push(new THREE.Vector3(cx + ca * r0, y0, cz + sa * r0));
-    topRing.push(new THREE.Vector3(cx + ca * r1, y1, cz + sa * r1));
-  }
-
-  const upDir = new THREE.Vector3(0, 1, 0);
-  const downDir = new THREE.Vector3(0, -1, 0);
-
-  for (let i = 1; i < segs - 1; i++) {
-    if (r1 > 1e-4) {
-      pushOrientedTriTo(dst.surfPos, dst.surfCol, dst.surfRole, topRing[0], topRing[i], topRing[i + 1], opts.colTop, upDir, role);
-    }
-    if (r0 > 1e-4) {
-      pushOrientedTriTo(dst.surfPos, dst.surfCol, dst.surfRole, botRing[0], botRing[i + 1], botRing[i], opts.colBottom, downDir, role);
-    }
-  }
-
-  for (let i = 0; i < segs; i++) {
-    const ni = (i + 1) % segs;
-    const midA = yaw0 + ((i + 0.5) / segs) * Math.PI * 2;
-    const outDir = new THREE.Vector3(Math.cos(midA), (r0 - r1) * 0.35, Math.sin(midA));
-    const sCol = i % 2 === 1 && opts.colSideB ? opts.colSideB : opts.colSideA;
-    const sRole = i % 2 === 1 ? altRole : role;
-
-    const pArr = opts.sideAsCutEdge ? dst.edgePos : dst.surfPos;
-    const cArr = opts.sideAsCutEdge ? dst.edgeCol : dst.surfCol;
-    const rArr = opts.sideAsCutEdge ? dst.edgeRole : dst.surfRole;
-
-    if (r1 <= 1e-4) {
-      pushOrientedTriTo(pArr, cArr, rArr, botRing[i], botRing[ni], topRing[0], sCol, outDir, sRole);
-    } else if (r0 <= 1e-4) {
-      pushOrientedTriTo(pArr, cArr, rArr, botRing[0], topRing[ni], topRing[i], sCol, outDir, sRole);
-    } else {
-      pushOrientedQuadTo(pArr, cArr, rArr, botRing[i], botRing[ni], topRing[ni], topRing[i], sCol, outDir, sRole);
+  if (opts.includeBottomClosure) {
+    for (let i = 1; i < n - 1; i++) {
+      pushNonDegenerateTri(roofPos, rBot[0], rBot[i], rBot[i + 1]);
     }
   }
-}
 
-function addTimberBox(
-  dst: RawLampPartData,
-  size: [number, number, number],
-  matrix: THREE.Matrix4,
-  opts: {
-    colTop: THREE.Color;
-    colSide: THREE.Color;
-    colBottom: THREE.Color;
-    colEdge: THREE.Color;
-    cutFaces: Array<'+x' | '-x' | '+y' | '-y' | '+z' | '-z'>;
-    taperTop?: number;
-  }
-): void {
-  const [sx, sy, sz] = size;
-  const hx = sx * 0.5;
-  const hy = sy * 0.5;
-  const hz = sz * 0.5;
-  const tp = opts.taperTop ?? 1.0;
+  const rg = new THREE.BufferGeometry();
+  rg.setAttribute('position', new THREE.Float32BufferAttribute(roofPos, 3));
+  ensureOutwardWinding(rg, center);
+  paintGeometry(rg, (p) => opts.roofColorFn(p));
 
-  const corners = [
-    new THREE.Vector3(-hx, -hy, -hz),
-    new THREE.Vector3(hx, -hy, -hz),
-    new THREE.Vector3(hx, -hy, hz),
-    new THREE.Vector3(-hx, -hy, hz),
-    new THREE.Vector3(-hx * tp, hy, -hz * tp),
-    new THREE.Vector3(hx * tp, hy, -hz * tp),
-    new THREE.Vector3(hx * tp, hy, hz * tp),
-    new THREE.Vector3(-hx * tp, hy, hz * tp)
-  ].map((p) => p.applyMatrix4(matrix));
+  const ec = new THREE.Color(opts.edgeColorHex);
+  const eg = new THREE.BufferGeometry();
+  eg.setAttribute('position', new THREE.Float32BufferAttribute(eaveEdgePos, 3));
+  ensureOutwardWinding(eg, center);
+  paintGeometry(eg, () => ec);
 
-  const center = new THREE.Vector3();
-  for (const c of corners) center.add(c);
-  center.multiplyScalar(1 / 8);
-
-  const cutSet = new Set(opts.cutFaces);
-  const faces: Array<{
-    tag: '+x' | '-x' | '+y' | '-y' | '+z' | '-z';
-    idx: [number, number, number, number];
-    baseCol: THREE.Color;
-  }> = [
-    { tag: '+y', idx: [4, 7, 6, 5], baseCol: opts.colTop },
-    { tag: '-y', idx: [0, 1, 2, 3], baseCol: opts.colBottom },
-    { tag: '+z', idx: [3, 2, 6, 7], baseCol: opts.colSide },
-    { tag: '-z', idx: [1, 0, 4, 5], baseCol: opts.colSide },
-    { tag: '+x', idx: [2, 1, 5, 6], baseCol: opts.colSide },
-    { tag: '-x', idx: [0, 3, 7, 4], baseCol: opts.colSide }
+  return [
+    { geom: rg, materialIndex: 0 },
+    { geom: eg, materialIndex: 1 }
   ];
+}
 
-  for (const f of faces) {
-    const a = corners[f.idx[0]];
-    const b = corners[f.idx[1]];
-    const c = corners[f.idx[2]];
-    const d = corners[f.idx[3]];
-    const fCenter = new THREE.Vector3().add(a).add(b).add(c).add(d).multiplyScalar(0.25);
-    const outDir = fCenter.sub(center);
-    if (cutSet.has(f.tag)) {
-      pushOrientedQuadTo(dst.edgePos, dst.edgeCol, dst.edgeRole, a, b, c, d, opts.colEdge, outDir, 'static');
-    } else {
-      pushOrientedQuadTo(dst.surfPos, dst.surfCol, dst.surfRole, a, b, c, d, f.baseCol, outDir, 'static');
+function rotateXZ(x: number, z: number, yawRad: number): [number, number] {
+  const c = Math.cos(yawRad);
+  const s = Math.sin(yawRad);
+  return [x * c + z * s, -x * s + z * c];
+}
+
+function pointInPolygonXZ(px: number, pz: number, poly: Array<[number, number]>): boolean {
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const xi = poly[i][0];
+    const zi = poly[i][1];
+    const xj = poly[j][0];
+    const zj = poly[j][1];
+    if (zi > pz !== zj > pz && px < ((xj - xi) * (pz - zi)) / (zj - zi) + xi) {
+      inside = !inside;
     }
   }
-}
-
-/**
- * Unit 1: Stone-Stair Hexagonal Standing Paper Lantern (石阶六角落地暖纸灯, 140 tris, y = 0 grounded)
- * - Stepped hexagonal deep-brown origami base with #FAF6EE cut-edge rim
- * - 6 slender vertical wooden ribs framing an inner folded cream-gold glowing origami wick
- * - Wide flared hexagonal umbrella roof cap with #FAF6EE cut-edge eaves & finial
- */
-function buildStepHexLanternPart(spec: LanternSetAssetSpec): RawLampPartData {
-  const part = createEmptyLampPart();
-  const p = spec.palette;
-  const prop = spec.proportions;
-
-  const colCap = new THREE.Color(p.capDarkWalnut);
-  const colCapHi = new THREE.Color(p.capDarkHighlight);
-  const colCapShade = new THREE.Color(p.capDarkShadow);
-  const colWood = new THREE.Color(p.woodPostMid);
-  const colWick = new THREE.Color(p.wickLitCore);
-  const colWickGold = new THREE.Color(p.wickLitGold);
-  const colEdge = new THREE.Color(p.paperWhiteEdge);
-
-  const baseR = prop.stepLanternBaseRadius;
-  const capR = prop.stepLanternCapRadius;
-  const totalH = prop.stepLanternHeight;
-
-  // 1. Hexagonal origami pedestal base flush on y = 0 (20 tris) + #FAF6EE cut-edge lip ring (20 tris)
-  addPolygonFrustum(part, {
-    segs: 6,
-    cx: 0,
-    cz: 0,
-    y0: 0,
-    y1: 0.115,
-    r0: baseR,
-    r1: baseR * 0.86,
-    colTop: colCapHi,
-    colSideA: colCap,
-    colSideB: colCapShade,
-    colBottom: colCapShade
-  });
-  addPolygonFrustum(part, {
-    segs: 6,
-    cx: 0,
-    cz: 0,
-    y0: 0.115,
-    y1: 0.132,
-    r0: baseR * 0.91,
-    r1: baseR * 0.89,
-    colTop: colCapHi,
-    colSideA: colEdge,
-    colBottom: colCapShade,
-    sideAsCutEdge: true
-  });
-
-  // 2. Six slender vertical wooden frame ribs at hexagon corners (6 x 8 = 48 tris)
-  const ribR = baseR * 0.79;
-  const ribBotY = 0.128;
-  const ribTopY = totalH * 0.76;
-  const ribThick = 0.015;
-
-  for (let i = 0; i < 6; i++) {
-    const a = (i / 6) * Math.PI * 2;
-    const rx = Math.cos(a) * ribR;
-    const rz = Math.sin(a) * ribR;
-    const rOut = new THREE.Vector3(Math.cos(a), 0, Math.sin(a));
-    const rTan = new THREE.Vector3(-Math.sin(a), 0, Math.cos(a));
-
-    const bOut = new THREE.Vector3(rx, ribBotY, rz).addScaledVector(rOut, ribThick);
-    const bL = new THREE.Vector3(rx, ribBotY, rz).addScaledVector(rOut, -ribThick * 0.6).addScaledVector(rTan, -ribThick);
-    const bR = new THREE.Vector3(rx, ribBotY, rz).addScaledVector(rOut, -ribThick * 0.6).addScaledVector(rTan, ribThick);
-
-    const tOut = bOut.clone().setY(ribTopY);
-    const tL = bL.clone().setY(ribTopY);
-    const tR = bR.clone().setY(ribTopY);
-
-    pushOrientedQuadTo(part.surfPos, part.surfCol, part.surfRole, bL, bOut, tOut, tL, colWood, rOut.clone().addScaledVector(rTan, -1));
-    pushOrientedQuadTo(part.surfPos, part.surfCol, part.surfRole, bOut, bR, tR, tOut, colCapHi, rOut.clone().addScaledVector(rTan, 1));
-    pushOrientedQuadTo(part.surfPos, part.surfCol, part.surfRole, bR, bL, tL, tR, colCapShade, rOut.clone().negate());
-    pushOrientedTriTo(part.surfPos, part.surfCol, part.surfRole, tOut, tR, tL, colWood, new THREE.Vector3(0, 1, 0));
-    pushOrientedTriTo(part.surfPos, part.surfCol, part.surfRole, bOut, bL, bR, colCapShade, new THREE.Vector3(0, -1, 0));
-  }
-
-  // 3. Inner warm cream-gold (#FFE2A3 / #FAF6EE) folded origami glowing wick core (20 tris)
-  addPolygonFrustum(part, {
-    segs: 6,
-    cx: 0,
-    cz: 0,
-    y0: 0.132,
-    y1: totalH * 0.74,
-    r0: baseR * 0.56,
-    r1: baseR * 0.61,
-    yawOffset: Math.PI / 6,
-    colTop: colWick,
-    colSideA: colWick,
-    colSideB: colWickGold,
-    colBottom: colWickGold,
-    role: 'wickCore',
-    altRole: 'wickGold'
-  });
-
-  // 4. Flared hexagonal umbrella roof cap with #FAF6EE cut-edge eaves + pitched origami canopy (20 + 12 = 32 tris)
-  const eavesY = totalH * 0.745;
-  addPolygonFrustum(part, {
-    segs: 6,
-    cx: 0,
-    cz: 0,
-    y0: eavesY,
-    y1: eavesY + 0.018,
-    r0: capR,
-    r1: capR * 0.98,
-    colTop: colCapHi,
-    colSideA: colEdge,
-    colBottom: colCapShade,
-    sideAsCutEdge: true
-  });
-  addPolygonFrustum(part, {
-    segs: 6,
-    cx: 0,
-    cz: 0,
-    y0: eavesY + 0.018,
-    y1: totalH,
-    r0: capR * 0.98,
-    r1: 0.0,
-    colTop: colCapHi,
-    colSideA: colCapHi,
-    colSideB: colCap,
-    colBottom: colCapShade
-  });
-
-  return part;
-}
-
-/**
- * Unit 2A: Harbor L-Shaped Timber Cantilever Lantern Post Frame (码头 L 形木悬臂挂灯柱架, 68 tris, y = 0 grounded)
- */
-function buildHarborPostFramePart(spec: LanternSetAssetSpec): RawLampPartData {
-  const part = createEmptyLampPart();
-  const p = spec.palette;
-  const prop = spec.proportions;
-
-  const colStoneTop = new THREE.Color(p.reefStoneTop);
-  const colStoneShade = new THREE.Color(p.reefStoneShadow);
-  const colWoodTop = new THREE.Color(p.woodPostTop);
-  const colWoodMid = new THREE.Color(p.woodPostMid);
-  const colWoodShade = new THREE.Color(p.woodPostShadow);
-  const colCap = new THREE.Color(p.capDarkWalnut);
-  const colEdge = new THREE.Color(p.paperWhiteEdge);
-
-  const m = new THREE.Matrix4();
-  const q = new THREE.Quaternion();
-  const e = new THREE.Euler();
-  const pos = new THREE.Vector3();
-  const scl = new THREE.Vector3(1, 1, 1);
-
-  const place = (x: number, y: number, z: number, rx = 0, ry = 0, rz = 0): THREE.Matrix4 => {
-    pos.set(x, y, z);
-    e.set(rx, ry, rz, 'YXZ');
-    q.setFromEuler(e);
-    return m.compose(pos, q, scl).clone();
-  };
-
-  // 1. Faceted 6-sided reef-stone pedestal base flush on y = 0 (20 tris)
-  addPolygonFrustum(part, {
-    segs: 6,
-    cx: 0,
-    cz: 0,
-    y0: 0,
-    y1: prop.postStoneHeight,
-    r0: prop.postStoneRadius,
-    r1: prop.postStoneRadius * 0.76,
-    yawOffset: 0.28,
-    colTop: colStoneTop,
-    colSideA: colStoneTop,
-    colSideB: colStoneShade,
-    colBottom: colStoneShade
-  });
-
-  // 2. Tapered square timber vertical post with #FAF6EE top cut end (12 tris)
-  const postH = prop.postHeight - 0.12;
-  addTimberBox(
-    part,
-    [0.098, postH, 0.098],
-    place(0, 0.12 + postH * 0.5, 0),
-    {
-      colTop: colWoodTop,
-      colSide: colWoodMid,
-      colBottom: colWoodShade,
-      colEdge,
-      cutFaces: ['+y'],
-      taperTop: 0.8
-    }
-  );
-
-  // 3. Horizontal L-cantilever cross-arm with protruding back tenon & #FAF6EE cut ends (12 tris)
-  const armY = prop.postHeight - 0.11;
-  const armLen = prop.postArmReachZ + 0.16;
-  addTimberBox(
-    part,
-    [0.068, 0.068, armLen],
-    place(0, armY, prop.postArmReachZ * 0.5 - 0.05),
-    {
-      colTop: colWoodTop,
-      colSide: colWoodMid,
-      colBottom: colWoodShade,
-      colEdge,
-      cutFaces: ['+z', '-z']
-    }
-  );
-
-  // 4. Diagonal timber knee-brace strut supporting cantilever arm (12 tris)
-  addTimberBox(
-    part,
-    [0.048, 0.34, 0.052],
-    place(0, armY - 0.14, 0.13, 0.76, 0, 0),
-    {
-      colTop: colWoodTop,
-      colSide: colWoodShade,
-      colBottom: colWoodShade,
-      colEdge,
-      cutFaces: []
-    }
-  );
-
-  // 5. Dark wood/iron suspension hook collar at z = 0.38m (12 tris)
-  addTimberBox(
-    part,
-    [0.082, 0.086, 0.068],
-    place(0, armY - 0.015, 0.38),
-    {
-      colTop: colCap,
-      colSide: colCap,
-      colBottom: colCap,
-      colEdge,
-      cutFaces: ['+y']
-    }
-  );
-
-  return part;
-}
-
-/**
- * Unit 2B: Swaying Hanging Hexagonal Paper Lantern on `hanging_lantern` bone (64 tris)
- */
-function buildHangingHexLanternPart(spec: LanternSetAssetSpec): RawLampPartData {
-  const part = createEmptyLampPart();
-  const p = spec.palette;
-  const prop = spec.proportions;
-
-  const colCap = new THREE.Color(p.capDarkWalnut);
-  const colCapHi = new THREE.Color(p.capDarkHighlight);
-  const colCapShade = new THREE.Color(p.capDarkShadow);
-  const colShadeA = new THREE.Color(p.wickLitGold);
-  const colShadeB = new THREE.Color(p.shadeLitAmber);
-  const colEdge = new THREE.Color(p.paperWhiteEdge);
-
-  const r = prop.hangingLanternRadius;
-  const h = prop.hangingLanternHeight;
-
-  // 1. Short vertical suspension bail stem from hook pivot y = 0 down to cap at y = -0.055m (12 tris)
-  const m = new THREE.Matrix4().makeTranslation(0, -0.032, 0);
-  addTimberBox(part, [0.022, 0.064, 0.022], m, {
-    colTop: colCap,
-    colSide: colCap,
-    colBottom: colCapShade,
-    colEdge,
-    cutFaces: []
-  });
-
-  // 2. Hexagonal pitched top cap + #FAF6EE cut-edge rim (12 + 20 = 32 tris? Use cone + shade + tray = 12 + 20 + 20 = 52 tris!)
-  addPolygonFrustum(part, {
-    segs: 6,
-    cx: 0,
-    cz: 0,
-    y0: -0.095,
-    y1: -0.048,
-    r0: r * 1.14,
-    r1: 0.0,
-    colTop: colCapHi,
-    colSideA: colCapHi,
-    colSideB: colCap,
-    colBottom: colCapShade
-  });
-
-  // 3. Glowing hexagonal translucent washi paper lantern body (20 tris, role = 'paperShade' / 'wickGold')
-  addPolygonFrustum(part, {
-    segs: 6,
-    cx: 0,
-    cz: 0,
-    y0: -h * 0.86,
-    y1: -0.092,
-    r0: r * 0.84,
-    r1: r * 1.0,
-    colTop: colShadeA,
-    colSideA: colShadeA,
-    colSideB: colShadeB,
-    colBottom: colShadeB,
-    role: 'wickGold',
-    altRole: 'paperShade'
-  });
-
-  // 4. Bottom hexagonal dark-wood tray with #FAF6EE warm paper-white cut-edge rim (20 tris)
-  addPolygonFrustum(part, {
-    segs: 6,
-    cx: 0,
-    cz: 0,
-    y0: -h,
-    y1: -h * 0.86,
-    r0: r * 0.72,
-    r1: r * 0.92,
-    colTop: colCapHi,
-    colSideA: colEdge,
-    colBottom: colCapShade,
-    sideAsCutEdge: true
-  });
-
-  return part;
-}
-
-/**
- * Unit 3: Twin Low Timber-Bollard Path Guide Lanterns (双联矮木桩引路小纸灯, 92 tris, y = 0 grounded)
- */
-function buildGuideBollardPairPart(spec: LanternSetAssetSpec): RawLampPartData {
-  const part = createEmptyLampPart();
-  const p = spec.palette;
-  const prop = spec.proportions;
-
-  const colWoodTop = new THREE.Color(p.woodPostTop);
-  const colWoodMid = new THREE.Color(p.woodPostMid);
-  const colWoodShade = new THREE.Color(p.woodPostShadow);
-  const colCap = new THREE.Color(p.capDarkWalnut);
-  const colCapHi = new THREE.Color(p.capDarkHighlight);
-  const colWick = new THREE.Color(p.wickLitCore);
-  const colShade = new THREE.Color(p.wickLitGold);
-  const colEdge = new THREE.Color(p.paperWhiteEdge);
-
-  const m = new THREE.Matrix4();
-  const q = new THREE.Quaternion();
-  const e = new THREE.Euler();
-  const pos = new THREE.Vector3();
-  const scl = new THREE.Vector3(1, 1, 1);
-
-  const place = (x: number, y: number, z: number, ry = 0): THREE.Matrix4 => {
-    pos.set(x, y, z);
-    e.set(0, ry, 0, 'YXZ');
-    q.setFromEuler(e);
-    return m.compose(pos, q, scl).clone();
-  };
-
-  // Low linking timber ground sleeper flush on y = 0 (12 tris)
-  addTimberBox(part, [0.34, 0.044, 0.088], place(0.015, 0.022, 0.015, -0.62), {
-    colTop: colWoodTop,
-    colSide: colWoodMid,
-    colBottom: colWoodShade,
-    colEdge,
-    cutFaces: ['+x', '-x']
-  });
-
-  const bollards = [
-    { x: -0.085, z: -0.055, totalH: prop.guideLeadHeight, rScale: 1.0, yaw: 0.22 },
-    { x: 0.115, z: 0.085, totalH: prop.guideSubHeight, rScale: 0.88, yaw: -0.35 }
-  ];
-
-  for (const b of bollards) {
-    const postH = b.totalH * 0.56;
-    const lampTopY = b.totalH * 0.83;
-    const bw = 0.082 * b.rScale;
-
-    // Square timber bollard post flush on y = 0 (12 tris)
-    addTimberBox(part, [bw, postH, bw], place(b.x, postH * 0.5, b.z, b.yaw), {
-      colTop: colWoodTop,
-      colSide: colWoodMid,
-      colBottom: colWoodShade,
-      colEdge,
-      cutFaces: []
-    });
-
-    // 4-sided diamond origami glowing paper lamp box (12 tris, role = 'wickCore' / 'paperShade')
-    addPolygonFrustum(part, {
-      segs: 4,
-      cx: b.x,
-      cz: b.z,
-      y0: postH - 0.004,
-      y1: lampTopY,
-      r0: bw * 0.78,
-      r1: bw * 0.88,
-      yawOffset: b.yaw + Math.PI * 0.25,
-      colTop: colWick,
-      colSideA: colWick,
-      colSideB: colShade,
-      colBottom: colShade,
-      role: 'wickCore',
-      altRole: 'paperShade'
-    });
-
-    // Flared 4-sided origami umbrella cap with #FAF6EE cut-edge eaves + pyramidal roof (12 + 4 = 16 tris)
-    const capR = bw * 1.42;
-    addPolygonFrustum(part, {
-      segs: 4,
-      cx: b.x,
-      cz: b.z,
-      y0: lampTopY,
-      y1: lampTopY + 0.015,
-      r0: capR,
-      r1: capR * 0.98,
-      yawOffset: b.yaw + Math.PI * 0.25,
-      colTop: colCapHi,
-      colSideA: colEdge,
-      colBottom: colCap,
-      sideAsCutEdge: true
-    });
-    addPolygonFrustum(part, {
-      segs: 4,
-      cx: b.x,
-      cz: b.z,
-      y0: lampTopY + 0.015,
-      y1: b.totalH,
-      r0: capR * 0.98,
-      r1: 0.0,
-      yawOffset: b.yaw + Math.PI * 0.25,
-      colTop: colCapHi,
-      colSideA: colCapHi,
-      colSideB: colCap,
-      colBottom: colCap
-    });
-  }
-
-  return part;
+  return inside;
 }
 
 export class LanternSetProp {
@@ -1026,29 +566,39 @@ export class LanternSetProp {
   public readonly sockets: Record<LanternSetSocketName, THREE.Object3D>;
   public readonly surfaceMaterial: THREE.MeshStandardMaterial;
   public readonly cutEdgeMaterial: THREE.MeshStandardMaterial;
+  public readonly glowMaterial: THREE.MeshStandardMaterial;
+
+  public skinnedMesh!: THREE.SkinnedMesh;
+  public skeleton!: THREE.Skeleton;
 
   private readonly restBonePositions: Record<LanternSetBoneName, THREE.Vector3>;
-  private readonly uniforms: SurfaceUniforms;
+  private readonly uniforms: LanternUniforms;
+  private readonly boneList: THREE.Bone[] = [];
+  private readonly boneIndexMap = new Map<THREE.Bone, number>();
+  private readonly skinBuckets: [
+    { pos: number[]; norm: number[]; col: number[]; si: number[]; sw: number[] },
+    { pos: number[]; norm: number[]; col: number[]; si: number[]; sw: number[] },
+    { pos: number[]; norm: number[]; col: number[]; si: number[]; sw: number[] }
+  ] = [
+    { pos: [], norm: [], col: [], si: [], sw: [] },
+    { pos: [], norm: [], col: [], si: [], sw: [] },
+    { pos: [], norm: [], col: [], si: [], sw: [] }
+  ];
   private readonly ownedGeometries: THREE.BufferGeometry[] = [];
-  private readonly lampBindings: LampGeometryBinding[] = [];
-
-  private postFrameMesh!: THREE.Mesh;
-  private hangingLanternMesh!: THREE.Mesh;
-  private stepLanternMesh!: THREE.Mesh;
-  private guidePairMesh!: THREE.Mesh;
-
-  private lightState: LanternLightState;
-  private variant: LanternSetVariant;
-  private windSway: number;
-  private facingYawRad = 0;
+  private state: LanternSetState = 'lit';
+  private transitionProgress = 1.0;
+  private lightingOverride: LanternLightingState | null = null;
+  private breezeOverride: number | null = null;
   private elapsedSec = 0;
-  private disposed = false;
 
-  constructor(customSpec?: DeepPartial<LanternSetAssetSpec>) {
-    this.spec = resolveLanternSetSpec(customSpec);
-    this.lightState = this.spec.defaults.lightState;
-    this.variant = this.spec.defaults.variant;
-    this.windSway = THREE.MathUtils.clamp(isFiniteNum(this.spec.defaults.windSway, 0.45), 0, 1);
+  constructor(customSpec?: Partial<LanternSetAssetSpec>) {
+    this.spec = customSpec
+      ? ({
+          ...DEFAULT_SPEC,
+          ...customSpec,
+          palette: { ...DEFAULT_SPEC.palette, ...(customSpec.palette ?? {}) }
+        } as LanternSetAssetSpec)
+      : DEFAULT_SPEC;
 
     this.root = new THREE.Group();
     this.root.name = this.spec.id;
@@ -1056,39 +606,50 @@ export class LanternSetProp {
     this.uniforms = {
       uTelegraph: { value: 0 },
       uHitFlash: { value: 0 },
-      uTelegraphColor: { value: new THREE.Color(this.spec.palette.telegraphRim) },
-      uHitFlashColor: { value: new THREE.Color(this.spec.palette.hitFlashTint) }
+      uLitMix: { value: 1.0 },
+      uFlicker: { value: 0.0 },
+      uTelegraphColor: { value: new THREE.Color(this.spec.palette.telegraphRim ?? '#FF8826') },
+      uHitFlashColor: { value: new THREE.Color(this.spec.palette.hitFlashTint ?? '#FFFDF7') },
+      uUnlitShadeColor: { value: new THREE.Color(this.spec.palette.lanternUnlitShade ?? '#76716A') }
     };
 
     this.surfaceMaterial = createPaperMaterial(this.uniforms, {
       flatShading: true,
-      roughness: 0.88,
-      isCutEdge: false,
-      cacheKey: 'lantern_set_surface_v1'
+      roughness: 0.88
     });
-    this.surfaceMaterial.name = 'lantern_set_paper_surface';
+    this.surfaceMaterial.name = `${this.spec.id}_paper_surface`;
 
     this.cutEdgeMaterial = createPaperMaterial(this.uniforms, {
       flatShading: false,
-      roughness: 0.93,
-      isCutEdge: true,
-      cacheKey: 'lantern_set_cut_edge_v1'
+      roughness: 0.92,
+      emissiveHex: this.spec.palette.paperWhiteEdge ?? '#FAF6EE',
+      emissiveIntensity: 0.22
     });
-    this.cutEdgeMaterial.name = 'lantern_set_paper_cut_edge';
+    this.cutEdgeMaterial.name = `${this.spec.id}_paper_cut_edge`;
+
+    this.glowMaterial = createPaperMaterial(this.uniforms, {
+      flatShading: true,
+      roughness: 0.58,
+      emissiveHex: this.spec.states.lit.emissiveHex,
+      emissiveIntensity: this.spec.states.lit.emissiveIntensity,
+      isLanternShade: true
+    });
+    this.glowMaterial.name = `${this.spec.id}_lantern_shade`;
 
     const boneMap = {} as Record<LanternSetBoneName, THREE.Bone>;
     const restMap = {} as Record<LanternSetBoneName, THREE.Vector3>;
 
     for (const bDef of this.spec.bones) {
-      const bName = bDef.name as LanternSetBoneName;
       const bone = new THREE.Bone();
-      bone.name = bName;
+      bone.name = bDef.name;
       bone.position.set(bDef.position[0], bDef.position[1], bDef.position[2]);
-      restMap[bName] = bone.position.clone();
-      boneMap[bName] = bone;
+      restMap[bDef.name] = bone.position.clone();
+      this.boneIndexMap.set(bone, this.boneList.length);
+      this.boneList.push(bone);
+      boneMap[bDef.name] = bone;
 
-      if (bDef.parent && boneMap[bDef.parent as LanternSetBoneName]) {
-        boneMap[bDef.parent as LanternSetBoneName].add(bone);
+      if (bDef.parent) {
+        boneMap[bDef.parent].add(bone);
       } else {
         this.root.add(bone);
       }
@@ -1107,294 +668,808 @@ export class LanternSetProp {
     }
     this.sockets = socketMap;
 
-    this.assembleMeshes();
-    this.applyVariantVisibility();
-    this.applyLightStateVisuals();
-    this.update(0);
+    this.root.updateMatrixWorld(true);
+    this.assembleParts();
+    this.finalizeSkinnedMesh();
+    this.setState('lit');
   }
 
-  private makeTwoMatMesh(name: string, binding: LampGeometryBinding): THREE.Mesh {
-    this.ownedGeometries.push(binding.geom);
-    this.lampBindings.push(binding);
-    const mat =
-      binding.geom.groups.length > 1
-        ? [this.surfaceMaterial, this.cutEdgeMaterial]
-        : this.surfaceMaterial;
-    const mesh = new THREE.Mesh(binding.geom, mat);
-    mesh.name = name;
-    mesh.castShadow = true;
-    mesh.receiveShadow = true;
-    return mesh;
-  }
+  private attachBoneBatch(bone: THREE.Bone, parts: TaggedPart[]): void {
+    const boneIdx = this.boneIndexMap.get(bone) ?? 0;
+    const worldMat = bone.matrixWorld;
+    const normalMat = new THREE.Matrix3().getNormalMatrix(worldMat);
+    const v = new THREE.Vector3();
+    const n = new THREE.Vector3();
 
-  private assembleMeshes(): void {
-    this.postFrameMesh = this.makeTwoMatMesh(
-      'part_post_frame',
-      mergeTwoGroupGeometries([buildHarborPostFramePart(this.spec)])
-    );
-    this.bones.post_root.add(this.postFrameMesh);
+    for (const part of parts) {
+      const g = part.geom.index ? part.geom.toNonIndexed() : part.geom;
+      if (!g.getAttribute('normal')) g.computeVertexNormals();
+      const pos = g.getAttribute('position');
+      const norm = g.getAttribute('normal');
+      const col = g.getAttribute('color');
+      const bucket = this.skinBuckets[part.materialIndex];
 
-    this.hangingLanternMesh = this.makeTwoMatMesh(
-      'part_hanging_lantern',
-      mergeTwoGroupGeometries([buildHangingHexLanternPart(this.spec)])
-    );
-    this.bones.hanging_lantern.add(this.hangingLanternMesh);
-
-    this.stepLanternMesh = this.makeTwoMatMesh(
-      'part_step_lantern',
-      mergeTwoGroupGeometries([buildStepHexLanternPart(this.spec)])
-    );
-    this.bones.step_lantern_root.add(this.stepLanternMesh);
-
-    this.guidePairMesh = this.makeTwoMatMesh(
-      'part_guide_pair',
-      mergeTwoGroupGeometries([buildGuideBollardPairPart(this.spec)])
-    );
-    this.bones.guide_pair_root.add(this.guidePairMesh);
-  }
-
-  private applyVariantVisibility(): void {
-    const showPost = this.variant === 'trio-set' || this.variant === 'post-lantern';
-    const showStep = this.variant === 'trio-set' || this.variant === 'step-lantern';
-    const showGuide = this.variant === 'trio-set' || this.variant === 'guide-pair';
-
-    this.postFrameMesh.visible = showPost;
-    this.hangingLanternMesh.visible = showPost;
-    this.stepLanternMesh.visible = showStep;
-    this.guidePairMesh.visible = showGuide;
-  }
-
-  private applyLightStateVisuals(): void {
-    const p = this.spec.palette;
-
-    const cWickCoreLit = new THREE.Color(p.wickLitCore);
-    const cWickGoldLit = new THREE.Color(p.wickLitGold);
-    const cShadeLit = new THREE.Color(p.shadeLitAmber).lerp(new THREE.Color(p.shadeLitWarm), 0.35);
-
-    const cWickDim = new THREE.Color(p.wickDimAmber);
-    const cShadeDim = new THREE.Color(p.shadeDimOchre);
-
-    const cWickUnlit = new THREE.Color(p.wickUnlitParchment);
-    const cShadeUnlit = new THREE.Color(p.shadeUnlitPaper);
-    const cEdge = new THREE.Color(p.paperWhiteEdge);
-
-    for (const binding of this.lampBindings) {
-      const colAttr = binding.geom.getAttribute('color') as THREE.BufferAttribute;
-      const illumAttr = binding.geom.getAttribute('aSelfIllum') as THREE.BufferAttribute;
-      let dirty = false;
-
-      for (let i = 0; i < binding.roles.length; i++) {
-        const role = binding.roles[i];
-        if (role === 'static') continue;
-        dirty = true;
-
-        if (this.lightState === 'unlit') {
-          const c = role === 'wickCutEdge' ? cEdge : role === 'paperShade' ? cShadeUnlit : cWickUnlit;
-          colAttr.setXYZ(i, c.r, c.g, c.b);
-          illumAttr.setX(i, 0.0);
-        } else if (this.lightState === 'dim') {
-          const c =
-            role === 'wickCutEdge'
-              ? cEdge
-              : role === 'wickCore'
-                ? cWickDim
-                : role === 'wickGold'
-                  ? cWickDim.clone().lerp(cShadeDim, 0.4)
-                  : cShadeDim;
-          colAttr.setXYZ(i, c.r, c.g, c.b);
-          illumAttr.setX(i, role === 'wickCore' ? 0.56 : 0.44);
-        } else {
-          const c =
-            role === 'wickCutEdge'
-              ? cEdge
-              : role === 'wickCore'
-                ? cWickCoreLit
-                : role === 'wickGold'
-                  ? cWickGoldLit
-                  : cShadeLit;
-          colAttr.setXYZ(i, c.r, c.g, c.b);
-          illumAttr.setX(i, role === 'wickCore' ? 1.0 : 0.92);
-        }
+      for (let i = 0; i < pos.count; i++) {
+        v.fromBufferAttribute(pos, i).applyMatrix4(worldMat);
+        n.fromBufferAttribute(norm, i).applyMatrix3(normalMat).normalize();
+        bucket.pos.push(v.x, v.y, v.z);
+        bucket.norm.push(n.x, n.y, n.z);
+        if (col) bucket.col.push(col.getX(i), col.getY(i), col.getZ(i));
+        else bucket.col.push(1, 1, 1);
+        bucket.si.push(boneIdx, 0, 0, 0);
+        bucket.sw.push(1, 0, 0, 0);
       }
 
-      if (dirty) {
-        colAttr.needsUpdate = true;
-        illumAttr.needsUpdate = true;
-      }
+      if (g !== part.geom) g.dispose();
+      part.geom.dispose();
     }
   }
 
-  public setLightState(state: LanternLightState): void {
-    this.lightState = state;
-    this.applyLightStateVisuals();
+  private finalizeSkinnedMesh(): void {
+    const [b0, b1, b2] = this.skinBuckets;
+    const geom = new THREE.BufferGeometry();
+    geom.setAttribute(
+      'position',
+      new THREE.Float32BufferAttribute([...b0.pos, ...b1.pos, ...b2.pos], 3)
+    );
+    geom.setAttribute(
+      'normal',
+      new THREE.Float32BufferAttribute([...b0.norm, ...b1.norm, ...b2.norm], 3)
+    );
+    geom.setAttribute(
+      'color',
+      new THREE.Float32BufferAttribute([...b0.col, ...b1.col, ...b2.col], 3)
+    );
+    geom.setAttribute(
+      'skinIndex',
+      new THREE.Uint16BufferAttribute([...b0.si, ...b1.si, ...b2.si], 4)
+    );
+    geom.setAttribute(
+      'skinWeight',
+      new THREE.Float32BufferAttribute([...b0.sw, ...b1.sw, ...b2.sw], 4)
+    );
+
+    const c0 = b0.pos.length / 3;
+    const c1 = b1.pos.length / 3;
+    const c2 = b2.pos.length / 3;
+    geom.clearGroups();
+    if (c0 > 0) geom.addGroup(0, c0, 0);
+    if (c1 > 0) geom.addGroup(c0, c1, 1);
+    if (c2 > 0) geom.addGroup(c0 + c1, c2, 2);
+
+    for (const b of this.skinBuckets) {
+      b.pos.length = b.norm.length = b.col.length = b.si.length = b.sw.length = 0;
+    }
+
+    geom.computeBoundingSphere();
+    this.ownedGeometries.push(geom);
+
+    this.skeleton = new THREE.Skeleton(this.boneList);
+    const materials = [this.surfaceMaterial, this.cutEdgeMaterial, this.glowMaterial];
+    this.skinnedMesh = new THREE.SkinnedMesh(geom, materials);
+    this.skinnedMesh.name = `${this.spec.id}_skinned_mesh`;
+    this.skinnedMesh.castShadow = true;
+    this.skinnedMesh.receiveShadow = true;
+    this.skinnedMesh.frustumCulled = false;
+    this.root.add(this.skinnedMesh);
+    this.root.updateMatrixWorld(true);
+    this.skinnedMesh.bind(this.skeleton, new THREE.Matrix4());
   }
 
-  public getLightState(): LanternLightState {
-    return this.lightState;
+  private assembleParts(): void {
+    const p = this.spec.palette;
+    const edgeHex = p.paperWhiteEdge;
+    const cTimberLight = new THREE.Color(p.timberLight);
+    const cTimberMid = new THREE.Color(p.timberMid);
+    const cTimberDeep = new THREE.Color(p.timberDeep);
+    const cWalnut = new THREE.Color(p.capWalnut);
+    const cBronze = new THREE.Color(p.capBronze);
+    const cStoneLight = new THREE.Color(p.stoneLight);
+    const cStoneMid = new THREE.Color(p.stoneMid);
+    const cStoneDeep = new THREE.Color(p.stoneDeep);
+    const cCord = new THREE.Color(p.cordTwine);
+    const cRedTag = new THREE.Color(p.tasselBrickRed);
+    const cGoldTag = new THREE.Color(p.tasselHoneyGold);
+    const cLitCore = new THREE.Color(p.lanternLitCore);
+    const cLitGold = new THREE.Color(p.lanternLitGold);
+    const cLitAmber = new THREE.Color(p.lanternLitAmber);
+
+    // Ground-anchored stone plinths for tall & mid posts (`root_ground` bone: 18 + 18 = 36 tris)
+    const groundPlinthParts: TaggedPart[] = [];
+    groundPlinthParts.push(
+      ...buildTaperedPrismParts({
+        sides: 4,
+        rxBottom: 0.145,
+        rzBottom: 0.145,
+        rxTop: 0.115,
+        rzTop: 0.115,
+        y0: 0.0,
+        y1: 0.13,
+        yawOffset: Math.PI * 0.25,
+        includeBottomCap: false,
+        includeTopCap: true,
+        cutLipHeight: 0.022,
+        edgeColorHex: edgeHex,
+        sideColorFn: () => cStoneDeep,
+        topColorFn: () => cStoneLight,
+        transform: new THREE.Matrix4().makeTranslation(-0.28, 0.0, -0.14)
+      })
+    );
+    groundPlinthParts.push(
+      ...buildTaperedPrismParts({
+        sides: 4,
+        rxBottom: 0.12,
+        rzBottom: 0.12,
+        rxTop: 0.094,
+        rzTop: 0.094,
+        y0: 0.0,
+        y1: 0.11,
+        yawOffset: Math.PI * 0.25,
+        includeBottomCap: false,
+        includeTopCap: true,
+        cutLipHeight: 0.018,
+        edgeColorHex: edgeHex,
+        sideColorFn: () => cStoneMid,
+        topColorFn: () => cStoneLight,
+        transform: new THREE.Matrix4().makeTranslation(0.38, 0.0, -0.06)
+      })
+    );
+    this.attachBoneBatch(this.bones.root_ground, groundPlinthParts);
+
+    // === TIER 1: Tall L-Arm Timber Signpost & Hexagonal Hanging Paper Lantern ===
+    const tallPostParts: TaggedPart[] = [];
+    // Upright squared timber post pivoted at top of stone plinth (10 tris)
+    tallPostParts.push(
+      ...buildTaperedPrismParts({
+        sides: 4,
+        rxBottom: 0.062,
+        rzBottom: 0.062,
+        rxTop: 0.052,
+        rzTop: 0.052,
+        y0: 0.0,
+        y1: 1.31,
+        yawOffset: Math.PI * 0.25,
+        includeBottomCap: false,
+        includeTopCap: true,
+        edgeColorHex: edgeHex,
+        sideColorFn: (pos) => (pos.x > 0 ? cTimberMid : cTimberDeep),
+        topColorFn: () => cTimberLight
+      })
+    );
+    // Horizontal cantilever top beam with #FAF6EE cut edges (12 tris)
+    const tallArmOutline: Array<[number, number]> = [
+      [-0.08, -0.032],
+      [0.38, -0.028],
+      [0.38, 0.028],
+      [-0.08, 0.032]
+    ];
+    tallPostParts.push(
+      ...buildConvexCardPlate(
+        tallArmOutline,
+        0.048,
+        () => cTimberLight,
+        edgeHex,
+        new THREE.Matrix4().makeTranslation(0.0, 1.235, 0.0),
+        0
+      )
+    );
+    // Triangular papercraft knee-brace gusset with #FAF6EE cut edges (8 tris)
+    const braceOutline: Array<[number, number]> = [
+      [0.035, 0.99],
+      [0.24, 1.205],
+      [0.035, 1.205]
+    ];
+    tallPostParts.push(
+      ...buildConvexCardPlate(braceOutline, 0.026, () => cTimberMid, edgeHex, undefined, 0)
+    );
+    this.attachBoneBatch(this.bones.post_tall, tallPostParts);
+
+    // Tall lantern hanging hemp cord (`lantern_tall_cord` bone: 6 tris)
+    this.attachBoneBatch(
+      this.bones.lantern_tall_cord,
+      buildTaperedPrismParts({
+        sides: 3,
+        rxBottom: 0.014,
+        rzBottom: 0.014,
+        rxTop: 0.014,
+        rzTop: 0.014,
+        y0: -0.135,
+        y1: 0.005,
+        includeBottomCap: false,
+        includeTopCap: false,
+        edgeColorHex: edgeHex,
+        sideColorFn: () => cCord
+      })
+    );
+
+    // Tall hexagonal hanging paper lantern (`lantern_tall_body` bone: 18 + 12 + 28 = 58 tris)
+    const tallLanternParts: TaggedPart[] = [];
+    tallLanternParts.push(
+      ...buildPagodaCapParts({
+        sides: 6,
+        radiusEave: 0.168,
+        yEaveBottom: -0.045,
+        yEaveTop: -0.022,
+        yApex: 0.048,
+        roofColorFn: (pos) => (pos.y > 0.01 ? cBronze : cWalnut),
+        edgeColorHex: edgeHex
+      })
+    );
+    tallLanternParts.push(
+      ...buildTaperedPrismParts({
+        sides: 6,
+        rxBottom: 0.118,
+        rzBottom: 0.118,
+        rxTop: 0.142,
+        rzTop: 0.142,
+        y0: -0.265,
+        y1: -0.042,
+        includeBottomCap: false,
+        includeTopCap: false,
+        edgeColorHex: edgeHex,
+        faceMaterialIndex: 2,
+        sideColorFn: (pos) =>
+          pos.y > -0.13 ? cLitCore : pos.y > -0.21 ? cLitGold : cLitAmber
+      })
+    );
+    tallLanternParts.push(
+      ...buildTaperedPrismParts({
+        sides: 6,
+        rxBottom: 0.105,
+        rzBottom: 0.105,
+        rxTop: 0.132,
+        rzTop: 0.132,
+        y0: -0.308,
+        y1: -0.262,
+        includeBottomCap: true,
+        includeTopCap: false,
+        cutLipHeight: 0.016,
+        edgeColorHex: edgeHex,
+        sideColorFn: () => cWalnut
+      })
+    );
+    this.attachBoneBatch(this.bones.lantern_tall_body, tallLanternParts);
+
+    // Tall lantern brick-red wind-tag charm (`lantern_tall_tassel` bone: 12 tris)
+    const redTagOutline: Array<[number, number]> = [
+      [-0.028, 0.0],
+      [0.028, 0.0],
+      [0.036, -0.14],
+      [-0.022, -0.155]
+    ];
+    this.attachBoneBatch(
+      this.bones.lantern_tall_tassel,
+      buildConvexCardPlate(redTagOutline, 0.012, () => cRedTag, edgeHex, undefined, 0)
+    );
+
+    // === TIER 2: Mid-Height Angled Side Post & Pentagonal Hanging Paper Lantern ===
+    const midPostParts: TaggedPart[] = [];
+    midPostParts.push(
+      ...buildTaperedPrismParts({
+        sides: 4,
+        rxBottom: 0.052,
+        rzBottom: 0.052,
+        rxTop: 0.042,
+        rzTop: 0.042,
+        y0: 0.0,
+        y1: 0.87,
+        yawOffset: Math.PI * 0.25,
+        includeBottomCap: false,
+        includeTopCap: true,
+        edgeColorHex: edgeHex,
+        sideColorFn: () => cTimberMid,
+        topColorFn: () => cTimberLight,
+        transform: new THREE.Matrix4().makeRotationZ(0.055)
+      })
+    );
+    const midArmOutline: Array<[number, number]> = [
+      [-0.26, -0.024],
+      [0.06, -0.026],
+      [0.06, 0.026],
+      [-0.26, 0.024]
+    ];
+    const mMidArm = new THREE.Matrix4()
+      .makeTranslation(0.0, 0.82, 0.0)
+      .multiply(new THREE.Matrix4().makeRotationY(1.18));
+    midPostParts.push(
+      ...buildConvexCardPlate(midArmOutline, 0.038, () => cTimberLight, edgeHex, mMidArm, 0)
+    );
+    this.attachBoneBatch(this.bones.post_mid, midPostParts);
+
+    // Mid pentagonal hanging lantern (`lantern_mid_body` bone: 6 + 15 + 10 + 23 = 54 tris)
+    const midLanternParts: TaggedPart[] = [];
+    midLanternParts.push(
+      ...buildTaperedPrismParts({
+        sides: 3,
+        rxBottom: 0.012,
+        rzBottom: 0.012,
+        rxTop: 0.012,
+        rzTop: 0.012,
+        y0: -0.055,
+        y1: 0.015,
+        includeBottomCap: false,
+        includeTopCap: false,
+        edgeColorHex: edgeHex,
+        sideColorFn: () => cCord
+      })
+    );
+    midLanternParts.push(
+      ...buildPagodaCapParts({
+        sides: 5,
+        radiusEave: 0.132,
+        yEaveBottom: -0.075,
+        yEaveTop: -0.055,
+        yApex: -0.008,
+        roofColorFn: () => cWalnut,
+        edgeColorHex: edgeHex
+      })
+    );
+    midLanternParts.push(
+      ...buildTaperedPrismParts({
+        sides: 5,
+        rxBottom: 0.094,
+        rzBottom: 0.094,
+        rxTop: 0.114,
+        rzTop: 0.114,
+        y0: -0.23,
+        y1: -0.072,
+        includeBottomCap: false,
+        includeTopCap: false,
+        edgeColorHex: edgeHex,
+        faceMaterialIndex: 2,
+        sideColorFn: (pos) => (pos.y > -0.14 ? cLitCore : cLitGold)
+      })
+    );
+    midLanternParts.push(
+      ...buildTaperedPrismParts({
+        sides: 5,
+        rxBottom: 0.082,
+        rzBottom: 0.082,
+        rxTop: 0.104,
+        rzTop: 0.104,
+        y0: -0.262,
+        y1: -0.228,
+        includeBottomCap: true,
+        includeTopCap: false,
+        cutLipHeight: 0.013,
+        edgeColorHex: edgeHex,
+        sideColorFn: () => cBronze
+      })
+    );
+    this.attachBoneBatch(this.bones.lantern_mid_body, midLanternParts);
+
+    // Mid lantern honey-gold wind streamer (`lantern_mid_tassel` bone: 8 tris)
+    const goldTagOutline: Array<[number, number]> = [
+      [-0.024, 0.0],
+      [0.024, 0.0],
+      [0.006, -0.125]
+    ];
+    this.attachBoneBatch(
+      this.bones.lantern_mid_tassel,
+      buildConvexCardPlate(goldTagOutline, 0.01, () => cGoldTag, edgeHex, undefined, 0)
+    );
+
+    // === TIER 3: Low Stone-Plinth Path Guide Lantern ===
+    this.attachBoneBatch(
+      this.bones.lantern_low_base,
+      buildTaperedPrismParts({
+        sides: 4,
+        rxBottom: 0.155,
+        rzBottom: 0.155,
+        rxTop: 0.128,
+        rzTop: 0.128,
+        y0: 0.0,
+        y1: 0.12,
+        yawOffset: Math.PI * 0.25,
+        includeBottomCap: false,
+        includeTopCap: true,
+        cutLipHeight: 0.02,
+        edgeColorHex: edgeHex,
+        sideColorFn: () => cStoneDeep,
+        topColorFn: () => cStoneLight
+      })
+    );
+
+    const lowBodyParts: TaggedPart[] = [];
+    lowBodyParts.push(
+      ...buildTaperedPrismParts({
+        sides: 4,
+        rxBottom: 0.095,
+        rzBottom: 0.095,
+        rxTop: 0.104,
+        rzTop: 0.104,
+        y0: 0.0,
+        y1: 0.185,
+        yawOffset: Math.PI * 0.25,
+        includeBottomCap: false,
+        includeTopCap: false,
+        edgeColorHex: edgeHex,
+        faceMaterialIndex: 2,
+        sideColorFn: (pos) => (pos.y > 0.09 ? cLitCore : cLitAmber)
+      })
+    );
+    lowBodyParts.push(
+      ...buildPagodaCapParts({
+        sides: 4,
+        radiusEave: 0.148,
+        yEaveBottom: 0.182,
+        yEaveTop: 0.204,
+        yApex: 0.295,
+        yawOffset: Math.PI * 0.25,
+        includeBottomClosure: true,
+        roofColorFn: () => cWalnut,
+        edgeColorHex: edgeHex
+      })
+    );
+    this.attachBoneBatch(this.bones.lantern_low_body, lowBodyParts);
   }
 
-  public setVariant(variant: LanternSetVariant): void {
-    this.variant = variant;
-    this.applyVariantVisibility();
+  private resetPoseToRest(): void {
+    for (const [bName, bone] of Object.entries(this.bones) as Array<
+      [LanternSetBoneName, THREE.Bone]
+    >) {
+      bone.position.copy(this.restBonePositions[bName]);
+      bone.rotation.set(0, 0, 0);
+      bone.scale.set(1, 1, 1);
+    }
   }
 
-  public getVariant(): LanternSetVariant {
-    return this.variant;
+  private applyPoseAndLighting(timeSec: number, explicitBreeze?: number): void {
+    this.resetPoseToRest();
+
+    const stateCfg = this.spec.states[this.state];
+    const litFactor =
+      this.lightingOverride !== null
+        ? this.lightingOverride === 'lit'
+          ? 1.0
+          : 0.0
+        : THREE.MathUtils.clamp(this.transitionProgress, 0, 1);
+
+    const defaultStateWind =
+      this.state === 'breeze'
+        ? this.spec.states.breeze.breezeStrength
+        : THREE.MathUtils.lerp(
+            this.spec.states.unlit.breezeStrength,
+            this.spec.states.lit.breezeStrength,
+            litFactor
+          );
+
+    const windStrength = THREE.MathUtils.clamp(
+      explicitBreeze ?? this.breezeOverride ?? defaultStateWind,
+      0,
+      2.5
+    );
+    const breezeClip = this.spec.clips.breeze;
+    const phase0 = stateCfg.staticPhaseRad;
+    const az = breezeClip.windAzimuthRad;
+    const cosAz = Math.cos(az);
+    const sinAz = Math.sin(az);
+
+    // Natural multi-pendulum sea-breeze swing across the two hanging tiers + delayed paper wind-tags
+    const tallOmega = (Math.PI * 2) / breezeClip.durationSec;
+    const midOmega = tallOmega * 1.24;
+
+    const tallAngle =
+      (Math.sin(timeSec * tallOmega + phase0) * 0.78 +
+        Math.sin(timeSec * tallOmega * 2.1 + phase0 * 0.6) * 0.22) *
+      breezeClip.tallSwingRad *
+      windStrength;
+
+    const midAngle =
+      (Math.sin(timeSec * midOmega + phase0 + 0.65) * 0.76 +
+        Math.cos(timeSec * midOmega * 1.9 + 0.3) * 0.24) *
+      breezeClip.midSwingRad *
+      windStrength;
+
+    const tallWhip =
+      Math.sin(timeSec * tallOmega + phase0 - 0.55) * breezeClip.tasselWhipRad * windStrength;
+    const midWhip =
+      Math.sin(timeSec * midOmega + phase0 + 0.12) *
+      breezeClip.tasselWhipRad *
+      1.08 *
+      windStrength;
+
+    // Subtle timber post wind flex above fixed stone plinths
+    const postFlex = Math.sin(timeSec * tallOmega + phase0) * breezeClip.postFlexRad * windStrength;
+    this.bones.post_tall.rotation.z = -postFlex * cosAz;
+    this.bones.post_tall.rotation.x = postFlex * sinAz;
+
+    // Tall hanging lantern cord -> lantern drum -> trailing wind-tag
+    this.bones.lantern_tall_cord.rotation.z = tallAngle * 0.55 * cosAz;
+    this.bones.lantern_tall_cord.rotation.x = -tallAngle * 0.55 * sinAz;
+    this.bones.lantern_tall_body.rotation.z = tallAngle * 0.45 * cosAz;
+    this.bones.lantern_tall_body.rotation.x = -tallAngle * 0.45 * sinAz;
+    this.bones.lantern_tall_body.rotation.y = Math.sin(timeSec * 1.7 + phase0) * 0.08 * windStrength;
+    this.bones.lantern_tall_tassel.rotation.z = tallWhip * cosAz;
+    this.bones.lantern_tall_tassel.rotation.x = -tallWhip * sinAz;
+
+    // Mid hanging lantern -> trailing streamer
+    this.bones.lantern_mid_body.rotation.z = midAngle * cosAz;
+    this.bones.lantern_mid_body.rotation.x = -midAngle * sinAz;
+    this.bones.lantern_mid_body.rotation.y = -Math.sin(timeSec * 2.1 + phase0) * 0.1 * windStrength;
+    this.bones.lantern_mid_tassel.rotation.z = midWhip * cosAz;
+    this.bones.lantern_mid_tassel.rotation.x = -midWhip * sinAz;
+
+    // Smoothly interpolate lantern paper diffuse & emissive glow across [0, 1] litFactor
+    const cUnlit = new THREE.Color(this.spec.palette.lanternUnlitShade ?? '#76716A');
+    this.glowMaterial.color.copy(cUnlit).lerp(new THREE.Color('#FFFFFF'), litFactor);
+
+    const flickAmp =
+      this.state === 'breeze'
+        ? this.spec.states.breeze.flickerAmp
+        : this.spec.states.lit.flickerAmp;
+    const candleWave = Math.sin(timeSec * 6.2) * 0.55 + Math.cos(timeSec * 10.7) * 0.45;
+
+    if (litFactor > 0.001) {
+      this.glowMaterial.emissive
+        .set(0x000000)
+        .lerp(new THREE.Color(this.spec.states.lit.emissiveHex), litFactor);
+      this.glowMaterial.emissiveIntensity =
+        Math.max(0.35, this.spec.states.lit.emissiveIntensity + candleWave * flickAmp) * litFactor;
+      this.uniforms.uLitMix.value = litFactor;
+      this.uniforms.uFlicker.value = candleWave * flickAmp * 0.5 * litFactor;
+    } else {
+      this.glowMaterial.emissive.set(0x000000);
+      this.glowMaterial.emissiveIntensity = 0.0;
+      this.uniforms.uLitMix.value = 0.0;
+      this.uniforms.uFlicker.value = 0.0;
+    }
+
+    this.root.updateMatrixWorld(true);
   }
 
-  public setWindSway(weight: number): void {
-    this.windSway = THREE.MathUtils.clamp(isFiniteNum(weight, 0), 0, 1);
-    this.applyAnimatedBones();
+  public setState(state: LanternSetState): void {
+    this.state = state;
+    this.lightingOverride = null;
+    this.breezeOverride = null;
+    this.transitionProgress = state === 'unlit' ? 0.0 : 1.0;
+    this.applyPoseAndLighting(this.elapsedSec);
   }
 
-  public getWindSway(): number {
-    return this.windSway;
+  public getState(): LanternSetState {
+    return this.state;
   }
 
-  public setFacingYaw(yawRad: number): void {
-    this.facingYawRad = isFiniteNum(yawRad, 0);
-    this.bones.root_ground.rotation.y = this.facingYawRad;
+  public setTransitionProgress(progress: number): void {
+    const clamped = THREE.MathUtils.clamp(progress, 0, 1);
+    this.transitionProgress = clamped;
+    this.lightingOverride = null;
+    if (clamped < 0.5) {
+      this.state = 'unlit';
+    } else if (this.state === 'unlit') {
+      this.state = 'lit';
+    }
+    this.applyPoseAndLighting(this.elapsedSec);
   }
 
-  public setCompassDirection(dir: CompassDirection8): void {
-    this.setFacingYaw(COMPASS_YAW_RAD[dir]);
+  public getTransitionProgress(): number {
+    return this.transitionProgress;
   }
 
-  public getFacingYaw(): number {
-    return this.facingYawRad;
+  public setLightingState(lighting: LanternLightingState): void {
+    this.lightingOverride = lighting;
+    this.transitionProgress = lighting === 'lit' ? 1.0 : 0.0;
+    if (lighting === 'unlit' && this.state === 'lit') {
+      this.state = 'unlit';
+    } else if (lighting === 'lit' && this.state === 'unlit') {
+      this.state = 'lit';
+    }
+    this.applyPoseAndLighting(this.elapsedSec);
   }
 
-  public setTelegraph(weight: number): void {
-    this.uniforms.uTelegraph.value = THREE.MathUtils.clamp(isFiniteNum(weight, 0), 0, 1);
+  public isLit(): boolean {
+    if (this.lightingOverride !== null) return this.lightingOverride === 'lit';
+    return this.transitionProgress >= 0.5;
   }
 
-  public setHitFlash(weight: number): void {
-    this.uniforms.uHitFlash.value = THREE.MathUtils.clamp(isFiniteNum(weight, 0), 0, 1);
+  public setBreezeStrength(strength: number | null): void {
+    this.breezeOverride = strength === null ? null : THREE.MathUtils.clamp(strength, 0, 2.5);
+    this.applyPoseAndLighting(this.elapsedSec);
+  }
+
+  public sampleAnimation(timeSec: number): void {
+    this.sampleState(timeSec);
+  }
+
+  public sampleState(timeSec: number, explicitBreeze?: number): void {
+    this.elapsedSec = timeSec;
+    this.applyPoseAndLighting(timeSec, explicitBreeze);
+  }
+
+  public sampleClip(clipName: LanternSetClipName, timeSec: number, explicitBreeze?: number): void {
+    this.state = clipName;
+    this.lightingOverride = null;
+    this.transitionProgress = clipName === 'unlit' ? 0.0 : 1.0;
+    this.elapsedSec = timeSec;
+    this.applyPoseAndLighting(timeSec, explicitBreeze);
+  }
+
+  public update(dtSec: number, explicitBreeze?: number): void {
+    this.elapsedSec += Math.max(0, dtSec);
+    this.applyPoseAndLighting(this.elapsedSec, explicitBreeze);
   }
 
   public setSurfaceFeedback(feedback: SurfaceFeedbackState): void {
     if (feedback.telegraph !== undefined) {
-      this.setTelegraph(feedback.telegraph);
+      this.uniforms.uTelegraph.value = THREE.MathUtils.clamp(feedback.telegraph, 0, 1);
     }
     if (feedback.hitFlash !== undefined) {
-      this.setHitFlash(feedback.hitFlash);
+      this.uniforms.uHitFlash.value = THREE.MathUtils.clamp(feedback.hitFlash, 0, 1);
     }
   }
 
-  private applyAnimatedBones(): void {
-    const m = this.spec.motion;
-    const t = this.elapsedSec;
-    const w = this.windSway;
-
-    this.bones.root_ground.rotation.y = this.facingYawRad;
-    this.bones.hanging_lantern.position.copy(this.restBonePositions.hanging_lantern);
-
-    // Dual-harmonic damped sea-breeze pendulum motion on the hanging harbor post lantern
-    const p1 = t * m.swayPrimaryHz * Math.PI * 2;
-    const p2 = t * m.swaySecondaryHz * Math.PI * 2;
-
-    const pitch = (Math.sin(p1) * 0.72 + Math.sin(p2 + 0.9) * 0.28) * m.maxSwingPitchRad * w;
-    const roll = (Math.cos(p1 * 0.88 + 0.4) * 0.68 + Math.sin(p2 * 0.95) * 0.32) * m.maxSwingRollRad * w;
-    const yaw = Math.sin(p1 * 0.65 + 1.1) * m.maxTwistYawRad * w;
-
-    this.bones.hanging_lantern.rotation.set(pitch, yaw, roll);
+  public setTelegraph(weight: number): void {
+    this.setSurfaceFeedback({ telegraph: weight });
   }
 
-  public update(dtSec: number): void {
-    const dt = Math.max(0, isFiniteNum(dtSec, 0));
-    this.elapsedSec += dt;
-    this.applyAnimatedBones();
+  public setHitFlash(weight: number): void {
+    this.setSurfaceFeedback({ hitFlash: weight });
   }
 
-  public getSocketWorldPosition(socket: LanternSetSocketName, target = new THREE.Vector3()): THREE.Vector3 {
+  public getSocketWorldPosition(
+    socket: LanternSetSocketName,
+    target = new THREE.Vector3()
+  ): THREE.Vector3 {
     this.root.updateWorldMatrix(true, true);
     return this.sockets[socket].getWorldPosition(target);
   }
 
-  /**
-   * Returns read-only navigation & collision proxies matching the active modular variant.
-   */
-  public getNavigationProxy(): Readonly<LanternSetNavigationProxy> {
-    const nav = this.spec.navigation;
-    const cosY = Math.cos(this.facingYawRad);
-    const sinY = Math.sin(this.facingYawRad);
-    const rotXZ = (pt: [number, number, number]): readonly [number, number, number] =>
-      Object.freeze([
-        pt[0] * cosY + pt[2] * sinY,
-        pt[1],
-        -pt[0] * sinY + pt[2] * cosY
-      ] as const);
+  public getLightSamples(): Array<{
+    socket: 'tallLightCore' | 'midLightCore' | 'lowLightCore';
+    lit: boolean;
+    position: THREE.Vector3;
+    colorHex: string;
+    intensity: number;
+    radiusMeters: number;
+  }> {
+    const lit = this.isLit();
+    const litFactor =
+      this.lightingOverride !== null
+        ? this.lightingOverride === 'lit'
+          ? 1.0
+          : 0.0
+        : THREE.MathUtils.clamp(this.transitionProgress, 0, 1);
+    const colorHex = litFactor > 0.001 ? this.spec.states.lit.emissiveHex : '#000000';
+    const baseInt = litFactor > 0.001 ? this.glowMaterial.emissiveIntensity : 0;
+    const baseRad = this.spec.states.lit.lightRadiusMeters * litFactor;
+    return [
+      {
+        socket: 'tallLightCore',
+        lit,
+        position: this.getSocketWorldPosition('tallLightCore'),
+        colorHex,
+        intensity: baseInt,
+        radiusMeters: baseRad
+      },
+      {
+        socket: 'midLightCore',
+        lit,
+        position: this.getSocketWorldPosition('midLightCore'),
+        colorHex,
+        intensity: baseInt * 0.82,
+        radiusMeters: baseRad * 0.78
+      },
+      {
+        socket: 'lowLightCore',
+        lit,
+        position: this.getSocketWorldPosition('lowLightCore'),
+        colorHex,
+        intensity: baseInt * 0.65,
+        radiusMeters: baseRad * 0.56
+      }
+    ];
+  }
 
-    const colliders: LanternNavigationCollider[] = [];
-    if (this.variant === 'trio-set' || this.variant === 'post-lantern') {
-      colliders.push(
-        Object.freeze({
-          id: 'post-lantern',
-          shape: 'cylinder',
-          center: rotXZ(nav.postCylinder.center),
-          radius: nav.postCylinder.radius,
-          height: nav.postCylinder.height,
-          yawRad: this.facingYawRad,
-          blocksMovement: true
-        })
-      );
-    }
-    if (this.variant === 'trio-set' || this.variant === 'step-lantern') {
-      colliders.push(
-        Object.freeze({
-          id: 'step-lantern',
-          shape: 'cylinder',
-          center: rotXZ(nav.stepCylinder.center),
-          radius: nav.stepCylinder.radius,
-          height: nav.stepCylinder.height,
-          yawRad: this.facingYawRad,
-          blocksMovement: true
-        })
-      );
-    }
-    if (this.variant === 'trio-set' || this.variant === 'guide-pair') {
-      colliders.push(
-        Object.freeze({
-          id: 'guide-pair',
-          shape: 'obb',
-          center: rotXZ(nav.guideBox.center),
-          size: Object.freeze([...nav.guideBox.size] as const),
-          yawRad: this.facingYawRad,
-          blocksMovement: true
-        })
-      );
-    }
-
-    return Object.freeze({
-      assetId: this.spec.id,
-      variant: this.variant,
-      groundY: 0,
-      colliders: Object.freeze(colliders)
+  public getCollisionProxies(
+    worldOrigin: { x: number; y?: number; z: number } = { x: 0, y: 0, z: 0 },
+    worldYawRad = 0
+  ): ResolvedCollisionProxies {
+    const oy = worldOrigin.y ?? 0;
+    const cylinders = this.spec.collisionProxy.cylinders.map((c) => {
+      const [rx, rz] = rotateXZ(c.x, c.z, worldYawRad);
+      return {
+        id: c.id,
+        x: Number((worldOrigin.x + rx).toFixed(4)),
+        z: Number((worldOrigin.z + rz).toFixed(4)),
+        r: c.r,
+        h: c.h
+      };
     });
+
+    const boxes = this.spec.collisionProxy.boxes.map((b) => {
+      const [rx, rz] = rotateXZ(b.center[0], b.center[2], worldYawRad);
+      return {
+        id: b.id,
+        center: [
+          Number((worldOrigin.x + rx).toFixed(4)),
+          Number((oy + b.center[1]).toFixed(4)),
+          Number((worldOrigin.z + rz).toFixed(4))
+        ] as [number, number, number],
+        halfExtents: [...b.halfExtents] as [number, number, number],
+        yawRad: worldYawRad,
+        passableOverhead: b.passableOverhead
+      };
+    });
+
+    return { cylinders, boxes };
+  }
+
+  public getNavigationProxy(
+    worldOrigin = { x: 0, z: 0 },
+    worldYawRad = 0
+  ): ResolvedNavigationProxy {
+    const nav = this.spec.navigationProxy;
+    const cols = this.getCollisionProxies(worldOrigin, worldYawRad).cylinders;
+
+    const obstaclePolygonsXZ = nav.obstaclePolygonsXZ.map((poly) =>
+      poly.map(([px, pz]): [number, number] => {
+        const [rx, rz] = rotateXZ(px, pz, worldYawRad);
+        return [
+          Number((worldOrigin.x + rx).toFixed(4)),
+          Number((worldOrigin.z + rz).toFixed(4))
+        ];
+      })
+    );
+
+    const walkableCorridor: WalkableCorridorProxy = {
+      ...nav.walkableCorridor,
+      centerlineXZ: nav.walkableCorridor.centerlineXZ.map(([px, pz]): [number, number] => {
+        const [rx, rz] = rotateXZ(px, pz, worldYawRad);
+        return [
+          Number((worldOrigin.x + rx).toFixed(4)),
+          Number((worldOrigin.z + rz).toFixed(4))
+        ];
+      }),
+      polygonXZ: nav.walkableCorridor.polygonXZ.map(([px, pz]): [number, number] => {
+        const [rx, rz] = rotateXZ(px, pz, worldYawRad);
+        return [
+          Number((worldOrigin.x + rx).toFixed(4)),
+          Number((worldOrigin.z + rz).toFixed(4))
+        ];
+      })
+    };
+
+    const [mx, mz] = rotateXZ(nav.interactionMarker.at[0], nav.interactionMarker.at[1], worldYawRad);
+
+    return {
+      state: this.state,
+      passable: true,
+      footColliders: cols,
+      walkableCorridor,
+      agentRadiusMeters: nav.agentRadiusMeters,
+      overheadPassableClearanceY: nav.overheadPassableClearanceY,
+      obstaclePolygonsXZ,
+      interactionMarker: {
+        ...nav.interactionMarker,
+        at: [
+          Number((worldOrigin.x + mx).toFixed(4)),
+          Number((worldOrigin.z + mz).toFixed(4))
+        ]
+      },
+      isPointBlocked: (x: number, z: number, agentRadius = nav.agentRadiusMeters): boolean => {
+        if (cols.some((c) => Math.hypot(x - c.x, z - c.z) < c.r + Math.max(0, agentRadius))) {
+          return true;
+        }
+        return obstaclePolygonsXZ.some((poly) => pointInPolygonXZ(x, z, poly));
+      }
+    };
   }
 
   public getBudgetStats(): PropBudgetStats {
     let triangles = 0;
     let bones = 0;
     let meshes = 0;
-    let drawCalls = 0;
     const matSet = new Set<THREE.Material>();
 
-    this.root.traverse((obj) => {
-      if ((obj as THREE.Bone).isBone) {
-        bones += 1;
-      }
+    this.root.traverse((obj: THREE.Object3D) => {
+      if ((obj as THREE.Bone).isBone) bones += 1;
       if ((obj as THREE.Mesh).isMesh) {
-        const mesh = obj as THREE.Mesh;
         meshes += 1;
+        const mesh = obj as THREE.Mesh;
         const geom = mesh.geometry;
         triangles += geom.index ? geom.index.count / 3 : geom.getAttribute('position').count / 3;
-        drawCalls += Math.max(1, geom.groups.length);
-        if (Array.isArray(mesh.material)) {
-          mesh.material.forEach((m) => matSet.add(m));
-        } else if (mesh.material) {
-          matSet.add(mesh.material);
-        }
+        if (Array.isArray(mesh.material)) mesh.material.forEach((m) => matSet.add(m));
+        else if (mesh.material) matSet.add(mesh.material);
       }
     });
 
@@ -1402,24 +1477,21 @@ export class LanternSetProp {
       triangles: Math.round(triangles),
       bones,
       materials: matSet.size,
-      meshes,
-      drawCalls
+      meshes
     };
   }
 
   public dispose(): void {
-    if (this.disposed) return;
-    this.disposed = true;
-    for (const g of this.ownedGeometries) {
-      g.dispose();
-    }
-    this.ownedGeometries.length = 0;
-    this.lampBindings.length = 0;
+    for (const g of this.ownedGeometries) g.dispose();
+    this.skeleton?.dispose();
     this.surfaceMaterial.dispose();
     this.cutEdgeMaterial.dispose();
+    this.glowMaterial.dispose();
   }
 }
 
-export function createLanternSetProp(customSpec?: DeepPartial<LanternSetAssetSpec>): LanternSetProp {
+export function createLanternSetProp(
+  customSpec?: Partial<LanternSetAssetSpec>
+): LanternSetProp {
   return new LanternSetProp(customSpec);
 }
