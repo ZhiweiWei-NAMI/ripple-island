@@ -1,43 +1,14 @@
-# PROVENANCE — A079 E15 纸雾墙 (`paper-fog-gate`)
+# 素材出处与零外部侵权声明（PROVENANCE）
 
-## 1. 资产身份与许可声明
+- **资产编号与名称**：`A079` · `E15` 纸雾墙（`paper-fog-gate`）
+- **所属任务与路径**：任务号 `40` · `src/islands/morning-moss/assets/environment/paper-fog-gate/`
+- **制作方式**：100% 原创纯代码化 TypeScript / Three.js 程序纸雕几何与骨骼蒙皮生成（`PaperFogGateProp.ts` + `asset.json`）。
+- **设计参考来源**：
+  - 仓库内部规范：`docs/asset-assignments-65-zh.md#task-40-A079`、`docs/webgl-asset-production-zh.md`、`docs/visual-inventory-zh.md`、`docs/visual-production-spec-v2.1-zh.md`、`docs/webgl-contract.md`。
+  - 视觉设定对照：仅继承晨苔岛定稿视觉规范中的覆苔折纸界石柱（`#6D6673` 岩柱、`#749E66` 层叠苔冠、`#FAF6EE` 暖纸白切边、外侧 `|x| >= 1.72 m` 覆苔矮石墩）与中央 5 层（`y = 0.34..1.40 m`）交错起伏毛边纸雾条带（暖米白 `#E7E4D2`、雾苔青 `#B8C8B4`、`#FAF6EE` 模切纸边），**未嵌入、未采样、未打包任何参考图像素、GIF 帧、外部三维模型或第三方纹理贴图**。
+- **开源许可与再分发条件**：`Apache-2.0`（与主仓库一致，支持单文件离线 HTML 零外部请求内嵌分发）。
+- **职责边界确认**：仅包含局部骨骼关节状态过渡（`'dense-blocking'` / `'wind-parting'` / `'dispersed-open'` 及 `setTransitionProgress(0..1)`）、纸带柔波微摆（`sampleAnimation(timeSec)`）、标准挂点（`sockets`）、导航碰撞代理（`getNavigationProxy()`）、引擎驱动的表面预警/闪白接口（`setSurfaceFeedback` / `setTelegraph` / `setHitFlash`）与显式显存释放（`dispose()` 含 `skeleton.dispose()`）；零根坐标世界位移、零战斗伤害判定逻辑。
 
-- **任务号 / 资产编号**：Task 40（第一件）· `A079`（环境机关槽位 `E15`）
-- **资产 ID / 名称**：`paper-fog-gate`（纸雾墙）
-- **所属岛屿 / 房间**：晨苔岛（`morning-moss`）· 纸雾小径 · 机关组件（`environment-mechanism`）
-- **源码路径（`sourceUrl`）**：`src/islands/morning-moss/assets/environment/paper-fog-gate`
-- **源码实现方式**：100% 原创 TypeScript / Three.js 程序化纸雕几何与骨骼形变机关模块（零外部贴图、零外部模型导入、零私有参考像素内嵌）
-- **许可证（License）**：`Apache-2.0`
-
-## 2. 视觉对照来源（只读参考，未打包入产物）
-
-1. `docs/asset-assignments-65-zh.md#task-40` & `docs/webgl-asset-production-zh.md`（机关预算：`300–1,000` tris，常规模块 `20–90 KB`）
-2. `docs/visual-inventory-zh.md`（晨苔岛《纸雾小径》纸雾墙、层叠落叶堆与回风斩吹散通路设计）
-3. `assets/concept/05-six-location-studies.png`（左上晨苔岛层叠折纸苔岩、暖白切边与植物造型）
-
-## 3. 实测工程预算与门禁指标
-
-| 指标项 | 实测数值 | 目标门禁区间 | 状态 |
-| --- | ---: | --- | --- |
-| 三角面数（`triangles`） | `588` | `320–620`（机关预算 `300–1,000`） | 通过 |
-| 骨骼数（`bones`） | `9` | `7–11` | 通过 |
-| 材质数（`materials`） | `2` | `2`（`opaquePaperMaterial` + `vellumFogMaterial`，含 `customProgramCacheKey`） | 通过 |
-| 合批后网格数（`meshes`） | `8` | `≤ 9` | 通过 |
-| 单趟 WebGL2 Draw Calls（`drawCalls`） | `12` | `≤ 13` | 通过 |
-| 退化面 / 翻转法线 | `0 / 0` | 全朝外 CCW 绕序 | 通过 |
-| 全状态全顶点最低高度（`minWorldY`） | `0.00300 m` | `≥ 0.002 m`（零穿地） | 通过 |
-| `DeepPartial` 局部覆写 `NaN` 检查 | `0 NaN` | `0 NaN` + 幂等 `dispose()` | 通过 |
-| 单资产 Minified Bundle（`runtimeBytes`，不含 `three`） | `21,569 B`（`21.1 KiB`） | `≤ 90 KB` | 通过 |
-
-## 4. 状态接口、7 个标准挂点与导航代理
-
-- **状态与动态接口**：`setFogState('dense' | 'thinning' | 'dispersed')`、`setDispersion(0..1)`、`update(dtSec)`。常态 4 层前后错落半透明描图纸雾屏（`#EEF6F5` / `#CFE4E4` + `#FAF6EE` 剪纸波浪顶边）反向微幅飘拂；随吹散度 `0 → 0.5 → 1`，雾屏向两侧界桩外卷收拢变薄，路中 3 簇暖褐/枯黄/苔绿折纸落叶堆同步被推向路边，敞开 `1.68 m` 净宽小径。
-- **7 个标准挂点（`dense` 初态世界坐标，单位：米）**：
-  - `ground`: `[0.0000, 0.0000, 0.0000]`
-  - `fogCenter`: `[0.0000, 0.5400, 0.0000]`
-  - `windTarget`: `[0.0000, 0.4800, 0.2800]`
-  - `leafPileLeft`: `[-0.3400, 0.0510, 0.2200]`
-  - `leafPileRight`: `[0.3600, 0.0510, -0.1800]`
-  - `pathEntry`: `[0.0000, 0.0100, 0.7800]`
-  - `pathExit`: `[0.0000, 0.0100, -0.7800]`
-- **职责边界**：内部严禁内置回风斩碰撞检测或战斗判定；`getNavigationProxy()` 随状态只读返回左右礁石阻挡盒与中央通道通行状态（`dense/thinning` 为阻挡，`dispersed` 为畅通）。
+## 交叉审计回炉修复与 WebGL2 验收记录
+- **单 `THREE.SkinnedMesh` 合批与预算**：`960` 三角面（`300–1,000` tris）、`26` 骨骼、`3` `THREE.FrontSide` 材质组（`0` 退化面 / `NaN` / 绕序翻转）、单 `SkinnedMesh`（`meshes = 1`）。
+- **零穿模与零泄漏验证**：底层纸带提升至 `y = 0.34 m` 避开柱础环边，外卷参数收紧为 `rootCurlYawRad: 1.02`、`tipCurlYawRad: 1.08`、`scrollTightenScaleX: 0.72`、`tipTightenScaleX: 0.74`，外侧覆苔矮石墩移至 `|x| >= 1.72 m, z = -0.08 m`；无头 Chromium WebGL2 实测 `dispose()` 后 `leakedGeometries === 0`、`leakedTextures === 0`。

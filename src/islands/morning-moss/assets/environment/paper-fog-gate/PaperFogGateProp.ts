@@ -1,49 +1,93 @@
 import * as THREE from 'three';
 import assetSpecJson from './asset.json';
 
-export type PaperFogGateStateName = 'dense' | 'thinning' | 'dispersed';
-
-export type PaperFogGateSocketName =
-  | 'ground'
-  | 'fogCenter'
-  | 'windTarget'
-  | 'leafPileLeft'
-  | 'leafPileRight'
-  | 'pathEntry'
-  | 'pathExit';
+export type PaperFogGateState = 'dense-blocking' | 'wind-parting' | 'dispersed-open';
 
 export type PaperFogGateBoneName =
   | 'root_ground'
-  | 'wind_center'
-  | 'fog_front_l'
-  | 'fog_front_r'
-  | 'fog_mid_l'
-  | 'fog_back_r'
-  | 'leaf_pile_l'
-  | 'leaf_pile_r'
-  | 'leaf_pile_c';
+  | 'threshold_base'
+  | 'pillar_l'
+  | 'moss_cap_l'
+  | 'pillar_r'
+  | 'moss_cap_r'
+  | 'fog_l1_root'
+  | 'fog_l1_tip'
+  | 'fog_l2_root'
+  | 'fog_l2_tip'
+  | 'fog_l3_root'
+  | 'fog_l3_tip'
+  | 'fog_l4_root'
+  | 'fog_l4_tip'
+  | 'fog_l5_root'
+  | 'fog_l5_tip'
+  | 'fog_r1_root'
+  | 'fog_r1_tip'
+  | 'fog_r2_root'
+  | 'fog_r2_tip'
+  | 'fog_r3_root'
+  | 'fog_r3_tip'
+  | 'fog_r4_root'
+  | 'fog_r4_tip'
+  | 'fog_r5_root'
+  | 'fog_r5_tip';
 
-export interface PaperFogGateBoneDef {
-  name: string;
-  parent: string | null;
-  position: [number, number, number];
+export type PaperFogGateSocketName =
+  | 'ground'
+  | 'corridorCenter'
+  | 'pillarTopL'
+  | 'pillarTopR'
+  | 'windSealL'
+  | 'windSealR'
+  | 'fogCenterCrest';
+
+export interface SurfaceFeedbackState {
+  telegraph?: number;
+  hitFlash?: number;
 }
 
-export interface PaperFogGateSocketDef {
-  bone: PaperFogGateBoneName;
-  offset: [number, number, number];
-  purpose: string;
+export interface PropBudgetStats {
+  triangles: number;
+  bones: number;
+  materials: number;
+  meshes: number;
+  drawCalls: number;
+}
+
+export interface FootColliderBox {
+  id: string;
+  shape: 'box';
+  center: [number, number, number];
+  size: [number, number, number];
+  min: [number, number, number];
+  max: [number, number, number];
+  blocking: boolean;
+}
+
+export interface WalkableCorridorSpec {
+  axis: 'z';
+  center: [number, number, number];
+  clearWidth: number;
+  length: number;
+  clearHeight: number;
+  min: [number, number, number];
+  max: [number, number, number];
+  passable: boolean;
+}
+
+export interface PaperFogGateNavigationProxy {
+  state: PaperFogGateState;
+  passable: boolean;
+  footColliders: FootColliderBox[];
+  walkableCorridor: WalkableCorridorSpec;
 }
 
 export interface PaperFogGateAssetSpec {
   schema: string;
   id: string;
-  assetCode: string;
-  slotCode: string;
+  code: string;
   displayName: string;
   island: string;
   category: string;
-  room: string;
   coordinateSystem: {
     up: string;
     forward: string;
@@ -53,358 +97,136 @@ export interface PaperFogGateAssetSpec {
   };
   palette: Record<string, string>;
   proportions: {
-    corridorClearWidth: number;
+    clearCorridorWidth: number;
     pillarCenterOffsetX: number;
-    pillarHeightLeft: number;
-    pillarHeightRight: number;
-    fogSpanLength: number;
-    fogLayerHeights: [number, number, number, number];
-    fogLayerZOffsets: [number, number, number, number];
-    fogPleatDepth: number;
+    pillarTotalHeight: number;
+    sideButtressWorldX: number;
+    sideButtressWorldZ: number;
+    ribbonRootLength: number;
+    ribbonTipLength: number;
+    ribbonThickness: number;
     paperEdgeThickness: number;
-    minGroundClearanceY: number;
-    fogBaseOpacity: number;
-    fogDispersedOpacity: number;
-    passableDispersionThreshold: number;
   };
-  bones: PaperFogGateBoneDef[];
-  sockets: Record<PaperFogGateSocketName, PaperFogGateSocketDef>;
-  states: Record<
-    PaperFogGateStateName,
+  navigation: {
+    corridorClearWidth: number;
+    corridorLength: number;
+    corridorClearHeight: number;
+    pillarColliderLeft: { id: string; center: [number, number, number]; size: [number, number, number] };
+    pillarColliderRight: { id: string; center: [number, number, number]; size: [number, number, number] };
+    fogBarrierCollider: { id: string; center: [number, number, number]; size: [number, number, number] };
+  };
+  bones: Array<{
+    name: PaperFogGateBoneName;
+    parent: PaperFogGateBoneName | null;
+    position: [number, number, number];
+  }>;
+  sockets: Record<
+    PaperFogGateSocketName,
     {
-      dispersion: number;
-      swayAmpRad: number;
-      swayHz: number;
+      bone: PaperFogGateBoneName;
+      offset: [number, number, number];
+      purpose: string;
     }
   >;
-}
-
-export type DeepPartial<T> = {
-  [K in keyof T]?: T[K] extends Array<infer U>
-    ? Array<DeepPartial<U>>
-    : T[K] extends ReadonlyArray<infer U>
-      ? ReadonlyArray<DeepPartial<U>>
-      : T[K] extends object
-        ? DeepPartial<T[K]>
-        : T[K];
-};
-
-export interface FogGateNavigationBlocker {
-  id: string;
-  active: boolean;
-  min: [number, number, number];
-  max: [number, number, number];
-}
-
-export interface FogGateNavigationProxy {
-  state: PaperFogGateStateName;
-  dispersion: number;
-  passable: boolean;
-  centralBarrierActive: boolean;
-  corridorWidth: number;
-  corridorEffectiveClearWidth: number;
-  corridor: {
-    entry: [number, number, number];
-    exit: [number, number, number];
-    width: number;
+  states: {
+    'dense-blocking': {
+      progress: number;
+      passable: boolean;
+      waveYawAmpRad: number;
+      waveRollAmpRad: number;
+      waveHz: number;
+      emissiveIntensity: number;
+    };
+    'wind-parting': {
+      progress: number;
+      passable: boolean;
+      waveYawAmpRad: number;
+      waveRollAmpRad: number;
+      waveHz: number;
+      emissiveIntensity: number;
+    };
+    'dispersed-open': {
+      progress: number;
+      passable: boolean;
+      rootCurlYawRad: number;
+      tipCurlYawRad: number;
+      scrollTightenScaleX: number;
+      tipTightenScaleX: number;
+      waveYawAmpRad: number;
+      waveRollAmpRad: number;
+      waveHz: number;
+      emissiveIntensity: number;
+    };
   };
-  blockers: ReadonlyArray<FogGateNavigationBlocker>;
-}
-
-export interface FogGateBudgetStats {
-  triangles: number;
-  bones: number;
-  materials: number;
-  meshes: number;
-  drawCalls: number;
 }
 
 const DEFAULT_SPEC = assetSpecJson as unknown as PaperFogGateAssetSpec;
 
-interface FogShaderUniforms {
-  uWindShimmer: { value: number };
-  uShimmerColor: { value: THREE.Color };
+interface SurfaceUniforms {
+  uTelegraph: { value: number };
+  uHitFlash: { value: number };
+  uTelegraphColor: { value: THREE.Color };
+  uHitFlashColor: { value: THREE.Color };
 }
 
-function isPlainRecord(val: unknown): val is Record<string, unknown> {
-  return typeof val === 'object' && val !== null && !Array.isArray(val);
+interface TaggedPart {
+  geom: THREE.BufferGeometry;
+  materialIndex: 0 | 1 | 2;
 }
 
-function deepMergeValue<T>(base: T, override: unknown): T {
-  if (override === undefined || override === null) {
-    if (Array.isArray(base)) {
-      return base.map((item) => deepMergeValue(item, undefined)) as unknown as T;
-    }
-    if (isPlainRecord(base)) {
-      const copy: Record<string, unknown> = {};
-      for (const k of Object.keys(base)) {
-        copy[k] = deepMergeValue(base[k], undefined);
-      }
-      return copy as T;
-    }
-    return base;
-  }
-
-  if (Array.isArray(base)) {
-    if (!Array.isArray(override)) {
-      return base.map((item) => deepMergeValue(item, undefined)) as unknown as T;
-    }
-    return base.map((elem, idx) =>
-      idx < override.length ? deepMergeValue(elem, override[idx]) : deepMergeValue(elem, undefined)
-    ) as unknown as T;
-  }
-
-  if (isPlainRecord(base)) {
-    if (!isPlainRecord(override)) {
-      return deepMergeValue(base, undefined);
-    }
-    const out: Record<string, unknown> = {};
-    const keys = new Set([...Object.keys(base), ...Object.keys(override)]);
-    for (const k of keys) {
-      if (k in base) {
-        out[k] = deepMergeValue(base[k], override[k]);
-      } else if (override[k] !== undefined) {
-        out[k] = override[k];
-      }
-    }
-    return out as T;
-  }
-
-  return (typeof override === typeof base && !Number.isNaN(override) ? override : base) as T;
+interface FogRibbonRigEntry {
+  layerIndex: number;
+  side: -1 | 1;
+  curlSignZ: -1 | 1;
+  phaseOffset: number;
+  rootBone: THREE.Bone;
+  tipBone: THREE.Bone;
 }
 
-function resolvePaperFogGateSpec(custom?: DeepPartial<PaperFogGateAssetSpec>): PaperFogGateAssetSpec {
-  const merged = deepMergeValue(DEFAULT_SPEC, custom);
-
-  const explicitBones = new Map<string, DeepPartial<PaperFogGateBoneDef>>();
-  if (custom?.bones) {
-    for (const b of custom.bones) {
-      if (b && typeof b.name === 'string') {
-        explicitBones.set(b.name, b);
-      }
-    }
-  }
-
-  merged.bones = DEFAULT_SPEC.bones.map((baseBone) => {
-    const ov = explicitBones.get(baseBone.name);
-    const pos: [number, number, number] = ov?.position
-      ? [
-          typeof ov.position[0] === 'number' && Number.isFinite(ov.position[0]) ? ov.position[0] : baseBone.position[0],
-          typeof ov.position[1] === 'number' && Number.isFinite(ov.position[1]) ? ov.position[1] : baseBone.position[1],
-          typeof ov.position[2] === 'number' && Number.isFinite(ov.position[2]) ? ov.position[2] : baseBone.position[2]
-        ]
-      : [baseBone.position[0], baseBone.position[1], baseBone.position[2]];
-
-    return {
-      name: baseBone.name,
-      parent: ov && ov.parent !== undefined ? ov.parent : baseBone.parent,
-      position: pos
-    };
-  });
-
-  return merged;
-}
-
-class TwoGroupGeometryBuilder {
-  private readonly g0Pos: number[] = [];
-  private readonly g0Col: number[] = [];
-  private readonly g1Pos: number[] = [];
-  private readonly g1Col: number[] = [];
-  private readonly _ab = new THREE.Vector3();
-  private readonly _ac = new THREE.Vector3();
-  private readonly _n = new THREE.Vector3();
-
-  public addTri(
-    group: 0 | 1,
-    a: THREE.Vector3,
-    b: THREE.Vector3,
-    c: THREE.Vector3,
-    ca: THREE.Color,
-    cb: THREE.Color,
-    cc: THREE.Color,
-    expectedOutward: THREE.Vector3
-  ): void {
-    this._ab.subVectors(b, a);
-    this._ac.subVectors(c, a);
-    this._n.crossVectors(this._ab, this._ac);
-    if (this._n.lengthSq() <= 1e-12) {
-      return;
-    }
-    const pArr = group === 0 ? this.g0Pos : this.g1Pos;
-    const cArr = group === 0 ? this.g0Col : this.g1Col;
-
-    if (this._n.dot(expectedOutward) >= 0) {
-      pArr.push(a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z);
-      cArr.push(ca.r, ca.g, ca.b, cb.r, cb.g, cb.b, cc.r, cc.g, cc.b);
-    } else {
-      pArr.push(a.x, a.y, a.z, c.x, c.y, c.z, b.x, b.y, b.z);
-      cArr.push(ca.r, ca.g, ca.b, cc.r, cc.g, cc.b, cb.r, cb.g, cb.b);
-    }
-  }
-
-  public addQuad(
-    group: 0 | 1,
-    a: THREE.Vector3,
-    b: THREE.Vector3,
-    c: THREE.Vector3,
-    d: THREE.Vector3,
-    col: THREE.Color,
-    expectedOutward: THREE.Vector3
-  ): void {
-    this.addTri(group, a, b, c, col, col, col, expectedOutward);
-    this.addTri(group, a, c, d, col, col, col, expectedOutward);
-  }
-
-  public addGradQuad(
-    group: 0 | 1,
-    a: THREE.Vector3,
-    b: THREE.Vector3,
-    c: THREE.Vector3,
-    d: THREE.Vector3,
-    colBot: THREE.Color,
-    colTop: THREE.Color,
-    expectedOutward: THREE.Vector3
-  ): void {
-    this.addTri(group, a, b, c, colBot, colBot, colTop, expectedOutward);
-    this.addTri(group, a, c, d, colBot, colTop, colTop, expectedOutward);
-  }
-
-  public build(): THREE.BufferGeometry {
-    const g0Count = this.g0Pos.length / 3;
-    const g1Count = this.g1Pos.length / 3;
-    const pos = new Float32Array(this.g0Pos.length + this.g1Pos.length);
-    pos.set(this.g0Pos, 0);
-    pos.set(this.g1Pos, this.g0Pos.length);
-
-    const col = new Float32Array(this.g0Col.length + this.g1Col.length);
-    col.set(this.g0Col, 0);
-    col.set(this.g1Col, this.g0Col.length);
-
-    const geom = new THREE.BufferGeometry();
-    geom.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    geom.setAttribute('color', new THREE.BufferAttribute(col, 3));
-    geom.deleteAttribute('uv');
-    geom.clearGroups();
-    if (g1Count > 0) {
-      if (g0Count > 0) {
-        geom.addGroup(0, g0Count, 0);
-      }
-      geom.addGroup(g0Count, g1Count, 1);
-    }
-    geom.computeVertexNormals();
-    return geom;
-  }
-}
-
-/**
- * Merges multiple static geometries on the same bone into a single <=2-group BufferGeometry,
- * clearing legacy primitive sub-groups to minimize draw calls.
- */
-function mergeTwoGroupGeometries(
-  parts: Array<{ geom: THREE.BufferGeometry; matrix?: THREE.Matrix4 }>
-): THREE.BufferGeometry {
-  const g0Pos: number[] = [];
-  const g0Col: number[] = [];
-  const g1Pos: number[] = [];
-  const g1Col: number[] = [];
-  const v = new THREE.Vector3();
-
-  for (const part of parts) {
-    const g = part.geom.index ? part.geom.toNonIndexed() : part.geom;
-    const posAttr = g.getAttribute('position');
-    const colAttr = g.getAttribute('color');
-    const groups =
-      g.groups.length > 0 ? g.groups : [{ start: 0, count: posAttr.count, materialIndex: 0 }];
-
-    for (const grp of groups) {
-      const dstPos = grp.materialIndex === 1 ? g1Pos : g0Pos;
-      const dstCol = grp.materialIndex === 1 ? g1Col : g0Col;
-      const end = Math.min(posAttr.count, grp.start + grp.count);
-      for (let i = grp.start; i < end; i++) {
-        v.fromBufferAttribute(posAttr, i);
-        if (part.matrix) {
-          v.applyMatrix4(part.matrix);
-        }
-        dstPos.push(v.x, v.y, v.z);
-        if (colAttr) {
-          dstCol.push(colAttr.getX(i), colAttr.getY(i), colAttr.getZ(i));
-        } else {
-          dstCol.push(1, 1, 1);
-        }
-      }
-    }
-    if (g !== part.geom) g.dispose();
-    part.geom.dispose();
-  }
-
-  const pos = new Float32Array(g0Pos.length + g1Pos.length);
-  pos.set(g0Pos, 0);
-  pos.set(g1Pos, g0Pos.length);
-
-  const col = new Float32Array(g0Col.length + g1Col.length);
-  col.set(g0Col, 0);
-  col.set(g1Col, g0Col.length);
-
-  const out = new THREE.BufferGeometry();
-  out.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  out.setAttribute('color', new THREE.BufferAttribute(col, 3));
-  out.deleteAttribute('uv');
-  out.clearGroups();
-  const c0 = g0Pos.length / 3;
-  const c1 = g1Pos.length / 3;
-  if (c1 > 0) {
-    if (c0 > 0) out.addGroup(0, c0, 0);
-    out.addGroup(c0, c1, 1);
-  }
-  out.computeVertexNormals();
-  return out;
-}
-
-function createFogGateMaterial(
-  uniforms: FogShaderUniforms,
+function createPaperMaterial(
+  uniforms: SurfaceUniforms,
   opts: {
-    cacheKey: string;
-    transparent: boolean;
-    opacity: number;
+    flatShading: boolean;
     roughness: number;
-    emissiveHex: number;
-    emissiveIntensity: number;
+    emissiveHex?: string;
+    emissiveIntensity?: number;
   }
 ): THREE.MeshStandardMaterial {
   const mat = new THREE.MeshStandardMaterial({
     color: 0xffffff,
     vertexColors: true,
-    flatShading: true,
+    flatShading: opts.flatShading,
     roughness: opts.roughness,
     metalness: 0.02,
-    transparent: opts.transparent,
-    opacity: opts.opacity,
-    depthWrite: !opts.transparent,
-    emissive: new THREE.Color(opts.emissiveHex),
-    emissiveIntensity: opts.emissiveIntensity
+    side: THREE.FrontSide,
+    emissive: opts.emissiveHex ? new THREE.Color(opts.emissiveHex) : new THREE.Color(0x000000),
+    emissiveIntensity: opts.emissiveIntensity ?? 0.0
   });
 
-  mat.userData.fogUniforms = uniforms;
-  mat.customProgramCacheKey = () => opts.cacheKey;
-
   mat.onBeforeCompile = (shader) => {
-    const u = (mat.userData.fogUniforms as FogShaderUniforms | undefined) ?? uniforms;
-    shader.uniforms.uWindShimmer = u.uWindShimmer;
-    shader.uniforms.uShimmerColor = u.uShimmerColor;
+    shader.uniforms.uTelegraph = uniforms.uTelegraph;
+    shader.uniforms.uHitFlash = uniforms.uHitFlash;
+    shader.uniforms.uTelegraphColor = uniforms.uTelegraphColor;
+    shader.uniforms.uHitFlashColor = uniforms.uHitFlashColor;
 
     shader.fragmentShader =
       `
-      uniform float uWindShimmer;
-      uniform vec3 uShimmerColor;
+      uniform float uTelegraph;
+      uniform float uHitFlash;
+      uniform vec3 uTelegraphColor;
+      uniform vec3 uHitFlashColor;
       ` + shader.fragmentShader;
 
     shader.fragmentShader = shader.fragmentShader.replace(
       '#include <dithering_fragment>',
       `
-      if (uWindShimmer > 0.001) {
+      if (uTelegraph > 0.001) {
         vec3 viewDir = normalize(vViewPosition);
-        float rim = pow(1.0 - clamp(abs(dot(normalize(normal), viewDir)), 0.0, 1.0), 1.85);
-        gl_FragColor.rgb += uShimmerColor * rim * clamp(uWindShimmer, 0.0, 1.0) * 0.45;
+        float rim = pow(1.0 - clamp(abs(dot(normalize(normal), viewDir)), 0.0, 1.0), 2.0);
+        gl_FragColor.rgb += uTelegraphColor * rim * clamp(uTelegraph, 0.0, 1.0) * 1.6;
+      }
+      if (uHitFlash > 0.001) {
+        gl_FragColor.rgb = mix(gl_FragColor.rgb, uHitFlashColor, clamp(uHitFlash, 0.0, 1.0));
       }
       #include <dithering_fragment>
       `
@@ -414,580 +236,637 @@ function createFogGateMaterial(
   return mat;
 }
 
-function appendChiseledReefBlock(
-  builder: TwoGroupGeometryBuilder,
-  center: THREE.Vector3,
-  rx: number,
-  rz: number,
-  baseY: number,
-  height: number,
-  taper: number,
-  yawOffset: number,
-  colTop: THREE.Color,
-  colMid: THREE.Color,
-  colDark: THREE.Color
-): void {
-  const segs = 5;
-  const ring0: THREE.Vector3[] = [];
-  const ring1: THREE.Vector3[] = [];
+function paintGeometry(
+  geom: THREE.BufferGeometry,
+  colorFn: (pos: THREE.Vector3, index: number) => THREE.Color
+): THREE.BufferGeometry {
+  const pos = geom.getAttribute('position');
+  const colors = new Float32Array(pos.count * 3);
+  const v = new THREE.Vector3();
+  for (let i = 0; i < pos.count; i++) {
+    v.fromBufferAttribute(pos, i);
+    const c = colorFn(v, i);
+    colors[i * 3] = c.r;
+    colors[i * 3 + 1] = c.g;
+    colors[i * 3 + 2] = c.b;
+  }
+  geom.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  return geom;
+}
 
-  for (let i = 0; i < segs; i++) {
-    const a = yawOffset + (i / segs) * Math.PI * 2;
-    const asym = i % 2 === 0 ? 1.05 : 0.91;
-    const sx = Math.sin(a) * asym;
-    const cz = Math.cos(a) * asym;
-    ring0.push(new THREE.Vector3(center.x + sx * rx, baseY, center.z + cz * rz));
-    ring1.push(
-      new THREE.Vector3(
-        center.x + sx * rx * taper,
-        baseY + height,
-        center.z + cz * rz * taper
+function ensureCCW2D(pts: Array<[number, number]>): Array<[number, number]> {
+  let area2 = 0;
+  for (let i = 0; i < pts.length; i++) {
+    const [x0, y0] = pts[i];
+    const [x1, y1] = pts[(i + 1) % pts.length];
+    area2 += x0 * y1 - x1 * y0;
+  }
+  return area2 >= 0 ? pts : [...pts].reverse();
+}
+
+function ensureOutwardWinding(
+  nonIndexedGeom: THREE.BufferGeometry,
+  center: THREE.Vector3
+): THREE.BufferGeometry {
+  const pos = nonIndexedGeom.getAttribute('position') as THREE.BufferAttribute;
+  const a = new THREE.Vector3();
+  const b = new THREE.Vector3();
+  const c = new THREE.Vector3();
+  const ab = new THREE.Vector3();
+  const ac = new THREE.Vector3();
+  const cross = new THREE.Vector3();
+  const mid = new THREE.Vector3();
+
+  for (let i = 0; i < pos.count; i += 3) {
+    a.fromBufferAttribute(pos, i);
+    b.fromBufferAttribute(pos, i + 1);
+    c.fromBufferAttribute(pos, i + 2);
+    ab.subVectors(b, a);
+    ac.subVectors(c, a);
+    cross.crossVectors(ab, ac);
+    mid.copy(a).add(b).add(c).multiplyScalar(1 / 3).sub(center);
+    if (cross.dot(mid) < 0) {
+      pos.setXYZ(i + 1, c.x, c.y, c.z);
+      pos.setXYZ(i + 2, b.x, b.y, b.z);
+    }
+  }
+  pos.needsUpdate = true;
+  nonIndexedGeom.computeVertexNormals();
+  return nonIndexedGeom;
+}
+
+function buildCardstockParts(
+  outlinePts: Array<[number, number]>,
+  thickness: number,
+  faceColorFn: (pos: THREE.Vector3) => THREE.Color,
+  edgeColorHex: string,
+  transform?: THREE.Matrix4
+): TaggedPart[] {
+  const ccwPts = ensureCCW2D(outlinePts);
+  const shape = new THREE.Shape();
+  ccwPts.forEach(([x, y], idx) => {
+    if (idx === 0) shape.moveTo(x, y);
+    else shape.lineTo(x, y);
+  });
+  shape.closePath();
+
+  const extruded = new THREE.ExtrudeGeometry(shape, {
+    steps: 1,
+    depth: thickness,
+    bevelEnabled: false
+  });
+  extruded.translate(0, 0, -thickness * 0.5);
+  if (transform) {
+    extruded.applyMatrix4(transform);
+  }
+
+  const detSign = transform && transform.determinant() < 0 ? -1 : 1;
+  const posAttr = extruded.getAttribute('position');
+  const idxAttr = extruded.getIndex();
+  const capPositions: number[] = [];
+  const edgePositions: number[] = [];
+
+  const pushTri = (target: number[], i0: number, i1: number, i2: number) => {
+    const p0 = new THREE.Vector3().fromBufferAttribute(posAttr, i0);
+    const p1 = new THREE.Vector3().fromBufferAttribute(posAttr, detSign < 0 ? i2 : i1);
+    const p2 = new THREE.Vector3().fromBufferAttribute(posAttr, detSign < 0 ? i1 : i2);
+    const area2 = new THREE.Vector3()
+      .subVectors(p1, p0)
+      .cross(new THREE.Vector3().subVectors(p2, p0))
+      .lengthSq();
+    if (area2 < 1e-11) return;
+    target.push(p0.x, p0.y, p0.z, p1.x, p1.y, p1.z, p2.x, p2.y, p2.z);
+  };
+
+  for (const grp of extruded.groups) {
+    const dest = grp.materialIndex === 1 ? edgePositions : capPositions;
+    for (let i = grp.start; i < grp.start + grp.count; i += 3) {
+      const i0 = idxAttr ? idxAttr.getX(i) : i;
+      const i1 = idxAttr ? idxAttr.getX(i + 1) : i + 1;
+      const i2 = idxAttr ? idxAttr.getX(i + 2) : i + 2;
+      pushTri(dest, i0, i1, i2);
+    }
+  }
+  extruded.dispose();
+
+  const parts: TaggedPart[] = [];
+  if (capPositions.length > 0) {
+    const capGeom = new THREE.BufferGeometry();
+    capGeom.setAttribute('position', new THREE.Float32BufferAttribute(capPositions, 3));
+    capGeom.computeVertexNormals();
+    paintGeometry(capGeom, (p) => faceColorFn(p));
+    parts.push({ geom: capGeom, materialIndex: 0 });
+  }
+  if (edgePositions.length > 0) {
+    const edgeCol = new THREE.Color(edgeColorHex);
+    const edgeGeom = new THREE.BufferGeometry();
+    edgeGeom.setAttribute('position', new THREE.Float32BufferAttribute(edgePositions, 3));
+    edgeGeom.computeVertexNormals();
+    paintGeometry(edgeGeom, () => edgeCol);
+    parts.push({ geom: edgeGeom, materialIndex: 1 });
+  }
+  return parts;
+}
+
+interface PrismRingSpec {
+  y: number;
+  rx: number;
+  rz: number;
+  twist?: number;
+  ox?: number;
+  oz?: number;
+}
+
+function buildClosedFacetedPrism(
+  sides: number,
+  rings: PrismRingSpec[],
+  colorFn: (pos: THREE.Vector3) => THREE.Color
+): THREE.BufferGeometry {
+  const ringVerts: THREE.Vector3[][] = [];
+  let sumX = 0;
+  let sumY = 0;
+  let sumZ = 0;
+  let vCount = 0;
+
+  for (const r of rings) {
+    const row: THREE.Vector3[] = [];
+    const tw = r.twist ?? 0;
+    const ox = r.ox ?? 0;
+    const oz = r.oz ?? 0;
+    for (let s = 0; s < sides; s++) {
+      const a = tw + (s / sides) * Math.PI * 2;
+      const v = new THREE.Vector3(ox + Math.cos(a) * r.rx, r.y, oz + Math.sin(a) * r.rz);
+      row.push(v);
+      sumX += v.x;
+      sumY += v.y;
+      sumZ += v.z;
+      vCount++;
+    }
+    ringVerts.push(row);
+  }
+
+  const positions: number[] = [];
+  const pushTriOut = (va: THREE.Vector3, vb: THREE.Vector3, vc: THREE.Vector3, refCenter: THREE.Vector3) => {
+    const ab = new THREE.Vector3().subVectors(vb, va);
+    const ac = new THREE.Vector3().subVectors(vc, va);
+    const cross = new THREE.Vector3().crossVectors(ab, ac);
+    if (cross.lengthSq() < 1e-11) return;
+    const mid = new THREE.Vector3().addVectors(va, vb).add(vc).multiplyScalar(1 / 3).sub(refCenter);
+    if (cross.dot(mid) >= 0) {
+      positions.push(va.x, va.y, va.z, vb.x, vb.y, vb.z, vc.x, vc.y, vc.z);
+    } else {
+      positions.push(va.x, va.y, va.z, vc.x, vc.y, vc.z, vb.x, vb.y, vb.z);
+    }
+  };
+
+  const centroid = new THREE.Vector3(sumX / vCount, sumY / vCount, sumZ / vCount);
+
+  for (let ri = 0; ri < ringVerts.length - 1; ri++) {
+    const low = ringVerts[ri];
+    const high = ringVerts[ri + 1];
+    const bandCenter = new THREE.Vector3(
+      ((rings[ri].ox ?? 0) + (rings[ri + 1].ox ?? 0)) * 0.5,
+      (rings[ri].y + rings[ri + 1].y) * 0.5,
+      ((rings[ri].oz ?? 0) + (rings[ri + 1].oz ?? 0)) * 0.5
+    );
+    for (let s = 0; s < sides; s++) {
+      const sn = (s + 1) % sides;
+      pushTriOut(low[s], low[sn], high[sn], bandCenter);
+      pushTriOut(low[s], high[sn], high[s], bandCenter);
+    }
+  }
+
+  const bot = ringVerts[0];
+  const botRef = new THREE.Vector3(rings[0].ox ?? 0, rings[0].y + 0.05, rings[0].oz ?? 0);
+  for (let s = 1; s < sides - 1; s++) {
+    pushTriOut(bot[0], bot[s + 1], bot[s], botRef);
+  }
+
+  const topIdx = ringVerts.length - 1;
+  const top = ringVerts[topIdx];
+  const topRef = new THREE.Vector3(rings[topIdx].ox ?? 0, rings[topIdx].y - 0.05, rings[topIdx].oz ?? 0);
+  for (let s = 1; s < sides - 1; s++) {
+    pushTriOut(top[0], top[s], top[s + 1], topRef);
+  }
+
+  const geom = new THREE.BufferGeometry();
+  geom.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  ensureOutwardWinding(geom, centroid);
+  paintGeometry(geom, colorFn);
+  return geom;
+}
+
+function buildThresholdParts(spec: PaperFogGateAssetSpec): TaggedPart[] {
+  const colStone = new THREE.Color(spec.palette.thresholdStone);
+  const colShade = new THREE.Color(spec.palette.pillarSlateLight).lerp(colStone, 0.72);
+  const parts: TaggedPart[] = [];
+
+  const slabs: Array<{ x: number; z: number; rx: number; rz: number; yaw: number }> = [
+    { x: -0.56, z: 0.14, rx: 0.30, rz: 0.21, yaw: 0.16 },
+    { x: 0.02, z: -0.18, rx: 0.34, rz: 0.22, yaw: -0.11 },
+    { x: 0.58, z: 0.11, rx: 0.29, rz: 0.20, yaw: 0.24 }
+  ];
+
+  for (const s of slabs) {
+    const pts: Array<[number, number]> = [];
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2;
+      const radMod = i % 2 === 0 ? 1.0 : 0.88;
+      pts.push([Math.cos(a) * s.rx * radMod, Math.sin(a) * s.rz * radMod]);
+    }
+    const m = new THREE.Matrix4()
+      .makeTranslation(s.x, 0.016, s.z)
+      .multiply(new THREE.Matrix4().makeRotationY(s.yaw))
+      .multiply(new THREE.Matrix4().makeRotationX(-Math.PI * 0.5));
+    parts.push(
+      ...buildCardstockParts(
+        pts,
+        0.032,
+        (pos) => (pos.y > 0.02 ? colStone : colShade),
+        spec.palette.cutPaperWhite,
+        m
       )
     );
   }
-
-  const botC = new THREE.Vector3(center.x, baseY, center.z);
-  const topC = new THREE.Vector3(center.x, baseY + height + 0.014, center.z);
-  const midC = new THREE.Vector3(center.x, baseY + height * 0.5, center.z);
-  const down = new THREE.Vector3(0, -1, 0);
-  const up = new THREE.Vector3(0, 1, 0);
-
-  for (let i = 0; i < segs; i++) {
-    const ni = (i + 1) % segs;
-    const wallOut = new THREE.Vector3()
-      .addVectors(ring1[i], ring1[ni])
-      .multiplyScalar(0.5)
-      .sub(midC)
-      .setY(0.22)
-      .normalize();
-    const sun = THREE.MathUtils.clamp(0.5 + 0.45 * wallOut.z + 0.2 * wallOut.x, 0, 1);
-    const sideCol = colDark.clone().lerp(colMid, 0.35 + 0.65 * sun);
-    const topFacetCol = colMid.clone().lerp(colTop, 0.42 + 0.5 * sun);
-
-    builder.addTri(0, botC, ring0[ni], ring0[i], colDark, colDark, colDark, down);
-    builder.addQuad(0, ring0[i], ring0[ni], ring1[ni], ring1[i], sideCol, wallOut);
-    builder.addTri(0, topC, ring1[i], ring1[ni], colTop, topFacetCol, topFacetCol, up);
-  }
+  return parts;
 }
 
-function appendOrigamiMossPad(
-  builder: TwoGroupGeometryBuilder,
-  center: THREE.Vector3,
-  rx: number,
-  rz: number,
-  thickness: number,
-  yawOffset: number,
-  colBright: THREE.Color,
-  colMid: THREE.Color,
-  colDeep: THREE.Color,
-  colCutEdge: THREE.Color
-): void {
-  const segs = 5;
-  const botRing: THREE.Vector3[] = [];
-  const topRing: THREE.Vector3[] = [];
+function buildBoundaryPillarParts(spec: PaperFogGateAssetSpec, side: -1 | 1): TaggedPart[] {
+  const colBase = new THREE.Color(spec.palette.pillarSlate);
+  const colMid = new THREE.Color(spec.palette.pillarSlateLight);
+  const colLight = new THREE.Color(spec.palette.pillarSlateSun);
+  const colSeal = new THREE.Color(spec.palette.windSealGlow);
+  const parts: TaggedPart[] = [];
 
-  for (let i = 0; i < segs; i++) {
-    const a = yawOffset + (i / segs) * Math.PI * 2;
-    const lobe = i % 2 === 0 ? 1.06 : 0.88;
-    const sx = Math.sin(a) * rx * lobe;
-    const cz = Math.cos(a) * rz * lobe;
-    const droop = i % 2 === 0 ? -0.012 : 0.004;
-    botRing.push(new THREE.Vector3(center.x + sx, center.y + droop, center.z + cz));
-    topRing.push(new THREE.Vector3(center.x + sx * 0.96, center.y + thickness + droop, center.z + cz * 0.96));
-  }
-
-  const apex = new THREE.Vector3(center.x, center.y + thickness + 0.036, center.z);
-  const baseC = new THREE.Vector3(center.x, center.y, center.z);
-  const down = new THREE.Vector3(0, -1, 0);
-  const up = new THREE.Vector3(0, 1, 0);
-
-  for (let i = 0; i < segs; i++) {
-    const ni = (i + 1) % segs;
-    const edgeOut = new THREE.Vector3()
-      .addVectors(botRing[i], botRing[ni])
-      .multiplyScalar(0.5)
-      .sub(baseC)
-      .setY(0.08)
-      .normalize();
-    const topCol = i % 2 === 0 ? colBright : colMid;
-
-    builder.addTri(0, baseC, botRing[ni], botRing[i], colDeep, colDeep, colDeep, down);
-    builder.addQuad(0, botRing[i], botRing[ni], topRing[ni], topRing[i], colCutEdge, edgeOut);
-    builder.addTri(0, apex, topRing[i], topRing[ni], colBright, topCol, topCol, up);
-  }
-}
-
-function appendFoldedOrigamiLeaf(
-  builder: TwoGroupGeometryBuilder,
-  pos: THREE.Vector3,
-  length: number,
-  width: number,
-  yawRad: number,
-  pitchRad: number,
-  rollRad: number,
-  colLeafA: THREE.Color,
-  colLeafB: THREE.Color,
-  colEdge: THREE.Color
-): void {
-  const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(pitchRad, yawRad, rollRad, 'YXZ'));
-  const xf = (x: number, y: number, z: number): THREE.Vector3 =>
-    new THREE.Vector3(x, y, z).applyQuaternion(q).add(pos);
-
-  const halfL = length * 0.5;
-  const halfW = width * 0.5;
-  const dihedralY = width * 0.16;
-  const thick = 0.0055;
-
-  const tailTop = xf(0, thick, -halfL);
-  const tipTop = xf(0, thick * 1.1, halfL);
-  const wingLTop = xf(-halfW, dihedralY + thick, -halfL * 0.06);
-  const wingRTop = xf(halfW, dihedralY + thick, -halfL * 0.06);
-
-  const tailBot = xf(0, 0, -halfL);
-  const tipBot = xf(0, 0, halfL);
-  const wingLBot = xf(-halfW, dihedralY, -halfL * 0.06);
-  const wingRBot = xf(halfW, dihedralY, -halfL * 0.06);
-
-  const upDir = new THREE.Vector3(0, 1, 0).applyQuaternion(q);
-  const downDir = upDir.clone().negate();
-  const leftOut = new THREE.Vector3(-1, 0.2, 0).applyQuaternion(q).normalize();
-  const rightOut = new THREE.Vector3(1, 0.2, 0).applyQuaternion(q).normalize();
-
-  // Crisp dihedral V-folded upper facets
-  builder.addTri(0, tailTop, tipTop, wingLTop, colLeafA, colLeafB, colLeafB, upDir);
-  builder.addTri(0, tailTop, wingRTop, tipTop, colLeafB, colLeafA, colLeafA, upDir);
-
-  // Under-leaf faces
-  builder.addTri(0, tailBot, wingLBot, tipBot, colLeafB, colLeafB, colLeafB, downDir);
-  builder.addTri(0, tailBot, tipBot, wingRBot, colLeafB, colLeafB, colLeafB, downDir);
-
-  // Crisp #FAF6EE paper-white cut edges along leaf perimeter
-  builder.addQuad(0, tailTop, wingLTop, wingLBot, tailBot, colEdge, leftOut);
-  builder.addQuad(0, wingLTop, tipTop, tipBot, wingLBot, colEdge, leftOut);
-  builder.addQuad(0, tipTop, wingRTop, wingRBot, tipBot, colEdge, rightOut);
-  builder.addQuad(0, wingRTop, tailTop, tailBot, wingRBot, colEdge, rightOut);
-}
-
-function buildPillarsAndThresholdGeometry(spec: PaperFogGateAssetSpec): THREE.BufferGeometry {
-  const p = spec.palette;
-  const prop = spec.proportions;
-  const minY = Math.max(0.0025, prop.minGroundClearanceY);
-  const builder = new TwoGroupGeometryBuilder();
-
-  const colStoneL = new THREE.Color(p.reefStoneLight);
-  const colStoneM = new THREE.Color(p.reefStoneMid);
-  const colStoneD = new THREE.Color(p.reefStoneDark);
-  const colMossB = new THREE.Color(p.mossBright);
-  const colMossM = new THREE.Color(p.mossMid);
-  const colMossD = new THREE.Color(p.mossDeep);
-  const colEdge = new THREE.Color(p.paperWhiteEdge);
-  const colGold = new THREE.Color(p.leafDryGold);
-  const colBrown = new THREE.Color(p.leafWarmBrown);
-  const colRusset = new THREE.Color(p.leafRusset);
-  const colLeafGreen = new THREE.Color(p.leafMossGreen);
-
-  const px = prop.pillarCenterOffsetX;
-
-  // Left reef boundary stones + double layered origami moss caps
-  appendChiseledReefBlock(
-    builder,
-    new THREE.Vector3(-px, 0, 0.04),
-    0.34,
-    0.38,
-    minY,
-    prop.pillarHeightLeft * 0.88,
-    0.82,
-    0.22,
-    colStoneL,
-    colStoneM,
-    colStoneD
-  );
-  appendChiseledReefBlock(
-    builder,
-    new THREE.Vector3(-px + 0.24, 0, -0.24),
-    0.22,
-    0.24,
-    minY,
-    prop.pillarHeightLeft * 0.46,
-    0.86,
-    0.75,
-    colStoneL,
-    colStoneM,
-    colStoneD
-  );
-  appendOrigamiMossPad(
-    builder,
-    new THREE.Vector3(-px, prop.pillarHeightLeft * 0.88, 0.04),
-    0.31,
-    0.34,
-    0.042,
-    0.22,
-    colMossB,
-    colMossM,
-    colMossD,
-    colEdge
-  );
-  appendOrigamiMossPad(
-    builder,
-    new THREE.Vector3(-px + 0.24, prop.pillarHeightLeft * 0.46, -0.24),
-    0.2,
-    0.22,
-    0.034,
-    0.75,
-    colMossB,
-    colMossM,
-    colMossD,
-    colEdge
-  );
-
-  // Right reef boundary stones + double layered origami moss caps
-  appendChiseledReefBlock(
-    builder,
-    new THREE.Vector3(px, 0, -0.04),
-    0.35,
-    0.36,
-    minY,
-    prop.pillarHeightRight * 0.88,
-    0.82,
-    -0.34,
-    colStoneL,
-    colStoneM,
-    colStoneD
-  );
-  appendChiseledReefBlock(
-    builder,
-    new THREE.Vector3(px - 0.22, 0, 0.26),
-    0.22,
-    0.23,
-    minY,
-    prop.pillarHeightRight * 0.48,
-    0.86,
-    -0.8,
-    colStoneL,
-    colStoneM,
-    colStoneD
-  );
-  appendOrigamiMossPad(
-    builder,
-    new THREE.Vector3(px, prop.pillarHeightRight * 0.88, -0.04),
-    0.32,
-    0.33,
-    0.042,
-    -0.34,
-    colMossB,
-    colMossM,
-    colMossD,
-    colEdge
-  );
-  appendOrigamiMossPad(
-    builder,
-    new THREE.Vector3(px - 0.22, prop.pillarHeightRight * 0.48, 0.26),
-    0.2,
-    0.21,
-    0.034,
-    -0.8,
-    colMossB,
-    colMossM,
-    colMossD,
-    colEdge
-  );
-
-  // Low trail stepping stones framing the path threshold
-  appendChiseledReefBlock(
-    builder,
-    new THREE.Vector3(-0.62, 0, 0.42),
-    0.18,
-    0.13,
-    minY,
-    0.026,
-    0.92,
-    0.15,
-    colStoneL,
-    colStoneM,
-    colStoneD
-  );
-  appendChiseledReefBlock(
-    builder,
-    new THREE.Vector3(0.58, 0, -0.4),
-    0.19,
-    0.14,
-    minY,
-    0.026,
-    0.92,
-    -0.25,
-    colStoneL,
-    colStoneM,
-    colStoneD
-  );
-
-  // Permanent roadside leaf accents nestled against the mossy boundary stones
-  appendFoldedOrigamiLeaf(
-    builder,
-    new THREE.Vector3(-px + 0.34, minY + 0.018, 0.26),
-    0.22,
-    0.13,
-    0.55,
-    0.08,
-    -0.12,
-    colGold,
-    colBrown,
-    colEdge
-  );
-  appendFoldedOrigamiLeaf(
-    builder,
-    new THREE.Vector3(-px + 0.28, minY + 0.032, 0.16),
-    0.19,
-    0.12,
-    1.25,
-    0.14,
-    0.1,
-    colLeafGreen,
-    colMossM,
-    colEdge
-  );
-  appendFoldedOrigamiLeaf(
-    builder,
-    new THREE.Vector3(px - 0.34, minY + 0.018, -0.22),
-    0.22,
-    0.13,
-    -0.65,
-    0.09,
-    0.12,
-    colRusset,
-    colBrown,
-    colEdge
-  );
-  appendFoldedOrigamiLeaf(
-    builder,
-    new THREE.Vector3(px - 0.28, minY + 0.034, -0.1),
-    0.19,
-    0.12,
-    -1.35,
-    0.14,
-    -0.08,
-    colGold,
-    colLeafGreen,
-    colEdge
-  );
-
-  return builder.build();
-}
-
-function buildLeafPileClusterGeometry(
-  spec: PaperFogGateAssetSpec,
-  variant: 0 | 1 | 2
-): THREE.BufferGeometry {
-  const p = spec.palette;
-  const builder = new TwoGroupGeometryBuilder();
-  const colGold = new THREE.Color(p.leafDryGold);
-  const colBrown = new THREE.Color(p.leafWarmBrown);
-  const colRusset = new THREE.Color(p.leafRusset);
-  const colGreen = new THREE.Color(p.leafMossGreen);
-  const colMoss = new THREE.Color(p.mossMid);
-  const colEdge = new THREE.Color(p.paperWhiteEdge);
-
-  const presets: Array<
-    Array<{
-      x: number;
-      y: number;
-      z: number;
-      len: number;
-      wid: number;
-      yaw: number;
-      pitch: number;
-      roll: number;
-      c1: THREE.Color;
-      c2: THREE.Color;
-    }>
-  > = [
+  // 1. Stepped 6-sided stone plinth grounded at y=0, capped below y=0.22m well clear of lowest ribbon y=0.34m
+  const plinthGeom = buildClosedFacetedPrism(
+    6,
     [
-      { x: -0.13, y: 0.018, z: 0.06, len: 0.38, wid: 0.23, yaw: 0.35, pitch: 0.05, roll: -0.08, c1: colBrown, c2: colRusset },
-      { x: 0.12, y: 0.024, z: -0.07, len: 0.36, wid: 0.22, yaw: -0.75, pitch: 0.07, roll: 0.1, c1: colGold, c2: colBrown },
-      { x: -0.02, y: 0.052, z: 0.02, len: 0.33, wid: 0.20, yaw: 1.32, pitch: 0.12, roll: -0.11, c1: colGreen, c2: colMoss },
-      { x: 0.05, y: 0.078, z: 0.06, len: 0.28, wid: 0.17, yaw: -0.15, pitch: 0.15, roll: 0.13, c1: colGold, c2: colRusset }
+      { y: 0.0, rx: 0.29, rz: 0.26, twist: 0.22 * side },
+      { y: 0.20, rx: 0.27, rz: 0.245, twist: 0.22 * side }
     ],
-    [
-      { x: 0.13, y: 0.018, z: -0.05, len: 0.38, wid: 0.23, yaw: -0.42, pitch: 0.05, roll: 0.08, c1: colRusset, c2: colBrown },
-      { x: -0.11, y: 0.024, z: 0.07, len: 0.35, wid: 0.21, yaw: 0.88, pitch: 0.08, roll: -0.1, c1: colGreen, c2: colMoss },
-      { x: 0.03, y: 0.052, z: 0.0, len: 0.33, wid: 0.20, yaw: -1.42, pitch: 0.13, roll: 0.11, c1: colGold, c2: colBrown },
-      { x: -0.04, y: 0.078, z: -0.05, len: 0.28, wid: 0.17, yaw: 0.28, pitch: 0.15, roll: -0.11, c1: colBrown, c2: colGold }
-    ],
-    [
-      { x: -0.11, y: 0.018, z: 0.03, len: 0.36, wid: 0.22, yaw: 0.62, pitch: 0.06, roll: -0.07, c1: colGold, c2: colBrown },
-      { x: 0.12, y: 0.022, z: -0.03, len: 0.34, wid: 0.20, yaw: -0.94, pitch: 0.07, roll: 0.09, c1: colRusset, c2: colBrown },
-      { x: 0.0, y: 0.05, z: 0.02, len: 0.31, wid: 0.19, yaw: 0.1, pitch: 0.13, roll: -0.09, c1: colGreen, c2: colGold }
-    ]
-  ];
+    (pos) => colBase.clone().lerp(colMid, THREE.MathUtils.clamp(pos.y / 0.20, 0, 1))
+  );
+  parts.push({ geom: plinthGeom, materialIndex: 0 });
 
-  for (const lf of presets[variant]) {
-    appendFoldedOrigamiLeaf(
-      builder,
-      new THREE.Vector3(lf.x, lf.y, lf.z),
-      lf.len,
-      lf.wid,
-      lf.yaw,
-      lf.pitch,
-      lf.roll,
-      lf.c1,
-      lf.c2,
-      colEdge
-    );
+  // Crisp #FAF6EE cut-paper plinth collar at y=0.205m (top at y=0.215m << lowest fog ribbon edge y=0.24m)
+  const collarPts: Array<[number, number]> = [];
+  for (let i = 0; i < 6; i++) {
+    const a = 0.22 * side + (i / 6) * Math.PI * 2;
+    collarPts.push([Math.cos(a) * 0.28, Math.sin(a) * 0.255]);
   }
-  return builder.build();
+  const collarMat = new THREE.Matrix4()
+    .makeTranslation(0, 0.205, 0)
+    .multiply(new THREE.Matrix4().makeRotationX(-Math.PI * 0.5));
+  parts.push(
+    ...buildCardstockParts(
+      collarPts,
+      0.02,
+      () => colLight,
+      spec.palette.cutPaperWhite,
+      collarMat
+    )
+  );
+
+  // 2. Faceted origami boundary obelisk shaft (y = 0.21 -> 1.52m)
+  const shaftGeom = buildClosedFacetedPrism(
+    6,
+    [
+      { y: 0.21, rx: 0.255, rz: 0.23, twist: 0.25 * side },
+      { y: 0.88, rx: 0.225, rz: 0.21, twist: 0.34 * side, ox: -0.015 * side },
+      { y: 1.52, rx: 0.27, rz: 0.245, twist: 0.20 * side, ox: 0.01 * side }
+    ],
+    (pos) => {
+      const t = THREE.MathUtils.clamp((pos.y - 0.21) / 1.31, 0, 1);
+      const c = colBase.clone().lerp(colMid, 0.45 + 0.35 * t);
+      if (pos.z > 0.08 || pos.x * -side > 0.1) {
+        c.lerp(colLight, 0.36);
+      }
+      return c;
+    }
+  );
+  parts.push({ geom: shaftGeom, materialIndex: 0 });
+
+  // Mid-shaft origami paper band collar (#FAF6EE cut edge)
+  const bandPts: Array<[number, number]> = [];
+  for (let i = 0; i < 6; i++) {
+    const a = 0.34 * side + (i / 6) * Math.PI * 2;
+    bandPts.push([Math.cos(a) * 0.242 - 0.015 * side, Math.sin(a) * 0.224]);
+  }
+  const bandMat = new THREE.Matrix4()
+    .makeTranslation(0, 0.92, 0)
+    .multiply(new THREE.Matrix4().makeRotationZ(-0.06 * side))
+    .multiply(new THREE.Matrix4().makeRotationX(-Math.PI * 0.5));
+  parts.push(
+    ...buildCardstockParts(
+      bandPts,
+      0.02,
+      () => colLight,
+      spec.palette.cutPaperWhite,
+      bandMat
+    )
+  );
+
+  // 3. Outer flanking dwarf rock buttress shifted strictly outward to |world x| >= 1.72m (center |x| = 1.88m, rx = 0.16m) & z = -0.08m
+  const buttressOx = side * (spec.proportions.sideButtressWorldX - spec.proportions.pillarCenterOffsetX); // side * 0.52m -> world +-1.88m
+  const buttressOz = spec.proportions.sideButtressWorldZ; // -0.08m
+  const buttressGeom = buildClosedFacetedPrism(
+    5,
+    [
+      { y: 0.0, rx: 0.16, rz: 0.19, twist: 0.4 * side, ox: buttressOx, oz: buttressOz },
+      { y: 0.42, rx: 0.145, rz: 0.165, twist: 0.52 * side, ox: buttressOx + side * 0.02, oz: buttressOz },
+      { y: 0.62, rx: 0.11, rz: 0.12, twist: 0.6 * side, ox: buttressOx + side * 0.025, oz: buttressOz }
+    ],
+    (pos) => colBase.clone().lerp(colMid, THREE.MathUtils.clamp(pos.y / 0.62, 0.15, 0.95))
+  );
+  parts.push({ geom: buttressGeom, materialIndex: 0 });
+
+  // 4. Wind-rune origami talisman inlay on inner-front pillar facet (material slot 2 emissive)
+  const sealGeom = new THREE.OctahedronGeometry(0.068, 0);
+  sealGeom.scale(0.55, 1.45, 0.55);
+  sealGeom.rotateY(0.45 * -side);
+  sealGeom.translate(-side * 0.18, 0.94, 0.18);
+  ensureOutwardWinding(sealGeom, new THREE.Vector3(-side * 0.18, 0.94, 0.18));
+  paintGeometry(sealGeom, () => colSeal);
+  parts.push({ geom: sealGeom, materialIndex: 2 });
+
+  return parts;
 }
 
-/**
- * Builds one accordion-pleated wavy feathered paper-fog curtain rooted at its outer stone hinge (x = 0)
- * and extending inward toward the center corridor (spanSign = +1 from left stone, -1 from right stone).
- * Group 0: crisp #FAF6EE opaque die-cut paper wave crest & feathered outer deckle border.
- * Group 1: semi-transparent vellum mist screen (#EEF6F5 / #CFE4E4) with paper-fiber fold relief.
- */
-function buildWavyPaperFogCurtainGeometry(
+function buildMossCapParts(spec: PaperFogGateAssetSpec, side: -1 | 1): TaggedPart[] {
+  const colMossDark = new THREE.Color(spec.palette.mossShadow);
+  const colMoss = new THREE.Color(spec.palette.mossTop);
+  const colMossLight = new THREE.Color(spec.palette.mossHighlight);
+  const colGold = new THREE.Color(spec.palette.blossomGold);
+  const colWhite = new THREE.Color(spec.palette.cutPaperWhite);
+  const parts: TaggedPart[] = [];
+
+  // 1. Scalloped overhanging origami moss skirt with crisp #FAF6EE die-cut border
+  const skirtPts: Array<[number, number]> = [];
+  const lobes = 8;
+  for (let i = 0; i < lobes; i++) {
+    const a = (i / lobes) * Math.PI * 2 + 0.18 * side;
+    const rad = i % 2 === 0 ? 0.34 : 0.275;
+    skirtPts.push([Math.cos(a) * rad, Math.sin(a) * rad * 0.92]);
+  }
+  const skirtMat = new THREE.Matrix4()
+    .makeTranslation(0, 0.03, 0)
+    .multiply(new THREE.Matrix4().makeRotationZ(-0.05 * side))
+    .multiply(new THREE.Matrix4().makeRotationX(-Math.PI * 0.5));
+  parts.push(
+    ...buildCardstockParts(
+      skirtPts,
+      0.038,
+      (pos) => (pos.y > 0.03 ? colMoss : colMossDark),
+      spec.palette.cutPaperWhite,
+      skirtMat
+    )
+  );
+
+  // 2. Second layered upper moss pad with #FAF6EE paper cut edge
+  const upperPadPts: Array<[number, number]> = [];
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2 + 0.45 * side;
+    const rad = i % 2 === 0 ? 0.255 : 0.215;
+    upperPadPts.push([Math.cos(a) * rad, Math.sin(a) * rad * 0.9]);
+  }
+  const upperPadMat = new THREE.Matrix4()
+    .makeTranslation(0.015 * side, 0.09, 0.01)
+    .multiply(new THREE.Matrix4().makeRotationX(-Math.PI * 0.5));
+  parts.push(
+    ...buildCardstockParts(
+      upperPadPts,
+      0.034,
+      () => colMossLight,
+      spec.palette.cutPaperWhite,
+      upperPadMat
+    )
+  );
+
+  // 3. Domed origami moss crown peak
+  const crownGeom = buildClosedFacetedPrism(
+    6,
+    [
+      { y: 0.10, rx: 0.21, rz: 0.19, twist: 0.3 * side, ox: 0.015 * side },
+      { y: 0.23, rx: 0.14, rz: 0.13, twist: 0.5 * side, ox: 0.02 * side },
+      { y: 0.32, rx: 0.055, rz: 0.05, twist: 0.7 * side, ox: 0.02 * side }
+    ],
+    (pos) => colMoss.clone().lerp(colMossLight, THREE.MathUtils.clamp((pos.y - 0.1) / 0.22, 0, 1))
+  );
+  parts.push({ geom: crownGeom, materialIndex: 0 });
+
+  // 4. Outer dwarf buttress moss tuft cap aligned directly atop the shifted buttress (|world x| >= 1.74m, z = -0.08m)
+  const buttressOx = side * (spec.proportions.sideButtressWorldX - spec.proportions.pillarCenterOffsetX + 0.025);
+  const buttressOz = spec.proportions.sideButtressWorldZ;
+  const tuftPts: Array<[number, number]> = [];
+  for (let i = 0; i < 5; i++) {
+    const a = (i / 5) * Math.PI * 2 + 0.2 * side;
+    tuftPts.push([Math.cos(a) * 0.145, Math.sin(a) * 0.145]);
+  }
+  const tuftMat = new THREE.Matrix4()
+    .makeTranslation(buttressOx, -0.88, buttressOz)
+    .multiply(new THREE.Matrix4().makeRotationZ(0.10 * side))
+    .multiply(new THREE.Matrix4().makeRotationX(-Math.PI * 0.5));
+  parts.push(
+    ...buildCardstockParts(
+      tuftPts,
+      0.032,
+      () => colMossLight,
+      spec.palette.cutPaperWhite,
+      tuftMat
+    )
+  );
+
+  // 5. Small cream-white morning moss blossom bud atop crown
+  const blossomGeom = new THREE.OctahedronGeometry(0.052, 0);
+  blossomGeom.scale(1.15, 0.65, 1.15);
+  blossomGeom.translate(0.05 * side, 0.335, 0.05);
+  ensureOutwardWinding(blossomGeom, new THREE.Vector3(0.05 * side, 0.335, 0.05));
+  paintGeometry(blossomGeom, (pos) => (pos.y > 0.345 ? colGold : colWhite));
+  parts.push({ geom: blossomGeom, materialIndex: 0 });
+
+  return parts;
+}
+
+function buildFogRibbonSegmentParts(
   spec: PaperFogGateAssetSpec,
-  spanSign: 1 | -1,
-  spanLen: number,
-  peakHeight: number,
-  wavePhase: number
-): THREE.BufferGeometry {
-  const p = spec.palette;
-  const prop = spec.proportions;
-  const builder = new TwoGroupGeometryBuilder();
+  opts: {
+    side: -1 | 1;
+    layerIdx: number;
+    isTip: boolean;
+    length: number;
+    halfHeight: number;
+    thickness: number;
+    useCreamPrimary: boolean;
+  }
+): TaggedPart[] {
+  const dirX = -opts.side;
+  const L = opts.length;
+  const H = opts.halfHeight;
+  const waveSign = opts.layerIdx % 2 === 0 ? 1 : -1;
 
-  const colIce = new THREE.Color(p.fogIceWhite);
-  const colMist = new THREE.Color(p.fogMistCyan);
-  const colAqua = new THREE.Color(p.fogDeepAqua);
-  const colEdge = new THREE.Color(p.paperWhiteEdge);
+  const colCream = new THREE.Color(spec.palette.fogCream);
+  const colCreamBright = new THREE.Color(spec.palette.fogCreamBright);
+  const colCeladon = new THREE.Color(spec.palette.fogCeladon);
+  const colCeladonDeep = new THREE.Color(spec.palette.fogCeladonDeep);
 
-  const nStations = 5; // 4 accordion wave panels
-  const halfT = Math.max(0.004, prop.paperEdgeThickness * 0.65);
-  const deckleBandH = 0.034;
+  const primary = opts.useCreamPrimary ? colCreamBright : colCeladon;
+  const secondary = opts.useCreamPrimary ? colCream : colCeladonDeep;
+  const accent = opts.useCreamPrimary ? colCeladon : colCreamBright;
 
-  const botF: THREE.Vector3[] = [];
-  const botB: THREE.Vector3[] = [];
-  const midF: THREE.Vector3[] = [];
-  const midB: THREE.Vector3[] = [];
-  const topF: THREE.Vector3[] = [];
-  const topB: THREE.Vector3[] = [];
-
-  for (let i = 0; i < nStations; i++) {
-    const u = i / (nStations - 1);
-    const x = spanSign * u * spanLen;
-    // Accordion fiber fold along Z + gentle organic sweep
-    const pleatZ = (i % 2 === 0 ? 1 : -1) * prop.fogPleatDepth + Math.sin(u * Math.PI + wavePhase) * 0.022;
-
-    // Billowing wave-feathered paper-cut silhouette (higher rounded center crests, gentle tapered ends)
-    const archEnvelope = 0.74 + 0.26 * Math.sin(u * Math.PI * 0.88 + 0.12);
-    const waveRipple = 1.0 + 0.11 * Math.sin(u * Math.PI * 2.1 + wavePhase);
-    const hTop = Math.max(0.28, peakHeight * archEnvelope * waveRipple);
-    const hBot = 0.012 + 0.036 * Math.pow(Math.sin(u * Math.PI), 0.8) + (i % 2 === 0 ? 0.008 : 0.0);
-    const hMid = Math.max(hBot + 0.06, hTop - deckleBandH);
-
-    botF.push(new THREE.Vector3(x, hBot, pleatZ + halfT));
-    botB.push(new THREE.Vector3(x, hBot, pleatZ - halfT));
-    midF.push(new THREE.Vector3(x, hMid, pleatZ + halfT));
-    midB.push(new THREE.Vector3(x, hMid, pleatZ - halfT));
-    topF.push(new THREE.Vector3(x, hTop, pleatZ + halfT * 1.15));
-    topB.push(new THREE.Vector3(x, hTop, pleatZ - halfT * 1.15));
+  let outline: Array<[number, number]>;
+  if (!opts.isTip) {
+    outline = [
+      [0, -H * 0.86],
+      [dirX * L * 0.48, -H * (0.98 + 0.08 * waveSign)],
+      [dirX * L, -H * 0.88],
+      [dirX * L, H * 0.90],
+      [dirX * L * 0.52, H * (1.02 - 0.08 * waveSign)],
+      [0, H * 0.84]
+    ];
+  } else {
+    outline = [
+      [0, -H * 0.88],
+      [dirX * L * 0.52, -H * (0.94 - 0.08 * waveSign)],
+      [dirX * L * 0.98, -H * 0.56],
+      [dirX * L * 0.84, 0.02 * H * waveSign],
+      [dirX * L * 1.0, H * 0.60],
+      [dirX * L * 0.48, H * (1.00 + 0.08 * waveSign)],
+      [0, H * 0.90]
+    ];
   }
 
-  const fwd = new THREE.Vector3(0, 0, 1);
-  const back = new THREE.Vector3(0, 0, -1);
-  const up = new THREE.Vector3(0, 1, 0);
-  const down = new THREE.Vector3(0, -1, 0);
+  return buildCardstockParts(
+    outline,
+    opts.thickness,
+    (pos) => {
+      const u = THREE.MathUtils.clamp(Math.abs(pos.x) / Math.max(L, 0.01), 0, 1);
+      const v = THREE.MathUtils.clamp((pos.y + H) / (2 * H), 0, 1);
+      const base = secondary.clone().lerp(primary, 0.35 + 0.65 * v);
+      return base.lerp(accent, u * 0.26);
+    },
+    spec.palette.cutPaperWhite
+  );
+}
 
-  for (let i = 0; i < nStations - 1; i++) {
-    const pleatShade = i % 2 === 0 ? 0.0 : 0.28;
-    const cLow = colAqua.clone().lerp(colMist, 0.5 - pleatShade * 0.4);
-    const cHigh = colMist.clone().lerp(colIce, 0.82 - pleatShade * 0.35);
-
-    // Group 1: Translucent vellum tracing-paper mist body (front, back & lower feather edge)
-    builder.addGradQuad(1, botF[i], botF[i + 1], midF[i + 1], midF[i], cLow, cHigh, fwd);
-    builder.addGradQuad(1, botB[i + 1], botB[i], midB[i], midB[i + 1], cLow, cHigh, back);
-    builder.addQuad(1, botB[i], botF[i], botF[i + 1], botB[i + 1], cLow, down);
-
-    // Group 0: Crisp opaque #FAF6EE warm paper-white die-cut wave crest border
-    const crestCol = i % 2 === 0 ? colEdge : colEdge.clone().lerp(colIce, 0.25);
-    builder.addQuad(0, midF[i], midF[i + 1], topF[i + 1], topF[i], crestCol, fwd);
-    builder.addQuad(0, midB[i + 1], midB[i], topB[i], topB[i + 1], crestCol, back);
-    builder.addQuad(0, topF[i], topF[i + 1], topB[i + 1], topB[i], colEdge, up);
-  }
-
-  // Start & feathered outer tip paper cut edges (Group 0)
-  const startOut = new THREE.Vector3(-spanSign, 0, 0);
-  const endOut = new THREE.Vector3(spanSign, 0, 0);
-  const last = nStations - 1;
-  builder.addQuad(0, botB[0], topB[0], topF[0], botF[0], colEdge, startOut);
-  builder.addQuad(0, botF[last], topF[last], topB[last], botB[last], colEdge, endOut);
-
-  return builder.build();
+function makeColliderBox(
+  id: string,
+  center: [number, number, number],
+  size: [number, number, number],
+  blocking: boolean
+): FootColliderBox {
+  const hx = size[0] * 0.5;
+  const hy = size[1] * 0.5;
+  const hz = size[2] * 0.5;
+  return {
+    id,
+    shape: 'box',
+    center: [...center],
+    size: [...size],
+    min: [
+      Number((center[0] - hx).toFixed(4)),
+      Number((center[1] - hy).toFixed(4)),
+      Number((center[2] - hz).toFixed(4))
+    ],
+    max: [
+      Number((center[0] + hx).toFixed(4)),
+      Number((center[1] + hy).toFixed(4)),
+      Number((center[2] + hz).toFixed(4))
+    ],
+    blocking
+  };
 }
 
 export class PaperFogGateProp {
   public readonly spec: PaperFogGateAssetSpec;
+  public readonly states = ['dense-blocking', 'wind-parting', 'dispersed-open'] as const;
   public readonly root: THREE.Group;
   public readonly bones: Record<PaperFogGateBoneName, THREE.Bone>;
   public readonly sockets: Record<PaperFogGateSocketName, THREE.Object3D>;
-  public readonly opaquePaperMaterial: THREE.MeshStandardMaterial;
-  public readonly vellumFogMaterial: THREE.MeshStandardMaterial;
+  public readonly surfaceMaterial: THREE.MeshStandardMaterial;
+  public readonly cutEdgeMaterial: THREE.MeshStandardMaterial;
+  public readonly emissiveMaterial: THREE.MeshStandardMaterial;
 
-  private readonly restBonePositions: Record<PaperFogGateBoneName, THREE.Vector3>;
-  private readonly uniforms: FogShaderUniforms;
-  private readonly ownedGeometries: THREE.BufferGeometry[] = [];
+  public skinnedMesh!: THREE.SkinnedMesh;
+  public skeleton!: THREE.Skeleton;
 
-  private fogState: PaperFogGateStateName = 'dense';
-  private dispersion = 0;
-  private elapsedSec = 0;
+  private readonly uniforms: SurfaceUniforms;
+  private readonly boneList: THREE.Bone[] = [];
+  private readonly boneIndexMap = new Map<THREE.Bone, number>();
+  private readonly fogRibbons: FogRibbonRigEntry[] = [];
+  private readonly skinBuckets: [
+    { pos: number[]; norm: number[]; col: number[]; si: number[]; sw: number[] },
+    { pos: number[]; norm: number[]; col: number[]; si: number[]; sw: number[] },
+    { pos: number[]; norm: number[]; col: number[]; si: number[]; sw: number[] }
+  ] = [
+    { pos: [], norm: [], col: [], si: [], sw: [] },
+    { pos: [], norm: [], col: [], si: [], sw: [] },
+    { pos: [], norm: [], col: [], si: [], sw: [] }
+  ];
 
-  constructor(customSpec?: DeepPartial<PaperFogGateAssetSpec>) {
-    this.spec = resolvePaperFogGateSpec(customSpec);
+  private currentState: PaperFogGateState = 'dense-blocking';
+  private transitionProgress = 0;
+  private animTimeSec = 0;
+  private totalTriangles = 0;
+  private activeMaterialSlots = 3;
+
+  constructor(customSpec?: Partial<PaperFogGateAssetSpec>) {
+    this.spec = customSpec
+      ? ({
+          ...DEFAULT_SPEC,
+          ...customSpec,
+          palette: { ...DEFAULT_SPEC.palette, ...(customSpec.palette ?? {}) },
+          proportions: { ...DEFAULT_SPEC.proportions, ...(customSpec.proportions ?? {}) }
+        } as PaperFogGateAssetSpec)
+      : DEFAULT_SPEC;
 
     this.root = new THREE.Group();
     this.root.name = this.spec.id;
 
     this.uniforms = {
-      uWindShimmer: { value: 0 },
-      uShimmerColor: { value: new THREE.Color(this.spec.palette.windShimmer) }
+      uTelegraph: { value: 0 },
+      uHitFlash: { value: 0 },
+      uTelegraphColor: { value: new THREE.Color(this.spec.palette.telegraphRim) },
+      uHitFlashColor: { value: new THREE.Color(this.spec.palette.hitFlashTint) }
     };
 
-    this.opaquePaperMaterial = createFogGateMaterial(this.uniforms, {
-      cacheKey: 'morning-moss-paper-fog-opaque-v1',
-      transparent: false,
-      opacity: 1.0,
-      roughness: 0.89,
-      emissiveHex: 0x241f1a,
-      emissiveIntensity: 0.16
+    this.surfaceMaterial = createPaperMaterial(this.uniforms, {
+      flatShading: true,
+      roughness: 0.86
     });
-    this.opaquePaperMaterial.name = 'paper_fog_gate_opaque';
+    this.surfaceMaterial.name = `${this.spec.id}_surface`;
 
-    this.vellumFogMaterial = createFogGateMaterial(this.uniforms, {
-      cacheKey: 'morning-moss-paper-fog-vellum-v1',
-      transparent: true,
-      opacity: this.spec.proportions.fogBaseOpacity,
-      roughness: 0.82,
-      emissiveHex: 0x9ec4c4,
-      emissiveIntensity: 0.34
+    this.cutEdgeMaterial = createPaperMaterial(this.uniforms, {
+      flatShading: true,
+      roughness: 0.92,
+      emissiveHex: this.spec.palette.cutPaperWhite,
+      emissiveIntensity: 0.14
     });
-    this.vellumFogMaterial.name = 'paper_fog_gate_vellum';
+    this.cutEdgeMaterial.name = `${this.spec.id}_cut_edge`;
+
+    this.emissiveMaterial = createPaperMaterial(this.uniforms, {
+      flatShading: true,
+      roughness: 0.58,
+      emissiveHex: this.spec.palette.windSealGlow,
+      emissiveIntensity: this.spec.states['dense-blocking'].emissiveIntensity
+    });
+    this.emissiveMaterial.name = `${this.spec.id}_emissive`;
 
     const boneMap = {} as Record<PaperFogGateBoneName, THREE.Bone>;
-    const restMap = {} as Record<PaperFogGateBoneName, THREE.Vector3>;
-
     for (const bDef of this.spec.bones) {
-      const bName = bDef.name as PaperFogGateBoneName;
       const bone = new THREE.Bone();
-      bone.name = bName;
+      bone.name = bDef.name;
       bone.position.set(bDef.position[0], bDef.position[1], bDef.position[2]);
-      restMap[bName] = bone.position.clone();
-      boneMap[bName] = bone;
-
+      this.boneIndexMap.set(bone, this.boneList.length);
+      this.boneList.push(bone);
+      boneMap[bDef.name] = bone;
       if (bDef.parent) {
-        boneMap[bDef.parent as PaperFogGateBoneName].add(bone);
+        boneMap[bDef.parent].add(bone);
       } else {
         this.root.add(bone);
       }
     }
     this.bones = boneMap;
-    this.restBonePositions = restMap;
 
     const socketMap = {} as Record<PaperFogGateSocketName, THREE.Object3D>;
     for (const [sKey, sDef] of Object.entries(this.spec.sockets)) {
@@ -1000,293 +879,451 @@ export class PaperFogGateProp {
     }
     this.sockets = socketMap;
 
-    this.assembleParts();
-    this.setFogState('dense');
+    this.registerFogRibbonChains();
+    this.root.updateMatrixWorld(true);
+    this.assemblePapercraftGeometry();
+    this.finalizeSkinnedMesh();
+    this.setState('dense-blocking');
   }
 
-  private trackGeometry<T extends THREE.BufferGeometry>(geom: T): T {
-    this.ownedGeometries.push(geom);
-    return geom;
-  }
-
-  private assembleParts(): void {
-    const prop = this.spec.proportions;
-    const twoMats = [this.opaquePaperMaterial, this.vellumFogMaterial];
-
-    // 1. Merged mossy reef boundary pillars + threshold stones + roadside leaf banks (1 group)
-    const pillarsGeom = this.trackGeometry(
-      mergeTwoGroupGeometries([{ geom: buildPillarsAndThresholdGeometry(this.spec) }])
-    );
-    const pillarsMesh = new THREE.Mesh(pillarsGeom, this.opaquePaperMaterial);
-    pillarsMesh.name = 'part_moss_pillars_and_banks';
-    pillarsMesh.castShadow = true;
-    pillarsMesh.receiveShadow = true;
-    this.bones.root_ground.add(pillarsMesh);
-
-    // 2-5. Four staggered overlapping wavy feathered paper-fog screens (2 groups each)
-    const curtainSpecs: Array<{
-      bone: PaperFogGateBoneName;
-      name: string;
-      sign: 1 | -1;
-      spanScale: number;
-      heightIdx: 0 | 1 | 2 | 3;
-      phase: number;
+  private registerFogRibbonChains(): void {
+    const layers: Array<{
+      idx: number;
+      lRoot: PaperFogGateBoneName;
+      lTip: PaperFogGateBoneName;
+      rRoot: PaperFogGateBoneName;
+      rTip: PaperFogGateBoneName;
     }> = [
-      { bone: 'fog_front_l', name: 'part_fog_curtain_front_l', sign: 1, spanScale: 0.96, heightIdx: 0, phase: 0.2 },
-      { bone: 'fog_front_r', name: 'part_fog_curtain_front_r', sign: -1, spanScale: 0.98, heightIdx: 1, phase: 1.4 },
-      { bone: 'fog_mid_l', name: 'part_fog_curtain_mid_l', sign: 1, spanScale: 1.03, heightIdx: 2, phase: 2.5 },
-      { bone: 'fog_back_r', name: 'part_fog_curtain_back_r', sign: -1, spanScale: 1.01, heightIdx: 3, phase: 3.7 }
+      { idx: 0, lRoot: 'fog_l1_root', lTip: 'fog_l1_tip', rRoot: 'fog_r1_root', rTip: 'fog_r1_tip' },
+      { idx: 1, lRoot: 'fog_l2_root', lTip: 'fog_l2_tip', rRoot: 'fog_r2_root', rTip: 'fog_r2_tip' },
+      { idx: 2, lRoot: 'fog_l3_root', lTip: 'fog_l3_tip', rRoot: 'fog_r3_root', rTip: 'fog_r3_tip' },
+      { idx: 3, lRoot: 'fog_l4_root', lTip: 'fog_l4_tip', rRoot: 'fog_r4_root', rTip: 'fog_r4_tip' },
+      { idx: 4, lRoot: 'fog_l5_root', lTip: 'fog_l5_tip', rRoot: 'fog_r5_root', rTip: 'fog_r5_tip' }
     ];
 
-    for (let idx = 0; idx < curtainSpecs.length; idx++) {
-      const cs = curtainSpecs[idx];
-      const geom = this.trackGeometry(
-        buildWavyPaperFogCurtainGeometry(
-          this.spec,
-          cs.sign,
-          prop.fogSpanLength * cs.spanScale,
-          prop.fogLayerHeights[cs.heightIdx],
-          cs.phase
-        )
+    for (const l of layers) {
+      this.fogRibbons.push({
+        layerIndex: l.idx,
+        side: -1,
+        curlSignZ: 1,
+        phaseOffset: l.idx * 0.92,
+        rootBone: this.bones[l.lRoot],
+        tipBone: this.bones[l.lTip]
+      });
+      this.fogRibbons.push({
+        layerIndex: l.idx,
+        side: 1,
+        curlSignZ: 1,
+        phaseOffset: l.idx * 0.92 + 0.55,
+        rootBone: this.bones[l.rRoot],
+        tipBone: this.bones[l.rTip]
+      });
+    }
+  }
+
+  private pushSkinnedGeometry(bone: THREE.Bone, geom: THREE.BufferGeometry, matSlot: 0 | 1 | 2): void {
+    const g = geom.index ? geom.toNonIndexed() : geom;
+    if (!g.getAttribute('normal')) g.computeVertexNormals();
+    const pos = g.getAttribute('position');
+    const norm = g.getAttribute('normal');
+    const col = g.getAttribute('color');
+    const boneIdx = this.boneIndexMap.get(bone) ?? 0;
+    const worldMat = bone.matrixWorld;
+    const det = worldMat.determinant();
+    const normalMat = new THREE.Matrix3().getNormalMatrix(worldMat);
+    const bucket = this.skinBuckets[matSlot];
+
+    const v0 = new THREE.Vector3();
+    const v1 = new THREE.Vector3();
+    const v2 = new THREE.Vector3();
+    const n0 = new THREE.Vector3();
+    const n1 = new THREE.Vector3();
+    const n2 = new THREE.Vector3();
+    const ab = new THREE.Vector3();
+    const ac = new THREE.Vector3();
+    const faceN = new THREE.Vector3();
+
+    for (let i = 0; i < pos.count; i += 3) {
+      const i1 = det < 0 ? i + 2 : i + 1;
+      const i2 = det < 0 ? i + 1 : i + 2;
+
+      v0.fromBufferAttribute(pos, i).applyMatrix4(worldMat);
+      v1.fromBufferAttribute(pos, i1).applyMatrix4(worldMat);
+      v2.fromBufferAttribute(pos, i2).applyMatrix4(worldMat);
+
+      ab.subVectors(v1, v0);
+      ac.subVectors(v2, v0);
+      faceN.crossVectors(ab, ac);
+      if (faceN.lengthSq() < 1e-12) continue;
+      faceN.normalize();
+
+      n0.fromBufferAttribute(norm, i).applyMatrix3(normalMat).normalize();
+      n1.fromBufferAttribute(norm, i1).applyMatrix3(normalMat).normalize();
+      n2.fromBufferAttribute(norm, i2).applyMatrix3(normalMat).normalize();
+
+      const avgDot = (n0.dot(faceN) + n1.dot(faceN) + n2.dot(faceN)) / 3;
+      const flip = avgDot < 0;
+      const triIndices = flip ? [i, i2, i1] : [i, i1, i2];
+      const triPositions = flip ? [v0, v2, v1] : [v0, v1, v2];
+      const geometricN = flip ? faceN.clone().negate() : faceN;
+
+      for (let k = 0; k < 3; k++) {
+        const srcIdx = triIndices[k];
+        const pv = triPositions[k];
+        bucket.pos.push(pv.x, pv.y, pv.z);
+        bucket.norm.push(geometricN.x, geometricN.y, geometricN.z);
+        if (col) {
+          bucket.col.push(col.getX(srcIdx), col.getY(srcIdx), col.getZ(srcIdx));
+        } else {
+          bucket.col.push(1, 1, 1);
+        }
+        bucket.si.push(boneIdx, 0, 0, 0);
+        bucket.sw.push(1, 0, 0, 0);
+      }
+    }
+
+    if (g !== geom) g.dispose();
+    geom.dispose();
+  }
+
+  private attachParts(bone: THREE.Bone, parts: TaggedPart[]): void {
+    for (const part of parts) {
+      this.pushSkinnedGeometry(bone, part.geom, part.materialIndex);
+    }
+  }
+
+  private assemblePapercraftGeometry(): void {
+    this.attachParts(this.bones.threshold_base, buildThresholdParts(this.spec));
+
+    this.attachParts(this.bones.pillar_l, buildBoundaryPillarParts(this.spec, -1));
+    this.attachParts(this.bones.moss_cap_l, buildMossCapParts(this.spec, -1));
+
+    this.attachParts(this.bones.pillar_r, buildBoundaryPillarParts(this.spec, 1));
+    this.attachParts(this.bones.moss_cap_r, buildMossCapParts(this.spec, 1));
+
+    // 5 interleaved undulating deckle-edged fog ribbons spaced across y = 0.34..1.40m (well above plinth collar y=0.215m)
+    const halfHeights = [0.105, 0.118, 0.126, 0.118, 0.112];
+    const creamPrimaryByLayer = [false, true, true, false, true];
+
+    for (const entry of this.fogRibbons) {
+      const hh = halfHeights[entry.layerIndex];
+      const useCream =
+        entry.layerIndex === 2
+          ? entry.side === -1
+          : creamPrimaryByLayer[entry.layerIndex];
+
+      this.attachParts(
+        entry.rootBone,
+        buildFogRibbonSegmentParts(this.spec, {
+          side: entry.side,
+          layerIdx: entry.layerIndex,
+          isTip: false,
+          length: this.spec.proportions.ribbonRootLength,
+          halfHeight: hh,
+          thickness: this.spec.proportions.ribbonThickness,
+          useCreamPrimary: useCream
+        })
       );
-      const mesh = new THREE.Mesh(geom, twoMats);
-      mesh.name = cs.name;
-      mesh.renderOrder = 2 + idx;
-      mesh.castShadow = false;
-      mesh.receiveShadow = true;
-      this.bones[cs.bone].add(mesh);
-    }
 
-    // 6-8. Three wind-swept layered origami leaf piles on leaf_pile_l / r / c (1 group each)
-    const leafConfigs: Array<{ bone: PaperFogGateBoneName; name: string; variant: 0 | 1 | 2 }> = [
-      { bone: 'leaf_pile_l', name: 'part_leaf_pile_l', variant: 0 },
-      { bone: 'leaf_pile_r', name: 'part_leaf_pile_r', variant: 1 },
-      { bone: 'leaf_pile_c', name: 'part_leaf_pile_c', variant: 2 }
-    ];
-
-    for (const lc of leafConfigs) {
-      const geom = this.trackGeometry(buildLeafPileClusterGeometry(this.spec, lc.variant));
-      const mesh = new THREE.Mesh(geom, this.opaquePaperMaterial);
-      mesh.name = lc.name;
-      mesh.castShadow = true;
-      mesh.receiveShadow = true;
-      this.bones[lc.bone].add(mesh);
+      this.attachParts(
+        entry.tipBone,
+        buildFogRibbonSegmentParts(this.spec, {
+          side: entry.side,
+          layerIdx: entry.layerIndex,
+          isTip: true,
+          length: this.spec.proportions.ribbonTipLength,
+          halfHeight: hh * 0.94,
+          thickness: this.spec.proportions.ribbonThickness * 0.92,
+          useCreamPrimary: useCream
+        })
+      );
     }
   }
 
-  public setFogState(state: PaperFogGateStateName): void {
-    this.fogState = state;
-    this.dispersion = THREE.MathUtils.clamp(this.spec.states[state].dispersion, 0, 1);
-    this.applyPose();
-  }
+  private finalizeSkinnedMesh(): void {
+    const allPos: number[] = [];
+    const allNorm: number[] = [];
+    const allCol: number[] = [];
+    const allSi: number[] = [];
+    const allSw: number[] = [];
 
-  public getFogState(): PaperFogGateStateName {
-    return this.fogState;
-  }
+    const geom = new THREE.BufferGeometry();
+    geom.clearGroups();
+    let vertOffset = 0;
+    let nonEmptyGroups = 0;
 
-  public setDispersion(amount: number): void {
-    this.dispersion = THREE.MathUtils.clamp(Number.isFinite(amount) ? amount : 0, 0, 1);
-    if (this.dispersion < 0.22) {
-      this.fogState = 'dense';
-    } else if (this.dispersion < this.spec.proportions.passableDispersionThreshold) {
-      this.fogState = 'thinning';
-    } else {
-      this.fogState = 'dispersed';
+    for (let slot = 0; slot < 3; slot++) {
+      const b = this.skinBuckets[slot];
+      const count = b.pos.length / 3;
+      if (count > 0) {
+        nonEmptyGroups++;
+        for (let i = 0; i < b.pos.length; i++) {
+          allPos.push(b.pos[i]);
+          allNorm.push(b.norm[i]);
+          allCol.push(b.col[i]);
+        }
+        for (let i = 0; i < b.si.length; i++) {
+          allSi.push(b.si[i]);
+          allSw.push(b.sw[i]);
+        }
+        geom.addGroup(vertOffset, count, slot);
+        vertOffset += count;
+      }
+      b.pos.length = 0;
+      b.norm.length = 0;
+      b.col.length = 0;
+      b.si.length = 0;
+      b.sw.length = 0;
     }
-    this.applyPose();
-  }
 
-  public getDispersion(): number {
-    return this.dispersion;
-  }
+    this.totalTriangles = Math.round(vertOffset / 3);
+    this.activeMaterialSlots = nonEmptyGroups;
 
-  public update(dtSec: number): void {
-    if (Number.isFinite(dtSec) && dtSec > 0) {
-      this.elapsedSec += dtSec;
-    }
-    this.applyPose();
+    geom.setAttribute('position', new THREE.Float32BufferAttribute(allPos, 3));
+    geom.setAttribute('normal', new THREE.Float32BufferAttribute(allNorm, 3));
+    geom.setAttribute('color', new THREE.Float32BufferAttribute(allCol, 3));
+    geom.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(allSi, 4));
+    geom.setAttribute('skinWeight', new THREE.Float32BufferAttribute(allSw, 4));
+    geom.computeBoundingSphere();
+
+    this.skeleton = new THREE.Skeleton(this.boneList);
+    this.skinnedMesh = new THREE.SkinnedMesh(geom, [
+      this.surfaceMaterial,
+      this.cutEdgeMaterial,
+      this.emissiveMaterial
+    ]);
+    this.skinnedMesh.name = `${this.spec.id}_skinned_mesh`;
+    this.skinnedMesh.castShadow = true;
+    this.skinnedMesh.receiveShadow = true;
+    this.skinnedMesh.frustumCulled = false;
+
+    this.root.add(this.skinnedMesh);
+    this.root.updateMatrixWorld(true);
+    this.skinnedMesh.bind(this.skeleton, new THREE.Matrix4());
   }
 
   private applyPose(): void {
-    const b = this.bones;
-    const rest = this.restBonePositions;
-    const prop = this.spec.proportions;
-    const d = this.dispersion;
-    const ease = d * d * (3 - 2 * d);
-    const midWindGust = Math.sin(d * Math.PI);
+    this.bones.root_ground.position.set(0, 0, 0);
+    this.bones.root_ground.rotation.set(0, 0, 0);
 
-    const stCfg = this.spec.states[this.fogState];
-    const phase = this.elapsedSec * stCfg.swayHz * Math.PI * 2;
-    const sway = stCfg.swayAmpRad;
+    const p = THREE.MathUtils.clamp(this.transitionProgress, 0, 1);
+    const openCfg = this.spec.states['dispersed-open'];
 
-    // Update vellum tracing-paper mist opacity & wind shimmer feedback smoothly
-    this.vellumFogMaterial.opacity = THREE.MathUtils.lerp(
-      prop.fogBaseOpacity,
-      prop.fogDispersedOpacity,
-      ease
+    const smoothP = p * p * (3 - 2 * p);
+    const windTurbulence = Math.sin(p * Math.PI);
+
+    const baseGlow = THREE.MathUtils.lerp(
+      this.spec.states['dense-blocking'].emissiveIntensity,
+      openCfg.emissiveIntensity,
+      smoothP
     );
-    this.uniforms.uWindShimmer.value = midWindGust * 0.85;
+    this.emissiveMaterial.emissiveIntensity =
+      baseGlow + windTurbulence * 0.22 + 0.04 * Math.sin(this.animTimeSec * 2.1);
 
-    // Counter-phase idle drift + outward wind-parting curl on all 4 staggered mist curtains:
-    // Left-hinged curtains swing & furl outward-left; right-hinged curtains swing & furl outward-right.
-    const curlX = THREE.MathUtils.lerp(1.0, 0.24, ease);
-    const curlY = THREE.MathUtils.lerp(1.0, 0.62, ease);
+    const mossBreath = Math.sin(this.animTimeSec * 1.4) * (0.008 + 0.016 * windTurbulence);
+    this.bones.moss_cap_l.rotation.set(0, 0, mossBreath);
+    this.bones.moss_cap_r.rotation.set(0, 0, -mossBreath);
 
-    b.fog_front_l.position.set(
-      rest.fog_front_l.x - 0.08 * ease + Math.sin(phase) * 0.018 * (1 - ease * 0.6),
-      rest.fog_front_l.y + 0.014 * midWindGust,
-      rest.fog_front_l.z + 0.12 * ease
-    );
-    b.fog_front_l.rotation.set(0, -1.08 * ease + Math.sin(phase) * sway, 0.05 * midWindGust);
-    b.fog_front_l.scale.set(curlX, curlY, 1 + 0.25 * ease);
+    const waveHz = THREE.MathUtils.lerp(0.45, 0.52, smoothP) + windTurbulence * 0.85;
+    const waveYawAmp =
+      THREE.MathUtils.lerp(
+        this.spec.states['dense-blocking'].waveYawAmpRad,
+        openCfg.waveYawAmpRad,
+        smoothP
+      ) +
+      windTurbulence * 0.09;
+    const waveRollAmp =
+      THREE.MathUtils.lerp(
+        this.spec.states['dense-blocking'].waveRollAmpRad,
+        openCfg.waveRollAmpRad,
+        smoothP
+      ) +
+      windTurbulence * 0.04;
 
-    b.fog_front_r.position.set(
-      rest.fog_front_r.x + 0.08 * ease - Math.sin(phase + 0.8) * 0.018 * (1 - ease * 0.6),
-      rest.fog_front_r.y + 0.018 * midWindGust,
-      rest.fog_front_r.z + 0.08 * ease
-    );
-    b.fog_front_r.rotation.set(0, 1.05 * ease - Math.sin(phase + 0.8) * sway, -0.05 * midWindGust);
-    b.fog_front_r.scale.set(curlX, curlY * 0.96, 1 + 0.25 * ease);
+    for (const r of this.fogRibbons) {
+      const distFromHeart = Math.abs(r.layerIndex - 2) * 0.055;
+      const layerP = THREE.MathUtils.clamp(
+        (smoothP - distFromHeart * 0.5) / (1 - distFromHeart * 0.5),
+        0,
+        1
+      );
 
-    b.fog_mid_l.position.set(
-      rest.fog_mid_l.x - 0.1 * ease - Math.cos(phase + 0.4) * 0.02 * (1 - ease * 0.6),
-      rest.fog_mid_l.y + 0.022 * midWindGust,
-      rest.fog_mid_l.z - 0.06 * ease
-    );
-    b.fog_mid_l.rotation.set(0, 1.02 * ease + Math.cos(phase + 0.4) * sway, 0.04 * midWindGust);
-    b.fog_mid_l.scale.set(curlX * 0.94, curlY, 1 + 0.22 * ease);
+      const yawDir = r.side * r.curlSignZ;
+      const phase = this.animTimeSec * waveHz * Math.PI * 2 + r.phaseOffset;
 
-    b.fog_back_r.position.set(
-      rest.fog_back_r.x + 0.1 * ease + Math.cos(phase + 1.3) * 0.02 * (1 - ease * 0.6),
-      rest.fog_back_r.y + 0.016 * midWindGust,
-      rest.fog_back_r.z - 0.1 * ease
-    );
-    b.fog_back_r.rotation.set(0, -1.06 * ease - Math.cos(phase + 1.3) * sway, -0.04 * midWindGust);
-    b.fog_back_r.scale.set(curlX * 0.95, curlY * 0.98, 1 + 0.22 * ease);
+      const waveRootYaw = Math.sin(phase) * waveYawAmp;
+      const waveTipYaw = Math.sin(phase - 0.95) * waveYawAmp * 1.3;
+      const waveRoll = Math.cos(phase * 0.85) * waveRollAmp * -r.side;
 
-    // Wind-swept leaf piles slide outward to the mossy roadside stones as fog disperses, keeping worldY >= 0.003m
-    const leafHopY = midWindGust * 0.036;
-    b.leaf_pile_l.position.set(
-      THREE.MathUtils.lerp(rest.leaf_pile_l.x, -0.84, ease),
-      rest.leaf_pile_l.y + leafHopY,
-      THREE.MathUtils.lerp(rest.leaf_pile_l.z, 0.34, ease)
-    );
-    b.leaf_pile_l.rotation.set(0, 0.72 * ease + Math.sin(phase) * 0.03 * midWindGust, 0.08 * midWindGust);
+      const rootCurl = yawDir * openCfg.rootCurlYawRad * layerP;
+      const tipCurl = yawDir * openCfg.tipCurlYawRad * Math.pow(layerP, 0.92);
 
-    b.leaf_pile_r.position.set(
-      THREE.MathUtils.lerp(rest.leaf_pile_r.x, 0.84, ease),
-      rest.leaf_pile_r.y + leafHopY * 0.9,
-      THREE.MathUtils.lerp(rest.leaf_pile_r.z, -0.28, ease)
-    );
-    b.leaf_pile_r.rotation.set(0, -0.78 * ease - Math.cos(phase) * 0.03 * midWindGust, -0.08 * midWindGust);
+      const windLiftZ = -r.side * windTurbulence * (0.07 + (r.layerIndex - 2) * 0.022);
 
-    b.leaf_pile_c.position.set(
-      THREE.MathUtils.lerp(rest.leaf_pile_c.x, 0.82, ease),
-      rest.leaf_pile_c.y + leafHopY * 1.15,
-      THREE.MathUtils.lerp(rest.leaf_pile_c.z, 0.38, ease)
-    );
-    b.leaf_pile_c.rotation.set(0, -1.15 * ease + Math.sin(phase * 1.5) * 0.04 * midWindGust, -0.1 * midWindGust);
+      r.rootBone.rotation.set(
+        Math.sin(phase * 0.7) * 0.018 * r.curlSignZ,
+        rootCurl + waveRootYaw,
+        windLiftZ + waveRoll * 0.6
+      );
 
-    b.wind_center.position.set(0, rest.wind_center.y + 0.08 * ease, 0);
+      const tightenRoot = THREE.MathUtils.lerp(1.0, openCfg.scrollTightenScaleX, layerP);
+      r.rootBone.scale.set(tightenRoot, 1.0, 1.0);
+
+      r.tipBone.rotation.set(
+        Math.cos(phase * 0.9) * 0.022 * r.curlSignZ,
+        tipCurl + waveTipYaw,
+        waveRoll
+      );
+      const tightenTip = THREE.MathUtils.lerp(1.0, openCfg.tipTightenScaleX, layerP);
+      r.tipBone.scale.set(tightenTip, 1.0, 1.0);
+    }
+
+    this.root.updateMatrixWorld(true);
   }
 
-  public getSocketWorldPosition(socket: PaperFogGateSocketName, target = new THREE.Vector3()): THREE.Vector3 {
-    this.root.updateWorldMatrix(true, true);
-    return this.sockets[socket].getWorldPosition(target);
+  public setState(state: PaperFogGateState): void {
+    this.currentState = state;
+    if (state === 'dense-blocking') {
+      this.transitionProgress = 0;
+    } else if (state === 'wind-parting') {
+      this.transitionProgress = this.spec.states['wind-parting'].progress;
+    } else {
+      this.transitionProgress = 1;
+    }
+    this.applyPose();
   }
 
-  /**
-   * Read-only navigation & blocker descriptor for the external world/physics controller.
-   * Contains zero internal wind-slash hit detection or combat side effects.
-   */
-  public getNavigationProxy(): FogGateNavigationProxy {
-    const prop = this.spec.proportions;
-    const passable = this.dispersion >= prop.passableDispersionThreshold;
-    const halfClear = prop.corridorClearWidth * 0.5;
-    const px = prop.pillarCenterOffsetX;
+  public getState(): PaperFogGateState {
+    return this.currentState;
+  }
 
+  public setTransitionProgress(progress: number): void {
+    const clamped = THREE.MathUtils.clamp(Number.isFinite(progress) ? progress : 0, 0, 1);
+    this.transitionProgress = clamped;
+    if (clamped <= 0.12) {
+      this.currentState = 'dense-blocking';
+    } else if (clamped >= 0.85) {
+      this.currentState = 'dispersed-open';
+    } else {
+      this.currentState = 'wind-parting';
+    }
+    this.applyPose();
+  }
+
+  public getTransitionProgress(): number {
+    return this.transitionProgress;
+  }
+
+  public sampleAnimation(timeSec: number): void {
+    this.animTimeSec = Number.isFinite(timeSec) ? timeSec : 0;
+    this.applyPose();
+  }
+
+  public update(_dtSec: number, timeSec: number): void {
+    this.sampleAnimation(timeSec);
+  }
+
+  public getNavigationProxy(): PaperFogGateNavigationProxy {
+    const passable = this.currentState === 'dispersed-open' && this.transitionProgress >= 0.85;
+    const nav = this.spec.navigation;
+
+    const footColliders: FootColliderBox[] = [
+      makeColliderBox(
+        nav.pillarColliderLeft.id,
+        nav.pillarColliderLeft.center,
+        nav.pillarColliderLeft.size,
+        true
+      ),
+      makeColliderBox(
+        nav.pillarColliderRight.id,
+        nav.pillarColliderRight.center,
+        nav.pillarColliderRight.size,
+        true
+      )
+    ];
+
+    if (!passable) {
+      footColliders.push(
+        makeColliderBox(
+          nav.fogBarrierCollider.id,
+          nav.fogBarrierCollider.center,
+          nav.fogBarrierCollider.size,
+          true
+        )
+      );
+    }
+
+    const hw = nav.corridorClearWidth * 0.5;
+    const hl = nav.corridorLength * 0.5;
     return {
-      state: this.fogState,
-      dispersion: this.dispersion,
+      state: this.currentState,
       passable,
-      centralBarrierActive: !passable,
-      corridorWidth: prop.corridorClearWidth,
-      corridorEffectiveClearWidth: passable
-        ? prop.corridorClearWidth
-        : Number((prop.corridorClearWidth * this.dispersion * 0.45).toFixed(3)),
-      corridor: {
-        entry: [...this.spec.sockets.pathEntry.offset],
-        exit: [...this.spec.sockets.pathExit.offset],
-        width: prop.corridorClearWidth
-      },
-      blockers: [
-        {
-          id: 'pillar_left',
-          active: true,
-          min: [-(px + 0.36), 0.0, -0.44],
-          max: [-halfClear, prop.pillarHeightLeft + 0.08, 0.44]
-        },
-        {
-          id: 'pillar_right',
-          active: true,
-          min: [halfClear, 0.0, -0.44],
-          max: [px + 0.36, prop.pillarHeightRight + 0.08, 0.44]
-        },
-        {
-          id: 'fog_curtain_barrier',
-          active: !passable,
-          min: [-halfClear, 0.0, -0.34],
-          max: [halfClear, prop.fogLayerHeights[2], 0.34]
-        }
-      ]
+      footColliders,
+      walkableCorridor: {
+        axis: 'z',
+        center: [0, 0, 0],
+        clearWidth: nav.corridorClearWidth,
+        length: nav.corridorLength,
+        clearHeight: nav.corridorClearHeight,
+        min: [-hw, 0, -hl],
+        max: [hw, nav.corridorClearHeight, hl],
+        passable
+      }
     };
   }
 
-  public getBudgetStats(): FogGateBudgetStats {
-    let triangles = 0;
-    let bones = 0;
-    let meshes = 0;
-    let drawCalls = 0;
-    const matSet = new Set<THREE.Material>();
+  public setSurfaceFeedback(feedback: SurfaceFeedbackState): void {
+    if (feedback.telegraph !== undefined) {
+      this.setTelegraph(feedback.telegraph);
+    }
+    if (feedback.hitFlash !== undefined) {
+      this.setHitFlash(feedback.hitFlash);
+    }
+  }
 
-    this.root.traverse((obj) => {
-      if ((obj as THREE.Bone).isBone) {
-        bones += 1;
-      }
-      if ((obj as THREE.Mesh).isMesh) {
-        meshes += 1;
-        const mesh = obj as THREE.Mesh;
-        const geom = mesh.geometry;
-        triangles += geom.index ? geom.index.count / 3 : geom.getAttribute('position').count / 3;
-        if (Array.isArray(mesh.material)) {
-          mesh.material.forEach((m) => matSet.add(m));
-          drawCalls += Math.max(1, geom.groups.length);
-        } else if (mesh.material) {
-          matSet.add(mesh.material);
-          drawCalls += 1;
-        }
-      }
-    });
+  public setTelegraph(value: number): void {
+    this.uniforms.uTelegraph.value = THREE.MathUtils.clamp(Number.isFinite(value) ? value : 0, 0, 1);
+  }
 
+  public setHitFlash(value: number): void {
+    this.uniforms.uHitFlash.value = THREE.MathUtils.clamp(Number.isFinite(value) ? value : 0, 0, 1);
+  }
+
+  public getSocketWorldPosition(
+    socketName: PaperFogGateSocketName,
+    target = new THREE.Vector3()
+  ): THREE.Vector3 {
+    const sock = this.sockets[socketName];
+    if (!sock) {
+      return target.set(0, 0, 0);
+    }
+    this.root.updateMatrixWorld(true);
+    return sock.getWorldPosition(target);
+  }
+
+  public getBudgetStats(): PropBudgetStats {
     return {
-      triangles: Math.round(triangles),
-      bones,
-      materials: matSet.size,
-      meshes,
-      drawCalls
+      triangles: this.totalTriangles,
+      bones: this.boneList.length,
+      materials: this.activeMaterialSlots,
+      meshes: 1,
+      drawCalls: this.activeMaterialSlots
     };
   }
 
   public dispose(): void {
-    for (const g of this.ownedGeometries) {
-      g.dispose();
+    if (this.skinnedMesh?.geometry) {
+      this.skinnedMesh.geometry.dispose();
     }
-    this.ownedGeometries.length = 0;
-    this.opaquePaperMaterial.dispose();
-    this.vellumFogMaterial.dispose();
+    this.skeleton?.dispose();
+    this.surfaceMaterial.dispose();
+    this.cutEdgeMaterial.dispose();
+    this.emissiveMaterial.dispose();
   }
 }
 
-export function createPaperFogGateProp(customSpec?: DeepPartial<PaperFogGateAssetSpec>): PaperFogGateProp {
+export function createPaperFogGateProp(
+  customSpec?: Partial<PaperFogGateAssetSpec>
+): PaperFogGateProp {
   return new PaperFogGateProp(customSpec);
 }

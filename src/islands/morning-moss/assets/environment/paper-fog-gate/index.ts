@@ -1,14 +1,15 @@
 export {
   PaperFogGateProp,
   createPaperFogGateProp,
-  type DeepPartial,
-  type FogGateBudgetStats,
-  type FogGateNavigationBlocker,
-  type FogGateNavigationProxy,
+  type FootColliderBox,
   type PaperFogGateAssetSpec,
   type PaperFogGateBoneName,
+  type PaperFogGateNavigationProxy,
   type PaperFogGateSocketName,
-  type PaperFogGateStateName
+  type PaperFogGateState,
+  type PropBudgetStats,
+  type SurfaceFeedbackState,
+  type WalkableCorridorSpec
 } from './PaperFogGateProp';
 import assetSpec from './asset.json';
 import manifest from './manifest.json';

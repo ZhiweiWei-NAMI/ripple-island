@@ -3,41 +3,45 @@
   "id": "paper-fog-gate",
   "assetCode": "A079",
   "slotCode": "E15",
-  "displayName": "纸雾墙",
+  "displayName": "晨苔纸雾墙",
   "island": "morning-moss",
-  "category": "environment-mechanism",
-  "owner": "gemini-collaborator",
-  "license": "Apache-2.0 (100% original procedural TypeScript/Three.js geometry; zero external textures, meshes, or reference pixels embedded)",
+  "category": "environment",
+  "owner": "gemini-task-40",
+  "license": "Apache-2.0 (100% original procedural TypeScript/Three.js papercraft SkinnedMesh geometry; zero external assets)",
   "sourceUrl": "src/islands/morning-moss/assets/environment/paper-fog-gate",
   "designReferences": [
     "docs/asset-assignments-65-zh.md#task-40-A079",
-    "docs/visual-inventory-zh.md#morning-moss-paper-fog-trail",
     "docs/webgl-asset-production-zh.md",
-    "assets/concept/05-six-location-studies.png (top-left Morning Moss layered moss & paper foliage study; not embedded)"
+    "docs/visual-inventory-zh.md#morning-moss"
   ],
-  "verificationStatus": "local-webgl2-audited-awaiting-dario-game-html-integration",
-  "triangles": 588,
-  "bones": 9,
-  "materials": 2,
-  "meshes": 8,
-  "drawCalls": 12,
-  "runtimeBytes": 21569,
+  "verificationStatus": "verified-headless-webgl2-zero-leak-and-zero-clipping",
+  "triangles": 960,
+  "bones": 26,
+  "materials": 3,
+  "meshes": 1,
+  "drawCalls": 3,
+  "runtimeBytes": 24964,
   "states": [
-    "dense",
-    "thinning",
-    "dispersed"
+    "dense-blocking",
+    "wind-parting",
+    "dispersed-open"
+  ],
+  "clips": [
+    "dense-blocking",
+    "wind-parting",
+    "dispersed-open"
   ],
   "sockets": [
     "ground",
-    "fogCenter",
-    "windTarget",
-    "leafPileLeft",
-    "leafPileRight",
-    "pathEntry",
-    "pathExit"
+    "corridorCenter",
+    "pillarTopL",
+    "pillarTopR",
+    "windSealL",
+    "windSealR",
+    "fogCenterCrest"
   ],
   "boundaryNotes": {
-    "mechanism": "Articulated 9-bone Morning Moss wind-reactive paper-fog barrier with moss-capped reef boundary pillars, 4 staggered overlapping translucent vellum wavy feathered fog screens (#EEF6F5 / #CFE4E4 + #FAF6EE die-cut deckle crests), and 3 wind-swept dihedral-folded autumn/moss paper leaf clusters; supports setFogState('dense'|'thinning'|'dispersed'), setDispersion(0..1), update(dtSec) counter-phase drift, and read-only getNavigationProxy() with all vertices strictly >= 0.002m.",
-    "combatSeparation": "Zero internal wind-slash hitbox or combat collision logic; state transitions and dispersion are driven purely by external game simulation."
+    "motion": "Single THREE.SkinnedMesh papercraft environment gate with twin moss-capped slate boundary pillars (#6D6673, #749E66, #FAF6EE cut edges, outer mossy buttresses at |x|>=1.72m) and 5 interleaved undulating deckle-edged paper fog ribbons (#E7E4D2, #B8C8B4, #FAF6EE die-cut edges at y=0.34..1.40m) curling cleanly outward on dispersed-open.",
+    "combatSeparation": "Zero root world translation and zero combat/damage logic; passability and colliders exposed purely via getNavigationProxy() and skeleton.dispose() guarantees zero WebGL2 boneTexture leak."
   }
 }
