@@ -10,6 +10,7 @@ import {MUSIC} from './music-inline';
 import {CHIME_LENGTHS,CHIME_VOICES,isSiteChime,makeSiteChime,siteChime,type ChimeVoice} from './puzzle-chimes';
 import { SiteNoteWindow } from './site-note-window';
 import {canWakeAudio,onAudioActivation} from './audio-activation';
+import {createHeadwindBed} from './headwind-bed';
 import {gatherClaimIsCurrent,isGatherPickup,type GatherClaimBatch} from './gather-claim';
 import {createLateWarning,startWarningTone,type WarningStart} from './late-warning';
 
@@ -121,6 +122,10 @@ export function createFieldAudio(){let open=false,dead=false,muted=false,epoch=-
  const breakReady=createBreakReadyGate();
  const ctxReady=()=>Howler.usingWebAudio&&Howler.ctx?.state==='running'&&!!Howler.masterGain;
  const usableOutput=()=>!Howler.usingWebAudio||ctxReady();
+ const windBed=createHeadwindBed(err=>{if(problems.length<4)problems.push(String(err));});
+ let pageAway=false;
+ const leavePage=()=>{pageAway=true;windBed.silence();},backToPage=()=>{pageAway=false;};
+ window.addEventListener('pagehide',leavePage);window.addEventListener('pageshow',backToPage);
  let invited=false,requestedContext:AudioContext|null=null;
  function wakeContext(){
   // The Howler getter lazily opens its graph without loading or playing a cue.
@@ -149,7 +154,7 @@ export function createFieldAudio(){let open=false,dead=false,muted=false,epoch=-
    // Howler may replace its context when choosing a device sample rate.
    if(canWakeAudio())wakeContext();
  }
- function setMuted(m:boolean){muted=!!m;if(muted)lateWarning.silence();for(const q of [...Object.values(music),...Object.values(sounds)])q?.mute(muted)}
+ function setMuted(m:boolean){muted=!!m;if(muted){lateWarning.silence();windBed.silence();}for(const q of [...Object.values(music),...Object.values(sounds)])q?.mute(muted)}
  function play(k:Voice,e:Feedback,heroX:number){const q=sounds[k];if(muted||document.hidden||volume<.001||!q||q.state()!=='loaded'||!usableOutput()||(isSiteChime(k)&&!ctxReady())||(k!=='ui_equip'&&heardTick.get(k)===e.tick))return;if(k!=='ui_equip')heardTick.set(k,e.tick);if(['hit','parry','block','interrupt','hurt','shell','heavy'].includes(k)&&lastSfx>=0){sounds.swing?.fade(.60,0,11,lastSfx);lastSfx=-1}const id=q.play();q.volume(isSiteChime(k)?(e.source==='world'?.51:.84):k==='blade-wood'||k==='blade-stone'?.57:k==='chest_rope'?.66:k==='chest_open'?.72:k==='ui_equip'?.67:k==='warn'?.59:k==='swing'?.74:.77,id);q.rate(isSiteChime(k)||k==='chest_rope'||k==='chest_open'||k==='claim'||k==='warn'||k==='ui_equip'?1:.98+(e.id%5)*.011,id);q.stereo(clamp((e.x-heroX)*.114,-.38,.38),id);if(k==='swing')lastSfx=id;starts.push({id:e.id,tick:e.tick,kind:k,semantic:k==='ui_equip'?'equip_click':undefined});if(starts.length>75)starts.shift();}
  function playNpcInk(s:GameState,line:KeeperSpeech,visible:number){
   const pulse=inkVoice(line,visible);
@@ -225,6 +230,7 @@ export function createFieldAudio(){let open=false,dead=false,muted=false,epoch=-
    if(to>0&&!m.playing()){m.volume(0);m.play()}
    const old=Number(m.volume())||0;m.fade(old,to,show?570:210);
   }}
+  windBed.sync(s,show&&!pageAway&&!document.hidden&&!muted&&volume>=.001&&ctxReady()?Howler.masterGain:null);
   if(epoch!==s.epoch){epoch=s.epoch;cursor=-1;cueId=-1;lastSfx=-1;heardTick.clear();for(const q of Object.values(sounds))q?.stop();}
   const landLive=!!(show&&!document.hidden&&s.journey?.island==='purple-bell'&&s.journey.region==='land');
   noteWindow.advance(s.epoch,s.tick,landLive);
@@ -272,5 +278,5 @@ export function createFieldAudio(){let open=false,dead=false,muted=false,epoch=-
    const special:Partial<Record<Feedback['kind'],Voice>>=skillVoices;const k:Voice|undefined=jtone??(kind==='blade-cover'?coverNib(e):kind==='cover-crash'&&e.source==='world'&&e.targetId==='moss-roller'?(e.sourceId==='stump-south'?'stump-snap':e.sourceId==='slate-north'?'slate-knock':undefined):kind==='bell-ring'?(e.variant?'bell-hi':'bell-lo'):kind==='block'&&e.source==='boss'&&e.sourceId==='great-bell'?'bronze-stop':strikesHangingCopper(e,s)?'clapper-load':special[kind]??(kind in lengths?kind as Voice:undefined));if(k)play(k,e,s.hero.x);}
   if(s.boss?.phase==='windup'&&(s.cue||s.bell?.phase==='windup')&&s.boss.actionId!==cueId&&show){cueId=s.boss.actionId;play('warn',{id:cueId,tick:s.tick,epoch,kind:'swing',source:'boss',target:null,x:s.boss.x,y:s.boss.y,z:s.boss.z,nx:0,nz:1,variant:0},s.hero.x)}
  }
- function destroy(){dead=true;stopWake();lateWarning.silence();clearTimeout(pending);for(const q of [...Object.values(music),...Object.values(sounds)])q?.unload()}
+ function destroy(){dead=true;stopWake();lateWarning.silence();window.removeEventListener('pagehide',leavePage);window.removeEventListener('pageshow',backToPage);windBed.destroy();clearTimeout(pending);for(const q of [...Object.values(music),...Object.values(sounds)])q?.unload()}
  return {unlock,sync,setMuted,destroy,playPackMenu,playUiDeny,playVoyagePaper,playQuestDone,playQuestPing,playNpcInk,inspect:()=>({unlocked:open,contextState:Howler.ctx?.state??null,muted,mode,tracks:Object.fromEntries(Object.entries(music).map(([k,v])=>[k,{state:v?.state(),playing:v?.playing()}])),starts:starts.slice(),lateWarning:lateWarning.inspect(),errors:problems.slice()})};}
