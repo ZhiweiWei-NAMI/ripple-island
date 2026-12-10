@@ -20,15 +20,63 @@ function leaf(b:SkillInk,p:V,x:V,y:V,size:number,nib:string,fold:string,alpha:nu
  for(let i=0;i<edge.length;i++){const a=edge[i],c=edge[(i+1)%edge.length];b.tri(pt(0,-.24),pt(a[0],a[1]),pt(c[0],c[1]),a[0]<0?fold:nib,alpha)}
 }
 export function windCut(b:SkillInk,origin:P,yaw:number,radius:number,half:number,age:number,low:boolean,visible?:(yaw:number,span:number)=>boolean){
- if(age<0||age>13||!(radius>.01)||!(half>.01))return;
- const n=low?13:21,go=ease((age+.5)/8),alpha=peak(age,3,13),r=radius*(1-.034*go),minAngle=-half+go*half*.12,maxAngle=half;
- for(let j=0;j<n;j++){const u=j/n,w=(j+1)/n,a=yaw+minAngle+(maxAngle-minAngle)*u,c=yaw+minAngle+(maxAngle-minAngle)*w,pp=Math.sin(u*Math.PI)**.7,nn=Math.sin(w*Math.PI)**.7;
-  if(visible&&(!visible(a,r)||!visible(c,r)))continue;
-  // Pale leading cut with a blue-green reverse facet. Never fill the whole sector.
-  const track=(a:number,k:number,q:number)=>az(origin,a,r-k*(.015+.14*q)*(1-.55*go),.05+.065*q);
-  b.quad(track(a,0,pp),track(a,1,pp),track(c,1,nn),track(c,0,nn),'#55aeb6',alpha*(.28+.69*pp),alpha*(.28+.69*nn));
-  b.quad(track(a,-.20,pp),track(a,.15,pp),track(c,.15,nn),track(c,-.20,nn),'#cce5dd',alpha*(.24+.66*pp),alpha*(.24+.66*nn));
-  if(j>2&&j<n-3&&j%6<4)b.quad(track(a,1.23,pp),track(a,1.49,pp),track(c,1.49,nn),track(c,1.23,nn),'#417b83',alpha*pp*.52,alpha*nn*.52);}
+ if(age<0||age>=19||radius<=.01||half<=.01)return;
+ // A bent blade with two physical faces, not the whole targeting sector. At impact its
+ // leading edge reaches the delivered radius; the travelling white nib and cutaway
+ // are *drawn inside* the arc (damage is not deferred until the nib arrives).
+ const alpha=peak(age,5.5,19),slide=ease((age+.45)/11),recoil=ease((age-8)/11),n=low?16:24;
+ function vane(a01:number,b01:number,band:number,layer:number){
+  const fan=(u:number,h:number)=>{
+   const t=a01+(b01-a01)*u,d=Math.sin(Math.PI*u),wave=Math.sin(Math.PI*t);
+   const angle=yaw+(-1+2*t)*half,rFrac=band===0 ? .57+.43*Math.pow(wave,.61) : .39+.39*Math.pow(d,.77)+.045*t;
+   const crown=(band===0?.235:.115)*Math.pow(d,.8)*(.68+.32*Math.sin((u+.05)*Math.PI));
+   const shoulder=band===0 ? .12+.65*u : .61-.28*u;
+   const w=radius*crown*(1-.54*recoil),r=Math.max(0,radius*rFrac*(1-.047*recoil)-w*h);
+   const y=.052+.145*Math.sin(Math.PI*u)*shoulder+(1-h)*.15*d+.035*band+.10*slide*d;
+   return {p:az(origin,angle,r,y+.002*layer),r,a:angle};
+  };
+  // Outer blue ink, turquoise cardstock and a narrow warm-white bevel; the second
+  // curved fold is shorter, pitched and open at one side. All edges taper to a point.
+  for(let i=0;i<n;i++){
+   const u=i/n,t=(i+1)/n,m=(u+t)*.5,d=Math.sin(Math.PI*m);
+   if(d<.015)continue;
+   const pair=layer===0?[0,1]:layer===1?[.105,.69]:[.13,.28],A=fan(u,pair[0]),B=fan(u,pair[1]),C=fan(t,pair[1]),D=fan(t,pair[0]);
+   if(visible&&(!visible(A.a,A.r)||!visible(D.a,D.r)||!visible(B.a,B.r)||!visible(C.a,C.r)))continue;
+   const sk=band===0?1:.81,ink=layer===0?'#104452':layer===1?(band===0?'#18bfae':'#2ba3a4'):'#fff5c9';
+   if(layer===2 && (band===0?Math.abs(m-(.28+.40*slide))>.27:m>.65))continue;
+   b.quad(A.p,B.p,C.p,D.p,ink,alpha*sk*(layer===2?.98:1));
+  }
+ }
+ for(let layer=0;layer<3;layer++)vane(.016+.045*slide,.984,0,layer);
+ for(let layer=0;layer<3;layer++)vane(.09+.07*slide,.69+.08*slide,1,layer);
+}
+// Triggered only by a landed wind-contact. This crease appears on the contacted
+// character, never just because the release overlaps its screen silhouette.
+export function pluckedCut(b:SkillInk,p:P,cx:V,cy:V,normal:V,age:number,direction:P){
+ if(age<0||age>=14)return;const f=peak(age,3,14),motion=ease((age+.6)/9),g=v(direction.x,0,direction.z);
+ const dir=cx.clone().multiplyScalar(g.dot(cx)).addScaledVector(cy,g.dot(cy));if(dir.lengthSq()<.01)dir.copy(cx);dir.normalize();
+ const side=v().crossVectors(normal,dir).normalize(),o=v(p.x,p.y,p.z).addScaledVector(normal,.24);
+ for(const sign of [-1,1]){
+  const at=(x:number,y:number)=>o.clone().addScaledVector(dir,x+.09*motion).addScaledVector(side,y*sign);
+  const I=at(-.07,.03),P=at(.10,.112),Z=at(.31+.13*motion,.24+.07*motion),K=at(.095,.057);
+  b.quad(I,P,Z,K,'#144b57',f);b.tri(at(-.036,.036),at(.125,.102),at(.294+.10*motion,.216+.07*motion),'#fbefb5',f);
+ }
+}
+// The ocean parry has a distinct ONLY-ON-SUCCESS silhouette: a return curl with
+// three forked fold tips. Its root stays exactly on the actual shield contact.
+export function returnCrest(b:SkillInk,p:P,cx:V,cy:V,normal:V,outward:P,age:number,low:boolean){
+ if(age<0||age>=17)return;const f=peak(age,4.5,17),t=ease((age+.8)/8),q=v(outward.x,0,outward.z),
+  dir=cx.clone().multiplyScalar(q.dot(cx)).addScaledVector(cy,q.dot(cy));if(dir.lengthSq()<.002)dir.copy(cx);dir.normalize();
+ const perp=v().crossVectors(normal,dir).normalize(),o=v(p.x,p.y,p.z).addScaledVector(normal,.39),s=.62+.38*t;
+ const at=(x:number,y:number)=>o.clone().addScaledVector(dir,x*s).addScaledVector(perp,y*s);
+ for(const sign of [-1,1]){
+  const A=at(-.055,0),B=at(.18,sign*.22),C=at(.41,sign*.33),D=at(.72,sign*(.31+.07*t)),E=at(.53,sign*.23),F=at(.40,sign*.16),G=at(.26,sign*.09);
+  b.quad(A,B,C,F,'#154c63',f);b.quad(F,C,D,E,'#154c63',f);b.tri(A,F,G,'#154c63',f);
+  b.quad(at(.01,sign*.035),at(.206,sign*.205),at(.42,sign*.29),at(.343,sign*.162),'#38c6d8',f);
+  b.tri(at(.343,sign*.162),at(.42,sign*.29),at(.65,sign*(.29+.05*t)),'#bce8cf',f);
+  if(!low||sign===1){const u=.46+.30*t,w=.43+.10*t;b.tri(at(u-.07,sign*(w-.028)),at(u+.10,sign*(w+.045)),at(u+.01,sign*(w-.057)),'#d8f5d5',f);}
+ }
+ const pulse=1-ease((age-2)/9);if(pulse>.008){b.tri(at(-.06,-.07),at(.423,0),at(-.01,.06),'#eaffcf',pulse);}
 }
 // Surface is folded outward and partly transparent even edge-on. Held guard differs from
 // a confirmed parry and never implies a reflection. Numerically zero opening draws nothing.
@@ -50,8 +98,8 @@ export function tideVeil(b:SkillInk,foot:P,yaw:number,open:number,low:boolean,lo
     fold:local(p,yaw,side,.81+.12*k-.06*w,front+.037-.119*w),
     base:local(p,yaw,side,hb,fb),crease:local(p,yaw,side,hb+.16+.050*k-.062*w,fb+.048+.105*w),w};
   if(prev){
-   b.quad(prev.base,row.base,row.fold,prev.fold,'#72aaa7',alpha*.19);b.quad(prev.fold,row.fold,row.top,prev.top,j%2?'#add1c7':'#a1c9c1',alpha*.21);
-   stroke(b,prev.top,row.top,.023,'#d2e6d8',alpha*.92,yAxis);stroke(b,prev.base,row.base,.014,'#65979c',alpha*.65,yAxis);
+   b.quad(prev.base,row.base,row.fold,prev.fold,'#477e82',alpha*.34);b.quad(prev.fold,row.fold,row.top,prev.top,j%2?'#80b8af':'#b4ceba',alpha*.34);
+   stroke(b,prev.top,row.top,.059,'#365d64',alpha*.90,yAxis);stroke(b,prev.top,row.top,.026,'#e7e4c4',alpha*.97,yAxis);stroke(b,prev.base,row.base,.014,'#65979c',alpha*.65,yAxis);
    const landed=(row.w+prev.w)*.5;if(landed>.008){
     // Small folded paper lip, not a flare: matte underside bears the load and the
     // lower rim pins to the actual floor-wave location. Outer unstruck panels do not react.
@@ -119,13 +167,31 @@ export function heldGuardLip(b:SkillInk,foot:P,yaw:number,grips:readonly (P|null
 }
 function floorPt(p:P,ang:number,r:number,off:number,sample?:FloorProbe){const q=az(p,ang,r,off);if(sample){const h=sample(q.x,q.z);if(h===null)return null;q.y=h+off;}return q;}
 export function shellShock(b:SkillInk,p:P,reach:number,age:number,low:boolean,sample?:FloorProbe){
- if(age<0||age>15||reach<=0)return;const alpha=peak(age,3,15),broad=ease((age+.5)/6),r=reach*(.36+.64*broad),seg=low?19:27;
- for(let i=0;i<seg;i++){const a=i/seg*tau,c=(i+.91)/seg*tau;if(i%7===3)continue;
-  // Each facet actually hugs the sloping room mesh. Never "fix" a hidden crater by drawing through scenery.
-  const w=(.074+.047*Math.sin((i+.25)/seg*Math.PI)**2)*(1-.30*broad);const u=floorPt(p,a,r,.040,sample),v=floorPt(p,a,r-w,.040,sample),y=floorPt(p,c,r-w,.040,sample),z=floorPt(p,c,r,.040,sample);if(!u||!v||!y||!z)continue;
-  b.quad(u,v,y,z,'#61556b',alpha*.96);const aa=u.clone().lerp(v,.06),bb=u.clone().lerp(v,.40),cc=z.clone().lerp(y,.40),dd=z.clone().lerp(y,.06);
-  b.quad(aa,bb,cc,dd,'#e8d8c2',alpha*.92);
-  if(age<4&&i%5===0){const ua=floorPt(p,a,reach,.043,sample),ub=floorPt(p,a,reach-.19,.043,sample);if(ua&&ub)stroke(b,ua,ub,.045,'#b0a0b6',alpha*.92,yAxis);}}
+ if(age<0||age>=19||reach<=0)return;
+ const f=peak(age,6,19),open=ease((age+.90)/5),r=reach*(.36+.64*open),n=low?12:17;
+ // Fracture spokes grow out of the point that actually struck. Angular stone slabs
+ // lift, expose their violet underside, then fall back as the pale fold line remains.
+ // This is an after-impact effect, never a filling circle before a fictitious hit.
+ for(let i=0;i<n;i++){
+  const a=(i+.22*Math.sin(4.3*i))/n*tau,c=a+tau/n*(i%4===1?.53:.80),mid=(a+c)*.5,ph=(i*7%11)/10;
+  const r0=r*(.72+.12*ph),r1=r*(.9+.1*Math.sin((i+.5)/n*Math.PI)**2);
+  const get=(angle:number,r:number,dy=.045)=>floorPt(p,angle,r,dy,sample);
+  const A=get(a,r0),B=get(a+.025,r1),C=get(mid,r),D=get(c,r*.93),E=get(c,r0*.98),F=get(mid,r*.72);
+  if(!A||!B||!C||!D||!E||!F)continue;
+  b.quad(A,B,C,F,'#554058',f);b.quad(F,C,D,E,'#735a70',f);
+  b.quad(B,B.clone().lerp(A,.34),C.clone().lerp(F,.38),C,'#edcfa2',f*.95);b.tri(C,C.clone().lerp(F,.27),D,'#d9a96f',f*.97);
+  const lift=.37*Math.sin(Math.PI*sat((age+.5)/14))*(.65+.35*ph),foot=get(mid-.16,r*(.40+.08*ph)),knee=get(mid-.085,r*.59),toe=get(mid,r*.76);
+  if(foot&&knee&&toe){
+   stroke(b,foot,knee,.075,'#4b394d',f,yAxis);stroke(b,knee,toe,.051,'#4b394d',f,yAxis);
+   if(i%2===0){const lip=knee.clone();lip.y+=lift*.45;b.tri(foot,lip,toe,'#bc937f',f*.90);}
+   if(i%3!==1&&lift>.007){
+    // Wider triangular bases in world space, not dots thrown towards the camera.
+    const side=v(Math.cos(mid),0,-Math.sin(mid)).multiplyScalar(reach*(.045+.012*ph)),up=v(0,lift,0),L=knee.clone().sub(side),R=knee.clone().add(side),crest=toe.clone().add(up);
+    b.tri(L,crest,R,'#584453',f);b.tri(L,R,foot.clone().addScaledVector(up,.28),'#ac8f81',f);
+    b.tri(R,crest,crest.clone().lerp(L,.34),'#f0c89b',f);
+   }
+  }
+ }
 }
 export function splitMaterial(b:SkillInk,p:P,toward:V,up:V,normal:V,age:number){
  if(age<0||age>19)return;const f=peak(age,5,19),gap=.025+.20*ease((age+.5)/7);
@@ -139,12 +205,28 @@ export function emberCounter(b:SkillInk,point:P,cx:V,cy:V,count:number,phase:num
   leaf(b,o,cx.clone().multiplyScalar(c).addScaledVector(cy,s),cy.clone().multiplyScalar(c).addScaledVector(cx,-s),.075,'#b55e48','#e6a36b',.89);}
 }
 export function emberEcho(b:SkillInk,p:P,radius:number,age:number,low:boolean,sample?:FloorProbe){
- if(age<0||age>17||radius<=0)return;const f=peak(age,4,17),out=ease((age+.5)/6),r=radius*(.78+.22*out),n=low?21:33;
- for(let i=0;i<n;i++){const a=tau*i/n,c=tau*(i+.92)/n,lobe=(1+Math.cos(3*(a+c)*.5))*.5,w=.045+.093*lobe*(1-.45*out);
-  const u=floorPt(p,a,r,.045,sample),v=floorPt(p,a,r-w,.045,sample),y=floorPt(p,c,r-w,.045,sample),z=floorPt(p,c,r,.045,sample);if(!u||!v||!y||!z)continue;
-  b.quad(u,v,y,z,i%3===0?'#a74c43':'#b85a48',f*.95);
-  if(lobe>.68)b.quad(u.clone().lerp(v,.13),u.clone().lerp(v,.35),z.clone().lerp(y,.35),z.clone().lerp(y,.13),'#e9ad79',f*.92);}
- for(let j=0;j<3;j++){const a=.3+j*tau/3,o=floorPt(p,a,r*(.59+.15*out),.061,sample);if(o)leaf(b,o,v(Math.cos(a),0,-Math.sin(a)),v(Math.sin(a),0,Math.cos(a)),.13,'#aa5747','#ce7b57',f*.85);}
+ if(age<0||age>=19||radius<=0)return;
+ const f=peak(age,7,19),raise=ease((age+.4)/5),retract=ease((age-7)/12),reach=radius*(.75+.25*raise),n=low?19:26;
+ // Ragged hot paper curls grow on the actual ember discharge (the earned third
+ // hit), not after an arbitrary swing count. Dark brick backs and warm gold cuts
+ // remain readable on both pale sand and blue slate; no full-screen glow.
+ for(let i=0;i<n;i++){
+  const a=tau*i/n,c=tau*(i+.90)/n,m=(a+c)*.5,t=(i*7%11)/10,thick=radius*(.105+.06*t)*(1-.36*retract),
+   arc=(ang:number,r:number,off=.059)=>floorPt(p,ang,r,off,sample),r=reach*(.976+.024*Math.sin(3*m+raise));
+  const L=arc(a,r),R=arc(c,r),Li=arc(a,r-thick),Ri=arc(c,r-thick),base=arc(m,r-thick*.80);
+  if(!L||!R||!Li||!Ri||!base)continue;
+  b.quad(L,Li,Ri,R,'#793844',f);b.quad(L.clone().lerp(Li,.12),L.clone().lerp(Li,.69),R.clone().lerp(Ri,.72),R.clone().lerp(Ri,.14),i%3===1?'#e16941':'#ee8448',f);
+  // A short dark-to-gold fold has an asymmetric pointed flame silhouette from
+  // both sides of the isometric view. Tops never project beyond the event radius.
+  const h=(.16+.37*t)*(.36+.64*raise)*(1-.78*retract),tip=arc(c,r-thick*.40,.059+h),hip=arc(m,r-thick*.38,.059+.39*h);
+  if(!tip||!hip)continue;
+  const B=base.clone().lerp(Li,.70);b.quad(B,hip,tip,Ri,'#8e3941',f);b.tri(B,base,tip,'#e96840',f);
+  const peakGold=tip.clone().lerp(base,.34);b.tri(base,Ri.clone().lerp(base,.29),peakGold,'#ffd078',f);
+  if(i%3===0){const x=arc(a+.06,r-.44*thick,.062+h*(1.18+.24*t)),y=arc(m+.04,r-.53*thick,.066+h*1.68);
+   if(x&&y)b.tri(x,y,x.clone().lerp(y,.20).add(v(Math.cos(a)*.060,0,-Math.sin(a)*.060)),'#fad080',f*(1-.55*retract));}
+ }
+ for(let j=0;j<3;j++){const a=.31+j*tau/3,o=floorPt(p,a,reach*(.52+.13*raise),.073,sample);
+  if(o)leaf(b,o,v(Math.cos(a),.16,-Math.sin(a)),v(Math.sin(a),.34,Math.cos(a)),.188,'#a7483a','#e99150',f*.95);}
 }
 // Only drawn when actual airborne gliding has yielded two different actor positions.
 export function glideWake(b:SkillInk,rails:readonly (readonly V[])[],camN:V){

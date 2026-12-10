@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {enemyChargePaper} from './charge-paper';
 import {FIELD,type Feedback,type RollLane} from '../game/contract';
 import type {SkillInk} from './skill-ink';
 
@@ -9,6 +10,7 @@ const VS=`varying vec2 wp;void main(){vec4 p=modelMatrix*vec4(position,1.);wp=p.
 const FS=`varying vec2 wp;
 uniform vec2 uFrom,uTo,uBody,uRim,uNorm,uHeading;
 uniform float uWidth,uHot,uApproach,uSolid,uSafe;
+${enemyChargePaper}
 void main(){
  if(wp.x<uSafe)discard;
  // End-on ring hugs the predicted collider tangent; don't project dawn marks onto the hidden backside of the stump.
@@ -18,7 +20,7 @@ void main(){
  float aa=clamp(fwidth(length(wp-uBody)),.006,.035),edge,alpha=0.;vec3 col=vec3(.34,.172,.089);
  if(uHot<.5){
   float t=clamp(along,0.,len);edge=length(w-dir*t)-uWidth;
-  if(edge>aa+.011||edge<-.085-aa && (abs(across)>.107||along<.06||along>len-.085))discard;
+  if(edge>aa+.011)discard;
   float outInk=1.-smoothstep(.029,.029+aa,abs(edge+.017));
   // Short, separated pencil notches show where the center of the rolling body can go.
   float stitch=1.-smoothstep(.040,.040+aa,abs(fract((along-aa)*1.88+.3)-.5));
@@ -27,7 +29,14 @@ void main(){
   float inner=1.-smoothstep(.015,.015+aa,abs(edge+.018));
   float rear=along<0.? .59:1.;
   col=mix(vec3(.305,.154,.079),vec3(.89,.535,.236),max(inner,line));
-  alpha=max(outInk*(.49+.26*uApproach)*rear,line*.56);
+  float inside=1.-smoothstep(-aa,aa,edge);
+  float wet=chargeWet(chargeFold(uApproach),clamp(along/max(.03,len),.01,.99));
+  // Translucent teeth, never a solid future hitbox. Deeper teeth and a darker
+  // axis signal release; the actual live body replaces the entire forecast.
+  float teeth=1.-smoothstep(.07,.15,abs(fract((along+.5*across)*2.45)-.5));
+  float wash=(.81*chargeCover(wet))*inside*teeth,edgeAlpha=max(outInk*(.49+.26*uApproach)*rear,line*.56);
+  col=mix(chargeColour(wet),col,smoothstep(.0,.38,edgeAlpha));
+  alpha=max(wash,edgeAlpha);
  }else{
   vec2 w=wp-uBody;float r=length(w),sd=r-uWidth;if(sd>aa)discard;
   float inside=1.-smoothstep(-aa,aa,sd),base=.135*inside;

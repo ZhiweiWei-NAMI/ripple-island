@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {enemyChargePaper} from './charge-paper';
 import {FIELD,type BellMeasure} from '../game/contract';
 
 /* Purple Main only. Exact moving annular sector, never a disk or a recycled generic
@@ -8,6 +9,7 @@ const vs=`varying vec2 vWorld;void main(){vec4 wp=modelMatrix*vec4(position,1.);
 const fs=`varying vec2 vWorld;
 uniform vec2 uFoot,uQuiet;
 uniform float uInner,uOuter,uCenter,uHalf,uNotch,uAge,uWave,uSafe;
+${enemyChargePaper}
 void main(){
  vec2 q=vWorld-uFoot;float r=length(q),fw=dot(q,uQuiet),sd=dot(q,vec2(uQuiet.y,-uQuiet.x));
  // Positive is the *open* rear wedge. Keep both ends straight and capped.
@@ -24,7 +26,15 @@ void main(){
    float border=(1.-smoothstep(.018,.018+px,abs(quiet)))*smoothstep(uInner+.03,uInner+.14,r)*(1.-smoothstep(uOuter-.15,uOuter,r));
    float key=(1.-smoothstep(.06,.06+px,abs(quiet)))*(1.-smoothstep(.055,.055+px,abs(r-uOuter+.17)));
    c=mix(vec3(.264,.095,.042),vec3(.84,.397,.111),max(ol,.82*key));c=mix(c,vec3(.82,.37,.115),id);
-   alpha=max(max(od*(.47+.20*uAge),id*(.50+.34*uAge)),max(.28*border,.73*key))*sector;
+   // An open comb, restricted to the actual swept annulus, signals a *coming*
+   // travelling wave. No solid disk, no ink in the rear escape wedge. The actual
+   // damaging front below is a completely different narrow moving band.
+   float tube=smoothstep(uInner,uInner+px,r)*(1.-smoothstep(uOuter-px,uOuter,r));
+   float hatch=(1.-smoothstep(.085,.15,abs(fract((r+.29*sd)*2.05)-.5)))*tube;
+   float wet=chargeWet(chargeFold(uAge),clamp((r-uInner)/max(.01,uOuter-uInner),.01,.99));
+   float wash=hatch*(.87*chargeCover(wet)),rim=max(max(od*(.47+.20*uAge),id*(.50+.34*uAge)),max(.28*border,.73*key));
+   c=mix(chargeColour(wet),c,smoothstep(.0,.38,rim));
+   alpha=max(rim,wash)*sector;
  }else{
    float band=abs(r-uCenter)-uHalf;if(max(band,quiet)>px)discard;
    float inside=(1.-smoothstep(-px,px,band))*sector;

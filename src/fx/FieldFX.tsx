@@ -4,10 +4,11 @@ import {a017Skin,witness,drawRobeWitness,type RobeWitness} from './a017-surface'
 import {useEffect,useMemo} from 'react';
 import {useFrame,useThree} from '@react-three/fiber';
 import {bellPaper} from './bell-paper';
+import {enemyChargePaper} from './charge-paper';
 import {rollerPaper,rollerContact} from './roll-paper';
 import * as T from 'three';
 import {ARCHIPELAGO,groundHeight,signedLand} from '../islands/world';
-import {windCut,tideVeil,heldGuardLip,shellShock,splitMaterial,emberCounter,emberEcho,glideWake,liveShot,touchedWick} from './skill-ink';
+import {windCut,pluckedCut,returnCrest,tideVeil,heldGuardLip,shellShock,splitMaterial,emberCounter,emberEcho,glideWake,liveShot,touchedWick} from './skill-ink';
 import {WORLD,FIELD,RULE, type CombatCue,type Feedback,type Runtime,type SceneProps} from '../game/contract';
 
 /* A ground gauge is a shader on the actual XZ island, not a screen-space light.
@@ -19,25 +20,35 @@ const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
 const tint=new Map<string,T.Color>();function rgb(s:string){let v=tint.get(s);if(!v){v=new T.Color(s);tint.set(s,v)}return v}
 const colorDark='#374c49',cream='#fff1d4',ivory='#f3ead2',brass='#efa45d',teal='#aad3c9';
 const VX=`varying vec2 vXZ;void main(){vec4 wp=modelMatrix*vec4(position,1.);vXZ=wp.xz; gl_Position=projectionMatrix*viewMatrix*wp;}`;
-const FK=`varying vec2 vXZ;uniform vec2 uFoot,uDir;uniform float uRadius,uHalf,uDisc,uProgress,uActive,uSafeX,uRay;
+const FK=`varying vec2 vXZ;uniform vec2 uFoot,uDir;uniform float uRadius,uHalf,uDisc,uProgress,uActive,uSafeX,uRay,uLaunch;
+${enemyChargePaper}
 void main(){vec2 rel=vXZ-uFoot;float len=length(rel), fw=dot(rel,uDir),side=dot(rel,vec2(uDir.y,-uDir.x));
  float d=len-uRadius;if(uDisc<.5)d=max(d, abs(side)*cos(uHalf)-fw*sin(uHalf)); d=max(d,uSafeX-vXZ.x);
  float aa=clamp(fwidth(d)*.86,.004,.031);if(d>.047+aa)discard;
- float inside=1.-smoothstep(-aa,aa,d), base=(.135+.055*uProgress+.031*uActive)*inside;
+ float inside=1.-smoothstep(-aa,aa,d);
+ // Radius/angle and the outer rim never move. A second, softer tide inside that
+ // committed shape runs outward as the whole sheet goes from pale to dark.
+ float travel=clamp(len/max(.01,uRadius),.01,.99),wet=chargeWet(chargeFold(uProgress),travel);
+ float hatchCell=abs(fract((fw+side*.62)*2.65)-.5);
+ // For launch-only tells this is an aiming sector rather than an instant hit area:
+ // only narrow diagonal marks ink up; the real missile/wave is rendered by liveShot.
+ float intention=1.-smoothstep(.052,.105,hatchCell);
+ float coverage=mix(chargeCover(wet),(.76*chargeCover(wet))*intention,uLaunch);
+ float base=mix(coverage,mix(.285,.04,uLaunch),uActive)*inside;
  // Two contrasting edges stay visible on bone-white sandstone AND deep asphalt; never use additive light.
  float ink=1.-smoothstep(.062,.062+aa,abs(d+.016));float lip=1.-smoothstep(.022,.022+aa,abs(d));
  float measure=uDisc>.5?(atan(rel.x,rel.y)+3.141593)*uRadius:fw+abs(side)*.43;
  float notch=smoothstep(.23,.27,fract(measure*2.3));float sub=(1.-smoothstep(.014,.014+aa,abs(d+.116)))*mix(notch,1.,uActive);
  float fillStripe=(1.-smoothstep(.035,.1,abs(fract((fw+side*.43)*2.4)-.5)))*inside*(1.-smoothstep(-.24,-.08,d));
- vec3 paint=mix(vec3(.49,.116,.022),vec3(.78,.182,.026),uActive);
+ vec3 paint=mix(chargeColour(wet),vec3(.87,.189,.025),uActive);
  vec3 col=mix(paint,vec3(.249,.078,.030),ink);col=mix(col,mix(vec3(.99,.403,.072),vec3(1.,.609,.165),uActive),lip);col=mix(col,vec3(.96,.410,.088),sub*.65);
  float moving=0.;if(uDisc<.5 && uActive>.5){float relAngle=atan(side,fw);float lateralLength=abs(relAngle-uRay);float radialFade=smoothstep(.15,.44,len)*(1.-smoothstep(uRadius-.09,uRadius,len));moving=(1.-smoothstep(.235,.285,lateralLength))*radialFade*inside; col=mix(col,vec3(.94,.307,.043),moving*.50*(1.-max(ink,lip)));}
  float alpha=max(base+.035*fillStripe+.15*moving,max(.77*ink,max(.97*lip,.51*sub)));gl_FragColor=vec4(col,clamp(alpha,0.,1.));
  #include <colorspace_fragment>
 }`;
 function floorGauge(){const outline=WORLD.arena.outline,shape=new T.Shape();outline.forEach(([x,z],i)=>i?shape.lineTo(x,-z):shape.moveTo(x,-z));shape.closePath();const geo=new T.ShapeGeometry(shape);geo.rotateX(-Math.PI/2);
- const mat=new T.ShaderMaterial({name:'Moss · true amber ground footprint',uniforms:{uFoot:{value:new T.Vector2()},uSafeX:{value:FIELD.arenaSafeX},uRay:{value:0},uDir:{value:new T.Vector2()},uRadius:{value:1},uHalf:{value:1},uDisc:{value:1},uProgress:{value:0},uActive:{value:0}},vertexShader:VX,fragmentShader:FK,transparent:true,depthTest:true,depthWrite:false,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2,toneMapped:false});const mesh=new T.Mesh(geo,mat);mesh.name='fx.physical-ground-forewarning';mesh.position.y=YF;mesh.visible=false;mesh.renderOrder=2;
- return {mesh,draw(q:CombatCue|null,active:boolean,ray:number){mesh.visible=!!q;if(!q)return;const u=mat.uniforms,disc=q.kind==='slam',c=disc?q.target:q.origin;u.uFoot.value.set(c.x,c.z);u.uDir.value.set(Math.sin(q.yaw),Math.cos(q.yaw));u.uRadius.value=Math.max(.01,q.radius);u.uHalf.value=q.halfAngle;u.uDisc.value=disc?1:0;u.uActive.value=active?1:0;u.uRay.value=ray;u.uProgress.value=cl(q.progress);},dispose(){geo.dispose();mat.dispose()}};}
+ const mat=new T.ShaderMaterial({name:'Moss · true amber ground footprint',uniforms:{uFoot:{value:new T.Vector2()},uSafeX:{value:FIELD.arenaSafeX},uRay:{value:0},uLaunch:{value:0},uDir:{value:new T.Vector2()},uRadius:{value:1},uHalf:{value:1},uDisc:{value:1},uProgress:{value:0},uActive:{value:0}},vertexShader:VX,fragmentShader:FK,transparent:true,depthTest:true,depthWrite:false,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2,toneMapped:false});const mesh=new T.Mesh(geo,mat);mesh.name='fx.physical-ground-forewarning';mesh.position.y=YF;mesh.visible=false;mesh.renderOrder=2;
+ return {mesh,draw(q:CombatCue|null,active:boolean,ray:number,launch=false){mesh.visible=!!q;if(!q)return;const u=mat.uniforms,disc=q.kind==='slam',c=disc?q.target:q.origin;u.uFoot.value.set(c.x,c.z);u.uDir.value.set(Math.sin(q.yaw),Math.cos(q.yaw));u.uRadius.value=Math.max(.01,q.radius);u.uHalf.value=q.halfAngle;u.uDisc.value=disc?1:0;u.uActive.value=active?1:0;u.uLaunch.value=launch?1:0;u.uRay.value=ray;u.uProgress.value=cl(q.progress);},dispose(){geo.dispose();mat.dispose()}};}
 
 function batch(max=4200){const g=new T.BufferGeometry(),po=new T.Float32BufferAttribute(new Float32Array(max*3),3),co=new T.Float32BufferAttribute(new Float32Array(max*4),4);po.setUsage(T.DynamicDrawUsage);co.setUsage(T.DynamicDrawUsage);g.setAttribute('position',po);g.setAttribute('color',co);g.setDrawRange(0,0);
  const m=new T.MeshBasicMaterial({name:'Ink, chalk and mica strips',vertexColors:true,transparent:true,side:T.DoubleSide,depthWrite:false,depthTest:true,toneMapped:false});const mesh=new T.Mesh(g,m);mesh.frustumCulled=false;mesh.renderOrder=6;let n=0;
@@ -149,7 +160,9 @@ function createSystem(deviceLow:boolean){let low=deviceLow;const group=new T.Gro
    const first=cue.activeFirst??(cue.kind==='slam'?RULE.slamImpact:RULE.sweepFirst),last=cue.activeLast??(cue.kind==='slam'?RULE.slamImpact:RULE.sweepLast),action=foe.phase==='active',tt=foe.phaseT;
    if(action&&tt>last){gauge.draw(null,false,20);return null;}const hot=action&&tt>=first&&tt<=last,yd=cue.sweepDirection;
    const ray=hot&&cue.kind==='sweep'&&yd!==undefined&&last>first?yd*(2*cl((tt-first)/(last-first))-1)*cue.halfAngle:20;
-   gauge.draw(cue,hot,ray);return cue;
+   // Secondary launchers publish a cone of possible shots, not area damage.
+   const launchOnly=foe===extra&&cue.kind==='sweep'&&foe.look!=='scissor-crab';
+   gauge.draw(cue,hot,ray,launchOnly);return cue;
   }
   bronze.draw(s.mode==='arena'&&boss?.id==='great-bell'&&boss.hp>0?s.bell:null);
   const lane=s.addCues?.[0];const rc=extra?.id==='moss-roller'&&extra.hp>0&&s.mode==='arena'&&lane?.lane&&
@@ -190,12 +203,12 @@ function createSystem(deviceLow:boolean){let low=deviceLow;const group=new T.Gro
    if(m.robe)drawRobeWitness(ink,m.robe,age);else if(k==='blade-cover')inkCoverNib(ink,e,age);else if(k==='cover-crash')rollerContact(ink,e,age,s.events.some(v=>v.kind==='break'&&v.tick===e.tick&&v.targetId===e.sourceId),low);
    else if(k==='wind-start'){if(age>=0&&age<7&&ht&&tp&&p.phase==='attack'){const h=ht.getWorldPosition(V()),tip=tp.getWorldPosition(V()),a=h.clone().lerp(tip,.41),b=h.clone().lerp(tip,.72);beam(ink,a,b,.029,'#8bb7ae',(.24+.50*age/7),axes.N);}}
    else if(k==='wind-release'){const reach=e.distance??r,half=e.halfAngle??0;if(reach>0&&half>0)windCut(ink,pt,yaw,reach,half,age,low,occult?(a,d)=>clearReach(e,Math.sin(a),Math.cos(a),d,occult)>=d-.00001:undefined);}
-   else if(k==='wind-contact'){const d=V(e.nx,0,e.nz).normalize(),z=pt.clone().addScaledVector(d,.15);z.y+=.08;
-    if(age<=7){const f=1-sm(age/7);beam(ink,pt,z,.042,'#80b8ad',f,axes.N);}}
+   else if(k==='wind-contact'){const d=V(e.nx,0,e.nz).normalize();
+    pluckedCut(ink,pt,axes.X,axes.Y,axes.N,age,d);}
    else if(k==='tide-parry'){const projectile=s.events.some(x=>x.tick===e.tick&&x.kind==='reflect'&&Math.abs(x.x-e.x)<.001&&Math.abs(x.z-e.z)<.001);
     // Projectile parry supplies outward surface normal; the folded bracket basis
     // uses incoming travel. Ordinary melee catch already provides its impulse.
-    contact(ink,{e:{...e,kind:'parry',nx:projectile?-e.nx:e.nx,nz:projectile?-e.nz:e.nz},t:m.t},t,camera);}
+    const nx=projectile?-e.nx:e.nx,nz=projectile?-e.nz:e.nz;contact(ink,{e:{...e,kind:'parry',nx,nz},t:m.t},t,camera);returnCrest(ink,pt,axes.X,axes.Y,axes.N,{x:-nx,y:0,z:-nz},age,low);}
    else if(k==='parry'&&marks.some(q=>q.t===m.t&&q.e.kind==='tide-parry'))continue;
    else if(k==='reflect-contact'){if(age<=10){const f=1-sm((age-2)/8),o=pt.clone().addScaledVector(axes.N,.23);for(const sg of [-1,1]){const r=.088+.017*age,ca=o.clone().addScaledVector(axes.Y,sg*r),a=ca.clone().addScaledVector(axes.X,-.13),b=ca.clone().addScaledVector(axes.Y,sg*.06),c=ca.clone().addScaledVector(axes.X,.112);beam(ink,a,b,.037,'#b7d8c3',f,axes.N);beam(ink,b,c,.028,'#729a9b',f,axes.N);}}}
    else if(k==='reflect'){if(age<=9){const d=V(e.nx,0,e.nz).normalize(),a=pt.clone().addScaledVector(d,.16),b=pt.clone().addScaledVector(d,.43);beam(ink,a,b,.048,'#a2cabc',1-sm(age/9),axes.N);}}
