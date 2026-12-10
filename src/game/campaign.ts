@@ -29,6 +29,7 @@ import {
 } from "./bell.ts";
 import { BERTH_RADIUS, boatCleat, grabMooring, payLine } from "./harbor.ts";
 import { ROLL, previewRoll, touchesRollingBody } from "./roll-lane.ts";
+import { heroTouchesSweepFootprint } from "./sweep-footprint.ts";
 import { Surface, clamp, len, unit, type TerrainSpec } from "./physics.ts";
 import {
   WORLD,
@@ -1562,10 +1563,12 @@ export class CampaignGame extends MossGame {
           !br.hit &&
           t >= 5 &&
           t <= 13 &&
-          c &&
+          c?.kind==="sweep" &&
           d < 2.04 + 0.32 &&
           Math.abs(diff(c.yaw, yaw)) <=
-            0.66 + Math.asin(Math.min(0.6, 0.32 / d))
+            0.66 + Math.asin(Math.min(0.6, 0.32 / d)) &&
+          // The Crab can move off its locked warning; that does not move the fan.
+          heroTouchesSweepFootprint(c,h)
         ) {
           br.hit = true;
           this.catchSecondary(b, 13);

@@ -1,4 +1,4 @@
-import type { CombatCue,V2 } from "./contract.ts";
+import { WORLD, type CombatCue, type V2 } from "./contract.ts";
 
 /** True squared distance from a body centre to the finite authored sector.
  * Outside either side, the nearest point is on that radius segment, not on
@@ -14,4 +14,9 @@ export function sweepFootprintDistanceSquared(
   const u=Math.sin(edge),v=Math.cos(edge);
   const ell=Math.max(0,Math.min(c.radius,x*u+z*v));
   return (x-u*ell)**2+(z-v*ell)**2;
+}
+
+/** A guard only: callers keep their authored timing, contact ray and hit rules. */
+export function heroTouchesSweepFootprint(c:CombatCue,p:V2) {
+  return sweepFootprintDistanceSquared(c,p)<=WORLD.metrics.heroRadius**2+1e-10;
 }
