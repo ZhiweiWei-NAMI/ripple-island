@@ -1,0 +1,22 @@
+{
+  "schema": "ripple.ui-hud-asset.v1",
+  "id": "pause-mode-blessing",
+  "assetCode": "A116",
+  "uiCode": "U10",
+  "displayName": "暂停／双调／护佑",
+  "category": "hud-ui",
+  "renderer": "dom-react-svg-css",
+  "authority": "read-only-state-and-single-source-bindings",
+  "palette": {
+    "paperCutEdge": "#FAF6EE",
+    "warmParchment": "#F3EAD6",
+    "deepPineInk": "#283834",
+    "brassAccent": "#D8A34E"
+  },
+  "commands": [
+    "tone",
+    "assist",
+    "volume"
+  ],
+  "blessingLayersMax": 3
+}
