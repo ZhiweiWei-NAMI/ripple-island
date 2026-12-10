@@ -4,6 +4,7 @@ import {ISLAND_IDS,type IslandId} from './contract.ts';
 import {mapleBoardAt} from './world-data/maple-footbridge.ts';
 import {NORMALIZED} from './world-data/normalized.ts';
 import {thresholdFeet} from './world-data/bell-threshold.ts';
+import {SAND_RACK} from './world-data/wind-sand-rack.ts';
 import {WIND_SIGN} from './world-data/wind-sign.ts';
 export type WorldPoint={x:number;z:number};
 export type SiteKind='skirmish'|'dock'|'boss'|'rest'|'resource'|'trade'|'puzzle'|'chest'|'updraft'|'lighthouse'|'postcard'|'ring'|'sign';
@@ -54,6 +55,7 @@ function build(id:IslandId):IslandSpace{
   // A single offset stake, not a collision disc across the walking/reading point.
   a.colliders.push({x:pin.at.x+WIND_SIGN.postX,z:pin.at.z+WIND_SIGN.postZ,r:.065,h:1.32});
  }
+ if(id==='wind-lantern'){const s=a.sites.find(q=>q.kind==='resource')!;for(const dx of SAND_RACK.feet)a.colliders.push({x:s.x+SAND_RACK.x+Math.cos(SAND_RACK.yaw)*dx,z:s.z+SAND_RACK.z-Math.sin(SAND_RACK.yaw)*dx,r:SAND_RACK.radius,h:.40+SAND_RACK.lift});}
  propFeet(a);a.bounds=calcBounds(a);return a;
 }
 export const ARCHIPELAGO=Object.fromEntries(ISLAND_IDS.map(id=>[id,build(id)])) as Record<IslandId,IslandSpace>;

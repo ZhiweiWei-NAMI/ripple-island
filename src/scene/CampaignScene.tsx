@@ -11,6 +11,7 @@ import {openDay} from './daylight-palette';
 import {createLocalWaterSprites} from './localWaterSprites';
 import {createLiveWash,wetReceivers} from './liveWash';
 import {MossCoveClasp} from './MossCoveClasp';
+import {WindSandVessel} from './WindSandVessel';
 import {PostcardBottle} from './PostcardBottle';
 import {MooringLine} from "./MooringLine";
 import {chimeBody} from '../islands/world-data/chime-layout';
@@ -136,6 +137,7 @@ function ActiveSite({s,id,runtime,geo,mat,emission}:{s:WorldSite;id:IslandId;run
  useFrame(()=>{let j=runtime.state.journey;if(!x.current||!j)return;let solved=j.flags.includes('puzzle:'+id);if(s.kind==='resource')x.current.visible=!j.gathered.includes(id);if(s.kind==='chest'){x.current.position.y=groundHeight(id,s);x.current.rotation.x=j.flags.includes('chest:'+id)?-.96:0;}if(s.kind==='puzzle'){x.current.visible=(!solved&&['morning-moss','purple-bell','red-maple'].includes(id))||(solved&&id==='wind-lantern');}if(s.kind==='lighthouse')x.current.visible=j.ending!=='unlit';if(s.kind==='updraft'&&id!=='wind-lantern')x.current.rotation.y=-runtime.state.elapsed*.49;},-3);
  const t=groundHeight(id,s),col=id==='purple-bell'?'#99829f':id==='red-maple'?'#c68c67':'#a1cab4';
  if(s.kind==='postcard'&&id==='lighthouse-center')return <PostcardBottle runtime={runtime} x={s.x} y={t} z={s.z}/>;
+ if(s.kind==='resource'&&id==='wind-lantern')return <WindSandVessel runtime={runtime} x={s.x} y={t} z={s.z} wood={mat} light={emission}/>;
  if(s.kind==='resource')return <group ref={x} position={[s.x,t+.067,s.z]}><mesh geometry={geo.resource} material={mat}/></group>;
  if(s.kind==='chest'&&id==='morning-moss')return <MossCoveClasp runtime={runtime} material={mat}/>;
  if(s.kind==='chest')return <group ref={x} position={[s.x,t,s.z]}><mesh geometry={geo.lid} material={mat}/></group>;

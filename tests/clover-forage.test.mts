@@ -73,12 +73,21 @@ test("actual banks across water and the shut Moon sluice reject a short straight
  assert.equal(forageWalkway("moon-shell",point(-.58),point(.58),[]),false);
  assert.equal(forageWalkway("moon-shell",point(-.58),point(.58),["puzzle:moon-shell"]),true);
 });
-test("a normal campsite interaction wins over the extended resource in their real overlapping circles",()=>{
- const f=diary("earned-break-wind-gate.json"),is="wind-lantern",bench=siteOf(is,"rest")!,r=siteOf(is,"resource")!;
- for(const n of [0,3])run(g=>{
-  wear(g,n);route(g,bench,.025);rest(g);const d=dist(g.state.hero,r);assert(d>r.reach&&d<r.reach+.6);
-  assert.equal(g.state.context?.id,bench.id);const v=g.journey.materials[is];button(g,"interact");assert.equal(g.state.hero.phase,"rest");assert.equal(g.journey.materials[is],v);
- },f);
+test("a normal campsite action wins inside the clover band on an unchanged, genuinely overlapping island",()=>{
+ // The wind sand moved to the workshop. Moon Shell still has a live bench
+ // beside its unpicked shell: sail there from a fresh diary without harvesting.
+ const g=new CampaignGame("low"),is="moon-shell",bench=siteOf(is,"rest")!,r=siteOf(is,"resource")!;
+ try{
+  g.start();rest(g);route(g,ARCHIPELAGO[id].dock.land,.13);rest(g);button(g,"interact");rest(g,34);
+  assert.equal(g.journey.travel,"boat");route(g,ARCHIPELAGO[is].dock.water,.25);rest(g,16);button(g,"interact");rest(g,38);
+  assert.equal(g.journey.island,is);assert(!g.journey.gathered.includes(is));assert.equal(g.journey.equipment.charm,0);
+  // Stand 16 cm to the gathering side of the bench, not on the 1.50 m border.
+  const d0=dist(bench,r),p={x:bench.x+.16*(r.x-bench.x)/d0,z:bench.z+.16*(r.z-bench.z)/d0};
+  route(g,p,.015);rest(g);const d=dist(g.state.hero,r);
+  assert(d>r.reach&&d<r.reach+.6);assert(forageWalkway(is,g.state.hero,r,g.journey.flags));
+  assert.equal(g.state.context?.id,bench.id);const v=g.journey.materials[is];button(g,"interact");
+  assert.equal(g.state.hero.phase,"rest");assert.equal(g.journey.materials[is],v);assert(!g.journey.gathered.includes(is));
+ }finally{g.dispose();}
 });
 test("the extra 0.60 m does not enlarge doors, trading, or puzzle targets",()=>{
  for(const k of ["boss","trade","puzzle"] as const)run(g=>{
