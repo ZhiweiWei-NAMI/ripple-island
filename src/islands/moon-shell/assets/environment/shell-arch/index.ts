@@ -1,14 +1,15 @@
 export {
   ShellArchProp,
   createShellArchProp,
-  type DeepPartial,
+  type FootColliderBox,
+  type PropBudgetStats,
   type ShellArchAssetSpec,
   type ShellArchBoneName,
-  type ShellArchBudgetStats,
-  type ShellArchNavigationBlocker,
   type ShellArchNavigationProxy,
   type ShellArchSocketName,
-  type ShellArchStateName
+  type ShellArchState,
+  type SurfaceFeedbackState,
+  type WalkableCorridorSpec
 } from './ShellArchProp';
 import assetSpec from './asset.json';
 import manifest from './manifest.json';

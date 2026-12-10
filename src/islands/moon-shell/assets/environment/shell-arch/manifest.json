@@ -3,40 +3,42 @@
   "id": "shell-arch",
   "assetCode": "A080",
   "slotCode": "E16",
-  "displayName": "巨贝拱门",
+  "displayName": "月贝巨贝拱门",
   "island": "moon-shell",
-  "category": "environment-landmark",
-  "owner": "gemini-collaborator",
-  "license": "Apache-2.0 (100% original procedural TypeScript/Three.js geometry; zero external textures, meshes, or reference pixels embedded)",
+  "category": "environment",
+  "owner": "gemini-task-40",
+  "license": "Apache-2.0 (100% original procedural TypeScript/Three.js papercraft SkinnedMesh geometry; zero external assets)",
   "sourceUrl": "src/islands/moon-shell/assets/environment/shell-arch",
   "designReferences": [
     "docs/asset-assignments-65-zh.md#task-40-A080",
-    "docs/visual-inventory-zh.md#moon-shell-echo-cave",
-    "docs/world-plans/moon-shell.design.json#echo-cave",
     "docs/webgl-asset-production-zh.md",
-    "assets/concept/05-six-location-studies.png (top-center Moon Shell giant radial pearlescent scallop landmark study; not embedded)"
+    "docs/world-plans/moon-shell.design.json#shell-arch"
   ],
-  "verificationStatus": "local-webgl2-audited-awaiting-dario-game-html-integration",
-  "triangles": 780,
-  "bones": 6,
-  "materials": 2,
-  "meshes": 6,
-  "drawCalls": 10,
-  "runtimeBytes": 23361,
+  "verificationStatus": "verified-headless-webgl2-zero-leak-and-iridescent-nacre",
+  "triangles": 964,
+  "bones": 15,
+  "materials": 3,
+  "meshes": 1,
+  "drawCalls": 3,
+  "runtimeBytes": 26500,
   "states": [
-    "calm",
-    "resonant"
+    "full-arch",
+    "cutaway-open"
+  ],
+  "clips": [
+    "full-arch",
+    "cutaway-open"
   ],
   "sockets": [
     "ground",
-    "archApex",
-    "pearlFocus",
-    "passageEntry",
-    "passageExit",
-    "stairMountLeft"
+    "archPassageCenter",
+    "crownApex",
+    "pearlCore",
+    "pierCoralL",
+    "pierCoralR"
   ],
   "boundaryNotes": {
-    "landmark": "Articulated 6-bone Moon Shell monumental giant scallop arch landmark featuring honey-gold sandbar stepped terraces (#F5D090 / #D7A257), sea-eroded grey-purple coastal rock arch piers framing a 1.76m x 2.10m clear walk-through portal over a fluted lower-shell welcome step, a double-sided 12-rib 3D origami scallop crown (iridescent #F8F1E5 / #EED5CE / #CFE5E6 front facets + 4.8cm #FAF6EE scalloped cut-edge + raised dorsal calcified radial spine ribs & umbo boss on -Z), and a keystone Echo Pearl cradle supporting setArchState('calm'|'resonant'), setResonance(0..1), update(dtSec), and getNavigationProxy().",
-    "combatSeparation": "Purely visual & read-only navigation-proxy landmark prop; zero embedded trigger zones, audio players, or gameplay state mutations."
+    "motion": "Single THREE.SkinnedMesh papercraft landmark archway featuring an 11-ribbed iridescent pleated scallop canopy (#FAF0DC, #F4B8C8, #9EE0E8, #CBB8F0, #FAF6EE luminous scalloped rim) spanning twin sandstone piers (2.04m >= 1.8m clear walkable corridor) with white tubular coral clusters, rose-gold chalice, and r=0.23m warm-glowing (#FFF2CC) pearl core.",
+    "combatSeparation": "Zero root world translation and zero combat/damage logic; walkable corridor and pier colliders exposed purely via getNavigationProxy() and skeleton.dispose() guarantees zero WebGL2 boneTexture leak."
   }
 }
