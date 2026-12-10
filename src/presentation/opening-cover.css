@@ -136,28 +136,60 @@
 }
 
 .pf-stage .ripple-launch-play {
+  --play-fill: var(--launch-honey);
+  --play-rim: 1px solid #8c753f;
+  --play-shadow: 0 3px 0 #a683576b, inset 0 1px 0 #fff4c5;
   display: inline-flex;
   align-items: center;
   justify-content: space-between;
   gap: clamp(8px, 1.72vw, 24px);
   padding: 8px clamp(14px, 1.6vw, 22px);
   color: #324641;
-  background: var(--launch-honey);
-  border: 1px solid #8c753f;
+  background: var(--play-fill);
+  border: var(--play-rim);
   border-radius: 20px 19px 22px 14px;
-  box-shadow: 0 3px 0 #a683576b, inset 0 1px 0 #fff4c5;
+  box-shadow: var(--play-shadow);
 }
 .ripple-launch-play span { font-size: 1.13em; }
-.pf-stage .ripple-launch-play:hover:not(:disabled) { background-color: #ffdf90; }
-.pf-stage .ripple-launch-play:active:not(:disabled) {
-  transform: translateY(1px);
-  box-shadow: 0 2px 0 #a683576b, inset 0 1px 0 #fff4c5;
+.pf-stage .ripple-launch-play:hover:not(:disabled) { --play-fill: #ffdf90; }
+.pf-stage .ripple-launch-play:enabled:is(:active, [data-face-pressed]) {
+  --play-shadow: 0 2px 0 #a683576b, inset 0 1px 0 #fff4c5;
 }
 .pf-stage .ripple-launch-play:disabled {
   background: #f8e9b0;
   border-color: #b3a17b;
   color: #566656;
   opacity: 1;
+}
+
+/* Only the printed face compresses. The native hit target, label and focus
+   ring keep their geometry, including at the 44px landscape minimum. */
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .pf-stage .ripple-launch-play:enabled {
+    position: relative;
+    isolation: isolate;
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+  }
+  .pf-stage .ripple-launch-play:enabled::before {
+    content: "";
+    position: absolute;
+    inset: -1px; /* include the button's unpainted 1px border */
+    z-index: -1;
+    pointer-events: none;
+    border: var(--play-rim);
+    border-radius: inherit;
+    background: var(--play-fill);
+    box-shadow: var(--play-shadow);
+    transition: transform 180ms var(--spring-pop, cubic-bezier(.34, 1.56, .64, 1)),
+                opacity 120ms ease-out, box-shadow 120ms ease-out;
+  }
+  .pf-stage .ripple-launch-play:enabled:is(:active, [data-face-pressed])::before {
+    transform: scale(.92);
+    opacity: .96;
+    transition-duration: 95ms, 80ms, 80ms;
+  }
 }
 
 .pf-stage .ripple-launch-guide {

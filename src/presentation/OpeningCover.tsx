@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import harbor from "./opening-art/harbor-dawn.webp?inline";
 import "./opening-cover.css";
 
@@ -12,6 +13,34 @@ type Cover = {
 /** The title is a one-paint illustration; all copy and controls are still DOM.
  * The existing journey loader and pause/guide/prefs own their own state. */
 export function OpeningCover({ ready, label, stopover, depart, guide }: Cover) {
+  const play = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    const button = play.current;
+    if (!ready || !button) return;
+    // Some touch browsers defer :active until click. Track only the paper
+    // impression; the native button still owns activation and navigation.
+    let contact: number | null = null;
+    const listeners = new AbortController();
+    const options = { signal: listeners.signal };
+    const clear = () => {
+      contact = null;
+      delete button.dataset.facePressed;
+    };
+    const end = (event: PointerEvent) => {
+      if (event.pointerId === contact) clear();
+    };
+    button.addEventListener("pointerdown", (event) => {
+      if (!event.isPrimary || event.button !== 0 ||
+          (event.pointerType !== "touch" && event.pointerType !== "pen")) return;
+      contact = event.pointerId;
+      button.dataset.facePressed = "";
+    }, options);
+    window.addEventListener("pointerup", end, options);
+    window.addEventListener("pointercancel", end, options);
+    window.addEventListener("blur", clear, options);
+    button.addEventListener("blur", clear, options);
+    return () => { listeners.abort(); clear(); };
+  }, [ready]);
   return <>
     <img className="ripple-launch-scene" alt="" aria-hidden="true"
       src={harbor} width="1344" height="896" draggable={false}
@@ -33,7 +62,7 @@ export function OpeningCover({ ready, label, stopover, depart, guide }: Cover) {
         <p>去晨苔码头，和阿壳打个招呼。</p>
       </div>}
       <div className="ripple-launch-actions">
-        <button type="button" className="ripple-launch-play" disabled={!ready}
+        <button ref={play} type="button" className="ripple-launch-play" disabled={!ready}
           data-opening-action="depart" onClick={depart}>
           {label} <span>↗</span>
         </button>

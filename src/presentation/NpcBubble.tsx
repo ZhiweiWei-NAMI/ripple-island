@@ -1,4 +1,4 @@
-import {useLayoutEffect,useRef} from 'react';
+import {useLayoutEffect,useRef,type PointerEvent} from 'react';
 import type {GameState} from '../game/contract';
 import {closeKeeperSpeech,keeperGlyphCount,keeperSpeech,requestKeeperPage,KEEPER_RECOVERY_TICKS} from '../game/npc-dialogue';
 import {watchSpeaker,type ScreenSpeaker} from './npc-sight';
@@ -73,6 +73,49 @@ type InkNotice=(s:GameState,line:NonNullable<ReturnType<typeof keeperSpeech>>,sh
 export function NpcBubble({s,interact,input,onInk}:{s:GameState;interact:()=>void;input:Modality;onInk?:InkNotice}){
  const ref=useRef<HTMLElement>(null),ready=useRef<HTMLButtonElement>(null),turn=useRef<HTMLButtonElement>(null),close=useRef<HTMLButtonElement>(null);
  const tap=useThumbTap(input);
+ // The ink, × and arrow are three disjoint regions of the printed sheet.
+ // Mobile browsers can nominate a nearby button even on pointerdown and
+ // move the following click inside it. Route a physical press by its real
+ // down/up points; leave semantic activation (keyboard/AT) on the buttons.
+ type Region='paper'|'exit'|'turn';
+ type Press={region:Region;line:number;page:number;x:number;y:number;at:number;typing:boolean};
+ const presses=useRef(new Map<number,Press>());
+ const pageOnce=()=>{if(requestKeeperPage(s))interact();};
+ const regionAt=(e:PointerEvent<HTMLDivElement>):Region|null=>{
+  const actual=document.elementFromPoint(e.clientX,e.clientY);
+  if(!actual||!e.currentTarget.contains(actual))return null;
+  if(close.current?.contains(actual))return 'exit';
+  return turn.current?.contains(actual)?'turn':'paper';
+ };
+ const paperDown=(e:PointerEvent<HTMLDivElement>)=>{
+  if(e.button!==0)return;
+  const region=regionAt(e),el=ref.current,l=keeperSpeech(s);
+  if(!region||!l||el?.dataset.phase!=='present'||el.dataset.line!==String(l.id)||el.dataset.page!==String(l.page+1))return;
+  for(const p of presses.current.values())if(p.region===region)return; // a second thumb cannot claim the same surface
+  presses.current.set(e.pointerId,{region,line:l.id,page:l.page,x:e.clientX,y:e.clientY,at:e.timeStamp,typing:el.dataset.inkComplete==='false'});
+  e.currentTarget.setPointerCapture(e.pointerId);
+  if(region==='paper')e.preventDefault(); // a neighboring adjusted button must not steal focus
+ };
+ const paperCancel=(e:PointerEvent<HTMLDivElement>)=>{presses.current.delete(e.pointerId);};
+ const paperMove=(e:PointerEvent<HTMLDivElement>)=>{
+  const p=presses.current.get(e.pointerId);
+  if(p&&Math.hypot(e.clientX-p.x,e.clientY-p.y)>14)paperCancel(e);
+ };
+ const paperUp=(e:PointerEvent<HTMLDivElement>)=>{
+  const p=presses.current.get(e.pointerId);if(!p)return;
+  paperCancel(e);
+  const el=ref.current,l=keeperSpeech(s);
+  if(!l||l.id!==p.line||l.page!==p.page||el?.dataset.phase!=='present'||el.dataset.page!==String(l.page+1)||
+     regionAt(e)!==p.region||Math.hypot(e.clientX-p.x,e.clientY-p.y)>14)return;
+  if(p.region==='exit'){closeKeeperSpeech(s);return;}
+  if(p.region==='paper'){
+   if(e.timeStamp-p.at>450)return;
+   // Revealing a line and turning it must always be separate gestures.
+   if(p.typing){if(keeperGlyphCount(l,s.tick+1)>=l.pages[l.page].glyphs.length)return;}
+   else if(l.page+1>=l.pages.length)return; // the final printed line is not a close button
+  }
+  pageOnce();
+ };
  useLayoutEffect(()=>{
   const el=ref.current,mark=ready.current,advance=turn.current,exit=close.current;if(!el||!mark||!advance||!exit)return;
   const name=el.querySelector('.ri-npc-name')!,line=el.querySelector('.ri-npc-ink')!,rest=el.querySelector('.ri-npc-veiled')!,ann=el.querySelector('.ri-npc-announcement')!,count=el.querySelector('.ri-npc-step')!,verb=el.querySelector('.ri-npc-turn-label')!;
@@ -80,7 +123,7 @@ export function NpcBubble({s,interact,input,onInk}:{s:GameState;interact:()=>voi
   let speaker:SpeakerToken|null=null,pose:Place|null=null;
   const shape=()=>{const r=el.getBoundingClientRect();return {w:r.width||el.offsetWidth,h:r.height||el.offsetHeight};};
   const stage=el.closest('.pf-stage');
-  const hide=()=>{el.hidden=true;id=-1;pg=-1;glyphs=-1;fadingAt=-1;layout='';speaker=pose=null;};
+  const hide=()=>{el.hidden=true;presses.current.clear();id=-1;pg=-1;glyphs=-1;fadingAt=-1;layout='';speaker=pose=null;};
   const fade=()=>{if(el.hidden)return;if(s.paused||s.hero.hp<=0||!s.playing||s.journey?.region!=='land'){hide();return;}
    if(fadingAt<0){fadingAt=s.tick;el.dataset.phase='leaving';exit.disabled=advance.disabled=true;}
    if(s.tick-fadingAt>=KEEPER_RECOVERY_TICKS)hide();
@@ -191,7 +234,8 @@ export function NpcBubble({s,interact,input,onInk}:{s:GameState;interact:()=>voi
  return <>
   <button ref={ready} hidden type="button" className="ri-npc-ready" aria-label="岛民可交谈" {...tap(onTalk)}><span aria-hidden="true">!</span>{input!=="touch"&&<kbd aria-hidden="true">{input==="pad"?padcap("interact"):keycap("interact")}</kbd>}</button>
   <aside ref={ref} hidden className="ri-npc-talk" aria-label="岛民对话">
-   <div className="ri-npc-card"><span className="ri-npc-label">
+   <div className="ri-npc-card" onPointerDown={paperDown} onPointerMove={paperMove} onPointerUp={paperUp}
+    onPointerCancel={paperCancel} onLostPointerCapture={paperCancel}><span className="ri-npc-label">
     <svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.55" strokeLinecap="round" strokeLinejoin="round">
     <g className="mk-shell"><path d="M5 15c-2-5 2-10 7-10 6 0 9 7 6 11l-5 2H9z"/><path d="M7 11l4 4m0-8 1 7m4-5-3 6"/></g>
     <g className="mk-reed"><path d="M4 16q3 3 6 0t6 0 5 0M8 14l2-7m3 8 2-8"/><ellipse cx="10.6" cy="6.5" rx="1.5" ry="2.8"/><ellipse cx="16" cy="6" rx="1.5" ry="2.8"/></g>
@@ -201,8 +245,8 @@ export function NpcBubble({s,interact,input,onInk}:{s:GameState;interact:()=>voi
     <span className="ri-npc-line" aria-hidden="true"><span className="ri-npc-ink"/><span className="ri-npc-veiled"/></span>
     <span className="ri-npc-announcement" role="status" aria-live="polite" aria-atomic="true"/>
     <footer className="ri-npc-page"><span className="ri-npc-step" aria-hidden="true"/>
-     <button ref={close} type="button" className="ri-npc-exit" title="收起对话" aria-label="收起岛民对话" {...tap(()=>closeKeeperSpeech(s))}>×</button>
-     <button ref={turn} type="button" className="ri-npc-turn" aria-label="显示本页全文" {...tap(()=>{if(requestKeeperPage(s))interact();})}>
+     <button ref={close} type="button" className="ri-npc-exit" title="收起对话" aria-label="收起岛民对话" onClick={e=>{if(e.detail===0)closeKeeperSpeech(s);}}>×</button>
+     <button ref={turn} type="button" className="ri-npc-turn" aria-label="显示本页全文" onClick={e=>{if(e.detail===0)pageOnce();}}>
      <span className="ri-npc-turn-label">读完</span>
      <svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path d="m5 3 5 5-5 5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" fill="none"/></svg>
     </button></footer>
