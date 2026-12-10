@@ -52,7 +52,7 @@
   background: #efe0b7;
   color: #4d3922;
   border-radius: 5px;
-  font: 750 12px/1.3 ui-rounded, "PingFang SC", system-ui, sans-serif;
+  font: 800 12px/1.3 var(--is-ui-rounded);
   font-variant-numeric: tabular-nums;
 }
 .pf-stage .pf-tea .pf-tea-cups {
@@ -129,7 +129,16 @@
   box-shadow:0 2px 0 #46625458;
 }
 .pf-stage .q-touch .pf-provision-shelf > .pf-money svg { width:15px;height:15px; }
-.pf-stage .q-touch .pf-provision-shelf > .pf-money b { font-size:12px;font-variant-numeric:tabular-nums; }
+.pf-stage .pf-overlay .pf-money > b {
+  font-family: var(--is-ui-rounded);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  border-radius: 1em;
+  background: #e9efd8;
+  box-shadow: 0 0 0 2px #e9efd8;
+}
+.pf-stage .q-touch .pf-provision-shelf > .pf-money b { font-size:12px; }
 .pf-stage .q-touch .q-field-left > .q-pocket-task { margin-top:1px; }
 
 @media (max-width:650px) and (orientation:landscape) {

@@ -61,7 +61,7 @@ export function PackInventory({input,state,j,tea,canDrink,drink,workbench,close,
        {Array.from({length:vacancies},(_,i)=><span key={i} className="pack-vacancy" aria-hidden="true"><span className="pack-pocket"/></span>)}
      </div>
      {chosen?<article className="pack-detail" data-pack-detail={chosen.key} aria-live="polite" aria-label="所选物品详情">
-       <header>
+       <header key={`detail-ink:${chosen.key}`}>
          <span className="pack-detail-art"><InventoryGlyph item={chosen.ref}/></span>
          <div><small>{shortLabel} · 已持有</small><h3>{chosen.name}</h3><strong data-pack-count>{chosen.count} {chosen.unit}</strong>
            {rule&&<small className="pack-stat-rule">{rule}</small>}</div>

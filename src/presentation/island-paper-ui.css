@@ -31,7 +31,7 @@
 .pf-stage .pf-overlay .pf-vitals {
   background: #fff9e8;
   border-color: #b4b395;
-  box-shadow: inset 0 -2px 0 #e5d7ad, 0 2px 0 #48645457;
+  box-shadow: inset 0 -2px 0 #e5d7ad, 0 3px 0 #48645457;
 }
 .pf-stage .pf-place > svg {
   color: #4b745f;
@@ -200,7 +200,7 @@
   border-color: #bfc4a8;
   border-left-color: #86ac88;
   border-radius: 12px 15px 13px 10px;
-  box-shadow: 0 2px 0 #49665363, inset 0 -2px 0 #e9dfbd;
+  box-shadow: 0 3px 0 #49665363, inset 0 -2px 0 #e9dfbd;
 }
 .pf-stage .q-task-line { color: #4c6b59; }
 .pf-stage .q-task strong { color: #2f5347; font-weight: 770; }
@@ -388,6 +388,22 @@
   min-width: 44px;
   margin: 0;
   padding-inline: 9px;
+}
+
+/* Only the newly revealed ink moves, never a scrollport or an action target.
+   Keep the spring off the stage: the separately audited voyage and input
+   rails still resolve exactly their original curves. */
+@media (prefers-reduced-motion: no-preference) {
+  .pf-stage .q-journal-scroll .q-live,
+  .pf-stage .pack-sheet .pack-detail > header {
+    --spring-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+    animation: paper-copy-arrive .18s var(--spring-pop);
+    transform-origin: 0 50%;
+  }
+  @keyframes paper-copy-arrive {
+    from { opacity: .96; scale: .985; }
+    to { opacity: 1; scale: 1; }
+  }
 }
 
 /* A real pickup reads like a little printed receipt, not a separate gold HUD.
