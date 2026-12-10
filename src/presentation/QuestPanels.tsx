@@ -66,4 +66,37 @@ export function TaskCard({
     </div>
   );
 }
+const readFinaleStamps=new WeakSet<TaskCompletion>();
+/** The final postcard is a pause-menu action, so the field task is not mounted.
+ * Render the stored design, but only animate an explicit, one-use command receipt. */
+export function PostcardCompletionCard({choice,receipt}:{choice:Journey["postcard"];receipt:TaskCompletion|null}){
+  const root=useRef<HTMLElement>(null);
+  const [stamp,show]=useState<TaskCompletion|null>(null);
+  useLayoutEffect(()=>{
+    if(!receipt||receipt.from!=="choose-postcard"||receipt.to!=="done"||readFinaleStamps.has(receipt))return;
+    readFinaleStamps.add(receipt);show(receipt);
+    root.current?.scrollIntoView({block:"nearest",inline:"nearest"});
+  },[receipt]);
+  useEffect(()=>{
+    if(!stamp)return;
+    const timer=window.setTimeout(()=>show(null),680);
+    return ()=>window.clearTimeout(timer);
+  },[stamp]);
+  const design=choice==="boat"?"折纸船":choice==="moss"?"苔跳怪":null;
+  return <aside ref={root} className="q-postcard-finale" role="status" aria-live="polite" data-postcard-result={choice??"sent"}>
+    <svg className="q-postcard-print" viewBox="0 0 42 30" fill="none" aria-hidden="true">
+      <rect x="2" y="3" width="38" height="24" rx="4" fill="#f9e7b2" stroke="currentColor" strokeWidth="1.6"/>
+      <path d="M4 23 14 15m24 8L28 15M4 6l17 13L38 6" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round"/>
+      <path d="m29 7 3 .4.8 3-2.8 1.4-2-2.4Z" fill="#b67255"/>
+    </svg>
+    <div className="q-postcard-sent-copy"><small>旅途手记 · 终章</small><strong>明信片已寄出</strong>
+      <span>{design?"寄出的图案："+design+"。":""}可以继续航行。</span>
+    </div>
+    {stamp&&<span className="q-postcard-completed" data-quest-stamp={stamp.from} data-quest-next={stamp.to}>
+      <span className="q-completed-title"><small>已完成</small><b>{stamp.title}</b></span>
+      <span className="q-completion-seal" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="m5.1 10.3 3.2 3.1 6.4-6.6" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"/></svg></span>
+    </span>}
+  </aside>;
+}
+
 export function QuestBook({j,goal,side,notes,choose,skip}:{j:Journey;goal:Goal;side:Side;notes:WalkNotes;choose:(s:Side)=>void;skip:()=>void}){const i=j.island as OuterId,rows=visits[i];return <div className="q-book"><p className="q-live"><small>眼下要做</small><strong>{goal.title}</strong>{goal.instruction}</p>{rows&&j.region==='land'&&<><h3>{NAMES[i]} · 岛上路线</h3><ol>{rows.map((r,k)=><li key={r.id} className={k<notes.at(j)?'q-past':''}>{r.label}<small>{k<notes.at(j)?'已走过或略过':'可绕过'}</small></li>)}<li>{BOSS_NAMES[OUTER.indexOf(i)]}<small>{j.clears.includes(i)?'已击败':'挑战试场'}</small></li><li>拾取钥印，回码头扬帆<small>{j.keys.includes(i)?'已拾取':'主线'}</small></li></ol><div className="pf-command-grid">{!j.keys.includes(i)&&<><button onClick={()=>choose('main')}>跟随主线</button>{notes.at(j)<rows.length&&<button onClick={skip}>绕过沿途停靠，直接去试场</button>}</>}{!j.flags.includes('field:'+i)&&<button aria-pressed={side==='field'} onClick={()=>choose('field')}>追踪练习旗（选做）</button>}{!j.flags.includes('chest:'+i)&&<button aria-pressed={side==='secret'} onClick={()=>choose('secret')}>追踪本岛机关（选做）</button>}{j.keys.includes(i)&&<button onClick={()=>choose('main')}>回到主线</button>}</div></>}<h3>海上行程 · {j.keys.length}/5 枚钥印</h3><div className="q-itinerary">{OUTER.map(k=><span key={k} className={j.keys.includes(k)?'q-sealed':''}>{j.keys.includes(k)?'✓ ':''}{NAMES[k]}</span>)}<span>中心灯塔</span></div><p className="pf-footnote">沿途推荐停靠并非通关条件。点画面上的任务可开关地面路灯；战斗中路灯暂隐，不会替你移动或开战。</p></div>;}

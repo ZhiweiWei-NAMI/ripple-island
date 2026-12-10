@@ -8,7 +8,9 @@ export function taskProof(state:GameState,goal:Goal,side:Side,route:number){
  return {journey:j,goal,side,route,tick:state.tick,epoch:state.epoch,island:j.island,region:j.region,
    phase:state.hero.phase,x:state.hero.x,z:state.hero.z,trade:j.tradeStep,key:j.keys.includes(id),clear:j.clears.includes(id),
    field:j.flags.includes("field:"+id),puzzle:j.flags.includes("puzzle:"+id),
-   puzzleStep:j.puzzles[id]??0,chest:j.flags.includes("chest:"+id),ending:j.ending,postcardOpen:j.flags.includes("postcard-open")};
+   puzzleStep:j.puzzles[id]??0,chest:j.flags.includes("chest:"+id),ending:j.ending,
+   postcardOpen:j.flags.includes("postcard-open"),postcardSent:j.flags.includes("postcard-sent"),
+   postcardDesign:j.postcard,sealCount:j.keys.length};
 }
 export type TaskProof=NonNullable<ReturnType<typeof taskProof>>;
 export type TaskCompletion=Readonly<{from:string;to:string;title:string;epoch:number;tick:number}>;
@@ -41,4 +43,14 @@ export function provenTaskCompletion(a:TaskProof,b:TaskProof):TaskCompletion|nul
      ok=b.puzzleStep===a.puzzleStep+1||(!a.puzzle&&b.puzzle);
  }
  return ok?{from:id,to:b.goal.id,title,epoch:b.epoch,tick:b.tick}:null;
+}
+
+/** This is a synchronous pause-menu transaction proof, not an observer of a
+ * loaded end flag. The caller captures both sides of the actual command. */
+export function provenPostcardSend(a:TaskProof|null,b:TaskProof|null,accepted:boolean,choice:unknown):TaskCompletion|null{
+ if(!a||!b||!accepted||!(choice==="boat"||choice==="moss")||!sameTaskScene(a,b)||
+    a.side!=="main"||a.sealCount!==5||b.sealCount!==5||a.ending!=="lit"||!a.postcardOpen||a.postcardSent||
+    b.ending!=="postcard"||!b.postcardSent||b.postcardDesign!==choice||b.goal.id!=="done")return null;
+ return {from:"choose-postcard",to:b.goal.id,title:a.goal.id==="choose-postcard"?a.goal.title:"选一张明信片寄出",
+   epoch:b.epoch,tick:b.tick};
 }

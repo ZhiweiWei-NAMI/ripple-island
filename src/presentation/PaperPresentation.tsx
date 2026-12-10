@@ -68,8 +68,8 @@ import "./quest-layout.css";
 import "./thumb-deck.css";
 import "./island-paper-ui.css";
 import "./contrast-floors.css";
-import {QuestBook,TaskCard,DesktopField,TouchField} from "./QuestPanels";
-import {taskProof} from "./task-completion";
+import {QuestBook,TaskCard,DesktopField,TouchField,PostcardCompletionCard} from "./QuestPanels";
+import {taskProof,provenPostcardSend,type TaskCompletion} from "./task-completion";
 import {WalkNotes,objective,type Side} from "./quest";
 import {clearTrail,setTrail} from "./trail-link";
 import { QuestPreference, questPreferenceStorage } from "./quest-preferences";
@@ -339,7 +339,14 @@ export function PaperPresentation({
   const notes=useMemo(()=>new WalkNotes(),[m]);
   const [questPreference]=useState(()=>new QuestPreference(questPreferenceStorage()));
   const [questView,setQuestView]=useState(()=>questPreference.value);
+  const [postcardReceipt,setPostcardReceipt]=useState<TaskCompletion|null>(null);
   const [side,setSide]=useState<Side>("main");
+  useEffect(()=>{
+    if(!postcardReceipt)return;
+    if(v.panel!=="pause"||page!=="home"||postcardReceipt.epoch!==s?.epoch){setPostcardReceipt(null);return;}
+    const timer=window.setTimeout(()=>setPostcardReceipt(null),900);
+    return ()=>window.clearTimeout(timer);
+  },[postcardReceipt,v.panel,page,s?.epoch]);
   const toggleGuide=()=>{
     const next=questPreference.toggleGuide(performance.now());
     if(next)setQuestView(next);
@@ -390,6 +397,22 @@ export function PaperPresentation({
     feedback(changed ? "" : msg || (ok ? "已记入游记。" : "材料或条件不足，未消耗物品。"));
     if (ok) void m.store();
     return ok;
+  };
+  const sendPostcard=(choice:"boat"|"moss")=>{
+    if(!m||!m.game.state.paused||hud.getState().panel!=="pause"||page!=="home")return;
+    const read=(live:typeof m.game.state)=>{
+      const j=live.journey,goal=objective(live,input,notes,"main");
+      return j&&goal?taskProof(live,goal,"main",notes.at(j)):null;
+    };
+    const before=read(m.game.state);
+    const ok=command("postcard",choice);
+    if(!ok)return;
+    const live=m.game.state;
+    const receipt=provenPostcardSend(before,read(live),ok,choice);
+    if(!receipt)return;
+    setPostcardReceipt(receipt);
+    feedback(""); // The committed paper card is the success receipt.
+    m.audio.playQuestDone(receipt,live);
   };
   const menuDetail = (q: Leaf) => {
     if(q==="gear")packFromField.current=false;
@@ -851,21 +874,17 @@ task={currentGoal&&<TaskCard goal={currentGoal} input={input} on={questView.ligh
                           <strong>给海风写张明信片</strong>
                           <p>选一个印在卡片上的图案。</p>
                           <div className="pf-command-grid">
-                            <button onClick={() => command("postcard", "boat")}>
+                            <button onClick={() => sendPostcard("boat")}>
                               折纸船
                             </button>
-                            <button onClick={() => command("postcard", "moss")}>
+                            <button onClick={() => sendPostcard("moss")}>
                               苔跳怪
                             </button>
                           </div>
                         </div>
                       )}
-                    {j?.ending === "postcard" && (
-                      <p className="pf-feedback">
-                        寄出的明信片：
-                        {j.postcard === "boat" ? "折纸船" : "苔跳怪"}。
-                      </p>
-                    )}
+                    {j?.ending === "postcard" && <PostcardCompletionCard choice={j.postcard}
+                      receipt={postcardReceipt?.epoch===s?.epoch?postcardReceipt:null} />}
                     <button
                       className="pf-small-link"
                       onClick={() => menuDetail("settings")}

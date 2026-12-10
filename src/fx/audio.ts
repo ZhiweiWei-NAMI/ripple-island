@@ -133,16 +133,20 @@ export function createFieldAudio(){let open=false,dead=false,muted=false,epoch=-
   const channel=q.play();q.volume(k==='ui_open'?.51:.43,channel);q.rate(1,channel);q.stereo(0,channel);
   starts.push({id:-(++menuSequence),tick,kind:k});if(starts.length>75)starts.shift();
  }
- // Accept only A5's proven completion callback from this live scene.
- // Store acknowledgement before the sound gates; a muted/hidden cue is never
- // replayed later. No new scheduler or synthetic Feedback event.
+ // Accept only a proven completion from this live scene. The one paused
+ // exception is the terminal postcard command, acknowledged at its commit
+ // tick. Hidden or muted receipts are consumed, not played on resume.
  function playQuestDone(c:QuestDoneSound,s:GameState){
   const age=s.tick-c.tick;
   if(c.epoch!==s.epoch||age<0||age>15||c.from===c.to)return;
+  const postcard=c.from==='choose-postcard'&&c.to==='done';
+  const j=s.journey;
+  if(postcard&&(!s.paused||age!==0||j?.ending!=='postcard'||j.keys.length!==5||!j.flags.includes('postcard-sent')||
+    (j.postcard!=='boat'&&j.postcard!=='moss')))return;
   if(doneEpoch!==c.epoch){doneEpoch=c.epoch;doneInScene.clear();}
-  const key=[c.tick,c.from,c.to].join('|');
+  const key=postcard?'postcard-commit':[c.tick,c.from,c.to].join('|');
   if(doneInScene.has(key))return;doneInScene.add(key);
-  if(!s.playing||s.paused||!open||dead||muted||volume<.001||document.hidden||!ctxReady())return;
+  if(!s.playing||(s.paused&&!postcard)||!open||dead||muted||volume<.001||document.hidden||!ctxReady())return;
   const q=sounds.quest_done;if(!q||q.state()!=='loaded')return;
   const channel=q.play();q.volume(.61,channel);q.rate(1,channel);q.stereo(0,channel);
   starts.push({id:-(++menuSequence),tick:c.tick,kind:'quest_done'});if(starts.length>75)starts.shift();
