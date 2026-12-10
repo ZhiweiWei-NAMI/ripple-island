@@ -103,7 +103,10 @@ function nearRoute(kind:'positive'|'cancel'|'outer'){
  }finally{g.dispose();}
 }
 const hits=(e:Got[])=>e.filter(x=>x.source==='hero'&&(x.kind==='hit'||x.kind==='interrupt')&&x.bladeActionId!==undefined);
-const skill=(e:Got[])=>e.filter(x=>x.source==='hero'&&(x.kind.startsWith('wind-')||x.kind.startsWith('ember-')));
+// An earned mark only reports stock; it is not the triggered third-hit skill.
+const skill=(e:Got[])=>e.filter(x=>x.source==='hero'&&(x.kind.startsWith('wind-')||x.kind==='ember-start'||x.kind==='ember-contact'));
+const marks=(e:Got[])=>e.filter(x=>x.source==='hero'&&x.kind==='ember-mark').map(x=>[x.rel,x.emberMark?.count,x.originCutActionId]);
+const earned=(e:Got[])=>hits(e).flatMap((d,i)=>[[d.rel,i+1,d.bladeActionId]]);
 test('Real third near contact remains the 29-HP ordinary receipt, and only it spends learned wind and ember',()=>{
  const row=nearRoute('positive'),dmg=hits(row.got),own=skill(row.got);
  assert.deepEqual(dmg.map(e=>[e.rel,e.normalCut,e.health?.before,e.health?.after]),[[135,'flat',170,160],[159,'rising',160,131],[183,'cleave',131,102]]);
@@ -113,17 +116,20 @@ test('Real third near contact remains the 29-HP ordinary receipt, and only it sp
  assert.equal(own.find(e=>e.kind==='wind-release')?.originCutActionId,third.bladeActionId);
  assert.deepEqual(own.filter(e=>e.kind==='wind-release').map(e=>e.rel),[184]);
  assert.deepEqual(own.filter(e=>e.kind==='ember-start').map(e=>e.rel),[183]);
+ assert.deepEqual(marks(row.got),earned(row.got));
 });
 test('The real K recovery cancel does not create a third swing, and a true out-of-range third does not release either skill',()=>{
  const cancel=nearRoute('cancel');
  assert.deepEqual(cancel.got.filter(e=>e.kind==='dodge'&&e.source==='hero').map(e=>e.rel),[167]);
  assert.equal(hits(cancel.got).length,2);assert.equal(skill(cancel.got).length,0);
+ assert.deepEqual(marks(cancel.got),earned(cancel.got));assert.deepEqual([cancel.beat,cancel.ember],[2,2]);
  assert.ok(!cancel.rows.slice(166).some(r=>r.style==='cleave'));
  const out=nearRoute('outer'),miss=out.got.find(e=>e.kind==='whiff'&&e.normalCut==='cleave');
  assert.ok(miss,[out.got,out.rows.filter(x=>x.style==='cleave')]);
  const air=out.rows.filter(r=>r.style==='cleave'&&r.age>=6&&r.age<=11);
  assert.equal(air.length,6);assert.ok(air.every(r=>r.distance>2.65&&r.facing>.5),air);
  assert.equal(hits(out.got).length,2);assert.equal(skill(out.got).length,0);
+ assert.deepEqual(marks(out.got),earned(out.got));
  assert.deepEqual([out.beat,out.ember],[2,2]);
 });
 
@@ -141,6 +147,6 @@ test('Without learned abilities the fresh native practice can land a real ordina
    for(const e of s.events)if(!seen.has(e.id)){seen.add(e.id);log.push({...e,rel:e.tick-init});}
   }
   assert.ok(hits(log).some(e=>e.normalCut==='cleave'&&e.fieldCutDamage),log.filter(e=>['hit','swing','interrupt','whiff'].includes(e.kind)));
-  assert.equal(skill(log).length,0);assert.ok(s.defeated);
+  assert.equal(skill(log).length,0);assert.deepEqual(marks(log),[]);assert.ok(s.defeated);
  }finally{g.dispose();}
 });

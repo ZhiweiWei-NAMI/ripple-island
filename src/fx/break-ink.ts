@@ -4,7 +4,7 @@ import {clearReach} from '../game/player-reach.ts';
 import type {FloorProbe,SkillInk} from './skill-ink.ts';
 import type {HeldBreak} from './break-charge.ts';
 
-const TAU=2*Math.PI,cap=128,EPS=2e-6,TICKS=18;
+const TAU=2*Math.PI,EPS=2e-6,TICKS=18;
 const COLORS={coal:'#69443b',orange:'#e48030',edge:'#ffc46e',fibre:'#ffdea3',brass:'#aa6a41',latch:'#fff3c5',
  sign:'#d8ae66',seam:'#743b49',rim:'#f8b46b',flint:'#af714f',tear:'#f0bc79',
  soot:'#634854',slab:'#99674b',shard:'#dea471',shardEdge:'#ffe0a4'} as const;
@@ -19,7 +19,7 @@ const points=(n:number)=>Array.from({length:n},()=>new Vector3());
 
 /** Shared real near-face ray contract, clipped conservatively over each
  * submitted angular facet, not just its endpoints. */
-export function createBreakDisk(){
+export function createPaperGroundDisk(kind:'heavy-impact'|'ember-start',cap=128){
  let event:Feedback|null=null,count=0,shadowN=0,r=0,solidOrigin=false;
  const max=cap+1+4*covers.length;
  const a=new Float64Array(max),xs=new Float64Array(max),zs=new Float64Array(max),
@@ -45,7 +45,7 @@ export function createBreakDisk(){
   return out<r?Math.max(0,out-.002):r;
  }
  function begin(e:Feedback){
-  if(e.kind!=='heavy-impact'||e.source!=='hero'||e.target!=='world'||
+  if(e.kind!==kind||e.source!=='hero'||e.target!=='world'||
     !Number.isFinite(e.radius)||!e.radius||e.radius<=.03||(e.halfAngle??0)<Math.PI-1e-8)return;
   event=e;r=e.radius;shadowN=0;solidOrigin=false;
   for(let i=0;i<covers.length;i++){
@@ -66,6 +66,8 @@ export function createBreakDisk(){
  }
  return {begin,reset(){event=null},limit,a,xs,zs,bound,get count(){return count},get event(){return event}};
 }
+
+export const createBreakDisk=()=>createPaperGroundDisk('heavy-impact');
 
 /** One ready/impact drawing recipe using the existing depth-tested ink buffer.
  * Keep flying pieces on the real visible side of a cover. No physics emitter or

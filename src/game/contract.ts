@@ -52,6 +52,7 @@ export type Outcome =
   | "tide-parry"
   | "reflect"
   | "break"
+  | "ember-mark"
   | "ember-start"
   | "ember-contact"
   | "glide-start"
@@ -123,7 +124,11 @@ export interface CombatCue {
 }
 /** Signed, actual HP transaction. Do not infer an amount from move strength or a shared HUD total. */
 export type HealthReceipt = { before:number; after:number; owner:string };
+/** The third spark is real but is consumed in its commit tick; no save ever stores three. */
+export type EmberMark = Readonly<{count:1|2|3; via:"ordinary"|"brazier"; targetId?:string}>;
 export interface Feedback {
+  /** Only an authored qualifying contact/discharge can provide this ledger. */
+  emberMark?:EmberMark;
   health?:HealthReceipt;
   /** Destination, departure and visit status of a real landing, never a diary restore. */
   landfall?: Readonly<{ from:IslandId; to:IslandId; via:"boat"|"glide"; firstVisit:boolean }>;

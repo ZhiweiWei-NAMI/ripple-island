@@ -38,6 +38,7 @@ import {
   type Pawn,
   type CombatCue,
   type Outcome,
+  type Feedback,
 } from "./contract.ts";
 import {
   ARCHIPELAGO,
@@ -1875,7 +1876,7 @@ export class CampaignGame extends MossGame {
     }
     j.projectiles = j.projectiles.filter((q) => q.ttl > 0);
   }
-  private arc(a: SwingHit, heavy: boolean, ember = false) {
+  private arc(a: SwingHit, heavy: boolean, ember = false, emberStamp?: Feedback["emberMark"]) {
     const s = this.state,
       j = this.journey,
       h = s.hero,
@@ -1892,6 +1893,10 @@ export class CampaignGame extends MossGame {
       dir(a.yaw),
     );
     shape.radius = rad;
+    if(ember){
+      shape.emberMark=emberStamp;
+      shape.originCutActionId=a.id;
+    }
     if(!heavy&&!ember){
       shape.originCutActionId=a.id;
       shape.normalCut=s.hero.normalCut;
@@ -1996,23 +2001,15 @@ export class CampaignGame extends MossGame {
       }
     }
   }
-  private leaf() {
-    const j = this.journey,
-      s = this.state;
-    j.ember++;
-    if (j.ember >= 3) {
-      j.ember = 0;
-      this.arc(
-        {
-          id: s.hero.actionId,
-          at: s.tick,
-          x: s.hero.x,
-          z: s.hero.z,
-          yaw: s.hero.attackYaw,
-        },
-        false,
-        true,
-      );
+  private leaf(trigger:Feedback, via:"ordinary"|"brazier") {
+    const j = this.journey, s = this.state, h=s.hero, id=trigger.bladeActionId!;
+    const count:1|2|3=j.ember===0?1:j.ember===1?2:3;
+    const mark=this.emit("ember-mark","hero","hero",h,h.y+.86,dir(h.attackYaw));
+    mark.emberMark={count,via,targetId:trigger.targetId};
+    mark.originCutActionId=id;
+    j.ember=count===3?0:count;
+    if (count===3) {
+      this.arc({id,at:s.tick,x:h.x,z:h.z,yaw:h.attackYaw},false,true,mark.emberMark);
     }
   }
   private tickSkills() {
@@ -2042,7 +2039,7 @@ export class CampaignGame extends MossGame {
         this.emit("tide-parry", "hero", "boss", e, e.y, { x: e.nx, z: e.nz });
       if (provedCut && j.skills.includes("ember")) {
         this.specificSwing=e.bladeActionId!;
-        this.leaf();
+        this.leaf(e,"ordinary");
       }
     }
     if (this.windPending && s.tick >= this.windPending.tick) {
@@ -2074,21 +2071,22 @@ export class CampaignGame extends MossGame {
       h.actionId !== this.specificSwing
     ) {
       const lamp = siteOf(j.island, "puzzle");
+      // A heavy also enters the generic attack phase on release. Only an
+      // actual ordinary blade action can strike the authored brazier here.
+      const swipe=s.events.find(e=>e.epoch===s.epoch&&e.kind==="swing"&&e.source==="hero"&&e.bladeActionId===h.actionId);
       if (
-        lamp &&
+        swipe && lamp &&
         len(h, lamp) < 1.72 &&
         Math.abs(diff(h.attackYaw, angle(h, lamp))) < 1.1
       ) {
         this.specificSwing = h.actionId;
-        this.emit(
-          "hit",
-          "hero",
-          "world",
-          lamp,
-          groundHeight(j.island, lamp) + 0.42,
-          dir(h.attackYaw),
+        const contact=this.emit(
+          "hit", "hero", "world", lamp,
+          groundHeight(j.island, lamp) + 0.42, dir(h.attackYaw),
         );
-        this.leaf();
+        contact.targetId="puzzle:red-maple";
+        contact.bladeActionId=swipe.bladeActionId;
+        this.leaf(contact,"brazier");
       }
     }
   }

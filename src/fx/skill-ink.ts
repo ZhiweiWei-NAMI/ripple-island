@@ -11,14 +11,7 @@ function stroke(b:SkillInk,a:V,z:V,wide:number,color:string,alpha:number,normal:
  const side=v().crossVectors(v().subVectors(z,a),normal);if(side.lengthSq()<.000001)return;side.setLength(wide*.5);
  b.quad(a.clone().add(side),a.clone().sub(side),z.clone().sub(side),z.clone().add(side),color,alpha,end);}
 const local=(p:P,yaw:number,side:number,up:number,fwd:number)=>v(p.x+Math.cos(yaw)*side+Math.sin(yaw)*fwd,p.y+up,p.z-Math.sin(yaw)*side+Math.cos(yaw)*fwd);
-const az=(p:P,a:number,r:number,y:number)=>v(p.x+Math.sin(a)*r,p.y+y,p.z+Math.cos(a)*r);
 const peak=(age:number,hold:number,end:number)=>1-ease((age-hold)/(end-hold));
-function leaf(b:SkillInk,p:V,x:V,y:V,size:number,nib:string,fold:string,alpha:number){
- const pt=(i:number,j:number)=>p.clone().addScaledVector(x,i*size).addScaledVector(y,j*size);
- // A five-lobed folded maple, not a radial spark. The dark seam faces the root.
- const edge=[[0,-.82],[-.21,-.39],[-.73,-.23],[-.48,-.07],[-.78,.26],[-.39,.22],[-.46,.60],[-.20,.43],[0,1.04],[.20,.43],[.46,.60],[.39,.22],[.78,.26],[.48,-.07],[.73,-.23],[.24,-.39]];
- for(let i=0;i<edge.length;i++){const a=edge[i],c=edge[(i+1)%edge.length];b.tri(pt(0,-.24),pt(a[0],a[1]),pt(c[0],c[1]),a[0]<0?fold:nib,alpha)}
-}
 // Triggered only by a landed wind-contact. This crease appears on the contacted
 // character, never just because the release overlaps its screen silhouette.
 export function pluckedCut(b:SkillInk,p:P,cx:V,cy:V,normal:V,age:number,direction:P){
@@ -84,41 +77,11 @@ export function heldGuardLip(b:SkillInk,foot:P,yaw:number,grips:readonly (P|null
  // the on-body load response. It stays in world depth, and is absent after four ticks.
  if(!ready&&age<4.1&&Math.abs(impactSide)<.65){const hit=v(point.x,point.y,point.z),A=hit.clone().add(v(-sx*.048,.042,-sz*.048)),Z=hit.clone().add(v(sx*.066,.012,sz*.066));stroke(b,A,Z,.023,fold,(1-age/4.15)*.83,nearNormal);}
 }
-function floorPt(p:P,ang:number,r:number,off:number,sample?:FloorProbe){const q=az(p,ang,r,off);if(sample){const h=sample(q.x,q.z);if(h===null)return null;q.y=h+off;}return q;}
 export function splitMaterial(b:SkillInk,p:P,toward:V,up:V,normal:V,age:number){
  if(age<0||age>19)return;const f=peak(age,5,19),gap=.025+.20*ease((age+.5)/7);
  const o=v(p.x,p.y,p.z).addScaledVector(normal,.20),pt=(x:number,y:number)=>o.clone().addScaledVector(toward,x).addScaledVector(up,y);
  for(const k of [-1,1]){const at=(x:number,y:number)=>pt(x,k*(gap+y));const a=at(-.31,.008),c=at(-.10,-.046),d=at(.019,.017),e=at(.27,.025);
    b.quad(a,c,d,at(-.13,.071),k===1?'#715e79':'#a797aa',f);b.tri(c,d,e,'#5d5067',f);stroke(b,a,c,.022,'#d5c7be',f,normal);stroke(b,c,d,.020,'#ccbfbb',f,normal);}
-}
-export function emberCounter(b:SkillInk,point:P,cx:V,cy:V,count:number,phase:number){
- count=Math.floor(count);if(count<1||count>3)return;
- for(let i=0;i<count;i++){const t=i-1,rr=.12*t+.12*Math.sin(phase*.05+i),c=Math.cos(rr),s=Math.sin(rr);const o=v(point.x,point.y,point.z).addScaledVector(cx,t*.143).addScaledVector(cy,.018*(1-Math.abs(t)));
-  leaf(b,o,cx.clone().multiplyScalar(c).addScaledVector(cy,s),cy.clone().multiplyScalar(c).addScaledVector(cx,-s),.075,'#b55e48','#e6a36b',.89);}
-}
-export function emberEcho(b:SkillInk,p:P,radius:number,age:number,low:boolean,sample?:FloorProbe){
- if(age<0||age>=19||radius<=0)return;
- const f=peak(age,7,19),raise=ease((age+.4)/5),retract=ease((age-7)/12),reach=radius*(.75+.25*raise),n=low?19:26;
- // Ragged hot paper curls grow on the actual ember discharge (the earned third
- // hit), not after an arbitrary swing count. Dark brick backs and warm gold cuts
- // remain readable on both pale sand and blue slate; no full-screen glow.
- for(let i=0;i<n;i++){
-  const a=tau*i/n,c=tau*(i+.90)/n,m=(a+c)*.5,t=(i*7%11)/10,thick=radius*(.105+.06*t)*(1-.36*retract),
-   arc=(ang:number,r:number,off=.059)=>floorPt(p,ang,r,off,sample),r=reach*(.976+.024*Math.sin(3*m+raise));
-  const L=arc(a,r),R=arc(c,r),Li=arc(a,r-thick),Ri=arc(c,r-thick),base=arc(m,r-thick*.80);
-  if(!L||!R||!Li||!Ri||!base)continue;
-  b.quad(L,Li,Ri,R,'#793844',f);b.quad(L.clone().lerp(Li,.12),L.clone().lerp(Li,.69),R.clone().lerp(Ri,.72),R.clone().lerp(Ri,.14),i%3===1?'#e16941':'#ee8448',f);
-  // A short dark-to-gold fold has an asymmetric pointed flame silhouette from
-  // both sides of the isometric view. Tops never project beyond the event radius.
-  const h=(.16+.37*t)*(.36+.64*raise)*(1-.78*retract),tip=arc(c,r-thick*.40,.059+h),hip=arc(m,r-thick*.38,.059+.39*h);
-  if(!tip||!hip)continue;
-  const B=base.clone().lerp(Li,.70);b.quad(B,hip,tip,Ri,'#8e3941',f);b.tri(B,base,tip,'#e96840',f);
-  const peakGold=tip.clone().lerp(base,.34);b.tri(base,Ri.clone().lerp(base,.29),peakGold,'#ffd078',f);
-  if(i%3===0){const x=arc(a+.06,r-.44*thick,.062+h*(1.18+.24*t)),y=arc(m+.04,r-.53*thick,.066+h*1.68);
-   if(x&&y)b.tri(x,y,x.clone().lerp(y,.20).add(v(Math.cos(a)*.060,0,-Math.sin(a)*.060)),'#fad080',f*(1-.55*retract));}
- }
- for(let j=0;j<3;j++){const a=.31+j*tau/3,o=floorPt(p,a,reach*(.52+.13*raise),.073,sample);
-  if(o)leaf(b,o,v(Math.cos(a),.16,-Math.sin(a)),v(Math.sin(a),.34,Math.cos(a)),.188,'#a7483a','#e99150',f*.95);}
 }
 // Only drawn when actual airborne gliding has yielded two different actor positions.
 export function glideWake(b:SkillInk,rails:readonly (readonly V[])[],camN:V){
