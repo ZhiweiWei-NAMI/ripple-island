@@ -1,6 +1,7 @@
-import { CHARM_EFFECTS, ITEMS, NAMES, OUTER, RESOURCES, SKILL_NAMES, TRADES, type ItemSlot, type Journey } from "../game/campaign-types.ts";
+import { ITEMS, NAMES, OUTER, RESOURCES, SKILL_NAMES, TRADES, type ItemSlot, type Journey } from "../game/campaign-types.ts";
 import { recipe } from "../game/progression.ts";
 import type { ItemRef } from "./item-symbol";
+import { gearEffect } from "./gear-comparison-model.ts";
 export const PACK_GROUPS=["随身","材料","装备","钥印"] as const;
 export type PackGroup=typeof PACK_GROUPS[number];
 export type PackRow={key:string;group:PackGroup;ref:ItemRef;name:string;count:number;unit:string;use:string;where:string;equipped?:boolean};
@@ -26,7 +27,7 @@ export function readPack(j:Journey,tea:number):PackRow[]{
   });
   for(const slot of SLOTS) for(const n of j.owned[slot]){
     const name=ITEMS[slot][n];if(!name)continue;
-    const use=slot==="charm"?CHARM_EFFECTS[n]:slot==="hat"?"戴上后改变头顶纸帽的外观，也可以在这里摘下。":slot==="armor"?"作为当前护具穿戴；不同护具影响受到的伤害。":"作为当前武器挥击；不同武器影响打出的伤害。";
+    const use=slot==="charm"?(gearEffect(slot,n)??""):slot==="hat"?"戴上后改变头顶纸帽的外观，也可以在这里摘下。":slot==="armor"?"作为当前护具穿戴；不同护具影响受到的伤害。":"作为当前武器挥击；不同武器影响打出的伤害。";
     const ingredients=recipe(slot,n);
     const origin=ingredients ? "配方用料："+NAMES[ingredients.island] : slot==="charm"&&n===5 ? "岛民接力交换" : "启程时随身携带";
     rows.push({key:"gear:"+slot+":"+n,group:"装备",ref:{kind:"gear",slot,index:n},name,count:1,unit:"件",use,where:origin+" · "+NAMES_SLOT[slot],equipped:j.equipment[slot]===n});

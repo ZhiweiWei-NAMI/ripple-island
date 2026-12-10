@@ -1,12 +1,21 @@
-import {CHARM_EFFECTS,ITEMS,NAMES,OUTER,RESOURCES,type ItemSlot,type Journey} from "../game/campaign-types.ts";
+import {ITEMS,NAMES,OUTER,RESOURCES,type ItemSlot,type Journey} from "../game/campaign-types.ts";
 import {recipe} from "../game/progression.ts";
 import {armorFactor,dealtDamage,receivedDamage,weaponFactor} from "../game/equipment-stats.ts";
 
 export const gearSlots = ["weapon","armor","charm","hat"] as const;
 export const gearLabels: Record<ItemSlot,string> = {weapon:"武器",armor:"护具",charm:"饰品",hat:"纸帽"};
 export const gearTitle = (slot:ItemSlot,index:number) => ITEMS[slot][index] ?? (slot==="hat"?"未戴纸帽":"未装备");
+// Descriptions of the actual worn-item conditions, not promises of new effects.
+const charmEffect = [
+ "纪念纸签。佩戴只换外观，没有数值加成。",
+ "用潮盾反弹泡泡、风刃等飞行弹体时额外回 4 点体力；大音钟的环波和近战弹反不加这一项。",
+ "破壳重击的基础伤害 +3，实际扣血仍按招式结算。",
+ "佩戴时每口茶多回 6 点生命；另可永久觉醒到 3 口，摘下饰品不失去觉醒。",
+ "滑翔每秒消耗的体力从 8.3 点降到 7.3 点。",
+ "陆上走跑、驾船不给帆时，每秒额外回复约 5.1 点体力。",
+] as const;
 export const gearEffect = (slot:ItemSlot,index:number) =>
-  slot==="charm"?(index===2?"破壳重击的基础伤害 +3，实际扣血仍按招式结算。":CHARM_EFFECTS[index]):
+  slot==="charm"?charmEffect[index]:
   slot==="hat"?(index<0?"没有纸帽外观。":"改变头顶外观，不改变攻防。"):null;
 export const percent = (value:number) => (Math.round(value*1000)/10).toLocaleString("zh-CN",{maximumFractionDigits:1})+"%";
 const m=(have:number,need:number)=>({have,need,missing:Math.max(0,need-have)});

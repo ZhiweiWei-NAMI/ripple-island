@@ -1,4 +1,5 @@
 import type {ItemSlot,Journey} from "../game/campaign-types";
+import {armorFactor,weaponFactor} from "../game/equipment-stats";
 import {EquipmentIcon} from "./equipment";
 import {gearComparison,gearEffect,gearLabels,gearTitle,percent} from "./gear-comparison-model";
 import "./gear-studio.css";
@@ -20,7 +21,9 @@ export function GearComparison({j,slot,index,compact=false}:{j:Journey;slot:Item
     <div className="gear-hit"><span>基础伤害 {stat.sampleBase} 的一击：{stat.subject}</span>
      <strong data-sample-before={stat.sampleBefore} data-sample-after={stat.sampleAfter}>{stat.sampleBefore} → {stat.sampleAfter}</strong>
     </div>
-    <p className="gear-note">{stat.how}{slot==="weapon"?" 特技和格挡另算。":""}</p>
+    <p className="gear-note">{!compact&&(slot==="weapon"?
+     "武器每级 +"+percent(weaponFactor(1)-weaponFactor(0))+" 普攻伤害。":
+     "护具每级 −"+percent(armorFactor(0)-armorFactor(1))+" 基础受伤。")}{stat.how}{slot==="weapon"?" 特技和格挡另算。":""}</p>
    </>:slot==="charm"?
     <dl className="gear-charms">
      {!d.isWorn&&<div><dt>当前效果</dt><dd>{gearEffect(slot,d.worn)}</dd></div>}
