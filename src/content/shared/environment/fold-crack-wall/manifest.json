@@ -1,48 +1,47 @@
 {
   "schema": "ripple.asset-manifest.v1",
   "id": "fold-crack-wall",
-  "assetCode": "A077",
-  "moduleCode": "E13",
-  "taskNumber": "39",
+  "code": "A077",
+  "slot": "E13",
   "displayName": "可碎裂假墙",
   "island": "shared",
   "category": "environment-mechanism",
-  "owner": "gemini-collaborator",
-  "license": "Apache-2.0 (100% original procedural TypeScript/Three.js papercraft geometry, hinge kinematics, and navigation proxy; zero external textures, meshes, or reference pixels embedded)",
+  "owner": "shared-environment/task-39",
+  "license": "Apache-2.0 (100% original procedural TypeScript/Three.js geometry; zero external textures, meshes, or reference pixels embedded)",
   "sourceUrl": "src/content/shared/environment/fold-crack-wall",
   "designReferences": [
-    "docs/visual-production-spec-v2.1-zh.md",
-    "docs/webgl-asset-production-zh.md",
-    "docs/asset-assignments-65-zh.md (Task 39 A077 E13)",
-    "assets/concept/11-interaction-states.png (bottom-left intact branched-crack purple rock wall -> breached arch corridor & flanking rubble; silhouette & palette study only, not embedded)",
-    "assets/concept/05-six-location-studies.png (top-right Purple Bell glowing cracked rock wall; silhouette & palette study only, not embedded)"
+    "docs/webgl-asset-production-zh.md#E13",
+    "docs/asset-assignments-65-zh.md#task-39-A077",
+    "assets/concept/11-interaction-states.png (bottom-left intact vs breached silhouette & palette reference only; not embedded)",
+    "assets/concept/05-six-location-studies.png (top-right purple-bell glowing crack wall reference only; not embedded)"
   ],
-  "verificationStatus": "local-webgl2-headless-rendered-and-audited-awaiting-dario-game-html-integration",
-  "triangles": 566,
-  "bones": 8,
-  "materials": 2,
-  "meshes": 7,
-  "drawCalls": 13,
-  "runtimeBytes": 26388,
-  "themes": [
-    "purple-stone",
-    "origami-vellum",
-    "moss-rock"
-  ],
+  "verificationStatus": "headless-chromium-webgl2-verified",
+  "triangles": 448,
+  "bones": 11,
+  "materials": 3,
+  "meshes": 1,
+  "runtimeBytes": 26712,
+  "gpuGeometryBytes": 80640,
   "states": [
     "intact",
-    "cracked",
+    "cracked-hint",
     "breached"
+  ],
+  "clips": [
+    "intact-idle",
+    "cracked-hint-pulse",
+    "breach-transition"
   ],
   "sockets": [
     "ground",
-    "crackCenter",
-    "passageEntry",
-    "passageExit",
-    "archCrown"
+    "crackCenterSocket",
+    "passageEntrySocket",
+    "passageCenterSocket",
+    "passageExitSocket",
+    "crestTopSocket"
   ],
   "boundaryNotes": {
-    "mechanism": "8-bone articulated papercraft breakable cliff-arch wall with stepped sunlit crown, deep dark cave-arch reveal (aFeedbackMask=0.0), front & back branched Y-fold crack seams + #FAF6EE cut edges, warm amber inner fissure core in cracked state, and 5 polygonal origami rock shards that hinge outward into flanking ground rubble piles (worldY >= 0.004m across all progress in [0, 1]) to expose the central walkable archway.",
-    "gameplaySeparation": "Zero built-in skill collision, explosion triggers, or damage logic. Read-only getNavigationProxy() reports sealed barrier vs. flanking pillar+rubble blockers and open central corridor; uTelegraph and uHitFlash default strictly to 0."
+    "geometry": "Single THREE.SkinnedMesh with 11 articulated bones and 3 THREE.FrontSide materials (surfaceMaterial + #FAF6EE cutEdgeMaterial + amber emissiveMaterial); 0 degenerate triangles, 0 NaNs, outward CCW winding.",
+    "gameplaySeparation": "Pure visual rig + read-only getNavigationProxy() descriptor ({ state, passable, footColliders, walkableCorridor }); zero root world translation and zero embedded combat/damage logic."
   }
 }

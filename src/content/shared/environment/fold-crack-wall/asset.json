@@ -1,9 +1,8 @@
 {
-  "schema": "ripple.environment-prop.v1",
+  "schema": "ripple.webgl-prop-asset.v1",
   "id": "fold-crack-wall",
-  "assetCode": "A077",
-  "moduleCode": "E13",
-  "taskNumber": "39",
+  "code": "A077",
+  "slot": "E13",
   "displayName": "可碎裂假墙",
   "island": "shared",
   "category": "environment-mechanism",
@@ -14,220 +13,94 @@
     "groundY": 0,
     "unit": "meter"
   },
-  "defaultTheme": "purple-stone",
-  "themes": {
-    "purple-stone": {
-      "rockPrimary": "#8D789B",
-      "rockMid": "#756184",
-      "rockShadow": "#5B4A69",
-      "topCapSunlit": "#F2DEC0",
-      "topCapShade": "#DFC7A4",
-      "paperWhiteEdge": "#FAF6EE",
-      "tunnelVoid": "#251C2F",
-      "tunnelJamb": "#3D304A",
-      "crackChannel": "#2B2036",
-      "crackGlowCore": "#F6BC5E",
-      "crackGlowHot": "#FFE39E",
-      "apronEarth": "#DEBFA0",
-      "apronTurf": "#8FA365",
-      "grassLight": "#9EB865",
-      "grassDark": "#6E8947",
-      "pebbleLight": "#9B87A6",
-      "pebbleShade": "#655373",
-      "telegraphRim": "#FF8826",
-      "hitFlashTint": "#FFFDF7"
-    },
-    "origami-vellum": {
-      "rockPrimary": "#D8C3A5",
-      "rockMid": "#C1AA8A",
-      "rockShadow": "#9B8467",
-      "topCapSunlit": "#FAF0DD",
-      "topCapShade": "#EADAB8",
-      "paperWhiteEdge": "#FAF6EE",
-      "tunnelVoid": "#352A22",
-      "tunnelJamb": "#57463A",
-      "crackChannel": "#3D3027",
-      "crackGlowCore": "#F5B352",
-      "crackGlowHot": "#FFE5A3",
-      "apronEarth": "#E5CFA9",
-      "apronTurf": "#A4B273",
-      "grassLight": "#ACBF72",
-      "grassDark": "#798D4E",
-      "pebbleLight": "#E4D3B8",
-      "pebbleShade": "#A79174",
-      "telegraphRim": "#FF8826",
-      "hitFlashTint": "#FFFDF7"
-    },
-    "moss-rock": {
-      "rockPrimary": "#747D78",
-      "rockMid": "#5E6763",
-      "rockShadow": "#46504D",
-      "topCapSunlit": "#83AE6E",
-      "topCapShade": "#689257",
-      "paperWhiteEdge": "#FAF6EE",
-      "tunnelVoid": "#1C2423",
-      "tunnelJamb": "#313D3B",
-      "crackChannel": "#212A29",
-      "crackGlowCore": "#B8EA88",
-      "crackGlowHot": "#E7F9C9",
-      "apronEarth": "#C6B792",
-      "apronTurf": "#6FA86E",
-      "grassLight": "#85BE75",
-      "grassDark": "#4A7A4E",
-      "pebbleLight": "#8E9691",
-      "pebbleShade": "#565F5C",
-      "telegraphRim": "#FF8826",
-      "hitFlashTint": "#FFFDF7"
-    }
+  "defaultState": "intact",
+  "states": ["intact", "cracked-hint", "breached"],
+  "palette": {
+    "paperWhiteEdge": "#FAF6EE",
+    "rockSmokyLight": "#8F7D8C",
+    "rockSmokyMid": "#7E6C7C",
+    "rockSmokyDark": "#746375",
+    "rockCreaseShadow": "#5E4F60",
+    "sandstoneTop": "#DFCDB4",
+    "sandstoneHighlight": "#EADBC4",
+    "sandstoneShade": "#C7B296",
+    "darkPassageDeep": "#312736",
+    "darkPassageInner": "#231B28",
+    "amberHintGlow": "#FFB84D",
+    "amberHintCore": "#FFE394",
+    "mossGrassLight": "#8DB865",
+    "mossGrassDark": "#689754",
+    "telegraphRim": "#FF8826",
+    "hitFlashTint": "#FFFDF7"
   },
   "proportions": {
-    "wallWidth": 2.56,
-    "wallHeight": 2.34,
-    "wallDepth": 0.74,
-    "archHalfWidth": 0.5,
-    "archApexY": 1.56,
-    "apronWidth": 2.72,
-    "apronDepth": 1.24,
-    "apronHeight": 0.024,
-    "shardDepth": 0.68,
-    "fissureGap": 0.015,
-    "minGroundClearanceY": 0.004
+    "totalWidth": 2.44,
+    "wallWidth": 2.28,
+    "wallHeight": 2.06,
+    "wallDepth": 0.52,
+    "thresholdDepth": 0.98,
+    "thresholdHeight": 0.042,
+    "archHalfWidth": 0.48,
+    "archApexY": 1.36,
+    "paperEdgeThickness": 0.016
   },
   "bones": [
-    {
-      "name": "root_ground",
-      "parent": null,
-      "position": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "wall_frame",
-      "parent": "root_ground",
-      "position": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "crack_glow_core",
-      "parent": "wall_frame",
-      "position": [
-        0,
-        0.82,
-        0
-      ]
-    },
-    {
-      "name": "shard_upper_l",
-      "parent": "wall_frame",
-      "position": [
-        -0.21,
-        1.24,
-        0.01
-      ]
-    },
-    {
-      "name": "shard_upper_r",
-      "parent": "wall_frame",
-      "position": [
-        0.18,
-        1.22,
-        -0.01
-      ]
-    },
-    {
-      "name": "shard_mid_r",
-      "parent": "wall_frame",
-      "position": [
-        0.27,
-        0.78,
-        0.01
-      ]
-    },
-    {
-      "name": "shard_lower_l",
-      "parent": "wall_frame",
-      "position": [
-        -0.24,
-        0.54,
-        0.01
-      ]
-    },
-    {
-      "name": "shard_lower_r",
-      "parent": "wall_frame",
-      "position": [
-        0.23,
-        0.31,
-        -0.01
-      ]
-    }
+    { "name": "root_ground", "parent": null, "position": [0.0, 0.0, 0.0] },
+    { "name": "wall_frame", "parent": "root_ground", "position": [0.0, 0.042, 0.0] },
+    { "name": "crack_glow", "parent": "wall_frame", "position": [0.0, 0.68, 0.12] },
+    { "name": "shard_ul", "parent": "wall_frame", "position": [0.0, 1.06, 0.22] },
+    { "name": "shard_ur", "parent": "wall_frame", "position": [0.36, 0.72, 0.22] },
+    { "name": "shard_ll", "parent": "wall_frame", "position": [-0.46, 0.26, 0.23] },
+    { "name": "shard_lr", "parent": "wall_frame", "position": [0.46, 0.22, 0.23] },
+    { "name": "back_flap_l", "parent": "wall_frame", "position": [-0.46, 0.52, -0.22] },
+    { "name": "back_flap_r", "parent": "wall_frame", "position": [0.46, 0.52, -0.22] },
+    { "name": "grass_tuft_l", "parent": "root_ground", "position": [-1.05, 0.042, 0.26] },
+    { "name": "grass_tuft_r", "parent": "root_ground", "position": [1.05, 0.042, 0.26] }
   ],
   "sockets": {
     "ground": {
       "bone": "root_ground",
-      "offset": [
-        0,
-        0,
-        0
-      ],
-      "purpose": "World ground origin anchor at y=0"
+      "offset": [0.0, 0.0, 0.0],
+      "purpose": "假墙地面世界锚点 (Y=0)"
     },
-    "crackCenter": {
+    "crackCenterSocket": {
+      "bone": "crack_glow",
+      "offset": [0.0, 0.04, 0.15],
+      "purpose": "中央 Y 字折痕裂隙提示光与破壁特效挂点"
+    },
+    "passageEntrySocket": {
       "bone": "wall_frame",
-      "offset": [
-        0.02,
-        0.92,
-        0.38
-      ],
-      "purpose": "Front branched fold-crack focal cue & break VFX origin"
+      "offset": [0.0, 0.0, 0.42],
+      "purpose": "正门外侧交互站位与进入起点"
     },
-    "passageEntry": {
-      "bone": "root_ground",
-      "offset": [
-        0,
-        0.026,
-        0.46
-      ],
-      "purpose": "Front entrance threshold of the secret archway (+Z side)"
-    },
-    "passageExit": {
-      "bone": "root_ground",
-      "offset": [
-        0,
-        0.026,
-        -0.46
-      ],
-      "purpose": "Rear exit threshold of the secret archway (-Z side)"
-    },
-    "archCrown": {
+    "passageCenterSocket": {
       "bone": "wall_frame",
-      "offset": [
-        0.04,
-        1.56,
-        0
-      ],
-      "purpose": "Pointed origami arch inner apex anchor"
+      "offset": [0.0, 0.58, 0.0],
+      "purpose": "三角拱洞深紫暗道中心挂点"
+    },
+    "passageExitSocket": {
+      "bone": "wall_frame",
+      "offset": [0.0, 0.0, -0.42],
+      "purpose": "假墙后方暗道出口锚点"
+    },
+    "crestTopSocket": {
+      "bone": "wall_frame",
+      "offset": [0.0, 2.02, 0.0],
+      "purpose": "暖砂岩斜切顶脊高度参考点"
     }
   },
-  "states": {
-    "intact": {
-      "defaultProgress": 0,
-      "passable": false
-    },
-    "cracked": {
-      "defaultProgress": 0.24,
-      "passable": false
-    },
-    "breached": {
-      "defaultProgress": 1,
-      "passable": true
-    },
-    "passableThreshold": 0.88,
-    "transitionSpeedPerSec": 2.4
+  "navigation": {
+    "corridorWidth": 0.92,
+    "corridorDepth": 1.04,
+    "corridorHeight": 1.34,
+    "passableProgressThreshold": 0.85
+  },
+  "animation": {
+    "grassSwayHz": 0.55,
+    "grassSwayRad": 0.045,
+    "hintPulseHz": 1.15,
+    "hintCrackSpread": 0.018,
+    "hintEmissiveBase": 1.35,
+    "hintEmissiveAmp": 0.38
   }
 }
