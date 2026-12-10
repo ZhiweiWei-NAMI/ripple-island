@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {enemyChargePaper} from './charge-paper';
+import {chargeInk,releaseFraction,warningInkGLSL} from './warning-rim';
 import {FIELD,type BellMeasure} from '../game/contract';
 
 /* Purple Main only. Exact moving annular sector, never a disk or a recycled generic
@@ -7,37 +7,39 @@ import {FIELD,type BellMeasure} from '../game/contract';
  * All colours are unlit pigment at ground height; the open rear and step-out are empty. */
 const vs=`varying vec2 vWorld;void main(){vec4 wp=modelMatrix*vec4(position,1.);vWorld=wp.xz;gl_Position=projectionMatrix*viewMatrix*wp;}`;
 const fs=`varying vec2 vWorld;
-uniform vec2 uFoot,uQuiet;
-uniform float uInner,uOuter,uCenter,uHalf,uNotch,uAge,uWave,uSafe;
-${enemyChargePaper}
+uniform vec2 uFoot,uQuiet,uNotchSide;
+uniform vec4 uCharge;
+uniform float uInner,uOuter,uCenter,uHalf,uWave,uSafe;
+${warningInkGLSL}
 void main(){
  vec2 q=vWorld-uFoot;float r=length(q),fw=dot(q,uQuiet),sd=dot(q,vec2(uQuiet.y,-uQuiet.x));
  // Positive is the *open* rear wedge. Keep both ends straight and capped.
- float quiet=fw*sin(uNotch)-abs(sd)*cos(uNotch),px=clamp(fwidth(r),.006,.033);
- if(vWorld.x<uSafe||quiet>px||r>uOuter+.18)discard;
- float sector=1.-smoothstep(-px,px,quiet),ang=atan(sd,fw),alpha=0.;vec3 c=vec3(.37,.145,.044);
+ float quiet=fw*uNotchSide.x-abs(sd)*uNotchSide.y,px=clamp(fwidth(r),.006,.022);
+ if(vWorld.x<uSafe||quiet>=0.||r>uOuter+.18)discard;
+ float sector=1.-smoothstep(-px,0.,quiet),alpha=0.;vec3 c=vec3(.37,.145,.044);
  if(uWave<.5){
-   float outer=abs(r-uOuter),inner=abs(r-uInner),k=fract((abs(ang)-uNotch)*uOuter*1.45+.5);
-   // The big circumference is a broken *limit*, not a damaging line; the short
-   // paired notches close to metal give the eye an origin and outward travel direction.
-   float dash=smoothstep(.13,.22,k)*(1.-smoothstep(.76,.85,k));
-   float od=(1.-smoothstep(.035,.035+px,outer))*dash,ol=(1.-smoothstep(.016,.016+px,outer))*dash;
-   float id=(1.-smoothstep(.031,.031+px,inner))*(.45+.55*smoothstep(.10,.32,fract(abs(ang)*2.25)));
-   float border=(1.-smoothstep(.018,.018+px,abs(quiet)))*smoothstep(uInner+.03,uInner+.14,r)*(1.-smoothstep(uOuter-.15,uOuter,r));
-   float key=(1.-smoothstep(.06,.06+px,abs(quiet)))*(1.-smoothstep(.055,.055+px,abs(r-uOuter+.17)));
-   c=mix(vec3(.264,.095,.042),vec3(.84,.397,.111),max(ol,.82*key));c=mix(c,vec3(.82,.37,.115),id);
-   // An open comb, restricted to the actual swept annulus, signals a *coming*
-   // travelling wave. No solid disk, no ink in the rear escape wedge. The actual
-   // damaging front below is a completely different narrow moving band.
+   // This is an open score of the *swept route*. The actual narrow wave
+   // below follows the authoritative band; the rear wedge is always blank.
+   if(r>=uOuter||r<=uInner)discard;
    float tube=smoothstep(uInner,uInner+px,r)*(1.-smoothstep(uOuter-px,uOuter,r));
-   float hatch=(1.-smoothstep(.085,.15,abs(fract((r+.29*sd)*2.05)-.5)))*tube;
-   float wet=chargeWet(chargeFold(uAge),clamp((r-uInner)/max(.01,uOuter-uInner),.01,.99));
-   float wash=hatch*(.87*chargeCover(wet)),rim=max(max(od*(.47+.20*uAge),id*(.50+.34*uAge)),max(.28*border,.73*key));
-   c=mix(chargeColour(wet),c,smoothstep(.0,.38,rim));
-   alpha=max(rim,wash)*sector;
+   float dotted=smoothstep(.21,.31,fract((fw+sd*.747)*2.04));
+   float outerLip=(1.-smoothstep(.009,.024+px,abs(r-uOuter+.028)))*dotted;
+   float outerInk=(1.-smoothstep(.032,.050+px,abs(r-uOuter+.050)))*dotted;
+   float innerInk=(1.-smoothstep(.016,.029+px,abs(r-uInner-.030)))*(.48+.52*dotted);
+   float end=(1.-smoothstep(.014,.033+px,abs(quiet+.026)))*smoothstep(uInner+.02,uInner+.11,r);
+   float approach=warningFront(r-uInner,(uOuter-uInner)*uCharge.x,px);
+   float comb=(1.-smoothstep(.075,.155,abs(fract((r+.29*sd)*2.05)-.5)));
+   // Read the leading wick even between two dark comb teeth. It has its
+   // own little opacity, so it never vanishes on the dark floor mid-travel.
+   float leading=approach*(.64+.36*dotted);
+   c=mix(warningPigment(uCharge.w),vec3(1.,.530,.189),leading*.92);
+   c=mix(c,vec3(.231,.064,.044),max(outerInk,end*.72));
+   c=mix(c,vec3(.88,.355,.085),innerInk);
+   c=mix(c,mix(vec3(.99,.445,.120),vec3(1.,.93,.78),.72*uCharge.z),outerLip);
+   alpha=max(max(comb*uCharge.y,leading*(.24+.48*uCharge.y)),max(.73*outerInk,max(.93*outerLip,max(.58*innerInk,.64*end))))*tube*sector;
  }else{
-   float band=abs(r-uCenter)-uHalf;if(max(band,quiet)>px)discard;
-   float inside=(1.-smoothstep(-px,px,band))*sector;
+   float band=abs(r-uCenter)-uHalf;if(band>=0.)discard;
+   float inside=(1.-smoothstep(-px,0.,band))*sector;
    float edge=1.-smoothstep(.01,.055,abs(band+.018));
    float leading=1.-smoothstep(.008,.060,abs(r-uCenter-uHalf+.036));
    float tail=1.-smoothstep(.012,.055,abs(r-uCenter+uHalf-.016));
@@ -50,8 +52,12 @@ void main(){
  #include <colorspace_fragment>
 }`;
 export function bellPaper(arenaMesh:T.Mesh){
- const mat=new T.ShaderMaterial({name:'Purple Bell · planted bronze & empty quiet notch',uniforms:{uFoot:{value:new T.Vector2()},uQuiet:{value:new T.Vector2()},uInner:{value:.59},uOuter:{value:3.84},uCenter:{value:0},uHalf:{value:.13},uNotch:{value:.91},uAge:{value:0},uWave:{value:0},uSafe:{value:FIELD.arenaSafeX}},vertexShader:vs,fragmentShader:fs,transparent:true,depthTest:true,depthWrite:false,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2,toneMapped:false});
+ const mat=new T.ShaderMaterial({name:'Purple Bell · planted bronze & empty quiet notch',uniforms:{uFoot:{value:new T.Vector2()},uQuiet:{value:new T.Vector2()},uNotchSide:{value:new T.Vector2()},uCharge:{value:new T.Vector4()},uInner:{value:.59},uOuter:{value:3.84},uCenter:{value:0},uHalf:{value:.13},uNotch:{value:.91},uAge:{value:0},uWave:{value:0},uSafe:{value:FIELD.arenaSafeX}},vertexShader:vs,fragmentShader:fs,transparent:true,depthTest:true,depthWrite:false,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2,toneMapped:false});
  const mesh=new T.Mesh(arenaMesh.geometry,mat);mesh.position.y=arenaMesh.position.y+.001;mesh.renderOrder=arenaMesh.renderOrder;mesh.visible=false;mesh.name='fx.great-bell-actual-moving-paper-band';
- return {mesh,draw(m:BellMeasure|null|undefined){const hot=!!m&&m.phase==='wave'&&m.age>=1&&m.age<=m.duration&&m.radius>0;
-  mesh.visible=!!m&&(m.phase==='windup'||hot);if(!m||!mesh.visible)return;const u=mat.uniforms;u.uFoot.value.set(m.origin.x,m.origin.z);u.uQuiet.value.set(Math.sin(m.quietYaw),Math.cos(m.quietYaw));u.uInner.value=m.innerRadius;u.uOuter.value=m.outerRadius;u.uHalf.value=m.halfWidth;u.uNotch.value=m.quietHalf;u.uCenter.value=m.radius;u.uAge.value=Math.min(1,m.age/Math.max(1,m.duration));u.uWave.value=hot?1:0;},dispose(){mat.dispose()}};}
-
+ return {mesh,draw(m:BellMeasure|null|undefined,calm=false){
+  const wave=!!m&&m.phase==='wave'&&m.age>=1&&m.age<=m.duration&&m.radius>0;
+  mesh.visible=!!m&&(m.phase==='windup'||wave);
+  if(!m||!mesh.visible)return;
+  const u=mat.uniforms,p=wave?1:releaseFraction(m.age,m.duration+1);
+  u.uFoot.value.set(m.origin.x,m.origin.z);u.uQuiet.value.set(Math.sin(m.quietYaw),Math.cos(m.quietYaw));u.uNotchSide.value.set(Math.sin(m.quietHalf),Math.cos(m.quietHalf));u.uInner.value=m.innerRadius;u.uOuter.value=m.outerRadius;u.uHalf.value=m.halfWidth;u.uNotch.value=m.quietHalf;u.uCenter.value=m.radius;u.uAge.value=Math.min(1,m.age/Math.max(1,m.duration));u.uWave.value=wave?1:0;chargeInk(p,calm,u.uCharge.value);
+ },dispose(){mat.dispose()}};}

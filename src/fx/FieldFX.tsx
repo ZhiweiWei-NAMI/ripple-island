@@ -4,7 +4,7 @@ import {a017Skin,witness,drawRobeWitness,type RobeWitness} from './a017-surface'
 import {useEffect,useMemo} from 'react';
 import {useFrame,useThree} from '@react-three/fiber';
 import {bellPaper} from './bell-paper';
-import {enemyChargePaper} from './charge-paper';
+import {chargeInk,releaseFraction,warningInkGLSL} from './warning-rim';
 import {rollerPaper,rollerContact} from './roll-paper';
 import * as T from 'three';
 import {ARCHIPELAGO,groundHeight,signedLand} from '../islands/world';
@@ -20,35 +20,51 @@ const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
 const tint=new Map<string,T.Color>();function rgb(s:string){let v=tint.get(s);if(!v){v=new T.Color(s);tint.set(s,v)}return v}
 const colorDark='#374c49',cream='#fff1d4',ivory='#f3ead2',brass='#efa45d',teal='#aad3c9';
 const VX=`varying vec2 vXZ;void main(){vec4 wp=modelMatrix*vec4(position,1.);vXZ=wp.xz; gl_Position=projectionMatrix*viewMatrix*wp;}`;
-const FK=`varying vec2 vXZ;uniform vec2 uFoot,uDir;uniform float uRadius,uHalf,uDisc,uProgress,uActive,uSafeX,uRay,uLaunch;
-${enemyChargePaper}
+const FK=`varying vec2 vXZ;uniform vec2 uFoot,uDir,uSideSlope;uniform vec4 uCharge;uniform float uRadius,uDisc,uActive,uSafeX,uRay,uLaunch;
+${warningInkGLSL}
 void main(){vec2 rel=vXZ-uFoot;float len=length(rel), fw=dot(rel,uDir),side=dot(rel,vec2(uDir.y,-uDir.x));
- float d=len-uRadius;if(uDisc<.5)d=max(d, abs(side)*cos(uHalf)-fw*sin(uHalf)); d=max(d,uSafeX-vXZ.x);
- float aa=clamp(fwidth(d)*.86,.004,.031);if(d>.047+aa)discard;
- float inside=1.-smoothstep(-aa,aa,d);
- // Radius/angle and the outer rim never move. A second, softer tide inside that
- // committed shape runs outward as the whole sheet goes from pale to dark.
- float travel=clamp(len/max(.01,uRadius),.01,.99),wet=chargeWet(chargeFold(uProgress),travel);
- float hatchCell=abs(fract((fw+side*.62)*2.65)-.5);
- // For launch-only tells this is an aiming sector rather than an instant hit area:
- // only narrow diagonal marks ink up; the real missile/wave is rendered by liveShot.
- float intention=1.-smoothstep(.052,.105,hatchCell);
- float coverage=mix(chargeCover(wet),(.76*chargeCover(wet))*intention,uLaunch);
- float base=mix(coverage,mix(.285,.04,uLaunch),uActive)*inside;
- // Two contrasting edges stay visible on bone-white sandstone AND deep asphalt; never use additive light.
- float ink=1.-smoothstep(.062,.062+aa,abs(d+.016));float lip=1.-smoothstep(.022,.022+aa,abs(d));
- float measure=uDisc>.5?(atan(rel.x,rel.y)+3.141593)*uRadius:fw+abs(side)*.43;
- float notch=smoothstep(.23,.27,fract(measure*2.3));float sub=(1.-smoothstep(.014,.014+aa,abs(d+.116)))*mix(notch,1.,uActive);
- float fillStripe=(1.-smoothstep(.035,.1,abs(fract((fw+side*.43)*2.4)-.5)))*inside*(1.-smoothstep(-.24,-.08,d));
- vec3 paint=mix(chargeColour(wet),vec3(.87,.189,.025),uActive);
- vec3 col=mix(paint,vec3(.249,.078,.030),ink);col=mix(col,mix(vec3(.99,.403,.072),vec3(1.,.609,.165),uActive),lip);col=mix(col,vec3(.96,.410,.088),sub*.65);
- float moving=0.;if(uDisc<.5 && uActive>.5){float relAngle=atan(side,fw);float lateralLength=abs(relAngle-uRay);float radialFade=smoothstep(.15,.44,len)*(1.-smoothstep(uRadius-.09,uRadius,len));moving=(1.-smoothstep(.235,.285,lateralLength))*radialFade*inside; col=mix(col,vec3(.94,.307,.043),moving*.50*(1.-max(ink,lip)));}
- float alpha=max(base+.035*fillStripe+.15*moving,max(.77*ink,max(.97*lip,.51*sub)));gl_FragColor=vec4(col,clamp(alpha,0.,1.));
+ float d=len-uRadius;if(uDisc<.5)d=max(d,abs(side)*uSideSlope.x-fw*uSideSlope.y);d=max(d,uSafeX-vXZ.x);
+ // Antialias only on the inside: no paint lies in the nominal safe area.
+ float aa=clamp(fwidth(d)*.86,.004,.022);if(d>=0.)discard;
+ float clip=1.-smoothstep(-aa,0.,d);
+ float travel=uRadius*uCharge.x,front=warningFront(len,travel,aa);
+ float flood=1.-smoothstep(travel-.032,travel+.032,len);
+ float hatch=abs(fract((fw+side*.62)*2.65)-.5);
+ // Launch-only sectors forecast travel; hatching can never read as a disk of
+ // instant damage. The actual moving object is still painted by liveShot.
+ float hint=1.-smoothstep(.052,.105,hatch);
+ float base=mix(uCharge.y+.125*front*(1.-uCharge.y/.68),.77*(uCharge.y+.105*front)*hint,uLaunch);
+ vec3 wash=mix(warningPigment(uCharge.w),vec3(.255,.031,.040),flood*.17*uCharge.w);
+ wash=mix(wash,vec3(.99,.370,.089),front*.71);
+ float under=1.-smoothstep(.033,.045+aa,abs(d+.049));
+ float edge=1.-smoothstep(.008,.022+aa,abs(d+.027));
+ float key=(1.-smoothstep(.008,.022+aa,abs(d+.108)))*smoothstep(.23,.32,fract((fw+side*.43)*2.4));
+ vec3 col;
+ float alpha;
+ if(uActive>.5){
+  col=vec3(.87,.189,.025);alpha=mix(.285,.04,uLaunch);
+  if(uDisc<.5){float a=atan(side,fw);float ray=(1.-smoothstep(.235,.285,abs(a-uRay)))*smoothstep(.15,.44,len)*(1.-smoothstep(uRadius-.09,uRadius,len));col=mix(col,vec3(.94,.307,.043),ray*.50);alpha+=.15*ray;}
+ }else{col=wash;alpha=base;}
+ col=mix(col,vec3(.211,.055,.036),under);
+ vec3 brick=mix(vec3(.99,.403,.072),vec3(1.,.609,.165),uActive);
+ // Two ivory/brick accents only on the fixed inside seam, not the wash.
+ col=mix(col,mix(brick,vec3(1.,.93,.78),.72*uCharge.z*(1.-uActive)),edge);
+ col=mix(col,vec3(.96,.410,.088),key*.65);
+ alpha=max(alpha,max(.74*under,max(.94*edge,.43*key)));
+ gl_FragColor=vec4(col,clamp(alpha,0.,1.)*clip);
  #include <colorspace_fragment>
 }`;
 function floorGauge(){const outline=WORLD.arena.outline,shape=new T.Shape();outline.forEach(([x,z],i)=>i?shape.lineTo(x,-z):shape.moveTo(x,-z));shape.closePath();const geo=new T.ShapeGeometry(shape);geo.rotateX(-Math.PI/2);
- const mat=new T.ShaderMaterial({name:'Moss · true amber ground footprint',uniforms:{uFoot:{value:new T.Vector2()},uSafeX:{value:FIELD.arenaSafeX},uRay:{value:0},uLaunch:{value:0},uDir:{value:new T.Vector2()},uRadius:{value:1},uHalf:{value:1},uDisc:{value:1},uProgress:{value:0},uActive:{value:0}},vertexShader:VX,fragmentShader:FK,transparent:true,depthTest:true,depthWrite:false,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2,toneMapped:false});const mesh=new T.Mesh(geo,mat);mesh.name='fx.physical-ground-forewarning';mesh.position.y=YF;mesh.visible=false;mesh.renderOrder=2;
- return {mesh,draw(q:CombatCue|null,active:boolean,ray:number,launch=false){mesh.visible=!!q;if(!q)return;const u=mat.uniforms,disc=q.kind==='slam',c=disc?q.target:q.origin;u.uFoot.value.set(c.x,c.z);u.uDir.value.set(Math.sin(q.yaw),Math.cos(q.yaw));u.uRadius.value=Math.max(.01,q.radius);u.uHalf.value=q.halfAngle;u.uDisc.value=disc?1:0;u.uActive.value=active?1:0;u.uLaunch.value=launch?1:0;u.uRay.value=ray;u.uProgress.value=cl(q.progress);},dispose(){geo.dispose();mat.dispose()}};}
+ const mat=new T.ShaderMaterial({name:'Moss · true amber ground footprint',uniforms:{uFoot:{value:new T.Vector2()},uSafeX:{value:FIELD.arenaSafeX},uRay:{value:0},uLaunch:{value:0},uDir:{value:new T.Vector2()},uSideSlope:{value:new T.Vector2()},uCharge:{value:new T.Vector4()},uRadius:{value:1},uHalf:{value:1},uDisc:{value:1},uProgress:{value:0},uActive:{value:0}},vertexShader:VX,fragmentShader:FK,transparent:true,depthTest:true,depthWrite:false,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2,toneMapped:false});const mesh=new T.Mesh(geo,mat);mesh.name='fx.physical-ground-forewarning';mesh.position.y=YF;mesh.visible=false;mesh.renderOrder=2;
+ let windId=-1,windSpan=0;
+ return {mesh,draw(q:CombatCue|null,active:boolean,ray:number,launch=false,foe?:NonNullable<Runtime['state']['boss']>,first=0,calm=false){
+   mesh.visible=!!q;if(!q){windId=-1;windSpan=0;return}if(!foe)return;
+   const u=mat.uniforms,disc=q.kind==='slam',c=disc?q.target:q.origin;
+   if(foe.phase==='windup'){windId=foe.actionId;windSpan=foe.phaseDuration}
+   else if(foe.actionId!==windId+1)windSpan=0;
+   const p=foe.phase==='windup'?releaseFraction(foe.phaseT,windSpan+first):windSpan?releaseFraction(windSpan+foe.phaseT,windSpan+first):1;
+   u.uFoot.value.set(c.x,c.z);u.uDir.value.set(Math.sin(q.yaw),Math.cos(q.yaw));u.uSideSlope.value.set(Math.cos(q.halfAngle),Math.sin(q.halfAngle));u.uRadius.value=Math.max(.01,q.radius);u.uHalf.value=q.halfAngle;u.uDisc.value=disc?1:0;u.uActive.value=active?1:0;u.uLaunch.value=launch?1:0;u.uRay.value=ray;u.uProgress.value=cl(q.progress);chargeInk(p,calm,u.uCharge.value);
+ },dispose(){geo.dispose();mat.dispose()}};}
 
 function batch(max=4200){const g=new T.BufferGeometry(),po=new T.Float32BufferAttribute(new Float32Array(max*3),3),co=new T.Float32BufferAttribute(new Float32Array(max*4),4);po.setUsage(T.DynamicDrawUsage);co.setUsage(T.DynamicDrawUsage);g.setAttribute('position',po);g.setAttribute('color',co);g.setDrawRange(0,0);
  const m=new T.MeshBasicMaterial({name:'Ink, chalk and mica strips',vertexColors:true,transparent:true,side:T.DoubleSide,depthWrite:false,depthTest:true,toneMapped:false});const mesh=new T.Mesh(g,m);mesh.frustumCulled=false;mesh.renderOrder=6;let n=0;
@@ -110,7 +126,7 @@ function contact(batch:Batch,m:Mark,now:number,cam:T.Camera){const age=now-m.t;i
   // A contact ripple at the enemy's real landing, never a replacement hitbox or a false danger ring.
   if(age>8)return;const f=(1-age/9)*.60;for(let i=0;i<3;i++){const a=.35+i*2.1,r=.1+.032*age;const p0=V(P.x+Math.cos(a)*r,.031,P.z+Math.sin(a)*r),p1=V(P.x+Math.cos(a+.36)*r,.031,P.z+Math.sin(a+.36)*r);beam(batch,p0,p1,.032,'#827b5f',f,V(0,1,0));}}
 }
-function createSystem(deviceLow:boolean){let low=deviceLow;const group=new T.Group();group.name='Moss.Typed.FieldFX';const floor=floorGauge(),otherFloor=floorGauge(), ink=batch(low?2400:4100), bits=pieces(low),bronze=bellPaper(floor.mesh),roller=rollerPaper(floor.mesh);otherFloor.mesh.name='fx.second-foe-commitment';group.add(floor.mesh,otherFloor.mesh,bronze.mesh,roller.mesh,bits.mesh,ink.mesh);
+function createSystem(deviceLow:boolean){let low=deviceLow;const calm=typeof matchMedia==='function'?matchMedia('(prefers-reduced-motion: reduce)'):null;const group=new T.Group();group.name='Moss.Typed.FieldFX';const floor=floorGauge(),otherFloor=floorGauge(), ink=batch(low?2400:4100), bits=pieces(low),bronze=bellPaper(floor.mesh),roller=rollerPaper(floor.mesh);otherFloor.mesh.name='fx.second-foe-commitment';group.add(floor.mesh,otherFloor.mesh,bronze.mesh,roller.mesh,bits.mesh,ink.mesh);
  let heldCatch:Feedback|null=null,heldAction=-1;let palms:(T.Object3D|null)[]=[null,null];
  let lastId=-1,epoch=-999,lastTick=-1,prevAction=-1,bitRake=-99;let marks:Mark[]=[],hist:Trail[]=[];let ht:T.Object3D|null=null,tp:T.Object3D|null=null,wick:T.Object3D|null=null;let wake:{p:T.Vector3,t:number}[]=[];let glideSamples:T.Vector3[]=[],glideRails:T.Vector3[][]=[[],[]],hem:(T.Object3D|null)[]=[null,null],nextGlide=-1,nextFlake=-1,glideSequence=0;
  function scatter(e:Feedback,count:number,paper:'cut'|'hit'|'shell'|'fold'|'ground'|'glide'|'wind'|'shatter'|'ember'){
@@ -154,9 +170,9 @@ function createSystem(deviceLow:boolean){let low=deviceLow;const group=new T.Gro
    const ray=hot&&cue.kind==='sweep'&&yd!==undefined&&last>first?yd*(2*cl((tt-first)/(last-first))-1)*cue.halfAngle:20;
    // Secondary launchers publish a cone of possible shots, not area damage.
    const launchOnly=foe===extra&&cue.kind==='sweep'&&foe.look!=='scissor-crab';
-   gauge.draw(cue,hot,ray,launchOnly);return cue;
+   gauge.draw(cue,hot,ray,launchOnly,foe,first,!!calm?.matches);return cue;
   }
-  bronze.draw(s.mode==='arena'&&boss?.id==='great-bell'&&boss.hp>0?s.bell:null);
+  bronze.draw(s.mode==='arena'&&boss?.id==='great-bell'&&boss.hp>0?s.bell:null,!!calm?.matches);
   const lane=s.addCues?.[0];const rc=extra?.id==='moss-roller'&&extra.hp>0&&s.mode==='arena'&&lane?.lane&&
     (extra.phase==='windup'||extra.phase==='active'&&extra.phaseT>=(lane.activeFirst??0)&&extra.phaseT<=(lane.activeLast??extra.phaseDuration))?lane:null;
   roller.draw(rc?.lane,extra?.phase==='active',rc?.yaw,rc?.progress);
