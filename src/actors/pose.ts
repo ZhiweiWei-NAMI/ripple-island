@@ -11,6 +11,7 @@ const Y=new T.Vector3(0,1,0),X=new T.Vector3(1,0,0),ONE=new T.Vector3(0,0,1),TAU
 const cl=(x:number,l=0,h=1)=>Math.min(h,Math.max(l,x)),sm=(x:number)=>{x=cl(x);return x*x*(3-2*x)},le=(a:number,b:number,t:number)=>a+(b-a)*t;
 const mod=(p:number,n=1)=>((p%n)+n)%n,angle=(a:number,b:number)=>mod(b-a+Math.PI,TAU)-Math.PI;
 const chase=(a:number,b:number,max:number)=>a+cl(angle(a,b),-max,max);
+const OPEN_LEAF=new T.Quaternion();
 const VERTICAL_STEEL_BONES=['armR','elbowR','handR','blade'] as const;
 const ORDINARY_LEAD=[[0,0],[1,.44],[2,.98],[3,.76],[4,.16],[5,0]];
 function kc(keys:number[][],x:number){if(x<=keys[0][0])return keys[0][1];for(let j=1;j<keys.length;j++)if(x<=keys[j][0]){const a=keys[j-1],b=keys[j];return le(a[1],b[1],sm((x-a[0])/(b[0]-a[0])))}return keys[keys.length-1][1]}
@@ -67,7 +68,10 @@ export class CourierPose{
    let advance=distance/stride;
    // A tight about-face needs a short catch step, not a locked old foot the legs can no longer reach.
    // Forecast the remaining travel of that planted leg and bring the opposite swing down in time.
-   if(journeyStep&&run<.14){for(const side of sides){const support=this.ft[side],otherSide=side==='L'?'R':'L',swing=this.ft[otherSide];if(support.mode!=='plant'||swing.mode!=='swing')continue;
+   // A live straight sprint already shortens the next stance and lengthens
+   // the stride. Do not simultaneously spend the planted turn catch-up as
+   // if this acceleration were a reversal, while the rate is still easing.
+   if(journeyStep&&run<.14&&(!tagSprint||corner>.14)){for(const side of sides){const support=this.ft[side],otherSide=side==='L'?'R':'L',swing=this.ft[otherSide];if(support.mode!=='plant'||swing.mode!=='swing')continue;
     const q=this.neutral(a,side),dx=q.x-support.p.x,dz=q.z-support.p.z,radius=Math.hypot(dx,dz),u=mod(this.phase+(otherSide==='R'?.5:0));
     const outward=(dx*dir.x+dz*dir.z)/Math.max(.001,radius),rate=Math.max(.06,outward)*distance+corner*.020*dt*60;
     if(radius>.085&&(outward>.18||corner>.40))advance=Math.max(advance,Math.min(.175,Math.max(.008,1-u)*rate/Math.max(.030,.317-radius)));
@@ -144,12 +148,17 @@ export class CourierPose{
  }
  update(S:GameState,force=false){
   const a=S.hero,change=Math.hypot(a.x-this.x,a.z-this.z);
+  let arrival=false;
   if(this.epoch!==S.epoch||change>1.8){
-   // A real nearby take-off opens a new movement region but the camera and
-   // courier are continuous. A load/respawn or a jump across the map is not.
-   const carry=this.epoch>=0&&change<.42&&S.journey?.travel==='glide'&&
-    S.events.some(e=>e.kind==='glide-start'&&e.epoch===S.epoch&&S.tick-e.tick<9);
-   this.init(a,S,carry);
+   // A real nearby take-off or landfall can change the physics layer, not
+   // the currently displayed pose. Imports, respawns and jumps across the
+   // map still reset outright, including all gameplay/sole-contact state.
+   const near=this.epoch>=0&&change<.42;
+   const real=(test:(e:GameState['events'][number])=>boolean)=>S.events.some(e=>
+    e.epoch===S.epoch&&S.tick-e.tick>=0&&S.tick-e.tick<9&&test(e));
+   const lift=near&&S.journey?.travel==='glide'&&real(e=>e.kind==='glide-start');
+   arrival=near&&S.journey?.travel==='foot'&&real(e=>e.kind==='glide-end'||e.kind==='landfall'&&e.landfall?.via==='boat');
+   this.init(a,S,!!lift||arrival);
   }
   if(this.tick===S.tick&&!force)return;const dt=this.tick<0?1/60:cl((S.tick-this.tick)/60,0,.10);this.tick=S.tick;
   const footfalls=this.sprintFootfalls;footfalls.tick=S.tick;footfalls.epoch=S.epoch;footfalls.mask=0;
@@ -190,10 +199,6 @@ export class CourierPose{
    this.heldEvent=id;this.heldYaw=this.yaw;if(ev)hitAge=cl((ev.bladeActionId===a.actionId&&ev.bladeContactAge!==undefined?ev.bladeContactAge:a.phaseT-(S.tick-ev.tick))/Math.max(1,a.phaseDuration));
    if(a.normalCut==='cleave'&&ev?.tick===S.tick&&ev.bladeActionId===a.actionId)contactHilt=ev.bladeHilt;
   }else this.heldEvent=-1;
-  // Keep the actual active pose during a displayed hit hold. Restore the
-  // canonical bones only once we are genuinely advancing to another pose,
-  // so K, later cuts and travel never inherit this layer as a pose seed.
-  this.restoreVerticalSteelBase();
   const inAir=glide||!helm&&!a.grounded&&a.y>.045&&v!=='dodge'&&v!=='dead';this.airMix=le(this.airMix,inAir?1:0,1-Math.exp(-dt*(inAir?13:21)));
   if((was==='dodge'&&v!=='dodge'||this.airborne&&!inAir||disembark))for(const s of sides){const f=this.ft[s];f.mode='plant';f.lift=0;f.pitch=0;f.p.copy(this.neutral(a,s));f.yaw=this.yaw;f.serial++}
   // Bench is real geometry with seat top y=.385 and front edge z=-.015. The actor root
@@ -204,11 +209,19 @@ export class CourierPose{
   const seated=this.sitting;
   const teaAge=S.tick-(a.drinkTick??-10000);const sip=!vehicle&&['idle','walk','rest'].includes(v)&&teaAge>=0&&teaAge<24?kc([[0,0],[6,.85],[9,1],[15,1],[23,0]],teaAge):0;
   const gesture:CourierBand=vehicle?(helm?'helm':'glide'):v==='dead'||v==='hurt'||v==='dodge'||v==='attack'||v==='guard'||v==='charge'||v==='rest'?v:inAir?'air':sip>.001?'sip':'explore';
-  this.handoff.begin(gesture,dt,a.phaseT);
+  // A displayed up-cut or cleave bound this chain after the canonical
+  // solve. Read what the player actually saw BEFORE restoring the solver.
+  // Mid-swing geometry is still re-authored, never used as the next target.
+  this.handoff.begin(gesture,dt,a.phaseT,arrival);
+  this.restoreVerticalSteelBase();
   r.b.blade.position.copy(this.bladeRest);
   const walks=(v==='walk'||v==='idle'||v==='attack'||v==='rest'&&a.phaseT<28)&&dist>.00035&&a.grounded;
   this.airborne=inAir;
-  if(helm){for(const s of sides){const g=sgn(s),f=this.ft[s];f.mode='plant';f.lift=0;f.pitch=0;f.heel=false;f.yaw=this.yaw;
+  if(helm){for(const s of sides){const g=sgn(s),f=this.ft[s];f.mode='plant';f.lift=0;
+    // Close the step on the deck by rotating over its real contact point,
+    // rather than replacing an airborne toe's rotation in a single frame.
+    f.pitch*=Math.exp(-dt*23);if(Math.abs(f.pitch)<.1)f.pitch=0;
+    f.heel=f.pitch<0;f.yaw=chase(f.yaw,this.yaw,dt*19);
     f.p.copy(this.neutral(a,s)).add(new T.Vector3(g*.064,0,g*.061).applyAxisAngle(Y,this.yaw))}this.walking=false}
   else if(v!=='dodge'&&!inAir)this.tickFeet(a,dt,dist,walks,!!this.child&&!vehicle&&a.grounded&&sip===0&&seated<.0001&&(v==='walk'||v==='idle'),sip===0&&seated<.0001&&hasGroundSprint(S));
   // Ordinary ground travel alone. All authored guard, attack, drinking, roll, seat and vehicle poses keep their branch.
@@ -401,7 +414,7 @@ export class CourierPose{
    const bound=hand.worldToLocal(at);r.b.blade.position.lerp(bound,t);bladeYaw=this.yaw-2.63;elev=39;bladeBank=.82;
   }
   if(!roll){const ori=qy(bladeYaw).multiply(qx(-elev*RAD)).multiply(new T.Quaternion().setFromAxisAngle(ONE,bladeBank)).multiply(bladeRestToForward);forceQ(r.b.blade,ori)}else rot(r,'blade',-18,-36,-17);
-  this.handoff.weapon();
+  if(this.handoff.weapon())unfold=cl(1-r.b.bladeLeaf.quaternion.angleTo(OPEN_LEAF)/(169*RAD));
   if(verticalSteel)this.bindVerticalSteel(a,ordinaryAge,contactHilt);
   r.hit.value=cl(a.hitFlash/.12);r.brk.value=0;r.world.updateMatrixWorld(true);
   // Capture the actual planted heel, after both leg IK and pose handoffs.
