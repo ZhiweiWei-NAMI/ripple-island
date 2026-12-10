@@ -1,0 +1,54 @@
+{
+  "schema": "ripple.asset-manifest.v1",
+  "id": "ember-echo",
+  "code": "A103",
+  "fxSlot": "F09",
+  "displayName": "余烬回响",
+  "island": "shared",
+  "category": "vfx",
+  "targetPath": "src/content/shared/fx/ember-echo/",
+  "owner": "gemini-collaborator-task52",
+  "license": "Apache-2.0 (100% original procedural TypeScript/Three.js origami geometry; zero external textures, meshes, or reference pixels embedded)",
+  "sourceUrl": "https://github.com/ZhiweiWei-NAMI/ripple-island/tree/main/src/content/shared/fx/ember-echo",
+  "designReferences": [
+    "docs/asset-assignments-65-zh.md#task-52-A103",
+    "docs/webgl-asset-production-zh.md#fx-F09",
+    "docs/visual-production-spec-v2.1-zh.md",
+    "src/fx/skill-ink.ts#emberCounter",
+    "src/fx/skill-ink.ts#emberEcho",
+    "src/fx/README.md"
+  ],
+  "verificationStatus": "local-webgl2-audited-awaiting-dario-game-html-integration",
+  "triangles": 610,
+  "bones": 0,
+  "materials": 2,
+  "runtimeBytes": 16936,
+  "instancePoolLimits": {
+    "low": 20,
+    "high": 40
+  },
+  "variants": [
+    "emberCounter",
+    "ember-start",
+    "ember-contact"
+  ],
+  "exports": [
+    "EmberEchoFX",
+    "createEmberEchoFX",
+    "emitEmberCounterInk",
+    "emitEmberEchoInk",
+    "assetSpec",
+    "manifest"
+  ],
+  "boundaryNotes": {
+    "readOnlyContract": "Displays 0..3 folded maple charge leaves strictly from journey.ember; consumes real event.radius on ember-start without inventing any fallback damage radius (ignores ember-start when radius <= 0.01); leaves brazier and paper-vine state transitions to the scene.",
+    "stateDistinction": "ember-start draws a 3-lobed brick-red and apricot-veined ground ring (#B85A48/#E6A36B/#FAF6EE, readable on both bright sand and #242A31 dark moss) conforming to FloorProbe; ember-contact alone spawns the folded flame wick seed and full maple scrap burst at hit XYZ.",
+    "zeroAllocation": "PreallocUpdateRange buffer mutators, module-level pure setEmberSeedPt helper (0 closures), pre-allocated mark ring, and pooled outward-+Y 5-facet maple scrap InstancedMesh (low<=20, high<=40) guarantee 0 heap allocations per update()."
+  },
+  "budgets": {
+    "runtimeBytes": 16936,
+    "triangles": 610,
+    "materials": 2,
+    "bones": 0
+  }
+}

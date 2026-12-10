@@ -1,0 +1,78 @@
+{
+  "schema": "ripple.webgl-vfx-asset.v1",
+  "id": "ember-echo",
+  "code": "A103",
+  "fxSlot": "F09",
+  "displayName": "余烬回响",
+  "island": "shared",
+  "category": "vfx",
+  "targetPath": "src/content/shared/fx/ember-echo/",
+  "coordinateSystem": {
+    "up": "+Y",
+    "forward": "+Z",
+    "right": "+X",
+    "groundY": 0,
+    "unit": "meter"
+  },
+  "anchorsConsumed": [],
+  "eventsConsumed": [
+    "ember-start",
+    "ember-contact"
+  ],
+  "stateSignalsRead": [
+    "journey.ember (integer 0..3)",
+    "floorProbe(x, z) -> number | null"
+  ],
+  "palette": {
+    "mapleBrickDark": "#8F3D34",
+    "mapleBrickCrimson": "#B85A48",
+    "mapleTerracotta": "#CE6D55",
+    "apricotFlameGold": "#E6A36B",
+    "apricotVeinBright": "#F2BE84",
+    "paperWarmEdge": "#FAF6EE",
+    "paperCreamCut": "#F4E9D4",
+    "wickSeedDeep": "#73342D",
+    "emberAshRose": "#D9BFA2"
+  },
+  "timing": {
+    "simulatorHz": 60,
+    "emberStartTicks": 18,
+    "emberContactTicks": 15,
+    "maxEventCatchupTicks": 27,
+    "scrapLifetimeSecContact": [
+      0.42,
+      0.66
+    ],
+    "scrapLifetimeSecRing": [
+      0.34,
+      0.52
+    ]
+  },
+  "budgets": {
+    "maxChargeLeaves": 3,
+    "heroCounterOffsetY": 1.69,
+    "ringSegmentsPerLobeLow": 8,
+    "ringSegmentsPerLobeHigh": 12,
+    "contactDepthBiasMeters": 0.14,
+    "groundHoverOffsetMeters": 0.045,
+    "groundRestY": 0.019,
+    "gravityMps2": 7.8,
+    "airDragCoeff": 0.46,
+    "lowMaxScraps": 20,
+    "highMaxScraps": 40,
+    "scrapsPerContactLow": 5,
+    "scrapsPerContactHigh": 10,
+    "scrapsPerStartLow": 3,
+    "scrapsPerStartHigh": 6,
+    "scrapTrianglesPerInstance": 5,
+    "inkMaxVerticesLow": 1500,
+    "inkMaxVerticesHigh": 2700,
+    "markRingCapacity": 24,
+    "materials": 2
+  },
+  "variants": {
+    "emberCounter": "0..3 folded 5-lobed origami maple leaves hovering above hero strictly matching journey.ember integer count (0 draws nothing).",
+    "emberStart": "Brick-red 3-lobed origami ground ring (#B85A48/#E6A36B/#FAF6EE) hugging FloorProbe terrain strictly at real event.radius (zero fallback radius).",
+    "emberContact": "Camera-depth-biased (0.14m) folded apricot-crimson flame wick seed plus 5-facet maple paper scraps strictly at real ember-contact XYZ."
+  }
+}
