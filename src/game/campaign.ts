@@ -1445,7 +1445,8 @@ export class CampaignGame extends MossGame {
       this.emit("whiff", "boss", "world", p, 0.085, u).sourceId = b.id;
       return;
     }
-    const faced = Math.abs(diff(h.yaw, angle(h, b))) < 1.55,
+    // Guard the incoming ring, not the hull that a clapper hit may have moved.
+    const faced = Math.abs(diff(h.yaw, angle(h, m.origin))) < 1.55,
       j = this.journey;
     if (
       h.phase === "guard" &&
@@ -1494,6 +1495,12 @@ export class CampaignGame extends MossGame {
     }
     this.hurtOrb(19, p, u, b.id!, 0.32);
   }
+  private moveBellGround(b: Pawn) {
+    const moving=this.hasBellHullPulse(b);
+    const p=this.moveFoe(b,0,0,(x,z)=>this.body.move("boss",x,z,-0.065));
+    b.x=p.x;b.z=p.z;b.y=p.y;b.grounded=p.grounded;
+    b.vx=moving?p.dx/DT:0;b.vz=moving?p.dz/DT:0;b.speed=Math.hypot(b.vx,b.vz);
+  }
   protected override bossStep(b: Pawn, h: Pawn) {
     const s = this.state;
     if (!this.greatBell(b) || !awake(b)) {
@@ -1534,6 +1541,7 @@ export class CampaignGame extends MossGame {
       s.bell = null;
       phase(b, "idle", 1);
       this.wait = 14;
+      if(this.hasBellHullPulse(b)) this.moveBellGround(b);
       this.bellTouched = false;
       return;
     }
@@ -1561,12 +1569,7 @@ export class CampaignGame extends MossGame {
       )
         this.meetBell(b, h);
     }
-    const p = this.body.move("boss", 0, 0, -0.065);
-    b.x = p.x;
-    b.z = p.z;
-    b.y = p.y;
-    b.grounded = p.grounded;
-    b.vx = b.vz = b.speed = 0;
+    this.moveBellGround(b);
   }
   protected setCue(m: "slam" | "sweep", b: Pawn, h: Pawn) {
     if (this.greatBell(b)) {
@@ -1609,13 +1612,13 @@ export class CampaignGame extends MossGame {
     speed: number,
     radius: number,
   ) {
-    const j = this.journey,
+    const j = this.journey,base=this.cutBase(b),
       u = dir(b.attackYaw + offset);
     j.projectiles.push({
       id: ++this.projectileId,
       kind,
-      x: b.x + u.x * 0.72,
-      z: b.z + u.z * 0.72,
+      x: base.x + u.x * 0.72,
+      z: base.z + u.z * 0.72,
       y: kind === "wave" ? 0.32 : 0.62,
       vx: u.x * speed,
       vz: u.z * speed,
@@ -1626,14 +1629,14 @@ export class CampaignGame extends MossGame {
     });
   }
   private extra: ReturnType<Surface["addExtra"]> | null = null;
-  private catchSecondary(b: Pawn, base: number) {
+  private catchSecondary(b: Pawn, damage: number) {
     const s = this.state,
       h = s.hero,
       j = this.journey;
     if (h.x < FIELD.arenaSafeX || h.phase === "dead") return;
-    const u = unit(h.x - b.x, h.z - b.z),
+    const base=this.cutBase(b),u = unit(h.x - base.x, h.z - base.z),
       point = { x: h.x - u.x * 0.22, z: h.z - u.z * 0.22 },
-      facing = Math.abs(diff(h.yaw, angle(h, b))) < 1.52;
+      facing = Math.abs(diff(h.yaw, angle(h, base))) < 1.52;
     if (
       h.phase === "dodge" &&
       h.phaseT >= RULE.iframeFirst &&
@@ -1655,7 +1658,7 @@ export class CampaignGame extends MossGame {
         return;
       }
     }
-    this.hurtOrb(base, point, u, b.id || "field");
+    this.hurtOrb(damage, point, u, b.id || "field");
   }
   private twinStep() {
     const s = this.state,
@@ -1673,8 +1676,8 @@ export class CampaignGame extends MossGame {
       guard = role === "wind-guard";
     let vx = 0,
       vz = 0;
-    const yaw = angle(b, h),
-      d = len(b, h);
+    const base=this.cutBase(b),yaw = angle(base, h),
+      d = len(base, h);
     if (b.phase === "dead") return;
     if (b.phase === "hurt") {
       if (
@@ -1699,9 +1702,9 @@ export class CampaignGame extends MossGame {
         if (
           roll &&
           c.lane &&
-          (len(c.lane.from, b) > 0.024 || b.phaseT >= b.phaseDuration)
+          (len(c.lane.from, base) > 0.024 || b.phaseT >= b.phaseDuration)
         ) {
-          c.lane = previewRoll(b, b.attackYaw, this.activeArenaCovers());
+          c.lane = previewRoll(base, b.attackYaw, this.activeArenaCovers());
           c.origin = { ...c.lane.from };
           c.target = { ...c.lane.to };
           c.distance = c.radius = len(c.origin, c.target);
@@ -1717,7 +1720,7 @@ export class CampaignGame extends MossGame {
       if (roll && c?.lane) {
         const lane = c.lane,
           u = dir(b.attackYaw),
-          left = Math.max(0, (lane.to.x - b.x) * u.x + (lane.to.z - b.z) * u.z);
+          left = Math.max(0, (lane.to.x - base.x) * u.x + (lane.to.z - base.z) * u.z);
         const step = Math.min(ROLL.speed * DT, left + (lane.near ? 0.04 : 0));
         vx = u.x * step;
         vz = u.z * step;
@@ -1851,14 +1854,14 @@ export class CampaignGame extends MossGame {
       } else this.setWalk(b, false);
     }
     const wasRolling = roll && b.phase === "active" && !!s.addCues?.[0]?.lane,
-      from = p2(b),
-      wanted = { x: b.x + vx+this.cutRecoil(b,"x"), z: b.z + vz+this.cutRecoil(b,"z") };
+      from = p2(base),
+      wanted = { x: base.x + vx+this.cutRecoil(b,"x"), z: base.z + vz+this.cutRecoil(b,"z") };
     const rollTouch =
       wasRolling &&
       !br.hit &&
       touchesRollingBody(from, wanted, h, this.activeArenaCovers()) &&
-      (h.x - b.x) * Math.sin(b.attackYaw) +
-        (h.z - b.z) * Math.cos(b.attackYaw) >=
+      (h.x - base.x) * Math.sin(b.attackYaw) +
+        (h.z - base.z) * Math.cos(b.attackYaw) >=
         -0.025;
     const ghost =
       wasRolling &&
@@ -1878,7 +1881,7 @@ export class CampaignGame extends MossGame {
         }
       }
     }
-    const pos = this.extra.move(next.x - b.x, next.z - b.z, wasRolling);
+    const pos = this.moveFoe(b,next.x-base.x,next.z-base.z,(x,z)=>this.extra!.move(x,z,wasRolling));
     b.vx = (pos.x - b.x) * 60;
     b.vz = (pos.z - b.z) * 60;
     b.x = pos.x;
@@ -1934,7 +1937,7 @@ export class CampaignGame extends MossGame {
           b.phase === "active" &&
           (b.phaseT >= ROLL.ticks ||
             (rollTouch && !ghost) ||
-            (b.phaseT > 4 && b.speed < 0.28))
+            (b.phaseT > 4 && len(this.cutBase(b),from)*60 < 0.28))
         ) {
           phase(b, "recover", 49);
           s.addCues = [];

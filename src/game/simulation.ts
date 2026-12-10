@@ -1,4 +1,5 @@
 import { observeGroundSprint, SPRINT_CONTACT_SPEED } from "./sprint-observation.ts";
+import { safeGroundFlinch } from "./ground-flinch.ts";
 import { SLAM_STEP_LIMIT, slamFlinchPoint } from "./slam-flinch.ts";
 import { stampHealth } from './health-receipt.ts';
 import { heroTouchesSweepFootprint } from "./sweep-footprint.ts";
@@ -209,7 +210,7 @@ export class MossGame implements Runtime {
   private localCutStep:NormalCutStep=0;
   private cutSeen=new Set<Pawn>();
   private cutCovers=new Set<string>();
-  private cutPush=new WeakMap<Pawn,V2&{start:number;flight?:{action:number;frames:number}}>();
+  private cutPush=new WeakMap<Pawn,V2&{start:number;flight?:{action:number;frames:number};mode?:"free"|"planted"|"bell-hull";bellId?:number;offset?:V2}>();
   private bz = 0;
   private groundedTicks = 0;
   private hy = 0;
@@ -725,8 +726,14 @@ export class MossGame implements Runtime {
         const flight=b===s.boss&&b.phase==="active"&&b.y>.10&&!!this.jump&&
           s.cue?.kind==="slam"&&frames>=2 ? {action:b.actionId,frames}:undefined;
         // One bounded physical pulse per authored leap, not a sum of hit displacements.
-        if(this.cutPush.get(b)?.flight?.action!==b.actionId)
-          this.cutPush.set(b,{x:away.x*strength,z:away.z*strength,start:s.tick,flight});
+        if(this.cutPush.get(b)?.flight?.action!==b.actionId) {
+          // A real clapper hit can recoil the hull even during a toll. A rim
+          // rejection above never arms this pulse. Keep the original phrase ID
+          // so a new strike cannot inherit a previous hit's return.
+          const m=b===s.boss?s.bell:null;
+          const mode=m?"bell-hull":undefined;
+          this.cutPush.set(b,{x:away.x*strength,z:away.z*strength,start:s.tick,flight,mode,bellId:m?.strikeId});
+        }
         if(stopped)this.stagger(b);
         else if(b.phase==="recover"&&b.phaseT>9&&!s.bell)b.phaseT=Math.max(b.phaseT,b.phaseDuration-24);
       }
@@ -739,12 +746,76 @@ export class MossGame implements Runtime {
       e.bladeActionId=a.actionId;e.bladeHilt={x:l.x,y:l.y,z:l.z};e.normalCut=a.normalCut;
     }
   }
-  /** Displacement is part of existing ground KCC, never a teleport/air interruption. Planted Great Bell is fixed. */
+  /** Displacement is part of existing ground KCC, never a teleport/air interruption. A bell phrase stays fixed independently of its receiving hull. */
   protected cutRecoil(b:Pawn,axis:"x"|"z") {
     const q=this.cutPush.get(b);
-    if(!q||b.phase==="dead"||b.phase==="active"||b.phase==="windup"||b.y>.10||this.state.bell&&b===this.state.boss)return 0;
+    if(!q||(q.mode&&q.mode!=="free")||b.phase==="dead"||b.phase==="active"||b.phase==="windup"||b.y>.10||this.state.bell&&b===this.state.boss)return 0;
     const age=this.state.tick-q.start;
     return age<5?q[axis]*(5-age)/15:0;
+  }
+  /** An already advertised attack continues on its authored track. The root in
+   * the state and in Rapier is the actual displaced body, also used by player hits. */
+  protected cutBase(b:Pawn):V2 {
+    const q=this.cutPush.get(b),m=this.state.bell;
+    if(q?.mode==="bell-hull"&&m?.strikeId===q.bellId&&m&&this.hasBellHullPulse(b))return m.origin;
+    return q?.offset ? {x:b.x-q.offset.x,z:b.z-q.offset.z} : b;
+  }
+  protected hasBellHullPulse(b:Pawn) {
+    const q=this.cutPush.get(b);
+    return q?.mode==="bell-hull"&&(!!q.offset||this.state.tick-q.start<5);
+  }
+  protected moveFoe<T extends V2>(b:Pawn,dx:number,dz:number,move:(x:number,z:number)=>T) {
+    const q=this.cutPush.get(b),s=this.state;
+    if(!q) return move(dx,dz);
+    const age=s.tick-q.start,planted=b.phase==="windup"||b.phase==="active";
+    // Decide at the first movement after contact (moss contacts are post-step).
+    // A once-free hit must not turn into another kick when a later attack starts.
+    q.mode??=planted&&b.y<=.10&&!q.flight&&!(s.bell&&b===s.boss)?"planted":"free";
+    if(q.mode==="free") return move(dx,dz);
+    const bell=q.mode==="bell-hull";
+    if(bell&&s.bell&&s.bell.strikeId!==q.bellId) {
+      // Even if something physically prevented a full return, the next tell
+      // was planted on the actual body. Never drag it toward an old origin.
+      this.cutPush.delete(b);return move(dx,dz);
+    }
+    if(!q.offset&&age>=5) return move(dx,dz);
+    const base=this.cutBase(b),home={x:base.x+dx,z:base.z+dz},primary=b===s.boss;
+    const touchdown=primary&&s.cue?.kind==="slam"&&b.phase==="active"&&
+      b.phaseT>=RULE.slamImpact-1&&b.phaseT<=RULE.slamImpact;
+    const weight=[.4,.78,1,.66,.30][age]??0;
+    // Wind-up, ring, recovery and stun share the same world-space phrase.
+    // Its hull can finish one bounded KCC pulse across their boundaries.
+    // A late contact may settle during the original neutral inter-phrase wait.
+    const w=b.y>.10?0:(bell||planted&&!touchdown)?weight:0;
+    const other=primary?s.adds?.[0]:s.boss;
+    const covers=this.activeArenaCovers(),gap=isMossPractice(s)&&b.look==="moss-hopper"?.77:primary?bodyGap:1.025,
+      neighbour=other&&other.hp>0?other:undefined;
+    // Leave 0.3mm of solver tolerance inside the bell's 10cm envelope.
+    const bounded=w*(bell?.997:1);
+    let goal=w?safeGroundFlinch(b,home,{x:q.x*bounded,z:q.z*bounded},primary,covers,s.hero,gap,neighbour):home;
+    if(bell) {
+      // A previous return may really have been blocked. The immutable phrase
+      // origin bounds even the next cut; validate the trip *from the real hull*
+      // again, including a partial return. Never fall back to a snap to home.
+      goal=safeGroundFlinch(b,b,{x:goal.x-b.x,z:goal.z-b.z},primary,covers,s.hero,gap,neighbour);
+      // Even a blocked return or a second cut from the other side must not
+      // snap the bell across its whole ten-centimetre footprint in one step.
+      const x=goal.x-b.x,z=goal.z-b.z,n=Math.hypot(x,z);
+      if(n>.05)goal={x:b.x+.05*x/n,z:b.z+.05*z/n};
+    }
+    // Request exactly one real KCC move. A blocked/slid step cannot accrue a
+    // phantom offset that would pull the actor through a wall on the return.
+    const p=move(goal.x-b.x,goal.z-b.z),x=goal.x-home.x,z=goal.z-home.z,l2=x*x+z*z;
+    if(bell) {
+      // Only retire the return when Rapier really arrived. A one-step stall must
+      // neither accumulate another 10cm on the next cut nor pass through a body.
+      const rx=p.x-home.x,rz=p.z-home.z;
+      q.offset=Math.hypot(rx,rz)>.0002?{x:rx,z:rz}:undefined;
+    }else{
+      const taken=l2?clamp(((p.x-home.x)*x+(p.z-home.z)*z)/l2,0,1):0;
+      q.offset=taken>0?{x:x*taken,z:z*taken}:undefined;
+    }
+    return p;
   }
   protected defeat(b: Pawn) {
     const s = this.state;
@@ -774,9 +845,9 @@ export class MossGame implements Runtime {
       h = s.hero;
     if (this.bossHit || h.x < FIELD.arenaSafeX || h.phase === "dead") return;
     this.bossHit = true;
-    const u = unit(h.x - b.x, h.z - b.z),
+    const base=this.cutBase(b),u = unit(h.x - base.x, h.z - base.z),
       point = { x: h.x - u.x * 0.25, z: h.z - u.z * 0.25 },
-      facing = Math.abs(delta(h.yaw, ang(h, b))) < 1.5;
+      facing = Math.abs(delta(h.yaw, ang(h, base))) < 1.5;
     if (
       h.phase === "dodge" &&
       h.phaseT >= RULE.iframeFirst &&
@@ -825,8 +896,8 @@ export class MossGame implements Runtime {
     let dx = 0,
       dz = 0,
       dy = -0.065;
-    const d = len(b, h),
-      yaw = ang(b, h);
+    const base=this.cutBase(b),d = len(base, h),
+      yaw = ang(base, h);
     if (b.phase === "dead") {
       dy = -0.065;
     } else if (b.phase === "hurt") {
@@ -867,8 +938,8 @@ export class MossGame implements Runtime {
           p=slamFlinchPoint(b,p,rejoin,h,isMossPractice(s)&&b.look==="moss-hopper"?.77:bodyGap,
             {x:cut.x*fade,z:cut.z*fade},this.activeArenaCovers());
         }
-        dx = clamp(p.x - b.x, -SLAM_STEP_LIMIT, SLAM_STEP_LIMIT);
-        dz = clamp(p.z - b.z, -SLAM_STEP_LIMIT, SLAM_STEP_LIMIT);
+        dx = clamp(p.x - base.x, -SLAM_STEP_LIMIT, SLAM_STEP_LIMIT);
+        dz = clamp(p.z - base.z, -SLAM_STEP_LIMIT, SLAM_STEP_LIMIT);
         dy = y - b.y - 0.005;
       } else if (
         c?.kind==="sweep" &&
@@ -933,11 +1004,11 @@ export class MossGame implements Runtime {
       } else this.setWalk(b, false);
     }
     if (b.hp > 0) {
-      const safe = clearDisc(b, dx, dz, h, dir(b.yaw + Math.PI),isMossPractice(s)&&b.look==="moss-hopper"?.77:bodyGap);
+      const safe = clearDisc(base, dx, dz, h, dir(b.yaw + Math.PI),isMossPractice(s)&&b.look==="moss-hopper"?.77:bodyGap);
       dx = safe.x;
       dz = safe.z;
     }
-    const pos = this.body.move("boss", dx+this.cutRecoil(b,"x"), dz+this.cutRecoil(b,"z"), dy);
+    const pos = this.moveFoe(b,dx+this.cutRecoil(b,"x"),dz+this.cutRecoil(b,"z"),(x,z)=>this.body.move("boss",x,z,dy));
     b.vx = pos.dx / DT;
     b.vz = pos.dz / DT;
     b.speed = Math.hypot(b.vx, b.vz);
@@ -1129,6 +1200,12 @@ export class MossGame implements Runtime {
           x: this.jump.from.x + (this.jump.to.x - this.jump.from.x) * k,
           z: this.jump.from.z + (this.jump.to.z - this.jump.from.z) * k,
         };
+      }
+      if(this.hasBellHullPulse(enemy)) {
+        // A runner cannot occupy the bit of floor the bell will settle back on.
+        // Keep both the home footprint and the actually displaced hull solid.
+        const stayClear=clearDisc(h,hdx,hdz,this.cutBase(enemy),dir(enemy.attackYaw));
+        hdx=stayClear.x;hdz=stayClear.z;
       }
       const safe = clearDisc(h, hdx, hdz, next, dir(enemy.attackYaw),isMossPractice(s)&&enemy.look==="moss-hopper"?.77:bodyGap);
       hdx = safe.x;

@@ -1,5 +1,7 @@
 /** The purple guardian is one planted, spatially committed bell phrase, not a reskin
- * of the training guardian's stomp. This module has no renderer or input dependency. */
+ * of the training guardian's stomp. The tell, emitted wave and reflected target
+ * keep this original coordinate even when steel recoils the hull during the phrase.
+ * This module has no renderer or input dependency. */
 import type { BellMeasure, V2 } from "./contract.ts";
 export const BELL = {
   tell: 55,

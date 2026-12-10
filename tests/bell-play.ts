@@ -28,6 +28,7 @@ export function validateBellFight(diary: Diary) {
       j = g.journey,
       t0 = s.tick;
     assert.equal(b.maxHp, 147);
+    let published: { id:number; origin:{x:number;z:number}; clapper:{x:number;y:number;z:number}; yaw:number; quietYaw:number } | undefined;
     let guardTo = -1,
       lastTap = -50,
       handled = -1,
@@ -52,14 +53,21 @@ export function validateBellFight(diary: Diary) {
           lastTap = n;
         }
       };
+      if (m) {
+        const fixed={id:m.strikeId,origin:{...m.origin},clapper:{...m.clapper},yaw:m.yaw,quietYaw:m.quietYaw};
+        if(published?.id!==m.strikeId) published=fixed;
+        else assert.deepEqual(fixed,published,"published source, bearing, quiet sector and reflected target never move");
+        const travel=Math.hypot(b.x-m.origin.x,b.z-m.origin.z);
+        const cut=s.events.some(e=>e.tick<=s.tick&&s.tick-e.tick<=7&&e.epoch===s.epoch&&
+          e.source==="hero"&&e.targetId===b.id&&e.bladeActionId!==undefined&&
+          (e.kind==="hit"||e.kind==="interrupt")&&e.health&&e.health.after<e.health.before);
+        assert.ok(travel<=.100,"the physical hull never stacks another displacement on this phrase");
+        if(!cut)assert.ok(travel<.015,"at rest on the fixed phrase without a recent real steel impact");
+      }
       if (policy === "rush" || !m) swing();
       else {
         assert.equal(s.cue, null, "no legacy jump shadow or generic sector");
         assert.equal(s.bossMove, null);
-        assert.ok(
-          Math.hypot(b.x - m.origin.x, b.z - m.origin.z) < 0.015,
-          "bell planted at committed origin",
-        );
         if (d < 1.7) {
           f.x = 0.05 * ux;
           f.z = 0.05 * uz;
