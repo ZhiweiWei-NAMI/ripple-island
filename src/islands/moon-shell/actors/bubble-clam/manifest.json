@@ -1,0 +1,59 @@
+{
+  "schema": "ripple.asset-manifest.v1",
+  "id": "bubble-clam",
+  "code": "A004",
+  "look": "bubble-shell",
+  "displayName": "吐泡贝",
+  "island": "moon-shell",
+  "category": "actor-minion",
+  "targetPath": "src/islands/moon-shell/actors/bubble-clam/",
+  "owner": "gemini-task-02",
+  "license": "Apache-2.0 (100% original procedural TypeScript/Three.js watertight origami SkinnedMesh rig; zero external textures, meshes, or reference images embedded)",
+  "sourceUrl": "https://github.com/ZhiweiWei-NAMI/ripple-island/tree/main/src/islands/moon-shell/actors/bubble-clam",
+  "designReferences": [
+    "docs/asset-assignments-65-zh.md#task-02-A004",
+    "docs/webgl-asset-production-zh.md",
+    "docs/rig-acceptance-zh.md",
+    "src/actors/assetAdapter.ts",
+    "src/actors/creatures.ts",
+    "src/actors/wearables.ts"
+  ],
+  "verificationStatus": "local-webgl2-chromium-verifyActor-and-tsc-strict-audited",
+  "triangles": 960,
+  "bones": 14,
+  "materials": 2,
+  "drawCalls": 2,
+  "frontSideOnly": true,
+  "watertightManifold": true,
+  "noStaticProjectileMesh": true,
+  "runtimeBytes": 24385,
+  "clips": [
+    "idle",
+    "move",
+    "turn",
+    "charge",
+    "attack",
+    "hit",
+    "recover",
+    "defeat"
+  ],
+  "sockets": [
+    "bubbleMuzzle",
+    "moss.foe.<id>.bubbleMuzzle",
+    "moss.foe.<id>.strike",
+    "moss.foe.<id>.weak",
+    "moss.foe.<id>.head",
+    "moss.foe.<id>.ground"
+  ],
+  "exports": [
+    "ACTOR_ADAPTER_ABI",
+    "BUBBLE_CLAM_CLIPS",
+    "BubbleClamRig",
+    "bubbleClamActor",
+    "bubbleShellActor",
+    "createBubbleClamActor",
+    "createBubbleClamHatShellGeometry",
+    "assetSpec",
+    "manifest"
+  ]
+}
