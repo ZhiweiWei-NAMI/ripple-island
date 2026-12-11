@@ -2,18 +2,12 @@ import {Vector3} from 'three';
 import {WORLD,type Feedback,type Pawn} from '../game/contract.ts';
 import {clearReach} from '../game/player-reach.ts';
 import type {FloorProbe,SkillInk} from './skill-ink.ts';
+import type {HeavyTreadProbe} from './heavy-tread.ts';
 import type {HeldBreak} from './break-charge.ts';
 
-const TAU=2*Math.PI,EPS=2e-6;
-export const HEAVY_RIPPLE_TICKS=18;
-export const HEAVY_RIPPLE_EVENT_Y_OFFSET=.045;
-export const HEAVY_RIPPLE_LIFT_MIN=.03;
-export const HEAVY_RIPPLE_LIFT_MAX=.05;
-export const HEAVY_RIPPLE_OUTER_LIFT=.035;
-export const HEAVY_RIPPLE_CREST_LIFT=.043;
-
+const TAU=2*Math.PI,EPS=2e-6,TICKS=18;
 const COLORS={coal:'#69443b',orange:'#e48030',edge:'#ffc46e',fibre:'#ffdea3',brass:'#aa6a41',latch:'#fff3c5',
- sign:'#d8ae66',seam:'#743b49',outerInk:'#442633',outerCrest:'#ffe4a8',rim:'#f8b46b',flint:'#af714f',tear:'#f0bc79',
+ sign:'#d8ae66',seam:'#743b49',rim:'#f8b46b',flint:'#af714f',tear:'#f0bc79',
  soot:'#634854',slab:'#99674b',shard:'#dea471',shardEdge:'#ffe0a4'} as const;
 const cl=(v:number,a=0,b=1)=>Math.max(a,Math.min(b,v));
 const ease=(v:number)=>(v=cl(v),v*v*(3-2*v));
@@ -23,29 +17,6 @@ type P=Readonly<{x:number;y:number;z:number}>;
 type Occlusion={a:number;h:number;mask:number};
 type Plane={X:Vector3;Y:Vector3;N:Vector3};
 const points=(n:number)=>Array.from({length:n},()=>new Vector3());
-
-/** Reads the exact real damage/break radius from a confirmed heavy-impact event.
- * Never invents a fallback decorative radius when the event is invalid or incomplete. */
-export function resolveHeavyRippleRadius(e:Feedback|null|undefined):number|null{
- if(!e||e.kind!=='heavy-impact'||e.source!=='hero'||e.target!=='world'||
-   !Number.isFinite(e.radius)||!e.radius||e.radius<=.03||(e.halfAngle??0)<Math.PI-1e-8)return null;
- return e.radius;
-}
-
-/** Samples the ground-hugging ripple vertex at (angle, radius), keeping lift strictly
- * within [+0.03m, +0.05m] above the real sampled surface and dropping off-ledge points. */
-export function sampleHeavyRippleFloor(
- e:Feedback,
- angle:number,
- radius:number,
- lift:number,
- height?:FloorProbe,
-):{x:number;y:number;z:number}|null{
- const x=e.x+Math.sin(angle)*radius,z=e.z+Math.cos(angle)*radius;
- const baseY=height?height(x,z):e.y-HEAVY_RIPPLE_EVENT_Y_OFFSET;
- if(baseY===null||!Number.isFinite(baseY))return null;
- return {x,y:baseY+cl(lift,HEAVY_RIPPLE_LIFT_MIN,HEAVY_RIPPLE_LIFT_MAX),z};
-}
 
 /** Shared real near-face ray contract, clipped conservatively over each
  * submitted angular facet, not just its endpoints. */
@@ -154,18 +125,10 @@ export function createBreakInk(){
    b.tri(V[3],V[1],anchor,primary,fade*.82,fade*.97,fade*.99);
   }
  }
- function surface(v:Vector3,e:Feedback,a:number,r:number,off:number,height:FloorProbe|undefined,airborne=false){
-  if(!airborne){
-   const pt=sampleHeavyRippleFloor(e,a,r,off,height);
-   if(!pt)return false;
-   v.set(pt.x,pt.y,pt.z);
-   return true;
-  }
+ function surface(v:Vector3,e:Feedback,a:number,r:number,off:number,height:FloorProbe|undefined){
   const x=e.x+Math.sin(a)*r,z=e.z+Math.cos(a)*r;
-  const y=height?height(x,z):e.y-HEAVY_RIPPLE_EVENT_Y_OFFSET;
-  if(y===null||!Number.isFinite(y))return false;
-  v.set(x,y+off,z);
-  return true;
+  const y=height?height(x,z):e.y-.045;
+  if(y===null)return false;v.set(x,y+off,z);return true;
  }
  function preview(b:SkillInk,e:Feedback,age:number,sample?:FloorProbe){
   if(age<0||age>=13||!(e.radius&&e.radius>0))return;
@@ -180,26 +143,21 @@ export function createBreakInk(){
  }
  function impact(b:SkillInk,tick:number,low:boolean,calm:boolean,sample?:FloorProbe,part:'rim'|'relief'|'all'='all'){
   const e=clip.event;if(!e)return;
-  const r=resolveHeavyRippleRadius(e);
-  if(r===null){clip.reset();return;}
-  const age=tick-e.tick;if(age<0)return;if(age>=HEAVY_RIPPLE_TICKS){clip.reset();return;}
-  const alive=1-ease((age-5)/13),draw=clip.count-1;
-  // Edge first: dual-contrast ground-hugging rim aligned 1:1 with the real break radius (cap <= r).
-  // Dark outer backing reads cleanly on bright sand; warm inner crest reads cleanly on dark dungeon stone.
+  const age=tick-e.tick;if(age<0)return;if(age>=TICKS){clip.reset();return;}
+  const r=e.radius!,alive=1-ease((age-5)/13),draw=clip.count-1;
+  // Edge first: even near a full queue, each of these triangles carries the entire
+  // legitimate boundary (the tessellation sag is <1 mm for the arena rim).
   if(part!=='relief')for(let i=0;i<draw;i++){
    const cap=clip.bound[i],a=clip.a[i],z=clip.a[i+1];
    if(cap<=.18||z-a<EPS*.25)continue;
-   const w=(i%5===1?.102:.122+.026*(i%3))*(1-.22*ease(age/17)),occluded=cap<r-.004;
-   const f=occluded?.70:1;
-   if(surface(V[0],e,a,cap,HEAVY_RIPPLE_OUTER_LIFT,sample)&&surface(V[1],e,z,cap,HEAVY_RIPPLE_OUTER_LIFT,sample)&&
-      surface(V[2],e,z,Math.max(.08,cap-w),HEAVY_RIPPLE_OUTER_LIFT,sample)&&surface(V[3],e,a,Math.max(.08,cap-w),HEAVY_RIPPLE_OUTER_LIFT,sample)){
-    b.quad(V[0],V[1],V[2],V[3],COLORS.outerInk,alive*.92*f,alive*.86*f);
-   }
-   const crestOut=Math.max(.10,cap-w*.14),crestIn=Math.max(.06,cap-w*.74);
-   if(crestOut>crestIn&&surface(V[0],e,a,crestOut,HEAVY_RIPPLE_CREST_LIFT,sample)&&surface(V[1],e,z,crestOut,HEAVY_RIPPLE_CREST_LIFT,sample)&&
-      surface(V[2],e,z,crestIn,HEAVY_RIPPLE_CREST_LIFT,sample)&&surface(V[3],e,a,crestIn,HEAVY_RIPPLE_CREST_LIFT,sample)){
-    b.quad(V[0],V[1],V[2],V[3],i%11<3?COLORS.rim:COLORS.outerCrest,alive*.94*f,alive*.88*f);
-   }
+   // One actual outer silhouette, with a cut/cardboard edge broadly readable
+   // at this camera scale. It is not another filled enemy danger disc.
+   const w=(i%5===1?.096:.116+.028*(i%3))*(1-.24*ease(age/17)),occluded=cap<r-.004;
+   if(!surface(V[0],e,a,cap,.036,sample)||!surface(V[1],e,z,cap,.036,sample)||
+      !surface(V[2],e,z,cap-w*.79,.041,sample)||!surface(V[3],e,a,cap-w,.041,sample))continue;
+   const f=occluded?.69:1;
+   const color=i%11<3?COLORS.seam:COLORS.rim,front=alive*.90*f,back=alive*.87*f;
+   if(!(sample as HeavyTreadProbe|undefined)?.rim?.(b,V,color,front,back))b.quad(V[0],V[1],V[2],V[3],color,front,back);
   }
   if(part==='rim')return;
   const creep=calm?.60:.43+.27*ease((age+1)/5),hump=calm?0:Math.sin(Math.PI*cl((age+.5)/14));
@@ -223,15 +181,15 @@ export function createBreakInk(){
    const w=Math.min(m-wingA,wingB-m)*.90;
    if(rr>.28&&surface(V[0],e,m-w,nose,.038,sample)&&surface(V[1],e,m+w*.41,notch,.043,sample)
      &&surface(V[2],e,m+w,rr,.038,sample)&&surface(V[3],e,m-w*.450,notch+.075,.041,sample)){
-     b.quad(V[0],V[1],V[2],V[3],COLORS.soot,alive*.95,alive*.82);
-     V[4].lerpVectors(V[1],V[3],.39);b.tri(V[0],V[4],V[2],COLORS.flint,alive*.81,alive*.94,alive*.46);
+      b.quad(V[0],V[1],V[2],V[3],COLORS.soot,alive*.95,alive*.82);
+      V[4].lerpVectors(V[1],V[3],.39);b.tri(V[0],V[4],V[2],COLORS.flint,alive*.81,alive*.94,alive*.46);
    }
    if(calm||age>=14||wingCap<.63)continue;
    const travel=ease((age+.65)/6),base=Math.min(wingCap-.138,r*(.34+.075*(i%3)+.17*travel));
    if(base<.25)continue;
    const lift=.13+hump*(.28+.06*(i%4)),skew=w*.79;
-   if(surface(V[0],e,m-skew,base-.089,.057+lift,sample,true)&&surface(V[1],e,m+skew,base+.015,.045+lift,sample,true)
-    &&surface(V[2],e,m,base+.124,.135+lift,sample,true)&&surface(V[3],e,m,base-.023,.019+lift,sample,true)){
+   if(surface(V[0],e,m-skew,base-.089,.057+lift,sample)&&surface(V[1],e,m+skew,base+.015,.045+lift,sample)
+    &&surface(V[2],e,m,base+.124,.135+lift,sample)&&surface(V[3],e,m,base-.023,.019+lift,sample)){
      b.tri(V[0],V[1],V[2],COLORS.shardEdge,alive*.92);
      b.tri(V[0],V[2],V[3],COLORS.shard,alive*.89);
      b.tri(V[1],V[3],V[2],COLORS.slab,alive*.93);
