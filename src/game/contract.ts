@@ -203,7 +203,7 @@ export interface Feedback {
 }
 /** One physically committed Great Bell phrase. World XZ/+Y metres, radians, fixed 60 Hz.
  * Published only in the Purple main arena. No enemy strike exists during windup.
- * Front is an expanding band, NOT a filled disk. Quiet gap centered opposite the guard.
+ * Windup forecasts the original band; only the four live sonic packets can strike.
  * When open/stunned the whole body is reachable; otherwise only clapper contact is open. */
 export interface BellMeasure {
   phase: "windup" | "wave" | "open" | "stunned";
@@ -221,6 +221,7 @@ export interface BellMeasure {
   halfWidth: number;
   clapper: V2 & { y: number };
   weakRadius: number;
+  sonic?: Array<V2 & { yaw: number; alive: boolean }>;
 }
 export interface ChargeAim extends V2 {
   /** Actual ground top in world metres, no decorative bias. */ y: number;
