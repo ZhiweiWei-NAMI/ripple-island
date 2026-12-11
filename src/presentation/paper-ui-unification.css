@@ -1,0 +1,210 @@
+/* T-EDG-015: Unified warm cream paper + caramel-brown ink stroke across Pack,
+ * Quest, Animal-Crossing Dialogue Bubble, and Postcard panels; custom thin paper
+ * scrollbars replacing native browser scrollbars; >= 44x44px mobile touch hit areas. */
+
+/* 1. Unified warm cream paper surface + deep caramel-brown ink stroke across all 4 panels. */
+.pf-stage .pf-sheet.pack-sheet,
+.pf-stage .pf-sheet:has(> .q-journal-scroll),
+.pf-stage .pf-sheet[data-voyage-sheet="postcard"] {
+  background-color: var(--paper-cream);
+  border: 1.5px solid var(--paper-border-caramel);
+  box-shadow:
+    inset 0 3px 0 #fffbe9,
+    inset 0 -3px 0 #e9dab1,
+    var(--paper-board-shadow),
+    0 9px 20px rgba(72, 49, 24, 0.2);
+}
+
+.pf-stage .pack-sheet .pack-detail,
+.pf-stage .voyage-postcard {
+  background-color: var(--paper-cream-top);
+  border: 1.5px solid var(--paper-border-caramel);
+}
+
+.pf-stage .pf-overlay .q-task {
+  background-color: var(--paper-cream-top);
+  border: 1.5px solid var(--paper-border-caramel);
+  border-left-width: 4px;
+  box-shadow: var(--paper-board-shadow-sm), inset 0 -2px 0 #e9dfbd;
+}
+
+.ri-npc-talk.ri-npc-cloud .ri-npc-card,
+.pf-stage .ri-npc-talk.ri-npc-cloud .ri-npc-card {
+  background-color: var(--paper-cream);
+  border-color: var(--paper-ink-stroke);
+}
+
+/* 2. Custom thin warm-paper scrollbars for all scrollable containers across the 4 panels. */
+:is(
+  .pf-stage .pf-sheet,
+  .pf-stage .pack-items,
+  .pf-stage .pack-detail-reading,
+  .pf-stage .pack-tabs,
+  .pf-stage .pack-layout,
+  .pf-stage .gear-catalog,
+  .pf-stage .gear-work-reading,
+  .pf-stage .pack-recipe-page .gear-studio,
+  .pf-stage .q-journal-scroll,
+  .pf-stage .paper-menu-reading,
+  .pf-stage .voyage-postcard,
+  .pf-stage .pf-sheet[data-voyage-sheet="postcard"],
+  .ri-npc-talk.ri-npc-cloud .ri-npc-card
+) {
+  scrollbar-width: thin;
+  scrollbar-color: var(--paper-scroll-thumb) var(--paper-scroll-track);
+}
+
+:is(
+  .pf-stage .pf-sheet,
+  .pf-stage .pack-items,
+  .pf-stage .pack-detail-reading,
+  .pf-stage .pack-tabs,
+  .pf-stage .pack-layout,
+  .pf-stage .gear-catalog,
+  .pf-stage .gear-work-reading,
+  .pf-stage .pack-recipe-page .gear-studio,
+  .pf-stage .q-journal-scroll,
+  .pf-stage .paper-menu-reading,
+  .pf-stage .voyage-postcard,
+  .pf-stage .pf-sheet[data-voyage-sheet="postcard"],
+  .ri-npc-talk.ri-npc-cloud .ri-npc-card
+)::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+:is(
+  .pf-stage .pf-sheet,
+  .pf-stage .pack-items,
+  .pf-stage .pack-detail-reading,
+  .pf-stage .pack-tabs,
+  .pf-stage .pack-layout,
+  .pf-stage .gear-catalog,
+  .pf-stage .gear-work-reading,
+  .pf-stage .pack-recipe-page .gear-studio,
+  .pf-stage .q-journal-scroll,
+  .pf-stage .paper-menu-reading,
+  .pf-stage .voyage-postcard,
+  .pf-stage .pf-sheet[data-voyage-sheet="postcard"],
+  .ri-npc-talk.ri-npc-cloud .ri-npc-card
+)::-webkit-scrollbar-track {
+  background: var(--paper-scroll-track);
+  border-radius: 999px;
+}
+
+:is(
+  .pf-stage .pf-sheet,
+  .pf-stage .pack-items,
+  .pf-stage .pack-detail-reading,
+  .pf-stage .pack-tabs,
+  .pf-stage .pack-layout,
+  .pf-stage .gear-catalog,
+  .pf-stage .gear-work-reading,
+  .pf-stage .pack-recipe-page .gear-studio,
+  .pf-stage .q-journal-scroll,
+  .pf-stage .paper-menu-reading,
+  .pf-stage .voyage-postcard,
+  .pf-stage .pf-sheet[data-voyage-sheet="postcard"],
+  .ri-npc-talk.ri-npc-cloud .ri-npc-card
+)::-webkit-scrollbar-thumb {
+  background: var(--paper-scroll-thumb);
+  border: 1.5px solid var(--paper-scroll-track);
+  border-radius: 999px;
+}
+
+:is(
+  .pf-stage .pf-sheet,
+  .pf-stage .pack-items,
+  .pf-stage .pack-detail-reading,
+  .pf-stage .pack-tabs,
+  .pf-stage .pack-layout,
+  .pf-stage .gear-catalog,
+  .pf-stage .gear-work-reading,
+  .pf-stage .pack-recipe-page .gear-studio,
+  .pf-stage .q-journal-scroll,
+  .pf-stage .paper-menu-reading,
+  .pf-stage .voyage-postcard,
+  .pf-stage .pf-sheet[data-voyage-sheet="postcard"],
+  .ri-npc-talk.ri-npc-cloud .ri-npc-card
+)::-webkit-scrollbar-thumb:hover {
+  background: var(--paper-scroll-thumb-hover);
+}
+
+:is(
+  .pf-stage .pf-sheet,
+  .pf-stage .pack-items,
+  .pf-stage .pack-detail-reading,
+  .pf-stage .pack-tabs,
+  .pf-stage .pack-layout,
+  .pf-stage .gear-catalog,
+  .pf-stage .gear-work-reading,
+  .pf-stage .pack-recipe-page .gear-studio,
+  .pf-stage .q-journal-scroll,
+  .pf-stage .paper-menu-reading,
+  .pf-stage .voyage-postcard,
+  .pf-stage .pf-sheet[data-voyage-sheet="postcard"],
+  .ri-npc-talk.ri-npc-cloud .ri-npc-card
+)::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* 3. Mobile & touch >= 44x44px hit areas across all 4 panels (strictly scoped away from desktop). */
+.pf-stage.pf-touch .pack-sheet :is(
+  .pack-close,
+  .pf-back,
+  .pack-tabs button,
+  .pack-forge-tabs button,
+  .gear-tabs button,
+  .pack-tile,
+  .pack-use,
+  .gear-actions button
+),
+.q-touch .q-task :is(.q-task-switch, .q-log-open),
+.pf-stage.pf-touch .pf-sheet :is(
+  .q-view-setting button,
+  .q-journal-footer button,
+  .q-journal-footer .pf-back,
+  .voyage-stamp-choice,
+  .voyage-postcard-dismiss
+),
+.pf-stage.pf-touch .pf-sheet[data-voyage-sheet="postcard"] .pf-back,
+.pf-stage.pf-touch .ri-npc-talk :is(.ri-npc-exit, .ri-npc-turn),
+.pf-stage.pf-touch .pf-trail-sheet button {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+@media (pointer: coarse), (max-width: 750px) {
+  .pf-stage .pack-sheet :is(
+    .pack-close,
+    .pf-back,
+    .pack-tabs button,
+    .pack-forge-tabs button,
+    .gear-tabs button,
+    .pack-tile,
+    .pack-use,
+    .gear-actions button
+  ),
+  .pf-stage .q-task :is(.q-task-switch, .q-log-open),
+  .pf-stage .pf-sheet :is(
+    .q-view-setting button,
+    .q-journal-footer button,
+    .q-journal-footer .pf-back,
+    .voyage-stamp-choice,
+    .voyage-postcard-dismiss
+  ),
+  .pf-stage .pf-sheet[data-voyage-sheet="postcard"] .pf-back,
+  .pf-stage .ri-npc-talk :is(.ri-npc-exit, .ri-npc-turn),
+  .pf-stage .pf-trail-sheet button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+/* 4. Desktop negative guard: keep sheets bounded within the viewport without touch inflation. */
+@media (hover: hover) and (pointer: fine) and (min-width: 751px) {
+  .pf-stage:not(.pf-touch) .pf-sheet {
+    max-width: 100%;
+    max-height: 100%;
+  }
+}

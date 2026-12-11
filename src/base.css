@@ -3,9 +3,13 @@
   --paper-cream: #FFF8E7;
   --paper-cream-top: #FFFDF5;
   --paper-border-caramel: #8C6D46;
+  --paper-ink-stroke: #8C6D46;
   --paper-board-shadow: 0 4px 0 rgba(92, 68, 42, 0.28);
   --paper-board-shadow-sm: 0 3px 0 rgba(92, 68, 42, 0.28);
   --paper-ink-muted: #5C4732;
+  --paper-scroll-track: #F3E5C3;
+  --paper-scroll-thumb: #B89362;
+  --paper-scroll-thumb-hover: #8C6D46;
   --font-rounded:
     ui-rounded, "Hiragino Maru Gothic ProN", "Yuanti SC", "PingFang SC",
     "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif;
