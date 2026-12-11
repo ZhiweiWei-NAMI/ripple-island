@@ -1,0 +1,36 @@
+{
+  "schema": "ripple.asset-manifest.v1",
+  "id": "bgm-undertow",
+  "assetCode": "A130",
+  "audioCode": "A12",
+  "displayName": "沉潮调循环",
+  "category": "audio",
+  "subCategory": "bgm",
+  "owner": "gemini-task-65",
+  "license": "Apache-2.0 (100% original procedural synthesis + FFmpeg libmp3lame inline MP3; zero external audio or WAV)",
+  "sourceUrl": "https://github.com/ZhiweiWei-NAMI/ripple-island/tree/main/src/content/shared/audio/bgm-undertow",
+  "designReferences": [
+    "docs/asset-assignments-65-zh.md#task-65-A130",
+    "docs/webgl-asset-production-zh.md",
+    "src/fx/audio.ts",
+    "src/fx/music-inline.ts"
+  ],
+  "verificationStatus": "local-ffprobe-pcm-and-tsc-audited-awaiting-dario-game-html-integration",
+  "triangles": 0,
+  "bones": 0,
+  "materials": 0,
+  "audioFormat": "audio/mpeg (inline base64 MP3 + editable TS PCM synth)",
+  "sampleRate": 16000,
+  "channels": 2,
+  "bitrate": "24k",
+  "durationSec": 15.36,
+  "loop": true,
+  "rawMp3Bytes": 46332,
+  "decodedPeak": 0.9718,
+  "decodedRms": 0.2201,
+  "sprites": [
+    "undertow_loop"
+  ],
+  "runtimeBytes": 73651,
+  "totalDirectoryBytes": 74301
+}

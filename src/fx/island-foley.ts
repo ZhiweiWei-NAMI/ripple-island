@@ -1,3 +1,4 @@
+import {MOON_SLUICE_SOURCE,MOON_SLUICE_TARGET} from '../game/moon-sluice.ts';
 import type {KeeperSpeech} from '../game/npc-dialogue.ts';
 import type {Feedback,GameState} from '../game/contract.ts';
 
@@ -14,7 +15,7 @@ export type KeeperKey=keyof typeof KEEPER_VOICE;
 type InkVoice=(typeof KEEPER_VOICE)[KeeperKey]['voice'];
 const keys=Object.keys(KEEPER_VOICE) as KeeperKey[];
 const byVoice=Object.fromEntries(keys.map(i=>[KEEPER_VOICE[i].voice,KEEPER_VOICE[i]])) as Record<InkVoice,(typeof KEEPER_VOICE)[KeeperKey]>;
-export const FOLEY_LENGTHS={ink_ake:.058,ink_frog:.061,ink_bell:.064,ink_fox:.050,ink_apprentice:.054,quest_ping:.154,chest_rope:.216,chest_open:.366} as const;
+export const FOLEY_LENGTHS={ink_ake:.058,ink_frog:.061,ink_bell:.064,ink_fox:.050,ink_apprentice:.054,quest_ping:.154,chest_rope:.216,chest_open:.366,moon_drain:.944} as const;
 export type IslandFoley=keyof typeof FOLEY_LENGTHS;
 export type NpcPulse=Readonly<{key:KeeperKey;voice:InkVoice;line:number;page:number;letters:number;shown:number;ordinal:number;rate:number}>;
 
@@ -141,6 +142,12 @@ export function islandVoice(voice:IslandFoley,fs:number){
      env(t,voice==='ink_frog'?.033:.023,.0032)+.05*(noise-soft)*env(t,.012);
   }else if(voice==='quest_ping'){
    v=.23*tone(t,523.25,.045,.0042)+.17*tone(t-.048,698.46,.038,.0031)+.031*(noise-soft)*env(t,.015);
+  }else if(voice==='moon_drain'){
+   // A quick latch followed by falling, broken water; no bell or reward tone.
+   const rush=env(t-.075,.25,.045),swell=.62+.24*Math.sin(TAU*9*t)+.11*Math.sin(TAU*17*t);
+   w+=TAU*(116+125*Math.exp(-t*3.4))/fs;
+   v=.19*(noise-soft)*env(t,.023,.002)+rush*(.36*(noise-.30*soft)*swell+.062*Math.sin(w))
+     +.086*tone(t-.345,341,.033,.006)+.064*tone(t-.480,282,.031,.004)+.038*tone(t-.643,210,.043,.006);
   }else if(voice==='chest_rope'){
    const slide=env(t-.009,.058,.018)+.67*env(t-.069,.031,.009),knot=env(t-.112,.018,.0009);
    w+=TAU*(423-808*Math.max(0,t-.037))/fs;
@@ -163,4 +170,10 @@ export function chestFoley(e:Feedback,s:GameState):'chest_rope'|'chest_open'|und
  const id='chest:'+j.island;
  if(e.kind==='chest-rope'&&e.source==='world'&&e.target==='world'&&e.targetId===id)return 'chest_rope';
  if(e.kind==='pickup'&&e.source==='world'&&e.target==='hero'&&e.sourceId===id&&e.targetId==='hero'&&j.flags.includes(id))return 'chest_open';
+}
+
+export function moonDrainFoley(e:Feedback,s:GameState):'moon_drain'|undefined{
+ const j=s.journey;if(e.kind==='moon-sluice'&&e.epoch===s.epoch&&e.source==='world'&&e.target==='world'
+  &&e.sourceId===MOON_SLUICE_SOURCE&&e.targetId===MOON_SLUICE_TARGET&&j?.island==='moon-shell'
+  &&j.region==='land'&&j.flags.includes(MOON_SLUICE_SOURCE))return 'moon_drain';
 }

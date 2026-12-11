@@ -1,0 +1,33 @@
+{
+  "schema": "ripple.audio-asset.v1",
+  "id": "bgm-undertow",
+  "assetCode": "A130",
+  "audioCode": "A12",
+  "displayName": "沉潮调循环",
+  "category": "bgm",
+  "format": "audio/mpeg",
+  "sampleRate": 16000,
+  "channels": 2,
+  "bitrate": "24k",
+  "durationSec": 15.36,
+  "loop": true,
+  "gestureGated": true,
+  "eagerAudioContext": false,
+  "triggers": [
+    "journey.tone:tide",
+    "bgm:undertow"
+  ],
+  "sprites": {
+    "undertow_loop": [
+      0,
+      15360
+    ]
+  },
+  "synthesisParameters": {
+    "bpm": 125,
+    "bars": 8,
+    "beatsPerBar": 4,
+    "loopDurationSec": 15.36,
+    "key": "D-Dorian"
+  }
+}

@@ -1,3 +1,4 @@
+import {chooseTactileTab} from './ui-tactile-edges';
 import {useLayoutEffect,useRef,useState} from "react";
 import {ITEMS,type CampaignCommand,type ItemSlot,type Journey} from "../game/campaign-types";
 import {InventoryGlyph} from "./item-symbol";
@@ -8,14 +9,14 @@ import {packGearKey,type PackEquipReceipt} from "./pack-success-model";
 import {gearComparison,gearLabels,gearSlots} from "./gear-comparison-model";
 
 type Command=(op:CampaignCommand,id?:string|number,slot?:ItemSlot)=>boolean;
-export function GearWorkshop({j,call,change}:{j:Journey;call:Command;change?:PackEquipReceipt|null}) {
+export function GearWorkshop({j,call,change,onTab}:{j:Journey;call:Command;change?:PackEquipReceipt|null;onTab?:()=>void}) {
  const [slot,setSlot]=useState<ItemSlot>("weapon"),[chosen,setChosen]=useState<number|null>(null);
  const index=chosen??Math.max(0,j.equipment[slot]),d=gearComparison(j,slot,index),m=d.materials;
  const reader=useRef<HTMLDivElement>(null),receipt=change?.slot===slot?change:null;
  useLayoutEffect(()=>{if(reader.current)reader.current.scrollTop=0;},[slot,index,receipt?.id]);
  return <div className="gear-workshop pf-satchel">
   <div className="pf-tabs gear-tabs" aria-label="制作配装类别">
-   {gearSlots.map(k=><button type="button" key={k} data-gear-category={k} aria-pressed={slot===k} onClick={()=>{setSlot(k);setChosen(null);}}>{gearLabels[k]}</button>)}
+   {gearSlots.map(k=><button type="button" key={k} data-gear-category={k} aria-pressed={slot===k} onClick={()=>chooseTactileTab(slot,k,setSlot,()=>setChosen(null),onTab)}>{gearLabels[k]}</button>)}
   </div>
   <div className="gear-studio">
    <div className="gear-catalog" aria-label={gearLabels[slot]+"目录"}>{ITEMS[slot].map((name,i)=>{

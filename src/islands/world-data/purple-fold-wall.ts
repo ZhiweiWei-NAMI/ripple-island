@@ -9,6 +9,10 @@ export type FoldPoint={x:number,z:number};
 export const PURPLE_FOLD_WALL=Object.freeze({
  offsetX:-.73,offsetZ:.47,yaw:-.48,width:.82,height:.57,depth:.14,midY:.29,
 });
+/** Maximum hero distance (m) from the load-bearing wall end/face when releasing shell-break (`break`). */
+export const PURPLE_FOLD_BREAK_MAX_DISTANCE=.6;
+/** Maximum shock-center contact distance (m) to the wall end/face so back/sideways whiffs never break the wall. */
+export const PURPLE_FOLD_BREAK_SHOCK_RADIUS=.6;
 const c=Math.cos(PURPLE_FOLD_WALL.yaw),s=Math.sin(PURPLE_FOLD_WALL.yaw);
 export function foldWallRoot(site: FoldPoint) {
  return{x:site.x+PURPLE_FOLD_WALL.offsetX,z:site.z+PURPLE_FOLD_WALL.offsetZ};
@@ -25,4 +29,31 @@ export function foldTouch(site: FoldPoint, at: FoldPoint, radius:number) {
  else{nz=z<0?-1:1;z=nz*d;}
  return {x:root.x+c*x+s*z,z:root.z-s*x+c*z,
    normal:{x:c*nx+s*nz,z:-s*nx+c*nz},distance:Math.sqrt(dsq)};
+}
+
+/**
+ * T-CHK-077 geometric gate for cracking the warm-white fold wall with shell-break (`break`):
+ * 1. Hero must be within `<= 0.6m` of the wall end/face at release (`> 0.6m` whiffs in air).
+ * 2. The released shock ring must closely hug/cover the wall end/face (`<= 0.6m`) in the hero's
+ *    forward slam hemisphere rather than landing behind or off to the side.
+ */
+export function foldBreakTouch(
+ site: FoldPoint,
+ heroAt: FoldPoint,
+ shockAt: FoldPoint,
+ shockRadius: number,
+) {
+ if(!Number.isFinite(shockRadius)||shockRadius<=0)return null;
+ const heroFace=foldTouch(site,heroAt,PURPLE_FOLD_BREAK_MAX_DISTANCE);
+ if(!heroFace)return null;
+ const face=foldTouch(site,shockAt,Math.min(shockRadius,PURPLE_FOLD_BREAK_SHOCK_RADIUS));
+ if(!face)return null;
+ const sx=shockAt.x-heroAt.x,sz=shockAt.z-heroAt.z,sl=Math.hypot(sx,sz);
+ if(sl>1e-6&&heroFace.distance>1e-4){
+  const inwardDot=-(sx*heroFace.normal.x+sz*heroFace.normal.z)/sl;
+  if(inwardDot<-.2)return null;
+  const wx=face.x-heroAt.x,wz=face.z-heroAt.z,wl=Math.hypot(wx,wz);
+  if(wl>1e-4&&(sx*wx+sz*wz)/(sl*wl)<=.2)return null;
+ }
+ return face;
 }
