@@ -154,6 +154,13 @@
 .pack-detail small{font-size:11px;color:#566a56;}
 .pf-sheet .pack-detail p{font-size:12px;line-height:1.45;margin:7px 0;}
 .pack-detail .pack-origin{color:#60735c;}
+/* The whole list lives in the existing independently scrolling detail body.
+   Neither long recipe names nor additional rows can grow the card or its actions. */
+.pack-detail-reading > .pack-material-recipes {
+  margin-block:0 7px;padding-inline-start:1.3em;list-style:disc;
+  color:inherit;font-size:12px;line-height:1.45;overflow-wrap:anywhere;
+}
+.pack-material-recipes > li + li {margin-block-start:2px;}
 .pack .pack-use{min-height:41px;padding:5px 10px;background:#3a6654;color:#fffae4;border:1px solid #45664c;border-radius:7px;font-weight:700;font-size:12px;}
 .pack .pack-use:disabled{color:#606959;background:#ebe6d4;border-color:#cbc4a8;}
 .pack-empty{padding:18px;background:#e9ecd6;border-radius:8px;}

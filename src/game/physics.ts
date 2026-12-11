@@ -1,13 +1,6 @@
 import type {Quay} from '../islands/harbour-planks.ts';
 import R from "@dimforge/rapier3d-compat";
 import { mapleBankStep } from "./maple-coast-contact.ts";
-import { bellMouth } from "../islands/world-data/bell-threshold.ts";
-import {
-  purpleOutdoorSlideStep,
-  purpleTerracePanels,
-  type OrientedRailPanel,
-} from "../islands/world-data/purple-terrace-rail.ts";
-import { roomInfo, siteOf } from "../islands/world.ts";
 import { WORLD, FIELD, type WorldMode, type V2 } from "./contract.ts";
 const EPS = 0.008,
   H = 0.43,
@@ -87,13 +80,16 @@ export interface TerrainSpec {
   surface: (p: V2) => string;
   colliders: readonly (V2 & { r: number; h: number })[];
   quay?:Quay;
-  railPanels?: readonly OrientedRailPanel[];
+  stairCap?:Float32Array;
   localCap?:{minX:number;maxX:number;minZ:number;maxZ:number;xyz:Float32Array};
   spawnHeight?:(p:V2)=>number;
+  /** Only authored Purple treads/outdoor route and displayed terrace parapets. */
+  purpleStoneCap?:Float32Array;
+  purpleStepHeight?:(p:V2)=>number;
+  purplePath?:(p:V2,r:number)=>boolean;
+  purpleRail?:readonly {x:number;y:number;z:number;w:number;h:number;d:number;yaw:number}[];
   /** Only the opened Purple bridge over water, not its shore or stone cheeks. */
   purpleSpanBelow?:(p:V2,r:number)=>boolean;
-  /** Purple-Bell outdoor stone stairs, terrace & threshold region for seam-free climbing and smooth rail sliding. */
-  purpleOutdoor?:(p:V2)=>boolean;
   /** Optional flush, grid-aligned walkway. The dense ground does not overlap its single sole contact. */
   flatDeck?: {minX:number;maxX:number;minZ:number;maxZ:number;y:number;
     apron?:{minX:number;maxX:number;minZ:number;maxZ:number};cheek:{x:number;z:number;w:number;h:number;d:number}};
@@ -161,6 +157,8 @@ export class Surface {
             tri.push(i, i + nx + 1, i + 1, i + 1, i + nx + 1, i + nx + 2);
           }
         }
+      if(terrain.purpleStoneCap){const start=verts.length/3;for(const v of terrain.purpleStoneCap)verts.push(v);
+        for(let i=0;i<terrain.purpleStoneCap.length/3;i++)tri.push(start+i);}
       if(patch){const start=verts.length/3;for(const v of patch.xyz)verts.push(v);
         for(let i=0;i<patch.xyz.length/3;i++)tri.push(start+i);}
       const ground = this.world.createCollider(
@@ -169,7 +167,9 @@ export class Surface {
           new Uint32Array(tri),
         ).setFriction(0.8),
       );
-      if(terrain.purpleSpanBelow || terrain.purpleOutdoor)this.terrainGround=ground.handle;
+      if(terrain.purpleSpanBelow||terrain.purplePath)this.terrainGround=ground.handle;
+      for(const p of terrain.purpleRail??[])this.world.createCollider(R.ColliderDesc.cuboid(p.w/2,p.h/2,p.d/2)
+        .setTranslation(p.x,p.y,p.z).setRotation({x:0,y:Math.sin(p.yaw/2),z:0,w:Math.cos(p.yaw/2)}).setFriction(.8));
       if(terrain.quay){
         // Separate oriented boards, with the same full extent and gaps as
         // the actual mesh. A capsule spans a 14mm seam; a point ray does not.
@@ -177,20 +177,10 @@ export class Surface {
         for(const p of q.panels)this.world.createCollider(R.ColliderDesc.cuboid(q.width/2,sy,q.depth/2)
           .setTranslation(p.x,y,p.z).setRotation({x:0,y:Math.sin(q.yaw/2),z:0,w:Math.cos(q.yaw/2)}).setFriction(.8));
       }
-      const panels =
-        terrain.railPanels ??
-        (terrain.purpleSpanBelow || terrain.purpleOutdoor
-          ? purpleTerracePanels(siteOf("purple-bell", "rest")!, terrain.height)
-          : undefined);
-      if (panels) {
-        for (const p of panels) {
-          this.world.createCollider(
-            R.ColliderDesc.cuboid(p.hw, p.hh, p.hd)
-              .setTranslation(p.x, p.y, p.z)
-              .setRotation({ x: 0, y: Math.sin(p.yaw / 2), z: 0, w: Math.cos(p.yaw / 2) })
-              .setFriction(0.8),
-          );
-        }
+      if(terrain.stairCap){
+        const xyz=terrain.stairCap;
+        this.world.createCollider(R.ColliderDesc.trimesh(xyz,Uint32Array.from({length:xyz.length/3},(_,i)=>i))
+          .setFriction(.8));
       }
       if (deck) {
         const {minX,maxX,minZ,maxZ,y,cheek:q} = deck;
@@ -282,19 +272,7 @@ export class Surface {
       const bank=mapleBankStep(b.x,b.z,dx,dz,can);
       dx=bank.dx;dz=bank.dz;mapleNormals=bank.normals;
     }
-    const isPurpleOutdoor =
-      this.terrain?.purpleOutdoor ??
-      (this.terrain?.purpleSpanBelow
-        ? (q: V2) => !roomInfo("purple-bell", q).dungeon || len(q, bellMouth) < 2.2
-        : undefined);
-    const purpleOutdoor = hero && this.mode === "approach" && !!isPurpleOutdoor?.(b);
-    let requestedLegal=can(b.x + dx,b.z + dz);
-    if (!requestedLegal && purpleOutdoor) {
-      const slid = purpleOutdoorSlideStep(b.x, b.z, dx, dz, can);
-      dx = slid.x;
-      dz = slid.z;
-      requestedLegal = can(b.x + dx, b.z + dz);
-    }
+    const requestedLegal=can(b.x + dx,b.z + dz);
     if (!requestedLegal) {
       if (can(b.x + dx, b.z)) dz = 0;
       else if (can(b.x, b.z + dz)) dx = 0;
@@ -308,8 +286,7 @@ export class Surface {
       (c) => !this.pawnHandles.has(c.handle),
     );
     let m = k.computedMovement();
-    let grounded = k.computedGrounded();
-    const contacts = k.numComputedCollisions();
+    const grounded = k.computedGrounded(), contacts = k.numComputedCollisions();
     const span=this.terrain?.purpleSpanBelow;
     if(hero && span && this.terrainGround!==undefined && requestedLegal && grounded &&
        dy<=0 && dy>-.035 && Math.abs(b.y-l-EPS)<.012 && contacts===1){
@@ -332,51 +309,27 @@ export class Surface {
         }
       }
     }
-    if (
-      purpleOutdoor &&
-      this.terrainGround !== undefined &&
-      requestedLegal &&
-      dy <= 0 &&
-      dy > -0.05 &&
-      contacts > 0
-    ) {
-      const asked = Math.hypot(dx, dz),
-        h0 = this.terrain!.height(b);
-      if (
-        asked > 0.004 &&
-        Math.hypot(m.x, m.z) < 0.85 * asked &&
-        Math.abs(b.y - l - EPS - h0) < 0.038 &&
-        [0.25, 0.5, 0.75, 1].every((t) => can(b.x + dx * t, b.z + dz * t))
-      ) {
-        let onlyGroundSeam = true;
-        for (let i = 0; i < contacts; i++) {
-          const hit = k.computedCollision(i);
-          if (
-            !hit ||
-            hit.collider?.handle !== this.terrainGround ||
-            hit.normal1.y < 0.91 ||
-            Math.abs(hit.witness1.y - this.terrain!.height(hit.witness1)) > 0.035
-          ) {
-            onlyGroundSeam = false;
-            break;
-          }
-        }
-        if (onlyGroundSeam) {
-          const h1 = this.terrain!.height({ x: b.x + dx, z: b.z + dz }),
-            dh = h1 - h0;
-          k.computeColliderMovement(
-            co,
-            { x: dx, y: Math.max(0, dh), z: dz },
-            undefined,
-            undefined,
-            (c) => !this.pawnHandles.has(c.handle) && c.handle !== this.terrainGround,
-          );
-          const q = k.computedMovement();
-          if ([0.25, 0.5, 0.75, 1].every((t) => can(b.x + q.x * t, b.z + q.z * t))) {
-            const hNext = this.terrain!.height({ x: b.x + q.x, z: b.z + q.z }),
-              wantY = clamp(l + EPS + hNext - b.y, dy - 0.045, Math.max(0, dh) + 0.045);
-            m = { x: q.x, y: wantY, z: q.z };
-            grounded = true;
+    const path=this.terrain?.purplePath, asked=path?Math.hypot(dx,dz):0;
+    if(hero&&path&&this.terrainGround!==undefined&&requestedLegal&&grounded&&
+       contacts===1&&dy<=0&&dy>-.035&&asked>=.045&&asked<=.10&&Math.hypot(m.x,m.z)<.20*asked){
+      const hit=k.computedCollision(0);
+      if(hit?.collider?.handle===this.terrainGround&&hit.normal1.y>.999&&Math.abs(b.y-l-EPS-hit.witness1.y)<.015){
+        let inside=true;
+        for(let i=0;i<=8;i++)if(!path({x:b.x+dx*i/8,z:b.z+dz*i/8},r+.007)){inside=false;break;}
+        if(inside){
+          // Purely tangent retry for a severely shortened *level* sole contact.
+          // No collider excluded that the first pass includes, including treads and rails.
+          k.computeColliderMovement(co,{x:dx,y:0,z:dz},undefined,undefined,c=>!this.pawnHandles.has(c.handle));
+          const q=k.computedMovement();
+          if(Math.hypot(q.x-dx,q.z-dz)<.0005){
+            if(Math.abs(q.y)<.003)m={x:q.x,y:m.y,z:q.z};
+            else if(q.y<0&&q.y>=dy&&k.computedGrounded()&&k.numComputedCollisions()===0){
+              // Only an authored stone bevel may use the tiny grounded descent
+              // resolved by the same cast. Never manufacture support or rise.
+              const level=this.terrain?.purpleStepHeight, from=level?.(b)??0,
+                to=level?.({x:b.x+q.x,z:b.z+q.z})??0;
+              if(from>0&&to<from&&Math.abs(hit.witness1.y-from)<.001&&q.y>=to-from-.001)m=q;
+            }
           }
         }
       }

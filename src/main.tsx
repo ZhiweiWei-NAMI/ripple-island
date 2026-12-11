@@ -8,6 +8,7 @@ import { type Diary } from "./game/simulation";
 import { Controls } from "./game/input";
 import { hud, sampleHUD, type HUD } from "./game/ui-store";
 import { readDiary, writeDiary } from "./game/save";
+import { createDiarySaveQueue, openedDiaryView } from "./game/diary-save-queue";
 import { runFixedClock } from "./game/scheduler";
 import "./base.css";
 import { PaperPresentation } from "./presentation/PaperPresentation";
@@ -60,9 +61,14 @@ async function boot(): Promise<Tool> {
     () => tool.pause(),
     () => !document.hidden && cancelKeeperReading(g.state),
   );
-  let persisted = 0,
-    pending: Promise<void> | null = null,
-    wanted: { d: Diary; rev: number } | null = null;
+  const diaryView = openedDiaryView(saved.kind, restored);
+  const saves = createDiarySaveQueue({
+    initial: diaryView,
+    revision: () => g.saveRevision,
+    snapshot: () => g.diary(),
+    write: writeDiary,
+    publish: (view) => hud.setState(view),
+  });
   const tool: Tool = {
     game: g,
     keys: c,
@@ -72,28 +78,8 @@ async function boot(): Promise<Tool> {
     ready: () => {
       hud.setState({ loading: false });
     },
-    save: () => {
-      if (g.saveRevision !== persisted && !pending) void tool.store();
-    },
-    store: () => {
-      wanted = { d: g.diary(), rev: g.saveRevision };
-      if (!pending) {
-        pending = (async () => {
-          try {
-            while (wanted) {
-              const next = wanted;
-              wanted = null;
-              const storage = await writeDiary(next.d);
-              hud.setState({ storage });
-              persisted = next.rev;
-            }
-          } finally {
-            pending = null;
-          }
-        })();
-      }
-      return pending;
-    },
+    save: () => { void saves.autosave(); },
+    store: saves.store,
     start: () => {
       c.clear();
       g.start();
@@ -109,7 +95,7 @@ async function boot(): Promise<Tool> {
       c.clear();
       hud.setState({ panel: "pause", feedback: "" });
       a.sync(g);
-      void tool.store();
+      void saves.checkpoint();
     },
     restore: async (d) => {
       c.clear();
@@ -129,7 +115,7 @@ async function boot(): Promise<Tool> {
     resumed: restored,
     quality: g.quality,
     muted: g.muted,
-    storage: saved.kind,
+    ...diaryView,
   });
   sampleHUD(g, c.modality);
   const lost = () => {
@@ -138,7 +124,7 @@ async function boot(): Promise<Tool> {
   document.addEventListener("visibilitychange", lost);
   window.addEventListener("blur", () => tool.pause());
   window.addEventListener("pagehide", () => {
-    if (g.state.playing) void tool.store();
+    if (g.state.playing) void saves.checkpoint();
   });
   // No diagnostic global in ordinary play, no setter/warp/clock exposure even in opt-in observation.
   if (location.hash === "#observe") {

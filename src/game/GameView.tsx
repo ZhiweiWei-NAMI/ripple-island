@@ -1,7 +1,9 @@
+import {moonTerraceLift} from '../islands/moon-shell/terrace';
 import {newMapleFuseView,updateMapleFuseView} from '../scene/mapleFuseCamera';
 import {vaneAge,vaneCameraWeight,VANE_CAMERA_YAW} from './wind-vane';
 import {newTowerLook,updateTowerLook,towerSurvey} from '../scene/lighthouseLookout';
 import { harbourLook } from "../scene/beaconFleet";
+import { shiftMossStompCamera } from "../scene/mossStompShake";
 import { CombatReceipts } from "../presentation/CombatReceipts";
 import { QuestTrail } from "../presentation/QuestTrail";
 import { Canvas, useThree, useFrame } from "@react-three/fiber";
@@ -87,7 +89,7 @@ function Loop({ machine: m }: { machine: Machine }) {
       focus.x += (h.x+(cliffCourse.ring.x-h.x)*(thumbDeck ? .55 : .635)-focus.x)*cv.compose;
       focus.z += (h.z+(cliffCourse.ring.z-h.z)*.60-focus.z)*cv.compose;
     }
-    focus.y += .36*cv.rise;
+    focus.y += .36*cv.rise+moonTerraceLift(s);
     const minW = near
       ? s.mode === "arena"
         ? 7.4
@@ -162,6 +164,10 @@ function Loop({ machine: m }: { machine: Machine }) {
     cam.updateProjectionMatrix();
     cam.updateMatrixWorld();
     publishFieldProjection(cam, size, s);
+    shiftMossStompCamera(cam, s, size, {
+      reducedMotion: !!calm.current?.matches,
+      coarsePointer: !!coarse.current?.matches,
+    });
     if (location.hash === "#observe") {
       const context = gl.getContext() as WebGL2RenderingContext;
       let skins = 0,
@@ -183,7 +189,9 @@ function Loop({ machine: m }: { machine: Machine }) {
         bones,
         camera: {
           x: cam.position.x,
+          y: cam.position.y,
           z: cam.position.z,
+          stompShakeY: cam.userData.mossStompShakeY ?? 0,
           width: frameWidth,
           maple: mapleView.stage,
           center: [mid.x,mid.y,mid.z],
