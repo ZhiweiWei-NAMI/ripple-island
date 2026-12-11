@@ -31,7 +31,6 @@ const makeSpeech = (asset: string, pg0: string, pg1 = '灯火留给你。'): Kee
  tint: '#528268',
  mark: 'shell',
  text: `${pg0} ${pg1}`,
- until: 600,
  site: {x: 1, z: 1},
  speaker: {x: 2, z: 1},
  openedAt: 100,

@@ -290,7 +290,7 @@ export function resolveNpcDialogue(
 
 type Page={text:string;glyphs:string[]};
 export type KeeperSpeech = {
- id:number;epoch:number;island:OuterId;name:string;asset:string;tint:string;mark:string;text:string;until:number;
+ id:number;epoch:number;island:OuterId;name:string;asset:string;tint:string;mark:string;text:string;
  site:V2;speaker:V2;openedAt:number;pageAt:number;page:number;pages:Page[];revealed:boolean;
 };
 /** One opening stamp belongs to the session; dialogueState follows the page being read. */
@@ -317,7 +317,6 @@ export function keeperApproach(s:GameState,id:OuterId,site:WorldSite){
  }
  return true;
 }
-const lifetime=(text:string)=>Math.min(498,Math.max(310,120+[...text].length*8));
 export function speakAtTrade(s:GameState,id:OuterId,site:V2,item:string|null,step:number,contact:KeeperContact){
  const a=TALKERS[id],branch=resolveNpcDialogue(id,item,step,contact);
  // Campaign has already committed this actual 0→1 handoff. Only split what
@@ -333,7 +332,7 @@ export function speakAtTrade(s:GameState,id:OuterId,site:V2,item:string|null,ste
  const line:OpenKeeperSpeech={emotion:firstFloat?'hello':branch.emotion,...(bellStage?{bellStage}:{}),
   get dialogueState(){return firstFloat&&this.page===0?'first-meet':branch.state;},
   id:++serial,epoch:s.epoch,island:id,name:a.name,asset:a.asset,tint:a.tint,mark:a.mark,text,
-  until:s.tick+lifetime(text),site:{x:site.x,z:site.z},speaker:keeperStand(id,site),
+  site:{x:site.x,z:site.z},speaker:keeperStand(id,site),
   openedAt:s.tick,pageAt:s.tick,page:0,pages,revealed:false};
  recordBellParcel(s,id,item,step,line);session(s,true)!.line=line;return line;
 }
@@ -342,7 +341,7 @@ export function closeKeeperSpeech(s:GameState){
 }
 export function keeperSpeech(s:GameState){
  const k=session(s),l=k?.line;if(!l)return null;
- // The estimated reading time (until) is metadata, not permission to dismiss the reader.
+ // Elapsed reading time alone never dismisses an active reader.
  if(s.paused||!s.journey||s.journey.region!=='land'||s.journey.island!==l.island||
     s.journey.transition||s.hero.hp<=0||Math.hypot(l.speaker.x-s.hero.x,l.speaker.z-s.hero.z)>KEEPER_MAX_DISTANCE){
   closeKeeperSpeech(s);return null;
@@ -382,7 +381,7 @@ export function advanceKeeperSpeech(s:GameState){
  const l=keeperSpeech(s);if(!l)return null;
  if(keeperGlyphCount(l,s.tick)<l.pages[l.page].glyphs.length){l.revealed=true;return 'reveal' as const;}
  if(l.page+1>=l.pages.length){closeKeeperSpeech(s);return 'close' as const;}
- l.page++;l.pageAt=s.tick;l.revealed=false;l.until=s.tick+lifetime(l.pages[l.page].text);
+ l.page++;l.pageAt=s.tick;l.revealed=false;
  return 'page' as const;
 }
 const preserved=[['attack','heldAttack',1],['guard','heldGuard',2],['dodge','heldDodge',4]] as const;

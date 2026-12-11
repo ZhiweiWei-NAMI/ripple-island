@@ -91,7 +91,6 @@ test('page indicator stays hidden while typing and shows next/done only after th
     tint: TALKERS['morning-moss'].tint,
     mark: TALKERS['morning-moss'].mark,
     text: '第一页话 第二页话',
-    until: 500,
     site: { x: 0, z: 0 },
     speaker: { x: 0, z: 0 },
     openedAt: 100,
