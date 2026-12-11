@@ -1,7 +1,7 @@
 import {bellPerformance} from '../game/bell-parcel.ts';
 import {dockBellPaper,type BellPaperDock,type BellBadge} from './bell-parcel-paper.ts';
 import {reserveFrogPaper} from './frog-catch-paper.ts';
-import {BUBBLE_SAFE_GAP,resolvePageIndicator,resolveSpeakerBadge} from './npc-bubble-model.ts';
+import {BUBBLE_SAFE_GAP,resolveFrogBubblePlacement,resolvePageIndicator,resolveSpeakerBadge} from './npc-bubble-model.ts';
 import {useLayoutEffect,useRef,type PointerEvent} from 'react';
 import type {GameState} from '../game/contract';
 import {closeKeeperSpeech,keeperGlyphCount,keeperSpeech,requestKeeperPage,KEEPER_RECOVERY_TICKS} from '../game/npc-dialogue';
@@ -305,7 +305,8 @@ export function NpcBubble({s,interact,input,onInk}:{s:GameState;interact:()=>voi
       for(const x of [e.x-w*.38,...xs])tryPlace(x,y,below,Math.abs(e.x-w*.38-x)*.27);
     }
    }
-   const normal={x:Math.round(best.x),y:Math.round(best.y),below:best.below,fit};
+   const normalBase={x:Math.round(best.x),y:Math.round(best.y),below:best.below,fit};
+   const normal=e.frogFace?resolveFrogBubblePlacement(e,e.frogFace,avoid,full,compact,touch):normalBase;
    const previous=e.frogCatch&&!reflow&&pose&&(pose.catchSide||pose.below)&&Math.abs(e.x-pose.headX)<6&&Math.abs(e.y-pose.headY)<6?pose:normal;
    const picked=reserveFrogPaper(e,e.frogCatch,blocks,previous,full,compact);
    place({...picked,headX:e.x,headY:e.y,noTail:!!bellSpace,workFallback:!!bellSpace},picked.fit&&compact?compact.w:full.w);
@@ -334,13 +335,13 @@ export function NpcBubble({s,interact,input,onInk}:{s:GameState;interact:()=>voi
      <span className="ri-npc-turn-label">读完</span>
      <svg className="ri-npc-page-pip" aria-hidden="true" focusable="false" viewBox="0 0 20 18" width="16" height="15">
       <g className="ri-pip-next">
-       <circle cx="5.2" cy="4.2" r="1.45" fill="currentColor" opacity="0.88"/>
-       <circle cx="10" cy="2.9" r="1.6" fill="currentColor" opacity="0.88"/>
-       <circle cx="14.8" cy="4.2" r="1.45" fill="currentColor" opacity="0.88"/>
+       <circle cx="5.2" cy="4.2" r="1.45" fill="currentColor" opacity="1"/>
+       <circle cx="10" cy="2.9" r="1.6" fill="currentColor" opacity="1"/>
+       <circle cx="14.8" cy="4.2" r="1.45" fill="currentColor" opacity="1"/>
        <path d="M4.6 7.4h10.8c.98 0 1.44.92.84 1.69l-5.4 6.86c-.44.56-1.24.56-1.68 0L3.76 9.09c-.6-.77-.14-1.69.84-1.69Z" fill="currentColor"/>
       </g>
       <g className="ri-pip-done">
-       <rect x="3" y="2.5" width="14" height="13" rx="6.5" fill="currentColor" opacity="0.16"/>
+       <rect x="3" y="2.5" width="14" height="13" rx="6.5" fill="currentColor" opacity="0.18"/>
        <path d="M6.3 9.2 8.9 11.8 14 6.5" fill="none" stroke="currentColor" strokeWidth="2.15" strokeLinecap="round" strokeLinejoin="round"/>
       </g>
      </svg>
