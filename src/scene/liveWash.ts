@@ -1,7 +1,6 @@
 import * as T from 'three';
 import type {GameState,Pawn} from '../game/contract';
-import {ISLAND_IDS} from '../islands/contract.ts';
-import {ARCHIPELAGO,signedLand} from '../islands/world.ts';
+import {ARCHIPELAGO,signedLand} from '../islands/world';
 
 /*
  * The cached planar view contains architecture only. The soft coloured wash
@@ -60,48 +59,24 @@ vec3 liveWaterWash(vec3 base,vec3 pos,float ripple){
 export const washShader=makeWash(false),campaignWashShader=makeWash(true);
 
 export function washUniforms(){const vs=()=>Array.from({length:N},()=>new T.Vector4());return{washCount:{value:0},washView:{value:new T.Vector2(0,1.36)},washLow:{value:vs()},washHigh:{value:vs()},washInk:{value:vs()}};}
-/** Returns true only when world XZ lies outside every island's solid land footprint (i.e. over open sea). */
-export function isOverSeaWater(p:{x:number;z:number}):boolean{
- if(!Number.isFinite(p.x+p.z))return false;
- for(const id of ISLAND_IDS){
-  const a=ARCHIPELAGO[id],b=a.bounds;
-  if(p.x<b.minX||p.x>b.maxX||p.z<b.minZ||p.z>b.maxZ)continue;
-  if(signedLand(a,p)<=0)return false;
- }
- return true;
-}
-/** Reads the active boat reflection yaw (atan2(dx, dz)) from the sea wash uniforms, or null when hidden. */
-export function boatReflectionYaw(sea:T.ShaderMaterial):number|null{
- const u=sea.uniforms,count=u.washCount.value as number;
- for(let i=0;i<count;i++){
-  const hi=u.washHigh.value[i] as T.Vector4;
-  if(hi.w<0){
-   const lo=u.washLow.value[i] as T.Vector4;
-   return Math.atan2(hi.x-lo.x,hi.z-lo.z);
-  }
- }
- return null;
-}
-function clearWashUniforms(m:T.ShaderMaterial){
- const u=m.uniforms;u.washCount.value=0;
- const lows=u.washLow.value as T.Vector4[],highs=u.washHigh.value as T.Vector4[],inks=u.washInk.value as T.Vector4[];
- for(let i=0;i<N;i++){lows[i].set(0,0,0,0);highs[i].set(0,0,0,0);inks[i].set(0,0,0,0);}
-}
 /**
- * Exact wet-surface receiver check: the actor's foot XZ must lie inside an
- * actual receiving water triangle and near its surface elevation so leaving
- * the water edge onto dry stone, timber, stairs or grass clears immediately.
+ * Conservative receiver broad phase. The two true polygon clips happen in
+ * the high water surface draw or the low clipped sprite batch. Testing the
+ * rig against the water's own height range prevents a cliff or sill from
+ * pretending that its neighboring puddle sits at the rig's foot height.
  */
 export function wetReceivers(geometries:readonly T.BufferGeometry[]) {
- const entries=geometries.filter(g=>g.getAttribute('position').count>0).map(g=>{
+ const boxes=geometries.filter(g=>g.getAttribute('position').count>0).map(g=>{
   if(!g.boundingBox)g.computeBoundingBox();
-  return {geo:g,box:g.boundingBox!};
+  return g.boundingBox!;
  });
- return(a:T.Vector3,_b:T.Vector3,_v:T.Vector2,_r:number)=>{
-  for(const {geo,box:q} of entries){
-   if(a.x<q.min.x||a.x>q.max.x||a.z<q.min.z||a.z>q.max.z)continue;
-   if(a.y>q.max.y+.55)continue;
-   if(inWetMesh(geo,a.x,a.z))return true;
+ return(a:T.Vector3,b:T.Vector3,v:T.Vector2,r:number)=>{
+  for(const q of boxes){
+   const lx=Math.min(-q.min.y*v.x,-q.max.y*v.x),hx=Math.max(-q.min.y*v.x,-q.max.y*v.x);
+   const lz=Math.min(-q.min.y*v.y,-q.max.y*v.y),hz=Math.max(-q.min.y*v.y,-q.max.y*v.y);
+   const ax=a.x+a.y*v.x,bx=b.x+b.y*v.x,az=a.z+a.y*v.y,bz=b.z+b.y*v.y;
+   if(Math.max(ax,bx)+hx+r*1.48>=q.min.x&&Math.min(ax,bx)+lx-r*1.48<=q.max.x&&
+      Math.max(az,bz)+hz+r*1.48>=q.min.z&&Math.min(az,bz)+lz-r*1.48<=q.max.z)return true;
   }
   return false;
  };
@@ -126,16 +101,17 @@ type Objects={root:T.Object3D; bottom:T.Object3D;top:T.Object3D};
 const colors:Record<string,[number,number,number]>={
  'moss-king':[.13,.33,.095],'moss-hopper':[.21,.38,.105],'moss-roller':[.15,.30,.09],'crab-king':[.31,.23,.18],'great-bell':[.25,.16,.29],'maple-red':[.44,.14,.078],'maple-gold':[.45,.31,.105],'sea-lantern':[.17,.30,.26]};
 export function createLiveWash(expedition=false){
- const dir=new T.Vector3(),lo=new T.Vector3(),hi=new T.Vector3();let rememberedScene:T.Scene|null=null,epoch=-1,lastIsland='',lastRegion='',cast:T.Object3D|undefined,fx:T.Object3D|undefined,boat:T.Object3D|undefined,wing:T.Object3D|undefined,quest:T.Object3D|undefined,sails:T.Object3D|undefined,beam:T.Object3D|undefined,hero:Objects|undefined;
+ const dir=new T.Vector3(),lo=new T.Vector3(),hi=new T.Vector3();let rememberedScene:T.Scene|null=null,epoch=-1,cast:T.Object3D|undefined,fx:T.Object3D|undefined,boat:T.Object3D|undefined,wing:T.Object3D|undefined,quest:T.Object3D|undefined,sails:T.Object3D|undefined,beam:T.Object3D|undefined,hero:Objects|undefined;
  const foes=new Map<string,Objects>();const masked:T.Object3D[]=[];
  const write=(m:T.ShaderMaterial,a:T.Vector3,b:T.Vector3,r:number,type:number,rgb:readonly number[],gain=1)=>{const u=m.uniforms,i=u.washCount.value as number;if(i>=N)return;u.washLow.value[i].set(a.x,a.y,a.z,r);u.washHigh.value[i].set(b.x,b.y,b.z,expedition?(type<0?-gain:gain):type);u.washInk.value[i].set(rgb[0],rgb[1],rgb[2],type===1?1:0);u.washCount.value=i+1;};
- // Never stamp outside the receiving water triangles; reject on the exact frame
- // the actor leaves the water edge onto dry ground or an elevated step.
- function meets(a:T.Vector3,baseY:number,test:(x:number,z:number)=>boolean){
-    return a.y<=baseY+.55&&test(a.x,a.z);
+ // A cap on the bank may still reflect INTO a puddle. Never stamp outside the
+ // receiving water triangles; reject as soon as their projected brush no longer overlaps.
+ function meets(m:T.ShaderMaterial,a:T.Vector3,b:T.Vector3,baseY:number,r:number,test:(x:number,z:number)=>boolean){
+    const v=m.uniforms.washView.value as T.Vector2,ax=a.x+(a.y-baseY)*v.x,az=a.z+(a.y-baseY)*v.y,bx=b.x+(b.y-baseY)*v.x,bz=b.z+(b.y-baseY)*v.y;
+    for(let k=0;k<=4;k++){const u=k*.25,x=ax+(bx-ax)*u,z=az+(bz-az)*u;if(test(x,z)||test(x-r*.7,z)||test(x+r*.7,z)||test(x,z-r*.67)||test(x,z+r*.67))return true;}return false;
  }
  function pooled(m:T.ShaderMaterial,a:T.Vector3,b:T.Vector3,y:number,r:number,check:PoolTest){
-   return expedition?(check as ReturnType<typeof wetReceivers>)(a,b,m.uniforms.washView.value,r):meets(a,y,check as (x:number,z:number)=>boolean);
+   return expedition?(check as ReturnType<typeof wetReceivers>)(a,b,m.uniforms.washView.value,r):meets(m,a,b,y,r,check as (x:number,z:number)=>boolean);
  }
  function foe(p:Pawn|undefined,wet:T.ShaderMaterial,inPool:PoolTest){
   if(!p||p.hp<=0||!p.id||!cast)return;let f=foes.get(p.id);
@@ -145,39 +121,26 @@ export function createLiveWash(expedition=false){
   const r=p.id.includes('king')?.82:p.id==='sea-lantern'?.64:.49;if(!pooled(wet,lo,hi,.027,r,inPool))return;write(wet,lo,hi,r,2,colors[p.look??'']??DEFAULT_INK);
  }
  return {update(scene:T.Scene,cam:T.Camera,s:GameState,sea:T.ShaderMaterial,wet:T.ShaderMaterial,inPool:PoolTest){
-   const j=s.journey,islandKey=j?.island??'',regionKey=j?.region??'';
-   if(rememberedScene!==scene||epoch!==s.epoch||lastIsland!==islandKey||lastRegion!==regionKey){
-     rememberedScene=scene;epoch=s.epoch;lastIsland=islandKey;lastRegion=regionKey;
-     cast=fx=boat=wing=quest=sails=beam=undefined;hero=undefined;foes.clear();
-   }
+   if(rememberedScene!==scene||epoch!==s.epoch){rememberedScene=scene;epoch=s.epoch;cast=fx=boat=wing=quest=sails=beam=undefined;hero=undefined;foes.clear();}
    // Resolve once on level/rig creation. Never traverse the whole scene per actor or per frame.
-   if(!cast||!cast.parent)cast=scene.getObjectByName('moss.articulated-cast');
-   if((!hero||!hero.root.parent)&&cast){const root=cast.getObjectByName('moss.hero');if(root){const h=root.getObjectByName('moss.hero.gear.hat'),l=root.getObjectByName('moss.hero.hips')??root;if(h)hero={root,bottom:l,top:h};}}
-   clearWashUniforms(sea);clearWashUniforms(wet);
+   if(!cast)cast=scene.getObjectByName('moss.articulated-cast');
+   if(!hero&&cast){const root=cast.getObjectByName('moss.hero');if(root){const h=root.getObjectByName('moss.hero.gear.hat'),l=root.getObjectByName('moss.hero.hips')??root;if(h)hero={root,bottom:l,top:h};}}
+   sea.uniforms.washCount.value=wet.uniforms.washCount.value=0;
    cam.getWorldDirection(dir);const y=Math.min(-.15,dir.y);sea.uniforms.washView.value.set(dir.x/y,dir.z/y);wet.uniforms.washView.value.copy(sea.uniforms.washView.value);
-   const helmed=!!j&&j.region==='sea'&&j.travel==='boat',land=!j||j.region!=='sea';
+   const j=s.journey;const helmed=!!j&&j.region==='sea'&&j.travel==='boat',land=!j||j.region!=='sea';
    if(hero?.root.visible&&(helmed||land)){
-     hero.root.updateMatrixWorld(true);
      hero.root.getWorldPosition(lo);const yy=lo.y;
      hero.bottom.getWorldPosition(lo);lo.y=yy+(lo.y-yy)*.28;hero.top.getWorldPosition(hi);hi.y-=.105;
-     if(land&&(!j||j.travel!=='glide')&&pooled(wet,lo,hi,s.mode==='arena'?.027:yy+.026,.44,inPool))write(wet,lo,hi,.44,1,expedition?COAT:STAGE_COAT);
-     // Hero casts a sea reflection only while helmed over open water; stepping onto
-     // a pier, dry ground or stairs clears the sea reflection on that exact frame.
-     if(helmed&&isOverSeaWater(lo))write(sea,lo,hi,.44,1,expedition?COAT:STAGE_COAT,1);
+     if(land&&pooled(wet,lo,hi,s.mode==='arena'?.027:yy+.026,.44,inPool))write(wet,lo,hi,.44,1,expedition?COAT:STAGE_COAT);
+     // The same skinned actor can reflect from a pier before taking the helm.
+     // The sea is depth-tested against the real shoreline, and never stores an
+     // old silhouette when a live stamp stops touching it.
+     const coast=expedition&&j?.region==='land'&&s.mode!=='arena'?(signedLand(ARCHIPELAGO[j.island],s.hero)+2.6)/1.45:0;
+     const over=helmed?1:expedition?Math.min(1,Math.max(0,coast)):0;if(over>.006)write(sea,lo,hi,.44,1,expedition?COAT:STAGE_COAT,over*over*(3-2*over));
    }
    if(s.mode==='arena'){foe(s.boss??undefined,wet,inPool);if(s.adds)for(const p of s.adds)foe(p,wet,inPool);}
-   if(j&&j.region!=='arena'){
-     if(!boat||!boat.parent)boat=scene.getObjectByName('one-helmed-skiff');
-     if(boat?.visible){
-       boat.updateMatrixWorld(true);
-       boat.getWorldPosition(lo);
-       if(isOverSeaWater(lo)&&Math.abs(lo.x-s.hero.x)+Math.abs(lo.z-s.hero.z)<23){
-         lo.set(0,.10,-.77);hi.set(0,.10,.85);
-         boat.localToWorld(lo);boat.localToWorld(hi);
-         write(sea,lo,hi,.50,-1,expedition?HULL:STAGE_HULL);
-       }
-     }
-   }
+   if(j&&j.region!=='arena'){if(!boat)boat=scene.getObjectByName('one-helmed-skiff');if(boat?.visible){boat.getWorldPosition(lo);
+     if(Math.abs(lo.x-s.hero.x)+Math.abs(lo.z-s.hero.z)<23){lo.set(0,.10,-.77);hi.set(0,.10,.85);boat.localToWorld(lo);boat.localToWorld(hi);write(sea,lo,hi,.50,-1,expedition?HULL:STAGE_HULL);}}}
   },hideMoving(scene:T.Scene){if(!fx)fx=scene.getObjectByName('Moss.Typed.FieldFX');if(!wing)wing=scene.getObjectByName('equipped-fold-umbrella');
     // Optional HUD lives directly under R3F's canvas. A late-mounted route
     // can never be baked into either reflective target; no HUD import or

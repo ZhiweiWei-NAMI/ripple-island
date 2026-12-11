@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {LOW_STAMP_RLE} from './lowStampAtlas.ts';
+import {LOW_STAMP_RLE} from './lowStampAtlas';
 const BASE=48,COLS=4,ROWS=2,W=BASE*COLS,H=BASE*ROWS,CAP=2304,QUAD=[0,1,2,0,2,3];
 let stock:T.DataTexture|undefined;
 function atlas(){if(stock)return stock;const raw=atob(LOW_STAMP_RLE),data=new Uint8Array(W*H*4);let n=0;for(let j=0;j<raw.length;){const tag=raw.charCodeAt(j++),count=tag&127;if(tag&128)n+=count*4;else for(let i=0;i<count*4;i++)data[n++]=raw.charCodeAt(j++);}if(n!==data.length)throw Error('Invalid local reflection atlas');stock=new T.DataTexture(data,W,H);stock.magFilter=T.LinearFilter;stock.minFilter=T.LinearFilter;stock.generateMipmaps=false;stock.needsUpdate=true;return stock;}
@@ -17,7 +17,6 @@ export function createLocalWaterSprites(expedition=false){
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
  }`,transparent:true,side:T.DoubleSide,depthTest:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
- mat.opacity=0;
  const mesh=new T.Mesh(geo,mat);mesh.name='local.current-reflections-only';mesh.frustumCulled=false;mesh.renderOrder=-2;mesh.visible=false;
  let n=0,ax=0,az=0,xx=0,xz=0,tx=0,tz=0,ww=0,hh=0,cx=0,cz=0,l=0,inkA=1,tileX=0,tileY=0;
  const ca=new Float64Array(24),cb=new Float64Array(24);
@@ -37,5 +36,5 @@ export function createLocalWaterSprites(expedition=false){
  function seaY(m:T.Mesh,px:number,pz:number,t:number){const pars=(m.geometry as T.PlaneGeometry).parameters;if(!pars)return m.position.y;const dx=pars.width/pars.widthSegments,dz=pars.height/pars.heightSegments,gx=(px-m.position.x+pars.width/2)/dx,gz=(pz-m.position.z+pars.height/2)/dz,j=Math.floor(gx),k=Math.floor(gz),a=gx-j,b=gz-k,x0=m.position.x-pars.width/2+j*dx,z0=m.position.z-pars.height/2+k*dz;
  return m.position.y+(a+b<=1?(1-a-b)*wave(x0,z0,t)+a*wave(x0+dx,z0,t)+b*wave(x0,z0+dz,t):(a+b-1)*wave(x0+dx,z0+dz,t)+(1-b)*wave(x0+dx,z0,t)+(1-a)*wave(x0,z0+dz,t));}
  function overSea(sea:T.ShaderMaterial,plane:T.Mesh|null,t:number){if(!plane)return;const u=sea.uniforms;for(let i=0;i<u.washCount.value;i++){set(u.washLow.value[i],u.washHigh.value[i],u.washInk.value[i],u.washView.value,plane.position.y);for(const idx of QUAD){const du=idx===1||idx===2?1:0,dv=idx>=2?1:0,px=(du-.5)*ww,py=(dv-.5)*hh,x=cx+px*xx+py*tx,z=cz+px*xz+py*tz;emit(x,z,seaY(plane,x,z,t)+.0022,du,dv)}}}
- return{mesh,dispose(){geo.dispose();mat.dispose()},update(sea:T.ShaderMaterial,wet:T.ShaderMaterial,planes:readonly T.BufferGeometry[],ocean:T.Mesh|null,time:number){if(expedition)mat.uniforms.clock.value=time;n=0;overWet(wet,planes);overSea(sea,ocean,time);mesh.visible=n>0;mat.opacity=n>0?1:0;geo.setDrawRange(0,n);if(n){pa.clearUpdateRanges();pa.addUpdateRange(0,n*3);pa.needsUpdate=true;ua.clearUpdateRanges();ua.addUpdateRange(0,n*2);ua.needsUpdate=true;if(expedition){oa.clearUpdateRanges();oa.addUpdateRange(0,n);oa.needsUpdate=true;}}}};
+ return{mesh,dispose(){geo.dispose();mat.dispose()},update(sea:T.ShaderMaterial,wet:T.ShaderMaterial,planes:readonly T.BufferGeometry[],ocean:T.Mesh|null,time:number){if(expedition)mat.uniforms.clock.value=time;n=0;overWet(wet,planes);overSea(sea,ocean,time);mesh.visible=n>0;geo.setDrawRange(0,n);if(n){pa.clearUpdateRanges();pa.addUpdateRange(0,n*3);pa.needsUpdate=true;ua.clearUpdateRanges();ua.addUpdateRange(0,n*2);ua.needsUpdate=true;if(expedition){oa.clearUpdateRanges();oa.addUpdateRange(0,n);oa.needsUpdate=true;}}}};
 }
