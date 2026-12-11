@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <filter id="pShadow" x="-12%" y="-12%" width="124%" height="128%">
+      <feDropShadow dx="0" dy="2.2" stdDeviation="1.8" flood-color="#2A241E" flood-opacity="0.22"/>
+    </filter>
+  </defs>
+  <g filter="url(#pShadow)" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Left-back smoky-purple hexagonal spire -->
+    <polygon points="27,92 22,59 34,44 48,55 48,90" fill="#FAF6EE"/>
+    <polygon points="28,91 24,60 34,46 47,56 47,90" fill="#7C5C8E" stroke="#463354" stroke-width="1.3"/>
+    <polygon points="24,60 34,46 35,63 28,91" fill="#B58CC4"/>
+    <!-- Tall center-main purple sound crystal spire -->
+    <polygon points="45,96 46,35 63,14 80,35 79,96" fill="#FAF6EE"/>
+    <polygon points="47,95 48,36 63,16 78,36 77,95" fill="#8B679E" stroke="#463354" stroke-width="1.4"/>
+    <polygon points="48,36 63,16 63,43" fill="#F0D8F5"/>
+    <polygon points="63,16 78,36 63,43" fill="#C99ED6"/>
+    <polygon points="48,36 63,43 63,95 47,95" fill="#A67FB8"/>
+    <polygon points="63,43 78,36 77,95 63,95" fill="#6B4E7B"/>
+    <!-- Right angled orchid-pink crystal spire -->
+    <polygon points="69,98 78,50 96,35 107,53 96,98" fill="#FAF6EE"/>
+    <polygon points="71,97 79,51 95,37 105,54 95,97" fill="#9B74B0" stroke="#463354" stroke-width="1.3"/>
+    <polygon points="79,51 95,37 92,58" fill="#EAD0F0"/>
+    <polygon points="71,97 79,51 92,58 82,97" fill="#C499D1"/>
+    <!-- Faceted dark purple-slate origami rock cluster base -->
+    <polygon points="18,104 28,84 53,79 75,86 101,81 111,103 87,112 42,112" fill="#564B63" stroke="#362E40" stroke-width="1.4"/>
+    <polygon points="28,84 53,79 62,96 38,101" fill="#736582"/>
+    <polygon points="75,86 101,81 96,98 72,99" fill="#6A5D78"/>
+    <polyline points="28,84 53,79 75,86 101,81" fill="none" stroke="#FAF6EE" stroke-width="1.6"/>
+  </g>
+  <!-- papercraft purple-bell sound crystal harvest node icon A053 -->
+  <!-- papercraft purple-bell sound crystal harvest node icon A053 -->
+  <!-- papercraft purple-bell sound crystal harvest node icon A053 -->
+  <!-- papercraft purple-bell sound crystal harvest node icon A053 -->
+  <!-- papercraft purple-bell sound crystal harvest node icon A053 -->
+  <!-- papercraft purple-bell sound crystal harvest node icon A053 -->
+  <!-- papercraft purple-bell sound crystal harvest node icon A053 -->
+  <!-- papercraft purple-bell sound crystal harvest node icon A053 -->
+  <!-- papercraft purple-bell sound crystal harvest node icon A053 -->
+  <!-- papercraft purple-bell sound crystal harvest node icon A053 -->
+  <!-- papercraft purple-bell sound crystal harvest node icon A053 -->
+  <!-- papercraft purple-bell sound crystal harvest node icon A053 -->
+  <!-- papercraft purple-bell sound crystal harvest node icon A053 -->
+  <!-- papercraft purple-bell sound crystal harvest node icon A053 -->
+  <!-- papercraft purple-bell sound crystal harvest node icon A053 -->
+  <!-- papercraft purple-bell sound crystal harvest node icon A053 -->
+</svg>

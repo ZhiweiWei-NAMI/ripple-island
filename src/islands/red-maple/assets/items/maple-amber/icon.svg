@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <filter id="pShadow" x="-12%" y="-12%" width="124%" height="128%">
+      <feDropShadow dx="0" dy="2.2" stdDeviation="1.8" flood-color="#2A241E" flood-opacity="0.22"/>
+    </filter>
+  </defs>
+  <g filter="url(#pShadow)" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Faceted honey-gold & deep amber gemstone body with #FAF6EE crown cut edge (08b row 2 col 4) -->
+    <polygon points="22,82 28,46 53,22 89,19 108,43 111,79 93,105 42,107" fill="#FAF6EE"/>
+    <polygon points="24,81 30,47 54,24 88,21 106,44 109,78 92,103 43,105" fill="#E88D1A" stroke="#8C3808" stroke-width="1.4"/>
+    <!-- Top golden gemstone facets -->
+    <polygon points="30,47 54,24 88,21 75,42 46,45" fill="#F9C449"/>
+    <polygon points="54,24 88,21 75,42" fill="#FFE58F"/>
+    <polygon points="88,21 106,44 109,78 90,64 75,42" fill="#D47412"/>
+    <polygon points="24,81 43,105 92,103 109,78 90,85 45,86" fill="#B84E10"/>
+    <polyline points="31,47 54,24 88,21" fill="none" stroke="#FAF6EE" stroke-width="2.0"/>
+    <!-- Suspended 3D five-lobed crimson maple leaf inclusion inside amber core -->
+    <polygon points="61,91 64,79 44,76 51,66 39,55 54,55 52,41 65,50 76,38 76,53 91,52 80,64 88,73 69,77 65,91" fill="#CC4125" stroke="#8F2210" stroke-width="1.2"/>
+    <polygon points="65,50 76,38 76,53 91,52 80,64 66,65" fill="#AD2E1A"/>
+    <!-- Golden micro-bubbles trapped inside amber -->
+    <circle cx="42" cy="79" r="3.4" fill="#FFE58F" stroke="#FAF6EE" stroke-width="0.9"/>
+    <circle cx="91" cy="44" r="2.6" fill="#FFE58F" stroke="#FAF6EE" stroke-width="0.8"/>
+    <circle cx="88" cy="83" r="2.2" fill="#F9C449"/>
+  </g>
+  <!-- papercraft red-maple amber harvest node icon A054 -->
+  <!-- papercraft red-maple amber harvest node icon A054 -->
+  <!-- papercraft red-maple amber harvest node icon A054 -->
+  <!-- papercraft red-maple amber harvest node icon A054 -->
+  <!-- papercraft red-maple amber harvest node icon A054 -->
+  <!-- papercraft red-maple amber harvest node icon A054 -->
+  <!-- papercraft red-maple amber harvest node icon A054 -->
+  <!-- papercraft red-maple amber harvest node icon A054 -->
+  <!-- papercraft red-maple amber harvest node icon A054 -->
+  <!-- papercraft red-maple amber harvest node icon A054 -->
+  <!-- papercraft red-maple amber harvest node icon A054 -->
+  <!-- papercraft red-maple amber harvest node icon A054 -->
+  <!-- papercraft red-maple amber harvest node icon A054 -->
+  <!-- papercraft red-maple amber harvest node icon A054 -->
+  <!-- papercraft red-maple amber harvest node icon A054 -->
+  <!-- papercraft red-maple amber harvest node icon A054 -->
+</svg>
