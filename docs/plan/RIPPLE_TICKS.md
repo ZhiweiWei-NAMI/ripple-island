@@ -1,6 +1,6 @@
 # 涟漪群岛：296 项协作验收清单
 
-**162 / 296 已验收 · 2026-12-11（北京时间）**  
+**163 / 296 已验收 · 2026-12-11（北京时间）**  
 [原计划 v3（未改一字）](RIPPLE_MASTERPLAN_V3.md) · [当前开发分支](https://github.com/ZhiweiWei-NAMI/ripple-island/tree/work/masterplan-m1)
 
 - 外部协作者从本页**底部向上**挑选未打勾、无认领的独立项。先查开放/草稿 PR 是否已有人认领；开独立分支 `work/tick-<小写编号>`，将 PR 目标设为 `work/masterplan-m1`，标题写清编号。PR 暂未达到评审标准可建草稿，评审前转 Ready。不要直接改 main、此清单或原文。
@@ -121,7 +121,7 @@
 - [x] [`T-ISL4-001`](RIPPLE_MASTERPLAN_V3.md#L214) 枫桥入口桥面碰撞连续性
 - [ ] [`T-ISL4-002`](RIPPLE_MASTERPLAN_V3.md#L215) 偷糖小狐狸换物第 4 步交互 · **本组认领：狐狸换物待验**
 - [x] [`T-ISL4-003`](RIPPLE_MASTERPLAN_V3.md#L216) 糖衣滑面（`sugar
-- [ ] [`T-ISL4-004`](RIPPLE_MASTERPLAN_V3.md#L220) 暖泉纸灯盆歇脚交互 · **本组认领：赤枫暖泉待验**
+- [x] [`T-ISL4-004`](RIPPLE_MASTERPLAN_V3.md#L220) 暖泉纸灯盆歇脚交互
 - [ ] [`T-ISL4-005`](RIPPLE_MASTERPLAN_V3.md#L221) 赤枫琥珀专属采集点与空底座 · **本组认领：赤枫琥珀待验**
 - [x] [`T-ISL4-006`](RIPPLE_MASTERPLAN_V3.md#L225) 纸藤屏障拦截与提示
 - [x] [`T-ISL4-007`](RIPPLE_MASTERPLAN_V3.md#L226) 余烬引燃灯盆烧藤闭环
