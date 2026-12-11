@@ -1,0 +1,79 @@
+{
+  "schema": "ripple.webgl-item-asset.v1",
+  "id": "ebb-shell-bell",
+  "assetCode": "A037",
+  "displayName": "退潮贝铃",
+  "category": "trinket",
+  "slotIndex": 1,
+  "palette": {
+    "paperWhiteEdge": "#FAF6EE",
+    "cordPlum": "#7E5675",
+    "nacreCream": "#F5EEE3",
+    "nacreRose": "#EAD4DF",
+    "nacreAqua": "#DAE8EA",
+    "nacreLilac": "#E2D8EB",
+    "goldBell": "#DFAF52",
+    "goldShade": "#9D6C21",
+    "slitDark": "#4B3210",
+    "telegraphRim": "#FF8826",
+    "hitFlashTint": "#FFFDF7"
+  },
+  "bones": [
+    {
+      "name": "root_cord",
+      "parent": null,
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "shell_fan",
+      "parent": "root_cord",
+      "position": [
+        0.0,
+        -0.032,
+        0.0
+      ]
+    },
+    {
+      "name": "bell_pendulum",
+      "parent": "shell_fan",
+      "position": [
+        0.0,
+        -0.105,
+        0.0
+      ]
+    }
+  ],
+  "sockets": {
+    "charmMount": {
+      "bone": "root_cord",
+      "offset": [
+        0.0,
+        0.02,
+        0.0
+      ],
+      "purpose": "主角饰品挂环原点"
+    },
+    "shellCenter": {
+      "bone": "shell_fan",
+      "offset": [
+        0.0,
+        -0.05,
+        0.012
+      ],
+      "purpose": "扇贝母光泽中心点"
+    },
+    "bellClapper": {
+      "bone": "bell_pendulum",
+      "offset": [
+        0.0,
+        -0.03,
+        0.0
+      ],
+      "purpose": "退潮铜铃声源挂点"
+    }
+  }
+}
