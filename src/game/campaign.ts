@@ -19,7 +19,7 @@ import {speakAtTrade,closeKeeperSpeech,keeperSpeech,consumeKeeperPage,advanceKee
 import {skillRange,skillHalf,skillIntersects,intactMask,clearReach,exposed} from './player-reach.ts';
 import { WIND_VISUAL_TICKS,windStrokeContact } from "./wind-contract.ts";
 import {bellSkirtField,bellSkirtReceipt} from "./bell-skirt.ts";
-import {preMoveSkin,storyDecision} from './story-surfaces.ts';
+import {isMorningStory,preMoveSkin,storyDecision} from './story-surfaces.ts';
 import {PRACTICE_CAST,postPoseOrdinary} from './practice-surfaces.ts';
 import {advanceFieldCast,advanceFixedFieldCast,isPaperKiteField,releaseFieldCast} from '../actors/fieldContactCast.ts';
 import {isMossPractice} from "./moss-field-cut.ts";
@@ -868,13 +868,17 @@ export class CampaignGame extends MossGame {
             : "西岸双灯 · 返回石门",
           WORLD.arena.exit,
         );
+      // The first seal must not wait for the Moss King's remaining fall animation.
+      // Keep the authored grace period for every other encounter.
+      const fallenMossKing =
+        s.defeated && isMorningStory(s) && s.boss?.phase === "dead" && s.boss.hp === 0;
       if (
         !s.moonRematch &&
         j.encounter !== "field" &&
         j.clears.includes(j.island as OuterId) &&
         !j.keys.includes(j.island as OuterId) &&
         near(h, WORLD.arena.reward, 1.15) &&
-        (!s.boss || s.boss.phase !== "dead" || s.boss.phaseT > 32)
+        (!s.boss || s.boss.phase !== "dead" || s.boss.phaseT > 32 || fallenMossKing)
       )
         put(
           "reward",
