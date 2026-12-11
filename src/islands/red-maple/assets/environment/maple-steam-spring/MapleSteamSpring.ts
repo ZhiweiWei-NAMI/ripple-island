@@ -3,6 +3,22 @@ import * as THREE from 'three';
 export const MAPLE_STEAM_SPRING_STATES = ['steaming', 'wind-parted'] as const;
 export type MapleSteamSpringState = (typeof MAPLE_STEAM_SPRING_STATES)[number];
 
+export const MAPLE_STEAM_SLICE_CAPACITY = 8;
+export const MAPLE_STEAM_MAX_OPACITY = 0.38;
+
+export interface MapleSteamDiagnostics {
+  readonly capacity: number;
+  activeCount: number;
+  cloudOpacity: number;
+  maxSliceOpacity: number;
+  maxOpacity: number;
+  restBlend: number;
+  reducedMotion: boolean;
+  readonly sliceAlphas: Float32Array;
+  readonly cloudMesh: THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>;
+  readonly wispMesh: THREE.Mesh<THREE.InstancedBufferGeometry, THREE.ShaderMaterial>;
+}
+
 export interface SpringCollider {
   readonly id: string;
   readonly kind: 'box' | 'cylinder';
@@ -46,6 +62,9 @@ export interface MapleSteamSpringAsset {
   readonly states: readonly MapleSteamSpringState[];
   getState(): MapleSteamSpringState;
   setState(state: MapleSteamSpringState, blend?: number): void;
+  setResting(resting: boolean): void;
+  setReducedMotion(reduced: boolean): void;
+  getSteamDiagnostics(): MapleSteamDiagnostics;
   update(dt: number, elapsed: number): void;
   getNavigationMeta(): MapleSteamSpringNavigationMeta;
   dispose(): void;
@@ -366,6 +385,8 @@ export function createMapleSteamSpring(): MapleSteamSpringAsset {
 
   const C_EDGE = hexRgb('#FAF6EE');
   const C_WHITE = hexRgb('#FFFFFF');
+  const C_STEAM_WARM = hexRgb('#F6EFE2');
+  const C_STEAM_EDGE = hexRgb('#EAE0CE');
   const C_TERRACE_TOP = hexRgb('#C86856');
   const C_TERRACE_SIDE = hexRgb('#A34B3D');
   const C_ROCK_BLUE = hexRgb('#848C9B');
@@ -767,7 +788,7 @@ export function createMapleSteamSpring(): MapleSteamSpringAsset {
         [sx, y - 0.012, sz - th],
       ]);
     }
-    b.addSegmentedPrism(rings, [C_EDGE, C_WHITE, C_EDGE], C_WHITE);
+    b.addSegmentedPrism(rings, [C_STEAM_EDGE, C_STEAM_WARM, C_STEAM_EDGE], C_STEAM_WARM);
   };
 
   const makeSteamCloudCluster = (rad: number) => (b: SolidGeoBuilder) => {
@@ -782,11 +803,11 @@ export function createMapleSteamSpring(): MapleSteamSpringAsset {
           [ox, oy - 0.014, oz - r * 0.88],
         ],
         col,
-        C_EDGE,
+        C_STEAM_EDGE,
       );
     };
-    addLobe(0, 0, 0, rad, C_WHITE);
-    addLobe(rad * 0.60, rad * 0.22, rad * 0.16, rad * 0.74, C_EDGE);
+    addLobe(0, 0, 0, rad, C_STEAM_WARM);
+    addLobe(rad * 0.60, rad * 0.22, rad * 0.16, rad * 0.74, C_STEAM_EDGE);
   };
 
   // 3 S-shaped curling mist ribbons + 3 origami steam cloud puffs
@@ -852,50 +873,256 @@ export function createMapleSteamSpring(): MapleSteamSpringAsset {
   );
 
   const steamGeo = steamBuildA.build();
+  const steamGeoB = steamBuildB.build();
   const steamPosA = new Float32Array(steamBuildA.pos);
   const steamPosB = new Float32Array(steamBuildB.pos);
+  const steamNormA = new Float32Array((steamGeo.attributes.normal as THREE.BufferAttribute).array as Float32Array);
+  const steamNormB = new Float32Array((steamGeoB.attributes.normal as THREE.BufferAttribute).array as Float32Array);
+  steamGeoB.dispose();
+  const plumePhasesF32 = new Float32Array(plumePhases);
+
   const steamMat = new THREE.MeshStandardMaterial({
     vertexColors: true,
     transparent: true,
-    opacity: 0.82,
+    opacity: 0.21,
     depthWrite: false,
-    roughness: 0.65,
+    roughness: 0.82,
     metalness: 0.0,
-    emissive: new THREE.Color('#FAF6EE'),
-    emissiveIntensity: 0.22,
+    emissive: new THREE.Color('#F5ECE0'),
+    emissiveIntensity: 0.08,
     flatShading: true,
     side: THREE.DoubleSide,
   });
   const steamMesh = new THREE.Mesh(steamGeo, steamMat);
   steamMesh.name = 'WarmPaperSteamClouds';
+  steamMesh.castShadow = false;
+  steamMesh.receiveShadow = false;
+  steamMesh.renderOrder = 1;
   root.add(steamMesh);
 
   // ---------------------------------------------------------------------------
-  // 6. State Machine, Dynamic Waterfall & Steam Animation, Navigation & Dispose
+  // 5b. Fixed-Capacity Pooled Instanced Rising Paper-Mist Slices (0 per-frame alloc)
+  // ---------------------------------------------------------------------------
+  const wispGeo = new THREE.InstancedBufferGeometry();
+  wispGeo.setAttribute(
+    'position',
+    new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3),
+  );
+  wispGeo.setIndex([0, 1, 2, 0, 2, 3]);
+  const wispPosScale = new Float32Array(MAPLE_STEAM_SLICE_CAPACITY * 4);
+  const wispStyle = new Float32Array(MAPLE_STEAM_SLICE_CAPACITY * 4);
+  const wispPosAttr = new THREE.InstancedBufferAttribute(wispPosScale, 4).setUsage(
+    THREE.DynamicDrawUsage,
+  );
+  const wispStyleAttr = new THREE.InstancedBufferAttribute(wispStyle, 4).setUsage(
+    THREE.DynamicDrawUsage,
+  );
+  wispGeo.setAttribute('aWispPosScale', wispPosAttr);
+  wispGeo.setAttribute('aWispStyle', wispStyleAttr);
+  wispGeo.instanceCount = MAPLE_STEAM_SLICE_CAPACITY;
+
+  const seedPhase = new Float32Array([0.0, 0.135, 0.27, 0.405, 0.52, 0.655, 0.78, 0.905]);
+  const seedTheta = new Float32Array([0.15, 0.98, 1.82, 2.64, 3.45, 4.28, 5.06, 5.79]);
+  const seedRadius = new Float32Array([0.24, 0.46, 0.34, 0.56, 0.28, 0.50, 0.38, 0.44]);
+  const seedScale = new Float32Array([0.24, 0.29, 0.22, 0.27, 0.25, 0.30, 0.23, 0.26]);
+
+  const wispMat = new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    depthTest: true,
+    toneMapped: false,
+    uniforms: {
+      uWarm: { value: new THREE.Color('#F8EFE0') },
+      uEdge: { value: new THREE.Color('#E3D3BA') },
+    },
+    vertexShader: `
+      attribute vec4 aWispPosScale;
+      attribute vec4 aWispStyle;
+      varying vec2 vPaper;
+      varying float vAlpha;
+      void main() {
+        vec4 mv = modelViewMatrix * vec4(aWispPosScale.xyz, 1.0);
+        float c = cos(aWispStyle.z);
+        float s = sin(aWispStyle.z);
+        vec2 quad = vec2(position.x * c - position.y * s, position.x * s + position.y * c);
+        mv.xy += quad * aWispPosScale.w * vec2(1.0, aWispStyle.y);
+        gl_Position = projectionMatrix * mv;
+        vPaper = position.xy * vec2(aWispStyle.w, 1.0);
+        vAlpha = aWispStyle.x;
+      }
+    `,
+    fragmentShader: `
+      varying vec2 vPaper;
+      varying float vAlpha;
+      uniform vec3 uWarm;
+      uniform vec3 uEdge;
+      void main() {
+        vec2 p = vPaper;
+        float d = min(
+          length((p - vec2(-0.42, -0.10)) * vec2(0.94, 1.15)) - 0.42,
+          min(
+            length((p - vec2(0.04, 0.12)) * vec2(1.0, 1.10)) - 0.56,
+            length((p - vec2(0.48, -0.08)) * vec2(0.96, 1.22)) - 0.40
+          )
+        );
+        float aa = 0.08;
+        float mask = 1.0 - smoothstep(-aa, aa, d);
+        float alpha = vAlpha * mask;
+        if (alpha < 0.008) discard;
+        float inner = (1.0 - smoothstep(-0.26, -0.04, d)) * smoothstep(-0.85, 0.45, p.y);
+        gl_FragColor = vec4(mix(uEdge, uWarm, 0.42 + 0.58 * inner), alpha);
+        #include <colorspace_fragment>
+      }
+    `,
+  });
+  const wispMesh = new THREE.Mesh(wispGeo, wispMat);
+  wispMesh.name = 'WarmPaperSteamWisps';
+  wispMesh.frustumCulled = false;
+  wispMesh.castShadow = false;
+  wispMesh.receiveShadow = false;
+  wispMesh.renderOrder = 2;
+  root.add(wispMesh);
+
+  // ---------------------------------------------------------------------------
+  // 6. State Machine, Dynamic Waterfall & Pooled Steam Animation, Navigation & Dispose
   // ---------------------------------------------------------------------------
   let currentState: MapleSteamSpringState = 'steaming';
   let partedBlend = 0;
+  let restingTarget = 0;
+  let restBlend = 0;
+  let reducedMotion = false;
   let lastElapsed = 0;
   let disposed = false;
 
-  const syncSteamVertices = (elapsed: number) => {
-    const attr = steamGeo.attributes.position as THREE.BufferAttribute;
-    const arr = attr.array as Float32Array;
+  const sliceAlphas = new Float32Array(MAPLE_STEAM_SLICE_CAPACITY);
+  const diagnostics: MapleSteamDiagnostics = {
+    capacity: MAPLE_STEAM_SLICE_CAPACITY,
+    activeCount: MAPLE_STEAM_SLICE_CAPACITY,
+    cloudOpacity: steamMat.opacity,
+    maxSliceOpacity: 0,
+    maxOpacity: steamMat.opacity,
+    restBlend: 0,
+    reducedMotion: false,
+    sliceAlphas,
+    cloudMesh: steamMesh,
+    wispMesh,
+  };
+
+  const updateStreamFlatNormalsInPlace = (sArr: Float32Array, nArr: Float32Array) => {
+    for (let i = 0; i < sArr.length; i += 9) {
+      const ax = sArr[i];
+      const ay = sArr[i + 1];
+      const az = sArr[i + 2];
+      const abx = sArr[i + 3] - ax;
+      const aby = sArr[i + 4] - ay;
+      const abz = sArr[i + 5] - az;
+      const acx = sArr[i + 6] - ax;
+      const acy = sArr[i + 7] - ay;
+      const acz = sArr[i + 8] - az;
+      let nx = aby * acz - abz * acy;
+      let ny = abz * acx - abx * acz;
+      let nz = abx * acy - aby * acx;
+      const inv = 1 / (Math.hypot(nx, ny, nz) || 1);
+      nx *= inv;
+      ny *= inv;
+      nz *= inv;
+      nArr[i] = nArr[i + 3] = nArr[i + 6] = nx;
+      nArr[i + 1] = nArr[i + 4] = nArr[i + 7] = ny;
+      nArr[i + 2] = nArr[i + 5] = nArr[i + 8] = nz;
+    }
+  };
+
+  const syncSteam = (dt: number, elapsed: number) => {
+    const stepDt = dt > 0 && Number.isFinite(dt) ? (dt < 0.1 ? dt : 0.1) : 1 / 60;
+    const rate = restingTarget > restBlend ? 3.2 : 2.2;
+    restBlend += (restingTarget - restBlend) * (1 - Math.exp(-stepDt * rate));
+    if (Math.abs(restingTarget - restBlend) < 1e-4) restBlend = restingTarget;
+
+    const posAttr = steamGeo.attributes.position as THREE.BufferAttribute;
+    const normAttr = steamGeo.attributes.normal as THREE.BufferAttribute;
+    const arr = posAttr.array as Float32Array;
+    const nArr = normAttr.array as Float32Array;
     const b = partedBlend;
     const inv = 1 - b;
+    const motionScale = reducedMotion ? 0.35 : 1.0;
+    const riseLift = restBlend * 0.045 * (reducedMotion ? 0.5 : 1.0);
+
     for (let vi = 0, i = 0; i < arr.length; vi++, i += 3) {
-      const ph = plumePhases[vi];
+      const ph = plumePhasesF32[vi];
       const bx = steamPosA[i] * inv + steamPosB[i] * b;
       const by = steamPosA[i + 1] * inv + steamPosB[i + 1] * b;
       const bz = steamPosA[i + 2] * inv + steamPosB[i + 2] * b;
-      const hFac = Math.max(0, (by - 0.26) * 0.75);
-      arr[i] = bx + Math.sin(elapsed * 1.5 + ph + by * 2.2) * 0.028 * hFac;
-      arr[i + 1] = by + Math.sin(elapsed * 1.9 + ph) * 0.036 * (1 - b * 0.4);
-      arr[i + 2] = bz + Math.cos(elapsed * 1.4 + ph + bx * 2.0) * 0.024 * hFac;
+      const hFac = Math.max(0, (by - 0.26) * 0.72) * motionScale;
+      arr[i] = bx + Math.sin(elapsed * 1.45 + ph + by * 2.1) * 0.024 * hFac;
+      arr[i + 1] = by + riseLift * hFac + Math.sin(elapsed * 1.75 + ph) * 0.026 * motionScale * (1 - b * 0.4);
+      arr[i + 2] = bz + Math.cos(elapsed * 1.35 + ph + bx * 1.9) * 0.020 * hFac;
+
+      let nx = steamNormA[i] * inv + steamNormB[i] * b;
+      let ny = steamNormA[i + 1] * inv + steamNormB[i + 1] * b;
+      let nz = steamNormA[i + 2] * inv + steamNormB[i + 2] * b;
+      const nInv = 1 / (Math.hypot(nx, ny, nz) || 1);
+      nArr[i] = nx * nInv;
+      nArr[i + 1] = ny * nInv;
+      nArr[i + 2] = nz * nInv;
     }
-    attr.needsUpdate = true;
-    steamGeo.computeVertexNormals();
-    steamMat.opacity = 0.82 - b * 0.44;
+    posAttr.needsUpdate = true;
+    normAttr.needsUpdate = true;
+
+    const rawCloudOpacity =
+      (0.20 + 0.11 * restBlend) * (1 - 0.44 * b) * (reducedMotion ? 0.72 : 1.0);
+    const cloudOpacity = Math.min(MAPLE_STEAM_MAX_OPACITY, Math.max(0, rawCloudOpacity));
+    steamMat.opacity = cloudOpacity;
+
+    const activeCount = reducedMotion ? 4 : MAPLE_STEAM_SLICE_CAPACITY;
+    const cycleRate = reducedMotion ? 0.13 : 0.24 + 0.08 * restBlend;
+    let maxSliceOpacity = 0;
+
+    for (let k = 0; k < MAPLE_STEAM_SLICE_CAPACITY; k++) {
+      if (k >= activeCount) {
+        sliceAlphas[k] = 0;
+        wispStyle[k * 4] = 0;
+        continue;
+      }
+      let u = (elapsed * cycleRate + seedPhase[k]) % 1;
+      if (u < 0) u += 1;
+      const s = Math.sin(Math.PI * u);
+      const env = s * Math.sqrt(s);
+      const peak =
+        (0.21 + 0.14 * restBlend) *
+        (1 - 0.45 * b) *
+        (reducedMotion ? 0.72 : 1.0) *
+        (0.86 + 0.07 * (k % 3));
+      const alpha = Math.min(MAPLE_STEAM_MAX_OPACITY, Math.max(0, env * peak));
+      sliceAlphas[k] = alpha;
+      if (alpha > maxSliceOpacity) maxSliceOpacity = alpha;
+
+      const spread = 1 + (0.24 + 0.16 * restBlend) * u + b * 0.52 * u;
+      const ang = seedTheta[k] + Math.sin(elapsed * 0.78 + k * 1.17) * 0.16 * motionScale;
+      const rad = seedRadius[k] * spread;
+      const pBase = k * 4;
+      wispPosScale[pBase] = Math.cos(ang) * rad + b * (k % 2 === 0 ? -0.40 : 0.40) * u;
+      wispPosScale[pBase + 1] =
+        0.24 + (0.64 + 0.24 * restBlend) * (reducedMotion ? 0.56 : 1.0) * u;
+      wispPosScale[pBase + 2] = -0.06 + Math.sin(ang) * rad * 0.92;
+      wispPosScale[pBase + 3] =
+        seedScale[k] * (0.72 + 0.44 * u + 0.12 * restBlend) * (reducedMotion ? 0.88 : 1.0);
+
+      wispStyle[pBase] = alpha;
+      wispStyle[pBase + 1] = 0.66 + 0.10 * u;
+      wispStyle[pBase + 2] = Math.sin(elapsed * 0.65 + k * 0.9) * 0.14 * motionScale;
+      wispStyle[pBase + 3] = k % 2 === 0 ? 1 : -1;
+    }
+
+    wispGeo.instanceCount = activeCount;
+    wispPosAttr.needsUpdate = true;
+    wispStyleAttr.needsUpdate = true;
+
+    diagnostics.activeCount = activeCount;
+    diagnostics.cloudOpacity = cloudOpacity;
+    diagnostics.maxSliceOpacity = maxSliceOpacity;
+    diagnostics.maxOpacity = cloudOpacity > maxSliceOpacity ? cloudOpacity : maxSliceOpacity;
+    diagnostics.restBlend = restBlend;
+    diagnostics.reducedMotion = reducedMotion;
   };
 
   const setState = (state: MapleSteamSpringState, blend = 1): void => {
@@ -904,33 +1131,52 @@ export function createMapleSteamSpring(): MapleSteamSpringAsset {
     currentState = state;
     const b = Math.max(0, Math.min(1, blend));
     partedBlend = state === 'wind-parted' ? b : 1 - b;
-    syncSteamVertices(lastElapsed);
+    syncSteam(0, lastElapsed);
   };
 
-  const update = (_dt: number, elapsed: number): void => {
+  const setResting = (resting: boolean): void => {
+    if (disposed) return;
+    restingTarget = resting ? 1 : 0;
+  };
+
+  const setReducedMotion = (reduced: boolean): void => {
+    if (disposed) return;
+    if (reducedMotion === reduced) return;
+    reducedMotion = reduced;
+    syncSteam(0, lastElapsed);
+  };
+
+  const getSteamDiagnostics = (): MapleSteamDiagnostics => diagnostics;
+
+  const update = (dt: number, elapsed: number): void => {
     if (disposed) return;
     lastElapsed = elapsed;
 
-    // Dynamic Origami Waterfall Stream Ripple + Mandatory computeVertexNormals()
+    // Dynamic Origami Waterfall Stream Ripple with zero-allocation in-place normals
     const sAttr = streamGeo.attributes.position as THREE.BufferAttribute;
+    const nAttr = streamGeo.attributes.normal as THREE.BufferAttribute;
     const sArr = sAttr.array as Float32Array;
+    const nArr = nAttr.array as Float32Array;
+    const rippleAmp = reducedMotion ? 0.005 : 0.014;
     for (let i = 0; i < sArr.length; i += 3) {
       const x0 = streamBasePos[i];
       const y0 = streamBasePos[i + 1];
       const z0 = streamBasePos[i + 2];
       const span = Math.sin(Math.max(0, Math.min(1, (0.89 - y0) / 0.66)) * Math.PI);
-      const ripple = Math.sin(elapsed * 8.5 - y0 * 14.0) * 0.014 * span;
+      const ripple = Math.sin(elapsed * 8.5 - y0 * 14.0) * rippleAmp * span;
       sArr[i] = x0 + uLat[0] * ripple * 0.65 + uFwd[0] * ripple;
       sArr[i + 1] = y0;
       sArr[i + 2] = z0 + uLat[1] * ripple * 0.65 + uFwd[1] * ripple;
     }
+    updateStreamFlatNormalsInPlace(sArr, nArr);
     sAttr.needsUpdate = true;
-    streamGeo.computeVertexNormals();
+    nAttr.needsUpdate = true;
 
-    leavesMesh.position.y = Math.sin(elapsed * 2.2) * 0.006;
-    leavesMesh.rotation.y = Math.sin(elapsed * 0.75) * 0.04;
+    const leafMotion = reducedMotion ? 0.35 : 1.0;
+    leavesMesh.position.y = Math.sin(elapsed * 2.2) * 0.006 * leafMotion;
+    leavesMesh.rotation.y = Math.sin(elapsed * 0.75) * 0.04 * leafMotion;
 
-    syncSteamVertices(elapsed);
+    syncSteam(dt, elapsed);
   };
 
   setState('steaming', 1);
@@ -1012,9 +1258,11 @@ export function createMapleSteamSpring(): MapleSteamSpringAsset {
     leavesGeo.dispose();
     streamGeo.dispose();
     steamGeo.dispose();
+    wispGeo.dispose();
     paperMat.dispose();
     waterMat.dispose();
     steamMat.dispose();
+    wispMat.dispose();
     root.clear();
   };
 
@@ -1026,6 +1274,9 @@ export function createMapleSteamSpring(): MapleSteamSpringAsset {
     states: MAPLE_STEAM_SPRING_STATES,
     getState: () => currentState,
     setState,
+    setResting,
+    setReducedMotion,
+    getSteamDiagnostics,
     update,
     getNavigationMeta,
     dispose,

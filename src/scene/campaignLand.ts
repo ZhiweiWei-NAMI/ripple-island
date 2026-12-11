@@ -6,6 +6,7 @@ import {mouthWash,bellMouth} from '../islands/world-data/bell-threshold';
 import type {VillageLamp} from './villageGust';
 import {WIND_SIGN} from '../islands/world-data/wind-sign';
 import {WIND_REST} from '../islands/world-data/wind-rest.ts';
+import {MAPLE_SPRING_POOL,MAPLE_SPRING_REST} from '../islands/world-data/maple-spring-rest.ts';
 import {lookoutRail} from './lookoutRail';
 import {paperDaybook,duskInlay,meadowLeaves,emberLeaves} from './daylight-palette';
 import {chimeRack} from './puzzleChimes';
@@ -64,7 +65,7 @@ export function buildIsle(id:IslandId):IslandMesh{
  if(id==='morning-moss'){anchored(lm('waterfall-front'),(x,y,z)=>mist.push([x,y+.28,z]));}
  if(id==='moon-shell'){anchored(lm('far-bronze-bell'),(x,y,z)=>bell(b,x,y,z,.84));}
  if(id==='purple-bell'){anchored(lm('pillar-group'),(x,y,z)=>{for(let j of [-1,1]){crag(b,x+j*.81,y,z-.38,.25,.22,1.12,321+j,['#6f6681','#90819b','#70627d'],'#bdabac');}});}
- if(id==='red-maple'){anchored(lm('mist'),(x,y,z)=>{mist.push([x,y+.25,z],[x-.62,y+.13,z+.31]);w.cap(ellipse(x,z,.92,.58,18,737,.17),y+.026,'#ffffff');});}
+ if(id==='red-maple'){const py=prop(MAPLE_SPRING_POOL.x,MAPLE_SPRING_POOL.z);w.cap(ellipse(MAPLE_SPRING_POOL.x,MAPLE_SPRING_POOL.z,.62,.58,18,737,.09),py+.018,'#ffffff');}
  // Only these four fifth-island roadside lamps hang. Other piers/canopies retain the
  // original rigid lantern geometry and batches unchanged. The pole and fork stay in land.
  const roadside=(x:number,y:number,z:number,size:number,station:number)=>{
@@ -110,6 +111,12 @@ export function buildIsle(id:IslandId):IslandMesh{
      }
      box(b,x,y+q.top-.058,woodZ,q.halfWidth*2,.058,q.edgeFront*2,'#aa714f','#e1ad74');
      box(b,x,y+.415,woodZ-.172,.998,.111,.052,'#a27253','#cf9c6d');
+    }else if(id==='red-maple'){
+     const c=MAPLE_SPRING_REST.curbCenter,cy=prop(c.x,c.z),bz=MAPLE_SPRING_REST.brazierAt,by=prop(bz.x,bz.z);
+     box(b,c.x,cy,c.z,.68,.28,.26,'#8e6d5e','#c79b7e',-MAPLE_SPRING_REST.standYaw);
+     drum(b,bz.x,bz.z,[by,by+.06,by+.17,by+.21],[.20,.23,.18,.14],[['#8b6d5c'],['#b88363'],['#d9b894']],8);
+     drum(g,bz.x,bz.z,[by+.17,by+.24,by+.41,by+.46],[.085,.12,.11,.05],[['#f6c57a'],['#ffe6ad'],['#f2b56b']],8);
+     drum(b,bz.x,bz.z,[by+.45,by+.50],[.13,.028],[['#8a4f3d']],8);
     }else bench(b,x,y,z-.25,1);
     break;
    }

@@ -230,6 +230,8 @@ export interface GameState {
   fishingApproach?: import('../islands/moon-shell/fishingStone.ts').FishingApproach;
   /** One fixed-tick rest transaction. Only its ordinary vitals are serialized. */
   windRest?: {epoch:number;actionId:number;seatedTick?:number};
+  /** Red Maple warm-spring paper-lantern brazier rest transaction; transient runtime state. */
+  mapleRest?: {epoch:number;actionId:number;startedTick:number};
   /** Held fast helm or exhausted hold. No save field; easing to ordinary trim releases it. */
   skiffTrim?: "pull" | "spent";
   /** Voluntary approach to the original hull. Transient; mid-approach diaries use the anchored hull. */
