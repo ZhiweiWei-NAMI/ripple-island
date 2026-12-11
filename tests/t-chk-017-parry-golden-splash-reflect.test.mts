@@ -7,7 +7,7 @@ import type { Vector3 } from "three";
 import { readyPhysics } from "../src/game/physics.ts";
 import { CampaignGame } from "../src/game/campaign.ts";
 import { type Diary } from "../src/game/simulation.ts";
-import { RULE, type Feedback } from "../src/game/contract.ts";
+import { RULE } from "../src/game/contract.ts";
 import {
   createTideInk,
   isTideParry,
@@ -59,10 +59,12 @@ async function withAudioHarness(
     sounds: Array<{ pcm: string | null; rate: number; gain: number; pan: number }>;
     pcmOf: (k: Parameters<typeof import("../src/fx/audio.ts").voice>[0]) => string;
     triggerUserGesture: () => void;
+    finishVoiceLoads: () => void;
   }) => void | Promise<void>,
 ) {
   const sounds: Array<{ pcm: string | null; rate: number; gain: number; pan: number }> = [];
   const listeners = new Map<string, Set<(e: unknown) => void>>();
+  const queue: Array<()=>void> = [];
   const digest = (b: Uint8Array) => createHash("sha256").update(b).digest("hex");
 
   class Howl {
@@ -123,10 +125,9 @@ async function withAudioHarness(
     __chk017AudioShim: shim,
     window: {
       performance: globalThis.performance,
-      setTimeout() {
-        // Deliberately do NOT drain background lazy-load queue to prove 'tide' & 'reflect'
-        // are preloaded immediately on first unlock().
-        return 1;
+      setTimeout(fn:()=>void) {
+        // Default path intentionally does not advance optional audio work.
+        queue.push(fn); return queue.length;
       },
       clearTimeout() {},
       addEventListener(k: string, f: (e: unknown) => void) {
@@ -192,6 +193,7 @@ async function withAudioHarness(
       sounds,
       pcmOf,
       triggerUserGesture,
+      finishVoiceLoads(){let cap=255;while(queue.length&&cap-->0)queue.shift()!();assert.ok(cap>0);},
     });
   } finally {
     hook.deregister();
@@ -293,6 +295,8 @@ test("T-CHK-017 positive: live projectile perfect Tide Parry triggers golden spl
       const tideStarts = starts.filter((st) => st.kind === "tide");
       assert.equal(reflectStarts.length, 1, "reflect crisp SFX must play exactly once on perfect parry tick");
       assert.equal(tideStarts.length, 1, "tide SFX must play once on perfect parry tick");
+      assert.equal(tideStarts[0].id,parryEvent.id);
+      assert.equal(reflectStarts[0].id,parryEvent.id);
       assert.ok(
         sounds.some((snd) => snd.pcm === pcmOf("reflect")),
         "played audio buffer must include the real synthesized 'reflect' PCM waveform",
@@ -307,7 +311,8 @@ test("T-CHK-017 positive: live projectile perfect Tide Parry triggers golden spl
 
 test("T-CHK-017 positive: melee Tide Parry (without separate reflect event) also triggers golden splash & reflect SFX", async () => {
   await withAudioHarness(({ createFieldAudio, sounds, pcmOf, triggerUserGesture }) => {
-    const game = makeGame(earnedVestibule());
+    const book = JSON.parse(readFileSync(new URL("./fixtures/guard-019-field.json", import.meta.url),"utf8"))["wind-practice-unraised-hit"].book;
+    const game = makeGame(book);
     try {
       const s = game.state;
       const audio = createFieldAudio();
@@ -316,24 +321,23 @@ test("T-CHK-017 positive: melee Tide Parry (without separate reflect event) also
       assert.equal(audio.inspect().unlocked, true);
       audio.sync(game);
 
-      const meleeParry: Feedback = {
-        id: (s.events.at(-1)?.id ?? 0) + 1,
-        tick: s.tick,
-        epoch: s.epoch,
-        kind: "tide-parry",
-        source: "hero",
-        target: "boss",
-        targetId: "crab-king",
-        x: s.hero.x,
-        y: s.hero.y + 0.85,
-        z: s.hero.z + 0.45,
-        nx: 0,
-        nz: -1,
-        variant: 0,
-      };
-      s.events.push(meleeParry);
-      audio.sync(game);
-
+      // Existing earned Wind Lamp skirmish archive. Only ordinary axes and L change.
+      game.step(input({edges:new Set(["interact"])}));audio.sync(game);
+      assert.equal(game.journey.region,"arena");assert.equal(s.boss?.id,"paper-kite");assert.ok(s.adds?.some(q=>q.id==="wind-guard"));
+      assert.ok(s.journey?.skills.includes("tide"));
+      const contactAt = s.tick + 112;
+      for(let r=1;r<=115;r++){
+        const diagonal = r>84&&r<102;
+        game.step(input({x:r<=84?1:diagonal?Math.SQRT1_2:0,z:diagonal?Math.SQRT1_2:r>=102&&r<110?-1:0,
+          heldGuard:r>=110,edges:r===110?new Set(["guard"]):new Set()}));
+        audio.sync(game);audio.sync(game);
+      }
+      const meleeParry=s.events.find(e=>e.tick===contactAt&&isTideParry(e));
+      assert.ok(meleeParry,"the real Paper Kite strike must meet the early guard");
+      assert.ok(s.events.some(e=>e.tick===contactAt&&e.kind==="slam"&&e.source==="boss"&&e.target==="world"));
+      assert.equal(s.hero.hp,100);
+      assert.equal(s.events.some(e=>e.tick===contactAt&&(e.kind==="reflect"||e.kind==="reflect-contact"||e.kind==="hurt")),false);
+      assert.equal(tideReflect(s.events,meleeParry),null);
       const starts = audio.inspect().starts.filter((st) => st.tick === meleeParry.tick);
       assert.equal(
         starts.filter((st) => st.kind === "reflect").length,
@@ -448,4 +452,39 @@ test("T-CHK-017 negative: empty guard (raise/hold/release with no attack) never 
       game.dispose();
     }
   });
+});
+
+test("reverse-ordered crab projectile keeps the canonical crest, one reflect, then the old pearl contact; unlearned shield plays neither",async()=>{
+  const books=JSON.parse(readFileSync(new URL("./fixtures/guard-019-moon.json",import.meta.url),"utf8"));
+  for(const [name,learned] of [["moon-two-plates",true],["moon-first-ordinary-block",false]] as const)
+    await withAudioHarness(({createFieldAudio,triggerUserGesture,finishVoiceLoads,pcmOf,sounds})=>{
+      const game=makeGame(books[name].book),s=game.state,audio=createFieldAudio();
+      try{
+        assert.equal(game.journey.skills.includes("tide"),learned);
+        triggerUserGesture();audio.unlock();finishVoiceLoads();audio.sync(game);
+        game.step(input({edges:new Set(["interact"])}));audio.sync(game);
+        assert.equal(s.boss?.id,"crab-king");
+        const origin=s.tick;
+        for(let r=1;r<=120;r++){
+          game.step(input({x:r<=110?1:0,run:true,heldGuard:r>=109,edges:r===109?new Set(["guard"]):new Set()}));
+          audio.sync(game);audio.sync(game);
+        }
+        const at=origin+110,events=s.events.filter(e=>e.tick===at),starts=audio.inspect().starts;
+        if(!learned){
+          assert.equal(events.some(isTideParry),false);
+          assert.ok(!starts.some(q=>q.kind==="tide"||q.kind==="reflect"||q.kind==="pearl"));
+          assert.ok(!sounds.some(q=>q.pcm===pcmOf("reflect"))); return;
+        }
+        const catchEvent=events.find(isTideParry);assert.ok(catchEvent);
+        const outgoing=tideReflect(events,catchEvent);assert.ok(outgoing&&outgoing.id<catchEvent.id);
+        const impact=s.events.find(e=>e.tick===at+1&&e.kind==="reflect-contact");assert.ok(impact);
+        assert.deepEqual(impact.health,{owner:"crab-king",before:120,after:97});
+        for(const channel of ["tide","reflect"] as const){
+          assert.deepEqual(starts.filter(q=>q.kind===channel).map(q=>[q.tick,q.id]),[[at,catchEvent.id]]);
+          assert.equal(sounds.filter(q=>q.pcm===pcmOf(channel)).length,1);
+        }
+        assert.deepEqual(starts.filter(q=>q.kind==="pearl").map(q=>[q.tick,q.id]),[[at+1,impact.id]]);
+        assert.equal(sounds.filter(q=>q.pcm===pcmOf("pearl")).length,1);
+      }finally{audio.destroy();game.dispose();}
+    });
 });
