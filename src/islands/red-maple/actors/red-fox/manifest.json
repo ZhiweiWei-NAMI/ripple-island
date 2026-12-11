@@ -1,0 +1,51 @@
+{
+  "schema": "ripple.asset-manifest.v1",
+  "id": "red-fox",
+  "displayName": "枫叶双灵·红狐",
+  "island": "red-maple",
+  "category": "boss",
+  "owner": "gemini-collaborator",
+  "license": "Apache-2.0 (100% original procedural TypeScript/Three.js geometry; zero external textures, meshes, or reference pixels embedded)",
+  "sourceUrl": "https://github.com/ZhiweiWei-NAMI/ripple-island/tree/main/src/islands/red-maple/actors/red-fox",
+  "designReferences": [
+    "docs/asset-assignments-65-zh.md#task-08-A015",
+    "docs/visual-production-spec-v2.1-zh.md",
+    "docs/webgl-asset-production-zh.md",
+    "docs/rig-acceptance-zh.md",
+    "assets/concept/04-five-boss-encounters.png (visual silhouette & palette study only; not embedded)"
+  ],
+  "verificationStatus": "local-webgl2-audited-awaiting-dario-game-html-integration",
+  "triangles": 2352,
+  "bones": 27,
+  "materials": 2,
+  "runtimeBytes": 53026,
+  "clips": [
+    "idle",
+    "move",
+    "turn",
+    "charge",
+    "attack",
+    "attackTailCleave",
+    "hit",
+    "guardBreak",
+    "recover",
+    "defeat"
+  ],
+  "sockets": [
+    "ground",
+    "pawFL",
+    "pawFR",
+    "pawHL",
+    "pawHR",
+    "chestHit",
+    "centerMass",
+    "headTop",
+    "muzzleTip",
+    "weakPoint",
+    "tailTip"
+  ],
+  "boundaryNotes": {
+    "motion": "Articulated 27-bone Boss papercraft rig with analytical 2-bone limb IK, y=0 flat paw contact, cream right-front paw, twin 3D crown spikes, 5-pointed jagged chest ruff, 5-lobed maple shoulder armor peeling open on guardBreak to expose the golden-amber ember weak core, and razor-sharp leaf-tipped giant tail with dual 5-lobed golden maple emblems.",
+    "combatSeparation": "No hardcoded damage, world-space root translation, ground telegraph decals, or particle spawners inside actor; telegraph rim (#FF8826) and hit flash (#FFFDF7) default to 0 and are exposed via setSurfaceFeedback(), setTelegraph(), and setHitFlash() for game engine control."
+  }
+}
