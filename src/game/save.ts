@@ -7,8 +7,8 @@ function open() {
     try {
       if (!globalThis.indexedDB) return resolve(null);
       let done = false;
-      const r = globalThis.indexedDB.open(DB, 1),
-        timer = globalThis.setTimeout(() => {
+      const r = indexedDB.open(DB, 1),
+        timer = window.setTimeout(() => {
           if (!done) {
             done = true;
             resolve(null);
@@ -20,7 +20,7 @@ function open() {
           return;
         }
         done = true;
-        globalThis.clearTimeout(timer);
+        clearTimeout(timer);
         resolve(v);
       };
       r.onupgradeneeded = () => {
@@ -70,29 +70,6 @@ export async function writeDiary(d: Diary): Promise<StorageMode> {
     }
   });
 }
-export async function clearDiary(): Promise<StorageMode> {
-  const db = await open();
-  if (!db) return "仅本次";
-  return new Promise((resolve) => {
-    try {
-      const tx = db.transaction("v1", "readwrite");
-      tx.objectStore("v1").delete(KEY);
-      tx.oncomplete = () => resolve("IndexedDB");
-      tx.onerror = tx.onabort = () => resolve("仅本次");
-    } catch {
-      resolve("仅本次");
-    }
-  });
-}
-export async function resetDiaryCache(): Promise<void> {
-  const pending = cache;
-  cache = null;
-  const db = await pending;
-  db?.close();
-}
-export function serializeDiary(d: Diary): string {
-  return JSON.stringify(d, null, 2);
-}
 export function parseDiary(text: string) {
   if (text.length > 12000) return null;
   try {
@@ -104,7 +81,7 @@ export function parseDiary(text: string) {
 }
 export function exportDiary(d: Diary) {
   const url = URL.createObjectURL(
-    new Blob([serializeDiary(d)], { type: "application/json" }),
+    new Blob([JSON.stringify(d, null, 2)], { type: "application/json" }),
   );
   const x = document.createElement("a");
   x.href = url;
@@ -112,5 +89,5 @@ export function exportDiary(d: Diary) {
   document.body.appendChild(x);
   x.click();
   x.remove();
-  globalThis.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

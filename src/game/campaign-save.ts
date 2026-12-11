@@ -54,8 +54,6 @@ export function savedJourney(x: unknown): x is Journey {
       strings(j.flags) &&
       strings(j.gathered) &&
       whole(j.tradeStep, 0, 6) &&
-      (!j.flags.includes("sugar:red-maple") ||
-        (j.tradeStep >= 4 && j.flags.includes("trade:3"))) &&
       (j.bellParcelGuide === undefined ||
         (j.bellParcelGuide != null && typeof j.bellParcelGuide === "object" && !Array.isArray(j.bellParcelGuide) &&
           (("island" in j.bellParcelGuide)
