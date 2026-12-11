@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import ts from 'typescript';
 import {Euler,Vector3,type SkinnedMesh} from 'three';
 import {readyPhysics} from '../src/game/physics.ts';
 import {CampaignGame} from '../src/game/campaign.ts';
@@ -25,21 +24,8 @@ import {isBronzeStop} from '../src/fx/clapper-contact.ts';
 import {button,input} from './route-tools.ts';
 import {fixture,mount,replay,type Leg} from './armor-019-play.ts';
 
-// Node's test runner does not import TSX/CSS. Exercise the exact exported
-// label classifier used by the live React component, not a test-side copy
-// of its rule. Its declaration is deliberately pure and needs no UI imports.
-const flairModuleUrl=new URL('../src/presentation/CombatReceipts.tsx',import.meta.url);
-const flairSource=ts.createSourceFile('CombatReceipts.tsx',readFileSync(flairModuleUrl,'utf8'),
- ts.ScriptTarget.ES2022,true,ts.ScriptKind.TSX);
-const declarations=flairSource.statements.filter((node):node is ts.FunctionDeclaration=>
- ts.isFunctionDeclaration(node)&&node.name?.text==='readFlair'&&
- !!node.modifiers?.some(mod=>mod.kind===ts.SyntaxKind.ExportKeyword));
-assert.equal(declarations.length,1,'one production readFlair classifier is required');
-const flairJs=ts.transpileModule(declarations[0].getText(flairSource),{
- compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022,isolatedModules:true},
-}).outputText;
-const {readFlair}:Pick<typeof import('../src/presentation/CombatReceipts.tsx'),'readFlair'>=
- await import('data:text/javascript,'+encodeURIComponent(flairJs));
+// The actual classifier also imported by CombatReceipts; no TSX loader or test copy.
+import {readFlair} from '../src/presentation/combat-receipts-model.ts';
 
 await readyPhysics();
 

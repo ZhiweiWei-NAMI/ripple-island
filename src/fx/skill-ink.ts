@@ -1,5 +1,6 @@
 import type {Vector3} from 'three';
 import type {SeaShot} from '../game/campaign-types';
+import {isMapleGoldGust,mapleGoldGustArc,MAPLE_GOLD_GUST_BLADE} from '../game/maple-gold-gust.ts';
 import {makeInkPoints,type InkStroke,type SkillInk} from './frame-ink.ts';
 import {lanternGust,LANTERN_GUST_EDGE} from './lantern-gust-ink.ts';
 export type {SkillInk} from './frame-ink.ts';
@@ -107,7 +108,7 @@ function billboard(o:V,X:V,Y:V,a:number,r:number){
 }
 function liveShot(b:SkillInk,q:SeaShot,camX:V,camY:V,camN:V,low:boolean,crowded:boolean){
  work.rewind();
- const radius=Math.max(.045,q.radius),o=v(q.x,q.y,q.z),yaw=Math.atan2(q.vx,q.vz),friend=q.reflected||q.source==='hero',n=crowded?6:low?9:13;
+ const radius=Math.max(.045,q.radius),o=v(q.x,q.y,q.z),yaw=Math.atan2(q.vx,q.vz),friend=q.reflected||q.source==='hero',n=crowded?6:low?9:MAPLE_GOLD_GUST_BLADE.facets;
  const saved=work.mark();
  if(q.kind==='bubble'){
   const edge=friend?'#659f9c':'#594f70',lip=friend?'#ebefd6':'#c1bcd3';
@@ -125,18 +126,19 @@ function liveShot(b:SkillInk,q:SeaShot,camX:V,camY:V,camN:V,low:boolean,crowded:
  }else{
   const wave=q.kind==='wave',echo=wave&&q.source==='echo-bat',color=friend?'#99ccc3':echo?'#d7a6f6':wave?'#b198bd':'#a8c4b3',edge=friend?'#54898b':echo?'#523168':wave?'#6b5479':'#687e71';
   // Maple twin wind keeps the sage front arc; the trailing fold catches warm gold.
-  const goldGust=q.kind==='gust'&&q.source==='gold-fox'&&!q.reflected;
+  const goldGust=isMapleGoldGust(q);
   // Keep the gaps and both existing folds. Only the leading thin rim goes
   // darker against the sea lantern's pale coat; returning shots keep their own colors.
   const lantern=lanternGust(q);
   const a=v(),c=v(),sin=Math.sin(yaw),cos=Math.cos(yaw);
   for(let j=0;j<(crowded?1:2);j++){
-   shotPoint(a,o,sin,cos,radius,wave,0,j);
+   shotPoint(a,o,sin,cos,radius,wave,0,j,goldGust);
    for(let i=1;i<=n;i++){
-    shotPoint(c,o,sin,cos,radius,wave,i/n,j);
+    shotPoint(c,o,sin,cos,radius,wave,i/n,j,goldGust);
     // In the one-arc crowd budget the central facets carry the gilding instead.
     const foil=goldGust&&(j===1||(crowded&&i>n*.25&&i<=n*.75));
-    stroke(b,a,c,radius*(foil&&j?.19:j?.102:.21),foil?'#d5ad48':lantern&&j===0?LANTERN_GUST_EDGE:edge,.95,yAxis);
+    const width=goldGust?(j?MAPLE_GOLD_GUST_BLADE.backStrokeWidth:MAPLE_GOLD_GUST_BLADE.frontStrokeWidth):j?.102:.21;
+    stroke(b,a,c,radius*width,foil?'#d5ad48':lantern&&j===0?LANTERN_GUST_EDGE:edge,.95,yAxis);
     if(!crowded)stroke(b,a,c,radius*(foil?.124:j?.05:.083),foil?'#f9dc78':color,.95,yAxis);
     a.copy(c);
    }
@@ -145,8 +147,9 @@ function liveShot(b:SkillInk,q:SeaShot,camX:V,camY:V,camN:V,low:boolean,crowded:
  work.rewind(saved);
  if(friend&&!crowded){const d=v(q.vx,0,q.vz).normalize(),tail=copy(o).addScaledVector(d,-radius*.73);stroke(b,tail,copy(tail).addScaledVector(d,-radius*.88),radius*.19,'#b6d0bb',.68,camN);}
 }
-function shotPoint(out:V,o:V,sin:number,cos:number,r:number,wave:boolean,u:number,j:number){
- const side=r*(2*u-1),arch=Math.sin(Math.PI*u),up=arch*r*(wave?.72:.18)+j*.018,fwd=r*(arch*.54+.12-j*.30);
+function shotPoint(out:V,o:V,sin:number,cos:number,r:number,wave:boolean,u:number,j:number,goldGust:boolean){
+ const canonical=goldGust?mapleGoldGustArc(u,j):null;
+ const side=r*(canonical?.s??2*u-1),arch=Math.sin(Math.PI*u),up=arch*r*(wave?.72:.18)+j*.018,fwd=r*(canonical?.f??arch*.54+.12-j*.30);
  return out.set(o.x+cos*side+sin*fwd,o.y+up,o.z-sin*side+cos*fwd);
 }
 function touchedWick(b:SkillInk,p:P,cx:V,cy:V,camN:V,age:number){

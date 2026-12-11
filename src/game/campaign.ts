@@ -1,6 +1,7 @@
 import {MOON_SLUICE_HIGH_NOTE,rejectMoonSluice} from './moon-sluice-reject.ts';
 import {MOON_SLUICE_SOURCE,MOON_SLUICE_TARGET} from './moon-sluice.ts';
 import {ECHO_BAT_ID,ECHO_DIVE,echoBatField} from './echo-bat.ts';
+import {FOX_GUST,isMapleGoldGust,mapleGoldGustBladeContact} from './maple-gold-gust.ts';
 import {FOLD_WALL_ID,foldBladeTouch} from './purple-wall-contact.ts';
 import {activeWindRest} from './wind-rest.ts';
 import {WIND_REST,windBenchBlocks} from '../islands/world-data/wind-rest.ts';
@@ -133,7 +134,6 @@ const LOOKS = [
   "sea-lantern",
 ];
 const FOX_GAP = 48;
-const FOX_GUST = { tell:46, release:4, speed:3.8, radius:.22 };
 const BossHP = [104, 120, 147, 82, 170],
   bossLabel = (id: IslandId) =>
     outer(id) ? BOSS_NAMES[OUTER.indexOf(id)] : "";
@@ -1856,8 +1856,7 @@ export class CampaignGame extends MossGame {
         if (lamp)
           for (const a of [-0.33, 0, 0.33]) this.fire(b, "gust", a, 2.38, 0.26);
         else {
-          this.fire(b, "gust", -0.12, FOX_GUST.speed, FOX_GUST.radius);
-          this.fire(b, "gust", 0.12, FOX_GUST.speed, FOX_GUST.radius);
+          for (const a of FOX_GUST.offsets) this.fire(b, "gust", a, FOX_GUST.speed, FOX_GUST.radius);
         }
       }
       if (!roll && b.phase === "active" && t >= b.phaseDuration) {
@@ -2126,7 +2125,7 @@ export class CampaignGame extends MossGame {
         q.x < FIELD.arenaSafeX ||
         Math.abs(q.z) > 5.75 ||
         q.x > 8.2 ||
-        this.activeArenaCovers().some((o) => len(o, q) < o.r + q.radius)
+        this.activeArenaCovers().some((o) => isMapleGoldGust(q) ? !!mapleGoldGustBladeContact(q, o, o.r) : len(o, q) < o.r + q.radius)
       ) {
         q.ttl = 0;
         continue;
@@ -2164,12 +2163,12 @@ export class CampaignGame extends MossGame {
         }
         continue;
       }
-      if (
-        h.x < FIELD.arenaSafeX ||
-        !near(h, q, 0.32 + q.radius) ||
-        h.phase === "dead"
-      )
+      if (h.x < FIELD.arenaSafeX || h.phase === "dead") continue;
+      const goldGust = isMapleGoldGust(q);
+      const bladeHit = goldGust ? mapleGoldGustBladeContact(q, h, WORLD.metrics.heroRadius) : null;
+      if (goldGust ? !bladeHit : !near(h, q, 0.32 + q.radius))
         continue;
+      const hitAt = bladeHit ?? q;
       const u = unit(q.vx, q.vz),
         face = Math.abs(diff(h.yaw, Math.atan2(-u.x, -u.z))) < 1.55;
       if (
@@ -2178,7 +2177,7 @@ export class CampaignGame extends MossGame {
         h.phaseT <= RULE.iframeLast
       ) {
         q.ttl = 0;
-        const evade=this.emit("whiff","boss","world",q,q.y,u);
+        const evade=this.emit("whiff","boss","world",hitAt,q.y,u);
         if(q.source===ECHO_BAT_ID){evade.sourceId=q.source;evade.echoWaveId=q.id;}
         continue;
       }
@@ -2205,12 +2204,12 @@ export class CampaignGame extends MossGame {
         }
         if (h.stamina >= 10) {
           h.stamina -= j.tone === "tide" ? 7 : 10;
-          this.emit("block", "hero", "boss", q, q.y, u);
+          this.emit("block", "hero", "boss", hitAt, q.y, u);
           q.ttl = 0;
           continue;
         }
       }
-      const hurt=this.hurtOrb(q.kind==="wave"?14:11,q,u,q.source,q.source===ECHO_BAT_ID?q.y:undefined);
+      const hurt=this.hurtOrb(q.kind==="wave"?14:goldGust?FOX_GUST.baseDamage:11,hitAt,u,q.source,q.source===ECHO_BAT_ID?q.y:undefined);
       if(hurt&&q.source===ECHO_BAT_ID)hurt.echoWaveId=q.id;
       q.ttl = 0;
     }
