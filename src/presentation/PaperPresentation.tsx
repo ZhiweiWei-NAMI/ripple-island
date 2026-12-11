@@ -45,6 +45,7 @@ import {
 } from "../game/campaign-types";
 import { useThumbTap } from "./two-thumb-menu";
 import { useDeviceInput } from "./use-device-input";
+import { MAPLE_VINE_NOTICE } from "./maple-vine-notice";
 import { ActionRail, NearAction, Stick, type Face } from "./controls";
 import {
   FACE_SLOTS,
@@ -699,6 +700,9 @@ notices={<>
           {ctx && <NearAction id={ctx.id} label={ctx.label} input={input} launch={launch}
             paper={ctx.paper==="open"||ctx.paper==="auto" ? ctx.detail : undefined}
             dismiss={()=>m.game.dismissTrailNotice?.()}/>}
+          {!ctx && j?.island==="red-maple" && j.region==="land" && !j.skills.includes("ember") &&
+            <NearAction id={MAPLE_VINE_NOTICE.id} input={input} label={MAPLE_VINE_NOTICE.title}
+              noticeTitle={MAPLE_VINE_NOTICE.title} paper={MAPLE_VINE_NOTICE.copy}/>}
           <FieldNote machine={m} ledger={ledger} input={input} />
         </>}
 movement={<>

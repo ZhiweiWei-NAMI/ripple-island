@@ -493,9 +493,9 @@ function box(e: Element, ox: number, oy: number): ScreenBox | null {
     : null;
 }
 export function NearAction({
-  id, label, input, paper, dismiss, launch,
+  id, label, input, paper, dismiss, launch, noticeTitle,
 }: {
-  id: string; label: string; input: Modality; paper?: string; dismiss?: ()=>void; launch?: boolean;
+  id: string; label: string; input: Modality; paper?: string; dismiss?: ()=>void; launch?: boolean; noticeTitle?: string;
 }) {
   const tap=useThumbTap(input), clause=(paper?.indexOf("，")??-1)+1;
   const ref = useRef<HTMLDivElement>(null);
@@ -558,15 +558,16 @@ export function NearAction({
       ref={ref}
       className={paper ? "pf-near pf-trail-sheet" : "pf-near"}
       data-context-id={id}
+      data-maple-vine-notice={noticeTitle ? "" : undefined}
       data-cliff-launch-hint={launch ? "" : undefined}
       role="status"
       aria-live="polite"
       style={{ visibility: "hidden" }}
     >
       {paper ? <>
-        <b className="pf-trail-name"><InteractionCrest glyph="bell"/>{WIND_SIGN.title}</b>
+        <b className="pf-trail-name"><InteractionCrest glyph={noticeTitle ? "gather" : "bell"}/>{noticeTitle ?? WIND_SIGN.title}</b>
         <span className="pf-trail-copy">{clause ? <><span>{paper.slice(0,clause)}</span><wbr/><span>{paper.slice(clause)}</span></> : paper}</span>
-        <button type="button" aria-label="收起告示" {...tap(()=>dismiss?.())}>×</button>
+        {!noticeTitle && <button type="button" aria-label="收起告示" {...tap(()=>dismiss?.())}>×</button>}
       </> : launch ? <><Icon name="glide"/><span>{cliffLaunchText(input)}</span></> : <>{input === "touch" ? (
         <span className="pf-near-hand" aria-hidden="true">
           <InteractionCrest glyph={interactionGlyph(id)}/>

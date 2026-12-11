@@ -1,3 +1,4 @@
+import {mapleVineNotice} from "./maple-vine-notice.ts";
 import {WIND_SIGN} from "../islands/world-data/wind-sign.ts";
 import {lampPaneBounds} from "../scene/beaconLensSite.ts";
 import { readChimeSight } from "../scene/chimeSight.ts";
@@ -16,7 +17,7 @@ type WorldInput = {
   hero: XYZ & { phase?: string };
   tick?: number;
   epoch?: number;
-  journey?: { region: string; island?: string };
+  journey?: { region: string; island?: string; travel?: string; skills?: readonly string[]; flags?: readonly string[] };
   boss?: XYZ | null;
   context?: ({ id: string } & XYZ) | null;
   cue?: Cue | null;
@@ -159,6 +160,8 @@ export function publishFieldProjection(
         for (const z of [b.minZ, b.maxZ]) corners.push(at(x, y, z));
     return box(corners);
   });
+  const vine=allowed && !c ? mapleVineNotice(s) : null;
+  const vineBody=vine ? box([-vine.halfWidth,vine.halfWidth].flatMap(k=>[vine.bottom,vine.y].map(y=>at(vine.x+k*vine.side.x,y,vine.z+k*vine.side.z)))) : null;
   latest = {
     w,
     h,
@@ -167,7 +170,7 @@ export function publishFieldProjection(
     warnings,
     target: c && allowed
       ? { id: c.id, ...at(c.x, c.y || 0.12, c.z+(c.id===WIND_SIGN.id?WIND_SIGN.postZ:0)), ...(bodies ? { bodies } : {}) }
-      : null,
+      : vine && vineBody ? {id:vine.id,...at(vine.x,vine.y,vine.z),bodies:[vineBody]} : null,
   };
   for (const fn of sinks) fn(latest);
 }
