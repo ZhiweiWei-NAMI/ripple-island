@@ -1,0 +1,37 @@
+{
+  "id": "A092",
+  "code": "E28",
+  "name": "lighthouse-lighting",
+  "titleZh": "灯塔明暗",
+  "island": "lighthouse-center",
+  "owner": "task-46-env-agent",
+  "license": "CC0-1.0",
+  "sourceUrl": "local:src/islands/lighthouse-center/assets/environment/lighthouse-lighting",
+  "states": [
+    "unlit",
+    "lit"
+  ],
+  "triangles": 2210,
+  "bones": 0,
+  "materials": 6,
+  "drawCalls": 7,
+  "runtimeBytes": 50106,
+  "boundsMetres": {
+    "widthX": 5.503,
+    "heightY": 6.78,
+    "depthZ": 4.717,
+    "minY": 0,
+    "maxY": 6.78
+  },
+  "clips": [
+    "unlit-calm",
+    "lit-beacon-sweep"
+  ],
+  "sockets": [
+    "stair-foot-entry",
+    "tower-arch-doorway",
+    "gallery-lookout-front",
+    "beacon-lens-center",
+    "spire-pennant-top"
+  ]
+}

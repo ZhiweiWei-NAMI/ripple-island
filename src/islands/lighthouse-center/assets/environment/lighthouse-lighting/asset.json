@@ -1,0 +1,110 @@
+{
+  "id": "A092",
+  "code": "E28",
+  "name": "lighthouse-lighting",
+  "titleZh": "灯塔明暗",
+  "island": "lighthouse-center",
+  "category": "environment",
+  "entry": "./index.ts",
+  "states": [
+    "unlit",
+    "lit"
+  ],
+  "defaultState": "unlit",
+  "triangles": 2210,
+  "drawCalls": 7,
+  "directoryBytes": 50106,
+  "boundsMetres": {
+    "widthX": 5.503,
+    "heightY": 6.78,
+    "depthZ": 4.717,
+    "minY": 0,
+    "maxY": 6.78
+  },
+  "palette": {
+    "sandApron": "#E9C477",
+    "coastalReef": "#7C6E88",
+    "grassSlope": "#6FA86E",
+    "paperCutEdge": "#FAF6EE",
+    "sandstonePlinth": "#DFC9A3",
+    "towerApricotLight": "#EFE6D4",
+    "towerApricotShade": "#DECDB2",
+    "galleryTimber": "#7B6858",
+    "roofBrickLight": "#A65A4A",
+    "roofBrickShade": "#8B5148",
+    "topPennantRed": "#C85A48",
+    "unlitSlate": "#5B7073",
+    "litLensCream": "#FFF8DC",
+    "litAmberMid": "#FFE59E",
+    "litAmberWarm": "#FFCA69",
+    "beamGold": "#FFE3A9"
+  },
+  "navigation": {
+    "colliders": [
+      {
+        "id": "reef-left",
+        "kind": "box",
+        "center": [
+          -1.36,
+          0.54,
+          0.36
+        ],
+        "size": [
+          1.46,
+          0.82,
+          2.36
+        ],
+        "solid": true
+      },
+      {
+        "id": "reef-right",
+        "kind": "box",
+        "center": [
+          1.36,
+          0.54,
+          0.36
+        ],
+        "size": [
+          1.46,
+          0.82,
+          2.36
+        ],
+        "solid": true
+      },
+      {
+        "id": "reef-back",
+        "kind": "box",
+        "center": [
+          0,
+          0.54,
+          -1.32
+        ],
+        "size": [
+          3.62,
+          0.82,
+          1.66
+        ],
+        "solid": true
+      },
+      {
+        "id": "lighthouse-tower-shaft",
+        "kind": "cylinder",
+        "center": [
+          0,
+          3.45,
+          0
+        ],
+        "radius": 0.96,
+        "height": 5.14,
+        "solid": true
+      }
+    ],
+    "anchors": [
+      "stair-foot-entry",
+      "tower-arch-doorway",
+      "gallery-lookout-front",
+      "beacon-lens-center",
+      "spire-pennant-top"
+    ]
+  }
+}
