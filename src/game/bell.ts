@@ -14,9 +14,20 @@ export const BELL = {
   quietHalf: 0.91,
   weakRadius: 0.64,
 } as const;
+/** Canonical max HP of the Purple Bell guardian (Great Bell). */
+export const GREAT_BELL_HP = 147;
 // Four outgoing voices stay local to the published Great Bell phrase.
 export const BELL_SONIC = { offsets: [-0.54, -0.18, 0.18, 0.54], radius: 0.17 } as const;
+export function bellSonicLanes(origin: V2, yaw: number) {
+  return BELL_SONIC.offsets.map((offset) => ({
+    x: origin.x,
+    z: origin.z,
+    yaw: yaw + offset,
+    alive: true,
+  }));
+}
 export function bellSegmentContact(from: V2, to: V2, center: V2, radius: number) {
+  if (!Number.isFinite(radius) || radius < 0) return null;
   const x = from.x - center.x, z = from.z - center.z;
   const dx = to.x - from.x, dz = to.z - from.z;
   const c = x*x + z*z - radius*radius;
@@ -93,4 +104,26 @@ export function bellRimRejects(
     (b.phase === "windup" || b.phase === "wave") &&
     Math.hypot(p.x - b.clapper.x, p.z - b.clapper.z) > b.weakRadius
   );
+}
+
+/** Returns true when an active arena pillar cover intercepts a sonic voice before it can reach target. */
+export function bellCoverShieldsTarget(
+  origin: V2,
+  yaw: number,
+  target: V2,
+  targetRadius: number,
+  covers: readonly { x: number; z: number; r: number }[],
+  maxRange: number = BELL.max,
+): boolean {
+  const end = {
+    x: origin.x + Math.sin(yaw) * maxRange,
+    z: origin.z + Math.cos(yaw) * maxRange,
+  };
+  const heroT = bellSegmentContact(origin, end, target, targetRadius + BELL_SONIC.radius);
+  if (heroT === null) return false;
+  for (const cover of covers) {
+    const stoneT = bellSegmentContact(origin, end, cover, cover.r + BELL_SONIC.radius);
+    if (stoneT !== null && stoneT <= heroT) return true;
+  }
+  return false;
 }
