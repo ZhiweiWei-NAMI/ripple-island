@@ -220,7 +220,7 @@ export class MossGame implements Runtime {
   private localCutStep:NormalCutStep=0;
   private cutSeen=new Set<Pawn>();
   private cutCovers=new Set<string>();
-  private cutPush=new WeakMap<Pawn,V2&{start:number;flight?:{action:number;frames:number};mode?:"free"|"planted"|"bell-hull";bellId?:number;offset?:V2}>();
+  protected cutPush=new WeakMap<Pawn,V2&{start:number;flight?:{action:number;frames:number};mode?:"free"|"planted"|"bell-hull";bellId?:number;offset?:V2}>();
   private bz = 0;
   private groundedTicks = 0;
   private hy = 0;
@@ -500,7 +500,7 @@ export class MossGame implements Runtime {
       if (
         s.defeated &&
         !s.claimed &&
-        (!s.boss || (s.boss.phase === "dead" && s.boss.phaseT > 32))
+        (!s.boss || s.boss.hp <= 0 || s.boss.phase === "dead")
       )
         eq(
           "reward",
@@ -662,6 +662,8 @@ export class MossGame implements Runtime {
       a.attackYaw = wish;
       if (
         s.boss &&
+        s.boss.hp > 0 &&
+        s.boss.phase !== "dead" &&
         len(a, s.boss) < 1.64 &&
         Math.abs(delta(ang(a, s.boss), wish)) < 0.56
       )
@@ -787,6 +789,7 @@ export class MossGame implements Runtime {
     return q?.mode==="bell-hull"&&(!!q.offset||this.state.tick-q.start<5);
   }
   protected moveFoe<T extends V2>(b:Pawn,dx:number,dz:number,move:(x:number,z:number)=>T) {
+    if(b.hp<=0||b.phase==="dead"){this.cutPush.delete(b);return move(dx,dz);}
     const q=this.cutPush.get(b),s=this.state;
     if(!q) return move(dx,dz);
     const age=s.tick-q.start,planted=b.phase==="windup"||b.phase==="active";
@@ -843,6 +846,9 @@ export class MossGame implements Runtime {
     const s = this.state;
     b.hp = 0;
     phase(b, "dead", 76);
+    this.jump = null;
+    this.cutPush.delete(b);
+    if (b === s.boss) this.body.setFoeCollapsed(true);
     s.defeated = true;
     s.cue = null;
     s.bossMove = null;
@@ -1025,7 +1031,7 @@ export class MossGame implements Runtime {
         } else this.setWalk(b, false);
       } else this.setWalk(b, false);
     }
-    if (b.hp > 0) {
+    if (b.hp > 0 && b.phase !== "dead") {
       const safe = clearDisc(base, dx, dz, h, dir(b.yaw + Math.PI),isMossPractice(s)&&b.look==="moss-hopper"?.77:bodyGap);
       dx = safe.x;
       dz = safe.z;
@@ -1232,7 +1238,7 @@ export class MossGame implements Runtime {
       hdx=x*k;hdz=z*k;h.yaw=approachYaw(h.yaw,seatVane.yaw,.20);this.hxz.x=this.hxz.z=0;
     }
     const enemy = s.boss;
-    if (enemy && enemy.hp > 0) {
+    if (enemy && enemy.hp > 0 && enemy.phase !== "dead") {
       let next: V2 = enemy;
       if (enemy.phase === "active" && s.bossMove === "slam" && this.jump) {
         const u = clamp((enemy.phaseT + 1) / RULE.slamImpact, 0, 1),
@@ -1282,7 +1288,7 @@ export class MossGame implements Runtime {
       this.hy = Math.max(this.hy, h.y);
     }
     if (s.boss) {
-      this.body.foeCollapsed = s.boss.phase === "dead" && s.boss.phaseT > 32;
+      this.body.setFoeCollapsed(s.boss.hp <= 0 || s.boss.phase === "dead");
       this.bossStep(s.boss, h);
     }
     this.body.step();

@@ -441,6 +441,13 @@ export class Surface {
       },
     };
   }
+  setFoeCollapsed(collapsed: boolean) {
+    if (this.foeCollapsed === collapsed) return;
+    this.foeCollapsed = collapsed;
+    if (this.foeCollider) {
+      this.foeCollider.setSensor(collapsed);
+    }
+  }
   step() {
     this.world.step();
     this.steps++;

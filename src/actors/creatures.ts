@@ -194,7 +194,8 @@ export class NativeCreature implements ActorAdapter{
   if(this.look==='wind-guard'){turn('shield',-.35*prep+.42*guard,-.25*release);turn('shoulder.R',-.32*prep+.32*release);turn('tail.mid',.32*guard)}
   if(this.look==='lantern-sprite'){turn('handle',.40*prep-.27*release);turn('cap',-.23*prep+.24*guard);turn('pennant.mid',.26*prep-.27*release)}
   if(this.look==='leaf-tanuki'){turn('tail.base',-.41*prep+.28*release);turn('ear.L',.32*guard);turn('ear.R',.32*guard);turn('head',-.15*prep+.2*guard)}
-  if(ph==='dead'&&!S.c.defeat){const k=smooth(u);turn(body,(moss?.60:fox?.70:.94)*k,0,(moss?.41:fox?1.03:.60)*k);r.b[body].position.y-=k*(sprout?.47:fox?.41:this.look==='paper-kite'?.44:sea?.62:.28);
+  if(ph==='dead'&&!S.c.defeat){const k=smooth(u);turn(body,(moss?.54:fox?.70:.94)*k,0,(moss?.36:fox?1.03:.60)*k);r.b[body].position.y-=k*(moss?.58:sprout?.47:fox?.41:this.look==='paper-kite'?.44:sea?.62:.28);
+   if(moss){r.b['body.CENTER'].scale.set(1+.14*k,1-.52*k,1+.12*k);r.b['face.CROWN'].position.y-=.18*k;turn('face.CROWN',.28*k,0,.16*k);turn('crown.PROP',.38*k,0,-.20*k);turn('mantle.FRONT',.34*k);turn('mantle.BACK',-.30*k);for(const [l,g] of [['L',1],['R',-1]] as const){turn('mantle.'+l,0,0,-g*.32*k);turn('shoulder.'+l,.28*k,0,g*.40*k);turn('thigh.'+l,-.58*k,0,g*.22*k);turn('shin.'+l,.48*k)}}
    if(fox){turn('neck',.42*k);turn('tail.mid',-.40*k);for(const l of ['L','R']){turn('fore.'+l+'.upper',-.66*k);turn('hind.'+l+'.lower',.63*k)}}}
   if(hit>.02&&ph!=='dead'){turn(sprout?'face.CROWN':fox?'neck':r.b['chime.bracket']?'chime.bracket':r.b['hinge.upper']?'hinge.upper':r.b['shell.hinge']?'shell.hinge':r.b.head?'head':body,-.12*hit,this.thrust*.16*hit)}
   // Ground feet / gameplay roots stay put: load the actual weighted shell, not face.CROWN.
