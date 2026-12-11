@@ -1,0 +1,59 @@
+{
+  "schema": "ripple.asset-manifest.v1",
+  "id": "hit-flash-scraps",
+  "code": "A097",
+  "fxSlot": "F03",
+  "displayName": "命中闪白／碎纸",
+  "island": "shared",
+  "category": "vfx",
+  "targetPath": "src/content/shared/fx/hit-flash-scraps/",
+  "owner": "gemini-collaborator-task49",
+  "license": "Apache-2.0 (100% original procedural TypeScript/Three.js origami geometry; zero external textures, meshes, or reference pixels embedded)",
+  "sourceUrl": "https://github.com/ZhiweiWei-NAMI/ripple-island/tree/main/src/content/shared/fx/hit-flash-scraps",
+  "designReferences": [
+    "docs/asset-assignments-65-zh.md#task-49-A097",
+    "docs/webgl-asset-production-zh.md#fx-F03",
+    "docs/visual-production-spec-v2.1-zh.md",
+    "src/fx/FieldFX.tsx",
+    "src/fx/README.md",
+    "src/game/contract.ts"
+  ],
+  "verificationStatus": "local-webgl2-audited-awaiting-dario-game-html-integration",
+  "triangles": 330,
+  "bones": 0,
+  "materials": 2,
+  "runtimeBytes": 20288,
+  "budgets": {
+    "triangles": 330,
+    "bones": 0,
+    "materials": 2,
+    "runtimeBytes": 20288,
+    "minRuntimeBytes": 4096,
+    "maxRuntimeBytes": 35840,
+    "instancePoolLimits": {
+      "low": 28,
+      "high": 56
+    }
+  },
+  "instancePoolLimits": {
+    "low": 28,
+    "high": 56
+  },
+  "variants": [
+    "heroHitBurst",
+    "heroHurtCrumple"
+  ],
+  "exports": [
+    "computeActorHitFlashWeight",
+    "emitHitContactInk",
+    "HitFlashScrapsFX",
+    "createHitFlashScrapsFX",
+    "assetSpec",
+    "manifest"
+  ],
+  "boundaryNotes": {
+    "readOnlyContract": "Consumes read-only Feedback events (kind: 'hit' | 'hurt') sequentially from the current epoch while automatically suppressing duplicate same-tick hurt events paired with interrupt. Offsets contact creases strictly along the camera ray (+0.26m) with depthTest:true and non-additive NormalBlending.",
+    "stateDistinctionAndHitStop": "Distinguishes hero hit (7-point asymmetric #FFFDF7/#FAF6EE/#EFA45D origami burst star + #554831 ink backing + honey-gold/moss-tan 5-facet paper scraps) from hero hurt (inward-buckling #694D47/#9E5A4C/#E2B29B terracotta-umber dent crease + clay-red dry paper scraps; strictly zero blood droplets). During optional poseHold/hitStop ticks, contact star/crease progress freezes while pooled scraps micro-drift at 0.18x speed.",
+    "zeroAllocation": "Pre-allocated updateRange slots (direct updateRanges[0] mutation without addUpdateRange), indexed loops, reusable Vector3/carrier registers, pre-warmed Color cache, and pooled outward-CCW 5-facet THREE.InstancedMesh (low<=28, high<=56) guarantee 0 heap allocations per update()."
+  }
+}

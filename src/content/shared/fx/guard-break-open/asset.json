@@ -1,0 +1,95 @@
+{
+  "schema": "ripple.webgl-vfx-asset.v1",
+  "id": "guard-break-open",
+  "code": "A098",
+  "fxSlot": "F04",
+  "displayName": "破防／露弱点",
+  "island": "shared",
+  "category": "vfx",
+  "targetPath": "src/content/shared/fx/guard-break-open/",
+  "coordinateSystem": {
+    "up": "+Y",
+    "forward": "+Z",
+    "right": "+X",
+    "groundY": 0,
+    "unit": "meter"
+  },
+  "anchorsConsumed": [
+    "Feedback.{x,y,z,nx,nz}",
+    "moss.foe.<id>.weak"
+  ],
+  "eventsConsumed": [
+    "interrupt",
+    "break"
+  ],
+  "palette": {
+    "armorMossSlate": "#43564E",
+    "armorSmokyViolet": "#715E79",
+    "armorDeepPlum": "#5D5067",
+    "shardLavenderAsh": "#9B869E",
+    "cutEdgeWarmWhite": "#FAF6EE",
+    "stamenBrightWhite": "#FFFDF7",
+    "breachGoldCore": "#ECC978",
+    "calyxAmberLight": "#FFE394",
+    "calyxHoneyAmber": "#EFA45D"
+  },
+  "timing": {
+    "simulatorHz": 60,
+    "staggerWingDurationTicks": 18,
+    "staggerWingPeakHoldTicks": 5,
+    "stunDurationTicks": 50,
+    "calyxRevealDelayTicks": 3,
+    "calyxOpenRampTicks": 5,
+    "recoverCloseTicks": 8,
+    "calyxSpinRadPerTick": 0.048,
+    "calyxBreathRadPerTick": 0.25,
+    "maxEventCatchupTicks": 24,
+    "shardLifetimeSec": [
+      0.42,
+      0.66
+    ]
+  },
+  "budgets": {
+    "staggerDepthBiasMeters": 0.25,
+    "calyxDepthBiasMeters": 0.22,
+    "staggerWingSpanMeters": 0.38,
+    "calyxOuterRadiusMeters": 0.32,
+    "groundRestY": 0.019,
+    "gravityMps2": 10.8,
+    "airDragCoeff": 0.41,
+    "lowMaxShards": 24,
+    "highMaxShards": 48,
+    "shardsPerStaggerLow": 5,
+    "shardsPerStaggerHigh": 10,
+    "shardTrianglesPerInstance": 6,
+    "staggerMarkCapacity": 12,
+    "weakExposureCapacity": 6,
+    "inkMaxVerticesLow": 1200,
+    "inkMaxVerticesHigh": 2160,
+    "materials": 2
+  },
+  "variants": {
+    "stage1StaggerSplit": {
+      "role": "guard-break-instant-cleavage",
+      "silhouette": "bilateral symmetrical outward-peeling twin armor wings (#43564E moss-slate & #715E79 smoky-violet outer plates + #FAF6EE warm-white cut edges + #ECC978 golden core seam) + 6-facet folded armor shards",
+      "outerArmor": "#43564E",
+      "secondaryArmor": "#715E79",
+      "cutEdge": "#FAF6EE",
+      "coreGold": "#ECC978"
+    },
+    "stage2WeakCalyxOpen": {
+      "role": "stun-window-real-weak-socket-marker",
+      "silhouette": "rotating & breathing 4-petal warm golden-amber origami calyx (#FFE394/#EFA45D beveled petals + #FAF6EE outer cut rim + #43564E contrast backing) strictly anchored on real moss.foe.<id>.weak during RULE.stun=50; 100% distinct from ground orange warnings; suppressed if weak socket is missing",
+      "petalLight": "#FFE394",
+      "petalFold": "#EFA45D",
+      "cutEdge": "#FAF6EE"
+    },
+    "stage3RecoverFoldShut": {
+      "role": "recover-inward-bud-closure",
+      "silhouette": "upon entering foe.phase='recover' (or exiting hurt/stun), the 4 origami calyx petals rapidly fold inward into a closed paper bud and vanish within 8 ticks",
+      "petalLight": "#FFE394",
+      "petalFold": "#EFA45D",
+      "cutEdge": "#FAF6EE"
+    }
+  }
+}

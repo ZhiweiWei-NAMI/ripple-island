@@ -1,0 +1,95 @@
+{
+  "schema": "ripple.webgl-vfx-asset.v1",
+  "id": "hit-flash-scraps",
+  "code": "A097",
+  "fxSlot": "F03",
+  "displayName": "命中闪白／碎纸",
+  "island": "shared",
+  "category": "vfx",
+  "targetPath": "src/content/shared/fx/hit-flash-scraps/",
+  "coordinateSystem": {
+    "up": "+Y",
+    "forward": "+Z",
+    "right": "+X",
+    "groundY": 0,
+    "unit": "meter"
+  },
+  "anchorsConsumed": [
+    "Feedback.{x,y,z,nx,nz}"
+  ],
+  "eventsConsumed": [
+    "hit",
+    "hurt"
+  ],
+  "eventsFiltered": [
+    "hurt-accompanied-by-same-tick-interrupt"
+  ],
+  "palette": {
+    "hitCoreBrightWhite": "#FFFDF7",
+    "hitPaperWarmWhite": "#FAF6EE",
+    "hitBrassGold": "#EFA45D",
+    "hitHoneyBrassShade": "#D8A259",
+    "hitInkBacking": "#554831",
+    "scrapHoneyTan": "#DDBE85",
+    "scrapOchrePaper": "#B59868",
+    "scrapMossOlive": "#858D69",
+    "hurtUmberShadow": "#694D47",
+    "hurtClayFold": "#9E5A4C",
+    "hurtTerracottaRim": "#E2B29B",
+    "hurtDrySiennaScrap": "#C86D58"
+  },
+  "timing": {
+    "simulatorHz": 60,
+    "hitBurstDurationTicks": 10,
+    "hitBurstPeakHoldTicks": 2.4,
+    "hurtCreaseDurationTicks": 11,
+    "hurtCreasePeakHoldTicks": 2.6,
+    "actorHitFlashDecayTicks": 8,
+    "hitStopScrapDriftScale": 0.18,
+    "maxHitStopFreezeTicks": 16,
+    "maxEventCatchupTicks": 24,
+    "scrapLifetimeSecHit": [
+      0.36,
+      0.54
+    ],
+    "scrapLifetimeSecHurt": [
+      0.32,
+      0.48
+    ]
+  },
+  "budgets": {
+    "cameraRayDepthBiasMeters": 0.26,
+    "hitStarOuterRadiusMeters": 0.34,
+    "hurtCreaseSpanMeters": 0.30,
+    "groundRestY": 0.019,
+    "gravityMps2": 10.6,
+    "airDragCoeff": 0.43,
+    "lowMaxScraps": 28,
+    "highMaxScraps": 56,
+    "scrapsPerHitLow": 4,
+    "scrapsPerHitHigh": 8,
+    "scrapsPerHurtLow": 3,
+    "scrapsPerHurtHigh": 6,
+    "scrapTrianglesPerInstance": 5,
+    "markRingCapacity": 16,
+    "inkMaxVerticesLow": 1080,
+    "inkMaxVerticesHigh": 1920,
+    "materials": 2
+  },
+  "variants": {
+    "heroHitBurst": {
+      "role": "hero-strikes-foe-confirm",
+      "silhouette": "7-point asymmetric origami burst star (#FFFDF7/#FAF6EE core + #EFA45D/#D8A259 beveled brass facets + #554831 deep ink backing & directional slash furrow) paired with honey-gold/moss-tan 5-facet folded paper scraps",
+      "coreColor": "#FFFDF7",
+      "midFold": "#EFA45D",
+      "backingInk": "#554831"
+    },
+    "heroHurtCrumple": {
+      "role": "hero-damaged-concave-crease",
+      "silhouette": "inward-buckling terracotta-umber concave chevron paper dent (#694D47 recessed crease + #9E5A4C/#E2B29B dry clay facets) paired with dry terracotta paper scraps; zero blood droplets and automatic filtering of duplicate hurt on same-tick interrupt",
+      "coreColor": "#E2B29B",
+      "midFold": "#9E5A4C",
+      "backingInk": "#694D47"
+    }
+  }
+}
