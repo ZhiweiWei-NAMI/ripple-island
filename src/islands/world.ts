@@ -5,6 +5,7 @@ import {ISLAND_IDS,type IslandId} from './contract.ts';
 import {mapleBoardAt} from './world-data/maple-footbridge.ts';
 import {NORMALIZED} from './world-data/normalized.ts';
 import {thresholdFeet} from './world-data/bell-threshold.ts';
+import {purpleTerraceBlocks,purpleTerracePostColliders} from './world-data/purple-terrace-rail.ts';
 import {SAND_RACK} from './world-data/wind-sand-rack.ts';
 import {WIND_SIGN} from './world-data/wind-sign.ts';
 import {WIND_REST,windBenchBlocks} from './world-data/wind-rest.ts';
@@ -53,7 +54,7 @@ function build(id:IslandId):IslandSpace{
  // Same sugar-bridge landmark and coordinates. Name the mechanism that a real hit can ignite.
  if(id==='red-maple')a.sites.find(s=>s.kind==='puzzle')!.label='余烬灯盆';
  if(id==='purple-bell'){
-  a.colliders.push(...thresholdFeet);
+  a.colliders.push(...thresholdFeet,...purpleTerracePostColliders);
   const pin=a.landmarks.find(l=>l.id===WIND_SIGN.id&&l.room===WIND_SIGN.room)!;
   a.sites.push({id:pin.id,kind:'sign',...pin.at,label:WIND_SIGN.label,reach:WIND_SIGN.reach});
   // A single offset stake, not a collision disc across the walking/reading point.
@@ -67,6 +68,7 @@ function build(id:IslandId):IslandSpace{
 export const ARCHIPELAGO=Object.fromEntries(ISLAND_IDS.map(id=>[id,build(id)])) as Record<IslandId,IslandSpace>;
 export const ISLAND_ORDER=[...ISLAND_IDS];
 const WIND_BENCH_SITE=ARCHIPELAGO['wind-lantern'].sites.find(q=>q.kind==='rest')!;
+const PURPLE_BENCH_SITE=ARCHIPELAGO['purple-bell'].sites.find(q=>q.kind==='rest')!;
 /** Both buoy roots are placed from the actual berth axis; ±1 is the two shoulders of its safe mouth. */
 export function mooringEye(id:IslandId,side:-1|1):WorldPoint{let b=ARCHIPELAGO[id].dock;return{x:b.water.x+Math.cos(b.yaw)*1.21*side,z:b.water.z-Math.sin(b.yaw)*1.21*side};}
 
@@ -110,7 +112,7 @@ export function closedVaultAt(id:IslandId,p:WorldPoint,r=.32,flags:readonly stri
 const foldOldApron={x:39.20,z:-80.10},foldKnee={x:37.08,z:-77.41};
 const foldApronSeam={x:foldOldApron.x+(foldKnee.x-foldOldApron.x)*5/11,z:foldOldApron.z+(foldKnee.z-foldOldApron.z)*5/11};
 export const PURPLE_SHORTCUT:Route={id:'folded-resonance-crossing',a:'echo-wing',b:'resonance',kind:'break-bridge',r:.88,points:[{x:38.04,z:-80.07},foldApronSeam,foldKnee,{x:35.41,z:-74.72},{x:32.947,z:-69.538}]};
-export function walkable(id:IslandId,p:WorldPoint,radius=.32,flags:readonly string[]=[]){if(id==='wind-lantern'&&(windStairBlocks(p,radius,flags)||windBenchBlocks(WIND_BENCH_SITE,p,radius))||id==='moon-shell'&&moonGateBlocks(p,radius,flags)||id==='red-maple'&&redVineBlocks(p,radius,flags))return false;let a=ARCHIPELAGO[id],d=a?signedLand(a,p):Infinity;if(id==='purple-bell'&&flags.includes('purple-wall-open'))d=Math.min(d,routeDistance(p,PURPLE_SHORTCUT)-PURPLE_SHORTCUT.r);return !!a&&Number.isFinite(p.x+p.z)&&d<=-Math.max(0,radius)+.004&&a.colliders.every(c=>Math.hypot(p.x-c.x,p.z-c.z)>=radius+c.r);}
+export function walkable(id:IslandId,p:WorldPoint,radius=.32,flags:readonly string[]=[]){if(id==='wind-lantern'&&(windStairBlocks(p,radius,flags)||windBenchBlocks(WIND_BENCH_SITE,p,radius))||id==='purple-bell'&&purpleTerraceBlocks(PURPLE_BENCH_SITE,p,radius)||id==='moon-shell'&&moonGateBlocks(p,radius,flags)||id==='red-maple'&&redVineBlocks(p,radius,flags))return false;let a=ARCHIPELAGO[id],d=a?signedLand(a,p):Infinity;if(id==='purple-bell'&&flags.includes('purple-wall-open'))d=Math.min(d,routeDistance(p,PURPLE_SHORTCUT)-PURPLE_SHORTCUT.r);return !!a&&Number.isFinite(p.x+p.z)&&d<=-Math.max(0,radius)+.004&&a.colliders.every(c=>Math.hypot(p.x-c.x,p.z-c.z)>=radius+c.r);}
 export function sailable(p:WorldPoint,radius=.45){if(!Number.isFinite(p.x+p.z)||p.x<SEA_BOUNDS.minX+radius||p.x>SEA_BOUNDS.maxX-radius||p.z<SEA_BOUNDS.minZ+radius||p.z>SEA_BOUNDS.maxZ-radius)return false;
  for(let id of ISLAND_IDS){let a=ARCHIPELAGO[id],b=a.bounds;if(p.x<b.minX-radius||p.x>b.maxX+radius||p.z<b.minZ-radius||p.z>b.maxZ+radius)continue;if(signedLand(a,p)<radius)return false;}return SEA_REEFS.every(r=>dist(p,r)>=r.r+radius);}
 export const SEA_REEFS=[{x:-18.6,z:-21.1,r:1.05},{x:42.2,z:-69.9,r:1.19},{x:52.9,z:4.6,r:.85}];

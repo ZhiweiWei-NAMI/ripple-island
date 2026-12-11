@@ -1,6 +1,13 @@
 import type {Quay} from '../islands/harbour-planks.ts';
 import R from "@dimforge/rapier3d-compat";
 import { mapleBankStep } from "./maple-coast-contact.ts";
+import { bellMouth } from "../islands/world-data/bell-threshold.ts";
+import {
+  purpleOutdoorSlideStep,
+  purpleTerracePanels,
+  type OrientedRailPanel,
+} from "../islands/world-data/purple-terrace-rail.ts";
+import { roomInfo, siteOf } from "../islands/world.ts";
 import { WORLD, FIELD, type WorldMode, type V2 } from "./contract.ts";
 const EPS = 0.008,
   H = 0.43,
@@ -80,10 +87,13 @@ export interface TerrainSpec {
   surface: (p: V2) => string;
   colliders: readonly (V2 & { r: number; h: number })[];
   quay?:Quay;
+  railPanels?: readonly OrientedRailPanel[];
   localCap?:{minX:number;maxX:number;minZ:number;maxZ:number;xyz:Float32Array};
   spawnHeight?:(p:V2)=>number;
   /** Only the opened Purple bridge over water, not its shore or stone cheeks. */
   purpleSpanBelow?:(p:V2,r:number)=>boolean;
+  /** Purple-Bell outdoor stone stairs, terrace & threshold region for seam-free climbing and smooth rail sliding. */
+  purpleOutdoor?:(p:V2)=>boolean;
   /** Optional flush, grid-aligned walkway. The dense ground does not overlap its single sole contact. */
   flatDeck?: {minX:number;maxX:number;minZ:number;maxZ:number;y:number;
     apron?:{minX:number;maxX:number;minZ:number;maxZ:number};cheek:{x:number;z:number;w:number;h:number;d:number}};
@@ -159,13 +169,28 @@ export class Surface {
           new Uint32Array(tri),
         ).setFriction(0.8),
       );
-      if(terrain.purpleSpanBelow)this.terrainGround=ground.handle;
+      if(terrain.purpleSpanBelow || terrain.purpleOutdoor)this.terrainGround=ground.handle;
       if(terrain.quay){
         // Separate oriented boards, with the same full extent and gaps as
         // the actual mesh. A capsule spans a 14mm seam; a point ray does not.
         const q=terrain.quay,y=(q.top+q.bottom)*.5,sy=(q.top-q.bottom)*.5;
         for(const p of q.panels)this.world.createCollider(R.ColliderDesc.cuboid(q.width/2,sy,q.depth/2)
           .setTranslation(p.x,y,p.z).setRotation({x:0,y:Math.sin(q.yaw/2),z:0,w:Math.cos(q.yaw/2)}).setFriction(.8));
+      }
+      const panels =
+        terrain.railPanels ??
+        (terrain.purpleSpanBelow || terrain.purpleOutdoor
+          ? purpleTerracePanels(siteOf("purple-bell", "rest")!, terrain.height)
+          : undefined);
+      if (panels) {
+        for (const p of panels) {
+          this.world.createCollider(
+            R.ColliderDesc.cuboid(p.hw, p.hh, p.hd)
+              .setTranslation(p.x, p.y, p.z)
+              .setRotation({ x: 0, y: Math.sin(p.yaw / 2), z: 0, w: Math.cos(p.yaw / 2) })
+              .setFriction(0.8),
+          );
+        }
       }
       if (deck) {
         const {minX,maxX,minZ,maxZ,y,cheek:q} = deck;
@@ -257,7 +282,19 @@ export class Surface {
       const bank=mapleBankStep(b.x,b.z,dx,dz,can);
       dx=bank.dx;dz=bank.dz;mapleNormals=bank.normals;
     }
-    const requestedLegal=can(b.x + dx,b.z + dz);
+    const isPurpleOutdoor =
+      this.terrain?.purpleOutdoor ??
+      (this.terrain?.purpleSpanBelow
+        ? (q: V2) => !roomInfo("purple-bell", q).dungeon || len(q, bellMouth) < 2.2
+        : undefined);
+    const purpleOutdoor = hero && this.mode === "approach" && !!isPurpleOutdoor?.(b);
+    let requestedLegal=can(b.x + dx,b.z + dz);
+    if (!requestedLegal && purpleOutdoor) {
+      const slid = purpleOutdoorSlideStep(b.x, b.z, dx, dz, can);
+      dx = slid.x;
+      dz = slid.z;
+      requestedLegal = can(b.x + dx, b.z + dz);
+    }
     if (!requestedLegal) {
       if (can(b.x + dx, b.z)) dz = 0;
       else if (can(b.x, b.z + dz)) dx = 0;
@@ -271,7 +308,8 @@ export class Surface {
       (c) => !this.pawnHandles.has(c.handle),
     );
     let m = k.computedMovement();
-    const grounded = k.computedGrounded(), contacts = k.numComputedCollisions();
+    let grounded = k.computedGrounded();
+    const contacts = k.numComputedCollisions();
     const span=this.terrain?.purpleSpanBelow;
     if(hero && span && this.terrainGround!==undefined && requestedLegal && grounded &&
        dy<=0 && dy>-.035 && Math.abs(b.y-l-EPS)<.012 && contacts===1){
@@ -290,6 +328,55 @@ export class Surface {
             k.computeColliderMovement(co,{x:dx,y:0,z:dz},undefined,undefined,c=>!this.pawnHandles.has(c.handle));
             const q=k.computedMovement();
             if(Math.hypot(q.x-dx,q.z-dz)<.0005)m={x:q.x,y:m.y,z:q.z};
+          }
+        }
+      }
+    }
+    if (
+      purpleOutdoor &&
+      this.terrainGround !== undefined &&
+      requestedLegal &&
+      dy <= 0 &&
+      dy > -0.05 &&
+      contacts > 0
+    ) {
+      const asked = Math.hypot(dx, dz),
+        h0 = this.terrain!.height(b);
+      if (
+        asked > 0.004 &&
+        Math.hypot(m.x, m.z) < 0.85 * asked &&
+        Math.abs(b.y - l - EPS - h0) < 0.038 &&
+        [0.25, 0.5, 0.75, 1].every((t) => can(b.x + dx * t, b.z + dz * t))
+      ) {
+        let onlyGroundSeam = true;
+        for (let i = 0; i < contacts; i++) {
+          const hit = k.computedCollision(i);
+          if (
+            !hit ||
+            hit.collider?.handle !== this.terrainGround ||
+            hit.normal1.y < 0.91 ||
+            Math.abs(hit.witness1.y - this.terrain!.height(hit.witness1)) > 0.035
+          ) {
+            onlyGroundSeam = false;
+            break;
+          }
+        }
+        if (onlyGroundSeam) {
+          const h1 = this.terrain!.height({ x: b.x + dx, z: b.z + dz }),
+            dh = h1 - h0;
+          k.computeColliderMovement(
+            co,
+            { x: dx, y: Math.max(0, dh), z: dz },
+            undefined,
+            undefined,
+            (c) => !this.pawnHandles.has(c.handle) && c.handle !== this.terrainGround,
+          );
+          const q = k.computedMovement();
+          if ([0.25, 0.5, 0.75, 1].every((t) => can(b.x + q.x * t, b.z + q.z * t))) {
+            const hNext = this.terrain!.height({ x: b.x + q.x, z: b.z + q.z }),
+              wantY = clamp(l + EPS + hNext - b.y, dy - 0.045, Math.max(0, dh) + 0.045);
+            m = { x: q.x, y: wantY, z: q.z };
+            grounded = true;
           }
         }
       }

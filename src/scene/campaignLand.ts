@@ -7,6 +7,7 @@ import type {VillageLamp} from './villageGust';
 import {WIND_SIGN} from '../islands/world-data/wind-sign';
 import {WIND_REST} from '../islands/world-data/wind-rest.ts';
 import {lookoutRail} from './lookoutRail';
+import {purpleTerraceBench,purpleTerraceRail} from './purpleTerraceRail';
 import {paperDaybook,duskInlay,meadowLeaves,emberLeaves} from './daylight-palette';
 import {chimeRack} from './puzzleChimes';
 import {cliffCourse} from './cliffCourse';
@@ -46,7 +47,7 @@ function makePier(b:Paper,a:IslandSpace){let r=a.routes.find(q=>q.kind==='pier')
 
 export function buildIsle(id:IslandId):IslandMesh{
  const a=ARCHIPELAGO[id],pal=paperDaybook(id).paper,rnd=rand(320+id.length*23),b=new Paper(),g=new Paper(),plants=new Paper(),w=new Paper(),foldStall=id==='purple-bell'?new Paper():undefined,flags:Flag[]=[],lights:LightSpot[]=[],mill:Vec[]=[],villageLamps:VillageLamp[]=[],mist:Vec[]=[],rings=COASTS[id] as Pt[][];
- flattenTop(b,id,rings,pal,rnd);makePier(b,a);if(id==='lighthouse-center')lookoutRail(b);const prop=(x:number,z:number)=>groundHeight(id,{x,z});
+ flattenTop(b,id,rings,pal,rnd);makePier(b,a);if(id==='lighthouse-center')lookoutRail(b);if(id==='purple-bell')purpleTerraceRail(b);const prop=(x:number,z:number)=>groundHeight(id,{x,z});
  for(let inx=0;inx<rings.length;inx++){
   let p=cleanLoop(rings[inx],.54,39+inx,.013);if(inx)p=p.reverse();const n=p.length;
   let normals=p.map((_,i)=>normal(p,i)),c=p.map(([x,z])=>prop(x,z)),t=[0,.05,.14,.21,.33,.45,.50,.72,1,1.48],offs=[0,.012,.041,-.014,.02,-.055,-.021,-.061,-.074,-.16];let rr=t.map((k,j)=>p.map(([x,z],i):Vec=>{let nr=normals[i],y=c[i]-(c[i]-OCEAN_Y)*k,sc=offs[j]+.025*(j>1?Math.sin(x*2.13+z*1.04+j*.25):0);return[x+nr[0]*sc,y,z+nr[1]*sc]}));
@@ -102,6 +103,7 @@ export function buildIsle(id:IslandId):IslandMesh{
    case'trade':canopy(b,g,x-.20,y,z-.59,.85,id==='red-maple'?'#af6755':id==='purple-bell'?'#907492':id==='moon-shell'?'#859593':'#b79d6f',foldStall??b);break;
    case'rest':{
     if(id==='moon-shell')makeFishingStone(b,x,y,z);
+    else if(id==='purple-bell')purpleTerraceBench(b,x,z);
     else if(id==='wind-lantern'){
      const q=WIND_REST,woodZ=z+q.benchZ;
      for(const side of [-1,1]){
