@@ -1,5 +1,6 @@
 import {dockBellPaper,type BellPaperDock} from './bell-parcel-paper.ts';
 import {reserveFrogPaper} from './frog-catch-paper.ts';
+import {BUBBLE_SAFE_GAP,resolvePageIndicator,resolveSpeakerBadge} from './npc-bubble-model.ts';
 import {useLayoutEffect,useRef,type PointerEvent} from 'react';
 import type {GameState} from '../game/contract';
 import {closeKeeperSpeech,keeperGlyphCount,keeperSpeech,requestKeeperPage,KEEPER_RECOVERY_TICKS} from '../game/npc-dialogue';
@@ -23,7 +24,7 @@ const overlap=(l:number,t:number,r:number,b:number,q:Box,pad:number)=>
 /** A clear overhead slot includes the paper pointer, not just the white
  * rectangle. Keep that pointer aligned to the speaker even when sliding. */
 function clearAbove(e:ScreenHead,{w,h}:Size,blocks:Box[]){
- const gap=11,pad=5,lo=Math.ceil(Math.max(gap,e.x-w+19)),hi=Math.floor(Math.min(e.w-w-gap,e.x-15));
+ const gap=BUBBLE_SAFE_GAP,pad=5,lo=Math.ceil(Math.max(gap,e.x-w+19)),hi=Math.floor(Math.min(e.w-w-gap,e.x-15));
  const top=gap,bottom=Math.floor(Math.min(e.h-h-gap,e.y-h-11));
  if(lo>hi||top>bottom)return null;
  const idealX=sat(Math.round(e.x-w*.38),lo,hi),idealY=sat(Math.round(e.y-h-12),top,bottom);
@@ -47,7 +48,7 @@ function clearAbove(e:ScreenHead,{w,h}:Size,blocks:Box[]){
 /** During the short exit, keep the last side and size. Move with the live
  * head, or skim the nearest safe edge without snapping across the screen. */
 function followExit(e:ScreenHead,old:Place,{w,h}:Size,blocks:Box[],pad:number):Place|null{
- const {below,fit}=old,gap=11,slip=14;
+ const {below,fit}=old,gap=BUBBLE_SAFE_GAP,slip=14;
  const wx=old.x+e.x-old.headX+(old.rx??0),wy=old.y+e.y-old.headY+(old.ry??0);
  const loX=Math.ceil(Math.max(gap,e.x-w+19)),hiX=Math.floor(Math.min(e.w-w-gap,e.x-15));
  const loY=below?Math.max(gap,Math.ceil(e.y+6)):gap;
@@ -142,7 +143,7 @@ export function NpcBubble({s,interact,input,onInk}:{s:GameState;interact:()=>voi
    const bs=print.map(read);return [{l:Math.min(...bs.map(b=>b.l)),r:Math.max(...bs.map(b=>b.r)),
     t:Math.min(...bs.map(b=>b.t)),b:Math.max(...bs.map(b=>b.b))},read(tail)];
   };
-  const hide=()=>{stopCue();el.hidden=true;presses.current.clear();id=-1;pg=-1;glyphs=-1;fadingAt=-1;layout='';speaker=pose=null;bellDock=bellSpace=null;};
+  const hide=()=>{stopCue();el.hidden=true;el.dataset.indicator='hidden';presses.current.clear();id=-1;pg=-1;glyphs=-1;fadingAt=-1;layout='';speaker=pose=null;bellDock=bellSpace=null;};
   const fade=()=>{if(el.hidden)return;if(s.paused||s.hero.hp<=0||!s.playing||s.journey?.region!=='land'){hide();return;}
    if(fadingAt<0){fadingAt=s.tick;el.dataset.phase='leaving';exit.disabled=advance.disabled=true;}
    if(s.tick-fadingAt>=KEEPER_RECOVERY_TICKS)hide();
@@ -175,15 +176,28 @@ export function NpcBubble({s,interact,input,onInk}:{s:GameState;interact:()=>voi
    }else{
     const fresh=id!==l.id;newPage=fresh||pg!==l.page;
     mark.hidden=true;exit.disabled=advance.disabled=false;
-    if(fresh){bellDock=bellSpace=null;id=l.id;speaker={anchor:e.anchor,epoch:e.epoch};name.textContent=l.name;el.dataset.phase='present';el.hidden=false;el.style.setProperty('--speaker-ink',l.tint);el.dataset.mark=l.mark;el.dataset.speaker=l.asset;el.dataset.line=String(l.id);fadingAt=-1;}
+    if(fresh){
+     const badge=resolveSpeakerBadge(l.asset,l.mark);
+     bellDock=bellSpace=null;id=l.id;speaker={anchor:e.anchor,epoch:e.epoch};
+     name.textContent=l.name;el.dataset.phase='present';el.hidden=false;
+     el.style.setProperty('--speaker-ink',l.tint);
+     el.style.setProperty('--badge-bg',badge.bg);
+     el.style.setProperty('--badge-ink',badge.ink);
+     el.style.setProperty('--badge-border',badge.border);
+     el.style.setProperty('--badge-shadow',badge.shadow);
+     el.style.setProperty('--badge-tilt',`${badge.tiltDeg}deg`);
+     el.dataset.mark=l.mark;el.dataset.speaker=l.asset;el.dataset.line=String(l.id);fadingAt=-1;
+    }
     if(newPage){pg=l.page;glyphs=-1;ann.textContent=l.pages[pg].text;el.dataset.page=String(pg+1);el.toggleAttribute('data-next-page',pg+1<l.pages.length);
      count.textContent=l.pages.length>1?(pg+1)+' / '+l.pages.length:'';}
     const visible=keeperGlyphCount(l,s.tick);
     if(visible!==glyphs){
      glyphs=visible;const chars=l.pages[pg].glyphs;line.textContent=chars.slice(0,visible).join('');rest.textContent=chars.slice(visible).join('');
-     const next=visible<chars.length?'读完':pg<l.pages.length-1?'下一句':'收起';
+     const indicator=resolvePageIndicator(visible,chars.length,pg,l.pages.length);
+     const next=indicator==='hidden'?'读完':indicator==='next'?'下一句':'收起';
      if(verb.textContent!==next){verb.textContent=next;advance.setAttribute('aria-label',next==='收起'?'合上对话':next==='读完'?'显示本页全文':'下一句');}
-     el.dataset.inkComplete=String(visible===chars.length);
+     el.dataset.inkComplete=String(indicator!=='hidden');
+     el.dataset.indicator=indicator;
      onInk?.(s,l,visible);
     }
    }
@@ -247,7 +261,7 @@ export function NpcBubble({s,interact,input,onInk}:{s:GameState;interact:()=>voi
    const overhead=touch?clearAbove(e,full,avoid):null;
    const reduced=touch&&!overhead&&compact?clearAbove(e,compact,avoid):null;
    const fit=!!reduced,{w,h}=fit?compact!:full;
-   const gap=11,right=e.w-w-gap,bottom=e.h-h-gap,clearance=touch?5:2;
+   const gap=BUBBLE_SAFE_GAP,right=e.w-w-gap,bottom=e.h-h-gap,clearance=touch?5:2;
    const ideal=(below:boolean)=>below?Math.max(e.y+15,work?work.b+24:-Infinity):Math.min(e.y-h-12,work?work.t-h-15:Infinity);
    let best:{cost:number;cover:number;x:number;y:number;below:boolean}=overhead??reduced??{cost:Infinity,cover:Infinity,x:0,y:0,below:false};
    const tryPlace=(left:number,top:number,below:boolean,offset:number)=>{
@@ -286,7 +300,7 @@ export function NpcBubble({s,interact,input,onInk}:{s:GameState;interact:()=>voi
  const onTalk=()=>{if(ready.current&&!ready.current.hidden&&!ready.current.disabled&&s.context?.id==='trade')interact();};
  return <>
   <button ref={ready} hidden type="button" className="ri-npc-ready" aria-label="岛民可交谈" {...tap(onTalk)}><span aria-hidden="true">!</span>{input!=="touch"&&<kbd aria-hidden="true">{input==="pad"?padcap("interact"):keycap("interact")}</kbd>}</button>
-  <aside ref={ref} hidden className="ri-npc-talk" aria-label="岛民对话">
+  <aside ref={ref} hidden className="ri-npc-talk ri-npc-cloud" aria-label="岛民对话" data-indicator="hidden">
    <div className="ri-npc-card" onPointerDown={paperDown} onPointerMove={paperMove} onPointerUp={paperUp}
     onPointerCancel={paperCancel} onLostPointerCapture={paperCancel}><span className="ri-npc-label">
     <svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.55" strokeLinecap="round" strokeLinejoin="round">
@@ -301,7 +315,18 @@ export function NpcBubble({s,interact,input,onInk}:{s:GameState;interact:()=>voi
      <button ref={close} type="button" className="ri-npc-exit" title="收起对话" aria-label="收起岛民对话" onClick={e=>{if(e.detail===0)closeKeeperSpeech(s);}}>×</button>
      <button ref={turn} type="button" className="ri-npc-turn" aria-label="显示本页全文" onClick={e=>{if(e.detail===0)pageOnce();}}>
      <span className="ri-npc-turn-label">读完</span>
-     <svg className="ri-npc-page-pip" aria-hidden="true" focusable="false" viewBox="0 0 16 16" width="14" height="14"><path d="M3.35 4.9h9.3c.85 0 1.22.76.72 1.43l-4.6 6c-.38.49-1.16.49-1.54 0l-4.6-6c-.5-.67-.13-1.43.72-1.43Z" fill="currentColor"/></svg>
+     <svg className="ri-npc-page-pip" aria-hidden="true" focusable="false" viewBox="0 0 20 18" width="16" height="15">
+      <g className="ri-pip-next">
+       <circle cx="5.2" cy="4.2" r="1.45" fill="currentColor" opacity="0.88"/>
+       <circle cx="10" cy="2.9" r="1.6" fill="currentColor" opacity="0.88"/>
+       <circle cx="14.8" cy="4.2" r="1.45" fill="currentColor" opacity="0.88"/>
+       <path d="M4.6 7.4h10.8c.98 0 1.44.92.84 1.69l-5.4 6.86c-.44.56-1.24.56-1.68 0L3.76 9.09c-.6-.77-.14-1.69.84-1.69Z" fill="currentColor"/>
+      </g>
+      <g className="ri-pip-done">
+       <rect x="3" y="2.5" width="14" height="13" rx="6.5" fill="currentColor" opacity="0.16"/>
+       <path d="M6.3 9.2 8.9 11.8 14 6.5" fill="none" stroke="currentColor" strokeWidth="2.15" strokeLinecap="round" strokeLinejoin="round"/>
+      </g>
+     </svg>
     </button></footer>
    </div><i className="ri-npc-tail" aria-hidden="true"/>
   </aside>
