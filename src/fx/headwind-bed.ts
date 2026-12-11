@@ -49,7 +49,10 @@ type Bed = {
   source:AudioBufferSourceNode; gain:GainNode; out:AudioNode; epoch:number;
   since:number; from:number; to:number; end:number;
 };
-const level = (b:Bed, now:number) => b.to+(b.from-b.to)*Math.exp(-Math.max(0,now-b.since)/CHASE);
+const level = (b:Bed, now:number) => {
+  const raw = b.to+(b.from-b.to)*Math.exp(-Math.max(0,now-b.since)/CHASE);
+  return Number.isFinite(raw) ? Math.max(0, Math.min(WIND_CEILING, raw)) : 0;
+};
 
 /** One owned source, including during its short de-click release. No Howl queue, timers,
  * decoded downloads or per-frame DSP: the native audio clock carries both ramps and the loop. */
@@ -66,7 +69,7 @@ export function createHeadwindBed(report:(reason:unknown)=>void) {
   function silence(hard=false) {
     const b=bed; if (!b) return;
     const ctx=b.out.context, now=ctx.currentTime;
-    if (hard || ctx.state!=='running' || (b.end>0 && now>=b.end)) {
+    if (hard || ctx.state!=='running' || !Number.isFinite(now) || (b.end>0 && now>=b.end)) {
       try { b.source.stop(); } catch { /* already ended */ }
       drop(b); return;
     }
@@ -91,6 +94,7 @@ export function createHeadwindBed(report:(reason:unknown)=>void) {
     if (!bed && target<MIN_START) return;
     try {
       const now=ctx.currentTime;
+      if (!Number.isFinite(now)) { silence(true); return; }
       if (!bed) {
         if (!buffer || owner!==ctx) {
           buffer=ctx.createBuffer(1,WIND_FRAMES,WIND_RATE);
@@ -107,9 +111,10 @@ export function createHeadwindBed(report:(reason:unknown)=>void) {
       const b=bed;
       // The held target is native/exponential; another setTarget starts from its current
       // instantaneous value. Skip inaudible changes and all writes at a stationary point.
-      if (Math.abs(target-b.to)>.00012 || (target===WIND_CEILING && b.to!==target)) {
-        b.from=level(b,now); b.since=now; b.to=target;
-        b.gain.gain.setTargetAtTime(target,now,CHASE);
+      const clampedTarget = Math.max(0, Math.min(WIND_CEILING, target));
+      if (Math.abs(clampedTarget-b.to)>.00012 || (clampedTarget===WIND_CEILING && b.to!==clampedTarget)) {
+        b.from=level(b,now); b.since=now; b.to=clampedTarget;
+        b.gain.gain.setTargetAtTime(clampedTarget,now,CHASE);
       }
     } catch (err) { failed=ctx; silence(true); report(err); }
   }

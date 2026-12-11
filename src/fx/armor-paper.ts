@@ -115,6 +115,7 @@ export function createArmorPaper(){
   if(!skin)return false;
   const part=partOf(a),mount=surface(skin,part,e);
   if(!mount)return false;
+  if(used.size>=32){const oldest=used.values().next().value;if(oldest!==undefined)used.delete(oldest);}
   used.add(key);
   const f=new Vector3(e.nx,0,e.nz).normalize(),side=new Vector3(f.z,0,-f.x);
   if(mount.n.dot(f)<-.01)mount.n.negate();

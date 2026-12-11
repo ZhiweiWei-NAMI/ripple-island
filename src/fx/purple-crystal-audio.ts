@@ -37,7 +37,10 @@ export function purpleCrystalClaim(rate:number){
 
 type Sound={source:AudioBufferSourceNode;gain:GainNode;out:AudioNode;epoch:number;since:number;from:number;to:number;end:number};
 const RAMP=.055,CHASE=.080;
-const current=(b:Sound,now:number)=>b.to+(b.from-b.to)*Math.exp(-Math.max(0,now-b.since)/CHASE);
+const current=(b:Sound,now:number)=>{
+ const raw=b.to+(b.from-b.to)*Math.exp(-Math.max(0,now-b.since)/CHASE);
+ return Number.isFinite(raw)?Math.max(0,Math.min(PURPLE_HUM_MAX,raw)):0;
+};
 /** One short, native WebAudio loop. Created only on the running, gesture-owned master graph. */
 export function createPurpleCrystalHum(report:(err:unknown)=>void){
  let b:Sound|null=null,cache:AudioBuffer|null=null,owner:BaseAudioContext|null=null,failed:BaseAudioContext|null=null,dead=false;
@@ -48,7 +51,7 @@ export function createPurpleCrystalHum(report:(err:unknown)=>void){
  function changed(){if(b&&b.out.context.state!=='running')silence(true);}
  function silence(hard=false){
    if(!b)return;const v=b,ctx=v.out.context,now=ctx.currentTime;
-   if(hard||ctx.state!=='running'){
+   if(hard||ctx.state!=='running'||!Number.isFinite(now)){
      if(!v.end){stops++;lastStopTick=tick;}
      try{v.source.stop();}catch{/* Already detached by the audio device. */}
      drop(v);return;
@@ -64,13 +67,15 @@ export function createPurpleCrystalHum(report:(err:unknown)=>void){
    if(ctx===failed)return;
    try{
      const now=ctx.currentTime;
+     if(!Number.isFinite(now)){silence(true);return;}
      if(!b){
        if(!cache||owner!==ctx){cache=ctx.createBuffer(1,PURPLE_HUM_FRAMES,PURPLE_HUM_RATE);fillPurpleCrystalHum(cache.getChannelData(0));owner=ctx;}
        const source=ctx.createBufferSource(),gain=ctx.createGain();const v={source,gain,out,epoch:s.epoch,since:now,from:0,to:0,end:0};b=v;
        source.buffer=cache;source.loop=true;gain.gain.setValueAtTime(0,now);source.connect(gain);gain.connect(out);
        source.onended=()=>{if(b===v)drop(v);};ctx.addEventListener('statechange',changed);source.start();starts++;lastStartTick=tick;
      }
-     if(Math.abs(target-b.to)>.0003){b.from=current(b,now);b.to=target;b.since=now;b.gain.gain.setTargetAtTime(target,now,CHASE);}
+     const clampedTarget=Math.max(0,Math.min(PURPLE_HUM_MAX,target));
+     if(Math.abs(clampedTarget-b.to)>.0003){b.from=current(b,now);b.to=clampedTarget;b.since=now;b.gain.gain.setTargetAtTime(clampedTarget,now,CHASE);}
    }catch(err){failed=ctx;silence(true);report(err);}
  }
  const destroy=()=>{dead=true;silence(true);cache=null;owner=null;failed=null;};

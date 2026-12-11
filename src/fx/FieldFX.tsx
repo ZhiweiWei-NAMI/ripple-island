@@ -199,13 +199,14 @@ function contact(batch:Batch,m:Mark,now:number){const age=now-m.t;if(age<0||age>
  const glideSamples:T.Vector3[]=[],glideRails:T.Vector3[][]=[[],[]],hem:(T.Object3D|null)[]=[null,null];
  const glideSlots=Array.from({length:3},()=>Array.from({length:6},()=>new T.Vector3())),glideWrite=[0,0,0];
  let trailWrite=0,wakeWrite=0,nextGlide=-1,nextFlake=-1,glideSequence=0;
- const marks:Mark[]=[],freeMarks=Array.from({length:23},():Mark=>({e:null,t:0}));
- function retire(m:Mark){m.e=null;m.robe=undefined;freeMarks.push(m);}
+ const marks:Mark[]=[],freeMarks=Array.from({length:24},():Mark=>({e:null,t:0}));
+ function retire(m:Mark){m.e=null;m.robe=undefined;if(freeMarks.length<24)freeMarks.push(m);}
  function addMark(e:Feedback,cap:number,robe?:RobeWitness){
   // This receipt is finalized in the simulation step before making the frame
   // available to the view; holding it doesn't edit or extend the game queue.
-  const m=freeMarks.pop()!;m.e=e;m.t=e.tick;m.robe=robe;
-  marks.push(m);if(marks.length>cap)retire(marks.shift()!);
+  while(marks.length>=cap&&marks.length)retire(marks.shift()!);
+  const m=freeMarks.pop()??{e:null,t:0};m.e=e;m.t=e.tick;m.robe=robe;
+  marks.push(m);
  }
  function pruneMarks(t:number){
   let keep=0;
