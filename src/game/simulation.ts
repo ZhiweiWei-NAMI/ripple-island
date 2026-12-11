@@ -1192,6 +1192,8 @@ export class MossGame implements Runtime {
         }
       }
     } else if (h.phase === "dodge") {
+      this.hxz.x = 0;
+      this.hxz.z = 0;
       const v = fr.rollInPlace ? 0 : 8.4 - (h.phaseT / RULE.dodge) * 3.3;
       dx = this.dashV.x * v;
       dz = this.dashV.z * v;
