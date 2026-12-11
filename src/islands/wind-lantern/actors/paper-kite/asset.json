@@ -1,0 +1,373 @@
+{
+  "schema": "ripple.webgl-actor-asset.v1",
+  "id": "paper-kite",
+  "assetCode": "A010",
+  "displayName": "顺风纸鸢",
+  "island": "wind-lantern",
+  "category": "mob",
+  "coordinateSystem": {
+    "up": "+Y",
+    "forward": "+Z",
+    "right": "+X",
+    "groundY": 0,
+    "unit": "meter"
+  },
+  "palette": {
+    "paperWhiteEdge": "#FAF6EE",
+    "faceCreamPaper": "#F5E6C5",
+    "faceCreamShade": "#EFE0BC",
+    "eyePurpleInk": "#53425E",
+    "wingTealBand": "#4D8983",
+    "wingTealShade": "#417772",
+    "borderHoneyGold": "#E6B257",
+    "borderOchreWarm": "#D9A148",
+    "bambooSparFace": "#DDA758",
+    "bambooSparBack": "#C28C46",
+    "knotBrickRed": "#C85A48",
+    "knotBrickShade": "#B14A3A",
+    "ribbonRedUpper": "#CE604D",
+    "ribbonRedLower": "#B74E3D",
+    "backKraftLight": "#C49A5C",
+    "backKraftLayer": "#AD8347",
+    "bridleCordDark": "#6E4B3E",
+    "groundShadowSolid": "#4B3E4D",
+    "telegraphRim": "#FF8826",
+    "hitFlashTint": "#FFFDF7"
+  },
+  "proportions": {
+    "hoverCenterY": 0.5,
+    "restTiltRad": 0.39,
+    "noseTipX": -0.355,
+    "crossOffsetX": -0.02,
+    "tailTipX": 0.45,
+    "verticalHalfSpan": 0.255,
+    "wingCamberDepth": 0.026,
+    "paperThickness": 0.011,
+    "sparWidth": 0.03,
+    "sparThickness": 0.015,
+    "centerKnotSize": 0.066,
+    "centerKnotThickness": 0.026,
+    "eyeRadiusX": 0.019,
+    "eyeRadiusY": 0.031,
+    "eyeLeftOffsetX": -0.078,
+    "eyeRightOffsetX": 0.086,
+    "eyeOffsetY": 0.064,
+    "tailCollarRadius": 0.037,
+    "tailCollarLength": 0.068,
+    "ribbonLength": 0.61,
+    "ribbonWidth": 0.094,
+    "ribbonThickness": 0.0085,
+    "ribbonForkDepth": 0.074,
+    "groundShadowY": 0.003,
+    "groundShadowRadiusX": 0.275,
+    "groundShadowRadiusZ": 0.165
+  },
+  "bones": [
+    {
+      "name": "root_ground",
+      "parent": null,
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "shadow_ground",
+      "parent": "root_ground",
+      "position": [
+        0.0,
+        0.003,
+        0.0
+      ]
+    },
+    {
+      "name": "hover_pivot",
+      "parent": "root_ground",
+      "position": [
+        0.0,
+        0.5,
+        0.0
+      ]
+    },
+    {
+      "name": "kite_spine",
+      "parent": "hover_pivot",
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "nose_flex",
+      "parent": "kite_spine",
+      "position": [
+        -0.23,
+        0.0,
+        -0.006
+      ]
+    },
+    {
+      "name": "wing_upper",
+      "parent": "kite_spine",
+      "position": [
+        -0.02,
+        0.012,
+        0.0
+      ]
+    },
+    {
+      "name": "wing_lower",
+      "parent": "kite_spine",
+      "position": [
+        -0.02,
+        -0.012,
+        0.0
+      ]
+    },
+    {
+      "name": "tail_knot",
+      "parent": "kite_spine",
+      "position": [
+        0.45,
+        0.0,
+        -0.014
+      ]
+    },
+    {
+      "name": "tail_upper_1",
+      "parent": "tail_knot",
+      "position": [
+        0.036,
+        -0.0241,
+        0.0009
+      ]
+    },
+    {
+      "name": "tail_upper_2",
+      "parent": "tail_upper_1",
+      "position": [
+        0.036,
+        -0.1962,
+        -0.0568
+      ]
+    },
+    {
+      "name": "tail_upper_3",
+      "parent": "tail_upper_2",
+      "position": [
+        0.146,
+        -0.136,
+        -0.04
+      ]
+    },
+    {
+      "name": "tail_lower_1",
+      "parent": "tail_knot",
+      "position": [
+        0.036,
+        -0.0184,
+        -0.0184
+      ]
+    },
+    {
+      "name": "tail_lower_2",
+      "parent": "tail_lower_1",
+      "position": [
+        0.016,
+        -0.191,
+        -0.1088
+      ]
+    },
+    {
+      "name": "tail_lower_3",
+      "parent": "tail_lower_2",
+      "position": [
+        0.132,
+        -0.076,
+        -0.068
+      ]
+    }
+  ],
+  "sockets": {
+    "ground": {
+      "bone": "root_ground",
+      "offset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "purpose": "稳定的世界地面脚底原点（用于碰撞导航与绘制排序）"
+    },
+    "shadowCenter": {
+      "bone": "shadow_ground",
+      "offset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "purpose": "y = 0.003m 正下方固定实色深紫灰投影盘中心锚点"
+    },
+    "noseTip": {
+      "bone": "nose_flex",
+      "offset": [
+        -0.134,
+        0.0,
+        -0.008
+      ],
+      "purpose": "水平长竹骨左前鼻尖青绿折纸顶点与迎风掠袭前锋挂点"
+    },
+    "chestHit": {
+      "bone": "kite_spine",
+      "offset": [
+        -0.02,
+        0.0,
+        0.026
+      ],
+      "purpose": "正面十字竹骨中心方形红纸绑结受击闪白与命中反馈挂点"
+    },
+    "centerMass": {
+      "bone": "hover_pivot",
+      "offset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "purpose": "低悬身体质心与战斗锁定参考中心（约 y = 0.50m）"
+    },
+    "wingTipUpper": {
+      "bone": "wing_upper",
+      "offset": [
+        0.0,
+        0.243,
+        -0.026
+      ],
+      "purpose": "竖向短竹骨上顶角（两眼上方干净尖端）风流参考挂点"
+    },
+    "wingTipLower": {
+      "bone": "wing_lower",
+      "offset": [
+        0.0,
+        -0.243,
+        -0.026
+      ],
+      "purpose": "竖向短竹骨下底角（红方结下方干净尖端）风流参考挂点"
+    },
+    "tailKnot": {
+      "bone": "tail_knot",
+      "offset": [
+        0.022,
+        -0.006,
+        0.0
+      ],
+      "purpose": "水平长竹骨右侧尾端双圈砖红折纸尾箍结中心挂点"
+    },
+    "tailTipUpper": {
+      "bone": "tail_upper_3",
+      "offset": [
+        0.168,
+        -0.016,
+        0.002
+      ],
+      "purpose": "上层（前景支）砖红燕尾剪纸长飘带分叉末端挂点"
+    },
+    "tailTipLower": {
+      "bone": "tail_lower_3",
+      "offset": [
+        0.146,
+        -0.0035,
+        -0.0231
+      ],
+      "purpose": "下层（后景支）砖红燕尾剪纸长飘带分叉末端挂点"
+    }
+  },
+  "clips": {
+    "idle": {
+      "durationSec": 1.4,
+      "loop": true,
+      "hoverBobAmp": 0.026,
+      "pitchSwayRad": 0.042,
+      "rollSwayRad": 0.036,
+      "wingBreathRad": 0.068,
+      "ribbonWaveRad": 0.095,
+      "ribbonPhaseOffsetRad": 1.18
+    },
+    "move": {
+      "durationSec": 0.72,
+      "loop": true,
+      "hoverBobAmp": 0.022,
+      "forwardLeanRad": 0.055,
+      "pitchPulseRad": 0.048,
+      "rollGlideRad": 0.045,
+      "wingBillowRad": 0.11,
+      "ribbonStreamLiftRad": 0.24,
+      "ribbonWaveRad": 0.13,
+      "suggestedForwardSpeedMps": 2.35
+    },
+    "turn": {
+      "durationSec": 0.52,
+      "loop": false,
+      "liftArcY": 0.036,
+      "bankRollRad": 0.18,
+      "leadYawRad": 0.16,
+      "wingAsymFlexRad": 0.13,
+      "ribbonWhipYawRad": 0.24
+    },
+    "charge": {
+      "durationSec": 0.66,
+      "loop": false,
+      "rearLiftY": 0.058,
+      "drawBackX": 0.045,
+      "rearBackPitchRad": 0.14,
+      "wingBowBackRad": 0.21,
+      "noseArchBackRad": 0.045,
+      "ribbonCoilLiftRad": 0.28,
+      "tremorHz": 26.0,
+      "tremorAmp": 0.006
+    },
+    "attack": {
+      "durationSec": 0.58,
+      "loop": false,
+      "windupEnd": 0.18,
+      "swoopApexEnd": 0.64,
+      "swoopDropY": -0.105,
+      "localLungeX": -0.085,
+      "swoopDiveRollRad": 0.14,
+      "wingSweepBackRad": 0.2,
+      "noseKnifeFlexRad": -0.05,
+      "ribbonBannerLiftRad": 0.44,
+      "suggestedSwoopMeters": 1.65
+    },
+    "hit": {
+      "durationSec": 0.46,
+      "loop": false,
+      "joltLiftY": 0.048,
+      "recoilBackZ": -0.038,
+      "recoilPitchRad": 0.22,
+      "turbulentRollRad": 0.16,
+      "turbulentYawRad": 0.2,
+      "wingFlutterAsymRad": 0.19,
+      "ribbonLashRad": 0.16
+    },
+    "recover": {
+      "durationSec": 0.62,
+      "loop": false,
+      "dampingHz": 4.8,
+      "dampingDecay": 4.5,
+      "initialPitchAmpRad": 0.13,
+      "initialRollAmpRad": 0.11,
+      "wingCatchFlapRad": 0.13
+    },
+    "defeat": {
+      "durationSec": 0.78,
+      "loop": false,
+      "settleTargetY": 0.092,
+      "finalFlatTiltRad": 1.4,
+      "sideslipRollAmpRad": 0.12,
+      "restingTiltRollRad": 0.025,
+      "wingRelaxDroopRad": -0.06,
+      "shadowRestScale": 1.12
+    }
+  }
+}
