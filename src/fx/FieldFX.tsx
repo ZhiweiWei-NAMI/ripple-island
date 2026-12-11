@@ -4,7 +4,7 @@ import {drawWindShieldSparks,windShieldReceipt,windShieldRebound} from '../game/
 import {createThermalPaper} from './thermal-paper';
 import {createWindInk} from './wind-ink';
 import {chargeLanternSwirl,lanternSlamCue,lanternSwirlGLSL} from './lantern-gust-ink';
-import {createLanternGustTrails} from './lantern-gust-trail';
+import {createLanternGustTrails,prewarmWindCombatPalette} from './lantern-gust-trail';
 import {createTideInk,isTideParry,tideReflect} from './tide-ink';
 import {heldBreak,breakFlashAge} from './break-charge';
 import {createBreakInk} from './break-ink';
@@ -134,7 +134,7 @@ const shardHues:Record<ScatterKind,readonly string[]>={
 function createSystem(deviceLow:boolean){
  let low=deviceLow;
  const {beam,stroke}=makeInkLines(),{pluckedCut,heldGuardLip,splitMaterial,glideWake,liveShot,crabContactInk,touchedWick}=createSkillInk(stroke);
- const thermalPaper=createThermalPaper(),lanternTrails=createLanternGustTrails();
+ prewarmWindCombatPalette(rgb);const thermalPaper=createThermalPaper(),lanternTrails=createLanternGustTrails();
  const points=makeInkPoints(40),{set:V,copy}=points, groundNormal=new T.Vector3(0,1,0);
  const axes={X:new T.Vector3(),Y:new T.Vector3(),N:new T.Vector3()};
  const ribbonView:Trail[]=[];
@@ -265,7 +265,7 @@ function contact(batch:Batch,m:Mark,now:number){const age=now-m.t;if(age<0||age>
     points.rewind();const o=mark.getWorldPosition(V()),d=V(Math.sin(cue.yaw),0,Math.cos(cue.yaw)),t=V(Math.cos(cue.yaw),0,-Math.sin(cue.yaw));const f=.39+.38*sm(cue.progress);
     for(const sg of signs){const a=copy(o).addScaledVector(t,sg*.092),u=copy(o).addScaledVector(t,sg*.130).addScaledVector(d,-.12);a.y+=.045;u.y+=.113;beam(ink,a,u,.023,'#c88b52',f,axes.N);}}
  function update(runtime:Runtime,scene:T.Scene,camera:T.Camera){const s=runtime.state,t=s.tick;low=deviceLow||runtime.quality==='low';bits.setLow(low);
-  if(epoch!==s.epoch||t<lastTick){epoch=s.epoch;lastTick=-1;lastId=-1;while(marks.length)retire(marks.pop()!);hist.length=ribbonView.length=0;prevAction=-1;bits.clear();wind.reset();breaking.reset();embers.reset();armorPaper.reset();ht=tp=wick=null;wake.length=0;bitRake=-99;glideSamples.length=glideRails[0].length=glideRails[1].length=0;hem[0]=hem[1]=null;glideSequence=trailWrite=wakeWrite=0;glideWrite[0]=glideWrite[1]=glideWrite[2]=0;nextGlide=nextFlake=-1;heldCatch=null;heldAction=-1;palms[0]=palms[1]=null}
+  if(epoch!==s.epoch||t<lastTick){epoch=s.epoch;lastTick=-1;lastId=-1;while(marks.length)retire(marks.pop()!);hist.length=ribbonView.length=0;prevAction=-1;bits.clear();wind.reset();breaking.reset();embers.reset();armorPaper.reset();lanternTrails.reset();ht=tp=wick=null;wake.length=0;bitRake=-99;glideSamples.length=glideRails[0].length=glideRails[1].length=0;hem[0]=hem[1]=null;glideSequence=trailWrite=wakeWrite=0;glideWrite[0]=glideWrite[1]=glideWrite[2]=0;nextGlide=nextFlake=-1;heldCatch=null;heldAction=-1;palms[0]=palms[1]=null}
   group.visible=s.playing;if(!s.playing)return;armorPaper.prepare(scene,s);const newTick=t!==lastTick;
   if(newTick){for(const e of s.events){if(e.epoch!==epoch||e.id<=lastId)continue;lastId=e.id;if(e.kind==='wind-release'){wind.begin(e);continue;}const age=t-e.tick;if(age>(e.fieldCutDamage?35:27)||age<0)continue;if(e.kind==='heavy-impact'){breaking.begin(e);continue;}
     if(e.kind==='ember-mark'){embers.mark(e);continue;}
@@ -409,17 +409,17 @@ function contact(batch:Batch,m:Mark,now:number){const age=now-m.t;if(age<0||age>
   // forecasts remain in their own material, with no opaque added fill.
   breaking.impact(ink,t,low,!!calm?.matches,floorProbe&&breakFloor,'rim');
   if(bell?.phase==='wave')for(const lane of bell.sonic??[])if(lane.alive){
-    points.rewind();
-    const dx=Math.sin(lane.yaw),dz=Math.cos(lane.yaw);
-    const apex=V(lane.x+.061*dx,.32,lane.z+.061*dz),at=V(lane.x,.32,lane.z);
-    for(const side of signs){
-      const elbow=V(at.x+side*.105*dz,.32,at.z-side*.105*dx);
-      const tail=V(at.x+side*.17*dz-.12*dx,.32,at.z-side*.17*dx-.12*dz);
-      beam(ink,tail,elbow,.055,'#4d2d66',.96,groundNormal);
-      beam(ink,elbow,apex,.055,'#4d2d66',.96,groundNormal);
-      beam(ink,tail,elbow,.022,'#f2dcff',.94,groundNormal);
-      beam(ink,elbow,apex,.022,'#f2dcff',.94,groundNormal);
-    }
+   points.rewind();
+   const dx=Math.sin(lane.yaw),dz=Math.cos(lane.yaw);
+   const apex=V(lane.x+.061*dx,.32,lane.z+.061*dz),at=V(lane.x,.32,lane.z);
+   for(const side of signs){
+     const elbow=V(at.x+side*.105*dz,.32,at.z-side*.105*dx);
+     const tail=V(at.x+side*.17*dz-.12*dx,.32,at.z-side*.17*dx-.12*dz);
+     beam(ink,tail,elbow,.055,'#4d2d66',.96,groundNormal);
+     beam(ink,elbow,apex,.055,'#4d2d66',.96,groundNormal);
+     beam(ink,tail,elbow,.022,'#f2dcff',.94,groundNormal);
+     beam(ink,elbow,apex,.022,'#f2dcff',.94,groundNormal);
+   }
   }
   armorPaper.draw(ink,t,axes,low,!!calm?.matches);
   if(j?.skills.includes('ember')&&j.travel==='foot'&&p.hp>0)embers.seeds(ink,p,j.ember,t,axes,!!calm?.matches,j.island==='red-maple');
@@ -485,6 +485,6 @@ function contact(batch:Batch,m:Mark,now:number){const age=now-m.t;if(age<0||age>
   }
   ribbon(ink,hist,t,low);if(wake.length>1){const n=axes.N;for(let k=1;k<wake.length;k++){const a=wake[k-1],b=wake[k];if(a.p.distanceTo(b.p)>.02){beam(ink,a.p,b.p,.035,'#a77841',.38*(k/wake.length),n);beam(ink,a.p,b.p,.015,'#f2c279',.79*(k/wake.length),n)}}}ink.end();lastTick=t;
  }
- return{group,update,dispose(){roller.dispose();bronze.dispose();floor.dispose();otherFloor.dispose();ink.dispose();bits.dispose();group.clear()}};
+ return{group,update,dispose(){lanternTrails.reset();roller.dispose();bronze.dispose();floor.dispose();otherFloor.dispose();ink.dispose();bits.dispose();group.clear()}};
 }
 export function FieldFX({runtime}:SceneProps){const {gl,scene,camera}=useThree();const low=useMemo(()=>{const coarse=typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches;return coarse||gl.capabilities.maxTextures<12||gl.domElement.clientWidth<700},[gl]);const system=useMemo(()=>createSystem(low),[low]);const afterimage=useMemo(createCrabReturnAfterimage,[]);useFrame(()=>{system.update(runtime,scene,camera);afterimage.draw(runtime.state,camera,gl.domElement)},0);useEffect(()=>()=>{afterimage.dispose();system.dispose()},[afterimage,system]);return <primitive object={system.group} dispose={null}/>}
