@@ -226,11 +226,11 @@ function contact(batch:Batch,m:Mark,now:number){const age=now-m.t;if(age<0||age>
  let random=1;
  const r=()=>{random^=random<<13;random^=random>>>17;random^=random<<5;return(random>>>0)/4294967296;};
  function scatter(e:Feedback,count:number,paper:ScatterKind){
-  random=((e.id+17)*1640531513|0)||1;const height=Math.max(.03,e.y),pal=e.targetId==='purple-fold-wall'&&paper==='ground'?['#9c968e','#b3ada4','#c8bfb2']:shardHues[paper];
+  const foldDust=e.targetId==='purple-fold-wall'&&paper==='ground';random=((e.id+17)*1640531513|0)||1;const height=Math.max(.03,e.y),pal=foldDust?['#efe6d5','#d9d0c1','#bdb5a8','#9c968e']:shardHues[paper];
   const inside=e.source==='hero'&&e.target==='boss'&&(e.kind==='hit'||e.kind==='interrupt');const base=Math.atan2(e.nx,e.nz)+((paper==='shell'||inside)?Math.PI:0);
   const shift=paper==='glide'?Math.abs(e.variant)%pal.length:0;
   for(let i=0;i<count;i++){
-   const a=base+(r()-.5)*(paper==='ground'?5.5:paper==='fold'?2.45:1.58),v=paper==='cut'?.25+.34*r():paper==='glide'?.36+.54*r():.48+1.15*r();
+   const a=base+(r()-.5)*(foldDust?1.92:paper==='ground'?5.5:paper==='fold'?2.45:1.58),v=paper==='cut'?.25+.34*r():paper==='glide'?.36+.54*r():.48+1.15*r();
    const size=paper==='cut'?.045+.04*r():paper==='fold'?.10+.085*r():paper==='shell'?.038+.044*r():paper==='ground'?.065+.08*r():.062+.064*r();
    const life=paper==='cut'?.155+.07*r():paper==='glide'?.90+.18*r():paper==='shell'?.21+.05*r():paper==='fold'?.55+.16*r():.42+.14*r();
    const vy=paper==='cut'?.06+.24*r():paper==='glide'?.25+.64*r():paper==='shell'?.33+.5*r():.75+1.35*r();
@@ -288,7 +288,7 @@ function contact(batch:Batch,m:Mark,now:number){const age=now-m.t;if(age<0||age>
       }continue;
     }
     if(windShieldReceipt(e)||bellSkirtReceipt(e)){addMark(e,18);continue;} // Only gold paper, not generic gray shell shards.
-    if(e.kind==='blade-cover'){if(coverNib(e)){addMark(e,22);if(e.targetId==='purple-fold-wall')scatter(e,low?2:3,'ground');}continue;}
+    if(e.kind==='blade-cover'){if(coverNib(e)){addMark(e,22);if(e.targetId==='purple-fold-wall')scatter(e,low?4:7,'ground');}continue;}
     if(e.kind==='cover-crash'&&e.source==='world'&&e.targetId==='moss-roller'){addMark(e,22);continue;}
     if((e.kind==='hurt'&&e.target==='hero')||(e.source==='hero'&&(e.kind==='parry'||e.kind==='tide-parry'||e.kind==='dodge')))heldCatch=null;
     if(e.kind==='block'&&e.source==='hero'&&e.target==='boss'){
