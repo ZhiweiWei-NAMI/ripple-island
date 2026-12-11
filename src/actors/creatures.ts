@@ -224,7 +224,7 @@ export const actorCatalog:Readonly<Record<string,ReturnType<typeof defineActor>>
  * This returns a static copy of native rest triangles; it never instantiates or hijacks another Pawn.
  * Its proportions/hinge transforms become those of the hero's wearable socket. Caller owns geometry. */
 export function nativeAccessory(look:string,parts:readonly string[]){
- const s=unpack(look),ids=new Set(s.b.map((n,i)=>parts.includes(n[0])?i:-1).filter(i>=0)),pos:number[]=[],cols:number[]=[],pal=s.p.map(h=>new T.Color('#'+h));
+ const s=unpack(look),ids=new Set(s.b.map((n,i)=>parts.includes(n[0])?i:-1).filter(i=>i>=0)),pos:number[]=[],cols:number[]=[],pal=s.p.map(h=>new T.Color('#'+h));
  for(const [a,b,c,m] of s.f){if(![a,b,c].every(i=>ids.has(s.v[i][3])))continue;const color=pal[m];for(const i of [a,b,c]){const v=s.v[i];pos.push(v[0]*.001,v[1]*.001,v[2]*.001);cols.push(color.r,color.g,color.b)}}
  if(!pos.length)throw Error('Empty original wearable section '+look+': '+parts);
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(cols,3));g.computeVertexNormals();g.computeBoundingBox();const B=g.boundingBox!,w=B.max.clone().sub(B.min),c=B.getCenter(new T.Vector3());g.translate(-c.x,-B.min.y,-c.z);g.scale(1/Math.max(.001,w.x),1/Math.max(.001,w.y),1/Math.max(.001,w.z));return g;

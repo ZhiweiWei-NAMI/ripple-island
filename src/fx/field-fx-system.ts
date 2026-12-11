@@ -111,7 +111,7 @@ function pieces(low:boolean){const cap=low?28:56,g=pieceGeo();const mat=new T.Me
  // that fixed-capacity buffer outside of the first real hit frame.
  mesh.setColorAt(0,rgb('#ffffff'));
  const colors=mesh.instanceColor!,uploadMatrices=writeInkRange(mesh.instanceMatrix),uploadColors=writeInkRange(colors);
- const obj=new T.Object3D(),particles=Array.from({length:cap},():Bit=>({live:false,t:0,life:0,x:0,y:0,z:0,vx:0,vy:0,vz:0,size:0,thin:false,roll:0,pitch:number=0,spin:0,color:'#ffffff'}));let cursor=0,limit=cap;
+ const obj=new T.Object3D(),particles=Array.from({length:cap},():Bit=>({live:false,t:0,life:0,x:0,y:0,z:0,vx:0,vy:0,vz:0,size:0,thin:false,roll:0,pitch:0,spin:0,color:'#ffffff'}));let cursor=0,limit=cap;
  function emit(t:number,life:number,x:number,y:number,z:number,vx:number,vy:number,vz:number,size:number,thin:boolean,roll:number,pitch:number,spin:number,color:string){
   const b=particles[cursor++%limit];b.t=t;b.life=life;b.x=x;b.y=y;b.z=z;b.vx=vx;b.vy=vy;b.vz=vz;b.size=size;b.thin=thin;b.roll=roll;b.pitch=pitch;b.spin=spin;b.color=color;b.live=true;
  }
