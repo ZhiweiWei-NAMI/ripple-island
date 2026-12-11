@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
 import { CampaignGame } from "../src/game/campaign.ts";
+import { BELL_SONIC } from "../src/game/bell.ts";
 import { FIELD, RULE, WORLD, type V2, type Feedback } from "../src/game/contract.ts";
 import { type Surface, floorLegal, readyPhysics } from "../src/game/physics.ts";
 import { button, goSite, input } from "./route-tools.ts";
@@ -110,18 +111,26 @@ for(const [title,press,impact] of [
 
 for(const profile of [
  {label:"first-cut west",book:gate,style:"flat",tellPart:"shell.hinge",wavePart:"shell.hinge"},
- {label:"third-cut north",book:thirdGate,style:"cleave",tellPart:"frame",wavePart:"chime.bracket"},
+ {label:"third-cut north",book:thirdGate,style:"cleave",tellPart:"frame",wavePart:"frame"},
 ]as const){
 for(const [title,legs,j,hp,step,phase,age] of [
  ["steel inside the clapper weak window on the last tell step",tell,261,132,267,"windup",54],
- ["steel reaches the surface inside the clapper weak window of the live wave",wave,292,137,299,"wave",31],
+ ["steel reaches the surface inside the clapper weak window of the live wave",wave,292,137,profile.style==="cleave"?298:299,"wave",profile.style==="cleave"?30:31],
 ] as const) test(profile.label+" "+title+": actual hull recoil does not move the published source, clapper or hit clock",()=>{
  const A=run(legs as number[][],j,step+12,profile.book),B=run(legs as number[][],0,step+12,profile.book);
  const e=hit(A[step]);assert.equal(e?.kind,"hit");assert.deepEqual(e?.health,{owner:"great-bell",before:147,after:hp});
  assert.equal(B[step].hp,147);assert.equal(A[step].m?.phase,phase);assert.equal(A[step].m?.age,age);
  assert.equal(e?.normalCut,profile.style);assert.equal(A[step].skin?.part,j===261?profile.tellPart:profile.wavePart);assert.ok(A[step].skin!.gap<.000002);
  assert.ok(e&&pair(e,A[step].m!.clapper)<=A[step].m!.weakRadius);
- if(j===292){assert.equal(hit(A[298]),undefined);assert.equal(A[298].hp,147);}
+ if(j===292){
+  assert.equal(hit(A[step-1]),undefined);assert.equal(A[step-1].hp,147);
+  assert.equal(hit(A[step+1]),undefined);
+  if(profile.style==="cleave"){
+   const wind=A[step+1].events.find(e=>e.kind==="wind-contact"&&e.targetId==="great-bell");
+   assert.deepEqual(wind?.health,{owner:"great-bell",before:137,after:126});
+   assert.equal(A[step+1].hp,126);
+  }else assert.equal(A[step+1].hp,hp);
+ }
  const anchor=A[step-1].m!,pre=A[step-1],dx=pre.root.x-pre.h.x,dz=pre.root.z-pre.h.z,L=Math.hypot(dx,dz);
  let peak=0;
  for(let t=step-3;t<=step+10;t++){
@@ -145,8 +154,26 @@ for(const [title,legs,j,hp,step,phase,age] of [
  }
  assert.ok(peak>.075&&peak<=.1001);
  assert.equal(A[269].m?.phase,"wave");assert.equal(A[269].m?.age,1);
- assert.deepEqual(A[271].events.find(e=>e.kind==="hurt")?.health,{owner:"hero",before:84,after:68});
- assert.deepEqual(B[271].events.find(e=>e.kind==="hurt")?.health,{owner:"hero",before:84,after:68});
+ for(const rows of [A,B]){
+   const start=rows[269],rings=start.events.filter(e=>e.kind==="bell-ring"&&e.sourceId==="great-bell");
+   assert.equal(rings.length,1);
+   assert.deepEqual(p(rings[0]),start.m!.origin);
+   assert.equal(start.m!.sonic?.length,4);
+   const now=rows[271], prev=rows[270];
+   assert.equal(now.m!.age,3);
+   const from=prev.m!.sonic!,to=now.m!.sonic!;
+   // Independent closest point from the *actual* four published motion
+   // segments, not the retired annulus or the production collision helper.
+   for(let lane=0;lane<4;lane++){
+    assert.ok(from[lane].alive&&to[lane].alive);
+    const u=from[lane],v=to[lane],dx=v.x-u.x,dz=v.z-u.z;
+    const f=Math.max(0,Math.min(1,((now.h.x-u.x)*dx+(now.h.z-u.z)*dz)/(dx*dx+dz*dz)));
+    assert.ok(pair({x:u.x+f*dx,z:u.z+f*dz},now.h)>WORLD.metrics.heroRadius+BELL_SONIC.radius,
+          "no true sonic lane intersects the hero on the retired t271 annular hit");
+   }
+   assert.equal(now.hpHero,84);
+   assert.equal(now.events.some(e=>e.kind==="hurt"&&e.target==="hero"),false);
+ }
 });
 test(profile.label+" the front rim really rejects the blade before discharge; no leftover push leaks into open",()=>{
  const A=run(line,97,151,profile.book),B=run(line,0,151,profile.book);assert.ok(!A[104].events.some(e=>e.kind==="block"&&e.bladeContactAge!==undefined));

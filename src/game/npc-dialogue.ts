@@ -140,9 +140,9 @@ const AFTER_TRADE_CHAT: Record<OuterId,DialoguePages> = {
   '结果先打哈欠的变成了我自己，咕咚……慢着点走呀。',
  ],
  'purple-bell':[
-  '我拿大钟给小海螺伴奏，它吹它的调，我敲我的拍。',
-  '起初还怕又把岛上的海鸥惊跑，结果谁都没嫌弃谁。',
-  '敲到最后那声长长的咚，咱俩对视一眼一块儿笑出声啦。',
+  '找到音准啦！海螺唱一声，我的大钟就稳稳敲上一拍。',
+  '廊里的风都跟着这个拍子轻快打转呢。',
+  '蜂糖香正飘向赤枫岛，顺着海风去看看小狐狸吧！',
  ],
  'red-maple':[
   '干嘛老盯着本狐的嘴角看？那一圈红亮亮的是枫叶映的！',
@@ -293,7 +293,7 @@ export type KeeperSpeech = {
  site:V2;speaker:V2;openedAt:number;pageAt:number;page:number;pages:Page[];revealed:boolean;
 };
 /** One opening stamp belongs to the session; dialogueState follows the page being read. */
-export type OpenKeeperSpeech = KeeperSpeech & {readonly emotion:KeeperEmotion;readonly dialogueState:DialogueState};
+export type OpenKeeperSpeech = KeeperSpeech & {readonly emotion:KeeperEmotion;readonly dialogueState:DialogueState;readonly bellStage?:'offkey-before'|'conch-duet'|'tuned-after'};
 type Session={epoch:number;line:OpenKeeperSpeech|null;guardUntil:number;heldMask:number;requestedPage:number};
 const sessions=new WeakMap<GameState,Session>();let serial=0;
 function session(s:GameState,make=false){
@@ -328,7 +328,8 @@ export function speakAtTrade(s:GameState,id:OuterId,site:V2,item:string|null,ste
  ]:branch.pages;
  const text=script.join(' ');
  const pages=script.map(text=>({text,glyphs:[...text]}));
- const line:OpenKeeperSpeech={emotion:firstFloat?'hello':branch.emotion,
+ const bellStage=id==='purple-bell'?(item===TRADES[2]&&step===3?'conch-duet':step>=3?'tuned-after':'offkey-before'):undefined;
+ const line:OpenKeeperSpeech={emotion:firstFloat?'hello':branch.emotion,...(bellStage?{bellStage}:{}),
   get dialogueState(){return firstFloat&&this.page===0?'first-meet':branch.state;},
   id:++serial,epoch:s.epoch,island:id,name:a.name,asset:a.asset,tint:a.tint,mark:a.mark,text,
   until:s.tick+lifetime(text),site:{x:site.x,z:site.z},speaker:keeperStand(id,site),

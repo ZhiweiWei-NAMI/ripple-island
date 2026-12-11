@@ -1,13 +1,9 @@
 import type {Quay} from '../islands/harbour-planks.ts';
 import R from "@dimforge/rapier3d-compat";
-import { PURPLE_SHORTCUT, routeDistance } from "../islands/world.ts";
 import { WORLD, FIELD, type WorldMode, type V2 } from "./contract.ts";
 const EPS = 0.008,
   H = 0.43,
   HR = WORLD.metrics.heroRadius;
-const SLIDE_RADS = [
-  0.14, 0.28, 0.42, 0.56, 0.7, 0.84, 0.98, 1.12, 1.26, 1.36,
-] as const;
 let init: Promise<void> | undefined;
 export const readyPhysics = () => (init ??= R.init());
 export const len = (a: V2, b: V2) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -17,63 +13,6 @@ export const unit = (x: number, z: number) => {
 };
 export const clamp = (v: number, l: number, h: number) =>
   Math.min(h, Math.max(l, v));
-function slideWalkableStep(
-  rawCan: (x: number, z: number) => boolean,
-  bx: number,
-  bz: number,
-  dx: number,
-  dz: number,
-) {
-  const can = (x: number, z: number) =>
-    rawCan(x, z) && rawCan(Math.fround(x), Math.fround(z));
-  const L = Math.hypot(dx, dz);
-  if (L <= 1e-8) return { dx: 0, dz: 0 };
-  const ux = dx / L,
-    uz = dz / L;
-  let lo = 0,
-    hi = 1;
-  if (can(bx, bz)) {
-    for (let i = 0; i < 8; i++) {
-      const mid = (lo + hi) * 0.5;
-      if (can(bx + dx * mid, bz + dz * mid)) lo = mid;
-      else hi = mid;
-    }
-  }
-  const px = bx + dx * lo,
-    pz = bz + dz * lo,
-    rx = dx * (1 - lo),
-    rz = dz * (1 - lo),
-    rem = L * (1 - lo);
-  let bestDx = px - bx,
-    bestDz = pz - bz,
-    bestProj = L * lo;
-  if (rem > 1e-6) {
-    const trySlide = (sx: number, sz: number) => {
-      const tx = px + sx,
-        tz = pz + sz;
-      if (!can(tx, tz)) return;
-      const ndx = tx - bx,
-        ndz = tz - bz,
-        proj = ndx * ux + ndz * uz;
-      if (proj > bestProj) {
-        bestProj = proj;
-        bestDx = ndx;
-        bestDz = ndz;
-      }
-    };
-    trySlide(rx, 0);
-    trySlide(0, rz);
-    for (const th of SLIDE_RADS) {
-      const c = Math.cos(th),
-        s = Math.sin(th),
-        step = rem * c;
-      trySlide(step * (ux * c - uz * s), step * (ux * s + uz * c));
-      trySlide(step * (ux * c + uz * s), step * (-ux * s + uz * c));
-    }
-  }
-  if (!can(bx + bestDx, bz + bestDz)) return { dx: 0, dz: 0 };
-  return { dx: bestDx, dz: bestDz };
-}
 function seg(p: V2, a: readonly number[], b: readonly number[]) {
   const x = b[0] - a[0],
     z = b[1] - a[1],
@@ -142,16 +81,17 @@ export interface TerrainSpec {
   quay?:Quay;
   localCap?:{minX:number;maxX:number;minZ:number;maxZ:number;xyz:Float32Array};
   spawnHeight?:(p:V2)=>number;
+  /** Only the opened Purple bridge over water, not its shore or stone cheeks. */
+  purpleSpanBelow?:(p:V2,r:number)=>boolean;
   /** Optional flush, grid-aligned walkway. The dense ground does not overlap its single sole contact. */
-  flatDeck?: {minX:number;maxX:number;minZ:number;maxZ:number;y:number;cheek:{x:number;z:number;w:number;h:number;d:number}};
-  /** Optional non-axis-aligned level bridge span elevation so coplanar trimesh seams never consume horizontal stride. */
-  flatSpan?: (p: V2) => number | undefined;
+  flatDeck?: {minX:number;maxX:number;minZ:number;maxZ:number;y:number;
+    apron?:{minX:number;maxX:number;minZ:number;maxZ:number};cheek:{x:number;z:number;w:number;h:number;d:number}};
 }
 export class Surface {
   private pawnHandles = new Set<number>();
   private arenaCoverByHandle = new Map<number, string>();
+  private terrainGround:number|undefined;
   private flatFloor: {top:number;apron:number}|null=null;
-  private groundHandle: number | null = null;
   terrain: TerrainSpec | null;
   world: R.World;
   controller: R.KinematicCharacterController;
@@ -218,7 +158,7 @@ export class Surface {
           new Uint32Array(tri),
         ).setFriction(0.8),
       );
-      this.groundHandle = ground.handle;
+      if(terrain.purpleSpanBelow)this.terrainGround=ground.handle;
       if(terrain.quay){
         // Separate oriented boards, with the same full extent and gaps as
         // the actual mesh. A capsule spans a 14mm seam; a point ray does not.
@@ -303,20 +243,14 @@ export class Surface {
       r = hero ? HR : WORLD.metrics.bossRadius,
       b = body.translation(),
       l = hero ? H + HR : 0.6 + WORLD.metrics.bossRadius;
-    const rawCan = (x: number, z: number) =>
+    const can = (x: number, z: number) =>
       (this.terrain
         ? this.terrain.walk({ x, z }, r)
         : floorLegal(this.mode, { x, z }, r)) &&
       (hero || x > FIELD.arenaSafeX + 0.8);
-    const f32Safe = hero && !!this.terrain && this.mode !== "arena";
-    const can = (x: number, z: number) =>
-      rawCan(x, z) && (!f32Safe || rawCan(Math.fround(x), Math.fround(z)));
-    if (!can(b.x + dx, b.z + dz)) {
-      if (hero && this.terrain && this.mode !== "arena") {
-        const slid = slideWalkableStep(can, b.x, b.z, dx, dz);
-        dx = slid.dx;
-        dz = slid.dz;
-      } else if (can(b.x + dx, b.z)) dz = 0;
+    const requestedLegal=can(b.x + dx,b.z + dz);
+    if (!requestedLegal) {
+      if (can(b.x + dx, b.z)) dz = 0;
       else if (can(b.x, b.z + dz)) dx = 0;
       else dx = dz = 0;
     }
@@ -329,12 +263,42 @@ export class Surface {
     );
     let m = k.computedMovement();
     const grounded = k.computedGrounded(), contacts = k.numComputedCollisions();
+    const span=this.terrain?.purpleSpanBelow;
+    if(hero && span && this.terrainGround!==undefined && requestedLegal && grounded &&
+       dy<=0 && dy>-.035 && Math.abs(b.y-l-EPS)<.012 && contacts===1){
+      const asked=Math.hypot(dx,dz);
+      if(asked>=.05&&asked<=.10&&Math.hypot(m.x,m.z)<.20*asked){
+        const hit=k.computedCollision(0);
+        if(hit?.collider?.handle===this.terrainGround && hit.normal1.y>.999 &&
+           Math.abs(hit.witness1.y)<.003){
+          // Half a sample gap of lateral clearance covers the entire request.
+          // Never rescue an offside request, a step toward land, or a wall hit.
+          let inside=true;
+          for(let i=0;i<=8;i++)if(!span({x:b.x+dx*i/8,z:b.z+dz*i/8},r+.007)){inside=false;break;}
+          if(inside){
+            // A second, horizontal Rapier cast, retaining every non-pawn
+            // collider including the bridge. Preserve original vertical support.
+            k.computeColliderMovement(co,{x:dx,y:0,z:dz},undefined,undefined,c=>!this.pawnHandles.has(c.handle));
+            const q=k.computedMovement();
+            if(Math.hypot(q.x-dx,q.z-dz)<.0005)m={x:q.x,y:m.y,z:q.z};
+          }
+        }
+      }
+    }
     const deck=this.terrain?.flatDeck, floor=this.flatFloor;
     if (hero && deck && floor && contacts && dy<=0 && dy>-.035 && (dx!==0||dz!==0) &&
         Math.abs(b.y-l-EPS-deck.y)<.025) {
       const inside=(x:number,z:number)=>x>=deck.minX&&x<=deck.maxX&&z>=deck.minZ&&z<=deck.maxZ;
       const next={x:b.x+dx,z:b.z+dz};
-      if ((inside(b.x,b.z)||inside(next.x,next.z)) && this.terrain!.height(b)===deck.y &&
+      const onDeck=inside(b.x,b.z)||inside(next.x,next.z), apron=deck.apron;
+      const onApron=(x:number,z:number)=>!!apron&&x>=apron.minX&&x<=apron.maxX&&z>=apron.minZ&&z<=apron.maxZ;
+      const supportedPath=(dx:number,dz:number)=>[.25,.5,.75,1].every(t=>can(b.x+dx*t,b.z+dz*t));
+      // A legal, otherwise uninterrupted step only. No auto-steer along a shore,
+      // change to a slope, or ignoring the rail's shape when a capsule touches it.
+      const snag=!onDeck&&requestedLegal&&onApron(b.x,b.z)&&onApron(next.x,next.z)&&
+        Math.hypot(m.x,m.z)<Math.hypot(dx,dz)*.85&&
+        this.terrain!.surface(b)!=='sugar'&&this.terrain!.surface(next)!=='sugar'&&supportedPath(dx,dz);
+      if ((onDeck||snag) && this.terrain!.height(b)===deck.y &&
           this.terrain!.height(next)===deck.y) {
         // Separately resolve tangential motion on the actual flat support. Mixing the
         // downward grounding bias with a near-up coplanar normal can terminate the
@@ -352,55 +316,8 @@ export class Surface {
           k.computeColliderMovement(co,{x:dx,y:0,z:dz},undefined,undefined,c=>
             !this.pawnHandles.has(c.handle)&&c.handle!==floor.top&&c.handle!==floor.apron);
           const tangent=k.computedMovement();
-          m={x:tangent.x,y:normalY,z:tangent.z};
+          if(onDeck||supportedPath(tangent.x,tangent.z))m={x:tangent.x,y:normalY,z:tangent.z};
         }
-      }
-    }
-    const flatSpanAt = (p: V2) =>
-      this.terrain?.flatSpan
-        ? this.terrain.flatSpan(p)
-        : this.terrain &&
-            routeDistance(p, PURPLE_SHORTCUT) <= PURPLE_SHORTCUT.r &&
-            this.terrain.height(p) === 0 &&
-            can(p.x, p.z)
-          ? 0
-          : undefined;
-    const spanY =
-      hero && !deck && this.groundHandle !== null ? flatSpanAt(b) : undefined;
-    if (
-      spanY !== undefined &&
-      contacts &&
-      dy <= 0 &&
-      dy > -0.035 &&
-      (dx !== 0 || dz !== 0) &&
-      Math.abs(b.y - l - EPS - spanY) < 0.025 &&
-      flatSpanAt({ x: b.x + dx, z: b.z + dz }) === spanY
-    ) {
-      let onlyTop = true;
-      for (let i = 0; i < contacts; i++) {
-        const hit = k.computedCollision(i);
-        if (
-          !hit ||
-          hit.collider?.handle !== this.groundHandle ||
-          hit.normal1.y < 0.997 ||
-          Math.abs(hit.witness1.y - spanY) > 0.003
-        ) {
-          onlyTop = false;
-          break;
-        }
-      }
-      if (onlyTop) {
-        const normalY = m.y,
-          gh = this.groundHandle!;
-        k.computeColliderMovement(
-          co,
-          { x: dx, y: 0, z: dz },
-          undefined,
-          undefined,
-          (c) => !this.pawnHandles.has(c.handle) && c.handle !== gh,
-        );
-        const tangent = k.computedMovement();
-        m = { x: tangent.x, y: normalY, z: tangent.z };
       }
     }
     const x = b.x + m.x,

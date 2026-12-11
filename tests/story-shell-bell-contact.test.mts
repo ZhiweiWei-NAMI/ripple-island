@@ -1,5 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';
 import {Triangle,Vector3,type SkinnedMesh} from 'three';
+import {WORLD} from '../src/game/contract.ts';
+import {BELL_SONIC} from '../src/game/bell.ts';
 import {readyPhysics} from '../src/game/physics.ts';import {CampaignGame} from '../src/game/campaign.ts';
 import type {GameState,Pawn,V2} from '../src/game/contract.ts';
 import {displayFieldCast} from '../src/actors/fieldContactCast.ts';
@@ -49,6 +51,10 @@ for(const variant of ['real tongue','turn towards guarded foot','turn away','no 
  const g=new Audit('low');try{
   assert.ok(g.load(raw[1]));g.start();button(g,'interact');const s=g.state,b=s.boss!,events:any[]=[];
   for(let n=1;n<=442;n++){let [,x,z,j,k,tea,run]=tongueKeys.findLast(row=>row[0]<=n)!;
+   // With no unseen annulus stun, briefly release W before resuming the dodge approach.
+   if(n>=284&&n<298){x=0;z=0;}
+   // Two real diagonals align with the live near side of the clapper.
+   if(n>=406&&n<408){x=1;z=-1;}
    if(n===424&&variant==='no second J')j=0;if(n===424&&variant==='turn towards guarded foot')z=1;if(n===424&&variant==='turn away'){x=0;z=1;}
    const l=Math.max(1,Math.hypot(x,z));g.step(input({x:x/l,z:z/l,heldAttack:!!j,heldDodge:!!k,run:!!run,edges:new Set([...(j?['attack' as const]:[]),...(k?['dodge' as const]:[]),...(tea?['tea' as const]:[])])}));
    for(const e of s.events.filter(e=>e.tick===s.tick&&e.bladeActionId!==undefined&&e.bladeContactAge!==undefined&&(e.kind==='hit'||e.kind==='block'))){
@@ -60,6 +66,29 @@ for(const variant of ['real tongue','turn towards guarded foot','turn away','no 
   else if(variant==='turn towards guarded foot'){assert.equal(events.length,2);assert.deepEqual(events[1].slice(0,4),[430,'block','foot.L.0','wave']);assert.equal(b.hp,120);}
   else {assert.equal(events.length,1);assert.equal(b.hp,120);}
  }finally{g.dispose();}});
+test('two-seal A027: old arc-only strike crosses no visible lane and leaves the hero free',()=>{
+ const g=new CampaignGame('low');try{
+  assert.ok(g.load(raw[1]));g.start();assert.equal(g.state.context?.id,'boss');assert.equal(g.journey.keys.length,2);button(g,'interact');
+  const s=g.state;
+  let previous: NonNullable<NonNullable<GameState['bell']>['sonic']>|undefined;
+  for(let n=1;n<=284;n++){
+   const [,x,z,j,k,tea,run]=tongueKeys.findLast(row=>row[0]<=n)!;
+   const l=Math.max(1,Math.hypot(x,z));g.step(input({x:x/l,z:z/l,heldAttack:!!j,heldDodge:!!k,run:!!run,edges:new Set([...(j?['attack' as const]:[]),...(k?['dodge' as const]:[]),...(tea?['tea' as const]:[])])}));
+   if(n===283){assert.equal(s.hero.hp,40);previous=s.bell?.sonic?.map(v=>({...v}));}
+  }
+  assert.equal(s.hero.hp,40,'no HP loss at the old invisible annular touch');
+  assert.equal(s.hero.phase,'walk');
+  assert.equal(s.bell?.phase,'wave');assert.equal(s.bell?.age,16);
+  assert.ok(previous?.length===4 && s.bell.sonic?.length===4);
+  // Independent point-to-rendered-carrier-segment distance, not the gameplay contact method.
+  for(let i=0;i<4;i++){
+   const a=previous[i],b=s.bell.sonic[i],dx=b.x-a.x,dz=b.z-a.z;
+   const t=Math.max(0,Math.min(1,((s.hero.x-a.x)*dx+(s.hero.z-a.z)*dz)/(dx*dx+dz*dz)));
+   assert.ok(a.alive&&b.alive&&Math.hypot(s.hero.x-(a.x+t*dx),s.hero.z-(a.z+t*dz))>WORLD.metrics.heroRadius+BELL_SONIC.radius+2);
+  }
+  assert.ok(!s.events.some(e=>e.tick===s.tick&&e.kind==='hurt'&&e.target==='hero'));
+ }finally{g.dispose();}
+});
 test('legacy armour J95 diagonal has no skin contact; the old capsule block cannot spend a shield',()=>{
  const r=fixture('guard-019-moon.json')['moon-first-ordinary-block'],g=mount(r,'boss');try{button(g,'interact');const a=replay(g,[[0,94],[1,1,'J'],[8,32]]);
  assert.ok(a.events.some(e=>e.kind==='whiff'));assert.ok(!a.events.some(e=>e.bladeContactAge!==undefined));assert.equal(g.state.boss!.hp,120);assert.equal(g.bossShellLayers,2);
