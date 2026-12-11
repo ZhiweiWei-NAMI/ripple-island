@@ -1,0 +1,58 @@
+{
+  "schema": "ripple.asset-manifest.v1",
+  "id": "coastal-strata",
+  "assetId": "A066",
+  "code": "E02",
+  "displayName": "海岸崖壁",
+  "island": "shared",
+  "category": "environment",
+  "owner": "gemini-collaborator",
+  "license": "Apache-2.0 (100% original procedural TypeScript/Three.js geometry; zero external textures, meshes, or reference pixels embedded)",
+  "sourceUrl": "https://github.com/ZhiweiWei-NAMI/ripple-island/tree/main/src/content/shared/environment/coastal-strata",
+  "designReferences": [
+    "docs/asset-assignments-65-zh.md#A066",
+    "docs/visual-production-spec-v2.1-zh.md",
+    "docs/webgl-asset-production-zh.md",
+    "assets/concept/01-connected-islands.png (visual proportion & palette study only; not embedded)",
+    "assets/concept/05-six-location-studies.png (visual proportion & palette study only; not embedded)"
+  ],
+  "verificationStatus": "local-webgl2-verified-2026-12-09",
+  "triangles": 640,
+  "trianglesByVariant": {
+    "straight-cliff-4m": 640,
+    "convex-headland": 734,
+    "stepped-terrace-wall": 664
+  },
+  "bones": 0,
+  "materials": 2,
+  "runtimeBytes": 20147,
+  "variants": [
+    "straight-cliff-4m",
+    "convex-headland",
+    "stepped-terrace-wall"
+  ],
+  "themes": [
+    "morning-moss",
+    "moon-shell",
+    "purple-bell",
+    "red-maple",
+    "wind-lantern",
+    "lighthouse-center"
+  ],
+  "states": [
+    "calm-dry",
+    "high-tide-wet"
+  ],
+  "anchors": [
+    "baseCenter",
+    "cliffTopCenter",
+    "snapLeft",
+    "snapRight",
+    "waterlineLip",
+    "overhangEdge"
+  ],
+  "boundaryNotes": {
+    "geometryAndMaterials": "100% procedural Three.js BufferGeometry in metres (4.0 m X-span, 2.40 m cliff top Y, base flush at y = 0). Single closed watertight THREE.Mesh with 2 material groups (5 undulating horizontal sedimentary paper strata bands with vertical joint ribs, wave-washed wet waterline rock skirt, and outward-downward chamfered overhanging turf cap + crisp #FAF6EE warm paper-white die-cut stratum lips), strictly THREE.FrontSide with explicit outward normal verification (0 degenerate triangles, 0 flipped normals), warm papercraft indirect diffuse floor eliminating black overhang shadows, and unique customProgramCacheKey values (2 Draw Calls per cliff; 2 Draw Calls total for coastline runs via createCoastalStrataBatch InstancedMesh).",
+    "seamlessTilingAndSafety": "Left (snapLeft = [-2, 0, 0]) and right (snapRight = [2, 0, 0]) boundary profiles share identical periodic (y, z) station coordinates (seamlessEndProfileDeltaM = 0.000000 m) across all variants for zero-gap modular coastline stitching without mutating root.position."
+  }
+}

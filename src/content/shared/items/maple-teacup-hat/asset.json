@@ -1,0 +1,119 @@
+{
+  "schema": "ripple.webgl-item-asset.v1",
+  "id": "maple-teacup-hat",
+  "assetCode": "A050",
+  "displayName": "枫叶茶杯帽",
+  "category": "hat",
+  "slotIndex": 3,
+  "palette": {
+    "paperWhiteEdge": "#FAF6EE",
+    "terracottaCup": "#C85A42",
+    "terracottaLight": "#DF7358",
+    "terracottaShade": "#A64430",
+    "creamPorcelain": "#F2E5CE",
+    "amberTea": "#9E562A",
+    "mapleCrimson": "#D95B38",
+    "mapleHoneyGold": "#E69D45",
+    "telegraphRim": "#FF8826",
+    "hitFlashTint": "#FFFDF7"
+  },
+  "bones": [
+    {
+      "name": "root_head_mount",
+      "parent": null,
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "saucer_base",
+      "parent": "root_head_mount",
+      "position": [
+        0.0,
+        0.012,
+        0.0
+      ]
+    },
+    {
+      "name": "cup_wall_squash",
+      "parent": "saucer_base",
+      "position": [
+        0.0,
+        0.024,
+        0.0
+      ]
+    },
+    {
+      "name": "tea_surface",
+      "parent": "saucer_base",
+      "position": [
+        0.0,
+        0.168,
+        0.0
+      ]
+    },
+    {
+      "name": "steam_wisp_l",
+      "parent": "tea_surface",
+      "position": [
+        -0.036,
+        0.012,
+        0.0
+      ]
+    },
+    {
+      "name": "steam_wisp_r",
+      "parent": "tea_surface",
+      "position": [
+        0.034,
+        0.012,
+        -0.01
+      ]
+    }
+  ],
+  "sockets": {
+    "headMount": {
+      "bone": "root_head_mount",
+      "offset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "purpose": "主角头顶戴入基准点"
+    },
+    "saucerRim": {
+      "bone": "saucer_base",
+      "offset": [
+        0.0,
+        0.016,
+        0.215
+      ],
+      "purpose": "八角茶托帽檐前缘"
+    },
+    "handleGrip": {
+      "bone": "cup_wall_squash",
+      "offset": [
+        0.215,
+        0.095,
+        0.0
+      ],
+      "purpose": "右侧折角C形杯把挂点"
+    },
+    "steamTop": {
+      "bone": "steam_wisp_r",
+      "offset": [
+        0.0,
+        0.115,
+        0.0
+      ],
+      "purpose": "暖白折纸蒸汽顶端"
+    }
+  },
+  "clips": [
+    "idle",
+    "sip_squash",
+    "recover"
+  ]
+}

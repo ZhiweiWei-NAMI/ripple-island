@@ -1,0 +1,45 @@
+{
+  "schema": "ripple.asset-manifest.v1",
+  "id": "camp-and-bench",
+  "assetCode": "A075",
+  "slotCode": "E11",
+  "displayName": "营火／长椅",
+  "category": "shared-environment",
+  "owner": "gemini-task-38",
+  "license": "Apache-2.0 (100% original procedural TypeScript/Three.js papercraft geometry; zero external textures, meshes, or reference pixels embedded)",
+  "sourceUrl": "https://github.com/ZhiweiWei-NAMI/ripple-island/tree/main/src/content/shared/environment/camp-and-bench",
+  "designReferences": [
+    "docs/asset-assignments-65-zh.md#task-38-A075",
+    "docs/webgl-asset-production-zh.md",
+    "docs/visual-production-spec-v2.1-zh.md",
+    "assets/concept/05-six-location-studies.png (visual silhouette & palette study only; not embedded)"
+  ],
+  "verificationStatus": "verified-single-skinnedmesh-webgl2-renders-proxies-and-tsc-noemit",
+  "triangles": 296,
+  "bones": 10,
+  "materials": 3,
+  "runtimeBytes": 25311,
+  "clips": [
+    "lit",
+    "ember",
+    "ignite",
+    "bank"
+  ],
+  "states": [
+    "lit",
+    "ember"
+  ],
+  "sockets": [
+    "ground",
+    "benchSeat",
+    "paperPlaneAnchor",
+    "fireCore",
+    "emberCore",
+    "promptAnchor"
+  ],
+  "boundaryNotes": {
+    "environmentOnly": "Single THREE.SkinnedMesh papercraft rest-camp vignette combining a layered cedar rest bench (with brick-red rest mat and folded paper-plane token) and a 5-stone chamfered hearth campfire with #FAF6EE warm-white paper cut edges, lit/ember state switching, and local/world collision + navigation proxies; zero hardcoded heal/save mutation or world physics side effects."
+  },
+  "meshes": 1,
+  "drawCalls": 3
+}

@@ -134,18 +134,28 @@ test("single-page NpcBubble has no count mark, real page ink never enlarges the 
   assert.match(component, /<footer className="ri-npc-page"><span className="ri-npc-step" aria-hidden="true"\/>/);
   assert.match(component, /count\.textContent\s*=\s*l\.pages\.length\s*>\s*1\s*\?[^;]+:\s*''\s*;/);
 
-  // Paint only the actual 1 / 2 text. Keep the original 146px compact page
-  // slot, baseline line-box, narrower digits and both 52px control tracks.
+  // Paint only a real count. Preserve the 152px slot and signed two-button
+  // row; don't add pixels outside the same measured physical folio.
   const slot = extractBlock(npc, "^\\.ri-npc-step");
   assert.doesNotMatch(slot, /(?:padding|margin|border|width|height|display|background|box-shadow)\s*:/);
-  assert.match(slot, /font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:\.08em/);
+  assert.match(slot, /font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:\.06em/);
   const ink = extractBlock(npc, "^\\.ri-npc-step:not\\(:empty\\)::before");
-  assert.match(ink, /position:absolute;inset:-1px -3px;z-index:-1;pointer-events:none/);
+  assert.match(ink, /position:absolute;inset:0;z-index:-1;pointer-events:none/);
+  assert.match(ink, /box-sizing:border-box;border:0/);
+  assert.match(ink, /box-shadow:inset 0 1px 0 #[\da-f]{6};/i);
+  const compactInk = extractBlock(npc, "\\.pf-stage\\.pf-touch \\.ri-npc-talk\\.ri-npc-cloud\\[data-overhead-fit\\] \\.ri-npc-step:not\\(:empty\\)::before");
+  assert.match(compactInk, /inset:0;border:0/);
+  const highLeft = extractBlock(npc, "\\.pf-touch \\.ri-npc-talk\\.ri-npc-cloud\\[data-bell-rail\\]\\[data-bell-award-folio=left\\] \\.ri-npc-step(?!:)");
+  assert.match(highLeft, /top:-6px;left:6px;right:auto/);
+  assert.match(highLeft, /background:#FFF8E7;color:#755B3B;border-radius:4px;box-shadow:none/);
+  const highLeftOverlay = extractBlock(npc, "\\.pf-stage\\.pf-touch \\.ri-npc-talk\\.ri-npc-cloud\\[data-bell-rail\\]\\[data-bell-award-folio=left\\] \\.ri-npc-step:not\\(:empty\\)::before");
+  assert.match(highLeftOverlay, /^\s*content:none;\s*$/);
+  assert.match(component, /count\.offsetWidth\+\.5,h:count\.offsetHeight\+\.5/);
   assert.doesNotMatch(npc + scenery, /\.ri-npc-step::before\s*\{/);
-  const compact = extractBlock(npc, "\\.pf-touch \\.ri-npc-talk\\[data-overhead-fit\\] \\.ri-npc-step");
-  assert.match(compact, /position:absolute;top:2px;right:4px/);
+  const compact = extractBlock(npc, "\\.pf-touch \\.ri-npc-talk\\.ri-npc-cloud\\[data-overhead-fit\\] \\.ri-npc-step");
+  assert.match(compact, /position:absolute;top:2px;right:6px/);
   assert.match(compact, /letter-spacing:0;word-spacing:-\.22em;white-space:nowrap/);
-  const compactGrid = extractBlock(npc, "\\.pf-touch \\.ri-npc-talk\\[data-overhead-fit\\] \\.ri-npc-page");
+  const compactGrid = extractBlock(npc, "\\.pf-touch \\.ri-npc-talk\\.ri-npc-cloud\\[data-overhead-fit\\] \\.ri-npc-page");
   assert.match(compactGrid, /grid-template-columns:52px max-content;justify-content:end/);
   assert.match(scenery, /\.ri-npc-step:not\(:empty\)::before/);
 });

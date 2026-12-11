@@ -1,0 +1,195 @@
+{
+  "schema": "ripple.webgl-environment-asset.v1",
+  "id": "rail-and-sign",
+  "assetId": "A074",
+  "code": "E10",
+  "displayName": "栏杆／路牌",
+  "category": "environment",
+  "coordinateSystem": {
+    "up": "+Y",
+    "forward": "+Z",
+    "right": "+X",
+    "groundY": 0,
+    "unit": "meter"
+  },
+  "defaultTheme": "lighthouse-center",
+  "defaultVariant": "rail-and-sign-combo",
+  "defaultState": "calm",
+  "palette": {
+    "cutEdgePaperWhite": "#FAF6EE",
+    "cutEdgePaperCore": "#EFE8DA",
+    "paperAmbientFloor": {
+      "surface": 0.3,
+      "cutEdge": 0.42
+    },
+    "wayfindingSemantics": {
+      "trial": "#794F3B",
+      "look": "#48656A",
+      "return": "#4E6668"
+    },
+    "themes": {
+      "lighthouse-center": {
+        "railTopCap": "#F3E8D0",
+        "railTopBevel": "#DEC9A3",
+        "timberPost": "#8B6849",
+        "timberShadow": "#5E4430",
+        "plinthStone": "#968B79",
+        "plinthShadow": "#676055",
+        "ballastLight": "#B7A78E",
+        "signFrameRim": "#C6B38E"
+      },
+      "morning-moss": {
+        "railTopCap": "#EFE4CC",
+        "railTopBevel": "#D6C5A2",
+        "timberPost": "#826347",
+        "timberShadow": "#58412E",
+        "plinthStone": "#948E7B",
+        "plinthShadow": "#686455",
+        "ballastLight": "#B0A991",
+        "signFrameRim": "#BFB08D"
+      },
+      "moon-shell": {
+        "railTopCap": "#F7ECD4",
+        "railTopBevel": "#E7CFA0",
+        "timberPost": "#97704B",
+        "timberShadow": "#684B31",
+        "plinthStone": "#C2A879",
+        "plinthShadow": "#8C744C",
+        "ballastLight": "#DFC696",
+        "signFrameRim": "#D2BC92"
+      },
+      "purple-bell": {
+        "railTopCap": "#EDE3D5",
+        "railTopBevel": "#CBBBD3",
+        "timberPost": "#755B4B",
+        "timberShadow": "#4F3C32",
+        "plinthStone": "#837191",
+        "plinthShadow": "#564663",
+        "ballastLight": "#A392B2",
+        "signFrameRim": "#B7A7BF"
+      },
+      "red-maple": {
+        "railTopCap": "#F3E4CE",
+        "railTopBevel": "#DFBC9B",
+        "timberPost": "#88513B",
+        "timberShadow": "#5C3325",
+        "plinthStone": "#AD6754",
+        "plinthShadow": "#784134",
+        "ballastLight": "#CA8571",
+        "signFrameRim": "#C8A889"
+      },
+      "wind-lantern": {
+        "railTopCap": "#F6ECDA",
+        "railTopBevel": "#E6D3AF",
+        "timberPost": "#956E49",
+        "timberShadow": "#66492F",
+        "plinthStone": "#C7B493",
+        "plinthShadow": "#8E7D62",
+        "ballastLight": "#DFCEAF",
+        "signFrameRim": "#CEBC97"
+      }
+    }
+  },
+  "dimensions": {
+    "guardrailSpanLengthM": 2.4,
+    "guardrailHeightM": 0.92,
+    "comboSignpostHeightM": 1.48,
+    "signpostHeightM": 1.32,
+    "signBladeHeightM": 0.208,
+    "upperSignBladeWidthM": 1.08,
+    "lowerSignBladeWidthM": 1,
+    "cutEdgeBorderWidthM": 0.02
+  },
+  "variants": {
+    "rail-and-sign-combo": {
+      "label": "2.4m 护栏段＋1.48m 转角双叶五边尖头指路牌组合",
+      "boundingBoxM": [
+        2.92,
+        1.48,
+        0.49
+      ],
+      "targetTrianglesRange": [
+        210,
+        296
+      ],
+      "triangles": 294
+    },
+    "guardrail-span-2m4": {
+      "label": "标准 2.4m 可拼接暖纸白与原木双横档护栏段",
+      "boundingBoxM": [
+        2.47,
+        0.942,
+        0.23
+      ],
+      "targetTrianglesRange": [
+        96,
+        170
+      ],
+      "triangles": 138
+    },
+    "wayfinding-signpost": {
+      "label": "独立双箭头五边尖头指路木牌桩",
+      "boundingBoxM": [
+        1.33,
+        1.32,
+        0.31
+      ],
+      "targetTrianglesRange": [
+        120,
+        210
+      ],
+      "triangles": 206
+    }
+  },
+  "states": {
+    "calm": {
+      "bladeQuiverYawRad": 0,
+      "surfaceRoughness": 0.84,
+      "cutEdgeEmissiveIntensity": 0.07
+    },
+    "wind-quiver": {
+      "bladeQuiverYawRad": 0.085,
+      "bladeQuiverRollRad": 0.022,
+      "surfaceRoughness": 0.84,
+      "cutEdgeEmissiveIntensity": 0.1
+    },
+    "highlighted": {
+      "bladeQuiverYawRad": 0,
+      "surfaceRoughness": 0.74,
+      "cutEdgeEmissiveIntensity": 0.24
+    }
+  },
+  "anchors": {
+    "railSnapStart": [
+      -1.2,
+      0,
+      0
+    ],
+    "railSnapEnd": [
+      1.2,
+      0,
+      0
+    ],
+    "signPostBase": [
+      1.12,
+      0,
+      0
+    ],
+    "upperArrowTip": [
+      0.4376,
+      1.33,
+      0.1304
+    ],
+    "lowerArrowTip": [
+      1.6704,
+      1.07,
+      0.3352
+    ]
+  },
+  "navCollisionProxy": {
+    "walkable": false,
+    "guardrailBlocksEdgeFall": true,
+    "guardrailHeightM": 0.92,
+    "signpostHeightM": 1.48
+  }
+}

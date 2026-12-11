@@ -1,0 +1,61 @@
+{
+  "schema": "ripple.asset-manifest.v1",
+  "id": "hex-tiles",
+  "assetId": "A065",
+  "code": "E01",
+  "displayName": "六边地砖",
+  "island": "shared",
+  "category": "environment",
+  "owner": "gemini-collaborator",
+  "license": "Apache-2.0 (100% original procedural TypeScript/Three.js geometry; zero external textures, meshes, or reference pixels embedded)",
+  "sourceUrl": "https://github.com/ZhiweiWei-NAMI/ripple-island/tree/main/src/content/shared/environment/hex-tiles",
+  "designReferences": [
+    "docs/asset-assignments-65-zh.md#A065",
+    "docs/visual-production-spec-v2.1-zh.md",
+    "docs/webgl-asset-production-zh.md",
+    "assets/concept/01-connected-islands.png (visual proportion & palette study only; not embedded)",
+    "assets/concept/05-six-location-studies.png (visual proportion & palette study only; not embedded)"
+  ],
+  "verificationStatus": "local-webgl2-verified-2026-12-09",
+  "triangles": 108,
+  "trianglesByVariant": {
+    "standard-hex": 108,
+    "moss-rimmed-hex": 178,
+    "cracked-flagstone": 188
+  },
+  "bones": 0,
+  "materials": 2,
+  "runtimeBytes": 18787,
+  "variants": [
+    "standard-hex",
+    "moss-rimmed-hex",
+    "cracked-flagstone"
+  ],
+  "themes": [
+    "morning-moss",
+    "moon-shell",
+    "purple-bell",
+    "red-maple",
+    "wind-lantern",
+    "lighthouse-center"
+  ],
+  "states": [
+    "dry",
+    "dew-wet",
+    "depressed"
+  ],
+  "anchors": [
+    "centerTop",
+    "baseOrigin",
+    "edgeN",
+    "edgeNE",
+    "edgeSE",
+    "edgeS",
+    "edgeSW",
+    "edgeNW"
+  ],
+  "boundaryNotes": {
+    "geometryAndMaterials": "100% procedural Three.js BufferGeometry in metres (XZ horizontal plane, +Y up, grounded at y = 0). Single merged THREE.Mesh with 2 material groups (flat-shaded vertex-colored card-stock stone/moss facets + crisp #FAF6EE warm paper-white die-cut collars and crease trims), strictly THREE.FrontSide with explicit outward normal verification (0 degenerate triangles, 0 flipped normals), warm papercraft indirect diffuse floor preventing black shadows, and unique customProgramCacheKey values (2 Draw Calls per tile; 2 Draw Calls total for 19-tile honeycomb clusters via createHexTileClusterBatch InstancedMesh with shader-level instanceColor isolation keeping #FAF6EE cut edges untinted).",
+    "worldTransformSafety": "setState('depressed') translates only the internal submesh by -0.006 m (-6 mm) and updates getAnchors()/getNavCollisionProxy() effectiveTopY without mutating root.position or external scene transforms."
+  }
+}

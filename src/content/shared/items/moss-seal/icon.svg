@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="A058 晨苔钥印">
+  <title>A058 晨苔钥印</title>
+  <desc>Thick multi-layered papercraft five-lobed tree-canopy antique-gold key seal with right-side dual F-shaped key teeth, recessed deep forest-moss plate, wavy light-moss hills, and folded twin-leaf young sprout.</desc>
+  <defs>
+    <filter id="sealShadow" x="-14%" y="-12%" width="128%" height="130%">
+      <feDropShadow dx="0" dy="3.4" stdDeviation="2.5" flood-color="#1D261B" flood-opacity="0.24"/>
+    </filter>
+    <filter id="reliefShadow" x="-12%" y="-12%" width="124%" height="126%">
+      <feDropShadow dx="0" dy="1.6" stdDeviation="1.15" flood-color="#1A2918" flood-opacity="0.22"/>
+    </filter>
+    <linearGradient id="antiqueGold" x1="15%" y1="5%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#EDD083"/>
+      <stop offset="48%" stop-color="#D9B15F"/>
+      <stop offset="100%" stop-color="#B58B3D"/>
+    </linearGradient>
+    <linearGradient id="goldDepth" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#A57B30"/>
+      <stop offset="100%" stop-color="#7A581E"/>
+    </linearGradient>
+    <linearGradient id="deepMoss" x1="20%" y1="10%" x2="80%" y2="95%">
+      <stop offset="0%" stop-color="#5F8D58"/>
+      <stop offset="60%" stop-color="#4D7748"/>
+      <stop offset="100%" stop-color="#3E623B"/>
+    </linearGradient>
+    <clipPath id="innerMossWell">
+      <path d="M64,16 C73,20 78,27 80,34 C89,34 97,41 96,51 C104,56 107,65 102,73 C98,80 90,82 84,80 C80,85 74,87 69,87 L69,109 L59,109 L59,87 C54,87 48,85 44,80 C38,82 30,80 26,73 C21,65 24,56 32,51 C31,41 39,34 48,34 C50,27 55,20 64,16 Z"/>
+    </clipPath>
+  </defs>
+
+  <g filter="url(#sealShadow)">
+    <!-- Lower 3D antique-bronze cardstock extrusion rim showing physical thickness -->
+    <path d="M64,12 C76,17 83,25 85,33 C97,33 107,42 106,55 C115,61 118,73 111,83 C106,91 96,94 88,91 C83,96 79,98 75,98 L75,101 L88,101 L88,108 L75,108 L75,112 L84,112 L84,118 L75,118 L75,121 L70,125 L58,125 L53,121 L53,98 C49,98 45,96 40,91 C32,94 22,91 17,83 C10,73 13,61 22,55 C21,42 31,33 43,33 C45,25 52,17 64,12 Z" fill="url(#goldDepth)" stroke="#70511B" stroke-width="0.9" stroke-linejoin="round"/>
+
+    <!-- Front 5-lobed tree-canopy antique-gold outer frame + right dual F-bit key shaft -->
+    <path d="M64,8 C76,13 83,21 85,29 C97,29 107,38 106,51 C115,57 118,69 111,79 C106,87 96,90 88,87 C83,92 79,94 75,94 L75,97 L88,97 L88,104 L75,104 L75,108 L84,108 L84,114 L75,114 L75,117 L70,121 L58,121 L53,117 L53,94 C49,94 45,92 40,87 C32,90 22,87 17,79 C10,69 13,57 22,51 C21,38 31,29 43,29 C45,21 52,13 64,8 Z" fill="url(#antiqueGold)" stroke="#FAF6EE" stroke-width="1.8" stroke-linejoin="round"/>
+
+    <!-- Subtle faceted paper fold planes on the gold crown & F-teeth -->
+    <path d="M64,8 L64,16 M85,29 L80,34 M43,29 L48,34 M106,51 L96,51 M22,51 L32,51 M75,97 L88,97 L88,100.5 L75,100.5 Z M75,108 L84,108 L84,111 L75,111 Z" fill="#F2D992" stroke="#FAF6EE" stroke-width="0.7" opacity="0.55"/>
+
+    <!-- Recessed deep forest-moss plate (canopy well + vertical key-shaft channel) -->
+    <path d="M64,16 C73,20 78,27 80,34 C89,34 97,41 96,51 C104,56 107,65 102,73 C98,80 90,82 84,80 C80,85 74,87 69,87 L69,109 L59,109 L59,87 C54,87 48,85 44,80 C38,82 30,80 26,73 C21,65 24,56 32,51 C31,41 39,34 48,34 C50,27 55,20 64,16 Z" fill="url(#deepMoss)"/>
+
+    <!-- Clipped multi-layer botanical papercraft diorama inside the recessed well -->
+    <g clip-path="url(#innerMossWell)">
+      <!-- Back central pointed sage leaf silhouette -->
+      <g filter="url(#reliefShadow)" stroke="#FAF6EE" stroke-width="1.1" stroke-linejoin="round">
+        <path d="M64,21 C73,30 78,43 74,56 L64,62 L54,56 C50,43 55,30 64,21 Z" fill="#6D9B5F"/>
+        <path d="M64,21 C73,30 78,43 74,56 L64,62 Z" fill="#5D8951" stroke="none"/>
+      </g>
+
+      <!-- Left wavy light-moss hill layer -->
+      <g filter="url(#reliefShadow)">
+        <path d="M18,69 C29,57 49,59 66,77 L66,92 L18,90 Z" fill="#8AB878" stroke="#FAF6EE" stroke-width="1.2" stroke-linejoin="round"/>
+        <path d="M23,74 C35,66 49,68 64,82 L64,92 L18,90 Z" fill="#72A164"/>
+      </g>
+
+      <!-- Symmetrical spreading twin-leaf tender yellow-green young sprout -->
+      <g filter="url(#reliefShadow)" stroke-linejoin="round">
+        <!-- Upright sprout stem -->
+        <path d="M61,81 L61,57 C61,52 57,49 52,47 L55,43 C60,45 63,49 64,53 C65,49 68,45 73,43 L76,47 C71,49 67,52 67,57 L67,81 Z" fill="#CEDB88" stroke="#FAF6EE" stroke-width="1.2"/>
+        <!-- Left sprout leaf (upper highlight blade + lower folded shade blade) -->
+        <path d="M62,53 C57,38 44,32 29,36 C33,49 44,57 60,56 Z" fill="#E4EDAC" stroke="#FAF6EE" stroke-width="1.4"/>
+        <path d="M29,36 C42,41 52,47 61,54.5 L60,56 C44,57 33,49 29,36 Z" fill="#B9CC78"/>
+        <path d="M35,39.5 C44,43 52,48 59,53.5" fill="none" stroke="#8FA550" stroke-width="1.2" stroke-linecap="round"/>
+        <!-- Right sprout leaf (upper highlight blade + lower folded shade blade) -->
+        <path d="M66,53 C71,38 84,33 98,37 C94,50 83,57 68,56 Z" fill="#DCE59F" stroke="#FAF6EE" stroke-width="1.4"/>
+        <path d="M98,37 C85,42 76,47 67,54.5 L68,56 C83,57 94,50 98,37 Z" fill="#AFC36E"/>
+        <path d="M92,40.5 C83,44 76,48 69,53.5" fill="none" stroke="#8FA550" stroke-width="1.2" stroke-linecap="round"/>
+      </g>
+
+      <!-- Right overlapping wavy light-moss hill + foreground throat ribbon -->
+      <g filter="url(#reliefShadow)">
+        <path d="M108,68 C95,58 78,61 61,78 L61,94 L108,90 Z" fill="#76A567" stroke="#FAF6EE" stroke-width="1.2" stroke-linejoin="round"/>
+        <path d="M104,74 C92,67 79,69 65,81 L65,94 L108,90 Z" fill="#659257"/>
+        <path d="M54,88 C63,76 74,73 86,80 C76,81 67,85 58,95 Z" fill="#92BE80" stroke="#FAF6EE" stroke-width="1.1" stroke-linejoin="round"/>
+      </g>
+    </g>
+
+    <!-- Crisp inner warm paper-white cut-edge bezel along the gold key recess -->
+    <path d="M64,16 C73,20 78,27 80,34 C89,34 97,41 96,51 C104,56 107,65 102,73 C98,80 90,82 84,80 C80,85 74,87 69,87 L69,109 L59,109 L59,87 C54,87 48,85 44,80 C38,82 30,80 26,73 C21,65 24,56 32,51 C31,41 39,34 48,34 C50,27 55,20 64,16 Z" fill="none" stroke="#FAF6EE" stroke-width="1.6" stroke-linejoin="round"/>
+  </g>
+</svg>

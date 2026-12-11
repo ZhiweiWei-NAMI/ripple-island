@@ -1,0 +1,40 @@
+{
+  "schema": "ripple.asset-manifest.v1",
+  "id": "shell-apprentice",
+  "displayName": "寄居蟹学徒",
+  "island": "wind-lantern",
+  "category": "npc",
+  "owner": "gemini-collaborator",
+  "license": "Apache-2.0 (100% original procedural TypeScript/Three.js geometry; zero external textures, meshes, or reference pixels embedded)",
+  "sourceUrl": "https://github.com/ZhiweiWei-NAMI/ripple-island/tree/main/src/islands/wind-lantern/actors/shell-apprentice",
+  "verificationStatus": "local-webgl2-audited-awaiting-dario-game-html-integration",
+  "entry": "./index.ts",
+  "spec": "./asset.json",
+  "provenance": "./PROVENANCE.md",
+  "triangles": 1067,
+  "bones": 12,
+  "materials": 2,
+  "meshes": 41,
+  "runtimeBytes": 55108,
+  "clips": [
+    "idle",
+    "repair",
+    "tumbled",
+    "interact"
+  ],
+  "sockets": [
+    "ground",
+    "centerMass",
+    "headTop",
+    "clawTipL",
+    "clawTipR",
+    "swimRingSocket"
+  ],
+  "variants": {
+    "swimRingEquipped": {
+      "default": false,
+      "description": "Pre-trade tumbled/unequipped state (false) vs post-trade frog swim ring equipped state (true)."
+    }
+  },
+  "totalDirectoryBytes": 56822
+}

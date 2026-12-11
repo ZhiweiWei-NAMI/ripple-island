@@ -1,0 +1,113 @@
+{
+  "schema": "ripple.webgl-armor-asset.v1",
+  "id": "moss-pattern-cape",
+  "assetCode": "A031",
+  "displayName": "苔纹披风",
+  "category": "armor",
+  "coordinateSystem": {
+    "up": "+Y",
+    "forward": "+Z",
+    "right": "+X",
+    "neckOrigin": [
+      0,
+      0,
+      0
+    ],
+    "unit": "meter"
+  },
+  "cloakOverride": {
+    "baseColor": "#5D854B",
+    "shadeColor": "#466A3A",
+    "trimColor": "#78A158",
+    "claspColor": "#D6AB64",
+    "edgeHighlight": "#FAF6EE",
+    "roughness": 0.86,
+    "patternKind": "moss-scallops"
+  },
+  "palette": {
+    "paperWhiteEdge": "#FAF6EE",
+    "mossBright": "#7AA359",
+    "mossMid": "#5D854B",
+    "mossDeep": "#446738",
+    "blossomCream": "#F6EFE0",
+    "woodClasp": "#D6AB64",
+    "telegraphRim": "#FF8826",
+    "hitFlashTint": "#FFFDF7"
+  },
+  "bones": [
+    {
+      "name": "root_neck",
+      "parent": null,
+      "position": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "cloak_hem",
+      "parent": "root_neck",
+      "position": [
+        0,
+        -0.02,
+        0
+      ]
+    },
+    {
+      "name": "clasp_front",
+      "parent": "root_neck",
+      "position": [
+        0,
+        -0.055,
+        0.115
+      ]
+    }
+  ],
+  "sockets": {
+    "neckAnchor": {
+      "bone": "root_neck",
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "purpose": "Hero neck/collar mount origin"
+    },
+    "shoulderL": {
+      "bone": "cloak_hem",
+      "offset": [
+        -0.15,
+        -0.05,
+        0
+      ],
+      "purpose": "Left shoulder attachment"
+    },
+    "shoulderR": {
+      "bone": "cloak_hem",
+      "offset": [
+        0.15,
+        -0.05,
+        0
+      ],
+      "purpose": "Right shoulder attachment"
+    },
+    "chestCenter": {
+      "bone": "clasp_front",
+      "offset": [
+        0,
+        -0.04,
+        0.02
+      ],
+      "purpose": "Front emblem / clasp FX"
+    },
+    "backHem": {
+      "bone": "cloak_hem",
+      "offset": [
+        0,
+        -0.28,
+        -0.18
+      ],
+      "purpose": "Back cloak wind trail"
+    }
+  }
+}

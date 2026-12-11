@@ -1,0 +1,20 @@
+{
+  "schema": "ripple.asset-manifest.v1",
+  "id": "A061",
+  "displayName": "赤枫钥印",
+  "owner": "task-31",
+  "license": "Apache-2.0",
+  "sourceUrl": "https://github.com/ZhiweiWei-NAMI/ripple-island/tree/main/src/content/shared/items/maple-seal",
+  "iconPath": "./icon.svg",
+  "triangles": 316,
+  "bones": 3,
+  "materials": 2,
+  "runtimeBytes": 20253,
+  "sockets": [
+    "ground",
+    "grip",
+    "pedestalMount",
+    "emblemCenter",
+    "keyBitTip"
+  ]
+}

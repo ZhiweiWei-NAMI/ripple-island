@@ -1,0 +1,114 @@
+{
+  "schema": "ripple.webgl-armor-asset.v1",
+  "id": "maple-lacquer-armor",
+  "assetCode": "A034",
+  "displayName": "枫漆轻甲",
+  "category": "armor",
+  "coordinateSystem": {
+    "up": "+Y",
+    "forward": "+Z",
+    "right": "+X",
+    "neckOrigin": [
+      0,
+      0,
+      0
+    ],
+    "unit": "meter"
+  },
+  "cloakOverride": {
+    "baseColor": "#C64D34",
+    "shadeColor": "#9E3724",
+    "trimColor": "#DFB05A",
+    "claspColor": "#E89844",
+    "edgeHighlight": "#FAF6EE",
+    "roughness": 0.68,
+    "patternKind": "maple-lacquer-scales"
+  },
+  "palette": {
+    "paperWhiteEdge": "#FAF6EE",
+    "lacquerBright": "#DC6C3E",
+    "lacquerRed": "#C64D34",
+    "lacquerDeep": "#9A3523",
+    "goldTrim": "#DFB05A",
+    "mapleCrest": "#EC9B42",
+    "strapPlum": "#6E4B5A",
+    "telegraphRim": "#FF8826",
+    "hitFlashTint": "#FFFDF7"
+  },
+  "bones": [
+    {
+      "name": "root_neck",
+      "parent": null,
+      "position": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "cloak_hem",
+      "parent": "root_neck",
+      "position": [
+        0,
+        -0.02,
+        0
+      ]
+    },
+    {
+      "name": "clasp_front",
+      "parent": "root_neck",
+      "position": [
+        0,
+        -0.055,
+        0.115
+      ]
+    }
+  ],
+  "sockets": {
+    "neckAnchor": {
+      "bone": "root_neck",
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "purpose": "Hero neck/collar mount origin"
+    },
+    "shoulderL": {
+      "bone": "cloak_hem",
+      "offset": [
+        -0.15,
+        -0.05,
+        0
+      ],
+      "purpose": "Left shoulder attachment"
+    },
+    "shoulderR": {
+      "bone": "cloak_hem",
+      "offset": [
+        0.15,
+        -0.05,
+        0
+      ],
+      "purpose": "Right shoulder attachment"
+    },
+    "chestCenter": {
+      "bone": "clasp_front",
+      "offset": [
+        0,
+        -0.04,
+        0.02
+      ],
+      "purpose": "Front emblem / clasp FX"
+    },
+    "backHem": {
+      "bone": "cloak_hem",
+      "offset": [
+        0,
+        -0.28,
+        -0.18
+      ],
+      "purpose": "Back cloak wind trail"
+    }
+  }
+}

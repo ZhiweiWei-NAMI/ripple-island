@@ -1,0 +1,52 @@
+{
+  "schema": "ripple.asset-config.v1",
+  "id": "A056",
+  "slug": "ripple-crystal",
+  "name": "涟漪晶",
+  "nameEn": "Ripple Crystal",
+  "category": "currency",
+  "island": "shared",
+  "floatVisualDefault": false,
+  "dimensions": {
+    "width": 0.372,
+    "depth": 0.304,
+    "height": 0.358,
+    "bandRelief": 0.0048,
+    "cutEdgeRelief": 0.0031
+  },
+  "palette": {
+    "crystalCrownIce": "#CEEFEF",
+    "crystalBright": "#7AD2DA",
+    "crystalLight": "#46B1BE",
+    "crystalMid": "#2B8E9D",
+    "crystalDeep": "#1C6573",
+    "crystalAbyss": "#144C57",
+    "bandAquaBright": "#D7F4F5",
+    "bandAqua": "#C5EFF1",
+    "bandAquaShade": "#AEE5E8",
+    "cutEdge": "#FAF6EE",
+    "cutEdgeShade": "#ECE4D5",
+    "telegraph": "#FF8826",
+    "hitFlash": "#FFFDF7"
+  },
+  "material": {
+    "surfaceRoughness": 0.78,
+    "surfaceMetalness": 0.04,
+    "edgeRoughness": 0.93,
+    "edgeMetalness": 0.0
+  },
+  "animation": {
+    "pulseSpeed": 2.3,
+    "shimmerAmplitude": 0.055,
+    "breathAmplitude": 0.007,
+    "floatHeight": 0.018,
+    "floatBobAmplitude": 0.009
+  },
+  "bones": ["root", "crystal_core", "ripple_bands"],
+  "sockets": {
+    "ground": [0.0, 0.0, 0.0],
+    "grip": [0.004, 0.158, 0.012],
+    "coreGlow": [0.012, 0.184, 0.008],
+    "crystalApex": [0.068, 0.358, 0.008]
+  }
+}

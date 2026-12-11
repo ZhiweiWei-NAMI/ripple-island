@@ -1,0 +1,367 @@
+{
+  "schema": "ripple.webgl-actor-asset.v1",
+  "id": "leaf-tanuki",
+  "assetCode": "A008",
+  "taskNumber": "04",
+  "displayName": "旋叶狸",
+  "island": "red-maple",
+  "category": "mob",
+  "coordinateSystem": {
+    "up": "+Y",
+    "forward": "+Z",
+    "right": "+X",
+    "groundY": 0,
+    "unit": "meter"
+  },
+  "palette": {
+    "paperWhiteEdge": "#FAF6EE",
+    "furTanTop": "#CC895B",
+    "furTanMid": "#BA774B",
+    "furTanShadow": "#995D39",
+    "bellyCreamTan": "#E7C7A1",
+    "headRussetCrown": "#AE5842",
+    "browCream": "#F3DFC2",
+    "maskEspresso": "#573F37",
+    "maskDeep": "#45312A",
+    "eyeCrescentCream": "#FAF3E3",
+    "muzzleTan": "#D89A6A",
+    "noseDark": "#392620",
+    "earOuterRusset": "#A65640",
+    "earFrameCream": "#F2DFC4",
+    "earInnerDark": "#513B34",
+    "limbEspresso": "#5C423A",
+    "limbSoleDark": "#46312B",
+    "tailBaseDark": "#583E36",
+    "tailCollarTan": "#CB8958",
+    "tailMapleRedBright": "#C2664D",
+    "tailMapleRedMid": "#AD5741",
+    "tailMapleRedShade": "#8E4533",
+    "mapleEmblemGold": "#F09A4E",
+    "mapleEmblemWarm": "#DF833C",
+    "telegraphRim": "#FF8826",
+    "hitFlashTint": "#FFFDF7"
+  },
+  "proportions": {
+    "bodyLiftY": 0.158,
+    "torsoRadiusX": 0.146,
+    "torsoRadiusY": 0.118,
+    "torsoRadiusZ": 0.192,
+    "headWidthX": 0.376,
+    "headHeightY": 0.215,
+    "headDepthZ": 0.215,
+    "earHeight": 0.112,
+    "tailPlumeRadius": 0.192,
+    "mapleLeafRadius": 0.114,
+    "legRadius": 0.048,
+    "paperEdgeThickness": 0.007
+  },
+  "bones": [
+    {
+      "name": "root_ground",
+      "parent": null,
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "body_lift",
+      "parent": "root_ground",
+      "position": [
+        0.0,
+        0.158,
+        0.0
+      ]
+    },
+    {
+      "name": "torso",
+      "parent": "body_lift",
+      "position": [
+        0.0,
+        0.012,
+        -0.016
+      ]
+    },
+    {
+      "name": "neck_head",
+      "parent": "torso",
+      "position": [
+        0.0,
+        0.044,
+        0.168
+      ]
+    },
+    {
+      "name": "face_mask",
+      "parent": "neck_head",
+      "position": [
+        0.0,
+        -0.006,
+        0.118
+      ]
+    },
+    {
+      "name": "ear_l",
+      "parent": "neck_head",
+      "position": [
+        -0.106,
+        0.106,
+        0.012
+      ]
+    },
+    {
+      "name": "ear_r",
+      "parent": "neck_head",
+      "position": [
+        0.106,
+        0.106,
+        0.012
+      ]
+    },
+    {
+      "name": "tail_base",
+      "parent": "torso",
+      "position": [
+        0.0,
+        0.048,
+        -0.166
+      ]
+    },
+    {
+      "name": "tail_mid",
+      "parent": "tail_base",
+      "position": [
+        -0.012,
+        0.088,
+        -0.062
+      ]
+    },
+    {
+      "name": "tail_plume",
+      "parent": "tail_mid",
+      "position": [
+        -0.008,
+        0.116,
+        0.018
+      ]
+    },
+    {
+      "name": "tail_leaf_emblem",
+      "parent": "tail_plume",
+      "position": [
+        0.022,
+        0.024,
+        0.174
+      ]
+    },
+    {
+      "name": "front_leg_l",
+      "parent": "body_lift",
+      "position": [
+        -0.088,
+        -0.036,
+        0.088
+      ]
+    },
+    {
+      "name": "front_leg_r",
+      "parent": "body_lift",
+      "position": [
+        0.088,
+        -0.036,
+        0.088
+      ]
+    },
+    {
+      "name": "hind_leg_l",
+      "parent": "body_lift",
+      "position": [
+        -0.098,
+        -0.028,
+        -0.104
+      ]
+    },
+    {
+      "name": "hind_leg_r",
+      "parent": "body_lift",
+      "position": [
+        0.098,
+        -0.028,
+        -0.104
+      ]
+    }
+  ],
+  "sockets": {
+    "ground": {
+      "bone": "root_ground",
+      "offset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "purpose": "稳定的世界地面脚底原点 (y = 0)"
+    },
+    "pawFL": {
+      "bone": "front_leg_l",
+      "offset": [
+        0.0,
+        -0.122,
+        0.012
+      ],
+      "purpose": "左前掌底触地参考点"
+    },
+    "pawFR": {
+      "bone": "front_leg_r",
+      "offset": [
+        0.0,
+        -0.122,
+        0.012
+      ],
+      "purpose": "右前掌底触地参考点"
+    },
+    "pawHL": {
+      "bone": "hind_leg_l",
+      "offset": [
+        0.0,
+        -0.13,
+        0.008
+      ],
+      "purpose": "左后掌底触地参考点"
+    },
+    "pawHR": {
+      "bone": "hind_leg_r",
+      "offset": [
+        0.0,
+        -0.13,
+        0.008
+      ],
+      "purpose": "右后掌底触地参考点"
+    },
+    "snoutTip": {
+      "bone": "face_mask",
+      "offset": [
+        0.0,
+        -0.03,
+        0.052
+      ],
+      "purpose": "鼻尖朝向与近距嗅探挂点"
+    },
+    "chestHit": {
+      "bone": "torso",
+      "offset": [
+        0.0,
+        0.01,
+        0.16
+      ],
+      "purpose": "正面受击与命中反馈挂点"
+    },
+    "centerMass": {
+      "bone": "torso",
+      "offset": [
+        0.0,
+        0.035,
+        0.0
+      ],
+      "purpose": "碰撞体与锁定中心参考点"
+    },
+    "headTop": {
+      "bone": "neck_head",
+      "offset": [
+        0.0,
+        0.132,
+        0.02
+      ],
+      "purpose": "头顶状态指示挂点"
+    },
+    "tailTip": {
+      "bone": "tail_plume",
+      "offset": [
+        0.0,
+        0.195,
+        -0.02
+      ],
+      "purpose": "旋叶扫击巨尾顶端轨迹挂点"
+    },
+    "tailLeafEmblem": {
+      "bone": "tail_leaf_emblem",
+      "offset": [
+        0.0,
+        0.0,
+        0.005
+      ],
+      "purpose": "巨尾五裂金枫叶徽记中心挂点"
+    }
+  },
+  "clips": {
+    "idle": {
+      "durationSec": 1.15,
+      "loop": true,
+      "breathAmp": 0.032,
+      "tailWagRad": 0.16,
+      "headNodRad": 0.055,
+      "earFlickRad": 0.07
+    },
+    "move": {
+      "durationSec": 0.52,
+      "loop": true,
+      "bounceHeight": 0.038,
+      "legSwingRad": 0.44,
+      "bodyPitchRad": 0.08,
+      "tailBounceRad": 0.24
+    },
+    "turn": {
+      "durationSec": 0.46,
+      "loop": false,
+      "hopHeight": 0.032,
+      "bankRollRad": 0.15,
+      "tailWhipRad": 0.38,
+      "stepLiftY": 0.024
+    },
+    "charge": {
+      "durationSec": 0.64,
+      "loop": false,
+      "crouchDropY": -0.024,
+      "windupYawRad": -0.56,
+      "tailCoilRad": 0.52,
+      "headTuckRad": 0.16,
+      "tremorHz": 24.0,
+      "tremorAmp": 0.007
+    },
+    "attack": {
+      "durationSec": 0.58,
+      "loop": false,
+      "spinHopHeight": 0.068,
+      "spinRevolutions": 1.0,
+      "tailSweepPitchRad": 0.6,
+      "spinEndPhase": 0.76
+    },
+    "hit": {
+      "durationSec": 0.44,
+      "loop": false,
+      "recoilPitchRad": -0.3,
+      "recoilYawRad": 0.24,
+      "recoilLiftY": 0.04,
+      "tailFlinchRad": -0.44
+    },
+    "recover": {
+      "durationSec": 0.58,
+      "loop": false,
+      "dampingHz": 5.4,
+      "dampingDecay": 4.5,
+      "shakeAmpRad": 0.24
+    },
+    "defeat": {
+      "durationSec": 0.68,
+      "loop": false,
+      "collapseDropY": -0.048,
+      "flatScale": [
+        1.15,
+        0.74,
+        1.12
+      ],
+      "tailDroopPitchRad": -0.78,
+      "legSplayRollRad": 0.32
+    }
+  }
+}

@@ -1,0 +1,251 @@
+{
+  "schema": "ripple.webgl-actor-asset.v1",
+  "id": "shear-crab",
+  "displayName": "横行剪蟹",
+  "island": "moon-shell",
+  "category": "mob",
+  "coordinateSystem": {
+    "up": "+Y",
+    "forward": "+Z",
+    "right": "+X",
+    "groundY": 0,
+    "unit": "meter"
+  },
+  "palette": {
+    "paperWhiteEdge": "#FAF6EE",
+    "carapaceTop": "#D96E57",
+    "carapaceMid": "#C85A48",
+    "carapaceShadow": "#A44434",
+    "carapaceDeep": "#8B3628",
+    "maskCavity": "#3A2B2F",
+    "eyeCream": "#F7EAC8",
+    "pincerIvoryBright": "#F3E4C6",
+    "pincerIvoryMid": "#EAD6B0",
+    "pincerIvoryShade": "#E5D0A8",
+    "coralTipBright": "#E27960",
+    "telegraphRim": "#FF8826",
+    "hitFlashTint": "#FFFDF7"
+  },
+  "proportions": {
+    "carapaceHalfWidthX": 0.238,
+    "carapaceHalfDepthZ": 0.194,
+    "carapaceBottomY": 0.076,
+    "carapaceApexY": 0.330,
+    "paperEdgeThickness": 0.008,
+    "coralMainHeight": 0.288,
+    "coralSubHeight": 0.204,
+    "primaryClawScale": 1.12,
+    "secondaryClawLengthScale": 0.72,
+    "secondaryClawHeightScale": 0.72,
+    "secondaryClawWidthScale": 0.74,
+    "legHipY": 0.132
+  },
+  "bones": [
+    {
+      "name": "root_ground",
+      "parent": null,
+      "position": [0.0, 0.0, 0.0]
+    },
+    {
+      "name": "body_lift",
+      "parent": "root_ground",
+      "position": [0.0, 0.165, 0.0]
+    },
+    {
+      "name": "carapace_core",
+      "parent": "body_lift",
+      "position": [0.0, 0.0, 0.0]
+    },
+    {
+      "name": "coral_main",
+      "parent": "carapace_core",
+      "position": [0.026, 0.148, -0.016]
+    },
+    {
+      "name": "coral_sub",
+      "parent": "carapace_core",
+      "position": [-0.122, 0.118, -0.062]
+    },
+    {
+      "name": "arm_r",
+      "parent": "body_lift",
+      "position": [-0.214, -0.010, 0.044]
+    },
+    {
+      "name": "claw_r",
+      "parent": "arm_r",
+      "position": [-0.088, -0.026, 0.094]
+    },
+    {
+      "name": "pincer_upper_r",
+      "parent": "claw_r",
+      "position": [0.068, 0.019, 0.135]
+    },
+    {
+      "name": "arm_l",
+      "parent": "body_lift",
+      "position": [0.206, -0.014, 0.042]
+    },
+    {
+      "name": "claw_l",
+      "parent": "arm_l",
+      "position": [0.064, -0.022, 0.076]
+    },
+    {
+      "name": "pincer_upper_l",
+      "parent": "claw_l",
+      "position": [-0.040, 0.012, 0.087]
+    },
+    {
+      "name": "leg_fr",
+      "parent": "body_lift",
+      "position": [-0.184, -0.033, 0.048]
+    },
+    {
+      "name": "leg_br",
+      "parent": "body_lift",
+      "position": [-0.176, -0.033, -0.064]
+    },
+    {
+      "name": "leg_fl",
+      "parent": "body_lift",
+      "position": [0.184, -0.033, 0.048]
+    },
+    {
+      "name": "leg_bl",
+      "parent": "body_lift",
+      "position": [0.176, -0.033, -0.064]
+    }
+  ],
+  "sockets": {
+    "ground": {
+      "bone": "root_ground",
+      "offset": [0.0, 0.0, 0.0],
+      "purpose": "稳定的世界地面脚底原点"
+    },
+    "soleFL": {
+      "bone": "leg_fl",
+      "offset": [0.154, -0.132, 0.060],
+      "purpose": "左前步足底端触地参考点"
+    },
+    "soleBL": {
+      "bone": "leg_bl",
+      "offset": [0.172, -0.132, -0.056],
+      "purpose": "左后步足底端触地参考点"
+    },
+    "soleFR": {
+      "bone": "leg_fr",
+      "offset": [-0.154, -0.132, 0.060],
+      "purpose": "右前步足底端触地参考点"
+    },
+    "soleBR": {
+      "bone": "leg_br",
+      "offset": [-0.172, -0.132, -0.056],
+      "purpose": "右后步足底端触地参考点"
+    },
+    "clawTipR": {
+      "bone": "claw_r",
+      "offset": [0.127, -0.008, 0.252],
+      "purpose": "右侧巨型主剪螯尖端命中与剪击参考挂点"
+    },
+    "clawTipL": {
+      "bone": "claw_l",
+      "offset": [-0.076, -0.005, 0.165],
+      "purpose": "左侧副切螯尖端命中参考挂点"
+    },
+    "chestHit": {
+      "bone": "carapace_core",
+      "offset": [0.0, 0.028, 0.184],
+      "purpose": "正面面罩受击与弹反反馈挂点"
+    },
+    "centerMass": {
+      "bone": "carapace_core",
+      "offset": [0.0, 0.038, 0.0],
+      "purpose": "碰撞体与锁定质心参考挂点"
+    },
+    "weakPoint": {
+      "bone": "carapace_core",
+      "offset": [0.146, 0.032, -0.162],
+      "purpose": "副螯侧后方甲缝薄弱点挂点"
+    },
+    "coralTop": {
+      "bone": "coral_main",
+      "offset": [-0.036, 0.288, -0.018],
+      "purpose": "背甲最高主珊瑚枝顶端与状态指示挂点"
+    }
+  },
+  "clips": {
+    "idle": {
+      "durationSec": 1.3,
+      "loop": true,
+      "breathAmp": 0.024,
+      "coralSwayRad": 0.044,
+      "pincerSnipRad": 0.16
+    },
+    "move": {
+      "durationSec": 0.56,
+      "loop": true,
+      "bobHeight": 0.026,
+      "rollAmpRad": 0.086,
+      "stepLiftY": 0.074,
+      "stepSwingRad": 0.30,
+      "coralBounceRad": 0.11,
+      "suggestedLateralStepMeters": 0.78
+    },
+    "turn": {
+      "durationSec": 0.48,
+      "loop": false,
+      "hopHeight": 0.030,
+      "bankTiltRad": 0.11,
+      "coralDragRad": 0.17,
+      "stepLiftY": 0.046
+    },
+    "charge": {
+      "durationSec": 0.64,
+      "loop": false,
+      "crouchDropY": -0.026,
+      "squashScale": [1.08, 0.90, 1.05],
+      "coilYawRad": -0.14,
+      "mainClawOpenRad": 0.72,
+      "subClawOpenRad": 0.48,
+      "tremorHz": 22.0,
+      "tremorAmp": 0.005
+    },
+    "attack": {
+      "durationSec": 0.58,
+      "loop": false,
+      "snapPhaseEnd": 0.36,
+      "holdPhaseEnd": 0.76,
+      "lungeLocalZ": 0.058,
+      "lungeLocalX": 0.038,
+      "mainClawSweepYawRad": 0.38,
+      "subClawSweepYawRad": -0.26,
+      "suggestedLateralLungeMeters": 1.25
+    },
+    "hit": {
+      "durationSec": 0.44,
+      "loop": false,
+      "recoilPitchRad": -0.24,
+      "recoilYawRad": 0.20,
+      "recoilRollRad": 0.12,
+      "recoilLiftY": 0.024,
+      "skewScale": [1.07, 0.91, 0.94],
+      "coralWhipRad": 0.30
+    },
+    "recover": {
+      "durationSec": 0.58,
+      "loop": false,
+      "dampingHz": 5.2,
+      "dampingDecay": 4.5,
+      "initialAmp": 0.085
+    },
+    "defeat": {
+      "durationSec": 0.70,
+      "loop": false,
+      "collapseDropY": -0.090,
+      "flatScale": [1.14, 0.72, 1.10],
+      "coralDroopRad": 0.46,
+      "pincerSlackRad": 0.38
+    }
+  }
+}

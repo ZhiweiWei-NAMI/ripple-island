@@ -1,0 +1,98 @@
+{
+  "schema": "ripple.webgl-item-asset.v1",
+  "id": "wind-flowblade",
+  "assetCode": "A029",
+  "displayName": "风灯流刃",
+  "category": "weapon",
+  "coordinateSystem": {
+    "up": "+Y",
+    "forward": "+Z",
+    "right": "+X",
+    "gripOrigin": [
+      0,
+      0,
+      0
+    ],
+    "unit": "meter"
+  },
+  "palette": {
+    "paperWhiteEdge": "#FAF6EE",
+    "ivoryArc": "#F4ECD8",
+    "honeyCrest": "#E4B254",
+    "sageHollow": "#8FA89F",
+    "goldScroll": "#D9A74A",
+    "hiltTeal": "#3E736E",
+    "lanternGlow": "#F9DE7E",
+    "lanternFrame": "#6E4A32",
+    "tasselRed": "#D46042",
+    "telegraphRim": "#FF8826",
+    "hitFlashTint": "#FFFDF7"
+  },
+  "bones": [
+    {
+      "name": "root_grip",
+      "parent": null,
+      "position": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "blade_body",
+      "parent": "root_grip",
+      "position": [
+        0,
+        0.13,
+        0
+      ]
+    },
+    {
+      "name": "lantern_pendulum",
+      "parent": "blade_body",
+      "position": [
+        0.068,
+        0.075,
+        0
+      ]
+    }
+  ],
+  "sockets": {
+    "grip": {
+      "bone": "root_grip",
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "purpose": "Hero hand grip origin"
+    },
+    "bladeTip": {
+      "bone": "blade_body",
+      "offset": [
+        -0.04,
+        0.44,
+        0
+      ],
+      "purpose": "Crescent sickle tip / F01 slash trail"
+    },
+    "fxAnchor": {
+      "bone": "blade_body",
+      "offset": [
+        0.0,
+        0.25,
+        0
+      ],
+      "purpose": "Wind gale FX anchor"
+    },
+    "pendantAnchor": {
+      "bone": "lantern_pendulum",
+      "offset": [
+        0,
+        -0.08,
+        0
+      ],
+      "purpose": "Hanging glowing paper lantern"
+    }
+  }
+}

@@ -1,0 +1,149 @@
+{
+  "schema": "ripple-island.actor.v1",
+  "id": "dozy-frog",
+  "assetCode": "A019",
+  "displayName": "Dozy Frog",
+  "displayNameZh": "发呆青蛙",
+  "island": "morning-moss",
+  "category": "npc",
+  "role": "friendly_npc",
+  "palette": {
+    "frogMossBright": "#7DA349",
+    "frogMossMid": "#6B933E",
+    "frogMossShadow": "#557930",
+    "frogLimbMid": "#688F3C",
+    "frogLimbTip": "#7B9F48",
+    "bellyCream": "#EFE3BD",
+    "bellyCreamShadow": "#DFCE9E",
+    "paperWhiteEdge": "#FAF6EE",
+    "mouthDark": "#3B4D20",
+    "scleraCream": "#FAF6EE",
+    "pupilDark": "#2C261F",
+    "eyelidMoss": "#5E8235",
+    "eyelidRim": "#4E6E2B",
+    "goggleFrameWhite": "#FAF6EE",
+    "goggleFrameShade": "#E7DEC9",
+    "goggleCushionDark": "#2E3033",
+    "goggleLensDeep": "#4B84A8",
+    "goggleLensMid": "#63A2C7",
+    "goggleLensHighlight": "#A5D8F0",
+    "goggleStrapRed": "#A84336",
+    "goggleStrapShadow": "#873228",
+    "goggleBuckleCream": "#EDE4CE",
+    "ringTealLight": "#82B7AF",
+    "ringTealMid": "#6EA39B",
+    "ringTealShadow": "#54807A",
+    "ringCreamLight": "#F5EFE0",
+    "ringCreamMid": "#E8DFC9",
+    "ringCreamShadow": "#C7BDA5",
+    "telegraphRim": "#FF8C2A",
+    "hitFlashTint": "#FFF7E6"
+  },
+  "proportions": {
+    "ringMajorRadius": 0.255,
+    "ringTubeRadiusX": 0.088,
+    "ringTubeRadiusY": 0.082,
+    "torsoWidth": 0.148,
+    "torsoHeight": 0.265,
+    "torsoDepth": 0.128,
+    "headWidth": 0.162,
+    "headHeight": 0.156,
+    "headDepth": 0.136,
+    "paperEdgeThickness": 0.008
+  },
+  "bones": [
+    { "name": "root_ground", "parent": null, "position": [0, 0, 0] },
+    { "name": "ring_base", "parent": "root_ground", "position": [0, 0, 0] },
+    { "name": "body_core", "parent": "root_ground", "position": [0, 0.08, -0.02] },
+    { "name": "belly_breath", "parent": "body_core", "position": [0, 0.045, 0.056] },
+    { "name": "head_neck", "parent": "body_core", "position": [0, 0.172, -0.010] },
+    { "name": "eyelid_l", "parent": "head_neck", "position": [-0.064, 0.106, 0.062] },
+    { "name": "eyelid_r", "parent": "head_neck", "position": [0.064, 0.106, 0.062] },
+    { "name": "goggles_band", "parent": "head_neck", "position": [0, 0.138, 0.002] },
+    { "name": "arm_l", "parent": "body_core", "position": [-0.098, 0.142, -0.004] },
+    { "name": "arm_r", "parent": "body_core", "position": [0.098, 0.142, -0.004] },
+    { "name": "leg_l", "parent": "body_core", "position": [-0.058, 0.022, 0.072] },
+    { "name": "leg_r", "parent": "body_core", "position": [0.058, 0.022, 0.072] }
+  ],
+  "sockets": {
+    "ground": {
+      "bone": "root_ground",
+      "offset": [0, 0, 0],
+      "purpose": "Ground contact anchor at y = 0"
+    },
+    "centerMass": {
+      "bone": "body_core",
+      "offset": [0, 0.13, 0],
+      "purpose": "NPC torso center for targeting and proximity checks"
+    },
+    "headTop": {
+      "bone": "head_neck",
+      "offset": [0, 0.22, 0],
+      "purpose": "Top of head above goggles"
+    },
+    "gogglesCenter": {
+      "bone": "goggles_band",
+      "offset": [0, 0.02, 0.10],
+      "purpose": "Front bridge of forehead swimming goggles"
+    },
+    "handL": {
+      "bone": "arm_l",
+      "offset": [-0.16, -0.06, 0.055],
+      "purpose": "Left frog hand resting over swim ring"
+    },
+    "handR": {
+      "bone": "arm_r",
+      "offset": [0.16, -0.06, 0.055],
+      "purpose": "Right frog hand resting over swim ring"
+    },
+    "interactBubble": {
+      "bone": "head_neck",
+      "offset": [0, 0.31, 0],
+      "purpose": "Anchor for dialogue prompt or sleepy Zzz icon"
+    }
+  },
+  "clips": {
+    "idle": {
+      "durationSec": 3.6,
+      "loop": true,
+      "breathAmp": 0.055,
+      "headBobRad": 0.045,
+      "blinkStart": 0.66,
+      "blinkEnd": 0.80,
+      "footWiggleRad": 0.04
+    },
+    "nap": {
+      "durationSec": 4.4,
+      "loop": true,
+      "breathAmp": 0.085,
+      "headDroopRad": 0.27,
+      "headTiltRad": 0.09,
+      "armSlumpRad": 0.14
+    },
+    "wake": {
+      "durationSec": 1.15,
+      "loop": false,
+      "liftY": 0.032,
+      "headPitchUpRad": -0.20,
+      "gogglePopY": 0.024,
+      "armStartleRad": 0.45
+    },
+    "interact": {
+      "durationSec": 1.8,
+      "loop": false,
+      "nodRad": 0.14,
+      "waveRaiseRad": 1.38,
+      "waveSwingRad": 0.38,
+      "breathPuff": 0.06
+    },
+    "float_idle": {
+      "durationSec": 4.0,
+      "loop": true,
+      "bobHeight": 0.022,
+      "rollAmpRad": 0.075,
+      "pitchAmpRad": 0.055,
+      "yawDriftRad": 0.06,
+      "legDriftRad": 0.07
+    }
+  }
+}

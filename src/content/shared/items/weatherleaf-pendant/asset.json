@@ -1,0 +1,97 @@
+{
+  "schema": "ripple.webgl-item-asset.v1",
+  "id": "weatherleaf-pendant",
+  "assetCode": "A041",
+  "displayName": "晴雨草挂坠·真",
+  "category": "trinket",
+  "slotIndex": 5,
+  "states": {
+    "normal": {
+      "awakenGlow": 0.0,
+      "note": "基础晴雨草挂坠"
+    },
+    "awakened": {
+      "awakenGlow": 1.0,
+      "note": "觉醒用同底图加晴空露晶流光变化，不算第七件"
+    }
+  },
+  "palette": {
+    "paperWhiteEdge": "#FAF6EE",
+    "cordAmber": "#C8933C",
+    "knotShade": "#A17126",
+    "leafBright": "#96BC53",
+    "leafMid": "#79A13F",
+    "crystalLight": "#BCE6F2",
+    "crystalSky": "#73B3C7",
+    "awakenGlow": "#9DF0FF",
+    "telegraphRim": "#FF8826",
+    "hitFlashTint": "#FFFDF7"
+  },
+  "bones": [
+    {
+      "name": "root_cord",
+      "parent": null,
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "knot_pivot",
+      "parent": "root_cord",
+      "position": [
+        -0.022,
+        -0.075,
+        0.0
+      ]
+    },
+    {
+      "name": "leaf_sprigs",
+      "parent": "knot_pivot",
+      "position": [
+        0.0,
+        0.0,
+        0.005
+      ]
+    },
+    {
+      "name": "dew_crystal",
+      "parent": "knot_pivot",
+      "position": [
+        0.01,
+        -0.016,
+        0.0
+      ]
+    }
+  ],
+  "sockets": {
+    "charmMount": {
+      "bone": "root_cord",
+      "offset": [
+        0.0,
+        0.015,
+        0.0
+      ],
+      "purpose": "主角颈前饰品挂绳原点"
+    },
+    "knotCenter": {
+      "bone": "knot_pivot",
+      "offset": [
+        0.0,
+        0.0,
+        0.008
+      ],
+      "purpose": "绳结与草茎束缚中心"
+    },
+    "crystalTip": {
+      "bone": "dew_crystal",
+      "offset": [
+        0.0,
+        -0.048,
+        0.0
+      ],
+      "purpose": "晴雨露晶下端微光挂点"
+    }
+  }
+}

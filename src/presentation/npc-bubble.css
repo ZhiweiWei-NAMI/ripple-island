@@ -1,61 +1,210 @@
-/* A tiny locally printed note, projected from the speaker, not the global HUD toast. */
-.ri-npc-talk{position:absolute;left:0;top:0;z-index:7;pointer-events:none;width:clamp(208px,30vw,305px);max-width:calc(100% - 20px);color:#43372c;--speaker-ink:#528268;--tip:35%;font-family:var(--font-rounded);text-align:left;line-height:1.3;isolation:isolate;filter:drop-shadow(0 3px 2px #32291d4d);box-sizing:border-box;will-change:transform}
+/* Classic Animal Crossing style double-layer cloud cream dialogue bubble (T-UIB-002). */
+.ri-npc-talk{position:absolute;left:0;top:0;z-index:7;pointer-events:none;width:clamp(248px,32vw,352px);max-width:calc(100% - 24px);color:#433424;--speaker-ink:#528268;--badge-bg:#E8D8B8;--badge-ink:#3E2D18;--badge-border:#8C6D46;--badge-shadow:rgba(104,78,44,0.45);--badge-tilt:-2deg;--tag-lift:0px;--tip:35%;font-family:var(--font-rounded);text-align:left;line-height:1.35;isolation:isolate;box-sizing:border-box;will-change:transform}
 .ri-npc-talk[hidden]{display:none!important}
-.ri-npc-card{position:relative;z-index:2;isolation:isolate;margin-top:10px;border:1.5px solid #a8956e;border-radius:19px 24px 20px 17px / 17px 18px 20px 22px;background:radial-gradient(ellipse at 13% 10%,#fffdf1 0,transparent 44%),repeating-linear-gradient(-7deg,#fff1 0px 1px,transparent 1px 5px),#fff1d8;box-shadow:inset 0 0 0 2px #fff9e7,inset 0 -4px 0 #e8dab9;min-height:66px;box-sizing:border-box;padding:19px 25px 15px 16px}
-.ri-npc-label{display:inline-flex;align-items:center;gap:5px;position:absolute;top:-11px;left:12px;border-radius:11px 8px 9px 9px;transform:rotate(-2deg);border:1px solid #fff3d0;box-shadow:0 1.7px 0 #ab9976;background:var(--speaker-ink);color:#fff9e7;padding:2px 10px 3px 8px;font-family:var(--font-rounded);font-size:13px;font-weight:800;letter-spacing:.09em;min-height:19px;box-sizing:border-box}
-.ri-npc-label svg g{display:none}.ri-npc-talk[data-mark=shell] .mk-shell,.ri-npc-talk[data-mark=reed] .mk-reed,.ri-npc-talk[data-mark=bell] .mk-bell,.ri-npc-talk[data-mark=leaf] .mk-leaf,.ri-npc-talk[data-mark=lamp] .mk-lamp{display:block}
-.ri-npc-line{display:block;position:relative;color:#443a30;font-family:var(--font-rounded);font-size:15px;font-weight:650;line-height:1.48;text-wrap:pretty;letter-spacing:.025em;overflow-wrap:anywhere}
-.ri-npc-talk button{position:absolute;right:3px;top:0;width:30px;height:31px;pointer-events:auto;border:0;padding:0;background:transparent;color:#76664a;border-radius:50%;font:500 18px/30px var(--font-rounded);cursor:pointer;touch-action:manipulation}.ri-npc-talk button:focus-visible{outline:2px solid var(--speaker-ink);outline-offset:-5px}
-.ri-npc-stitch{position:absolute;right:14px;bottom:4px;color:#a79972;font:700 9px/1 var(--font-rounded);letter-spacing:.12em}
-.ri-npc-tail{position:absolute;z-index:1;left:calc(var(--tip) - 6px);bottom:-8px;width:15px;height:16px;transform:skew(8deg) rotate(42deg);background:#efdfbd;border:1.3px solid #a8956e;border-radius:0 0 2px 0}
-.ri-npc-talk[data-side=below] .ri-npc-tail{bottom:auto;top:3px;transform:rotate(224deg);background:#fff4dc}
-.pf-stage:has(.ri-npc-talk:not([hidden])) .pf-near,.pf-stage:has(.ri-npc-talk:not([hidden])) .pf-note{visibility:hidden}
-.pf-touch .ri-npc-talk{width:clamp(192px,29vw,266px)}.pf-touch .ri-npc-talk button{min-width:33px;min-height:34px}
-@media(max-height:415px){.ri-npc-card{min-height:56px;padding:16px 23px 12px 13px}.ri-npc-line{font-size:13px;line-height:1.4}.ri-npc-label{font-size:12px}}
-.pf-stage:has(.ri-npc-talk:not([hidden])) .pf-near,.pf-stage:has(.ri-npc-talk:not([hidden])) .pf-note,.pf-stage:has(.ri-npc-ready[data-reachable=true]:not([hidden])) .pf-near{visibility:hidden!important}
+
+/* Per-character pill nameplate CSS fallbacks (all >= 7.0:1 contrast). */
+.ri-npc-talk.ri-npc-cloud[data-speaker="ake"],
+.ri-npc-talk.ri-npc-cloud[data-mark="shell"],
+.pf-stage .ri-npc-talk.ri-npc-cloud[data-speaker="ake"],
+.pf-stage .ri-npc-talk.ri-npc-cloud[data-mark="shell"]{--badge-bg:#BFE39D;--badge-ink:#1F4226;--badge-border:#6E944F;--badge-shadow:rgba(65,96,44,0.45);--badge-tilt:-2deg}
+.ri-npc-talk.ri-npc-cloud[data-speaker="frog"],
+.ri-npc-talk.ri-npc-cloud[data-mark="reed"],
+.pf-stage .ri-npc-talk.ri-npc-cloud[data-speaker="frog"],
+.pf-stage .ri-npc-talk.ri-npc-cloud[data-mark="reed"]{--badge-bg:#9ADAD0;--badge-ink:#13423F;--badge-border:#4D968C;--badge-shadow:rgba(34,92,86,0.44);--badge-tilt:-2deg}
+.ri-npc-talk.ri-npc-cloud[data-speaker="bell"],
+.ri-npc-talk.ri-npc-cloud[data-mark="bell"],
+.pf-stage .ri-npc-talk.ri-npc-cloud[data-speaker="bell"],
+.pf-stage .ri-npc-talk.ri-npc-cloud[data-mark="bell"]{--badge-bg:#D8C2EE;--badge-ink:#3D2454;--badge-border:#8E73AA;--badge-shadow:rgba(84,56,114,0.44);--badge-tilt:-2.2deg}
+.ri-npc-talk.ri-npc-cloud[data-speaker="fox"],
+.ri-npc-talk.ri-npc-cloud[data-mark="leaf"],
+.pf-stage .ri-npc-talk.ri-npc-cloud[data-speaker="fox"],
+.pf-stage .ri-npc-talk.ri-npc-cloud[data-mark="leaf"]{--badge-bg:#FFB89E;--badge-ink:#542116;--badge-border:#BE6E53;--badge-shadow:rgba(130,62,42,0.45);--badge-tilt:-2.4deg}
+.ri-npc-talk.ri-npc-cloud[data-speaker="apprentice"],
+.ri-npc-talk.ri-npc-cloud[data-mark="lamp"],
+.pf-stage .ri-npc-talk.ri-npc-cloud[data-speaker="apprentice"],
+.pf-stage .ri-npc-talk.ri-npc-cloud[data-mark="lamp"]{--badge-bg:#FFE08A;--badge-ink:#4E350D;--badge-border:#B98D34;--badge-shadow:rgba(126,92,24,0.45);--badge-tilt:-1.8deg}
+
+/* Double-layer cloud rounded cream card (#FFF8E7) + caramel border (#8C6D46) + dashed inner emboss + cardboard drop shadow. */
+.ri-npc-talk.ri-npc-cloud .ri-npc-card,
+.pf-stage .ri-npc-talk.ri-npc-cloud .ri-npc-card{
+  position:relative;z-index:2;isolation:isolate;margin-top:14px;
+  border:2.5px solid #8C6D46;
+  border-radius:28px;
+  background-color:#FFF8E7;
+  background-image:linear-gradient(180deg,#FFFDF5 0%,#FFF8E7 36%,#FBF0D6 100%);
+  box-shadow:0 5px 0 #8C6D46,0 10px 20px rgba(72,49,24,0.22),inset 0 2px 0 rgba(255,255,255,0.88),inset 0 -3px 0 #EBDAB8;
+  color:#433424;min-height:74px;box-sizing:border-box;padding:22px 46px 4px 18px;
+}
+.ri-npc-talk.ri-npc-cloud .ri-npc-card::before,
+.pf-stage .ri-npc-talk.ri-npc-cloud .ri-npc-card::before{
+  content:'';position:absolute;inset:-4px;z-index:-2;pointer-events:none;box-sizing:border-box;
+  border:2px solid rgba(255,248,231,0.72);border-image:none;border-radius:31px;
+  box-shadow:0 2px 6px rgba(72,49,24,0.12);
+}
+.ri-npc-talk.ri-npc-cloud .ri-npc-card::after,
+.pf-stage .ri-npc-talk.ri-npc-cloud .ri-npc-card::after{
+  content:'';position:absolute;inset:6px;z-index:-1;pointer-events:none;box-sizing:border-box;
+  border:1.5px dashed #C7A36B;border-radius:22px;
+  box-shadow:inset 0 0 0 2px rgba(255,253,245,0.78),0 1px 0 rgba(255,253,245,0.92);
+}
+
+/* Top-left floating slightly tilted pill nameplate. */
+.ri-npc-talk.ri-npc-cloud .ri-npc-label,
+.pf-stage .ri-npc-talk.ri-npc-cloud .ri-npc-label{
+  display:inline-flex;align-items:center;gap:6px;position:absolute;top:-14px;left:16px;z-index:3;
+  isolation:isolate;border-radius:999px;
+  transform:rotate(var(--badge-tilt,-2deg)) translateY(var(--tag-lift,0px));
+  border:2px solid var(--badge-border,#8C6D46);
+  background:var(--badge-bg,#E8D8B8);color:var(--badge-ink,#3E2D18);
+  box-shadow:0 3px 0 var(--badge-shadow,rgba(104,78,44,0.45)),inset 0 1px 0 rgba(255,255,255,0.68);
+  padding:3px 13px 3px 10px;font-family:var(--font-rounded);font-size:13.5px;font-weight:800;letter-spacing:.06em;line-height:1.25;
+  min-height:26px;box-sizing:border-box;
+}
+.ri-npc-talk.ri-npc-cloud .ri-npc-label::before,
+.pf-stage .ri-npc-talk.ri-npc-cloud .ri-npc-label::before{content:none;display:none}
+.ri-npc-talk.ri-npc-cloud .ri-npc-label > :is(svg,b),
+.pf-stage .ri-npc-talk.ri-npc-cloud .ri-npc-label > :is(svg,b){
+  color:var(--badge-ink,#3E2D18);transform:none;pointer-events:none;
+}
+.ri-npc-label svg g{display:none}
+.ri-npc-talk[data-mark=shell] .mk-shell,.ri-npc-talk[data-mark=reed] .mk-reed,.ri-npc-talk[data-mark=bell] .mk-bell,.ri-npc-talk[data-mark=leaf] .mk-leaf,.ri-npc-talk[data-mark=lamp] .mk-lamp{display:block}
+
+/* Dialogue body typography. */
+.ri-npc-talk.ri-npc-cloud .ri-npc-line,
+.pf-stage .ri-npc-talk.ri-npc-cloud .ri-npc-line{
+  display:block;position:relative;color:#433424;font-family:var(--font-rounded);font-size:15.5px;font-weight:650;
+  line-height:1.5;min-height:1.5em;text-wrap:wrap;word-break:normal;letter-spacing:.025em;overflow-wrap:anywhere;
+}
+.ri-npc-veiled{visibility:hidden}
+.ri-npc-announcement{position:absolute;overflow:hidden;width:1px;height:1px;clip-path:inset(50%);white-space:nowrap}
+
+/* Controls & focus rings. */
+.ri-npc-talk button{position:absolute;right:3px;top:0;width:30px;height:31px;pointer-events:auto;border:0;padding:0;background:transparent;color:#6E5334;border-radius:50%;font:500 18px/30px var(--font-rounded);cursor:pointer;touch-action:manipulation}
+.ri-npc-talk button:focus-visible{outline:2px solid var(--badge-border,#8C6D46);outline-offset:-5px}
+.ri-npc-talk .ri-npc-exit,.ri-npc-talk .ri-npc-turn{min-width:52px;min-height:52px;pointer-events:auto;touch-action:manipulation}
+.ri-npc-talk .ri-npc-exit{right:2px;top:2px;width:52px;height:52px;font:600 21px/1 var(--font-rounded);color:#6E5334}
+.ri-npc-page{display:flex;align-items:center;justify-content:space-between;min-height:52px;margin-right:-40px;gap:6px}
+/* Only a real multi-page folio gets a capsule. This underprint must
+   stay inside the measured label, including the Bell rail: no padding,
+   outward shadow or expanded pseudo-element beyond the solver's box. */
+.ri-npc-step{position:relative;color:var(--badge-brown-ink);font-family:var(--font-rounded);font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.06em}
+.pf-stage .ri-npc-talk.ri-npc-cloud .ri-npc-step{color:var(--badge-brown-ink)}
+.ri-npc-step:not(:empty){isolation:isolate}
+.ri-npc-step:not(:empty)::before{
+  content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;
+  box-sizing:border-box;border:0;border-radius:999px;
+  background:var(--badge-cream-bg);box-shadow:inset 0 1px 0 #fffdf4;
+}
+/* Supersede the older expanded compact folio paint, not its place. */
+.pf-stage.pf-touch .ri-npc-talk.ri-npc-cloud[data-overhead-fit] .ri-npc-step:not(:empty)::before{
+  inset:0;border:0;background:var(--badge-cream-bg);
+}
+.ri-npc-talk .ri-npc-turn{position:relative;inset:auto;display:flex;align-items:center;justify-content:center;gap:5px;width:auto;padding:0 11px 1px;font:700 13.5px/1.2 var(--font-rounded);white-space:nowrap;border-radius:14px;background:transparent;color:#5B4126}
+.ri-npc-talk.ri-npc-cloud :is(.ri-npc-turn,.ri-npc-exit),
+.pf-stage .ri-npc-talk.ri-npc-cloud :is(.ri-npc-turn,.ri-npc-exit){color:#5B4126}
+.ri-npc-talk.ri-npc-cloud :is(.ri-npc-turn,.ri-npc-exit):hover,
+.pf-stage .ri-npc-talk.ri-npc-cloud :is(.ri-npc-turn,.ri-npc-exit):hover{background:rgba(218,189,138,0.34)}
+
+/* Bottom-right bouncing SVG triangle/paw & done indicator (hidden while typing). */
+.ri-npc-talk.ri-npc-cloud .ri-npc-page-pip,
+.pf-stage .ri-npc-talk.ri-npc-cloud .ri-npc-page-pip{
+  pointer-events:none;flex:none;visibility:hidden;opacity:0;color:#B56B27;
+  transition:opacity .12s ease-out;
+}
+.ri-npc-talk.ri-npc-cloud .ri-npc-page-pip g,
+.pf-stage .ri-npc-talk.ri-npc-cloud .ri-npc-page-pip g{display:none}
+.ri-npc-talk.ri-npc-cloud[data-phase="present"][data-indicator="next"] .ri-npc-page-pip,
+.pf-stage .ri-npc-talk.ri-npc-cloud[data-phase="present"][data-indicator="next"] .ri-npc-page-pip,
+.ri-npc-talk.ri-npc-cloud[data-phase="present"][data-indicator="done"] .ri-npc-page-pip,
+.pf-stage .ri-npc-talk.ri-npc-cloud[data-phase="present"][data-indicator="done"] .ri-npc-page-pip{
+  visibility:visible;opacity:1;
+}
+.ri-npc-talk.ri-npc-cloud[data-phase="present"][data-indicator="next"] .ri-npc-page-pip .ri-pip-next,
+.pf-stage .ri-npc-talk.ri-npc-cloud[data-phase="present"][data-indicator="next"] .ri-npc-page-pip .ri-pip-next{display:block}
+.ri-npc-talk.ri-npc-cloud[data-phase="present"][data-indicator="done"] .ri-npc-page-pip,
+.pf-stage .ri-npc-talk.ri-npc-cloud[data-phase="present"][data-indicator="done"] .ri-npc-page-pip{color:#497556}
+.ri-npc-talk.ri-npc-cloud[data-phase="present"][data-indicator="done"] .ri-npc-page-pip .ri-pip-done,
+.pf-stage .ri-npc-talk.ri-npc-cloud[data-phase="present"][data-indicator="done"] .ri-npc-page-pip .ri-pip-done{display:block}
+
+@media(prefers-reduced-motion:no-preference){
+  .ri-npc-talk.ri-npc-cloud[data-phase="present"][data-indicator="next"] .ri-npc-page-pip,
+  .pf-stage .ri-npc-talk.ri-npc-cloud[data-phase="present"][data-indicator="next"] .ri-npc-page-pip{
+    animation:ri-npc-pip-bounce .88s cubic-bezier(.34,1.35,.55,1) infinite;
+  }
+  .ri-npc-talk.ri-npc-cloud[data-phase="present"][data-indicator="done"] .ri-npc-page-pip,
+  .pf-stage .ri-npc-talk.ri-npc-cloud[data-phase="present"][data-indicator="done"] .ri-npc-page-pip{
+    animation:ri-npc-pip-settle 1.4s ease-in-out infinite;
+  }
+  @keyframes ri-npc-pip-bounce{
+    0%,100%{transform:translateY(-2px) scale(1)}
+    45%{transform:translateY(3px) scale(1.06,.94)}
+    72%{transform:translateY(-1px) scale(.98,1.03)}
+  }
+  @keyframes ri-npc-pip-settle{
+    0%,100%{transform:scale(1)}
+    50%{transform:scale(1.07)}
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .ri-npc-talk.ri-npc-cloud .ri-npc-page-pip,
+  .pf-stage .ri-npc-talk.ri-npc-cloud .ri-npc-page-pip{
+    animation:none!important;transition:none!important;transform:none;
+  }
+  .ri-npc-talk[data-phase=leaving]{opacity:0;visibility:hidden}
+}
+
+/* Tail pointer matched to cream paper (#FFF8E7) + caramel border (#8C6D46). */
+.ri-npc-talk.ri-npc-cloud .ri-npc-tail,
+.pf-stage .ri-npc-talk.ri-npc-cloud .ri-npc-tail{
+  position:absolute;z-index:1;left:calc(var(--tip) - 12px);bottom:-10px;width:24px;height:14px;
+  transform:none;border:0;background:#8C6D46;clip-path:polygon(0 0,100% 0,58% 100%,42% 100%);
+}
+.ri-npc-talk.ri-npc-cloud .ri-npc-tail:after,
+.pf-stage .ri-npc-talk.ri-npc-cloud .ri-npc-tail:after{
+  content:'';position:absolute;inset:0;background:#FBF0D6;clip-path:polygon(12% 0,88% 0,53% 80%,47% 80%);
+}
+.ri-npc-talk.ri-npc-cloud[data-side=below] .ri-npc-tail,
+.pf-stage .ri-npc-talk.ri-npc-cloud[data-side=below] .ri-npc-tail{
+  bottom:auto;top:2px;transform:rotate(180deg);background:#8C6D46;
+}
+.ri-npc-talk.ri-npc-cloud[data-side=below] .ri-npc-tail:after,
+.pf-stage .ri-npc-talk.ri-npc-cloud[data-side=below] .ri-npc-tail:after{background:#FFFDF5}
+
+/* Below-head placement reserve. */
+.ri-npc-talk.ri-npc-cloud[data-side=below] .ri-npc-label,
+.pf-stage .ri-npc-talk.ri-npc-cloud[data-side=below] .ri-npc-label{top:-6px;--tag-lift:-3px}
+.ri-npc-talk.ri-npc-cloud[data-side=below] .ri-npc-card,
+.pf-stage .ri-npc-talk.ri-npc-cloud[data-side=below] .ri-npc-card{padding-top:26px}
+
+/* Hide competing prompts while speaking. */
+.pf-stage:has(.ri-npc-talk:not([hidden])) .pf-near,
+.pf-stage:has(.ri-npc-talk:not([hidden])) .pf-note,
+.pf-stage:has(.ri-npc-ready[data-reachable=true]:not([hidden])) .pf-near{visibility:hidden!important}
+
+/* Approach exclamation badge (!). */
 .ri-npc-ready{width:44px;height:47px;position:absolute;left:0;top:0;z-index:6;filter:drop-shadow(0 2px 1px #42311f6e);text-align:center;padding:0;border:0;background:transparent;display:grid;place-items:center;cursor:pointer;color:#59452e;pointer-events:auto;touch-action:manipulation}
 .ri-npc-ready[hidden]{display:none!important}.ri-npc-ready:disabled{pointer-events:none;cursor:default}
 .ri-npc-ready span{display:inline-grid;place-items:center;position:relative;box-sizing:border-box;width:28px;height:32px;transform:rotate(-6deg);border-radius:12px 13px 11px 12px;background:radial-gradient(ellipse at 25% 22%,#fff4bb,#f8cd6e 78%);border:1.4px solid #8f703e;box-shadow:inset 0 0 0 2px #fff4c8,inset 1px -3px 0 #d29c4c;color:#5b401d;font:800 23px/1 var(--font-rounded)}
-.ri-npc-ready span:after{content:'';position:absolute;bottom:-4px;left:12px;border-left:3px solid transparent;border-right:3px solid transparent;border-top:4px solid #ad8449}.ri-npc-ready kbd{position:absolute;right:-1px;bottom:3px;background:#446452;border:1px solid #fff1c9;color:#fff9dd;padding:1px 3px;border-radius:4px;font:700 10px/11px var(--font-rounded);filter:none}.ri-npc-ready:disabled kbd,.pf-touch .ri-npc-ready kbd{display:none}
+.ri-npc-ready span:after{content:'';position:absolute;bottom:-4px;left:12px;border-left:3px solid transparent;border-right:3px solid transparent;border-top:4px solid #ad8449}
+.ri-npc-ready kbd{position:absolute;right:-1px;bottom:3px;background:#446452;border:1px solid #fff1c9;color:#fff9dd;padding:1px 3px;border-radius:4px;font:700 10px/11px var(--font-rounded);filter:none}
+.ri-npc-ready:disabled kbd,.pf-touch .ri-npc-ready kbd{display:none}
 .ri-npc-ready:focus-visible{outline:2px dashed #f8d978;outline-offset:-3px;border-radius:12px}
-@media(prefers-reduced-motion:no-preference){.ri-npc-ready:not([hidden]) span{animation:npc-fold-bob 1.65s ease-in-out infinite}@keyframes npc-fold-bob{0%,100%{transform:translateY(1px) rotate(-6deg)}50%{transform:translateY(-2px) rotate(-2deg)}}}
-.ri-npc-talk .ri-npc-card{padding:20px 43px 2px 14px}
-.ri-npc-talk[data-side=below] .ri-npc-label{top:-1px}
-.ri-npc-talk[data-side=below] .ri-npc-card{padding-top:26px}
-.ri-npc-line{min-height:1.44em;text-wrap:wrap;word-break:normal}
-.ri-npc-veiled{visibility:hidden}
-.ri-npc-announcement{position:absolute;overflow:hidden;width:1px;height:1px;clip-path:inset(50%);white-space:nowrap}
-.ri-npc-talk .ri-npc-exit,.ri-npc-talk .ri-npc-turn{min-width:44px;min-height:44px;pointer-events:auto;touch-action:manipulation}
-.ri-npc-talk .ri-npc-exit{right:0;top:0;font:500 21px/1 var(--font-rounded)}
-.ri-npc-page{display:flex;align-items:center;justify-content:space-between;min-height:44px;margin-right:-38px;gap:5px}
-/* The empty folio slot stays in the negotiated action row. Ink gets a
-   print backing, never padding or a physical border that shifts its position. */
-.ri-npc-step{position:relative;color:var(--badge-brown-ink);font-family:var(--font-rounded);font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.08em}
-.ri-npc-step:not(:empty){isolation:isolate}
-.ri-npc-step:not(:empty)::before{
-  content:'';position:absolute;inset:-1px -3px;z-index:-1;pointer-events:none;
-  border-radius:999px;border:1px solid var(--badge-brown-rim);
-  background:var(--badge-cream-bg);box-shadow:var(--badge-cream-shadow);
+@media(prefers-reduced-motion:no-preference){
+  .ri-npc-ready:not([hidden]) span{animation:npc-fold-bob 1.65s ease-in-out infinite}
+  @keyframes npc-fold-bob{0%,100%{transform:translateY(1px) rotate(-6deg)}50%{transform:translateY(-2px) rotate(-2deg)}}
 }
-.ri-npc-talk .ri-npc-turn{position:relative;inset:auto;display:flex;align-items:center;justify-content:center;gap:4px;width:auto;padding:0 10px 1px;font:700 13px/1.2 var(--font-rounded);white-space:nowrap;border-radius:10px;background:transparent}
-.ri-npc-talk .ri-npc-turn:hover,.ri-npc-talk .ri-npc-exit:hover{background:#dfcea654}
+
+/* Live surface pointer discipline. */
 .ri-npc-talk[data-phase=leaving],.ri-npc-talk[data-phase=leaving] button{pointer-events:none}
-/* Only the visible live paper, not the bounding wrapper, tail, or folded
-   card, receives a reading tap. Its two labelled controls stay independent. */
 .ri-npc-talk[data-phase=present] .ri-npc-card{pointer-events:auto;touch-action:manipulation;user-select:none;-webkit-tap-highlight-color:transparent;cursor:pointer}
 .ri-npc-talk:has(.ri-npc-turn[aria-label="合上对话"]) .ri-npc-card{cursor:default}
-@media(max-height:415px){.ri-npc-talk{width:clamp(214px,30vw,260px)}.ri-npc-talk .ri-npc-card{padding:17px 38px 0 12px}.ri-npc-talk .ri-npc-page{margin-right:-34px}}
+
+/* Entrance & exit pop motion. */
 @media(prefers-reduced-motion:no-preference){
- /* Retain the same entrance tracks and freeze their current sample until the
-    paper is hidden. The parent is the sole emitter of exit opacity, even if
-    someone closes before the opening pop has finished. */
  .ri-npc-talk:is([data-phase=present],[data-phase=leaving]):not([hidden]) .ri-npc-card{animation:npc-page-in .20s cubic-bezier(.18,.83,.34,1.1) both;transform-origin:var(--tip) 100%}
  .ri-npc-talk:is([data-phase=present],[data-phase=leaving]):not([hidden]) .ri-npc-tail{animation:npc-tail-in .19s ease-out both}
  .ri-npc-talk[data-phase=leaving]:not([hidden]){animation:npc-page-out .12s ease-in both}
  .ri-npc-talk[data-phase=leaving]:not([hidden]) :is(.ri-npc-card,.ri-npc-tail){animation-play-state:paused}
- /* Retract the printed sheet into its pointer. The projection wrapper keeps
-    its unscaled box for followExit; the frozen entrance and its transform
-    are left alone. A lower sheet retracts towards its top edge instead. */
  .ri-npc-talk[data-phase=leaving] .ri-npc-card{
   scale:.82;translate:0 var(--tuck-y,0%);
   transition:scale .12s cubic-bezier(.24,.72,.42,1),translate .12s cubic-bezier(.24,.72,.42,1)
@@ -66,56 +215,90 @@
  @keyframes npc-tail-in{from{opacity:0}to{opacity:1}}
  @keyframes npc-page-out{from{opacity:1}to{opacity:0}}
 }
-/* The old recovery clock still owns release; hide live ink from AT as well as sight. */
-@media(prefers-reduced-motion:reduce){.ri-npc-talk[data-phase=leaving]{opacity:0;visibility:hidden}}
-/* 52 paper px stay >=44 actual px even during the opening 0.85 squash. */
-.ri-npc-talk button.ri-npc-exit,.ri-npc-talk button.ri-npc-turn{min-width:52px;min-height:52px}
-.ri-npc-page{min-height:52px}
-.ri-npc-talk button.ri-npc-exit{width:52px;height:52px}
-.ri-npc-tail{left:calc(var(--tip) - 12px);bottom:-10px;width:24px;height:14px;transform:none;border:0;background:#a8956e;clip-path:polygon(0 0,100% 0,58% 100%,42% 100%)}
-.ri-npc-tail:after{content:'';position:absolute;inset:0;background:#efdfbd;clip-path:polygon(10% 0,90% 0,53% 83%,47% 83%)}
-.ri-npc-talk[data-side=below] .ri-npc-tail{bottom:auto;top:0;transform:rotate(180deg);background:#a8956e}
-.ri-npc-talk[data-side=below] .ri-npc-tail:after{background:#fff4dc}
 
-/* Touch reserves a distinct action row. Both 52px targets stay outside
-   the text during typing, and still exceed 44px during the paper pop. */
-.pf-touch .ri-npc-talk .ri-npc-card{padding:24px 10px 1px}
-.pf-touch .ri-npc-talk .ri-npc-page{display:grid;grid-template-columns:minmax(max-content,1fr) 52px auto;gap:4px;margin:0;min-height:52px}
+/* Mobile landscape (844x390 and similar short viewports): preserve >= 13px readability & safe edges. */
+@media(max-height:415px){
+  .ri-npc-talk.ri-npc-cloud,
+  .pf-stage .ri-npc-talk.ri-npc-cloud{width:clamp(224px,32vw,286px);max-width:calc(100% - 24px)}
+  .ri-npc-talk.ri-npc-cloud .ri-npc-card,
+  .pf-stage .ri-npc-talk.ri-npc-cloud .ri-npc-card{min-height:60px;padding:19px 40px 2px 15px}
+  .ri-npc-talk.ri-npc-cloud .ri-npc-line,
+  .pf-stage .ri-npc-talk.ri-npc-cloud .ri-npc-line{font-size:13.5px;line-height:1.42}
+  .ri-npc-talk.ri-npc-cloud .ri-npc-label,
+  .pf-stage .ri-npc-talk.ri-npc-cloud .ri-npc-label{font-size:13px;padding:2px 11px 2px 9px}
+  .ri-npc-talk.ri-npc-cloud .ri-npc-turn,
+  .pf-stage .ri-npc-talk.ri-npc-cloud .ri-npc-turn{font-size:13px}
+  .ri-npc-talk.ri-npc-cloud .ri-npc-page,
+  .pf-stage .ri-npc-talk.ri-npc-cloud .ri-npc-page{margin-right:-34px}
+}
+
+/* Desktop has a fixed 52px corner target independent of ink. Shift the
+   measured line as a unit; do not shrink its width or reflow while reading. */
+@media(min-height:416px){
+  .pf-stage.pf-fine .ri-npc-talk.ri-npc-cloud .ri-npc-line{inset-inline-start:-10px}
+}
+@media(max-height:415px){
+  .pf-stage.pf-fine .ri-npc-talk.ri-npc-cloud .ri-npc-line{inset-inline-start:-6px}
+}
+
+/* Touch layout: distinct action row with 52px targets outside body text. */
+.pf-touch .ri-npc-talk.ri-npc-cloud{width:clamp(212px,30vw,278px)}
+.pf-touch .ri-npc-talk.ri-npc-cloud .ri-npc-card{padding:24px 12px 2px}
+.pf-touch .ri-npc-talk.ri-npc-cloud .ri-npc-page{display:grid;grid-template-columns:minmax(max-content,1fr) 52px auto;gap:4px;margin:0;min-height:52px}
 .pf-touch .ri-npc-talk button.ri-npc-exit{position:relative;inset:auto}
 .pf-touch .ri-npc-talk button.ri-npc-turn{padding-inline:8px}
 
-/* Fit a real above-head slot without reducing text or touch targets.
-   Leave a separate corner for the page index: count spacing and blank
-   label padding may tighten here; the long speaker name stays intact. */
-.pf-touch .ri-npc-talk[data-overhead-fit]{width:146px}
-.pf-touch .ri-npc-talk[data-overhead-fit] .ri-npc-card{padding:18px 5px 1px}
-.pf-touch .ri-npc-talk[data-overhead-fit] .ri-npc-label{left:8px;padding-inline:6px}
-.pf-touch .ri-npc-talk[data-overhead-fit] .ri-npc-page{grid-template-columns:52px max-content;justify-content:end}
-.pf-touch .ri-npc-talk[data-overhead-fit] .ri-npc-step{position:absolute;top:2px;right:4px;font-variant-numeric:tabular-nums;letter-spacing:0;word-spacing:-.22em;white-space:nowrap}
-.pf-touch .ri-npc-talk[data-overhead-fit] button.ri-npc-turn{padding-inline:1px}
+/* Fit a real above-head slot without reducing text or touch targets. */
+.pf-touch .ri-npc-talk.ri-npc-cloud[data-overhead-fit]{width:152px}
+.pf-touch .ri-npc-talk.ri-npc-cloud[data-overhead-fit] .ri-npc-card{padding:19px 7px 2px}
+.pf-touch .ri-npc-talk.ri-npc-cloud[data-overhead-fit] .ri-npc-card::after{inset:4px;border-radius:20px}
+.pf-touch .ri-npc-talk.ri-npc-cloud[data-overhead-fit] .ri-npc-label{left:8px;padding-inline:7px}
+.pf-touch .ri-npc-talk.ri-npc-cloud[data-overhead-fit] .ri-npc-page{grid-template-columns:52px max-content;justify-content:end}
+.pf-touch .ri-npc-talk.ri-npc-cloud[data-overhead-fit] .ri-npc-step{position:absolute;top:2px;right:6px;font-variant-numeric:tabular-nums;letter-spacing:0;word-spacing:-.22em;white-space:nowrap}
+.pf-touch .ri-npc-talk.ri-npc-cloud[data-overhead-fit] button.ri-npc-turn{padding-inline:2px}
 
-/* Only a genuine frog-ring handoff may use this optional side pocket. All other speakers and
-   the original accessible paper, controls, timing and reduced-motion settings remain intact. */
-.ri-npc-talk[data-catch-side] .ri-npc-tail{top:calc(var(--catch-tip-y) - 7px);bottom:auto;}
-.ri-npc-talk[data-catch-side="right"] .ri-npc-tail{left:-15px;transform:rotate(90deg);}
-.ri-npc-talk[data-catch-side="left"] .ri-npc-tail{left:calc(100% - 9px);transform:rotate(-90deg);}
+/* Optional frog-ring handoff side pocket. */
+.ri-npc-talk.ri-npc-cloud[data-catch-side] .ri-npc-tail,
+.pf-stage .ri-npc-talk.ri-npc-cloud[data-catch-side] .ri-npc-tail{top:calc(var(--catch-tip-y) - 7px);bottom:auto}
+.ri-npc-talk.ri-npc-cloud[data-catch-side="right"] .ri-npc-tail,
+.pf-stage .ri-npc-talk.ri-npc-cloud[data-catch-side="right"] .ri-npc-tail{left:-15px;transform:rotate(90deg)}
+.ri-npc-talk.ri-npc-cloud[data-catch-side="left"] .ri-npc-tail,
+.pf-stage .ri-npc-talk.ri-npc-cloud[data-catch-side="left"] .ri-npc-tail{left:calc(100% - 9px);transform:rotate(-90deg)}
+.pf-stage .ri-npc-talk.ri-npc-cloud[data-catch-inset] .ri-npc-label{top:-2px;--tag-lift:0px}
 
-.pf-stage .ri-npc-talk[data-catch-inset] .ri-npc-label{top:-1px;--tag-lift:0px;}
-
-/* A very short landscape screen can use a second one-row form only during
-   the Bell Keeper's awarded scene. Same text size and two native 52px targets. */
-.pf-touch .ri-npc-talk[data-bell-rail]{width:218px}
-.pf-touch .ri-npc-talk[data-bell-rail] .ri-npc-card{
+/* Short landscape one-row form during the Bell Keeper's awarded scene. */
+.pf-touch .ri-npc-talk.ri-npc-cloud[data-bell-rail]{width:224px}
+.pf-touch .ri-npc-talk.ri-npc-cloud[data-bell-rail] .ri-npc-card{
   display:grid;grid-template-columns:minmax(0,1fr) 104px;align-items:center;
-  padding:14px 2px 2px 8px;min-height:72px
+  padding:16px 4px 2px 10px;min-height:74px
 }
-.pf-touch .ri-npc-talk[data-bell-rail] .ri-npc-label{left:7px}
-.pf-touch .ri-npc-talk[data-bell-rail] .ri-npc-line{word-break:break-all}
-.pf-touch .ri-npc-talk[data-bell-rail] .ri-npc-page{
-  grid-template-columns:52px 52px;gap:0;min-height:52px
+/* Only the awarded one-row Bell dock lifts the printed name, not the paper or either thumb target. */
+.pf-touch .ri-npc-talk.ri-npc-cloud[data-bell-rail] .ri-npc-label{left:-7px;--tag-lift:-15px}
+.pf-touch .ri-npc-talk.ri-npc-cloud[data-bell-rail][data-side=below] .ri-npc-label{--tag-lift:-18px}
+/* When the rail is on the performer’s right, keep the raised name away from the west-facing pointer. */
+.pf-touch .ri-npc-talk.ri-npc-cloud[data-bell-rail][data-catch-side=right] .ri-npc-label{left:45px}
+.pf-touch .ri-npc-talk.ri-npc-cloud[data-bell-rail] .ri-npc-line{word-break:break-all}
+.pf-touch .ri-npc-talk.ri-npc-cloud[data-bell-rail] .ri-npc-page{grid-template-columns:52px 52px;gap:0;min-height:52px}
+.pf-touch .ri-npc-talk.ri-npc-cloud[data-bell-rail] .ri-npc-step{position:absolute;top:1px;right:6px;letter-spacing:0;white-space:nowrap}
+.pf-touch .ri-npc-talk.ri-npc-cloud[data-bell-rail] button.ri-npc-turn{width:52px;padding:0;gap:0}
+.pf-touch .ri-npc-talk.ri-npc-cloud[data-bell-rail] .ri-npc-page-pip{width:12px;height:12px;flex:none}
+
+/* Use the same intrinsic name box for probing and for the Bell award.
+   Do not let a right-aligned name shrink-to-fit after its box was checked. */
+.pf-stage .ri-npc-talk.ri-npc-cloud[data-bell-award-measure] .ri-npc-label{width:max-content}
+.pf-stage .ri-npc-talk.ri-npc-cloud[data-bell-award-name]:not([hidden]) .ri-npc-label{
+  left:var(--bell-award-name-x);--tag-lift:var(--bell-award-name-lift);
 }
-.pf-touch .ri-npc-talk[data-bell-rail] .ri-npc-step{
-  position:absolute;top:1px;right:4px;letter-spacing:0;white-space:nowrap
+.ri-npc-talk .ri-npc-tail[hidden]{display:none}
+
+/* Bell's award rail only: this alternate print slot has no effect on the
+   assigned header/body width or either of the two real 52px controls. */
+.pf-touch .ri-npc-talk.ri-npc-cloud[data-bell-rail][data-bell-award-folio=left] .ri-npc-step{
+  top:-6px;left:6px;right:auto;
+  background:#FFF8E7;color:#755B3B;border-radius:4px;box-shadow:none
 }
-.pf-touch .ri-npc-talk[data-bell-rail] button.ri-npc-turn{width:52px;padding:0;gap:0}
-.pf-touch .ri-npc-talk[data-bell-rail] .ri-npc-page-pip{width:10px;height:10px;flex:none}
+/* The high-left slot already has an opaque, measured backing. Do not
+   overlay it with the general badge or paint outside the measured box. */
+.pf-stage.pf-touch .ri-npc-talk.ri-npc-cloud[data-bell-rail][data-bell-award-folio=left] .ri-npc-step:not(:empty)::before{
+  content:none;
+}

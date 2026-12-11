@@ -1,0 +1,222 @@
+{
+  "schema": "ripple.webgl-environment-asset.v1",
+  "id": "lantern-set",
+  "assetCode": "A076",
+  "slotCode": "E12",
+  "displayName": "灯具群",
+  "category": "shared-environment",
+  "coordinateSystem": {
+    "up": "+Y",
+    "forward": "+Z",
+    "right": "+X",
+    "groundY": 0,
+    "unit": "meter"
+  },
+  "palette": {
+    "paperWhiteEdge": "#FAF6EE",
+    "timberLight": "#C49D6E",
+    "timberMid": "#9F794E",
+    "timberDeep": "#725336",
+    "capWalnut": "#5D4433",
+    "capBronze": "#8B6946",
+    "stoneLight": "#B9AF9D",
+    "stoneMid": "#8B8478",
+    "stoneDeep": "#635D55",
+    "cordTwine": "#D9CCB4",
+    "tasselBrickRed": "#C85A48",
+    "tasselHoneyGold": "#E9C477",
+    "lanternLitCore": "#FFF3C4",
+    "lanternLitGold": "#FFD778",
+    "lanternLitAmber": "#F5A63B",
+    "lanternUnlitShade": "#76716A",
+    "litEmissive": "#FFA633",
+    "unlitEmissive": "#000000",
+    "telegraphRim": "#FF8826",
+    "hitFlashTint": "#FFFDF7"
+  },
+  "proportions": {
+    "tallPostHeight": 1.44,
+    "midPostHeight": 0.98,
+    "lowLanternTopY": 0.42,
+    "overheadPassableClearanceY": 0.72,
+    "paperCutThickness": 0.018
+  },
+  "bones": [
+    { "name": "root_ground", "parent": null, "position": [0.0, 0.0, 0.0] },
+    { "name": "post_tall", "parent": "root_ground", "position": [-0.28, 0.13, -0.14] },
+    { "name": "lantern_tall_cord", "parent": "post_tall", "position": [0.30, 1.22, 0.0] },
+    { "name": "lantern_tall_body", "parent": "lantern_tall_cord", "position": [0.0, -0.13, 0.0] },
+    { "name": "lantern_tall_tassel", "parent": "lantern_tall_body", "position": [0.0, -0.31, 0.0] },
+    { "name": "post_mid", "parent": "root_ground", "position": [0.38, 0.11, -0.06] },
+    { "name": "lantern_mid_body", "parent": "post_mid", "position": [-0.08, 0.81, 0.20] },
+    { "name": "lantern_mid_tassel", "parent": "lantern_mid_body", "position": [0.0, -0.26, 0.0] },
+    { "name": "lantern_low_base", "parent": "root_ground", "position": [-0.18, 0.0, 0.28] },
+    { "name": "lantern_low_body", "parent": "lantern_low_base", "position": [0.0, 0.12, 0.0] }
+  ],
+  "sockets": {
+    "ground": {
+      "bone": "root_ground",
+      "offset": [0.0, 0.0, 0.0],
+      "purpose": "灯具群地面摆放原点（y = 0）"
+    },
+    "tallLightCore": {
+      "bone": "lantern_tall_body",
+      "offset": [0.0, -0.15, 0.0],
+      "purpose": "主高杆六角挂灯光源中心锚点"
+    },
+    "midLightCore": {
+      "bone": "lantern_mid_body",
+      "offset": [0.0, -0.12, 0.0],
+      "purpose": "中杆侧挂五角纸灯光源中心锚点"
+    },
+    "lowLightCore": {
+      "bone": "lantern_low_body",
+      "offset": [0.0, 0.09, 0.0],
+      "purpose": "矮石座引路纸灯光源中心锚点"
+    },
+    "tasselTip": {
+      "bone": "lantern_tall_tassel",
+      "offset": [0.0, -0.13, 0.0],
+      "purpose": "主挂灯砖红风签尾端风向指示挂点"
+    },
+    "promptAnchor": {
+      "bone": "post_tall",
+      "offset": [0.16, 1.41, 0.0],
+      "purpose": "U07 点灯／路标提示挂点"
+    }
+  },
+  "states": {
+    "lit": {
+      "litMix": 1.0,
+      "emissiveHex": "#FFA633",
+      "emissiveIntensity": 0.90,
+      "breezeStrength": 0.16,
+      "staticPhaseRad": 0.25,
+      "lightRadiusMeters": 3.6,
+      "flickerAmp": 0.08
+    },
+    "unlit": {
+      "litMix": 0.0,
+      "emissiveHex": "#000000",
+      "emissiveIntensity": 0.0,
+      "breezeStrength": 0.08,
+      "staticPhaseRad": 0.0,
+      "lightRadiusMeters": 0.0,
+      "flickerAmp": 0.0
+    },
+    "breeze": {
+      "litMix": 1.0,
+      "emissiveHex": "#FFA633",
+      "emissiveIntensity": 0.92,
+      "breezeStrength": 1.0,
+      "staticPhaseRad": 1.05,
+      "lightRadiusMeters": 3.6,
+      "flickerAmp": 0.11
+    }
+  },
+  "clips": {
+    "lit": {
+      "durationSec": 2.8,
+      "loop": true,
+      "tallSwingRad": 0.035,
+      "midSwingRad": 0.042,
+      "tasselWhipRad": 0.06
+    },
+    "unlit": {
+      "durationSec": 3.2,
+      "loop": true,
+      "tallSwingRad": 0.015,
+      "midSwingRad": 0.02,
+      "tasselWhipRad": 0.03
+    },
+    "breeze": {
+      "durationSec": 2.2,
+      "loop": true,
+      "tallSwingRad": 0.23,
+      "midSwingRad": 0.27,
+      "tasselWhipRad": 0.38,
+      "postFlexRad": 0.018,
+      "windAzimuthRad": 0.36
+    }
+  },
+  "collisionProxy": {
+    "cylinders": [
+      { "id": "tall-post-foot", "x": -0.28, "z": -0.14, "r": 0.14, "h": 1.44 },
+      { "id": "mid-post-foot", "x": 0.38, "z": -0.06, "r": 0.12, "h": 0.98 },
+      { "id": "low-lantern-plinth", "x": -0.18, "z": 0.28, "r": 0.15, "h": 0.42 }
+    ],
+    "boxes": [
+      {
+        "id": "tall-post-foot-obb",
+        "center": [-0.28, 0.72, -0.14],
+        "halfExtents": [0.13, 0.72, 0.13],
+        "passableOverhead": false
+      },
+      {
+        "id": "tall-hanging-canopy",
+        "center": [0.02, 1.05, -0.14],
+        "halfExtents": [0.17, 0.32, 0.17],
+        "passableOverhead": true
+      },
+      {
+        "id": "mid-post-foot-obb",
+        "center": [0.38, 0.49, -0.06],
+        "halfExtents": [0.11, 0.49, 0.11],
+        "passableOverhead": false
+      },
+      {
+        "id": "low-lantern-obb",
+        "center": [-0.18, 0.21, 0.28],
+        "halfExtents": [0.14, 0.21, 0.14],
+        "passableOverhead": false
+      }
+    ]
+  },
+  "navigationProxy": {
+    "agentRadiusMeters": 0.32,
+    "overheadPassableClearanceY": 0.72,
+    "obstaclePolygonsXZ": [
+      [
+        [-0.42, -0.28],
+        [-0.14, -0.28],
+        [-0.14, 0.00],
+        [-0.42, 0.00]
+      ],
+      [
+        [0.26, -0.18],
+        [0.50, -0.18],
+        [0.50, 0.06],
+        [0.26, 0.06]
+      ],
+      [
+        [-0.33, 0.13],
+        [-0.03, 0.13],
+        [-0.03, 0.43],
+        [-0.33, 0.43]
+      ]
+    ],
+    "walkableCorridor": {
+      "id": "lantern-overhang-underpass",
+      "passable": true,
+      "widthMeters": 0.64,
+      "minClearanceY": 0.72,
+      "centerlineXZ": [
+        [-0.02, -0.42],
+        [0.12, 0.38]
+      ],
+      "polygonXZ": [
+        [-0.12, -0.36],
+        [0.24, -0.36],
+        [0.24, 0.36],
+        [-0.12, 0.36]
+      ]
+    },
+    "interactionMarker": {
+      "id": "lantern-cluster",
+      "kind": "sign",
+      "at": [0.02, 0.04],
+      "reach": 0.98,
+      "label": "引路纸灯群"
+    }
+  }
+}

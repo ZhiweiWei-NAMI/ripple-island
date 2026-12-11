@@ -1,0 +1,58 @@
+{
+  "schema": "ripple.asset-manifest.v1",
+  "id": "paper-vegetation",
+  "assetId": "A071",
+  "code": "E07",
+  "displayName": "纸树／草",
+  "island": "shared",
+  "category": "environment",
+  "owner": "gemini-collaborator",
+  "license": "Apache-2.0 (100% original procedural TypeScript/Three.js geometry; zero external textures, meshes, or reference pixels embedded)",
+  "sourceUrl": "https://github.com/ZhiweiWei-NAMI/ripple-island/tree/main/src/content/shared/environment/paper-vegetation",
+  "designReferences": [
+    "docs/asset-assignments-65-zh.md#A071",
+    "docs/visual-production-spec-v2.1-zh.md",
+    "docs/webgl-asset-production-zh.md",
+    "assets/concept/01-connected-islands.png (visual proportion & palette study only; not embedded)",
+    "assets/concept/05-six-location-studies.png (visual proportion & palette study only; not embedded)"
+  ],
+  "verificationStatus": "local-webgl2-rework-verified-2026-12-09",
+  "triangles": 708,
+  "trianglesByVariant": {
+    "canopy-tree-with-grass": 708,
+    "weeping-moss-tree": 732,
+    "grass-tuft-clump": 168
+  },
+  "bones": 0,
+  "materials": 2,
+  "runtimeBytes": 23715,
+  "variants": [
+    "canopy-tree-with-grass",
+    "weeping-moss-tree",
+    "grass-tuft-clump"
+  ],
+  "themes": [
+    "morning-moss",
+    "moon-shell",
+    "purple-bell",
+    "red-maple",
+    "wind-lantern",
+    "lighthouse-center"
+  ],
+  "states": [
+    "calm",
+    "breeze",
+    "strong-wind"
+  ],
+  "anchors": [
+    "trunkBase",
+    "canopyCenter",
+    "canopyApex",
+    "fallingLeafOrigin",
+    "grassBase"
+  ],
+  "boundaryNotes": {
+    "geometryAndMaterials": "100% procedural Three.js BufferGeometry in metres (XZ horizontal plane, +Y up, root base minY = 0.000 m across all states). Strictly THREE.FrontSide across 2 materials with onBeforeCompile paperAmbientFloor (0.35 surface / 0.45 #FAF6EE cut-edge), watertight multi-lobed arched origami canopy clusters (aspect ratio 0.51-0.53), skirt-edge-anchored V-folded pendant leaves, and grounded V-folded grass blades (0 degenerate faces, 0 flipped normals, 0 open boundary edges, 0 coplanar overlaps). createGrassFieldBatch renders N grass clumps in 2 Draw Calls via THREE.InstancedMesh.",
+    "worldTransformSafety": "setState('calm' | 'breeze' | 'strong-wind') and update(dtSec) sway upper branches+canopy around the trunk fork pivot (y = 1.20 m) and apply height-weighted horizontal wind bend on grass vertices above y = 0.028 m so all roots stay locked at y = 0.000 m without mutating root.position or root.rotation."
+  }
+}

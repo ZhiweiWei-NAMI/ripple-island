@@ -1,0 +1,48 @@
+{
+  "id": "A061",
+  "slug": "maple-seal",
+  "nameZh": "赤枫钥印",
+  "nameEn": "Red Maple Key Seal",
+  "category": "item",
+  "subcategory": "island-key-seal",
+  "island": "red-maple",
+  "schema": "ripple.asset/v1",
+  "icon": "./icon.svg",
+  "entry": "./index.ts",
+  "meshModule": "./MapleSealMesh.ts",
+  "dimensionsMeters": {
+    "width": 0.212,
+    "height": 0.300,
+    "depth": 0.038,
+    "groundY": 0.000
+  },
+  "palette": {
+    "goldBright": "#E7C574",
+    "goldMain": "#D9B15F",
+    "goldShade": "#B58B3D",
+    "goldBronzeWall": "#9A732C",
+    "cutEdge": "#FAF6EE",
+    "crimsonBright": "#C85543",
+    "crimsonMain": "#A34035",
+    "foxLight": "#FAF2E1",
+    "foxShade": "#E6D6BC",
+    "smallMapleMain": "#DF6848",
+    "smallMapleShade": "#C44B32"
+  },
+  "bones": ["root", "seal_body", "twin_fox_emblem"],
+  "sockets": {
+    "ground": { "bone": "root", "offset": [0.0, 0.0, 0.0] },
+    "grip": { "bone": "seal_body", "offset": [-0.001, -0.098, 0.0] },
+    "pedestalMount": { "bone": "seal_body", "offset": [-0.001, -0.136, 0.0] },
+    "emblemCenter": { "bone": "twin_fox_emblem", "offset": [0.0, 0.004, 0.008] },
+    "keyBitTip": { "bone": "seal_body", "offset": [0.044, -0.099, 0.0] }
+  },
+  "materials": [
+    { "name": "maple-seal.surface", "cacheKey": "ripple-item-paper-surface-v1" },
+    { "name": "maple-seal.cut-edge", "cacheKey": "ripple-item-paper-cutedge-v1" }
+  ],
+  "feedbackUniforms": {
+    "uTelegraph": 0,
+    "uHitFlash": 0
+  }
+}

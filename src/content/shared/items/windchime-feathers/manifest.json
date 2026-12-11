@@ -1,0 +1,31 @@
+{
+  "schema": "ripple.asset-manifest.v1",
+  "id": "windchime-feathers",
+  "assetCode": "A035",
+  "displayName": "风铃羽衣",
+  "category": "armor",
+  "owner": "gemini-task-18",
+  "license": "Apache-2.0 (contributed procedural TypeScript/Three.js geometry; icon provenance is listed separately)",
+  "iconProvenance": {"path": "icon.svg", "source": "retained-existing-repository-artwork", "revision": "2623a5417cfbbb2c60ae98e4cbaf4d80b66a4598", "blob": "a8dc87272de0b93fa6fd572d1fbbc71db6b430b8", "excludedAlternatePullRequest": 11, "excludedAlternateBlob": "e646ff464fbdb3b39688226949b6ec019dca4951"},
+  "sourceUrl": "https://github.com/ZhiweiWei-NAMI/ripple-island/tree/main/src/content/shared/items/windchime-feathers",
+  "designReferences": [
+    "docs/asset-assignments-65-zh.md#task-18-A035",
+    "assets/concept/08c-weapons-and-armor.png (visual silhouette & palette study only; not embedded)",
+    "src/actors/wearables.ts#armor-5"
+  ],
+  "verificationStatus": "local-webgl2-audited-awaiting-dario-game-html-integration",
+  "iconPath": "icon.svg",
+  "triangles": 340,
+  "bones": 5,
+  "materials": 2,
+  "runtimeBytes": 17569,
+  "sockets": [
+    "collarMount",
+    "shoulderL",
+    "shoulderR",
+    "chimeTip"
+  ],
+  "boundaryNotes": {
+    "attachmentOnly": "Includes 128x128 SVG icon, shared hero cloak recolor/trim parameters (armorSlotIndex 5), and 3D layered feather-and-3-windchimes collar attachment; zero gameplay combat or movement logic."
+  }
+}

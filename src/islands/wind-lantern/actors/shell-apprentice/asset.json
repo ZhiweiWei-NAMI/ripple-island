@@ -1,0 +1,130 @@
+{
+  "schema": "ripple-island.actor.v1",
+  "id": "A020-shell-apprentice",
+  "slug": "shell-apprentice",
+  "displayName": "寄居蟹学徒",
+  "island": "wind-lantern",
+  "category": "npc",
+  "role": "friendly_npc",
+  "palette": {
+    "shellCream": "#F5E9D6",
+    "shellSand": "#E7CFAF",
+    "shellBand": "#D3B18A",
+    "shellShadow": "#B99169",
+    "crabCoralLight": "#E06E44",
+    "crabCoralMid": "#D45D36",
+    "crabCoralShadow": "#B14625",
+    "crabCheekBlush": "#F38D6E",
+    "apronCream": "#F2E6D0",
+    "apronShade": "#DFCEB2",
+    "sashPlumLight": "#85708E",
+    "sashPlumMid": "#6F5D78",
+    "sashPlumDark": "#56455E",
+    "eyeWhite": "#FAF6EE",
+    "eyePupil": "#2A1E1A",
+    "mouthDark": "#592218",
+    "mouthTongue": "#DC5A45",
+    "swimRingGreenBright": "#92C24C",
+    "swimRingGreenMid": "#76AA3C",
+    "swimRingGreenDark": "#4A7828",
+    "swimRingBellyCream": "#E8DCAC",
+    "paperWhiteEdge": "#FAF6EE",
+    "telegraphRim": "#FF8A3D",
+    "hitFlashTint": "#FFF4E0"
+  },
+  "proportions": {
+    "shellLength": 0.40,
+    "shellMouthRadius": 0.235,
+    "shellApexRadius": 0.055,
+    "torsoRadiusX": 0.158,
+    "torsoRadiusY": 0.128,
+    "torsoRadiusZ": 0.148,
+    "headRadiusX": 0.125,
+    "headRadiusY": 0.104,
+    "headRadiusZ": 0.106,
+    "paperEdgeThickness": 0.008,
+    "swimRingMajorRadius": 0.245,
+    "swimRingTubeRadius": 0.056
+  },
+  "bones": [
+    { "name": "root_ground", "parent": null, "position": [0, 0, 0] },
+    { "name": "body_pivot", "parent": "root_ground", "position": [0, 0.24, 0] },
+    { "name": "shell_back", "parent": "body_pivot", "position": [0, 0.08, -0.02] },
+    { "name": "apron_sash", "parent": "body_pivot", "position": [0, -0.005, 0.015] },
+    { "name": "head_face", "parent": "body_pivot", "position": [0, 0.025, 0.138] },
+    { "name": "claw_l", "parent": "body_pivot", "position": [-0.155, -0.012, 0.115] },
+    { "name": "claw_r", "parent": "body_pivot", "position": [0.155, -0.012, 0.115] },
+    { "name": "leg_fl", "parent": "body_pivot", "position": [-0.13, -0.09, 0.065] },
+    { "name": "leg_bl", "parent": "body_pivot", "position": [-0.14, -0.09, -0.06] },
+    { "name": "leg_fr", "parent": "body_pivot", "position": [0.13, -0.09, 0.065] },
+    { "name": "leg_br", "parent": "body_pivot", "position": [0.14, -0.09, -0.06] },
+    { "name": "swim_ring_mount", "parent": "body_pivot", "position": [0, 0.075, -0.045] }
+  ],
+  "sockets": {
+    "ground": {
+      "bone": "root_ground",
+      "offset": [0, 0, 0],
+      "purpose": "Ground contact origin at y = 0"
+    },
+    "centerMass": {
+      "bone": "body_pivot",
+      "offset": [0, 0.05, 0],
+      "purpose": "Mid-body center of mass for camera focus and interaction prompts"
+    },
+    "headTop": {
+      "bone": "shell_back",
+      "offset": [0, 0.34, -0.14],
+      "purpose": "Dialogue bubble and NPC emote anchor above the spiral shell"
+    },
+    "clawTipL": {
+      "bone": "claw_l",
+      "offset": [-0.05, -0.01, 0.13],
+      "purpose": "Left rounded claw tip for repair tap VFX or held craft prop"
+    },
+    "clawTipR": {
+      "bone": "claw_r",
+      "offset": [0.05, -0.01, 0.13],
+      "purpose": "Right rounded claw tip for greeting wave or repair tap VFX"
+    },
+    "swimRingSocket": {
+      "bone": "swim_ring_mount",
+      "offset": [0, 0, 0],
+      "purpose": "Post-trade half-dry frog swim ring attachment mount"
+    }
+  },
+  "clips": {
+    "idle": {
+      "durationSec": 2.4,
+      "loop": true,
+      "breathAmp": 0.032,
+      "shellSwayRad": 0.045,
+      "clawBobRad": 0.11,
+      "headTiltRad": 0.05
+    },
+    "repair": {
+      "durationSec": 1.1,
+      "loop": true,
+      "leanForwardRad": 0.24,
+      "clawTapAmpRad": 0.48,
+      "bodyBobAmp": 0.016,
+      "shellRockRad": 0.08
+    },
+    "tumbled": {
+      "durationSec": 0.85,
+      "loop": true,
+      "invertPitchRad": -0.26,
+      "tumbledPivotY": 0.468,
+      "rockRollRad": 0.11,
+      "legFlailRad": 0.46,
+      "clawFlailRad": 0.42
+    },
+    "interact": {
+      "durationSec": 1.4,
+      "loop": false,
+      "hopHeight": 0.048,
+      "waveAmpRad": 0.56,
+      "headNodRad": 0.14,
+      "shellBounceRad": 0.09
+    }
+  }
+}

@@ -1,0 +1,99 @@
+{
+  "schema": "ripple.webgl-item-asset.v1",
+  "id": "backwards-shell-hat",
+  "assetCode": "A048",
+  "displayName": "反戴大贝壳帽",
+  "category": "hat",
+  "slotIndex": 1,
+  "palette": {
+    "paperWhiteEdge": "#FAF6EE",
+    "nacreCreamBright": "#FDF7EC",
+    "nacreWarmSand": "#F8E8D2",
+    "coralBlush": "#F4BFA2",
+    "seafoamTint": "#DCE8E4",
+    "cavityMauve": "#8F7167",
+    "ribbonCream": "#EDE2CC",
+    "telegraphRim": "#FF8826",
+    "hitFlashTint": "#FFFDF7"
+  },
+  "bones": [
+    {
+      "name": "root_head_mount",
+      "parent": null,
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "shell_canopy",
+      "parent": "root_head_mount",
+      "position": [
+        0.0,
+        0.03,
+        0.0
+      ]
+    },
+    {
+      "name": "chin_ribbon_l",
+      "parent": "shell_canopy",
+      "position": [
+        -0.138,
+        -0.018,
+        0.024
+      ]
+    },
+    {
+      "name": "chin_ribbon_r",
+      "parent": "shell_canopy",
+      "position": [
+        0.138,
+        -0.018,
+        0.024
+      ]
+    }
+  ],
+  "sockets": {
+    "headMount": {
+      "bone": "root_head_mount",
+      "offset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "purpose": "主角头顶戴入基准点"
+    },
+    "brimFront": {
+      "bone": "shell_canopy",
+      "offset": [
+        0.0,
+        0.048,
+        0.168
+      ],
+      "purpose": "正面瓦楞扇檐前缘挂点"
+    },
+    "spiralApexBack": {
+      "bone": "shell_canopy",
+      "offset": [
+        0.0,
+        0.145,
+        -0.178
+      ],
+      "purpose": "背侧螺旋螺壳尖顶挂点"
+    },
+    "chinKnot": {
+      "bone": "chin_ribbon_r",
+      "offset": [
+        -0.118,
+        -0.148,
+        0.018
+      ],
+      "purpose": "下颌蝴蝶结系扣挂点"
+    }
+  },
+  "clips": [
+    "idle",
+    "breeze_sway"
+  ]
+}

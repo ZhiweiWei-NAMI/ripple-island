@@ -1,0 +1,102 @@
+{
+  "schema": "ripple.webgl-environment-asset.v1",
+  "id": "pier-and-boat",
+  "assetId": "A072",
+  "code": "E08",
+  "displayName": "码头及纸船",
+  "category": "environment",
+  "coordinateSystem": {
+    "up": "+Y",
+    "forward": "+Z",
+    "right": "+X",
+    "waterlineY": 0,
+    "unit": "meter"
+  },
+  "defaultTheme": "morning-moss",
+  "defaultVariant": "pier-with-moored-boat",
+  "defaultState": "moored-calm",
+  "palette": {
+    "cutEdgePaperWhite": "#FAF6EE",
+    "cutEdgePaperCore": "#EFE6D7",
+    "waterlinePaperFoam": "#FAF6EE",
+    "deckPlankWarm": "#C89461",
+    "deckPlankSecondary": "#BC8755",
+    "beamTimber": "#7C563B",
+    "pilingTimber": "#6E4C35",
+    "hempRope": "#D8BC90",
+    "boatHullWood": "#BF8052",
+    "boatHullChine": "#99613B",
+    "origamiSailBrickRed": "#C85A48",
+    "origamiSailHighlight": "#DA6D5A",
+    "foresailPaperCream": "#F2E7D5",
+    "mastheadPennantRed": "#D95A47"
+  },
+  "dimensions": {
+    "pierLengthM": 3.56,
+    "pierDeckWidthM": 1.58,
+    "pilingCenterOffsetXM": 0.9,
+    "pileBottomY": -0.35,
+    "waterlineY": 0,
+    "deckTopY": 0.32,
+    "mooringPostTopY": 0.72,
+    "boatLengthM": 2.52,
+    "boatBeamM": 1.06,
+    "boatDraftM": -0.22,
+    "boatMastTopY": 2.38
+  },
+  "variants": {
+    "pier-with-moored-boat": {
+      "label": "外缘六桩白纸泡沫圈木栈桥、动态系船麻绳与泊靠砖红折纸帆船全套",
+      "boundingBoxM": [3.29, 2.74, 3.56],
+      "targetTrianglesRange": [780, 1380]
+    },
+    "pier-only": {
+      "label": "独立浅水外缘六桩分缝暖木厚卡纸栈桥码头",
+      "boundingBoxM": [2.16, 1.07, 3.56],
+      "targetTrianglesRange": [340, 560]
+    },
+    "boat-only": {
+      "label": "独立贴桅前帆与砖红折格主帆折面小木船",
+      "boundingBoxM": [1.06, 2.6, 2.78],
+      "targetTrianglesRange": [400, 680]
+    }
+  },
+  "states": {
+    "moored-calm": {
+      "rollAmpRad": 0.022,
+      "pitchAmpRad": 0.014,
+      "heaveAmpM": 0.012,
+      "sailTrimAngleRad": 0.16,
+      "sailBillowM": 0.11
+    },
+    "boarding-ready": {
+      "rollAmpRad": 0.009,
+      "pitchAmpRad": 0.006,
+      "heaveAmpM": 0.005,
+      "sailTrimAngleRad": 0.06,
+      "sailBillowM": 0.07
+    },
+    "sailing-trimmed": {
+      "rollAmpRad": 0.048,
+      "pitchAmpRad": 0.032,
+      "heaveAmpM": 0.022,
+      "sailTrimAngleRad": 0.34,
+      "sailBillowM": 0.18
+    }
+  },
+  "anchors": {
+    "pierLandEntry": [0, 0.32, -1.78],
+    "pierBoardEdge": [0.79, 0.32, 0.42],
+    "mooringPost": [0.9, 0.72, 1.36],
+    "boatPassengerStand": [1.76, 0.08, 0.36],
+    "boatBow": [1.76, 0.63, 1.74],
+    "mastTop": [1.76, 2.38, 0.58]
+  },
+  "navCollisionProxy": {
+    "pierWalkable": true,
+    "deckTopY": 0.32,
+    "pileBottomY": -0.35,
+    "waterlineY": 0,
+    "boatCockpitWalkable": true
+  }
+}

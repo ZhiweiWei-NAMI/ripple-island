@@ -1,0 +1,47 @@
+{
+  "schema": "ripple.asset-manifest.v1",
+  "id": "paper-fog-gate",
+  "assetCode": "A079",
+  "slotCode": "E15",
+  "displayName": "晨苔纸雾墙",
+  "island": "morning-moss",
+  "category": "environment",
+  "owner": "gemini-task-40",
+  "license": "Apache-2.0 (100% original procedural TypeScript/Three.js papercraft SkinnedMesh geometry; zero external assets)",
+  "sourceUrl": "src/islands/morning-moss/assets/environment/paper-fog-gate",
+  "designReferences": [
+    "docs/asset-assignments-65-zh.md#task-40-A079",
+    "docs/webgl-asset-production-zh.md",
+    "docs/visual-inventory-zh.md#morning-moss"
+  ],
+  "verificationStatus": "verified-headless-webgl2-zero-leak-and-zero-clipping",
+  "triangles": 960,
+  "bones": 26,
+  "materials": 3,
+  "meshes": 1,
+  "drawCalls": 3,
+  "runtimeBytes": 24964,
+  "states": [
+    "dense-blocking",
+    "wind-parting",
+    "dispersed-open"
+  ],
+  "clips": [
+    "dense-blocking",
+    "wind-parting",
+    "dispersed-open"
+  ],
+  "sockets": [
+    "ground",
+    "corridorCenter",
+    "pillarTopL",
+    "pillarTopR",
+    "windSealL",
+    "windSealR",
+    "fogCenterCrest"
+  ],
+  "boundaryNotes": {
+    "motion": "Single THREE.SkinnedMesh papercraft environment gate with twin moss-capped slate boundary pillars (#6D6673, #749E66, #FAF6EE cut edges, outer mossy buttresses at |x|>=1.72m) and 5 interleaved undulating deckle-edged paper fog ribbons (#E7E4D2, #B8C8B4, #FAF6EE die-cut edges at y=0.34..1.40m) curling cleanly outward on dispersed-open.",
+    "combatSeparation": "Zero root world translation and zero combat/damage logic; passability and colliders exposed purely via getNavigationProxy() and skeleton.dispose() guarantees zero WebGL2 boneTexture leak."
+  }
+}

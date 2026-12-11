@@ -1,0 +1,76 @@
+{
+  "schema": "ripple.webgl-item-asset.v1",
+  "id": "tuning-fork",
+  "assetCode": "A038",
+  "displayName": "小音叉挂坠",
+  "category": "trinket",
+  "slotIndex": 2,
+  "palette": {
+    "paperWhiteEdge": "#FAF6EE",
+    "silverBright": "#E2DFD9",
+    "silverMid": "#BDB8B0",
+    "silverShade": "#8E8982",
+    "tasselPlum": "#8A4E67",
+    "tasselDeep": "#6B3950",
+    "telegraphRim": "#FF8826",
+    "hitFlashTint": "#FFFDF7"
+  },
+  "bones": [
+    {
+      "name": "root_collar",
+      "parent": null,
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "fork_tines",
+      "parent": "root_collar",
+      "position": [
+        0.0,
+        0.035,
+        0.0
+      ]
+    },
+    {
+      "name": "tassel_ribbons",
+      "parent": "root_collar",
+      "position": [
+        0.0,
+        -0.005,
+        0.0
+      ]
+    }
+  ],
+  "sockets": {
+    "charmMount": {
+      "bone": "root_collar",
+      "offset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "purpose": "主角饰品挂扣原点"
+    },
+    "tineTipCenter": {
+      "bone": "fork_tines",
+      "offset": [
+        0.0,
+        0.135,
+        0.0
+      ],
+      "purpose": "双叉尖端共振波挂点"
+    },
+    "tasselEnd": {
+      "bone": "tassel_ribbons",
+      "offset": [
+        0.065,
+        -0.035,
+        0.0
+      ],
+      "purpose": "紫红系带尾梢挂点"
+    }
+  }
+}

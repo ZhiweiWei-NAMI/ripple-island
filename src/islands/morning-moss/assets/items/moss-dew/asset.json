@@ -1,0 +1,113 @@
+{
+  "schema": "ripple.webgl-item-asset.v1",
+  "id": "moss-dew",
+  "assetCode": "A051",
+  "displayName": "晨苔露珠",
+  "category": "harvest-node",
+  "island": "morning-moss",
+  "states": [
+    "intact",
+    "depleted"
+  ],
+  "palette": {
+    "paperWhiteEdge": "#FAF6EE",
+    "slateStoneBase": "#685C6E",
+    "mossLeafGreen": "#6F9A40",
+    "mossLeafBright": "#8AB554",
+    "mossLeafDry": "#8D8A56",
+    "dewTurquoise": "#4EB3A2",
+    "dewHighlight": "#D6FAF2",
+    "dryAmberTrace": "#B88A44",
+    "telegraphRim": "#FF8826",
+    "hitFlashTint": "#FFFDF7"
+  },
+  "bones": [
+    {
+      "name": "root_ground",
+      "parent": null,
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "leaf_bed",
+      "parent": "root_ground",
+      "position": [
+        0.0,
+        0.075,
+        0.0
+      ]
+    },
+    {
+      "name": "arch_stem",
+      "parent": "leaf_bed",
+      "position": [
+        -0.03,
+        0.02,
+        -0.02
+      ]
+    },
+    {
+      "name": "arch_leaf_tip",
+      "parent": "arch_stem",
+      "position": [
+        0.095,
+        0.175,
+        0.035
+      ]
+    },
+    {
+      "name": "dew_cluster",
+      "parent": "leaf_bed",
+      "position": [
+        0.0,
+        0.025,
+        0.015
+      ]
+    }
+  ],
+  "sockets": {
+    "ground": {
+      "bone": "root_ground",
+      "offset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "purpose": "地面贴合基准点 (y=0)"
+    },
+    "dewCore": {
+      "bone": "dew_cluster",
+      "offset": [
+        0.0,
+        0.03,
+        0.0
+      ],
+      "purpose": "叶窝露珠簇核心挂点"
+    },
+    "dripTip": {
+      "bone": "arch_leaf_tip",
+      "offset": [
+        0.055,
+        -0.045,
+        0.01
+      ],
+      "purpose": "弯拱嫩叶尖端悬垂露珠点"
+    },
+    "promptAnchor": {
+      "bone": "root_ground",
+      "offset": [
+        0.0,
+        0.36,
+        0.0
+      ],
+      "purpose": "采集互动提示锚点"
+    }
+  },
+  "clips": [
+    "idle",
+    "harvest_pop"
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "schema": "ripple.asset-manifest.v1",
+  "id": "lantern-spirit",
+  "assetCode": "A009",
+  "displayName": "灯笼灵",
+  "island": "red-maple",
+  "category": "mob",
+  "owner": "gemini-collaborator",
+  "license": "Apache-2.0 (100% original procedural TypeScript/Three.js geometry; zero external textures, meshes, or reference pixels embedded)",
+  "sourceUrl": "src/islands/red-maple/actors/lantern-spirit",
+  "designReferences": [
+    "docs/asset-assignments-65-zh.md#task-05-A009",
+    "docs/visual-production-spec-v2.1-zh.md",
+    "docs/webgl-asset-production-zh.md",
+    "docs/world-plans/red-maple.design.json#lantern-spirit",
+    "assets/concept/03-ten-monster-concepts.png (visual silhouette & palette study only; not embedded)"
+  ],
+  "verificationStatus": "local-webgl2-audited-v2-awaiting-dario-game-html-integration",
+  "triangles": 1038,
+  "bones": 14,
+  "materials": 2,
+  "meshes": 9,
+  "drawCalls": 13,
+  "runtimeBytes": 44059,
+  "clips": [
+    "idle",
+    "move",
+    "turn",
+    "charge",
+    "attack",
+    "hit",
+    "recover",
+    "defeat"
+  ],
+  "sockets": [
+    "ground",
+    "soleL",
+    "soleR",
+    "chestHit",
+    "centerMass",
+    "headTop",
+    "ribbonTip"
+  ],
+  "boundaryNotes": {
+    "motion": "Articulated 14-bone red-maple accordion papercraft lantern rig (9 merged bone meshes, 13 draw calls, 1,038 tris) with geodesic-projected plump 4-petal teardrop paper-cut emblem (~60% lantern height, zero Z-fighting), visible upper/lower honey-gold collar bands at 2.5D Elev 26°, dorsal overlapped paper seam & tail knot, wide low-profile single-tier chamfered jujube-wood top cap with upright arch ring (clamped <=0.76 rad on defeat), zero-penetration 3-bone Z-lightning miter-folded talisman ribbon (minEllipR=1.0906 >= 1.04), and bell-shaped 3-toe faceted purple-grey origami boots (#8D7790/#746079/#55445E + #FAF6EE sole cut-edge) locked flush to y=0.",
+    "combatSeparation": "Zero hardcoded world-space translation, zero embedded ground telegraph circles, and zero damage hitboxes; uTelegraph and uHitFlash default to 0 with customProgramCacheKey and are exposed strictly via setTelegraph(), setHitFlash(), and setSurfaceFeedback()."
+  }
+}

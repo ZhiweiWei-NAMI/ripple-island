@@ -1,0 +1,260 @@
+{
+  "schema": "ripple.webgl-actor-asset.v1",
+  "id": "lantern-spirit",
+  "assetCode": "A009",
+  "displayName": "灯笼灵",
+  "island": "red-maple",
+  "category": "mob",
+  "coordinateSystem": {
+    "up": "+Y",
+    "forward": "+Z",
+    "right": "+X",
+    "groundY": 0,
+    "unit": "meter"
+  },
+  "palette": {
+    "paperWhiteEdge": "#FAF6EE",
+    "emblemCreamGold": "#F6E5BD",
+    "brickRed": "#C85A48",
+    "vermilionWarm": "#DF6D50",
+    "lanternInnerGlow": "#EB865E",
+    "brickShade": "#AD4637",
+    "honeyGoldCollar": "#E9C477",
+    "honeyGoldHighlight": "#F3D58D",
+    "honeyGoldShade": "#CFA458",
+    "topCapWood": "#583E44",
+    "topCapHighlight": "#6C4E55",
+    "topCapShadow": "#442E33",
+    "bottomCollarDark": "#4D363C",
+    "bootStoneTop": "#746079",
+    "bootStoneHighlight": "#8D7790",
+    "bootSoleShadow": "#55445E",
+    "telegraphRim": "#FF8826",
+    "hitFlashTint": "#FFFDF7"
+  },
+  "proportions": {
+    "lanternHeight": 0.396,
+    "lanternRadiusX": 0.232,
+    "lanternRadiusZ": 0.228,
+    "radialSegments": 12,
+    "pleatAmplitude": 0.0038,
+    "collarBandRatio": 0.245,
+    "collarStepOut": 0.0024,
+    "emblemOuterRadius": 0.118,
+    "emblemInnerRadius": 0.014,
+    "emblemPetalHalfWidth": 0.031,
+    "emblemHoverClearance": 0.0034,
+    "emblemThickness": 0.0046,
+    "paperEdgeThickness": 0.0062,
+    "topCapLowerRadius": 0.136,
+    "topCapLowerHeight": 0.036,
+    "topCapUpperRadius": 0.116,
+    "topCapUpperHeight": 0.008,
+    "hangRingMajorRadius": 0.056,
+    "hangRingTubeRadius": 0.0175,
+    "bottomCollarRadius": 0.124,
+    "bottomCollarHeight": 0.038,
+    "bootWidthX": 0.174,
+    "bootHeightY": 0.114,
+    "bootLengthZ": 0.172,
+    "footSpacingX": 0.102
+  },
+  "bones": [
+    {
+      "name": "root_ground",
+      "parent": null,
+      "position": [0.0, 0.0, 0.0]
+    },
+    {
+      "name": "body_lift",
+      "parent": "root_ground",
+      "position": [0.0, 0.308, 0.0]
+    },
+    {
+      "name": "lantern_squash",
+      "parent": "body_lift",
+      "position": [0.0, 0.0, 0.0]
+    },
+    {
+      "name": "front_emblem",
+      "parent": "lantern_squash",
+      "position": [0.0, 0.0, 0.228]
+    },
+    {
+      "name": "top_cap",
+      "parent": "body_lift",
+      "position": [0.0, 0.172, 0.0]
+    },
+    {
+      "name": "hang_ring",
+      "parent": "top_cap",
+      "position": [0.0, 0.038, 0.0]
+    },
+    {
+      "name": "ribbon_1",
+      "parent": "top_cap",
+      "position": [-0.136, 0.018, -0.018]
+    },
+    {
+      "name": "ribbon_2",
+      "parent": "ribbon_1",
+      "position": [-0.106, -0.022, -0.022]
+    },
+    {
+      "name": "ribbon_3",
+      "parent": "ribbon_2",
+      "position": [-0.046, -0.106, 0.014]
+    },
+    {
+      "name": "bottom_collar",
+      "parent": "body_lift",
+      "position": [0.0, -0.172, 0.0]
+    },
+    {
+      "name": "hip_l",
+      "parent": "body_lift",
+      "position": [-0.102, -0.184, 0.008]
+    },
+    {
+      "name": "foot_l",
+      "parent": "hip_l",
+      "position": [0.0, -0.124, 0.014]
+    },
+    {
+      "name": "hip_r",
+      "parent": "body_lift",
+      "position": [0.102, -0.184, 0.008]
+    },
+    {
+      "name": "foot_r",
+      "parent": "hip_r",
+      "position": [0.0, -0.124, 0.014]
+    }
+  ],
+  "sockets": {
+    "ground": {
+      "bone": "root_ground",
+      "offset": [0.0, 0.0, 0.0],
+      "purpose": "稳定的世界地面脚底锚点原点 (y = 0)"
+    },
+    "soleL": {
+      "bone": "foot_l",
+      "offset": [0.0, 0.0, 0.016],
+      "purpose": "左紫灰折纸短靴鞋底触地参考点"
+    },
+    "soleR": {
+      "bone": "foot_r",
+      "offset": [0.0, 0.0, 0.016],
+      "purpose": "右紫灰折纸短靴鞋底触地参考点"
+    },
+    "chestHit": {
+      "bone": "lantern_squash",
+      "offset": [0.0, 0.0, 0.238],
+      "purpose": "正面丰满四瓣花剪纸中心受击与命中闪白挂点"
+    },
+    "centerMass": {
+      "bone": "lantern_squash",
+      "offset": [0.0, 0.008, 0.0],
+      "purpose": "灯身碰撞体与锁定中心参考点"
+    },
+    "headTop": {
+      "bone": "hang_ring",
+      "offset": [0.0, 0.124, 0.0],
+      "purpose": "竖立圆拱提环顶端状态指示挂点"
+    },
+    "ribbonTip": {
+      "bone": "ribbon_3",
+      "offset": [-0.088, -0.046, -0.024],
+      "purpose": "三折 Z 字砖红符纸飘带宽斜切尾端挂点"
+    }
+  },
+  "clips": {
+    "idle": {
+      "durationSec": 1.36,
+      "loop": true,
+      "accordionBreathAmp": 0.046,
+      "bodyBobAmp": 0.012,
+      "ringSwingRad": 0.065,
+      "ribbonWaveRad": 0.11
+    },
+    "move": {
+      "durationSec": 0.64,
+      "loop": true,
+      "stepHeight": 0.048,
+      "strideZ": 0.064,
+      "bobHeight": 0.022,
+      "waddleRollRad": 0.082,
+      "waddleYawRad": 0.092,
+      "pitchAmpRad": 0.072,
+      "accordionBounceAmp": 0.052,
+      "ringClinkRad": 0.15,
+      "ribbonFlutterRad": 0.2,
+      "suggestedForwardStepMeters": 0.68
+    },
+    "turn": {
+      "durationSec": 0.5,
+      "loop": false,
+      "hopHeight": 0.038,
+      "bankRollRad": 0.12,
+      "twistYawRad": 0.18,
+      "footStepHeight": 0.038,
+      "ringLagRad": 0.22,
+      "ribbonWhipRad": 0.26
+    },
+    "charge": {
+      "durationSec": 0.64,
+      "loop": false,
+      "crouchDropY": -0.046,
+      "squashScale": [1.18, 0.74, 1.16],
+      "forwardPitchRad": 0.17,
+      "footBraceX": 0.016,
+      "footStaggerZ": 0.03,
+      "ringFoldBackRad": -0.34,
+      "ribbonCoilRad": 0.3,
+      "tremorHz": 25.0,
+      "tremorAmp": 0.006
+    },
+    "attack": {
+      "durationSec": 0.58,
+      "loop": false,
+      "apexHeight": 0.15,
+      "airPhaseEnd": 0.72,
+      "launchStretch": [0.88, 1.18, 0.89],
+      "strikeSwell": [1.14, 0.88, 1.17],
+      "landSquash": [1.18, 0.76, 1.16],
+      "landDropY": -0.034,
+      "footTuckPitchRad": 0.42,
+      "ringFlipBackRad": -0.48,
+      "ribbonStreamRad": 0.34,
+      "suggestedLungeMeters": 1.32
+    },
+    "hit": {
+      "durationSec": 0.45,
+      "loop": false,
+      "recoilPitchRad": -0.3,
+      "recoilYawRad": 0.22,
+      "recoilRollRad": 0.15,
+      "recoilLiftY": 0.028,
+      "skewScale": [1.13, 0.87, 0.91],
+      "ringSnapFwdRad": 0.42,
+      "ribbonWhipRad": 0.36
+    },
+    "recover": {
+      "durationSec": 0.62,
+      "loop": false,
+      "dampingHz": 5.2,
+      "dampingDecay": 4.5,
+      "initialSquashAmp": 0.13
+    },
+    "defeat": {
+      "durationSec": 0.74,
+      "loop": false,
+      "collapseDropY": -0.102,
+      "flatScale": [1.26, 0.5, 1.24],
+      "ringFlopRad": 0.72,
+      "ribbonDrapeRad": -0.38,
+      "footSplayX": 0.028,
+      "footSplayYawRad": 0.32
+    }
+  }
+}

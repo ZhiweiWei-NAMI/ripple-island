@@ -1,0 +1,86 @@
+{
+  "schema": "ripple.asset.v1",
+  "id": "A059",
+  "slug": "moon-seal",
+  "displayName": "月贝钥印",
+  "name": "月贝钥印",
+  "nameEn": "Moon Shell Seal",
+  "task": 30,
+  "category": "seal",
+  "island": "moon-shell",
+  "version": "1.0.0",
+  "createdAt": "2026-12-09",
+  "entry": "./index.ts",
+  "meshModule": "./MoonSealMesh.ts",
+  "iconPath": "./icon.svg",
+  "dimensions": {
+    "width": 0.25,
+    "height": 0.3,
+    "thickness": 0.038,
+    "minWorldY": 0.0
+  },
+  "palette": {
+    "goldLight": "#E5C16E",
+    "goldBase": "#D9B15F",
+    "goldDark": "#B58B3D",
+    "cutEdge": "#FAF6EE",
+    "seaLight": "#396A7A",
+    "seaDeep": "#2A5361",
+    "waveFoam": "#DCE9E6",
+    "waveAqua": "#7FB2BE",
+    "shellPearl": "#F5E8D3",
+    "shellShade": "#E4D0B4"
+  },
+  "bones": [
+    { "name": "root", "parent": null, "position": [0.0, 0.0, 0.0] },
+    { "name": "seal_body", "parent": "root", "position": [0.0, 0.17, 0.0] },
+    { "name": "shell_emblem", "parent": "seal_body", "position": [0.0, 0.018, 0.011] }
+  ],
+  "sockets": {
+    "ground": { "bone": "root", "worldPosition": [0.0, 0.0, 0.0] },
+    "grip": { "bone": "seal_body", "worldPosition": [-0.024, 0.052, 0.0] },
+    "pedestalMount": { "bone": "seal_body", "worldPosition": [0.0, 0.022, 0.0] },
+    "emblemCenter": { "bone": "shell_emblem", "worldPosition": [0.0, 0.194, 0.0185] },
+    "keyBitTip": { "bone": "seal_body", "worldPosition": [0.052, 0.069, 0.0] }
+  },
+  "materials": [
+    {
+      "name": "moon-seal.surfaceMaterial",
+      "role": "surfaceMaterial",
+      "cacheKey": "ripple-task30-seal-surface-v1",
+      "uniforms": { "uTelegraph": 0, "uHitFlash": 0 }
+    },
+    {
+      "name": "moon-seal.cutEdgeMaterial",
+      "role": "cutEdgeMaterial",
+      "cacheKey": "ripple-task30-seal-cutedge-v1",
+      "uniforms": { "uTelegraph": 0, "uHitFlash": 0 }
+    }
+  ],
+  "clips": [
+    {
+      "name": "idle-shell-breathe",
+      "targetBone": "shell_emblem",
+      "type": "procedural-harmonic",
+      "frequencyHz": 0.65,
+      "amplitudeRad": 0.022
+    }
+  ],
+  "metrics": {
+    "triangles": 336,
+    "surfaceTriangles": 204,
+    "cutEdgeTriangles": 132,
+    "bones": 3,
+    "sockets": 5,
+    "materials": 2,
+    "drawCalls": 2,
+    "degenerateTriangles": 0,
+    "nanNormals": 0,
+    "ccwOutwardManifold": true,
+    "uvAttributeRemoved": true,
+    "iconBytes": 7239,
+    "minifiedBundleBytes": 11384,
+    "runtimeBytes": 18623
+  },
+  "license": "Apache-2.0"
+}

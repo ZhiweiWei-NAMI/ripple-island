@@ -1,0 +1,65 @@
+{
+  "schema": "ripple.asset-manifest.v1",
+  "id": "dozy-frog",
+  "assetCode": "A019",
+  "displayName": "发呆青蛙",
+  "displayNameEn": "Dozy Frog",
+  "island": "morning-moss",
+  "category": "npc",
+  "owner": "gemini-collaborator",
+  "license": "Apache-2.0 (100% original procedural TypeScript/Three.js geometry; zero external textures, meshes, or reference pixels embedded)",
+  "sourceUrl": "https://github.com/ZhiweiWei-NAMI/ripple-island/tree/main/src/islands/morning-moss/actors/dozy-frog",
+  "verificationStatus": "local-webgl2-audited-awaiting-dario-game-html-integration",
+  "entry": "./index.ts",
+  "rigClass": "DozyFrogRig",
+  "factory": "createDozyFrogRig",
+  "triangles": 1080,
+  "bones": 12,
+  "materials": 2,
+  "meshes": 31,
+  "degenerateTriangles": 0,
+  "runtimeBytes": 67232,
+  "runtimeBytesNote": "Exact sum of runtime source & JSON files (DozyFrogRig.ts + asset.json + index.ts + manifest.json)",
+  "totalDirectoryBytes": 68613,
+  "coordinateSystem": {
+    "units": "meters",
+    "up": "+Y",
+    "forward": "+Z",
+    "origin": "root_ground at y = 0",
+    "minYWithRing": 0,
+    "minYNoRing": 0
+  },
+  "variants": {
+    "swimRing": {
+      "toggle": "setSwimRingVisible",
+      "default": true,
+      "modes": [
+        "lounging_with_ring",
+        "seated_no_ring"
+      ]
+    }
+  },
+  "clips": [
+    "idle",
+    "nap",
+    "wake",
+    "interact",
+    "float_idle"
+  ],
+  "sockets": [
+    "ground",
+    "centerMass",
+    "headTop",
+    "gogglesCenter",
+    "handL",
+    "handR",
+    "interactBubble"
+  ],
+  "files": [
+    "DozyFrogRig.ts",
+    "asset.json",
+    "manifest.json",
+    "index.ts",
+    "PROVENANCE.md"
+  ]
+}

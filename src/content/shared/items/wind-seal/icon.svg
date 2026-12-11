@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="wsGoldOuter" x1="20" y1="6" x2="106" y2="122" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#EED185"/>
+      <stop offset="0.48" stop-color="#D9B15F"/>
+      <stop offset="1" stop-color="#B58B3D"/>
+    </linearGradient>
+    <linearGradient id="wsGoldRim" x1="64" y1="4" x2="64" y2="124" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#F6E1A1"/>
+      <stop offset="0.55" stop-color="#CCA24E"/>
+      <stop offset="1" stop-color="#9A732C"/>
+    </linearGradient>
+    <linearGradient id="wsSky" x1="64" y1="10" x2="64" y2="112" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#315362"/>
+      <stop offset="0.48" stop-color="#467385"/>
+      <stop offset="1" stop-color="#355968"/>
+    </linearGradient>
+    <linearGradient id="wsBeamL" x1="54" y1="35" x2="20" y2="49" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFE68A"/>
+      <stop offset="0.55" stop-color="#E8BE6B"/>
+      <stop offset="1" stop-color="#E8BE6B" stop-opacity="0.16"/>
+    </linearGradient>
+    <linearGradient id="wsBeamR" x1="74" y1="35" x2="108" y2="49" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFE68A"/>
+      <stop offset="0.55" stop-color="#E8BE6B"/>
+      <stop offset="1" stop-color="#E8BE6B" stop-opacity="0.16"/>
+    </linearGradient>
+    <clipPath id="wsBasinClip">
+      <path d="M43 26.8 C44.5 14.8 53.4 9.6 64 9.6 C74.6 9.6 83.5 14.8 85 26.8 C97.8 29.8 104.8 41.2 104.8 54.4 C104.8 67.8 96.8 78.6 83.2 81.8 L78.2 88.6 L65.8 88.6 L65.8 115.4 L58.2 115.4 L58.2 88.6 L49.8 88.6 L44.8 81.8 C31.2 78.6 23.2 67.8 23.2 54.4 C23.2 41.2 30.2 29.8 43 26.8 Z"/>
+    </clipPath>
+  </defs>
+
+  <!-- 3D Dark Bronze Antique Gold Extrusion Side Wall -->
+  <path d="M38.2 24.4 C40.8 11.2 51.2 5.8 64 5.8 C76.8 5.8 87.2 11.2 89.8 24.4 C104.4 28.2 112.4 40.8 112.4 56.2 C112.4 71.8 103.2 84.4 88 88 L81.8 97 L71.5 97 L71.5 101.6 L83.6 101.6 L83.6 107.8 L71.5 107.8 L71.5 112.6 L79.6 112.6 L79.6 118.8 L71.5 118.8 L71.5 122 L67.5 126 L56.5 126 L52.5 122 L52.5 97 L46.2 97 L40 88 C24.8 84.4 15.6 71.8 15.6 56.2 C15.6 40.8 23.6 28.2 38.2 24.4 Z" fill="#8C6726"/>
+
+  <!-- Quatrefoil Cloud-Arch Antique Gold Key Frame + Right F Double Key Bits -->
+  <path d="M38.8 22.8 C41.2 10.2 51.3 4.6 64 4.6 C76.7 4.6 86.8 10.2 89.2 22.8 C103.4 26.5 111.2 38.9 111.2 53.8 C111.2 68.8 102.4 80.9 87.3 84.5 L81.2 93.4 L70.2 93.4 L70.2 100.6 L82.4 100.6 L82.4 104.8 L70.2 104.8 L70.2 111.8 L78.4 111.8 L78.4 115.8 L70.2 115.8 L70.2 119.2 L66.8 122.6 L57.2 122.6 L53.8 119.2 L53.8 93.4 L46.8 93.4 L40.7 84.5 C25.6 80.9 16.8 68.8 16.8 53.8 C16.8 38.9 24.6 26.5 38.8 22.8 Z" fill="url(#wsGoldOuter)" stroke="url(#wsGoldRim)" stroke-width="1.3" stroke-linejoin="round"/>
+
+  <!-- Gold Frame Upper-Left Bevel Facet Highlight -->
+  <path d="M38.8 22.8 C41.2 10.2 51.3 4.6 64 4.6 L64 8.5 C52.8 8.5 44 13.8 41.8 25.6 C28.6 28.8 21.6 40.4 21.6 54.2 L16.8 53.8 C16.8 38.9 24.6 26.5 38.8 22.8 Z" fill="#F7E3A6" fill-opacity="0.52"/>
+
+  <!-- Inner Aperture Warm Paper-White Cut-Edge Liner (#FAF6EE) -->
+  <path d="M41.8 25.8 C43.5 13.4 52.8 8.2 64 8.2 C75.2 8.2 84.5 13.4 86.2 25.8 C99.2 29 106.4 40.6 106.4 54.4 C106.4 68.2 98.2 79.4 84.2 82.8 L79 89.8 L66.8 89.8 L66.8 116.4 L57.2 116.4 L57.2 89.8 L49 89.8 L43.8 82.8 C29.8 79.4 21.6 68.2 21.6 54.4 C21.6 40.6 28.8 29 41.8 25.8 Z" fill="#FAF6EE"/>
+
+  <!-- Recessed Dusk-Sea Basin & Interior Papercraft Diorama -->
+  <g clip-path="url(#wsBasinClip)">
+    <rect x="18" y="8" width="92" height="110" fill="url(#wsSky)"/>
+    <polygon points="64,34 20,56 20,86 64,68" fill="#3D6778" fill-opacity="0.5"/>
+    <polygon points="64,34 108,56 108,86 64,68" fill="#2E505E" fill-opacity="0.45"/>
+
+    <!-- Symmetric Left & Right Fan-Shaped Warm-Gold Light Beams -->
+    <polygon points="53,33.5 22,38 20,48 53,36.8" fill="url(#wsBeamL)"/>
+    <polygon points="53,36.8 20,48 22,58.5 53,39.5" fill="url(#wsBeamL)" fill-opacity="0.8"/>
+    <polygon points="75,33.5 106,38 108,48 75,36.8" fill="url(#wsBeamR)"/>
+    <polygon points="75,36.8 108,48 106,58.5 75,39.5" fill="url(#wsBeamR)" fill-opacity="0.8"/>
+
+    <!-- Mid-Ground Left & Right Interleaved Sea Waves -->
+    <path d="M20 69 Q34 57 49 67 Q54 71.5 58 75 L58 88 L20 88 Z" fill="#5A8F9E"/>
+    <path d="M20 69 Q34 57 49 67 Q53.5 70.5 57 74 L55 77.5 Q49 73 45 70.5 Q34 62.5 20 74.5 Z" fill="#DCE7E2"/>
+    <path d="M108 69 Q94 57 79 67 Q74 71.5 70 75 L70 88 L108 88 Z" fill="#4D8190"/>
+    <path d="M108 69 Q94 57 79 67 Q74.5 70.5 71 74 L73 77.5 Q79 73 83 70.5 Q94 62.5 108 74.5 Z" fill="#D2E0DA"/>
+
+    <!-- Origami Echo Lighthouse Drop Shadow -->
+    <polygon points="52,42 77,42 83,84 47,84" fill="#1E3640" fill-opacity="0.36" transform="translate(1.5,1.5)"/>
+
+    <!-- Echo Lighthouse Tapered 3-Facet Tower Body (White / Brick-Red / White Stripes) -->
+    <polygon points="49.5,63 57.5,61.5 55.5,82 46.2,82" fill="#EFE2CC"/>
+    <polygon points="57.5,61.5 70.5,61.5 72.5,82 55.5,82" fill="#FAF2E4"/>
+    <polygon points="70.5,61.5 78.5,63 81.8,82 72.5,82" fill="#DFCEB4"/>
+
+    <polygon points="51.2,50.8 58.2,49.5 57.5,61.5 49.5,63" fill="#C85A48"/>
+    <polygon points="58.2,49.5 69.8,49.5 70.5,61.5 57.5,61.5" fill="#D46653"/>
+    <polygon points="69.8,49.5 76.8,50.8 78.5,63 70.5,61.5" fill="#AC4636"/>
+
+    <polygon points="52.4,42.5 58.8,41.6 58.2,49.5 51.2,50.8" fill="#EFE2CC"/>
+    <polygon points="58.8,41.6 69.2,41.6 69.8,49.5 58.2,49.5" fill="#FAF2E4"/>
+    <polygon points="69.2,41.6 75.6,42.5 76.8,50.8 69.8,49.5" fill="#DFCEB4"/>
+
+    <!-- Small Arched Doorway at Lighthouse Base -->
+    <path d="M62.4 79.5 L62.4 69.8 A4.2 4.2 0 0 1 70.8 69.8 L70.8 79.5 Z" fill="#9E6D43" stroke="#FAF6EE" stroke-width="0.8"/>
+    <path d="M62.8 70.2 A3.8 3.8 0 0 1 70.4 70.2 L70.4 72 A3.8 3.2 0 0 0 62.8 72 Z" fill="#774E2C"/>
+
+    <!-- Projecting Brick-Red Gallery Balcony Collar -->
+    <polygon points="48.5,40.2 58,38.8 70,38.8 79.5,40.2 76.2,43.2 69.5,42.2 58.5,42.2 51.8,43.2" fill="#9C3C2D"/>
+    <polygon points="48.5,37.2 58,36 70,36 79.5,37.2 79.5,40.2 70,38.8 58,38.8 48.5,40.2" fill="#C85A48"/>
+
+    <!-- Glowing Warm-Gold Lantern Room (#FFE37E / #F5B841) -->
+    <polygon points="52.5,25.5 59,24.5 59,36.2 52.5,37.2" fill="#F8C855"/>
+    <polygon points="59,24.5 69,24.5 69,36.2 59,36.2" fill="#FFE88D"/>
+    <polygon points="69,24.5 75.5,25.5 75.5,37.2 69,36.2" fill="#F5B841"/>
+    <circle cx="64" cy="30.5" r="3.5" fill="#FFFBE0"/>
+    <line x1="59" y1="24.5" x2="59" y2="36.4" stroke="#C85A48" stroke-width="1.5"/>
+    <line x1="69" y1="24.5" x2="69" y2="36.4" stroke="#C85A48" stroke-width="1.5"/>
+    <line x1="52.5" y1="25.5" x2="52.5" y2="37.2" stroke="#B64B3A" stroke-width="1.3"/>
+    <line x1="75.5" y1="25.5" x2="75.5" y2="37.2" stroke="#A33F30" stroke-width="1.3"/>
+
+    <!-- Brick-Red Pointed Roof Cap & Amber Finial -->
+    <polygon points="64,15.2 49.5,26 58.8,24.5" fill="#D86956"/>
+    <polygon points="64,15.2 58.8,24.5 69.2,24.5" fill="#C85A48"/>
+    <polygon points="64,15.2 69.2,24.5 78.5,26" fill="#A94333"/>
+    <polygon points="64,10.6 67.2,13.2 64,15.8 60.8,13.2" fill="#E39A44" stroke="#B87023" stroke-width="0.6"/>
+
+    <!-- Foreground Interleaved Teal & Warm-White Origami Sea Waves -->
+    <path d="M22 83 Q46 70 67 78 Q84 85 106 74 L106 94 L22 94 Z" fill="#6BA0AE"/>
+    <path d="M22 83 Q46 70 67 78 Q84 85 106 74 L106 79.5 Q84 90 65.5 83 Q46 75.5 22 88 Z" fill="#DCE7E2"/>
+    <path d="M34 89.5 Q56 80 78 88.5 L78 117 L50 117 Z" fill="#3B6878" fill-opacity="0.72"/>
+  </g>
+</svg>

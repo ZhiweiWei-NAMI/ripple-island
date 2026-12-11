@@ -1,0 +1,23 @@
+{
+  "schema": "ripple.asset-manifest.v1",
+  "id": "A059",
+  "slug": "moon-seal",
+  "displayName": "月贝钥印",
+  "owner": "ZhiweiWei-NAMI/ripple-island",
+  "license": "Apache-2.0",
+  "sourceUrl": "https://github.com/ZhiweiWei-NAMI/ripple-island",
+  "iconPath": "./icon.svg",
+  "entry": "./index.ts",
+  "createdAt": "2026-12-09",
+  "triangles": 336,
+  "bones": 3,
+  "materials": 2,
+  "drawCalls": 2,
+  "minWorldY": 0.0,
+  "iconBytes": 7239,
+  "bundleBytes": 11384,
+  "runtimeBytes": 18623,
+  "clips": ["idle-shell-breathe"],
+  "boneNames": ["root", "seal_body", "shell_emblem"],
+  "sockets": ["ground", "grip", "pedestalMount", "emblemCenter", "keyBitTip"]
+}

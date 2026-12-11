@@ -1,0 +1,117 @@
+{
+  "schema": "ripple.webgl-item-asset.v1",
+  "id": "windchime-feathers",
+  "assetCode": "A035",
+  "displayName": "风铃羽衣",
+  "category": "armor",
+  "slotIndex": 5,
+  "cloakTheme": {
+    "armorSlotIndex": 5,
+    "wearableGradient": [
+      "#37747b",
+      "#c4dfc7"
+    ],
+    "capePrimary": "#F5F2EA",
+    "capeSecondary": "#BED2DE",
+    "hemTrim": "#E5B962",
+    "chimeAccent": "#D6654F"
+  },
+  "palette": {
+    "paperWhiteEdge": "#FAF6EE",
+    "featherIvory": "#F6F3EB",
+    "featherMist": "#DAE5EC",
+    "featherSkyShade": "#B4C9D6",
+    "collarCream": "#EAE4D7",
+    "goldCord": "#E2B256",
+    "bellBrass": "#DFAF52",
+    "bellBronze": "#A67426",
+    "stripCoral": "#D6654F",
+    "telegraphRim": "#FF8826",
+    "hitFlashTint": "#FFFDF7"
+  },
+  "bones": [
+    {
+      "name": "root_collar",
+      "parent": null,
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "feather_wing_l",
+      "parent": "root_collar",
+      "position": [
+        -0.08,
+        -0.01,
+        -0.02
+      ]
+    },
+    {
+      "name": "feather_wing_r",
+      "parent": "root_collar",
+      "position": [
+        0.08,
+        -0.01,
+        -0.02
+      ]
+    },
+    {
+      "name": "chime_center",
+      "parent": "root_collar",
+      "position": [
+        0.0,
+        -0.03,
+        0.095
+      ]
+    },
+    {
+      "name": "chime_pair_lr",
+      "parent": "root_collar",
+      "position": [
+        0.0,
+        -0.03,
+        0.088
+      ]
+    }
+  ],
+  "sockets": {
+    "collarMount": {
+      "bone": "root_collar",
+      "offset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "purpose": "主角颈肩防具挂点"
+    },
+    "shoulderL": {
+      "bone": "feather_wing_l",
+      "offset": [
+        -0.12,
+        -0.04,
+        0.0
+      ],
+      "purpose": "左肩羽翼边缘参考点"
+    },
+    "shoulderR": {
+      "bone": "feather_wing_r",
+      "offset": [
+        0.12,
+        -0.04,
+        0.0
+      ],
+      "purpose": "右肩羽翼边缘参考点"
+    },
+    "chimeTip": {
+      "bone": "chime_pair_lr",
+      "offset": [
+        0.0,
+        -0.22,
+        0.02
+      ],
+      "purpose": "胸前风铃纸签挂点"
+    }
+  }
+}

@@ -1,0 +1,254 @@
+{
+  "schema": "ripple.webgl-actor-asset.v1",
+  "id": "echo-bat",
+  "assetCode": "A007",
+  "taskNumber": "04",
+  "displayName": "回音蝠",
+  "island": "purple-bell",
+  "category": "mob",
+  "coordinateSystem": {
+    "up": "+Y",
+    "forward": "+Z",
+    "right": "+X",
+    "groundY": 0,
+    "unit": "meter"
+  },
+  "palette": {
+    "paperWhiteEdge": "#FAF6EE",
+    "bodyPlumTop": "#7D5468",
+    "bodyPlumMid": "#6D4759",
+    "bodyPlumShadow": "#4B303E",
+    "crownPetalBright": "#BD8BA5",
+    "crownPetalMid": "#AC7993",
+    "crownPetalShade": "#8E5F78",
+    "earOuterPlum": "#80566A",
+    "earOuterShade": "#5E3D4D",
+    "earInnerPink": "#D18D98",
+    "earInnerDeep": "#B5717D",
+    "eyeCream": "#FEF2CA",
+    "wingSparTop": "#6B4659",
+    "wingSparDark": "#482E3B",
+    "wingMembraneBright": "#BF899E",
+    "wingMembraneMid": "#AC768B",
+    "wingMembraneBack": "#85596C",
+    "footPlum": "#82586D",
+    "footShade": "#5A3B4B",
+    "groundShadowCore": "#4E3B46",
+    "groundShadowRim": "#644D59",
+    "telegraphRim": "#FF8826",
+    "hitFlashTint": "#FFFDF7"
+  },
+  "proportions": {
+    "hoverCenterY": 0.35,
+    "bodyRadiusX": 0.214,
+    "bodyRadiusY": 0.178,
+    "bodyRadiusZ": 0.188,
+    "crownPetalCount": 8,
+    "earHeight": 0.198,
+    "earWidth": 0.142,
+    "innerWingSpan": 0.205,
+    "outerWingSpan": 0.268,
+    "wingChordHeight": 0.255,
+    "paperEdgeThickness": 0.008,
+    "shadowRadiusX": 0.218,
+    "shadowRadiusZ": 0.136
+  },
+  "bones": [
+    {
+      "name": "root_ground",
+      "parent": null,
+      "position": [0.0, 0.0, 0.0]
+    },
+    {
+      "name": "ground_shadow",
+      "parent": "root_ground",
+      "position": [0.0, 0.003, 0.0]
+    },
+    {
+      "name": "body_hover",
+      "parent": "root_ground",
+      "position": [0.0, 0.35, 0.0]
+    },
+    {
+      "name": "body_core",
+      "parent": "body_hover",
+      "position": [0.0, 0.0, 0.0]
+    },
+    {
+      "name": "crown_cap",
+      "parent": "body_core",
+      "position": [0.0, 0.125, 0.004]
+    },
+    {
+      "name": "face_panel",
+      "parent": "body_core",
+      "position": [0.0, 0.012, 0.188]
+    },
+    {
+      "name": "ear_l",
+      "parent": "body_core",
+      "position": [-0.104, 0.126, 0.01]
+    },
+    {
+      "name": "ear_r",
+      "parent": "body_core",
+      "position": [0.104, 0.126, 0.01]
+    },
+    {
+      "name": "wing_shoulder_l",
+      "parent": "body_core",
+      "position": [-0.176, 0.032, -0.008]
+    },
+    {
+      "name": "wing_outer_l",
+      "parent": "wing_shoulder_l",
+      "position": [-0.205, 0.096, -0.01]
+    },
+    {
+      "name": "wing_shoulder_r",
+      "parent": "body_core",
+      "position": [0.176, 0.032, -0.008]
+    },
+    {
+      "name": "wing_outer_r",
+      "parent": "wing_shoulder_r",
+      "position": [0.205, 0.096, -0.01]
+    },
+    {
+      "name": "foot_l",
+      "parent": "body_core",
+      "position": [-0.052, -0.154, 0.044]
+    },
+    {
+      "name": "foot_r",
+      "parent": "body_core",
+      "position": [0.052, -0.154, 0.044]
+    }
+  ],
+  "sockets": {
+    "ground": {
+      "bone": "root_ground",
+      "offset": [0.0, 0.0, 0.0],
+      "purpose": "稳定的世界地面脚底原点 (y = 0)"
+    },
+    "shadowCenter": {
+      "bone": "ground_shadow",
+      "offset": [0.0, 0.0, 0.0],
+      "purpose": "贴地低悬正下方固定实色投影中心"
+    },
+    "sonicMouth": {
+      "bone": "face_panel",
+      "offset": [0.0, -0.028, 0.016],
+      "purpose": "回音蝠紫色音波发射与近战前冲挂点"
+    },
+    "chestHit": {
+      "bone": "body_core",
+      "offset": [0.0, 0.0, 0.194],
+      "purpose": "正面受击与平砍命中反馈挂点"
+    },
+    "centerMass": {
+      "bone": "body_core",
+      "offset": [0.0, 0.01, 0.0],
+      "purpose": "碰撞体与锁定中心参考点（低悬平砍可命中高度）"
+    },
+    "headTop": {
+      "bone": "crown_cap",
+      "offset": [0.0, 0.072, 0.0],
+      "purpose": "头顶状态与血条锚点"
+    },
+    "wingTipL": {
+      "bone": "wing_outer_l",
+      "offset": [-0.268, -0.172, -0.018],
+      "purpose": "左翼尖挂点"
+    },
+    "wingTipR": {
+      "bone": "wing_outer_r",
+      "offset": [0.268, -0.172, -0.018],
+      "purpose": "右翼尖挂点"
+    },
+    "footL": {
+      "bone": "foot_l",
+      "offset": [0.0, -0.036, 0.01],
+      "purpose": "左收拢小爪尖端挂点"
+    },
+    "footR": {
+      "bone": "foot_r",
+      "offset": [0.0, -0.036, 0.01],
+      "purpose": "右收拢小爪尖端挂点"
+    }
+  },
+  "clips": {
+    "idle": {
+      "durationSec": 1.0,
+      "loop": true,
+      "hoverBobAmp": 0.034,
+      "flapShoulderRad": 0.26,
+      "flapOuterRad": 0.32,
+      "earTwitchRad": 0.06,
+      "footSwingRad": 0.12
+    },
+    "move": {
+      "durationSec": 0.52,
+      "loop": true,
+      "hoverBobAmp": 0.042,
+      "forwardPitchRad": 0.22,
+      "flapShoulderRad": 0.42,
+      "flapOuterRad": 0.48,
+      "footTrailRad": 0.32
+    },
+    "turn": {
+      "durationSec": 0.46,
+      "loop": false,
+      "bankRollRad": 0.24,
+      "hoverLiftY": 0.046,
+      "asymWingRad": 0.22,
+      "earLeadRad": 0.16
+    },
+    "charge": {
+      "durationSec": 0.62,
+      "loop": false,
+      "riseY": 0.045,
+      "pullBackZ": -0.038,
+      "tiltUpPitchRad": -0.24,
+      "wingCupForwardRad": 0.48,
+      "outerFoldRad": 0.42,
+      "earAlertRad": 0.22,
+      "tremorHz": 26.0,
+      "tremorAmp": 0.008
+    },
+    "attack": {
+      "durationSec": 0.54,
+      "loop": false,
+      "swoopDropY": -0.078,
+      "lungeLocalZ": 0.068,
+      "divePitchRad": 0.32,
+      "wingSweepBackRad": -0.52,
+      "outerSnapRad": -0.40,
+      "strikeEndPhase": 0.65
+    },
+    "hit": {
+      "durationSec": 0.44,
+      "loop": false,
+      "recoilPitchRad": -0.38,
+      "recoilYawRad": 0.24,
+      "recoilRollRad": 0.18,
+      "recoilLiftY": 0.032,
+      "wingFlinchRad": 0.42
+    },
+    "recover": {
+      "durationSec": 0.58,
+      "loop": false,
+      "dampingHz": 5.2,
+      "dampingDecay": 4.4,
+      "flapSettleAmp": 0.28
+    },
+    "defeat": {
+      "durationSec": 0.68,
+      "loop": false,
+      "dropToGroundY": -0.168,
+      "flatScale": [1.14, 0.78, 1.12],
+      "wingSplayDropRad": -0.16,
+      "earDroopRad": 0.46
+    }
+  }
+}

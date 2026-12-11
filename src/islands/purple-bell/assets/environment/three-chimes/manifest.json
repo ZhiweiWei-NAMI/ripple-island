@@ -1,0 +1,50 @@
+{
+  "schema": "ripple.asset-manifest.v1",
+  "id": "three-chimes",
+  "code": "A084-E20",
+  "displayName": "大中小音钟套件",
+  "island": "purple-bell",
+  "category": "environment",
+  "owner": "gemini-task-42",
+  "license": "Apache-2.0 (100% original procedural TypeScript/Three.js geometry; zero external textures, meshes, or reference pixels embedded)",
+  "sourceUrl": "https://github.com/ZhiweiWei-NAMI/ripple-island/tree/main/src/islands/purple-bell/assets/environment/three-chimes",
+  "designReferences": [
+    "docs/asset-assignments-65-zh.md#task-42-A084",
+    "docs/webgl-asset-production-zh.md",
+    "docs/world-plans/purple-bell-interior.design.json#echo-wing",
+    "assets/concept/11-interaction-states.png (bottom-right three-chimes rack & striped wooden mallet study; not embedded)",
+    "assets/concept/05-six-location-studies.png (top-right purple-bell dungeon hanging bells study; not embedded)"
+  ],
+  "verificationStatus": "verified-headless-webgl2-swiftshader-single-skinnedmesh",
+  "triangles": 969,
+  "bones": 12,
+  "materials": 3,
+  "meshes": 1,
+  "drawCalls": 3,
+  "runtimeBytes": 27626,
+  "states": [
+    "idle",
+    "chime-struck",
+    "solved-harmony"
+  ],
+  "clips": [
+    "idle",
+    "chime-struck",
+    "solved-harmony"
+  ],
+  "sockets": [
+    "ground",
+    "malletHead",
+    "chimeSmallHit",
+    "chimeMediumHit",
+    "chimeLargeHit",
+    "clapperSmallTip",
+    "clapperMediumTip",
+    "clapperLargeTip",
+    "harmonyCrest"
+  ],
+  "boundaryNotes": {
+    "motion": "Single-SkinnedMesh 12-bone origami chime puzzle rack strictly modelled after 11-interaction-states.png bottom-right: trapezoidal stepped smoky-purple stone plinths and mortise-and-tenon portal crossbeam (#7E6C7D, #625264, #FAF6EE cut edges), ground grass tufts, faceted pebbles, and foreground red-and-white striped wooden bell mallet, suspending left-to-right Small (0.62x high-pitch), Medium (0.84x mid-pitch with diamond relief waist belt), and Large (1.12x low-pitch double-tier relief wide-skirt) honey-gold octagonal chimes (#E4B95B, #C7963B) with coupled 7.7deg-11.1deg lateral strike roll, [-0.34, 0.34] clamped anti-phase clappers, and high-contrast top harmony progress crystals.",
+    "combatSeparation": "Zero root displacement and zero combat damage logic; strikeChime('small'|'medium'|'large') and setState() explicitly reset transitionProgress=1.0 and drive pure eigenfrequency damped oscillation; skeleton.dispose() guarantees zero WebGL2 boneTexture leak."
+  }
+}

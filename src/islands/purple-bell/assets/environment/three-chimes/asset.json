@@ -1,0 +1,238 @@
+{
+  "schema": "ripple.environment-asset.v1",
+  "id": "three-chimes",
+  "code": "A084-E20",
+  "displayName": "大中小音钟套件",
+  "island": "purple-bell",
+  "category": "environment",
+  "coordinateSystem": {
+    "up": "+Y",
+    "forward": "+Z",
+    "right": "+X",
+    "groundY": 0,
+    "unit": "meter"
+  },
+  "palette": {
+    "framePurple": "#7E6C7D",
+    "frameShadow": "#625264",
+    "frameHighlight": "#958394",
+    "paperWhiteEdge": "#FAF6EE",
+    "bellHoneyGold": "#E4B95B",
+    "bellBronze": "#C7963B",
+    "bellDeepCavity": "#6E4E1B",
+    "harmonyGlow": "#FFD598",
+    "crystalIdle": "#7A6A94",
+    "crystalActive": "#8CE0EA",
+    "malletRed": "#C85A48",
+    "malletCream": "#FAF6EE",
+    "malletTan": "#D9AE82",
+    "malletWood": "#75585C",
+    "malletWoodDark": "#594145",
+    "grassLight": "#6FA86E",
+    "grassDark": "#4A7A4E",
+    "pebbleLight": "#917F92",
+    "telegraphRim": "#F28C38",
+    "hitFlashTint": "#FFFDF8"
+  },
+  "proportions": {
+    "totalHeight": 1.76,
+    "beamCenterY": 1.58,
+    "beamBottomY": 1.52,
+    "beamHalfSpanX": 1.32,
+    "postBaseX": 1.24,
+    "postTopX": 1.12,
+    "smallScale": 0.62,
+    "mediumScale": 0.84,
+    "largeScale": 1.12,
+    "smallX": -0.71,
+    "mediumX": -0.12,
+    "largeX": 0.58,
+    "malletPos": [0.05, 0.068, 0.36],
+    "malletYawRad": -0.24
+  },
+  "chimePhysics": {
+    "small": {
+      "pitchLabel": "high",
+      "scale": 0.62,
+      "freqHz": 5.4,
+      "damping": 1.35,
+      "maxSwingRad": 0.46,
+      "clapperCounterRatio": -0.68
+    },
+    "medium": {
+      "pitchLabel": "mid",
+      "scale": 0.84,
+      "freqHz": 3.65,
+      "damping": 1.05,
+      "maxSwingRad": 0.38,
+      "clapperCounterRatio": -0.66
+    },
+    "large": {
+      "pitchLabel": "low",
+      "scale": 1.12,
+      "freqHz": 2.3,
+      "damping": 0.78,
+      "maxSwingRad": 0.32,
+      "clapperCounterRatio": -0.64
+    }
+  },
+  "navigation": {
+    "passable": false,
+    "footColliders": [
+      {
+        "id": "chimes-post-left",
+        "shape": "cylinder",
+        "center": [-1.22, 0, 0],
+        "radius": 0.27,
+        "height": 1.72
+      },
+      {
+        "id": "chimes-post-right",
+        "shape": "cylinder",
+        "center": [1.22, 0, 0],
+        "radius": 0.27,
+        "height": 1.72
+      },
+      {
+        "id": "chimes-rack-span",
+        "shape": "cylinder",
+        "center": [0, 0, 0],
+        "radius": 0.42,
+        "height": 1.66
+      }
+    ],
+    "walkableCorridor": {
+      "frontInteractionZ": 0.68,
+      "frontClearCorridorZ": [0.55, 1.55],
+      "rearClearCorridorZ": [-1.45, -0.48],
+      "lateralSpanX": [-1.6, 1.6]
+    }
+  },
+  "bones": [
+    {
+      "name": "root_ground",
+      "parent": null,
+      "position": [0, 0, 0]
+    },
+    {
+      "name": "frame_beam",
+      "parent": "root_ground",
+      "position": [0, 1.52, 0]
+    },
+    {
+      "name": "mallet",
+      "parent": "root_ground",
+      "position": [0.05, 0.068, 0.36]
+    },
+    {
+      "name": "bell_small",
+      "parent": "frame_beam",
+      "position": [-0.71, 0, 0]
+    },
+    {
+      "name": "clapper_small",
+      "parent": "bell_small",
+      "position": [0, -0.22, 0]
+    },
+    {
+      "name": "bell_medium",
+      "parent": "frame_beam",
+      "position": [-0.12, 0, 0]
+    },
+    {
+      "name": "clapper_medium",
+      "parent": "bell_medium",
+      "position": [0, -0.3, 0]
+    },
+    {
+      "name": "bell_large",
+      "parent": "frame_beam",
+      "position": [0.58, 0, 0]
+    },
+    {
+      "name": "clapper_large",
+      "parent": "bell_large",
+      "position": [0, -0.4, 0]
+    },
+    {
+      "name": "crystal_small",
+      "parent": "frame_beam",
+      "position": [-0.71, 0.21, 0]
+    },
+    {
+      "name": "crystal_medium",
+      "parent": "frame_beam",
+      "position": [-0.12, 0.21, 0]
+    },
+    {
+      "name": "crystal_large",
+      "parent": "frame_beam",
+      "position": [0.58, 0.21, 0]
+    }
+  ],
+  "sockets": {
+    "ground": {
+      "bone": "root_ground",
+      "offset": [0, 0, 0],
+      "purpose": "音钟架地面原点锚点"
+    },
+    "malletHead": {
+      "bone": "mallet",
+      "offset": [-0.06, 0, 0],
+      "purpose": "地面红白条纹敲钟小木槌拾取/交互提示锚点"
+    },
+    "chimeSmallHit": {
+      "bone": "bell_small",
+      "offset": [0, -0.3, 0.13],
+      "purpose": "小号高音钟(0.62x)敲击与音波发射挂点"
+    },
+    "chimeMediumHit": {
+      "bone": "bell_medium",
+      "offset": [0, -0.41, 0.18],
+      "purpose": "中号中音钟(0.84x)敲击与音波发射挂点"
+    },
+    "chimeLargeHit": {
+      "bone": "bell_large",
+      "offset": [0, -0.56, 0.26],
+      "purpose": "大号低音钟(1.12x)敲击与音波发射挂点"
+    },
+    "clapperSmallTip": {
+      "bone": "clapper_small",
+      "offset": [0, -0.22, 0],
+      "purpose": "小音钟钟舌末端挂点"
+    },
+    "clapperMediumTip": {
+      "bone": "clapper_medium",
+      "offset": [0, -0.3, 0],
+      "purpose": "中音钟钟舌末端挂点"
+    },
+    "clapperLargeTip": {
+      "bone": "clapper_large",
+      "offset": [0, -0.41, 0],
+      "purpose": "大音钟钟舌末端挂点"
+    },
+    "harmonyCrest": {
+      "bone": "frame_beam",
+      "offset": [-0.08, 0.25, 0],
+      "purpose": "横梁上方三钟共鸣解谜完成特效挂点"
+    }
+  },
+  "states": {
+    "idle": {
+      "ambientSwayRad": 0.012,
+      "emissiveColor": "#7A6A94",
+      "emissiveIntensity": 0.08
+    },
+    "chime-struck": {
+      "defaultCascadeOffsetsSec": [0.0, 0.16, 0.34],
+      "emissiveColor": "#8CE0EA",
+      "emissiveIntensity": 0.64
+    },
+    "solved-harmony": {
+      "harmonySwayRad": 0.16,
+      "harmonyHz": 1.15,
+      "emissiveColor": "#FFD598",
+      "emissiveIntensity": 0.96
+    }
+  }
+}

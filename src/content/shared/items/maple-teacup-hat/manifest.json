@@ -1,0 +1,36 @@
+{
+  "schema": "ripple.asset-manifest.v1",
+  "id": "maple-teacup-hat",
+  "assetCode": "A050",
+  "displayName": "枫叶茶杯帽",
+  "category": "hat",
+  "owner": "gemini-task-25",
+  "license": "Apache-2.0 (100% original procedural TypeScript/Three.js geometry + clean 128x128 SVG vector icon; zero external assets)",
+  "sourceUrl": "https://github.com/ZhiweiWei-NAMI/ripple-island/tree/main/src/content/shared/items/maple-teacup-hat",
+  "designReferences": [
+    "docs/asset-assignments-65-zh.md#task-25-A050",
+    "assets/concept/06b-umbrella-and-hats-user-approved.png",
+    "assets/concept/08b-hats-materials-seals-postcard.png"
+  ],
+  "verificationStatus": "local-webgl2-audited-awaiting-dario-game-html-integration",
+  "iconPath": "icon.svg",
+  "triangles": 348,
+  "bones": 6,
+  "materials": 2,
+  "meshes": 9,
+  "degenerateTriangles": 0,
+  "iconBytes": 3136,
+  "runtimeBytes": 27612,
+  "totalDirectoryBytes": 28212,
+  "sockets": [
+    "headMount",
+    "saucerRim",
+    "handleGrip",
+    "steamTop"
+  ],
+  "clips": [
+    "idle",
+    "sip_squash",
+    "recover"
+  ]
+}
