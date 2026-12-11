@@ -1,0 +1,42 @@
+{
+  "schema": "ripple.audio-asset.v1",
+  "id": "paper-break",
+  "assetCode": "A125",
+  "audioCode": "A07",
+  "displayName": "纸层破裂",
+  "category": "sfx",
+  "format": "audio/mpeg",
+  "sampleRate": 22050,
+  "channels": 1,
+  "bitrate": "48k",
+  "durationSec": 0.98,
+  "loop": false,
+  "gestureGated": true,
+  "eagerAudioContext": false,
+  "triggers": [
+    "events:break",
+    "shortcut:purple-wall-open"
+  ],
+  "sprites": {
+    "wall_rip": [
+      0,
+      440
+    ],
+    "armor_shatter": [
+      500,
+      460
+    ]
+  },
+  "synthesisParameters": {
+    "plyCascadesSec": [
+      0.0,
+      0.052,
+      0.118,
+      0.205
+    ],
+    "shellModesHz": [
+      218,
+      524
+    ]
+  }
+}

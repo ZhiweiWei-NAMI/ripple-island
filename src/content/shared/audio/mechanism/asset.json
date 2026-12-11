@@ -1,0 +1,42 @@
+{
+  "schema": "ripple.audio-asset.v1",
+  "id": "mechanism",
+  "assetCode": "A126",
+  "audioCode": "A08",
+  "displayName": "机关开合",
+  "category": "sfx",
+  "format": "audio/mpeg",
+  "sampleRate": 22050,
+  "channels": 1,
+  "bitrate": "48k",
+  "durationSec": 0.96,
+  "loop": false,
+  "gestureGated": true,
+  "eagerAudioContext": false,
+  "triggers": [
+    "mechanism:open",
+    "mechanism:close"
+  ],
+  "sprites": {
+    "latch_open": [
+      0,
+      460
+    ],
+    "latch_close": [
+      520,
+      420
+    ]
+  },
+  "synthesisParameters": {
+    "ratchetHz": 390,
+    "openChimeHz": [
+      587.33,
+      880.0
+    ],
+    "closeBoltHz": [
+      440.0,
+      293.66,
+      164.0
+    ]
+  }
+}
