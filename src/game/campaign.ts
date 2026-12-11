@@ -24,7 +24,7 @@ import {isMossPractice} from "./moss-field-cut.ts";
 import {foldTouch, PURPLE_FOLD_WALL} from "../islands/world-data/purple-fold-wall.ts";
 import { chimeGripLift, sweepChime, type ChimeBladeContact } from "./chime-blade.ts";
 import {WIND_SIGN} from "../islands/world-data/wind-sign.ts";
-import { chimeContact, CHIME_BEATS, type ChimeResult } from "./chimes.ts";
+import { chimeContact, CHIME_BEATS, stepChimeOrder, type ChimeResult } from "./chimes.ts";
 import { originalDeckPose, withinOriginalDeck } from "./deck-return.ts";
 import {skiffTarget,paySkiffTrim} from './skiff-drive.ts';
 import { MIN_STAMINA } from "./stamina.ts";
@@ -1281,21 +1281,18 @@ export class CampaignGame extends MossGame {
     const j = this.journey;
     if (id === "purple-bell") {
       const n=p.order;if(n!==1&&n!==2&&n!==3)return;
-      const s=this.state,done=j.flags.includes("puzzle:"+id),want=(j.puzzles[id]||0)+1;
+      const s=this.state,done=j.flags.includes("puzzle:"+id),step=stepChimeOrder(j.puzzles[id],done,n);
       this.chimeEcho=null; // Any real new strike takes immediate priority over the room echo.
-      if(done){this.ringChime(p,true,"free",cut);this.say(p.label+"。钟门已开，仍可试音。",1.3);return;}
-      if(n!==want){
-        // A new low note can be the first note of the new phrase; no double-E tax.
-        j.puzzles[id]=n===1?1:0;
-        this.ringChime(p,true,"reset",cut);
+      j.puzzles[id]=step.nextStep;
+      this.ringChime(p,true,step.result,cut);
+      if(step.result==="free"){this.say(p.label+"。钟门已开，仍可试音。",1.3);return;}
+      if(step.result==="reset"){
         this.chimeEcho={epoch:s.epoch,start:s.tick,next:0};
-        this.say(n===1?"上一句断了。这声低钟可作开头。":"这一声没接上。停一下，听回廊唱的那一句。",2.1);
-      }else{
-        j.puzzles[id]=n;
-        this.ringChime(p,true,n===3?"complete":"progress",cut);
-        if(n===3){if(mark(j,"puzzle:"+id))this.loosenedChest(id);this.say("第三声落下，纸匣的绳扣松开了。");}
-        else this.say(n===1?"低钟先起，尾音正长。":"中钟接住了低音。",1.4);
+        this.say("这一声没接上。停一下，听回廊唱的那一句。",2.1);
+        return;
       }
+      if(step.unlock){if(mark(j,"puzzle:"+id))this.loosenedChest(id);this.say("第三声落下，纸匣的绳扣松开了。");}
+      else this.say(n===1?"低钟先起，尾音正长。":"中钟接住了低音。",1.4);
       return;
     }
     if (j.flags.includes("puzzle:" + id)) {
