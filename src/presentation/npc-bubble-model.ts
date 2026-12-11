@@ -11,6 +11,18 @@ export type SpeakerBadgeTheme = Readonly<{
 
 export type PageIndicatorState = 'hidden' | 'next' | 'done';
 
+export type BubblePopCycle = 'a' | 'b';
+
+export type BubblePopState = Readonly<{
+  lineId: number;
+  cycle: BubblePopCycle | null;
+}>;
+
+export const INITIAL_BUBBLE_POP_STATE: BubblePopState = {
+  lineId: -1,
+  cycle: null,
+};
+
 /** Minimum safe clearance (CSS px) from viewport top/left/right/bottom edges. */
 export const BUBBLE_SAFE_GAP = 12;
 
@@ -129,4 +141,33 @@ export function resolvePageIndicator(
     return 'hidden';
   }
   return pageIndex + 1 < totalPages ? 'next' : 'done';
+}
+
+/**
+ * Advance the NPC bubble entrance spring-pop cycle (`'a'` <-> `'b'`):
+ * - Resets cleanly when dialogue closes (`lineId < 0` or nullish).
+ * - Toggles `'a'` <-> `'b'` whenever a new speech line / NPC opens so CSS
+ *   replays the `scale(0.85 -> 1)` spring pop without forcing a layout reflow.
+ * - Stays stable while the same speech line is open (never re-triggers on
+ *   typewriter glyph ticks or same-speech updates).
+ */
+export function advanceBubblePopState(
+  prev: BubblePopState,
+  nextLineId: number | null | undefined,
+): BubblePopState {
+  if (
+    nextLineId === null ||
+    nextLineId === undefined ||
+    !Number.isInteger(nextLineId) ||
+    nextLineId < 0
+  ) {
+    return INITIAL_BUBBLE_POP_STATE;
+  }
+  if (prev.lineId === nextLineId && prev.cycle !== null) {
+    return prev;
+  }
+  return {
+    lineId: nextLineId,
+    cycle: prev.cycle === 'a' ? 'b' : 'a',
+  };
 }
