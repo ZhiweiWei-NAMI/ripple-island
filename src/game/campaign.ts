@@ -9,6 +9,7 @@ import {activeWindRest} from './wind-rest.ts';
 import {WIND_REST,windBenchBlocks} from '../islands/world-data/wind-rest.ts';
 import {MAPLE_SPRING_REST} from '../islands/world-data/maple-spring-rest.ts';
 import {activeMapleRest,canEnterMapleSpringRest,mapleRestReadyToCommit} from './maple-spring-rest.ts';
+import {CAMP_FADE_IN_TICKS,CAMP_FADE_OUT_TICKS,CAMP_RESPAWN_GUARD_TICKS,advanceCampFadeIn,campFadeOutOpacity,selectCampRespawnTarget} from './camp-respawn.ts';
 import {vaneAge,startVane,VANE_LATCH} from './wind-vane.ts';
 import {MAPLE_BURN_TICKS,MAPLE_OPEN,MAPLE_WICK,mapleWickAt} from "./maple-fuse.ts";
 import {MOON_QUAY,moonShoeStart,moonStepY,moonQuayTerrain} from "../islands/moon-berth.ts";
@@ -382,6 +383,7 @@ export class CampaignGame extends MossGame {
     const s = this.state,
       j = this.journey,
       d = ARCHIPELAGO[j.island].dock;
+    delete s.campReturn;
     const origin = p2(s.hero),
       sy = s.hero.y;
     this.ret = p2(d.land);
@@ -579,6 +581,21 @@ export class CampaignGame extends MossGame {
     s.elapsed = s.tick * DT;
     h.phaseT++;
     h.progress = Math.min(1, h.phaseT / Math.max(1, h.phaseDuration));
+    if (s.campReturn?.phase === "fade-in") {
+      s.campReturn = advanceCampFadeIn(s.campReturn);
+      this.uiVersion++;
+    }
+    if (h.hp <= 0 && h.phase !== "dead") {
+      h.hp = 0;
+      phase(h, "dead", CAMP_FADE_OUT_TICKS);
+    }
+    if (h.phase === "dead") {
+      this.onHeroDeadStep();
+      if (h.phaseT >= h.phaseDuration) {
+        this.exit(true);
+      }
+      return;
+    }
     if (this.transfer) {
       const t = this.transfer,
         u = Math.min(1, ++t.age / 20),
@@ -769,6 +786,7 @@ export class CampaignGame extends MossGame {
       this.say("石门需要上一枚钥印。码头和岛上的步道仍可自由通行。");
       return;
     }
+    delete s.campReturn;
     this.ret = p2(s.hero);
     this.safe = p2(s.hero);
     this.resetMoves();
@@ -816,24 +834,83 @@ export class CampaignGame extends MossGame {
       else j[k]=saved[k];
     }
   }
+  private campReturnReference(): V2 {
+    const s = this.state,
+      j = this.journey,
+      h = s.hero;
+    if (j.region === "arena") return p2(this.ret);
+    if (j.region === "land" && walkable(j.island, h, 0.32, j.flags)) return p2(h);
+    if (walkable(j.island, this.safe, 0.32, j.flags)) return p2(this.safe);
+    return p2(ARCHIPELAGO[j.island].dock.land);
+  }
+  protected onHeroDeadStep() {
+    const s = this.state,
+      j = s.journey;
+    if (!j) return;
+    const h = s.hero,
+      duration = Math.max(1, h.phaseDuration || CAMP_FADE_OUT_TICKS),
+      target =
+        s.campReturn?.phase === "fade-out" && s.campReturn.target.island === j.island
+          ? s.campReturn.target
+          : selectCampRespawnTarget(j.island, this.campReturnReference(), j.flags),
+      age = Math.min(duration, Math.max(0, h.phaseT));
+    s.campReturn = {
+      phase: "fade-out",
+      age,
+      duration,
+      opacity: campFadeOutOpacity(age, duration),
+      target,
+    };
+    this.uiVersion++;
+  }
   protected exit(defeat = false) {
     if (!this.state.journey) return super.exit(defeat);
-    const h = this.state.hero,
-      j = this.journey,
-      pos = p2(this.ret);
-    const rematch=this.state.moonRematch;
-    if(rematch)this.restoreMoonRhythm(j);
+    const s = this.state,
+      h = s.hero,
+      j = this.journey;
+    const rematch = s.moonRematch;
+    if (rematch) this.restoreMoonRhythm(j);
     if (defeat) {
-      h.hp = 36;
-      if (j.assist&&!rematch) j.blessing = Math.min(3, j.blessing + 1);
+      if (j.assist && !rematch) j.blessing = Math.min(3, j.blessing + 1);
+      const target =
+        s.campReturn?.phase === "fade-out" && s.campReturn.target.island === j.island
+          ? s.campReturn.target
+          : selectCampRespawnTarget(j.island, this.campReturnReference(), j.flags);
+      const campPos = { x: target.x, z: target.z };
+      h.hp = h.maxHp;
+      h.stamina = h.maxStamina;
+      h.hitFlash = 0;
+      h.poseHold = 0;
+      this.tea = j.teaMax;
+      j.ember = 0;
+      j.projectiles = [];
+      delete s.deckReturn;
+      delete s.fishingApproach;
+      delete s.moonRematch;
+      this.visit(target.island, campPos, target.yaw, false);
+      h.hp = h.maxHp;
+      h.stamina = h.maxStamina;
+      j.room = roomAt(target.island, campPos);
+      this.harmTick = s.tick;
+      this.respawnGuardUntil = s.tick + CAMP_RESPAWN_GUARD_TICKS;
+      s.campReturn = {
+        phase: "fade-in",
+        age: 0,
+        duration: CAMP_FADE_IN_TICKS,
+        opacity: 1,
+        target,
+      };
+      this.emit("retreat", "world", "hero", campPos, groundHeight(target.island, campPos));
+      this.say(`已平安回到${target.label}。生命、体力与茶壶都已补满，素材与进度已保留。`, 3.2);
+      this.uiVersion++;
+      this.saveRevision++;
+      return;
     }
+    delete s.campReturn;
+    const pos = p2(this.ret);
     this.visit(j.island, pos, -Math.PI / 2, false);
     this.emit("retreat", "world", "hero", pos, groundHeight(j.island, pos));
-    this.say(
-      defeat
-        ? "退回门外了。去码头休息，或者再试一次。"
-        : "已退回入场前的石门，试场的招式不会跟出来。",
-    );
+    this.say("已退回入场前的石门，试场的招式不会跟出来。");
   }
   private candidate(): WorldSite | null {
     const j = this.journey,
@@ -1259,6 +1336,7 @@ export class CampaignGame extends MossGame {
       this.say("练习旗已经收起，这里的涟漪晶不能重复领取。");
       return;
     }
+    delete s.campReturn;
     this.ret = p2(s.hero);
     this.safe = p2(s.hero);
     this.resetMoves();
@@ -2121,6 +2199,8 @@ export class CampaignGame extends MossGame {
     if (
       h.x < FIELD.arenaSafeX ||
       h.phase === "dead" ||
+      h.hp <= 0 ||
+      s.tick < this.respawnGuardUntil ||
       s.tick - this.harmTick < 28
     )
       return;
@@ -2131,7 +2211,8 @@ export class CampaignGame extends MossGame {
     if (h.phase === "attack" || h.phase === "charge")
       this.emit("interrupt", "boss", "hero", at, contactY ?? 0.88, u).sourceId =
         src;
-    phase(h, h.hp ? "hurt" : "dead", h.hp ? 16 : 54);
+    phase(h, h.hp ? "hurt" : "dead", h.hp ? 16 : CAMP_FADE_OUT_TICKS);
+    if (h.hp === 0) this.onHeroDeadStep();
     const e = this.emit("hurt", "boss", "hero", at, contactY ?? 0.72, u);
     stampHealth(e,healthBefore,h.hp,"hero");
     e.sourceId = src;
@@ -2693,7 +2774,12 @@ export class CampaignGame extends MossGame {
       else if (this.postApproachArmed === null)
         this.postApproachArmed = postFrom > POSTCARD_SITE.reach && !j.flags.includes("postcard-open");
     }
+    const hadFadeIn = s.campReturn?.phase === "fade-in";
     super.step(f);
+    if (hadFadeIn && s.campReturn?.phase === "fade-in") {
+      s.campReturn = advanceCampFadeIn(s.campReturn);
+      this.uiVersion++;
+    }
     this.tickMapleFuse();
     if(this.unearnedCliffRoll&&(h as Pawn).phase!=="dodge")this.unearnedCliffRoll=false;
     if (ep !== s.epoch) return;
@@ -2786,8 +2872,18 @@ export class CampaignGame extends MossGame {
     if (!j) return super.diary();
     const copy: Journey = structuredClone(j),
       h = s.hero;
+    const dying = h.phase === "dead" || h.hp <= 0;
     let p: V2 = activeMapleRest(s)?.seatedTick !== undefined ? MAPLE_SPRING_REST.standAnchor : h;
-    if (j.region === "arena") {
+    if (dying) {
+      const target =
+        s.campReturn?.target.island === j.island
+          ? s.campReturn.target
+          : selectCampRespawnTarget(j.island, this.campReturnReference(), j.flags);
+      copy.region = "land";
+      copy.travel = "foot";
+      p = { x: target.x, z: target.z };
+      copy.room = roomAt(j.island, p);
+    } else if (j.region === "arena") {
       copy.region = "land";
       copy.travel = "foot";
       p = this.ret;
@@ -2856,10 +2952,10 @@ export class CampaignGame extends MossGame {
       hero: {
         x: p.x,
         z: p.z,
-        hp: clamp(h.hp || 36, 1, 100),
-        stamina: clamp(h.stamina, 0, 100),
+        hp: dying ? h.maxHp : clamp(h.hp || h.maxHp, 1, 100),
+        stamina: dying ? h.maxStamina : clamp(h.stamina, 0, 100),
       },
-      tea: this.tea,
+      tea: dying ? j.teaMax : this.tea,
       claimed: s.moonRematch||s.claimed,
       defeated: s.moonRematch||s.defeated,
       attempts: s.attempts,
@@ -2900,6 +2996,8 @@ export class CampaignGame extends MossGame {
     // interval cannot certify a first meeting, even for a once-complete log.
     if (j.keeperTalk && d.keeperLogVersion !== 1) j.keeperTalk.fromStart = false;
     this.state.journey = j;
+    delete this.state.campReturn;
+    this.respawnGuardUntil = 0;
     this.extra = null;
     this.resetMoves();
     const wanted = j.region;
