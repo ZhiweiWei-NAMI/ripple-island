@@ -60,11 +60,8 @@ export class SeaLanternRig {
   public readonly skeleton: THREE.Skeleton;
 
   private readonly restBonePositions: Record<SeaLanternBoneName, THREE.Vector3>;
-  private readonly orderedBones: THREE.Bone[];
-  private readonly orderedRestPositions: THREE.Vector3[];
   private readonly boneIndexMap: Record<SeaLanternBoneName, number>;
   private readonly uniforms: SurfaceUniforms;
-  private readonly updateSampleOpts: PlayClipOptions = { turnSign: 1, applyVerticalArc: true };
 
   private activeClip: SeaLanternClipName = 'idle';
   private clipTimeSec = 0;
@@ -124,7 +121,6 @@ export class SeaLanternRig {
     const restMap = {} as Record<SeaLanternBoneName, THREE.Vector3>;
     const idxMap = {} as Record<SeaLanternBoneName, number>;
     const orderedBones: THREE.Bone[] = [];
-    const orderedRestPositions: THREE.Vector3[] = [];
 
     for (let idx = 0; idx < this.spec.bones.length; idx++) {
       const bDef = this.spec.bones[idx];
@@ -133,12 +129,10 @@ export class SeaLanternRig {
       bone.name = bName;
       bone.rotation.order = 'YXZ';
       bone.position.set(bDef.position[0], bDef.position[1], bDef.position[2]);
-      const restPos = bone.position.clone();
-      restMap[bName] = restPos;
+      restMap[bName] = bone.position.clone();
       boneMap[bName] = bone;
       idxMap[bName] = idx;
       orderedBones.push(bone);
-      orderedRestPositions.push(restPos);
 
       if (bDef.parent) {
         boneMap[bDef.parent as SeaLanternBoneName].add(bone);
@@ -148,8 +142,6 @@ export class SeaLanternRig {
     }
     this.bones = boneMap;
     this.restBonePositions = restMap;
-    this.orderedBones = orderedBones;
-    this.orderedRestPositions = orderedRestPositions;
     this.boneIndexMap = idxMap;
 
     const socketMap = {} as Record<SeaLanternSocketName, THREE.Object3D>;
@@ -280,9 +272,8 @@ export class SeaLanternRig {
   }
 
   private resetBonesToRest(): void {
-    for (let i = 0; i < this.orderedBones.length; i++) {
-      const bone = this.orderedBones[i];
-      bone.position.copy(this.orderedRestPositions[i]);
+    for (const [bName, bone] of Object.entries(this.bones) as Array<[SeaLanternBoneName, THREE.Bone]>) {
+      bone.position.copy(this.restBonePositions[bName]);
       bone.rotation.set(0, 0, 0);
       bone.scale.set(1, 1, 1);
     }
@@ -365,9 +356,10 @@ export class SeaLanternRig {
     } else {
       this.clipTimeSec = Math.min(this.clipTimeSec, clipCfg.durationSec);
     }
-    this.updateSampleOpts.turnSign = this.turnSign;
-    this.updateSampleOpts.applyVerticalArc = this.applyVerticalArc;
-    this.sampleClip(this.activeClip, this.clipTimeSec, this.updateSampleOpts);
+    this.sampleClip(this.activeClip, this.clipTimeSec, {
+      turnSign: this.turnSign,
+      applyVerticalArc: this.applyVerticalArc
+    });
   }
 
   /**

@@ -2,6 +2,7 @@ import {newMapleFuseView,updateMapleFuseView} from '../scene/mapleFuseCamera';
 import {vaneAge,vaneCameraWeight,VANE_CAMERA_YAW} from './wind-vane';
 import {newTowerLook,updateTowerLook,towerSurvey} from '../scene/lighthouseLookout';
 import { harbourLook } from "../scene/beaconFleet";
+import { shiftMossStompCamera } from "../scene/mossStompShake";
 import { CombatReceipts } from "../presentation/CombatReceipts";
 import { QuestTrail } from "../presentation/QuestTrail";
 import { Canvas, useThree, useFrame } from "@react-three/fiber";
@@ -31,7 +32,6 @@ export interface Machine {
 function Loop({ machine: m }: { machine: Machine }) {
   const epoch = useRef(-1),
     target = useRef(new T.Vector3()),
-    focusRef = useRef(new T.Vector3()),
     vs = useRef(0),
     runway = useRef(newCliffView()),
     maple = useRef(newMapleFuseView()),
@@ -51,40 +51,32 @@ function Loop({ machine: m }: { machine: Machine }) {
     const g = m.game,
       s = g.state,
       h = s.hero,
-      primary = s.boss && s.boss.hp > 0 ? s.boss : null;
-    let secondary: typeof primary = null;
-    if (s.adds) {
-      for (let i = 0; i < s.adds.length; i++) {
-        if (s.adds[i].hp > 0) { secondary = s.adds[i]; break; }
-      }
-    }
-    // A defeated primary must never hide the second independent combatant from the camera.
-    let foeCount = 0, bx = 0, bz = 0, minX = h.x, maxX = h.x;
-    if (primary) {
-      foeCount++; bx += primary.x; bz += primary.z;
-      if (primary.x < minX) minX = primary.x;
-      if (primary.x > maxX) maxX = primary.x;
-    }
-    if (secondary) {
-      foeCount++; bx += secondary.x; bz += secondary.z;
-      if (secondary.x < minX) minX = secondary.x;
-      if (secondary.x > maxX) maxX = secondary.x;
-    }
-    if (foeCount > 1) { bx /= foeCount; bz /= foeCount; }
-    const hasFoe = foeCount > 0,
+      primary = s.boss,
+      secondary = s.adds?.find((q) => q.hp > 0),
+      foes = [primary, secondary].filter(
+        (q): q is NonNullable<typeof primary> => !!q && q.hp > 0,
+      ),
+      // A defeated primary must never hide the second independent combatant from the camera.
+      b = foes.length
+        ? {
+            x: foes.reduce((a, q) => a + q.x, 0) / foes.length,
+            z: foes.reduce((a, q) => a + q.z, 0) / foes.length,
+            hp: 1,
+          }
+        : null,
       aspect = size.width / Math.max(1, size.height),
       near = aspect < 0.83;
     // Keep both threats in view where useful without paying the wide-shot cost in close combat.
-    const sep = hasFoe ? Math.hypot(bx - h.x, bz - h.z) : 0;
-    const pull = hasFoe ? clamp((sep - 1.4) * 0.11, 0.14, 0.45) : 0;
+    const sep = b && b.hp > 0 ? Math.hypot(b.x - h.x, b.z - h.z) : 0;
+    const pull = b && b.hp > 0 ? clamp((sep - 1.4) * 0.11, 0.14, 0.45) : 0;
     const tx =
       s.mode === "approach"
         ? h.x + (near ? 0.5 : 1.35)
-        : h.x + (hasFoe ? bx - h.x : 0) * pull;
+        : h.x + (b ? b.x - h.x : 0) * pull;
     const tz =
-      s.mode === "approach" ? h.z - 0.2 : h.z + (hasFoe ? bz - h.z : 0) * pull;
+      s.mode === "approach" ? h.z - 0.2 : h.z + (b ? b.z - h.z : 0) * pull;
     const hgt = s.mode === "arena" ? 1.11 : 0.46,
-      focus = focusRef.current.set(tx, hgt, tz);
+      focus = new T.Vector3(tx, hgt, tz);
     // Only the five-seal wind-cliff launch gets a ground establishing shot.
     // Keep the pilot and the real first sea hoop together; all other cameras
     // (including boats and the lighthouse's own updraft) keep their old path.
@@ -104,9 +96,15 @@ function Loop({ machine: m }: { machine: Machine }) {
       : s.mode === "arena"
         ? 11.8
         : 12.1;
-    const wide = hasFoe
-      ? Math.min(near ? 10.8 : 16.5, maxX - minX + 5.05)
-      : 0;
+    const wide =
+      b && b.hp > 0
+        ? Math.min(
+            near ? 10.8 : 16.5,
+            Math.max(h.x, ...foes.map((q) => q.x)) -
+              Math.min(h.x, ...foes.map((q) => q.x)) +
+              5.05,
+          )
+        : 0;
     const normalWidth = Math.max(
       minW,
       wide,
@@ -165,6 +163,10 @@ function Loop({ machine: m }: { machine: Machine }) {
     cam.updateProjectionMatrix();
     cam.updateMatrixWorld();
     publishFieldProjection(cam, size, s);
+    shiftMossStompCamera(cam, s, size, {
+      reducedMotion: !!calm.current?.matches,
+      coarsePointer: !!coarse.current?.matches,
+    });
     if (location.hash === "#observe") {
       const context = gl.getContext() as WebGL2RenderingContext;
       let skins = 0,
@@ -186,7 +188,9 @@ function Loop({ machine: m }: { machine: Machine }) {
         bones,
         camera: {
           x: cam.position.x,
+          y: cam.position.y,
           z: cam.position.z,
+          stompShakeY: cam.userData.mossStompShakeY ?? 0,
           width: frameWidth,
           maple: mapleView.stage,
           center: [mid.x,mid.y,mid.z],

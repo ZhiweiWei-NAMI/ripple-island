@@ -1,5 +1,5 @@
 import type {GameState} from '../game/contract.ts';
-import {MAPLE_BURN_TICKS as BURN,MAPLE_FUSE_ARRIVAL as ARRIVE,MAPLE_OPEN} from '../game/maple-fuse.ts';
+import {MAPLE_FUSE_ARRIVAL as ARRIVE,MAPLE_VINE_ASH_TICKS as ASH,MAPLE_OPEN} from '../game/maple-fuse.ts';
 import {RED_VINE_GATE as gate,groundHeight} from '../islands/world.ts';
 import {mapleFusePoint} from './mapleFusePaper.ts';
 
@@ -7,7 +7,8 @@ const gateY=groundHeight('red-maple',gate.center);
 const finish={x:gate.center.x+.05,y:gateY+.57,z:gate.center.z+.21};
 const smooth=(t:number)=>{const u=Math.min(1,Math.max(0,t));return u*u*(3-2*u);};
 const mix=(a:number,b:number,t:number)=>a+(b-a)*t;
-export const MAPLE_SHOT_END=BURN+22;
+const MAPLE_RETURN_TICKS=36;
+export const MAPLE_SHOT_END=ASH+MAPLE_RETURN_TICKS;
 const KEEP_WICK=4, STILL_AT=5, STILL_BACK_Y=5.1, CAMERA_BACK_Z=11.15, CATCH=11;
 
 // For reduced motion make only one fixed cut after the flame appears. Fit the
@@ -26,7 +27,7 @@ function stillFrame(){
 }
 const still=stillFrame();
 export const newMapleFuseView=()=>({epoch:-1,tick:-1,seen:0,notBefore:-1,start:-1,heroX:0,heroZ:0,
-  weight:0,stage:'' as ''|'route'|'vine'|'still',backY:8.2,width:0,focus:{x:0,y:0,z:0}});
+  weight:0,stage:'' as ''|'route'|'vine'|'still'|'return',backY:8.2,width:0,focus:{x:0,y:0,z:0}});
 
 /** A local receipt-owned camera pose, not a movement/animation clock. On a walk,
  * roll, panel, region transition or new diary the scene immediately yields to play. */
@@ -47,7 +48,7 @@ export function updateMapleFuseView(q:ReturnType<typeof newMapleFuseView>,s:Game
    q.seen=receipt.id;q.start=receipt.tick;q.heroX=h.x;q.heroZ=h.z;
  }
  const age=s.tick-q.start;
- if(age>=MAPLE_SHOT_END||h.phase==='dodge'||h.phase==='hurt'||h.phase==='dead'||h.phase==='rest'||h.phase==='guard'||
+ if(age>=MAPLE_SHOT_END||(calm&&age>ASH)||h.phase==='dodge'||h.phase==='hurt'||h.phase==='dead'||h.phase==='rest'||h.phase==='guard'||
    (h.phase==='walk'&&h.speed>.32)||Math.hypot(h.x-q.heroX,h.z-q.heroZ)>.32){q.start=-1;return q;}
  if(calm){
    if(age<STILL_AT)return q;
@@ -59,7 +60,11 @@ export function updateMapleFuseView(q:ReturnType<typeof newMapleFuseView>,s:Game
  if(age<=KEEP_WICK)return q;
  q.weight=smooth((age-KEEP_WICK)/(CATCH-KEEP_WICK));
  const close=smooth((age-26)/10);
- q.stage=age>=36?'vine':'route';
+ // Keep the established framing through the frame which shows the last
+ // actual vine reach ash. The renderer's live player follow has already
+ // kept updating below this weight, so easing to zero requires no reset.
+ if(age>ASH)q.weight*=1-smooth((age-ASH)/MAPLE_RETURN_TICKS);
+ q.stage=age>ASH?'return':age>=36?'vine':'route';
  q.width=mix(Math.max(14,aspect*7.6),Math.max(7.65,aspect*4.6),close);
  const aim=mapleFusePoint(age-.9,q.focus);
  aim.x=mix(aim.x,finish.x,close);aim.y=mix(aim.y+.18,finish.y,close);aim.z=mix(aim.z,finish.z,close);

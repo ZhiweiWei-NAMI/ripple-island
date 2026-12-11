@@ -5,16 +5,10 @@ import type {GameState,Pawn} from '../game/contract';
 import type {PaperRig} from './PaperRig';
 import {chain,forceQ} from './pose.ts';
 const sat=(n:number)=>Math.max(0,Math.min(1,n)),ease=(n:number)=>(n=sat(n),n*n*(3-2*n));
+const xyz=(b:T.Object3D)=>b.getWorldPosition(new T.Vector3()),quat=(b:T.Object3D)=>b.getWorldQuaternion(new T.Quaternion());
 const sides=['R','L'] as const;
-const xAxis=new T.Vector3(1,0,0);
 export class LanternSlam{
  private patch=[new T.Vector3(),new T.Vector3()];private soles=[new T.Quaternion(),new T.Quaternion()];
- private airRest=[new T.Vector3(),new T.Vector3()];
- private vHere=new T.Vector3();private vFrom=new T.Vector3();private vTo=new T.Vector3();
- private vTarget=new T.Vector3();private vOffset=new T.Vector3();private vTmp=new T.Vector3();
- private vPlanted=new T.Vector3();private vOutward=new T.Vector3();
- private qRoot=new T.Quaternion();private qOld=new T.Quaternion();private qGoal=new T.Quaternion();
- private qFoot=new T.Quaternion();private qDelta=new T.Quaternion();private eBody=new T.Euler(0,0,0,'YXZ');
  private support='';private epoch=-10;private landed=-1000;
  private basis:{bone:T.Bone,p:T.Vector3,q:T.Quaternion}[]=[];private applied=false;
  /** Native actions are cross-faded from the prior local pose. Remove our previous display-only load
@@ -36,56 +30,43 @@ export class LanternSlam{
     brace=preload+catchLoad;
   if(brace<.00001&&hang<.00001){this.support='';return}
   r.world.updateMatrixWorld(true);this.remember(r);
-  const inFlight=active&&!a.grounded;
-  if(inFlight){
-   r.b['anchor.sole.R'].getWorldPosition(this.airRest[0]);
-   r.b['anchor.sole.L'].getWorldPosition(this.airRest[1]);
-  }
+  const inFlight=active&&!a.grounded,airRest=inFlight?sides.map(k=>xyz(r.b['anchor.sole.'+k])):null;
   const key=a.grounded&&(wind||active&&age<=1||this.landed>=0)?(wind||age<=1&&active?'tell':'land'):'';
-  if(key!==this.support){this.support=key;if(key)for(let i=0;i<sides.length;i++){
-    const k=sides[i];
-    r.b['anchor.sole.'+k].getWorldPosition(this.patch[i]);this.patch[i].y=a.y+.018;
-    r.b['leg.'+k+'.foot'].getWorldQuaternion(this.soles[i]);}}
+  if(key!==this.support){this.support=key;if(key)for(const [i,k]of sides.entries()){
+    this.patch[i].copy(xyz(r.b['anchor.sole.'+k]));this.patch[i].y=a.y+.018;this.soles[i].copy(quat(r.b['leg.'+k+'.foot']));}}
   // The torso is a sibling, not a parent of the hip sockets. Move both in this one load
   // so the legs stay attached. Camera and solver root stay unchanged.
   const side=a.variant?1:-1,dy=.228*preload+.176*catchLoad,dz=-.114*preload+.119*catchLoad,dx=side*(.035*preload-.046*catchLoad);
   r.b.body.position.x+=dx;r.b.body.position.y-=dy;r.b.body.position.z+=dz;
-  r.b.body.quaternion.multiply(this.qDelta.setFromEuler(this.eBody.set(-.19*preload+.35*catchLoad,side*(.14*preload-.15*catchLoad),side*.12*preload,'YXZ')));
-  r.b.head.quaternion.multiply(this.qDelta.setFromAxisAngle(xAxis,.12*preload-.19*catchLoad));
+  r.b.body.quaternion.multiply(new T.Quaternion().setFromEuler(new T.Euler(-.19*preload+.35*catchLoad,side*(.14*preload-.15*catchLoad),side*.12*preload,'YXZ')));
+  r.b.head.quaternion.multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),.12*preload-.19*catchLoad));
   for(const k of sides){const hip=r.b['leg.'+k+'.upper'];hip.position.x+=dx;hip.position.y-=dy;hip.position.z+=dz}
-  r.world.updateMatrixWorld(true);r.world.getWorldQuaternion(this.qRoot);
+  r.world.updateMatrixWorld(true);const rootQ=quat(r.world); 
   // Two different silhouettes instead of four superposed rods: retain the source's clearly lifted front lamp; send the high counterweight behind
   // at the end of the brace, then carry it forward when the real feet leave the ground.
   // Aim only the real arm bone, so its actual attached lamp moves through the shoulder arc.
-  const aim=(arm:string,end:string,lx:number,ly:number,lz:number,mixW:number)=>{
-    if(mixW<.001)return;const node=r.b[arm],lamp=r.b[end];
-    node.getWorldPosition(this.vHere);
-    lamp.getWorldPosition(this.vFrom).sub(this.vHere).normalize();
-    this.vTo.set(lx,ly,lz).normalize().applyQuaternion(this.qRoot);
-    node.getWorldQuaternion(this.qOld);
-    this.qGoal.setFromUnitVectors(this.vFrom,this.vTo).multiply(this.qOld);
-    forceQ(node,this.qOld.slerp(this.qGoal,sat(mixW)));};
+  const aim=(arm:string,end:string,local:T.Vector3,mix:number)=>{
+    if(mix<.001)return;const node=r.b[arm],lamp=r.b[end],here=xyz(node),from=xyz(lamp).sub(here).normalize(),to=local.normalize().applyQuaternion(rootQ);
+    const old=quat(node),goal=new T.Quaternion().setFromUnitVectors(from,to).multiply(old);
+    forceQ(node,old.slerp(goal,sat(mix)));};
   for(const k of sides){const sign=k==='R'?-1:1,lead=sign===side;
     if(lead){
-     aim('arm.high.'+k,'lamp.high.'+k,sign*.22,.53,-.74,preload*.83);
-     aim('arm.high.'+k,'lamp.high.'+k,sign*.20,.74,.42,hang*.82);
-     aim('arm.high.'+k,'lamp.high.'+k,sign*.24,-.35,.83,catchLoad*.84);
+     aim('arm.high.'+k,'lamp.high.'+k,new T.Vector3(sign*.22,.53,-.74),preload*.83);
+     aim('arm.high.'+k,'lamp.high.'+k,new T.Vector3(sign*.20,.74,.42),hang*.82);
+     aim('arm.high.'+k,'lamp.high.'+k,new T.Vector3(sign*.24,-.35,.83),catchLoad*.84);
     }else{
      // On this native action the physically raised FRONT lamp is the lower opposite arm;
      // replacing it with another low pose erased the clearest forward read at game scale.
-     aim('arm.low.'+k,'lamp.low.'+k,sign*.28,-.20,-.78,hang*.61+catchLoad*.55);
+     aim('arm.low.'+k,'lamp.low.'+k,new T.Vector3(sign*.28,-.20,-.78),hang*.61+catchLoad*.55);
     }}
-  if(this.support||inFlight){for(let i=0;i<sides.length;i++){
-    const k=sides[i],foot=r.b['leg.'+k+'.foot'],sole=r.b['anchor.sole.'+k];
-    const target=inFlight
-      ? this.vTarget.copy(this.airRest[i]).add(this.vTmp.set(0,.102*hang,side*(i?1:-1)*.048*hang).applyQuaternion(this.qRoot))
-      : this.patch[i];
-    foot.getWorldQuaternion(this.qFoot);
-    if(!inFlight)this.qFoot.slerp(this.soles[i],Math.min(1,brace*4));
-    this.vOffset.fromArray(r.station['anchor.sole.'+k]).sub(this.vTmp.fromArray(r.station['leg.'+k+'.foot'])).multiplyScalar(r.world.scale.y).applyQuaternion(this.qFoot);
+  if(this.support||airRest){for(const [i,k] of sides.entries()){
+    const foot=r.b['leg.'+k+'.foot'],sole=r.b['anchor.sole.'+k],target=airRest?
+      airRest[i].add(new T.Vector3(0,.102*hang,side*(i?1:-1)*.048*hang).applyQuaternion(rootQ)):this.patch[i],
+      fq=airRest?quat(foot):quat(foot).slerp(this.soles[i],Math.min(1,brace*4)),
+      offset=new T.Vector3().fromArray(r.station['anchor.sole.'+k]).sub(new T.Vector3().fromArray(r.station['leg.'+k+'.foot'])).multiplyScalar(r.world.scale.y).applyQuaternion(fq);
     // Blend into the floor contact, without changing bone lengths or drawing any proxy boot.
-    const ankle=sole.getWorldPosition(this.vPlanted).lerp(target,inFlight?1:Math.min(1,brace*5)).sub(this.vOffset);
-    this.vOutward.set((k==='R'?-1:1)*.15,.04,.81).applyQuaternion(this.qRoot);
-    chain(r,'leg.'+k+'.upper','leg.'+k+'.lower','leg.'+k+'.foot',ankle,this.vOutward);forceQ(foot,this.qFoot);}}
+    const planted=xyz(sole).lerp(target,airRest?1:Math.min(1,brace*5)),ankle=planted.sub(offset),
+      outward=new T.Vector3((k==='R'?-1:1)*.15,.04,.81).applyQuaternion(rootQ);
+    chain(r,'leg.'+k+'.upper','leg.'+k+'.lower','leg.'+k+'.foot',ankle,outward);forceQ(foot,fq);}}
  }
 }
