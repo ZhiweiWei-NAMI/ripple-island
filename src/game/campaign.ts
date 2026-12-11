@@ -67,6 +67,7 @@ import {
 } from "./contract.ts";
 import {
   ARCHIPELAGO,
+  PURPLE_SHORTCUT, routeDistance, signedLand,
   walkable,
   sailable,
   groundHeight,
@@ -287,6 +288,10 @@ export class CampaignGame extends MossGame {
         colliders: a.colliders,
         ...(id==="moon-shell"?{quay:MOON_QUAY,localCap:moonQuayTerrain(),spawnHeight:(p:V2)=>moonShoeStart(p.x,p.z)}:{}),
         flatDeck: id === "red-maple" ? MAPLE_DECK : undefined,
+        purpleSpanBelow: id === "purple-bell" ? (p,r) =>
+          j.flags.includes('purple-wall-open') && signedLand(a,p)>.20 &&
+          routeDistance(p,PURPLE_SHORTCUT)+r<=PURPLE_SHORTCUT.r && groundHeight(id,p)===0 &&
+          walkable(id,p,r,j.flags) : undefined,
       };
     return new Surface(mode, at, foe, spec);
   }

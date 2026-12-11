@@ -81,6 +81,8 @@ export interface TerrainSpec {
   quay?:Quay;
   localCap?:{minX:number;maxX:number;minZ:number;maxZ:number;xyz:Float32Array};
   spawnHeight?:(p:V2)=>number;
+  /** Only the opened Purple bridge over water, not its shore or stone cheeks. */
+  purpleSpanBelow?:(p:V2,r:number)=>boolean;
   /** Optional flush, grid-aligned walkway. The dense ground does not overlap its single sole contact. */
   flatDeck?: {minX:number;maxX:number;minZ:number;maxZ:number;y:number;
     apron?:{minX:number;maxX:number;minZ:number;maxZ:number};cheek:{x:number;z:number;w:number;h:number;d:number}};
@@ -88,6 +90,7 @@ export interface TerrainSpec {
 export class Surface {
   private pawnHandles = new Set<number>();
   private arenaCoverByHandle = new Map<number, string>();
+  private terrainGround:number|undefined;
   private flatFloor: {top:number;apron:number}|null=null;
   terrain: TerrainSpec | null;
   world: R.World;
@@ -155,6 +158,7 @@ export class Surface {
           new Uint32Array(tri),
         ).setFriction(0.8),
       );
+      if(terrain.purpleSpanBelow)this.terrainGround=ground.handle;
       if(terrain.quay){
         // Separate oriented boards, with the same full extent and gaps as
         // the actual mesh. A capsule spans a 14mm seam; a point ray does not.
@@ -259,6 +263,28 @@ export class Surface {
     );
     let m = k.computedMovement();
     const grounded = k.computedGrounded(), contacts = k.numComputedCollisions();
+    const span=this.terrain?.purpleSpanBelow;
+    if(hero && span && this.terrainGround!==undefined && requestedLegal && grounded &&
+       dy<=0 && dy>-.035 && Math.abs(b.y-l-EPS)<.012 && contacts===1){
+      const asked=Math.hypot(dx,dz);
+      if(asked>=.05&&asked<=.10&&Math.hypot(m.x,m.z)<.20*asked){
+        const hit=k.computedCollision(0);
+        if(hit?.collider?.handle===this.terrainGround && hit.normal1.y>.999 &&
+           Math.abs(hit.witness1.y)<.003){
+          // Half a sample gap of lateral clearance covers the entire request.
+          // Never rescue an offside request, a step toward land, or a wall hit.
+          let inside=true;
+          for(let i=0;i<=8;i++)if(!span({x:b.x+dx*i/8,z:b.z+dz*i/8},r+.007)){inside=false;break;}
+          if(inside){
+            // A second, horizontal Rapier cast, retaining every non-pawn
+            // collider including the bridge. Preserve original vertical support.
+            k.computeColliderMovement(co,{x:dx,y:0,z:dz},undefined,undefined,c=>!this.pawnHandles.has(c.handle));
+            const q=k.computedMovement();
+            if(Math.hypot(q.x-dx,q.z-dz)<.0005)m={x:q.x,y:m.y,z:q.z};
+          }
+        }
+      }
+    }
     const deck=this.terrain?.flatDeck, floor=this.flatFloor;
     if (hero && deck && floor && contacts && dy<=0 && dy>-.035 && (dx!==0||dz!==0) &&
         Math.abs(b.y-l-EPS-deck.y)<.025) {
