@@ -1,4 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="A035 风铃羽衣">
+  <!-- Modified: Ripple Islands paper pocket contrast pass. Retain a warm-white mantle, increase blue under-feather facet separation. Original project SVG, Apache-2.0. -->
   <title>A035 风铃羽衣</title>
   <desc>Layered warm-white and sky-mist papercraft feather capelet with golden bow knot and three brass windchime bells trailing coral paper strips.</desc>
   <defs>
@@ -27,17 +28,17 @@
   <g filter="url(#paperShadow)">
     <!-- Back sky-mist under-feathers -->
     <g stroke="#FAF6EE" stroke-width="1.6" stroke-linejoin="round">
-      <polygon points="46,34 16,86 28,92 52,48" fill="#B5CAD7"/>
-      <polygon points="82,34 112,86 100,92 76,48" fill="#B5CAD7"/>
-      <polygon points="50,38 24,104 38,108 57,52" fill="#C7D8E2"/>
-      <polygon points="78,38 104,104 90,108 71,52" fill="#C7D8E2"/>
-      <polygon points="56,40 42,110 56,104 62,48" fill="#D5E2E9"/>
-      <polygon points="72,40 86,110 72,104 66,48" fill="#D5E2E9"/>
+      <polygon points="46,34 16,86 28,92 52,48" fill="#88AFBF"/>
+      <polygon points="82,34 112,86 100,92 76,48" fill="#88AFBF"/>
+      <polygon points="50,38 24,104 38,108 57,52" fill="#A9C8D1"/>
+      <polygon points="78,38 104,104 90,108 71,52" fill="#A9C8D1"/>
+      <polygon points="56,40 42,110 56,104 62,48" fill="#BBD4D8"/>
+      <polygon points="72,40 86,110 72,104 66,48" fill="#BBD4D8"/>
     </g>
     <!-- Middle tier ivory-mist layered paper feathers -->
     <g stroke="#FAF6EE" stroke-width="1.7" stroke-linejoin="round" filter="url(#layerLift)">
-      <polygon points="48,30 14,70 28,75 54,42" fill="#E8ECEC"/>
-      <polygon points="80,30 114,70 100,75 74,42" fill="#E8ECEC"/>
+      <polygon points="48,30 14,70 28,75 54,42" fill="#CADDE0"/>
+      <polygon points="80,30 114,70 100,75 74,42" fill="#CADDE0"/>
       <polygon points="52,32 24,88 39,90 58,45" fill="#F2EFE7"/>
       <polygon points="76,32 104,88 89,90 70,45" fill="#F2EFE7"/>
       <polygon points="57,35 42,96 55,92 62,46" fill="#F7F4EC"/>
