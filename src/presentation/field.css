@@ -1197,3 +1197,82 @@
 .pf-face[data-needs-stamina] .pf-face-name {
   transform: translateY(-2px);
 }
+
+/* T-UIA-003: Global spring transitions, press rebound, and reduced-motion degradation. */
+@media (prefers-reduced-motion: no-preference) {
+  .pf-veil {
+    animation: pf-veil-fade var(--spring-fast) ease-out both;
+  }
+  .pf-sheet {
+    animation: pf-sheet-pop var(--spring-panel) var(--spring-pop) both;
+  }
+  .pf-note,
+  .pf-foe,
+  .pf-near,
+  .pf-effort-hint {
+    animation: pf-badge-pop var(--spring-fast) var(--spring-pop) both;
+  }
+  .pf-sheet button,
+  .pf-tools button,
+  .pf-mini,
+  .pf-face {
+    transition:
+      transform var(--spring-fast) var(--spring-pop),
+      background-color var(--spring-fast) ease-out,
+      border-color var(--spring-fast) ease-out,
+      opacity var(--spring-fast) ease-out;
+  }
+  .pf-sheet button:active:not(:disabled):not([aria-disabled="true"]),
+  .pf-tools button:active:not(:disabled):not([aria-disabled="true"]),
+  .pf-mini:active:not(:disabled),
+  .pf-fine .pf-face:is(:active, [data-pressed="1"], [data-held="1"])[data-enabled="1"] {
+    transform: scale(0.92);
+    transition-duration: var(--spring-press);
+  }
+  .pf-facts span,
+  .pf-meter-row > b,
+  .pf-lock-stamp {
+    transition:
+      transform var(--spring-fast) var(--spring-pop),
+      background-color var(--spring-fast) ease-out,
+      opacity var(--spring-fast) ease-out;
+  }
+  @keyframes pf-veil-fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes pf-sheet-pop {
+    from { opacity: 0; transform: translateY(8px) scale(0.94); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes pf-badge-pop {
+    from { opacity: 0; scale: 0.88; }
+    to { opacity: 1; scale: 1; }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pf-veil,
+  .pf-sheet,
+  .pf-note,
+  .pf-foe,
+  .pf-near,
+  .pf-effort-hint {
+    animation: none !important;
+    scale: 1;
+  }
+  .pf-sheet button,
+  .pf-tools button,
+  .pf-mini,
+  .pf-face,
+  .pf-facts span,
+  .pf-meter-row > b,
+  .pf-lock-stamp {
+    transition: none !important;
+  }
+  .pf-sheet button:active,
+  .pf-tools button:active,
+  .pf-mini:active,
+  .pf-fine .pf-face:is(:active, [data-pressed="1"], [data-held="1"]) {
+    transform: none !important;
+  }
+}
