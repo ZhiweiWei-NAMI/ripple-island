@@ -16,7 +16,7 @@ import {closePurplePitch,releaseFieldCast} from '../actors/fieldContactCast.ts';
 import {isMossPractice,startMossCut,fieldBlade} from "./moss-field-cut.ts";
 import { ordinaryContacts } from "./ordinary-cut.ts";
 import { ORDINARY_CUT,ordinarySteel,steelPoint,closeShellPitch } from "./ordinary-geometry.ts";
-import { MIN_STAMINA } from "./stamina.ts";
+import { MIN_STAMINA, guardDrainPerSec } from "./stamina.ts";
 import { dodgePhaseReady,recoveryInputLife } from "./action-buffer.ts";
 import { nextOrdinaryStep,normalCutStyle,type NormalCutStep } from "./ordinary-rhythm.ts";
 import { savedJourney } from "./campaign-save.ts";
@@ -200,6 +200,8 @@ export class MossGame implements Runtime {
   tea = 2;
   private dryKettleEpoch = -1;
   private dryKettleTick = -Infinity;
+  private guardDenyEpoch = -1;
+  private guardDenyTick = -Infinity;
   lookout = false;
   message = "";
   messageUntil = 0;
@@ -283,10 +285,14 @@ export class MossGame implements Runtime {
     this.state.paused = false;
     this.uiVersion++;
   }
+  cancelGuardContactIntent() {
+    if (this.state.hero.phase === "guard") phase(this.state.hero, "idle", 1);
+  }
   pause(v = !this.state.paused) {
     if (!this.state.playing) return;
     this.state.paused = v;
     this.edgeAT = this.edgeDO = 0;
+    if (v) this.cancelGuardContactIntent();
     this.uiVersion++;
   }
   setQuality(q: "low" | "high") {
@@ -624,22 +630,39 @@ export class MossGame implements Runtime {
     const wish = Math.hypot(fr.x, fr.z) > 0.15 ? Math.atan2(fr.x, fr.z) : a.yaw;
     if (once(fr.edges, "attack")) this.edgeAT = recoveryInputLife(a,"attack");
     if (once(fr.edges, "dodge")) this.edgeDO = recoveryInputLife(a,"dodge");
+    if (a.phase === "guard" && !fr.heldGuard)
+      phase(a, "idle", 1);
     if (
       once(fr.edges, "guard") &&
       this.guardCool <= 0 &&
       ["walk", "idle", "attack"].includes(a.phase) &&
-      a.stamina >= MIN_STAMINA.guard
+      (a.phase !== "attack" || a.phaseT > 14)
     ) {
-      if (a.phase !== "attack" || a.phaseT > 14) {
+      if (a.stamina < MIN_STAMINA.guard) {
+        if (this.guardDenyEpoch !== s.epoch || s.tick - this.guardDenyTick >= 15) {
+          this.guardDenyEpoch = s.epoch;
+          this.guardDenyTick = s.tick;
+          this.emit("guard-denied", "hero", null, a, 0.08, dir(wish));
+          this.say("体力不足，潮盾暂未撑开。", 1.2);
+        }
+      } else {
         phase(a, "guard", 90);
         a.attackYaw = wish;
         a.yaw = wish;
-        this.guardCool = 15;
+        this.guardCool = RULE.parry;
         this.edgeAT = 0;
       }
     }
-    if (a.phase === "guard" && !fr.heldGuard && a.phaseT > 3)
-      phase(a, "idle", 1);
+    if (a.phase === "guard" && fr.heldGuard) {
+      a.stamina = Math.max(0, a.stamina - DT * guardDrainPerSec(s.journey?.tone));
+      if (a.stamina <= 0) {
+        a.stamina = 0;
+        phase(a, "idle", 1);
+        this.regen = 22;
+        this.emit("guard-spent", "hero", null, a, 0.08, dir(a.yaw));
+        this.say("体力耗尽，潮盾收起了。", 1.35);
+      }
+    }
     if(this.edgeDO>0&&dodgePhaseReady(a)) {
       // A low-stamina denial is consumed when the roll could have started. It
       // cannot silently go off a few frames later on passive stamina recovery.

@@ -426,6 +426,7 @@ function contact(batch:Batch,m:Mark,now:number){const age=now-m.t;if(age<0||age>
   // Real projectiles already occupy the stream. Keep the defensive sheet and
   // confirmed counter legible before optional fragments; no tide event is authored here.
   const learnedTide=!!j?.skills.includes('tide');
+  if(p.phase!=='guard')heldCatch=null;
   if(learnedTide&&p.phase==='guard'){
    const m=heldCatch,age=m?t-m.tick:100;
    const load=m&&p.actionId===heldAction&&s.bell&&m.kind==='block'&&m.source==='hero'&&m.targetId==='great-bell'&&age>=0&&age<10&&m.y-p.y>=.14&&m.y-p.y<=.49?m:null;
