@@ -20,7 +20,7 @@ import {COASTS} from '../islands/world-data/coast-polygons';
 import type {IslandId} from '../islands/contract';
 import {grass,rosette,tower,skiff,foldedSail,crag,coil,lantern,folioCrane,driftStump,clothGate,buildCoast,type Flag,type LightSpot} from './coastLand';
 import {Paper,ccw,area,cleanLoop,normal,beam,box,drum,arc,ellipse,rand,ribbon,strips,V,type Pt,type Vec} from './paperGeometry';
-export type IslandMesh={solid:T.BufferGeometry;foldStall?:T.BufferGeometry;plants:T.BufferGeometry;emit:T.BufferGeometry;wet:T.BufferGeometry;flags:Flag[];lights:LightSpot[];mill:Vec[];villageLamps:VillageLamp[];mist:Vec[];bounds:IslandSpace['bounds']};
+export type IslandMesh={solid:T.BufferGeometry;foldStall?:T.BufferGeometry;caveWalls?:T.BufferGeometry;plants:T.BufferGeometry;emit:T.BufferGeometry;wet:T.BufferGeometry;flags:Flag[];lights:LightSpot[];mill:Vec[];villageLamps:VillageLamp[];mist:Vec[];bounds:IslandSpace['bounds']};
 const lipPaper=new T.Color('#c2a7c6'),vaultPaper=new T.Color('#4e608c');
 const color=(base:string,v:number)=>'#'+new T.Color(base).multiplyScalar(v).getHexString(),m=(a:Pt,b:Pt):Pt=>[(a[0]+b[0])*.5,(a[1]+b[1])*.5],dst=(a:Pt,b:Pt)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 function flattenTop(b:Paper,id:IslandId,rings:Pt[][],pal:string[],randF:()=>number){
@@ -48,7 +48,7 @@ function makePier(b:Paper,a:IslandSpace){let r=a.routes.find(q=>q.kind==='pier')
  const water=a.dock.water;for(let k of [-1,1]){let xx=water.x+vz*1.21*k,zz=water.z-vx*1.21*k;drum(b,xx,zz,[OCEAN_Y-.10,OCEAN_Y+.09,OCEAN_Y+.17,OCEAN_Y+.27],[.089,.15,.134,.052],[[k<0?'#b9634f':'#71977b'],['#e1d4ae'],[k<0?'#b46550':'#71947c']],7,.13);beam(b,[xx,OCEAN_Y+.22,zz],[xx,OCEAN_Y+.69,zz],.022,.017,'#826e51');let yy=OCEAN_Y+.63;b.tri([xx,yy,zz],[xx+.22,yy+.031,zz-.035],[xx+.026,yy-.12,zz],k<0?'#c97658':'#dacb99');}}
 
 export function buildIsle(id:IslandId):IslandMesh{
- const a=ARCHIPELAGO[id],pal=paperDaybook(id).paper,rnd=rand(320+id.length*23),b=new Paper(),g=new Paper(),plants=new Paper(),w=new Paper(),foldStall=id==='purple-bell'?new Paper():undefined,flags:Flag[]=[],lights:LightSpot[]=[],mill:Vec[]=[],villageLamps:VillageLamp[]=[],mist:Vec[]=[],rings=COASTS[id] as Pt[][];
+ const a=ARCHIPELAGO[id],pal=paperDaybook(id).paper,rnd=rand(320+id.length*23),b=new Paper(),g=new Paper(),plants=new Paper(),w=new Paper(),foldStall=id==='purple-bell'?new Paper():undefined,caveWalls=id==='moon-shell'?new Paper():undefined,flags:Flag[]=[],lights:LightSpot[]=[],mill:Vec[]=[],villageLamps:VillageLamp[]=[],mist:Vec[]=[],rings=COASTS[id] as Pt[][];
  flattenTop(b,id,rings,pal,rnd);makePier(b,a);if(id==='lighthouse-center')lookoutRail(b);const prop=(x:number,z:number)=>groundHeight(id,{x,z});
  for(let inx=0;inx<rings.length;inx++){
   let p=cleanLoop(rings[inx],.54,39+inx,.013);if(inx)p=p.reverse();const n=p.length;
@@ -62,7 +62,7 @@ export function buildIsle(id:IslandId):IslandMesh{
  }
  const lm=(k:string)=>a.landmarks.find(p=>p.id===k)?.at;const rm=(k:string)=>a.rooms.find(p=>p.id===k)?.at;
  const anchored=(p:{x:number;z:number}|undefined,f:(x:number,y:number,z:number)=>void)=>{if(p)f(p.x,prop(p.x,p.z),p.z)};
- const around=(k:string,tag:'tree'|'shell'|'temple'|'mill'|'arch',sc:number)=>{let rr=a.rooms.find(q=>q.id===k);if(!rr)return;let p=propAnchor(rr);anchored(p,(x,y,z)=>{if(tag==='tree'){tree(b,plants,x,y,z,sc,id==='red-maple',126+Math.round(x));tree(b,plants,x-.75*sc,y,z+.26*sc,sc*.67,id==='red-maple',38+Math.round(z));}else if(tag==='shell'){shell(b,x,y,z,sc);shell(b,x-.48*sc,y,z+.13*sc,sc*.43)}else if(tag==='temple')foldedSail(b,flags,x,y,z,sc);else if(tag==='mill'){drum(b,x,z,[y,y+sc*.22,y+sc*1.22,y+sc*1.43],[sc*.37,sc*.42,sc*.27,.045*sc],[wood,['#c2a987','#b39b7d'],wood],8);mill.push([x,y+1.25*sc,z+sc*.26]);}else{for(let n of [-1,1])crag(b,x+n*.62*sc,y,z,.23*sc,.28*sc,1.08*sc,62+n,['#696578','#8b7a8d','#8a7a84']);box(b,x,y+1.05*sc,z,1.64*sc,.16*sc,.30*sc,'#716777','#ad9b9e',.06);}})};
+ const around=(k:string,tag:'tree'|'shell'|'temple'|'mill'|'arch',sc:number)=>{let rr=a.rooms.find(q=>q.id===k);if(!rr)return;let p=propAnchor(rr);anchored(p,(x,y,z)=>{if(tag==='tree'){tree(b,plants,x,y,z,sc,id==='red-maple',126+Math.round(x));tree(b,plants,x-.75*sc,y,z+.26*sc,sc*.67,id==='red-maple',38+Math.round(z));}else if(tag==='shell'){const dst=id==='moon-shell'&&k==='echo-cave'&&caveWalls?caveWalls:b;shell(dst,x,y,z,sc);shell(dst,x-.48*sc,y,z+.13*sc,sc*.43)}else if(tag==='temple')foldedSail(b,flags,x,y,z,sc);else if(tag==='mill'){drum(b,x,z,[y,y+sc*.22,y+sc*1.22,y+sc*1.43],[sc*.37,sc*.42,sc*.27,.045*sc],[wood,['#c2a987','#b39b7d'],wood],8);mill.push([x,y+1.25*sc,z+sc*.26]);}else{for(let n of [-1,1])crag(b,x+n*.62*sc,y,z,.23*sc,.28*sc,1.08*sc,62+n,['#696578','#8b7a8d','#8a7a84']);box(b,x,y+1.05*sc,z,1.64*sc,.16*sc,.30*sc,'#716777','#ad9b9e',.06);}})};
  for(const [r,tag,sc] of ROOM_PROPS[id]??[])around(r,tag,sc);
  if(id==='morning-moss'){anchored(lm('waterfall-front'),(x,y,z)=>mist.push([x,y+.28,z]));}
  if(id==='moon-shell'){anchored(lm('far-bronze-bell'),(x,y,z)=>bell(b,x,y,z,.84));paintMoonTerrace(b,b);}
@@ -145,7 +145,7 @@ export function buildIsle(id:IslandId):IslandMesh{
    case'postcard':break; // Named movable bottle and card are drawn by the postcard site, not baked into land.
   }
  }
- return {solid:b.geom(),foldStall:foldStall?.geom(),plants:plants.geom(),emit:g.geom(),wet:w.geom(),flags,lights,mill,villageLamps:villageLamps.sort((a,b)=>a.station-b.station),mist,bounds:a.bounds};
+ return {solid:b.geom(),foldStall:foldStall?.geom(),caveWalls:caveWalls?.geom(),plants:plants.geom(),emit:g.geom(),wet:w.geom(),flags,lights,mill,villageLamps:villageLamps.sort((a,b)=>a.station-b.station),mist,bounds:a.bounds};
 }
 import {WORLD} from '../game/contract';
 import {shelf,northSpur,type Coast,type Sign} from './coastLand';
