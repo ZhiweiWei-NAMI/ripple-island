@@ -268,7 +268,7 @@ function contact(batch:Batch,m:Mark,now:number){const age=now-m.t;if(age<0||age>
   if(newTick){for(const e of s.events){if(e.epoch!==epoch||e.id<=lastId)continue;lastId=e.id;if(e.kind==='wind-release'){wind.begin(e);continue;}const age=t-e.tick;if(age>(e.fieldCutDamage?35:27)||age<0)continue;if(e.kind==='heavy-impact'){breaking.begin(e);continue;}
     if(e.kind==='ember-mark'){embers.mark(e);continue;}
     if(e.kind==='ember-start'){embers.start(e);continue;}
-    if(e.kind==='break'&&e.armorBreak){armorPaper.take(scene,s,e);continue;}if(e.kind==='hurt'&&s.events.some(q=>q.kind==='interrupt'&&q.epoch===e.epoch&&q.tick===e.tick&&q.source===e.source&&q.target===e.target))continue;
+    if(e.kind==='break'&&(e.armorBreak||e.source==='hero'&&e.target==='boss'&&s.journey?.island==='moon-shell'&&!s.moonRematch&&s.boss?.id==='crab-king')){if(armorPaper.take(scene,s,e))continue;}if(e.kind==='hurt'&&s.events.some(q=>q.kind==='interrupt'&&q.epoch===e.epoch&&q.tick===e.tick&&q.source===e.source&&q.target===e.target))continue;
     if(e.kind==='break'&&e.target==='world'&&e.targetId&&s.events.some(v=>v.tick===e.tick&&v.kind==='cover-crash'&&v.sourceId===e.targetId))continue;
     const robe=a017Skin(scene,e);if(robe){
       // Use only the actually presented pose at the hit tick. A delayed callback must not

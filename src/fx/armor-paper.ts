@@ -36,6 +36,16 @@ export function armorReceipt(e:Feedback,events:readonly Feedback[]){
    i.kind==='heavy-impact'&&i.source==='hero'&&i.target==='world')?a:null;
 }
 const partOf=(a:ArmorBreakReceipt):Part=>a.material==='crab-shell'?(a.before===2?'outer-shell':'crab-bib'):a.material;
+export function storyCrabReceipt(e:Feedback,s:GameState):ArmorBreakReceipt|null{
+ if(e.kind!=='break'||e.source!=='hero'||e.target!=='boss'||e.armorBreak||e.targetId||
+    s.journey?.island!=='moon-shell'||s.moonRematch||s.boss?.id!=='crab-king'||
+    !Number.isInteger(s.hero?.actionId)||s.hero.actionId<1||
+    !Number.isFinite(e.x)||!Number.isFinite(e.y)||!Number.isFinite(e.z)||
+    !Number.isFinite(e.nx)||!Number.isFinite(e.nz)||Math.hypot(e.nx,e.nz)<.8)return null;
+ const hit=s.events.find(i=>i.id<e.id&&i.epoch===e.epoch&&i.tick===e.tick&&
+   i.kind==='heavy-impact'&&i.source==='hero'&&i.target==='world');
+ return hit?{material:'crab-shell',before:2,after:0,actionId:s.hero.actionId,impactEventId:hit.id,cause:'heavy'}:null;
+}
 const cache=new WeakMap<SkinnedMesh,PartCache>();
 const vecs=Array.from({length:8},vec),plane=new Triangle(vecs[0],vecs[1],vecs[2]);
 function strength(ix:BufferAttribute|InterleavedBufferAttribute,w:BufferAttribute|InterleavedBufferAttribute,v:number,j:number){
@@ -97,23 +107,25 @@ export function createArmorPaper(){
   const adds=s.adds;
   for(let i=-1;i<(adds?.length??0);i++){
    const p=i<0?s.boss:adds![i];
-   if(!p?.id||!p.foeArmor)continue;
+   if(!p?.id)continue;
+   const a=p.foeArmor?.material??(p.id==='crab-king'?'crab-shell':null);
+   if(!a)continue;
    const body=registered(scene,p.id);
    if(!body)return;
-   const a=p.foeArmor.material;
    if(a==='crab-shell'){nativeFaces(body,'outer-shell');nativeFaces(body,'crab-bib');}
    else nativeFaces(body,a);
   }
   readyEpoch=s.epoch;
  }
  function take(scene:Scene,s:GameState,e:Feedback){
-  const a=armorReceipt(e,s.events);
-  if(!a||e.epoch!==s.epoch||!e.targetId||s.tick<e.tick||s.tick-e.tick>7)return false;
-  const key=e.epoch+':'+a.actionId+':'+e.targetId;
+  const a=armorReceipt(e,s.events)??storyCrabReceipt(e,s);
+  const tid=e.targetId??(a?target[a.material]:undefined);
+  if(!a||e.epoch!==s.epoch||!tid||s.tick<e.tick||s.tick-e.tick>7)return false;
+  const key=e.epoch+':'+a.actionId+':'+tid;
   if(used.has(key))return false;
-  const skin=registered(scene,e.targetId);
+  const skin=registered(scene,tid);
   if(!skin)return false;
-  const part=partOf(a),mount=surface(skin,part,e);
+  const part=partOf(a),mount=surface(skin,part,e)??(part==='crab-bib'?surface(skin,'outer-shell',e):null);
   if(!mount)return false;
   used.add(key);
   const f=new Vector3(e.nx,0,e.nz).normalize(),side=new Vector3(f.z,0,-f.x);
