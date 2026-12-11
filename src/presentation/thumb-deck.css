@@ -7,10 +7,14 @@
 .q-touch .pf-faces{
   inset:0;display:block;pointer-events:none;
   --ax:clamp(46px,9.8%,113px);--ay:clamp(39px,16.3%,95px);
-  --dx:clamp(55px,11.1%,114px);--sx:clamp(37px,7.1%,78px);--ix:clamp(12px,2.8%,30px);
-  --sy:clamp(46px,15.4%,84px);--iy:clamp(53px,18.2%,95px);
+  --dx:clamp(55px,11.1%,114px);
   --main:clamp(62px,min(19.5vh,11.3vw),100px);
   --sat:clamp(46px,min(13.3vh,7.8vw),67px);
+  --arc-gap:clamp(11px,2.6vh,16px);
+  --arc-r:calc((var(--main) + var(--sat)) / 2 + var(--arc-gap));
+  --sx:calc(var(--arc-r) * 0.6691);--sy:calc(var(--arc-r) * 0.7431);
+  --ix:min(calc(var(--arc-r) * 0.2419),max(0px,calc(var(--ax) - var(--sat) / 2)));
+  --iy:calc(var(--arc-r) * 0.9703);
 }
 .q-touch .pf-face{
   position:absolute;right:var(--x);bottom:var(--y);translate:50% 50%;
