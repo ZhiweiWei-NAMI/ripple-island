@@ -5,6 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 import {checkShellIndex} from "./bake-shell-index.mjs";
+import { OFFLINE_CSP_CONTENT, assertOfflineHtml } from "./offline-gate.mjs";
 checkShellIndex();
 const result = await build({ build: { write: false } }),
   outputs = (Array.isArray(result) ? result : [result]).flatMap(
@@ -57,7 +58,7 @@ if (
   throw Error("Unexpected external asset");
 html = html.replace(
   "<head>",
-  "<head><meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; connect-src 'none'; font-src data:; worker-src blob:; object-src 'none'; base-uri 'none'\">",
+  `<head><meta http-equiv="Content-Security-Policy" content="${OFFLINE_CSP_CONTENT}">`,
 );
 // Keep required redistribution notices in this same file rather than a sidecar.
 const lock = JSON.parse(fs.readFileSync("package-lock.json", "utf8")),
@@ -109,6 +110,7 @@ const f = "dist/ripple-archipelago.html";
 const others = fs.readdirSync("dist").filter((n) => n !== path.basename(f));
 if (others.length)
   throw Error("Other output already in dist: " + others.join(", "));
+assertOfflineHtml(html, { checkScriptSyntax: true });
 fs.writeFileSync(f, html);
 const bytes = fs.statSync(f).size,
   report = {
