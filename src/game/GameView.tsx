@@ -4,6 +4,7 @@ import {vaneAge,vaneCameraWeight,VANE_CAMERA_YAW} from './wind-vane';
 import {newTowerLook,updateTowerLook,towerSurvey} from '../scene/lighthouseLookout';
 import { harbourLook } from "../scene/beaconFleet";
 import { shiftMossStompCamera } from "../scene/mossStompShake";
+import { applyDoorwayClipGuard, createDoorwayClipGuard } from "../scene/doorwayClipGuard";
 import { CombatReceipts } from "../presentation/CombatReceipts";
 import { QuestTrail } from "../presentation/QuestTrail";
 import { Canvas, useThree, useFrame } from "@react-three/fiber";
@@ -37,6 +38,7 @@ function Loop({ machine: m }: { machine: Machine }) {
     runway = useRef(newCliffView()),
     maple = useRef(newMapleFuseView()),
     tower = useRef(newTowerLook()), towerFocus = useRef(new T.Vector3()),
+    doorwayClip = useRef(createDoorwayClipGuard()),
     oldFog = useRef<{fog:T.Fog,near:number,far:number}|null>(null),
     coarse = useRef<MediaQueryList | null>(null),
     calm = useRef<MediaQueryList | null>(null);
@@ -159,6 +161,14 @@ function Loop({ machine: m }: { machine: Machine }) {
       scene.fog.near=oldFog.current.near+67*look;scene.fog.far=oldFog.current.far+127*look;
     } else if(oldFog.current){const f=oldFog.current;f.fog.near=f.near;f.fog.far=f.far;oldFog.current=null;}
     cam.position.y += cv.rise*.99;
+    applyDoorwayClipGuard(doorwayClip.current, cam, mid, s, dt, {
+      bypass:
+        s.journey?.region === "sea" ||
+        s.mode === "arena" ||
+        look > 0 ||
+        mapleView.weight > 0 ||
+        vane > 0,
+    });
     cam.lookAt(mid);
     shiftTideCamera(cam, s, vs.current / Math.max(1, size.width), !!calm.current?.matches);
     cam.updateProjectionMatrix();
