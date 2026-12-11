@@ -6,6 +6,7 @@ import type { Modality } from './pointers.ts';
 import { keycap, padcap, moveCaps, displayCode, PAPER_BINDINGS, type ActionName } from './bindings.ts';
 import { touchVerb } from './course.ts';
 import { cliffLaunchText, fieldFaceLabel } from './learned-action.ts';
+export const MOON_NEXT_GOAL='前往紫钟岛';
 export const WIND_GLIDE_GOAL='前往峭壁起飞台滑翔至中心灯塔';
 export type Side='main'|'field'|'secret'|'trade';
 /** There is no parcel before the first exchange or after 阿壳 receives the eyemask.
@@ -58,13 +59,14 @@ export function objective(s:GameState,m:Modality,notes:WalkNotes,side:Side='main
  const j=s.journey;if(!j)return null;const here=j.island,want=nextIsland(j),loc=ARCHIPELAGO[here],at=s.hero,c=s.context;
  // Prior to the first lighthouse landing only. Side errands and subsequent visits keep their own goals.
  const firstGlide=here==='wind-lantern'&&j.keys[4]===here&&j.skills.includes('glide')&&j.ending==='unlit'&&!j.visited.includes('lighthouse-center');
+ const moonToPurple=here==='moon-shell'&&j.keys[1]===here&&want==='purple-bell';
  const use=(verb:string)=>actionWord('interact',m,j,verb);const move=m==='touch'?'左手推摇杆':m==='pad'?'推左摇杆':`用 ${moveCaps().split(' / ')[0]} 或方向键移动`;
  const target=(id:string,title:string,instruction:string,p:WorldPoint,reach:number,region:Goal['region']=j.region,extra:Partial<Goal>={}):Goal=>({id,title,instruction,target:p,reach,region,island:here,...extra});
  const local=(siteId:string,title:string,far:string,optional=false):Goal=>{const v=loc.sites.find(n=>n.id===siteId)!;return target((optional?'side:':'')+here+':'+siteId,title,c?.id===v.id?`${use(c.label)}，${c.label}。`:far,v,v.reach,'land',{optional});};
  if(j.region==='arena'){
   const field=j.encounter==='field';if(field){if(s.defeated||(!s.boss?.hp&&!(s.adds||[]).some(f=>f.hp>0)))return target('field-return','从双灯出口回岛',c?.id==='return'?`${use(c.label)}回到原路。`:'去场地西面的双灯之间。',WORLD.arena.exit,.9,'arena',{optional:true});return {id:'field-fight',title:'苔林试手'===j.room?'可选：苔林试手':'可选：'+j.room,instruction:`${actionWord('attack',m,j)}挥击；西侧双灯可随时离场。`,optional:true,combat:true};}
   if(!j.keys.includes(here as OuterId)&&j.clears.includes(here as OuterId))return target('claim:'+here,'到石座拾取钥印',c?.id==='reward'?`${use(c.label)}，把钥印缝上伞。`:'首领已退场。走到东侧亮起的石座，靠近后拾取。',WORLD.arena.reward,1.05);
-  if(j.keys.includes(here as OuterId)&&s.defeated)return target('exit:'+here,firstGlide?WIND_GLIDE_GOAL:'从西侧双灯回岛',c?.id==='return'?`${use(c.label)}回到岛上。`:firstGlide?'先从试场西侧双灯回岛，再沿跑道去起飞台。':'钥印已经收好；回到西侧双灯。',WORLD.arena.exit,.95);
+  if(j.keys.includes(here as OuterId)&&s.defeated)return target('exit:'+here,firstGlide?WIND_GLIDE_GOAL:moonToPurple?MOON_NEXT_GOAL:'从西侧双灯回岛',c?.id==='return'?(moonToPurple?`${use(c.label)}回到岛上，再回码头前往紫钟岛。`:`${use(c.label)}回到岛上。`):firstGlide?'先从试场西侧双灯回岛，再沿跑道去起飞台。':moonToPurple?'月贝印已收好；先从西侧双灯回岛，再回码头前往紫钟岛。':'钥印已经收好；回到西侧双灯。',WORLD.arena.exit,.95);
   return {id:'boss-fight:'+here,title:'迎战'+(BOSS_NAMES[OUTER.indexOf(here as OuterId)]||'守卫'),instruction:`${actionWord('dodge',m,j)}避开地面预警，等它收招再${actionWord('attack',m,j)}。`,combat:true};
  }
  if(side==='trade'){

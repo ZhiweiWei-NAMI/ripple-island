@@ -1,7 +1,7 @@
 import { displayCode, keycap, padcap, PAPER_BINDINGS, type FaceName } from "./bindings.ts";
 import { siteOf } from "../islands/world.ts";
 import { MIN_STAMINA } from "../game/stamina.ts";
-import type { GameState } from "../game/contract.ts";
+import { RULE, type GameState } from "../game/contract.ts";
 import type { Modality } from "./pointers.ts";
 import type { Journey, SkillId } from "../game/campaign-types.ts";
 const cliffPad=siteOf("wind-lantern","updraft")!;
@@ -59,7 +59,7 @@ export function learnedAction(
         "：普通挥刀三次出风刃，野外和斗场空挥都算。"
       );
     case "tide":
-      return "面向来招，在命中前按住 " + actual + " 可弹反。";
+      return "面向来招，长按 " + actual + " 举盾格挡；命中前 <" + RULE.parry + " 帧举盾可完美弹反。";
     case "break":
       return "长按 " + actual + " 蓄力，松开打出重击。";
     case "ember":

@@ -1,4 +1,4 @@
-import {WIND_GLIDE_GOAL, type Goal} from "./quest.ts";
+import {MOON_NEXT_GOAL, WIND_GLIDE_GOAL, type Goal} from "./quest.ts";
 
 /** Read the goal that is already active rather than the nearest interactable
  * (standing by a middle bell does not make it the next note). The full
@@ -15,6 +15,7 @@ export function pocketGoalTitle(g: Pick<Goal,"id"|"title">): string {
     const name=parts[0].endsWith("王")?parts[0]:parts.at(-1)!;
     return g.id.startsWith("boss-fight:")?"战"+name:name;
   }
+  if(g.title===MOON_NEXT_GOAL)return "回岛→紫钟岛";
   if(g.title===WIND_GLIDE_GOAL)return "峭壁起飞→灯塔";
   if(g.id==="purple-bell:visit:door")return "进地牢入口";
   if(g.id==="purple-bell:visit:forge")return "过锻钟室";
