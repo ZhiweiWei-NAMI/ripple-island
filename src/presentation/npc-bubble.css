@@ -275,5 +275,4 @@
 .pf-stage .ri-npc-talk.ri-npc-cloud[data-bell-award-name]:not([hidden]) .ri-npc-label{
   left:var(--bell-award-name-x);--tag-lift:var(--bell-award-name-lift);
 }
-.ri-npc-talk[data-bell-obstructed]{visibility:hidden}
 .ri-npc-talk .ri-npc-tail[hidden]{display:none}

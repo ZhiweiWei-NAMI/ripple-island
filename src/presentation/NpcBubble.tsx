@@ -1,3 +1,4 @@
+import {bellPerformance} from '../game/bell-parcel.ts';
 import {dockBellPaper,type BellPaperDock,type BellBadge} from './bell-parcel-paper.ts';
 import {reserveFrogPaper} from './frog-catch-paper.ts';
 import {BUBBLE_SAFE_GAP,resolvePageIndicator,resolveSpeakerBadge} from './npc-bubble-model.ts';
@@ -16,7 +17,7 @@ import {fieldPaperRevision} from './field-capacity';
 type Box={l:number;r:number;t:number;b:number};
 type Size={w:number;h:number;badge?:BellBadge};
 type ScreenHead={x:number;y:number;w:number;h:number};
-type Place={x:number;y:number;below:boolean;fit:boolean;bellRail?:boolean;headX:number;headY:number;rx?:number;ry?:number;catchSide?:'left'|'right';tipY?:number;insetTag?:boolean;tipX?:number;nameX?:number;nameLift?:number;noTail?:boolean};
+type Place={x:number;y:number;below:boolean;fit:boolean;bellRail?:boolean;headX:number;headY:number;rx?:number;ry?:number;catchSide?:'left'|'right';tipY?:number;insetTag?:boolean;tipX?:number;nameX?:number;nameLift?:number;noTail?:boolean;workFallback?:boolean};
 type SpeakerToken=Pick<ScreenSpeaker,'anchor'|'epoch'>;
 const sat=(v:number,lo:number,hi:number)=>Math.max(lo,Math.min(hi,v));
 const overlap=(l:number,t:number,r:number,b:number,q:Box,pad:number)=>
@@ -145,18 +146,18 @@ export function NpcBubble({s,interact,input,onInk}:{s:GameState;interact:()=>voi
    const bs=print.map(read);return [{l:Math.min(...bs.map(b=>b.l)),r:Math.max(...bs.map(b=>b.r)),
     t:Math.min(...bs.map(b=>b.t)),b:Math.max(...bs.map(b=>b.b))},read(tail)];
   };
-  const hide=()=>{stopCue();el.hidden=true;el.dataset.indicator='hidden';el.removeAttribute('data-bell-obstructed');el.removeAttribute('data-bell-award-measure');presses.current.clear();id=-1;pg=-1;glyphs=-1;fadingAt=-1;layout='';speaker=pose=null;bellDock=bellSpace=null;};
+  const hide=()=>{stopCue();el.hidden=true;el.dataset.indicator='hidden';el.removeAttribute('data-bell-work-fallback');el.removeAttribute('data-bell-award-measure');presses.current.clear();id=-1;pg=-1;glyphs=-1;fadingAt=-1;layout='';speaker=pose=null;bellDock=bellSpace=null;};
   const fade=()=>{if(el.hidden)return;if(s.paused||s.hero.hp<=0||!s.playing||s.journey?.region!=='land'){hide();return;}
    if(fadingAt<0){fadingAt=s.tick;el.dataset.phase='leaving';exit.disabled=advance.disabled=true;}
    if(s.tick-fadingAt>=KEEPER_RECOVERY_TICKS)hide();
   };
   const place=(p:Place,w:number)=>{
-   const {x,y,below,fit}=p,tip=p.tipX??Math.round(sat(p.headX-x,15,w-19)),key=x+'/'+y+'/'+below+'/'+tip+'/'+fit+'/'+(p.catchSide??'')+'/'+(p.tipY??'')+'/'+(p.insetTag??false)+'/'+(p.bellRail??false)+'/'+(p.nameX??'')+'/'+(p.nameLift??'')+'/'+(p.noTail??false);
+   const {x,y,below,fit}=p,tip=p.tipX??Math.round(sat(p.headX-x,15,w-19)),key=x+'/'+y+'/'+below+'/'+tip+'/'+fit+'/'+(p.catchSide??'')+'/'+(p.tipY??'')+'/'+(p.insetTag??false)+'/'+(p.bellRail??false)+'/'+(p.nameX??'')+'/'+(p.nameLift??'')+'/'+(p.noTail??false)+'/'+(p.workFallback??false);
    pose=p;
-   el.removeAttribute('data-bell-obstructed');
    if(layout===key)return;
    layout=key;el.toggleAttribute('data-overhead-fit',fit);el.toggleAttribute('data-catch-inset',!!p.insetTag);el.toggleAttribute('data-bell-rail',!!p.bellRail);
    el.toggleAttribute('data-bell-award-name',p.nameX!==undefined);
+   el.toggleAttribute('data-bell-work-fallback',!!p.workFallback);
    if(p.nameX!==undefined){el.style.setProperty('--bell-award-name-x',p.nameX+'px');el.style.setProperty('--bell-award-name-lift',p.nameLift+'px');}
    tail.hidden=!!p.noTail;
    if(p.catchSide){el.dataset.catchSide=p.catchSide;el.style.setProperty('--catch-tip-y',p.tipY+'px');}
@@ -208,10 +209,12 @@ export function NpcBubble({s,interact,input,onInk}:{s:GameState;interact:()=>voi
     }
    }
    const stageStarted=!!e.bellStage&&!bellSpace;
+   const stageEnded=!!bellSpace&&!e.bellStage&&!!l&&!bellPerformance(s,l.id);
    if(e.bellStage)bellSpace={box:e.bellStage,x:e.x,y:e.y};
+   else if(stageEnded)bellDock=bellSpace=null;
    el.toggleAttribute('data-bell-award-measure',!!bellSpace);
    const touch=!!stage?.classList.contains('pf-touch');
-   const reflow=stageStarted||newPage||e.w!==lastW||e.h!==lastH||touch!==wasTouch;
+   const reflow=stageStarted||stageEnded||newPage||e.w!==lastW||e.h!==lastH||touch!==wasTouch;
    const reward=stage?.querySelector<HTMLElement>('[data-ripple-pickup]');
    const nextReward=reward?reward.dataset.pickupId+':'+reward.dataset.pickupPhase:'';
    const revision=fieldPaperRevision(overlay);
@@ -259,14 +262,15 @@ export function NpcBubble({s,interact,input,onInk}:{s:GameState;interact:()=>voi
      if(p)showKeeperStamp(stamp,p);else if(!stamp.hidden)stamp.hidden=true;
      return;
     }
-    el.setAttribute('data-bell-obstructed','');presses.clear();stopCue();return;
+    // No safe award dock at this particular size: keep existing controls and
+    // reading in the generic placement below, without inventing a pointer.
    }
    // Prefer a full above-head card, then use the more tightly packed
    // action row if it genuinely opens a clean overhead corridor. No
    // control shrinks. Reward/vitals still take priority over fake overhead.
    // Only the workshop handoff publishes physical props. Keep ink, its
    // label and the short paper pointer out of that work area in either layout.
-   const work=e.work,avoid=work?[...blocks,{l:work.l-3,r:work.r+3,t:work.t-5,b:work.b+18}]:blocks;
+   const work=e.work??(bellSpace?.box),avoid=work?[...blocks,{l:work.l-3,r:work.r+3,t:work.t-5,b:work.b+18}]:blocks;
    const overhead=touch?clearAbove(e,full,avoid):null;
    const reduced=touch&&!overhead&&compact?clearAbove(e,compact,avoid):null;
    const fit=!!reduced,{w,h}=fit?compact!:full;
@@ -300,7 +304,7 @@ export function NpcBubble({s,interact,input,onInk}:{s:GameState;interact:()=>voi
    const normal={x:Math.round(best.x),y:Math.round(best.y),below:best.below,fit};
    const previous=e.frogCatch&&!reflow&&pose&&(pose.catchSide||pose.below)&&Math.abs(e.x-pose.headX)<6&&Math.abs(e.y-pose.headY)<6?pose:normal;
    const picked=reserveFrogPaper(e,e.frogCatch,blocks,previous,full,compact);
-   place({...picked,headX:e.x,headY:e.y},picked.fit&&compact?compact.w:full.w);
+   place({...picked,headX:e.x,headY:e.y,noTail:!!bellSpace,workFallback:!!bellSpace},picked.fit&&compact?compact.w:full.w);
    const p=cue.sample(s,e,avoid,stampObstacles);
    if(p)showKeeperStamp(stamp,p);else if(!stamp.hidden)stamp.hidden=true;
   },matches);

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import fs from 'node:fs';
 import * as bell from '../src/presentation/bell-parcel-paper.ts';
 // HUD from the real R4 568 p2 capture; head/work from the same fixture's
 // actual campaign inputs projected through the existing venue camera model.
@@ -48,4 +49,39 @@ test('valid below-head prior re-points without artificial anchoring; both latera
  assert.notEqual(first.x+first.tipX!,moved.x+moved.tipX!);
  assert.equal(validate([110,170],[80,100,125,160],{...oldRail,x:180,y:120,below:false,catchSide:'right'} as typeof oldRail,[]).catchSide,'right');
  assert.equal(validate([480,170],[440,100,500,160],{...oldRail,x:190,y:120,below:false,catchSide:'left'} as typeof oldRail,[]).catchSide,'left');
+});
+
+test('no award pocket never suppresses the live paper and explicit controls',()=>{
+ const css=fs.readFileSync(new URL('../src/presentation/npc-bubble.css',import.meta.url),'utf8');
+ const tsx=fs.readFileSync(new URL('../src/presentation/NpcBubble.tsx',import.meta.url),'utf8');
+ assert.doesNotMatch(css+tsx,/data-bell-obstructed/);
+ assert.match(css,/\.ri-npc-talk \.ri-npc-tail\[hidden\]\{display:none\}/);
+ assert.match(tsx,/noTail:!!bellSpace,workFallback:!!bellSpace/);
+ assert.match(tsx,/data-bell-work-fallback/);
+});
+test('true paid 568 first and final pages retain a visible closable paper when all strict pockets fail',()=>{
+ const intro=wall([199.1286,94.4157,285.3587,195.5415]);
+ const finish=wall([199.1286,94.4194,285.3587,195.5453]);
+ const head={x:259.6086,y:146.0106,w:568,h:320};
+ const tallRail={...rail,h:112.625},tallCompact={...compact,h:148.46875};
+ const initialGuards=[...guards,...boxes([[12,65.781,113,109.781],[116,73.781,160,101.781]])];
+ // Snapshot p1 reports purchased, phase present/next, but R5.1 rendered 0-opacity
+ // with both controls unreachable. R5.1 also returns null for measured p3 variants.
+ let prior:ReturnType<typeof dockBellPaper>=null;
+ for(const [work,w] of [[intro,{...full,h:134.3125}],[finish,full]] as const){
+  const p=dockBellPaper(head,work,initialGuards,w,tallCompact,prior,tallRail);
+  assert.ok(p,'the live page must render rather than silently blocking next and close');
+  assert.equal(p.workFallback,true);assert.equal(p.noTail,true);
+  const z=p.bellRail?tallRail:p.fit?tallCompact:w;
+  const card=wall([p.x-4,p.y-4,p.x+z.w+4,p.y+z.h+5]),name=bellNamePaint(p,z.badge,p.nameX!,p.nameLift!);
+  for(const q of [card,name]){
+   assert.ok(q.l>=5&&q.r<=563&&q.t>=5&&q.b<=315);
+   for(const g of initialGuards)assert.ok(!intersects(q,g,5),'real pickup receipt, task and thumb HUD are hard guards');
+  }
+  const idle=dockBellPaper({...head,x:head.x-.2},work,initialGuards,w,tallCompact,p,tallRail);
+  assert.ok(idle);assert.deepEqual([idle.x,idle.y],[p.x,p.y]);
+  prior=p;
+ }
+ const after=dockBellPaper(head,wall([199,94,285,167]),initialGuards,full,compact,prior,rail);
+ assert.ok(after&&!after.noTail&&!after.workFallback,'strict true pointer is restored as the live work clears');
 });

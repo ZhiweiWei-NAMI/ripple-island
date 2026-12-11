@@ -3,7 +3,7 @@ export type BellBadge={w:number;h:number;angle:number};
 type Size={w:number;h:number;badge?:BellBadge};
 type Head={x:number;y:number;w:number;h:number};
 type Side='left'|'right';
-export type BellPaperDock={x:number;y:number;below:boolean;fit:boolean;bellRail?:boolean;tipX?:number;tipY?:number;catchSide?:Side;nameX?:number;nameLift?:number;noTail?:boolean};
+export type BellPaperDock={x:number;y:number;below:boolean;fit:boolean;bellRail?:boolean;tipX?:number;tipY?:number;catchSide?:Side;nameX?:number;nameLift?:number;noTail?:boolean;workFallback?:boolean};
 const floor=(r:number,l:number,h:number)=>Math.max(l,Math.min(h,Math.round(r)));
 const hit=(a:Box,b:Box)=>a.l<b.r&&a.r>b.l&&a.t<b.b&&a.b>b.t;
 const pad=(b:Box,g:number):Box=>({l:b.l-g,t:b.t-g,r:b.r+g,b:b.b+g});
@@ -29,14 +29,15 @@ export function bellNamePaint(p:BellPaperDock,b:BellBadge,left:number,lift:numbe
 /** Accepted Bell trade only. Seek actual unobstructed paper pockets, including the live
  * pickup slip and the paper pointer. The whole readable card remains interactive. */
 export function dockBellPaper(head:Head,stage:Box,hud:Box[],full:Size,compact:Size|null,prior:BellPaperDock|null,rail:Size|null=null){
- const bounds=[pad(stage,6),...hud.map(b=>pad(b,5))],lo=11;
+ const hard=hud.map(b=>pad(b,5)),work=pad(stage,6),bounds=[work,...hard],lo=11;
  // The award rail nameprint can rise above the wrapper, including its tilt.
  const railNameTop=18,railNameLeft=10;
  const pointed=(p:BellPaperDock,z:Size):BellPaperDock=>({...p,tipX:floor(head.x-p.x,15,z.w-19),tipY:floor(head.y-p.y,20,z.h-19)});
- const inside=(b:Box)=>b.l>=5&&b.t>=5&&b.r<=head.w-5&&b.b<=head.h-5&&!bounds.some(q=>hit(b,q));
- const resolve=(p:BellPaperDock,z:Size,allowPlain=false):BellPaperDock|null=>{
+ const inside=(b:Box,guards:Box[]=bounds)=>b.l>=5&&b.t>=5&&b.r<=head.w-5&&b.b<=head.h-5&&!guards.some(q=>hit(b,q));
+ const resolve=(p:BellPaperDock,z:Size,allowPlain=false,allowWork=false):BellPaperDock|null=>{
+  const guards=allowWork?hard:bounds;
   const card={l:p.x-4,t:p.y-4,r:p.x+z.w+4,b:p.y+z.h+5},tail=paperTail(p,z);
-  if(!inside(card)||!allowPlain&&!inside(tail))return null;
+  if(!inside(card,guards)||!allowPlain&&!inside(tail,guards))return null;
   if(!z.badge){
    if(p.bellRail&&!inside({l:p.x+(p.catchSide==='right'?43:-railNameLeft),t:p.y-railNameTop,r:p.x+(p.catchSide==='right'?184:133),b:p.y+35}))return null;
    return p;
@@ -51,23 +52,25 @@ export function dockBellPaper(head:Head,stage:Box,hud:Box[],full:Size,compact:Si
   const zero=bellNamePaint(p,b,0,lift),inner=pad(tail,2);
   const mn=-9,mx=Math.floor(z.w-b.w+9);
   if(mx<mn)return null;
-  const stop=[...(allowPlain?[]:[inner]),...bounds].filter(q=>zero.t<q.b&&zero.b>q.t);
+  const stop=[...(allowPlain?[]:[inner]),...guards].filter(q=>zero.t<q.b&&zero.b>q.t);
   const choices=new Set([prefer,p.nameX??prefer,mn,mx,Math.ceil(5-zero.l),Math.floor(head.w-5-zero.r),
    ...stop.flatMap(q=>[Math.floor(q.l-zero.r),Math.ceil(q.r-zero.l)])].map(x=>floor(x,mn,mx)));
   let nameX:number|null=null,score=Infinity;
   for(const left of choices){
    const box={...zero,l:zero.l+left,r:zero.r+left};
-   if(!inside(box)||!allowPlain&&hit(box,inner))continue;
+   if(!inside(box,guards)||!allowPlain&&hit(box,inner))continue;
    const d=Math.abs(left-(p.nameX??prefer))+.12*Math.abs(left-prefer);
    if(d<score){score=d;nameX=left;}
   }
-  return nameX===null?null:{...p,nameX,nameLift:lift,noTail:allowPlain};
+  return nameX===null?null:{...p,nameX,nameLift:lift,noTail:allowPlain,workFallback:allowWork};
  };
  if(prior){
   const z=prior.bellRail?rail:prior.fit?compact:full;
   if(z){const p=resolve(pointed(prior,z),z);if(p)return p;}
  }
  let best:BellPaperDock|null=null,min=Infinity,plain:BellPaperDock|null=null,plainCost=Infinity;
+ const overlap=(a:Box,b:Box)=>Math.max(0,Math.min(a.r,b.r)-Math.max(a.l,b.l))*Math.max(0,Math.min(a.b,b.b)-Math.max(a.t,b.t));
+
  for(const [fit,bellRail,z] of [[false,false,full],[true,false,compact],[false,true,rail]] as const){
   if(!z||z.w<1||z.h<1)continue;
   const xmax=Math.floor(head.w-z.w-lo),ymax=Math.floor(head.h-z.h-lo),ymin=bellRail?railNameTop+5:lo,xmin=bellRail?railNameLeft+5:lo;
@@ -88,5 +91,40 @@ export function dockBellPaper(head:Head,stage:Box,hud:Box[],full:Size,compact:Si
    }
   }
  }
- return best??plain;
+ if(best||plain)return best??plain;
+ // A normal player must be able to finish reading when their final page is
+ // taller than all strict work pockets. Preserve viewport, touch and pickup
+ // HUD guards. Among these readable, genuinely unpointed cards, minimise
+ // overlap with the 3-D presentation until the strict pocket opens again.
+ let fallback:BellPaperDock|null=null,cost=Infinity;
+ const costOf=(p:BellPaperDock,z:Size)=>{
+  const {x,y}=p,name=bellNamePaint(p,z.badge!,p.nameX!,p.nameLift!);
+  const area=overlap({l:x-4,t:y-4,r:x+z.w+4,b:y+z.h+5},work)+overlap(name,work);
+  return area*2+Math.hypot(x+z.w*.5-head.x,y+z.h*.5-head.y)+(p.fit?29:p.bellRail?35:0);
+ };
+ for(const [fit,bellRail,z] of [[false,false,full],[true,false,compact],[false,true,rail]] as const){
+  if(!z?.badge)continue;
+  const xmin=9,xmax=Math.floor(head.w-z.w-9),ymin=9,ymax=Math.floor(head.h-z.h-10);
+  if(xmax<xmin||ymax<ymin)continue;
+  const clampX=(x:number)=>floor(x,xmin,xmax),clampY=(y:number)=>floor(y,ymin,ymax);
+  const xs=new Set([xmin,xmax,clampX(head.x-z.w*.38),...(prior?[clampX(prior.x)]:[]),
+   ...bounds.flatMap(b=>[clampX(b.l-z.w-5),clampX(b.r+5)])]);
+  const ys=new Set([ymin,ymax,clampY(head.y+15),clampY(head.y-z.h-12),...(prior?[clampY(prior.y)]:[]),
+   ...bounds.flatMap(b=>[clampY(b.t-z.h-6),clampY(b.b+5)])]);
+  for(const x of xs)for(const y of ys){
+   const p=resolve({x,y,below:y>head.y,fit,bellRail},z,true,true);
+   if(!p)continue;
+   const d=costOf(p,z);
+   if(d<cost){cost=d;fallback=p;}
+  }
+ }
+ if(prior?.workFallback){
+  const z=prior.bellRail?rail:prior.fit?compact:full;
+  if(z?.badge){
+   const steady=resolve(prior,z,true,true);
+   // Keep physically clickable buttons from drifting with tiny head movement.
+   if(steady&&costOf(steady,z)<=cost+80)return steady;
+  }
+ }
+ return fallback;
 }
