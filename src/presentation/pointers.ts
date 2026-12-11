@@ -21,7 +21,8 @@ export class PointerSlots {
     return true;
   }
   moveStick(id: number, x: number, z: number) {
-    if (this.slots.get(id) !== "stick") return false;
+    if (this.slots.get(id) !== "stick" || !Number.isFinite(x) || !Number.isFinite(z))
+      return false;
     const l = Math.max(1, Math.hypot(x, z));
     this.port.stick(x / l, z / l);
     return true;
@@ -48,9 +49,15 @@ export class PointerSlots {
     return true;
   }
   clear() {
-    for (const id of [...this.slots.keys()]) this.end(id);
+    for (const id of [...this.slots.keys()]) this.cancel(id);
   }
   wasStick(id: number) {
     return this.slots.get(id) === "stick";
+  }
+  ownerOf(id: number) {
+    return this.slots.get(id);
+  }
+  get activeCount() {
+    return this.slots.size;
   }
 }

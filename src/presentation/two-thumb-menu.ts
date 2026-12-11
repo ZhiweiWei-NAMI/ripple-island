@@ -7,14 +7,29 @@ import type { Modality } from "./pointers";
 export function useThumbTap(mode:Modality) {
   type Contact={id:number;x:number;y:number;acceptedAt?:number};
   const contacts=useRef(new WeakMap<HTMLButtonElement,Contact>());
+  const drop=(el:HTMLButtonElement,id?:number)=>{
+    const c=contacts.current.get(el);
+    if(!c||(id!==undefined&&c.id!==id))return;
+    contacts.current.delete(el);
+  };
   return (act:()=>void)=>({
     onPointerDown:(e:PointerEvent<HTMLButtonElement>)=>{
       const el=e.currentTarget; contacts.current.delete(el);
       if(mode!=="touch"||e.isPrimary||e.button!==0||e.pointerType!=="touch")return;
       contacts.current.set(el,{id:e.pointerId,x:e.clientX,y:e.clientY});
-      el.setPointerCapture(e.pointerId);
+      try{el.setPointerCapture(e.pointerId);}catch{}
     },
-    onPointerCancel:(e:PointerEvent<HTMLButtonElement>)=>contacts.current.delete(e.currentTarget),
+    onPointerMove:(e:PointerEvent<HTMLButtonElement>)=>{
+      const el=e.currentTarget,c=contacts.current.get(el);
+      if(!c||c.acceptedAt!==undefined||e.pointerId!==c.id)return;
+      const r=el.getBoundingClientRect();
+      if(Math.hypot(e.clientX-c.x,e.clientY-c.y)>14||(r.width>0&&r.height>0&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))){
+        try{if(el.hasPointerCapture?.(e.pointerId))el.releasePointerCapture(e.pointerId);}catch{}
+        contacts.current.delete(el);
+      }
+    },
+    onPointerCancel:(e:PointerEvent<HTMLButtonElement>)=>drop(e.currentTarget,e.pointerId),
+    onLostPointerCapture:(e:PointerEvent<HTMLButtonElement>)=>drop(e.currentTarget,e.pointerId),
     onPointerUp:(e:PointerEvent<HTMLButtonElement>)=>{
       const el=e.currentTarget, c=contacts.current.get(el);
       if(!c||c.acceptedAt!==undefined||e.pointerId!==c.id)return;

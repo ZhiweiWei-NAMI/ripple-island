@@ -15,7 +15,7 @@
   .pack-recipe-page .gear-option[aria-pressed="true"] { transform:translateY(-2px); }
 }
 .pf-sheet .gear-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:0 0 7px}
-.pf-sheet .gear-workshop .gear-tabs button,.pf-sheet .gear-option,.pf-sheet .gear-actions button{min-height:44px}
+.pf-sheet .gear-workshop .gear-tabs button,.pf-sheet .gear-option,.pf-sheet .gear-actions button{min-width:44px;min-height:44px}
 .gear-studio{display:grid;grid-template-columns:minmax(140px,.85fr) minmax(0,1.4fr);gap:9px;align-items:start}
 .gear-catalog{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;align-content:start;padding:4px;background:#e6ebd0;border-radius:10px;border:1px solid #bac4a9;overscroll-behavior:contain}
 .pf-sheet .gear-option{display:flex;align-items:center;gap:5px;padding:5px;min-width:0;border:1px solid #bdc3a7;border-radius:8px;color:#344f43;background:#f5eed4;text-align:left}
@@ -57,7 +57,7 @@
 .pf-sheet .gear-actions button{font-size:13px;flex:1;min-width:0;background:#3c6551;color:#fff6dd;border:1px solid #315b48;border-radius:9px;padding:4px 8px;font-weight:700}
 .pf-sheet .gear-actions button:disabled{background:#eae7d0;color:#6b6b53;border-color:#c6c4aa}
 .pf-sheet .gear-actions button.gear-secondary{background:#e8edd5;color:#435f4c;border-color:#b4c3a8}
-.gear-tea summary{min-height:44px}
+.gear-tea summary{display:flex;align-items:center;min-width:44px;min-height:44px}
 @media(max-height:440px) and (orientation:landscape){
  .gear-work-card{padding:6px}
  .gear-pair>div{min-height:33px}

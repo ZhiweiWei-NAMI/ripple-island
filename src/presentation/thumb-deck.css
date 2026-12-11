@@ -99,7 +99,8 @@
 
 /* Leave browser zoom accessible in the paused notebook. During real gameplay
    a pinch, callout or text selection must not steal physical contacts. */
-.pf-stage.pf-touch[data-panel="playing"]{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;}
+.pf-stage.pf-touch[data-panel="playing"],
+.pf-stage.pf-touch[data-panel="playing"] .pf-overlay :is(button,[data-stick-area],.pf-stick,.ri-npc-card){touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;}
 /* Task buttons precede the larger transparent pickup area in DOM order. Keep
    the actual task surfaces above it; touching the empty field still moves. */
 .q-touch .q-task{z-index:1;}

@@ -284,8 +284,25 @@
 .pf-stage .q-book .q-itinerary .q-sealed { background: #cde5cf; }
 .pf-stage .q-view-setting button { color: #3b6a5f; background: #deece4; border-color: #a6c3ae; border-radius: 10px; }
 .pf-stage .q-view-setting small { color: #576c5d; }
-.pf-stage.pf-touch:is([data-panel="pause"],[data-panel="diary"]) .pf-sheet :is(.pf-primary,.pf-back,.pf-small-link,.pf-command-grid > button,.pack-use) {
+.pf-stage.pf-touch .pf-sheet :is(button,[role="button"],[role="switch"],summary,select,input[type="range"]) {
+  min-width: 44px;
   min-height: 44px;
+}
+.pf-stage.pf-touch .pf-sheet summary {
+  display: flex;
+  align-items: center;
+}
+.pf-stage.pf-touch .pf-sheet .pf-tabs {
+  gap: 6px;
+}
+.pf-stage.pf-touch .pf-sheet :is(.pf-codes,.pf-confirm) button {
+  margin: 4px 6px 4px 0;
+}
+.pf-stage.pf-touch .pack-sheet .pack-layout .pack-tile:is([aria-pressed="true"],:focus-visible) {
+  transform: none;
+}
+.pf-stage.pf-touch .pack-sheet .pack-layout .pack-tile[aria-pressed="true"] .pack-pocket {
+  transform: translateY(-2px);
 }
 
 /* Item-list rows read as paper labels. A folded card, not a grid of metal

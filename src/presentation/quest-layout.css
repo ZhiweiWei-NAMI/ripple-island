@@ -11,8 +11,8 @@
 .q-log-open svg{width:17px;height:17px;}.q-log-open span{font-size:10px;}
 .q-task button:focus-visible{outline-offset:-3px;}.q-task button:hover{background-color:#f1e3b9;}
 .q-touch .q-task{top:calc(var(--T) + 78px);width:min(55vw,224px);}
-.q-touch .q-task-switch{padding:5px 7px;min-height:44px;}
-.q-touch .q-log-open{min-width:44px;}
+.q-touch .q-task-switch{padding:5px 7px;min-width:44px;min-height:44px;}
+.q-touch .q-log-open{min-width:44px;min-height:44px;}
 .q-touch .q-task-instruction{font-size:11px;line-height:1.4;}
 .q-touch .q-task strong{font-size:13px;}
 .q-book h3{font-family:var(--font-rounded);font-size:15px;font-weight:800;margin:13px 0 7px;}.q-book ol{padding-left:23px;margin:4px 0 12px;}.q-book li{font-size:13px;line-height:1.7;}
