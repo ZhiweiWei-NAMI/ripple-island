@@ -6,7 +6,7 @@ import {CampaignGame} from '../src/game/campaign.ts';
 import {readyPhysics,len} from '../src/game/physics.ts';
 import {readReceipt} from '../src/game/pickup-receipt.ts';
 import {chestFoley,islandVoice} from '../src/fx/island-foley.ts';
-import {groundHeight,PURPLE_SHORTCUT,siteOf,walkable} from '../src/islands/world.ts';
+import {ARCHIPELAGO,groundHeight,signedLand,siteOf,walkable} from '../src/islands/world.ts';
 import {purpleCofferFrame,purpleCofferPaper,PURPLE_COFFER_OPEN,PURPLE_COFFER_TICKS,PURPLE_COFFERS} from '../src/scene/purpleCofferPaper.ts';
 import {button,goSite,input,route} from './route-tools.ts';
 const earlier=JSON.parse(readFileSync(new URL('./fixtures/earned-purple-bridge-before-coffer.json',import.meta.url),'utf8'));
@@ -21,8 +21,14 @@ function notes(g:CampaignGame){
  for(let i=1;i<=3;i++){goSite(g,'puzzle',i);E(g);assert.equal(g.journey.puzzles[island],i);if(i<3)wait(g,4);}
 }
 const bridgeStillEnabled=(g:CampaignGame)=>{
- assert.ok(g.journey.flags.includes(BRIDGE));assert.ok(walkable(island,PURPLE_SHORTCUT.points[1],.32,g.journey.flags));
- assert.equal(walkable(island,PURPLE_SHORTCUT.points[1],.32,[]),false); // bridge support condition, NOT a claim to have crossed it.
+ assert.ok(g.journey.flags.includes(BRIDGE));
+ // Two fixed water-span witnesses shared by the original and reconnected bridge.
+ // A dry approach vertex can move or be inserted without changing the latch gate.
+ for(const p of [{x:37.08,z:-77.41},{x:34.20,z:-72.18}]){
+  assert.ok(signedLand(ARCHIPELAGO[island],p)>1.4,'the witness is over water, not existing land');
+  assert.equal(walkable(island,p,.32,[]),false,'closed water span rejects the original foot radius');
+  assert.equal(walkable(island,p,.32,g.journey.flags),true,'the loaded bridge flag enables the same physical span');
+ }
 };
 const art=()=>{const mat=new T.MeshBasicMaterial({side:T.DoubleSide,vertexColors:true});const box=purpleCofferPaper(ch,mat);return {mat,box,dispose(){box.dispose();mat.dispose();}};};
 
