@@ -2,7 +2,8 @@ import {BellBreathGate} from '../game/bell-parcel.ts';
 import {offkeyConch} from './offkey-conch.ts';
 import type {VoyageEdge,VoyageSurface} from '../presentation/voyage-surfaces';
 import {keeperSpeech,type KeeperSpeech} from '../game/npc-dialogue';
-import {FOLEY_LENGTHS,KEEPER_VOICE,createInkVoiceClock,chestFoley,moonDrainFoley,isIslandFoley,islandVoice,type IslandFoley} from './island-foley';
+import {FOLEY_LENGTHS,KEEPER_VOICE,NPC_SYLLABLE_PROFILES,createInkVoiceClock,chestFoley,moonDrainFoley,isIslandFoley,islandVoice,npc_syllable,type IslandFoley,type NpcSyllableOptions,type NpcSyllableProfile} from './island-foley';
+export {NPC_SYLLABLE_PROFILES,npc_syllable,type NpcSyllableOptions,type NpcSyllableProfile};
 import {createBreakReadyGate,heldBreak} from './break-charge';
 import {clapperSeconds,copperLoad,strikesHangingCopper,isPlantedBellSound,isBronzeStop} from './clapper-contact';
 import {coverNib,cutTap,blades,type BladeNib} from './cover-nib';
@@ -196,7 +197,9 @@ export function createFieldAudio(){let open=false,dead=false,muted=false,epoch=-
  const windBed=createHeadwindBed(err=>{if(problems.length<4)problems.push(String(err));});
  const purpleHum=createPurpleCrystalHum(err=>{if(problems.length<4)problems.push(String(err));});
  let pageAway=false;
- const shortInk=()=>{for(const k of [...UI_TACTILE_VOICES,...Object.values(KEEPER_VOICE).map(k=>k.voice),'quest_ping' as const])sounds[k]?.stop();};
+ let inkOutput:{epoch:number;line:number;page:number;stop:()=>void}|null=null;
+ const stopInk=()=>{const old=inkOutput;inkOutput=null;old?.stop();};
+ const shortInk=()=>{stopInk();for(const k of [...UI_TACTILE_VOICES,...Object.values(KEEPER_VOICE).map(k=>k.voice),'quest_ping' as const])sounds[k]?.stop();};
  const leavePage=()=>{pageAway=true;shortInk();windBed.silence();purpleHum.silence(true);solvedChimes.silence();},backToPage=()=>{pageAway=false;};
  window.addEventListener('pagehide',leavePage);window.addEventListener('pageshow',backToPage);
  let invited=false,requestedContext:AudioContext|null=null;
@@ -229,16 +232,27 @@ export function createFieldAudio(){let open=false,dead=false,muted=false,epoch=-
  }
  function setMuted(m:boolean){muted=!!m;if(muted){shortInk();lateWarning.silence();windBed.silence();purpleHum.silence(true);solvedChimes.silence();}for(const q of [...Object.values(music),...Object.values(sounds)])q?.mute(muted)}
  function play(k:Voice,e:Feedback,heroX:number){const q=sounds[k];if(muted||document.hidden||volume<.001||!q||q.state()!=='loaded'||!usableOutput()||(isSiteChime(k)&&!ctxReady())||(k!=='ui_equip'&&heardTick.get(k)===e.tick))return;if(k!=='ui_equip')heardTick.set(k,e.tick);if(['hit','parry','block','interrupt','hurt','shell','heavy'].includes(k)&&lastSfx>=0){sounds.swing?.fade(.60,0,11,lastSfx);lastSfx=-1}const id=q.play();q.volume(isSiteChime(k)?(e.source==='world'?.51:.84):k==='blade-wood'||k==='blade-stone'?.57:k==='chest_rope'?.66:k==='chest_open'?.72:k==='purple-crystal-claim'?.64:k==='ui_equip'?.67:k==='warn'?.59:k==='swing'?.74:.77,id);q.rate(k==='tea-empty'||isSiteChime(k)||k==='chest_rope'||k==='chest_open'||k==='claim'||k==='purple-crystal-claim'||k==='warn'||k==='ui_equip'?1:.98+(e.id%5)*.011,id);q.stereo(clamp((e.x-heroX)*.114,-.38,.38),id);if(k==='swing')lastSfx=id;starts.push({id:e.id,tick:e.tick,kind:k,semantic:k==='ui_equip'?'equip_click':undefined});if(starts.length>75)starts.shift();}
- const uiReady=(liveVolume=volume)=>open&&!dead&&!muted&&!pageAway&&volume>=.001&&liveVolume>=.001&&!document.hidden&&ctxReady();
+ const outputReady=(liveVolume=volume)=>open&&!dead&&!muted&&!pageAway&&volume>=.001&&liveVolume>=.001&&!document.hidden;
+ const uiReady=(liveVolume=volume)=>outputReady(liveVolume)&&ctxReady();
  // These taps are called by real visual/command commits, not by render or hover.
  // They have no shared wall-clock semaphore; two different accepted sheets at
  // the same paused simulation tick each own their own paper sound.
- function playUiSfx(kind:UiTactileVoice,options?:UiSfxOptions,pulse?:KeeperInkPulse):boolean{
-  // NPC syllables are semantic receipts for live keeper ink, not a generic tap.
-  if((kind==='npc_syllable')!==!!pulse||!uiReady(options?.volume))return false;
-  const q=sounds[pulse?.voice??kind];if(!q||q.state()!=='loaded')return false;
-  const ch=q.play();q.volume(clamp(options?.gain??UI_VOLUME[kind]),ch);
-  q.rate(clamp(pulse?.rate??options?.rate??1,.65,1.55),ch);q.stereo(clamp(options?.pan??0,-.38,.38),ch);
+ function playUiSfx(kind:UiTactileVoice,options?:UiSfxOptions,ink?:{pulse:KeeperInkPulse;epoch:number}):boolean{
+  // Only a live keeper's visible ink can provide this private receipt.
+  const pulse=ink?.pulse;
+  if((kind==='npc_syllable')!==!!pulse||
+     !(pulse?outputReady(options?.volume)&&usableOutput():uiReady(options?.volume)))return false;
+  const gain=clamp(options?.gain??UI_VOLUME[kind]),rate=clamp(pulse?.rate??options?.rate??1,.65,1.55),pan=clamp(options?.pan??0,-.38,.38);
+  // A beat owns exactly one backend. A running synth never also plays the
+  // preloaded role WAV; an unavailable graph can use those same fallback bytes.
+  if(pulse)stopInk();
+  let stop=pulse&&ctxReady()?npc_syllable(Howler.ctx,Howler.masterGain,pulse.key,{volume:gain,rate,pan})?.stop:undefined;
+  if(!stop){
+   const q=sounds[pulse?.voice??kind];if(!q||q.state()!=='loaded')return false;
+   const ch=q.play();q.volume(gain,ch);q.rate(rate,ch);q.stereo(pan,ch);
+   if(pulse)stop=()=>q.stop(ch);
+  }
+  if(ink&&stop)inkOutput={epoch:ink.epoch,line:ink.pulse.line,page:ink.pulse.page,stop};
   const event={id:-(++menuSequence),tick:options?.tick??0,kind};
   starts.push(pulse?{...event,pulse}:{...event,semantic:options?.semantic,face:options?.face});if(starts.length>75)starts.shift();
   return true;
@@ -246,7 +260,7 @@ export function createFieldAudio(){let open=false,dead=false,muted=false,epoch=-
  function playNpcInk(s:GameState,line:KeeperSpeech,visible:number){
   const pulse=inkVoice(line,visible);
   if(!pulse||!s.playing||s.paused||keeperSpeech(s)!==line)return;
-  playUiSfx('npc_syllable',{tick:s.tick,volume:s.journey?.volume,pan:clamp((line.speaker.x-s.hero.x)*.114,-.28,.28)},pulse);
+  playUiSfx('npc_syllable',{tick:s.tick,volume:s.journey?.volume,pan:clamp((line.speaker.x-s.hero.x)*.114,-.28,.28)},{pulse,epoch:s.epoch});
  }
  function playQuestPing(s:GameState,kind:'on'|'off'|'route'){
   if(!s.playing||s.paused||!uiReady(s.journey?.volume))return;
@@ -304,6 +318,10 @@ export function createFieldAudio(){let open=false,dead=false,muted=false,epoch=-
   const s=rt.state,show=s.playing&&!s.paused;
   const requested=s.journey?.volume??1;
   if(Math.abs(volume-requested)>.001){volume=clamp(requested);Howler.volume(volume)}
+  if(inkOutput){
+   const reader=show&&outputReady(requested)&&usableOutput()?keeperSpeech(s):null;
+   if(!reader||reader.revealed||inkOutput.epoch!==s.epoch||inkOutput.line!==reader.id||inkOutput.page!==reader.page)stopInk();
+  }
   // A scene may start before decoding or after audio has been suspended.
   // Only live ambient music may start once available; never queue game receipts.
   const desired=show&&!document.hidden&&!muted&&volume>=.001&&usableOutput()?
@@ -386,5 +404,5 @@ export function createFieldAudio(){let open=false,dead=false,muted=false,epoch=-
    const special:Partial<Record<Feedback['kind'],Voice>>=skillVoices;const k:Voice|undefined=jtone??(kind==='blade-cover'?coverNib(e):kind==='cover-crash'&&e.source==='world'&&e.targetId==='moss-roller'?(e.sourceId==='stump-south'?'stump-snap':e.sourceId==='slate-north'?'slate-knock':undefined):kind==='bell-ring'?(e.variant?'bell-hi':'bell-lo'):isBronzeStop(e)?'bronze-stop':strikesHangingCopper(e,s)?'clapper-load':special[kind]??(kind in lengths?kind as Voice:undefined));if(k)play(k,e,s.hero.x);}
   if(s.boss?.phase==='windup'&&(s.cue||s.bell?.phase==='windup')&&s.boss.actionId!==cueId&&show){cueId=s.boss.actionId;play('warn',{id:cueId,tick:s.tick,epoch,kind:'swing',source:'boss',target:null,x:s.boss.x,y:s.boss.y,z:s.boss.z,nx:0,nz:1,variant:0},s.hero.x)}
  }
- function destroy(){dead=true;solvedChimes.silence();stopWake();lateWarning.silence();window.removeEventListener('pagehide',leavePage);window.removeEventListener('pageshow',backToPage);windBed.destroy();purpleHum.destroy();clearTimeout(pending);for(const q of [...Object.values(music),...Object.values(sounds)])q?.unload()}
+ function destroy(){dead=true;stopInk();solvedChimes.silence();stopWake();lateWarning.silence();window.removeEventListener('pagehide',leavePage);window.removeEventListener('pageshow',backToPage);windBed.destroy();purpleHum.destroy();clearTimeout(pending);for(const q of [...Object.values(music),...Object.values(sounds)])q?.unload()}
  return {unlock,sync,setMuted,destroy,playUiSfx:(kind:UiTactileVoice,options?:UiSfxOptions)=>playUiSfx(kind,options),playPackMenu,playUiDeny,playVoyagePaper,playQuestDone,playQuestPing,playNpcInk,inspect:()=>({unlocked:open,uiVoices:[...UI_TACTILE_VOICES],contextState:Howler.ctx?.state??null,muted,mode,tracks:Object.fromEntries(Object.entries(music).map(([k,v])=>[k,{state:v?.state(),playing:v?.playing()}])),starts:starts.slice(),purpleHum:purpleHum.inspect(),lateWarning:lateWarning.inspect(),errors:problems.slice()})};}
