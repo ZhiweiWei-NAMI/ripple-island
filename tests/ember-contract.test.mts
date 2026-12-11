@@ -89,10 +89,12 @@ test("brazier receives only the original ordinary action, not the subsequent cha
 });
 test("three actual strikes on the brazier still light the path; facing away does nothing",()=>{
  const q=run(books.brazier,"puzzle",staticCut(1,1,94));
+ const after=run(books.brazier,"puzzle",staticCut(1,1,127));
  const away=run(books.brazier,"puzzle",Array.from({length:94},(_,i)=>[0,29,58].includes(i)?fn(-1,0,true):fn()));
  assert.deepEqual(q.charge.map(e=>[e.rel,e.emberMark?.count]),[[9,1],[38,2],[67,3]]);
  assert.equal(q.starts.length,1);assert.equal(q.starts[0].radius,2.28);
- assert.equal(q.puzzle,true);assert.equal(q.hits[0].targetId,"puzzle:red-maple");assert.equal(q.hits[0].health,undefined);
+ assert.equal(q.puzzle,false,"lit, not yet burned through");assert.equal(after.puzzle,true);
+ assert.equal(q.hits[0].targetId,"puzzle:red-maple");assert.equal(q.hits[0].health,undefined);
  assert.equal(away.puzzle,false);assert.equal(away.mark,0);assert.equal(away.starts.length,0);
 });
 

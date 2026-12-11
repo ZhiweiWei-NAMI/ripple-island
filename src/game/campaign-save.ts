@@ -1,3 +1,4 @@
+import {MAPLE_BURN_TICKS,MAPLE_OPEN} from "./maple-fuse.ts";
 import { ISLAND_IDS } from "../islands/contract.ts";
 import { OUTER, SKILLS, ITEMS, outer, type Journey } from "./campaign-types.ts";
 const finite = (n: unknown, min: number, max: number) =>
@@ -81,6 +82,8 @@ export function savedJourney(x: unknown): x is Journey {
       typeof j.assist === "boolean" &&
       whole(j.blessing, 0, 3) &&
       whole(j.ember, 0, 2) &&
+      (j.mapleFuse === undefined || (whole(j.mapleFuse,0,MAPLE_BURN_TICKS-1) &&
+        j.skills.includes("ember") && !j.flags.includes(MAPLE_OPEN))) &&
       finite(j.volume, 0, 1) &&
       finite(j.boat.x, -1e4, 1e4) &&
       finite(j.boat.z, -1e4, 1e4) &&

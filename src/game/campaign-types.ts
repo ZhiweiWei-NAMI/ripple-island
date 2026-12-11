@@ -178,6 +178,8 @@ export interface Journey {
   assist: boolean;
   blessing: number;
   ember: number;
+  /** Elapsed physical ticks of the lit Maple fuse; absent before ignition or after the permanent opening. */
+  mapleFuse?:number;
   puzzles: Partial<Record<OuterId, number>>;
   attempts: Partial<Record<OuterId, number>>;
   boat: V2 & { yaw: number; speed: number };

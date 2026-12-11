@@ -48,6 +48,8 @@ function build(id:IslandId):IslandSpace{
  const toe=off(reach+1.44),land=off(reach+1.21),water=off(reach+2.83);a.routes.push({id:'timber-pier',a:a.rooms[0].id,b:'dock',kind:'pier',r:.68,points:[off(Math.max(-.48,reach-1.19)),toe]});a.dock={land,water,yaw:Math.atan2(dir.x,dir.z)};a.sites.unshift({id:'dock',kind:'dock',label:'泊船木栈',...land,reach:1.04});
  // Align outlying historical sight pins onto the walkable pad edge, never letting a real site demand a swim.
  for(let s of a.sites){if(signedLand(a,s)<=-.36)continue;let best:WorldPoint|undefined,bd=Infinity;for(let r of a.routes){for(const p of r.points){let z=dist(s,p);if(z<bd){best=p;bd=z}}}for(let q of a.rooms){if(q.arena)continue;let z=dist(s,q.at);if(z<bd){best=q.at;bd=z}}if(best){let ox=s.x,oz=s.z;for(let j=1;j<=32;j++){let t=j/32;s.x=ox+(best.x-ox)*t;s.z=oz+(best.z-oz)*t;if(signedLand(a,s)<=-.38)break;}}}
+ // Same sugar-bridge landmark and coordinates. Name the mechanism that a real hit can ignite.
+ if(id==='red-maple')a.sites.find(s=>s.kind==='puzzle')!.label='余烬灯盆';
  if(id==='purple-bell'){
   a.colliders.push(...thresholdFeet);
   const pin=a.landmarks.find(l=>l.id===WIND_SIGN.id&&l.room===WIND_SIGN.room)!;

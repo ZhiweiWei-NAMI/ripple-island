@@ -1,3 +1,4 @@
+import {newMapleFuseView,updateMapleFuseView} from '../scene/mapleFuseCamera';
 import {vaneAge,vaneCameraWeight,VANE_CAMERA_YAW} from './wind-vane';
 import {newTowerLook,updateTowerLook,towerSurvey} from '../scene/lighthouseLookout';
 import { harbourLook } from "../scene/beaconFleet";
@@ -32,6 +33,7 @@ function Loop({ machine: m }: { machine: Machine }) {
     target = useRef(new T.Vector3()),
     vs = useRef(0),
     runway = useRef(newCliffView()),
+    maple = useRef(newMapleFuseView()),
     tower = useRef(newTowerLook()), towerFocus = useRef(new T.Vector3()),
     oldFog = useRef<{fog:T.Fog,near:number,far:number}|null>(null),
     coarse = useRef<MediaQueryList | null>(null),
@@ -133,9 +135,14 @@ function Loop({ machine: m }: { machine: Machine }) {
     // Clear the right mitten and wooden grip without a cut, camera-target reset,
     // or steering change outside the locked animation.
     if(vane){mid.x+=(h.x+.62-mid.x)*vane;mid.y+=(h.y+.84-mid.y)*vane;mid.z+=(h.z-.20-mid.z)*vane;}
-    const frameWidth=(vs.current+(towerSurvey.width(aspect,overview)-vs.current)*look)*(1-.12*vane);
+    let frameWidth=(vs.current+(towerSurvey.width(aspect,overview)-vs.current)*look)*(1-.12*vane);
     if(look){mid.x+=(towerSurvey.x-(overview?8.8:0)-mid.x)*look;mid.z+=(towerSurvey.z-(overview?1.5:0)-mid.z)*look;mid.y+=(.20-mid.y)*look;}
-    cam.userData.towerLook=look;cam.userData.nearFollowWidth=vs.current;
+    // The real ember receipt may borrow this one scene camera; keep the live
+    // follow target/current aspect underneath it so the player can take it back.
+    const mapleView=updateMapleFuseView(maple.current,s,aspect,!!calm.current?.matches,!document.hidden);
+    if(mapleView.weight){const q=mapleView.focus,w=mapleView.weight;mid.x+=(q.x-mid.x)*w;mid.y+=(q.y-mid.y)*w;mid.z+=(q.z-mid.z)*w;
+      frameWidth+=(mapleView.width-frameWidth)*w;}
+    cam.userData.towerLook=look;cam.userData.mapleLook=mapleView.weight;cam.userData.nearFollowWidth=vs.current;
     cam.left = -frameWidth / 2;
     cam.right = frameWidth / 2;
     cam.top = frameWidth / (aspect * 2);
@@ -143,7 +150,7 @@ function Loop({ machine: m }: { machine: Machine }) {
     cam.zoom = 1;
     const back=1+4.7*look; // Pull back along the SAME sightline to bring the southern shore inside the near plane.
     const reveal=VANE_CAMERA_YAW*vane;
-    cam.position.copy(mid);cam.position.y+=8.2*back;cam.position.x+=11.15*back*Math.sin(reveal);cam.position.z+=11.15*back*Math.cos(reveal);
+    cam.position.copy(mid);cam.position.y+=mapleView.backY*back;cam.position.x+=11.15*back*Math.sin(reveal);cam.position.z+=11.15*back*Math.cos(reveal);
     cam.far=110+68*look;
     if(look&&scene.fog instanceof T.Fog) {
       if(!oldFog.current||oldFog.current.fog!==scene.fog)oldFog.current={fog:scene.fog,near:scene.fog.near,far:scene.fog.far};
@@ -178,6 +185,7 @@ function Loop({ machine: m }: { machine: Machine }) {
           x: cam.position.x,
           z: cam.position.z,
           width: frameWidth,
+          maple: mapleView.stage,
           center: [mid.x,mid.y,mid.z],
         },
         width: size.width,

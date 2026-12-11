@@ -1,4 +1,5 @@
 import {vaneAge,startVane,VANE_LATCH} from './wind-vane.ts';
+import {MAPLE_BURN_TICKS,MAPLE_OPEN,MAPLE_WICK,mapleWickAt} from "./maple-fuse.ts";
 import {MOON_QUAY,moonShoeStart,moonStepY,moonQuayTerrain} from "../islands/moon-berth.ts";
 import {fishingApproach,gatherTick,overFishingStone} from '../islands/moon-shell/fishingStone.ts';
 import { forageWalkway } from "./forage-reach.ts";
@@ -1270,7 +1271,7 @@ export class CampaignGame extends MossGame {
       id === "morning-moss"
         ? (j.skills.includes("wind") ? "纸雾挡着扣眼。这里用回风斩能把雾吹散。" : "瀑帘上的绳结要用回风斩解。先去苔冠斗场取印。")
         : id === "red-maple"
-          ? "纸藤缠着灯盆。蓄满三片枫叶，再用余烬引燃它。"
+          ? (j.mapleFuse!==undefined?"火星已顺着引线跑向红叶亭。":"面向余烬灯盆挥刀。攒满三片枫叶，火环就能烧开红叶亭的纸藤。")
           : "风标缺了一张完整的伞翼，赢得五印后再试。",
     );
   }
@@ -2222,32 +2223,34 @@ export class CampaignGame extends MossGame {
         }
       }
       if (p && hit(p, 0.55)) {
-        if (
-          (j.island === "morning-moss" && !heavy && !ember) ||
-          (j.island === "red-maple" && ember)
-        ) {
-          if (mark(j, "puzzle:" + j.island)) {
-            j.puzzles[j.island] = 1;
-            const e = this.emit(
-              ember ? "ember-contact" : "wind-contact",
-              "hero",
-              "world",
-              p,
-              groundHeight(j.island, p) + 0.45,
-              dir(a.yaw),
-            );
-            e.targetId = "puzzle:" + j.island;
-            this.loosenedChest(j.island);
-            this.say(
-              ember
-                ? "灯盆亮了，纸藤沿着折痕卷开。"
-                : "纸雾被吹散，瀑布边露出纸匣的绳扣。",
-            );
-            this.saveRevision++;
-          }
+        if (j.island === "red-maple" && ember && j.mapleFuse === undefined && !j.flags.includes(MAPLE_OPEN)) {
+          j.mapleFuse=0;
+          const e=this.emit("ember-contact","hero","world",mapleWickAt(p),groundHeight(j.island,p)+MAPLE_WICK.y,dir(a.yaw));
+          e.targetId=MAPLE_OPEN;e.originCutActionId=a.id;
+          this.say("灯盆亮了，火星正沿引线烧向红叶亭。");
+          this.saveRevision++;
+        } else if (j.island === "morning-moss" && !heavy && !ember && mark(j, "puzzle:" + j.island)) {
+          j.puzzles[j.island] = 1;
+          const e=this.emit("wind-contact","hero","world",p,groundHeight(j.island,p)+.45,dir(a.yaw));
+          e.targetId="puzzle:"+j.island;
+          this.loosenedChest(j.island);
+          this.say("纸雾被吹散，瀑布边露出纸匣的绳扣。");
+          this.saveRevision++;
         }
       }
     }
+  }
+  private tickMapleFuse() {
+    const j=this.journey;
+    if(j.mapleFuse===undefined || ++j.mapleFuse<MAPLE_BURN_TICKS)return;
+    delete j.mapleFuse;
+    if(!mark(j,MAPLE_OPEN))return;
+    j.puzzles["red-maple"]=1;
+    if(j.island==="red-maple" && j.region==="land"){
+      this.loosenedChest("red-maple");
+      this.say("纸藤化成了灰。红叶亭后的小储室已经敞开。");
+    }
+    this.saveRevision++;
   }
   private leaf(trigger:Feedback, via:"ordinary"|"brazier") {
     const j = this.journey, s = this.state, h=s.hero, id=trigger.bladeActionId!;
@@ -2327,7 +2330,7 @@ export class CampaignGame extends MossGame {
     if (
       j.region === "land" &&
       j.island === "red-maple" &&
-      !j.flags.includes("puzzle:red-maple") &&
+      j.mapleFuse===undefined && !j.flags.includes(MAPLE_OPEN) &&
       j.skills.includes("ember") &&
       h.phase === "attack" &&
       h.phaseT === 8 &&
@@ -2344,8 +2347,8 @@ export class CampaignGame extends MossGame {
       ) {
         this.specificSwing = h.actionId;
         const contact=this.emit(
-          "hit", "hero", "world", lamp,
-          groundHeight(j.island, lamp) + 0.42, dir(h.attackYaw),
+          "hit", "hero", "world", mapleWickAt(lamp),
+          groundHeight(j.island, lamp) + MAPLE_WICK.y, dir(h.attackYaw),
         );
         contact.targetId="puzzle:red-maple";
         contact.bladeActionId=swipe.bladeActionId;
@@ -2368,6 +2371,7 @@ export class CampaignGame extends MossGame {
     if (!s.playing || s.paused) return;
     if (j.region === "sea") {
       this.sea(fr);
+      this.tickMapleFuse();
       return;
     }
     const h = s.hero;
@@ -2499,6 +2503,7 @@ export class CampaignGame extends MossGame {
         this.postApproachArmed = postFrom > POSTCARD_SITE.reach && !j.flags.includes("postcard-open");
     }
     super.step(f);
+    this.tickMapleFuse();
     if (ep !== s.epoch) return;
     // Stamina may legitimately cross the floor on the base step's regeneration
     // tick while J is still held; only an actual roll cancels this late case.
