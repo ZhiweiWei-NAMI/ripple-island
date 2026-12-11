@@ -1,0 +1,76 @@
+{
+  "schema": "ripple.webgl-vfx-asset.v1",
+  "id": "wind-sweep",
+  "code": "A100",
+  "fxSlot": "F06",
+  "displayName": "回风斩",
+  "island": "shared",
+  "category": "vfx",
+  "targetPath": "src/content/shared/fx/wind-sweep/",
+  "coordinateSystem": {
+    "up": "+Y",
+    "forward": "+Z",
+    "right": "+X",
+    "groundY": 0,
+    "unit": "meter"
+  },
+  "anchorsConsumed": [
+    "moss.hero.knife.hilt",
+    "moss.hero.knife.tip"
+  ],
+  "eventsConsumed": [
+    "wind-start",
+    "wind-release",
+    "wind-contact"
+  ],
+  "palette": {
+    "leadingPaperWhite": "#FAF6EE",
+    "mainTealCrescent": "#46A8B2",
+    "innerSeafoamCrescent": "#8BD2D4",
+    "reverseFoldSlateTeal": "#357782",
+    "paperDropShadow": "#26555E",
+    "leafMossLight": "#6FA86E",
+    "leafMossDark": "#4A7A4E",
+    "leafStemSage": "#96C48C"
+  },
+  "timing": {
+    "simulatorHz": 60,
+    "windStartTicks": 7,
+    "windReleaseTicks": 14,
+    "windContactTicks": 9,
+    "maxEventCatchupTicks": 24,
+    "leafLifetimeSecSwirl": [
+      0.38,
+      0.56
+    ],
+    "leafLifetimeSecContact": [
+      0.24,
+      0.38
+    ]
+  },
+  "budgets": {
+    "cameraDepthBiasMeters": 0.24,
+    "groundRestY": 0.021,
+    "gravityMps2": 6.8,
+    "lowMaxLeaves": 20,
+    "highMaxLeaves": 40,
+    "leavesPerStartLow": 1,
+    "leavesPerStartHigh": 2,
+    "leavesPerReleaseLow": 3,
+    "leavesPerReleaseHigh": 5,
+    "leavesPerContactLow": 3,
+    "leavesPerContactHigh": 6,
+    "leafTrianglesPerInstance": 6,
+    "arcSegmentsLow": 14,
+    "arcSegmentsHigh": 22,
+    "markRingCapacity": 18,
+    "inkMaxVerticesLow": 1200,
+    "inkMaxVerticesHigh": 2160,
+    "materials": 2
+  },
+  "variants": {
+    "windStart": "Ticks 0..6 charge wind ribbons coiled strictly around real moss.hero.knife.hilt/tip anchors without premature sector arc; cancels immediately if hero leaves attack/charge.",
+    "windRelease": "5-pass hollow origami cyan crescent fan (#FAF6EE leading cut + #46A8B2/#8BD2D4/#357782/#26555E) driven strictly by event radius/distance and halfAngle (never filling ground, zero fallback radius).",
+    "windContact": "Localized camera-depth-biased upward twin cyan-white shear slashes plus swirling 6-facet creased moss origami leaves strictly at real wind-contact XYZ."
+  }
+}
