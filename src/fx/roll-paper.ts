@@ -1,7 +1,7 @@
 import type {InkPoints} from './frame-ink';
 import * as T from 'three';
-import {enemyChargePaper} from './charge-paper';
-import {FIELD,type Feedback,type RollLane} from '../game/contract';
+import {enemyChargePaper} from './charge-paper.ts';
+import {FIELD,type Feedback,type RollLane} from '../game/contract.ts';
 import type {SkillInk} from './skill-ink';
 
 /* The little moss roller has a moving body, not a cone. Neither geometry nor audio
@@ -21,28 +21,29 @@ void main(){
  float aa=clamp(fwidth(length(wp-uBody)),.006,.035),edge,alpha=0.;vec3 col=vec3(.34,.172,.089);
  if(uHot<.5){
   float t=clamp(along,0.,len);edge=length(w-dir*t)-uWidth;
-  if(edge>aa+.011)discard;
-  float outInk=1.-smoothstep(.029,.029+aa,abs(edge+.017));
+  // T-CHK-015: strict inside-only clip so border ink & ornaments never spill past uWidth.
+  if(edge>=0.)discard;
+  float outInk=1.-smoothstep(.024,.024+aa,abs(edge+.034));
   // Short, separated pencil notches show where the center of the rolling body can go.
   float stitch=1.-smoothstep(.040,.040+aa,abs(fract((along-aa)*1.88+.3)-.5));
   float headHint=smoothstep(.05,.095,along)*(1.-smoothstep(max(.05,len-.15),max(.06,len-.04),along));
   float line=(1.-smoothstep(.024,.024+aa,abs(across)))*stitch*headHint;
-  float inner=1.-smoothstep(.015,.015+aa,abs(edge+.018));
+  float inner=1.-smoothstep(.012,.012+aa,abs(edge+.034));
   float rear=along<0.? .59:1.;
   col=mix(vec3(.305,.154,.079),vec3(.89,.535,.236),max(inner,line));
-  float inside=1.-smoothstep(-aa,aa,edge);
+  float inside=1.-smoothstep(-aa,0.,edge);
   float wet=chargeWet(chargeFold(uApproach),clamp(along/max(.03,len),.01,.99));
   // Translucent teeth, never a solid future hitbox. Deeper teeth and a darker
   // axis signal release; the actual live body replaces the entire forecast.
   float teeth=1.-smoothstep(.07,.15,abs(fract((along+.5*across)*2.45)-.5));
   float wash=(.81*chargeCover(wet))*inside*teeth,edgeAlpha=max(outInk*(.49+.26*uApproach)*rear,line*.56);
   col=mix(chargeColour(wet),col,smoothstep(.0,.38,edgeAlpha));
-  alpha=max(wash,edgeAlpha);
+  alpha=max(wash,edgeAlpha)*inside;
  }else{
-  vec2 w=wp-uBody;float r=length(w),sd=r-uWidth;if(sd>aa)discard;
-  float inside=1.-smoothstep(-aa,aa,sd),base=.135*inside;
-  float fringe=(1.-smoothstep(.041,.041+aa,abs(sd+.032)))*inside;
-  float face=(1.-smoothstep(.017,.017+aa,abs(sd+.030)))*inside;
+  vec2 w=wp-uBody;float r=length(w),sd=r-uWidth;if(sd>=0.)discard;
+  float inside=1.-smoothstep(-aa,0.,sd),base=.135*inside;
+  float fringe=(1.-smoothstep(.032,.032+aa,abs(sd+.046)))*inside;
+  float face=(1.-smoothstep(.014,.014+aa,abs(sd+.042)))*inside;
   float fore=smoothstep(-.18,.37,dot(w,dir)/max(r,.008));
   col=mix(vec3(.601,.224,.065),vec3(.317,.127,.058),fringe);col=mix(col,vec3(.98,.504,.147),face*(.47+.53*fore));
   alpha=max(base,fringe*(.61+.35*fore));
