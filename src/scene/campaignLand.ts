@@ -9,6 +9,7 @@ import type {VillageLamp} from './villageGust';
 import {WIND_SIGN} from '../islands/world-data/wind-sign';
 import {WIND_REST} from '../islands/world-data/wind-rest.ts';
 import {MAPLE_SPRING_REST} from '../islands/world-data/maple-spring-rest.ts';
+import {MIST_REST} from '../islands/world-data/mist-rest.ts';
 import {lookoutRail} from './lookoutRail';
 import {paperDaybook,duskInlay,meadowLeaves,emberLeaves} from './daylight-palette';
 import {chimeRack} from './puzzleChimes';
@@ -39,12 +40,21 @@ function flattenTop(b:Paper,id:IslandId,rings:Pt[][],pal:string[],randF:()=>numb
 function shell(b:Paper,x:number,y:number,z:number,s:number){let a:Vec[]=[[x,y+.03*s,z]],r:Vec[]=[];for(let j=0;j<=13;j++){let t=j/13,an=.04+t*(Math.PI-.08),u=Math.cos(an)*s,h=Math.sin(an)*s;let pt:Vec=[x+u*.95,y+h*.97+.07*s,z-.17*s-.18*s*h],ridge:Vec=[x+u*.82,y+h*.80+.11*s,z+(j%2?.06:-.06)*s];if(j>0){b.tri(a[0],r[r.length-1],ridge,j%2?'#d6bda9':'#e8d8bd');b.quad(r[r.length-1],a[a.length-1],pt,ridge,j%2?'#c6a995':'#eadac2');}a.push(pt);r.push(ridge);}}
 function tree(b:Paper,gr:Paper,x:number,y:number,z:number,s:number,fall:boolean,seed:number){const pal=fall?emberLeaves:meadowLeaves;beam(b,[x,y,z],[x+.04*s,y+.81*s,z-.044*s],.095*s,.072*s,'#716052','#514e47',6);beam(b,[x+.03*s,y+.54*s,z],[x-.38*s,y+1.01*s,z-.1*s],.050*s,.025*s,'#776853','#514f48');for(let [u,h,v,rr] of [[-.39,.85,-.08,.52],[.26,.86,.04,.55],[-.04,1.13,-.11,.56]])crag(gr,x+u*s,y+h*s,z+v*s,rr*s,rr*.82*s,.49*s,seed+Math.round(h*100),pal,pal[2]);}
 function bell(b:Paper,x:number,y:number,z:number,s:number){beam(b,[x-.46*s,y,z],[x-.45*s,y+1.11*s,z],.053*s,.049*s,'#756654');beam(b,[x+.45*s,y,z],[x+.45*s,y+1.11*s,z],.050*s,.046*s,'#77675d');beam(b,[x-.54*s,y+1.10*s,z],[x+.55*s,y+1.10*s,z],.057*s,.057*s,'#8b765e');beam(b,[x,y+1.09*s,z],[x,y+.89*s,z],.017*s,.017*s,'#a89777');drum(b,x,z,[.40,.44,.51,.71,.84,.89].map(t=>y+t*s),[.32,.35,.28,.22,.12,.06].map(t=>t*s),[['#82765c','#8f8768'],['#d0b583'],['#7d806b','#919277'],['#b0a681'],['#baa981']],10);beam(b,[x,y+.48*s,z],[x+.031*s,y+.32*s,z],.020*s,.036*s,'#675b56');}
-function bench(b:Paper,x:number,y:number,z:number,s=1){for(let p of [-.36,.36]){box(b,x+p*s,y,z,.095*s,.27*s,.24*s,'#736252','#8f7c66');beam(b,[x+p*s,y,z-.18*s],[x+p*s,y+.51*s,z-.20*s],.04*s,.036*s,'#6c6054');}box(b,x,y+.315*s,z,.99*s,.07*s,.31*s,'#8c735c','#b69a77');box(b,x,y+.51*s,z-.17*s,1.0*s,.12*s,.055*s,'#8f795f','#b59b77');}
+function bench(b:Paper,x:number,y:number,z:number,s=1,yaw=0){
+ const c=Math.cos(yaw),sn=Math.sin(yaw);
+ const at=(lx:number,lz:number):[number,number]=>[x+lx*s*c+lz*s*sn,z-lx*s*sn+lz*s*c];
+ for(let p of [-.36,.36]){
+  const [lx,lz]=at(p,0),[bx0,bz0]=at(p,-.13),[bx1,bz1]=at(p,-.15);
+  box(b,lx,y,lz,.095*s,.27*s,.24*s,'#736252','#8f7c66',-yaw);
+  beam(b,[bx0,y,bz0],[bx1,y+.51*s,bz1],.04*s,.036*s,'#6c6054');
+ }
+ const [sx,sz]=at(0,.01),[rx,rz]=at(0,-.135);
+ box(b,sx,y+.315*s,sz,.99*s,.07*s,.30*s,'#8c735c','#b69a77',-yaw);
+ box(b,rx,y+.51*s,rz,1.0*s,.12*s,.055*s,'#8f795f','#b59b77',-yaw);
+}
 function canopy(b:Paper,g:Paper,x:number,y:number,z:number,s:number,pal:string,panels=b){for(let a of [-1,1])for(let d of [-1,1])beam(b,[x+a*.56*s,y,z+d*.33*s],[x+a*.56*s,y+1.06*s,z+d*.33*s],s*.038,s*.026,'#7e6c56');let ap:Vec=[x+.02*s,y+1.43*s,z-.12*s],r:Vec[]=[[-.69,-.43],[.69,-.43],[.69,.43],[-.69,.43]].map(([u,v])=>[x+u*s,y+1.02*s,z+v*s]);for(let j=0;j<4;j++)panels.tri(r[j],r[(j+1)%4],ap,j%2?pal:'#dcd1ad');box(panels,x,y+.36*s,z+.15*s,1.0*s,.10*s,.37*s,'#7a6654','#bc9e77');lantern(b,g,x+.55*s,y+.77*s,z+.34*s,.18*s);}
 const wood=['#826c57','#937b62','#a98f70','#8e7963'];
 function makePier(b:Paper,a:IslandSpace){let r=a.routes.find(q=>q.kind==='pier')!,p=r.points[0],d=r.points[1],dx=d.x-p.x,dz=d.z-p.z,q=quayLayout(p,d),vx=q.ux,vz=q.uz;for(let i=0;i<q.panels.length;i++){const {x,z}=q.panels[i];box(b,x,q.bottom,z,q.width,q.top-q.bottom,q.depth,wood[i%4],wood[(i+1)%4],-q.yaw);}for(let t of [.12,.79])for(let k of [-1,1]){let x=p.x+dx*t+vz*.55*k,z=p.z+dz*t-vx*.55*k;beam(b,[x,OCEAN_Y-.19,z],[x,.28,z],.074,.063,'#756351','#514b44',7);}coil(b,p.x+dx*.82+vz*.44,.095,p.z+dz*.82-vx*.44,.68);
- // The dock interaction watches dock.water, not a random coastline pixel. Paired buoys straddle
- // precisely that point, with more than 1.9 metres of clear water between hulls.
  const water=a.dock.water;for(let k of [-1,1]){let xx=water.x+vz*1.21*k,zz=water.z-vx*1.21*k;drum(b,xx,zz,[OCEAN_Y-.10,OCEAN_Y+.09,OCEAN_Y+.17,OCEAN_Y+.27],[.089,.15,.134,.052],[[k<0?'#b9634f':'#71977b'],['#e1d4ae'],[k<0?'#b46550':'#71947c']],7,.13);beam(b,[xx,OCEAN_Y+.22,zz],[xx,OCEAN_Y+.69,zz],.022,.017,'#826e51');let yy=OCEAN_Y+.63;b.tri([xx,yy,zz],[xx+.22,yy+.031,zz-.035],[xx+.026,yy-.12,zz],k<0?'#c97658':'#dacb99');}}
 
 export function buildIsle(id:IslandId):IslandMesh{
@@ -77,9 +87,6 @@ export function buildIsle(id:IslandId):IslandMesh{
    box(b,p.x,p.y+p.h/2-.056,p.z,p.w,.056,p.d,'#a28269','#d5b69a',-p.yaw);
   }
   anchored(lm('pillar-group'),(x,y,z)=>{for(let j of [-1,1]){crag(b,x+j*.81,y,z-.38,.25,.22,1.12,321+j,['#6f6681','#90819b','#70627d'],'#bdabac');}});}
- // A088 supplies the Red Maple spring water and its local pooled mist.
- // Only these four fifth-island roadside lamps hang. Other piers/canopies retain the
- // original rigid lantern geometry and batches unchanged. The pole and fork stay in land.
  const roadside=(x:number,y:number,z:number,size:number,station:number)=>{
   if(id!=='wind-lantern'){lantern(b,g,x,y,z,size);return;}
   const pin:Vec=[x+.132,y+.35,z+.235];
@@ -94,7 +101,6 @@ export function buildIsle(id:IslandId):IslandMesh{
   switch(s.kind){
    case'dock':{let dx=Math.sin(a.dock.yaw),dz=Math.cos(a.dock.yaw),xx=x+dz*.52,zz=z-dx*.52;beam(b,[xx,y,zz],[xx,y+.67,zz],.059,.047,'#806a50');roadside(xx,y+.64,zz,.25,0);break;}
    case'sign':{
-    // Eaved wooden back, an ochre pin and a folded sheet bearing three decreasing bell stamps.
     const bz=z+WIND_SIGN.postZ;
     const px=x+WIND_SIGN.postX;beam(b,[px,y,bz],[px,y+1.32,bz],.070,.061,'#74564e','#594b48',6);
     beam(b,[px,y+.24,bz],[x-.34,y+.62,bz],.047,.035,'#806759','#5e4c47',5);
@@ -115,7 +121,10 @@ export function buildIsle(id:IslandId):IslandMesh{
    case'trade':canopy(b,g,x-.20,y,z-.59,.85,id==='red-maple'?'#af6755':id==='purple-bell'?'#907492':id==='moon-shell'?'#859593':'#b79d6f',foldStall??b);break;
    case'rest':{
     if(id==='moon-shell')makeFishingStone(b,x,y,z);
-    else if(id==='wind-lantern'){
+    else if(id==='morning-moss'){
+     const bc=MIST_REST.benchCenter;
+     bench(b,bc.x,prop(bc.x,bc.z),bc.z,1,MIST_REST.benchYaw);
+    }else if(id==='wind-lantern'){
      const q=WIND_REST,woodZ=z+q.benchZ;
      for(const side of [-1,1]){
       box(b,x+side*.359,y,woodZ,.093,q.top-.052,.245,'#865c45','#a77a50');
@@ -133,16 +142,15 @@ export function buildIsle(id:IslandId):IslandMesh{
     break;
    }
    case'boss':{let shift=.64;for(let j of [-1,1]){crag(b,x+j*shift,y,z-.16,.16,.15,.17,767+j,['#807672','#8f8580'],'#b1a693');beam(b,[x+j*shift,y+.10,z-.16],[x+j*(shift+.065),y+1.13,z-.18],.057,.044,'#766152');flags.push({at:[x+j*shift,y+1.07,z-.18],length:.43,drop:.16,role:j>0?'red':'ochre'});}
-    // Exact trial end, never an automatic trigger. Twin notches point perpendicular to the calm loop.
     arc(b,x,y+.023,z,.57,.43,3.49,5.89,.042,'#ad916b',9);break;}
-   case'skirmish':{ // Paired practice pennants and two non-luminous toe marks, smaller and distinct from the tall boss gate.
+   case'skirmish':{
     for(let j of [-1,1]){let xx=x+j*.40,zz=z+.03*j;beam(b,[xx,y,zz],[xx,y+.57,zz],.037,.024,'#6b6d5b');flags.push({at:[xx,y+.52,zz],length:.28,drop:.125,role:'cream'});b.cap(ellipse(xx,zz,.15,.1),y+.017,pal[2]);}
     arc(b,x,y+.015,z,.40,.32,.08,2.61,.025,'#b3aa88',9);break;}
    case'resource':if(id!=='wind-lantern'&&id!=='purple-bell')crag(b,x,y,z,.20,.18,.084,s.id.length*31,['#81837b','#8d8f82'],'#a19b85');break;
    case'puzzle':{if(id==='purple-bell'&&s.order===1)chimeRack(b);if(id==='moon-shell'){drum(b,x,z,[y,y+.11],[.32,.28],[['#899490','#94a39b']],7);w.cap(ellipse(x+.29,z+.35,1.04,.76,18,187,.22),y+.026,'#ffffff');}if(id==='red-maple'){makeMapleBridge(b);}if(id==='wind-lantern')folioCrane(b,flags,x,z,true);break;}
    case'chest':{if(id==='red-maple'||id==='purple-bell')break;box(b,x,y,z,.53,.22,.34,'#78604c','#b29972');box(b,x,y+.18,z,.56,.046,.36,'#846d55','#a58d66');break;}
    case'updraft':{for(let j=0;j<4;j++){let t=-2+j*.62;arc(b,x,y+.018,z,.68,.58,t,t+.31,.029,'#b9bc9d',4);}const outbound=id==='wind-lantern',mast=outbound?1.02:.73;beam(b,[x-.48,y,z-.36],[x-.47,y+mast,z-.36],.042,.029,'#847760');flags.push({at:[x-.47,y+mast-.01,z-.36],length:outbound?.98:.65,drop:outbound?.22:.13,role:outbound?'red':'cream',angle:outbound?cliffCourse.clothAngle:undefined});break;}
-   case'postcard':break; // Named movable bottle and card are drawn by the postcard site, not baked into land.
+   case'postcard':break;
   }
  }
  return {solid:b.geom(),foldStall:foldStall?.geom(),plants:plants.geom(),emit:g.geom(),wet:w.geom(),flags,lights,mill,villageLamps:villageLamps.sort((a,b)=>a.station-b.station),mist,bounds:a.bounds};
@@ -151,8 +159,6 @@ import {WORLD} from '../game/contract';
 import {shelf,northSpur,type Coast,type Sign} from './coastLand';
 export function buildThemeArena(id:IslandId,field=false):Coast{
  const H=WORLD.arena,a=ARCHIPELAGO[id],p=cleanLoop(H.outline.map(x=>[x[0],x[1]]),.54,id.length+67,.065),pal=paperDaybook(id).paper,rnd=rand(95+id.length),b=new Paper(),g=new Paper(),plants=new Paper(),wet=new Paper(),hs:Coast['hulls']=[],flags:Flag[]=[],lights:LightSpot[]=[],mo:Vec[]=[],signs:Sign[]=[];
- // One source buffer: [low remnants | fixed terrain/other cover | intact stump].
- // Switching span changes only the accepted cover; no hidden whole mesh or extra draw on either tier.
  const stateful=field&&id==='morning-moss';const sd=H.covers[1];if(stateful)cutStumpPrint(b,sd.x,sd.z,sd.r);const wholeStart=b.p.length/3;
  const col=paperDaybook(id).court;shelf(b,hs,p,0,col,id.length+175);
  const Q=p.map(([x,z],i):Vec=>{let n=normal(p,i),off=.32+.13*Math.sin(x*1.83+z*.8);return [x-n[0]*off,.007,z-n[1]*off]});strips(b,p.map(([x,z])=>[x,.003,z]),Q,[pal[2],color(pal[2],.85),color(pal[2],.91)],19);
@@ -165,7 +171,6 @@ export function buildThemeArena(id:IslandId,field=false):Coast{
  if(id==='red-maple'){tree(b,plants,4.74,.0,-5.58,1.13,true,38);for(let j=0;j<39;j++){let x=rnd()*13-6.5,z=rnd()*7-3.5,s=.07+rnd()*.10;b.tri([x,.016,z-s],[x+s*.64,.017,z+s*.66],[x-s*.57,.017,z+s*.78],j%4?'#a07e66':'#bd7054');}mo.push([-2.07,.22,3.41]);}
  if(id==='wind-lantern'){folioCrane(b,flags,3.49,-5.99);for(let j=0;j<5;j++){let x=-5+j*2.1,z=-3.65+.12*j;for(let k=0;k<2;k++)ribbon(b,[[x,.014,z+k*.10],[x+.35,.014,z-.07+k*.10],[x+.59,.014,z+.01+k*.10]],.024,'#939e9a');}flags.push({at:[5.32,1.22,-5.21],length:.92,drop:.18,role:'cream'});}}
  const sh=H.shallows,ep=ellipse(sh.x,sh.z,sh.rx,sh.rz,34,71+id.length,.12);b.cap(ep.map(([x,z])=>[sh.x+(x-sh.x)*1.08,sh.z+(z-sh.z)*1.1]),.016,color(pal[1],1.25));wet.cap(ep,.027,'#ffffff');
- // The same measured retreat, reversible from frame one, and inactive reward plinth as the shared physics.
  const ex=H.exit;for(let k of [-1,1]){let xx=ex.x+.22,zz=ex.z+k*.78;beam(b,[xx,0,zz],[xx,.76,zz],.08,.055,'#786a58');lantern(b,g,xx,.74,zz,.30);}signs.push({x:ex.x+.20,y:.65,z:ex.z-.75,text:'return',width:.78});box(b,ex.x+.20,.54,ex.z-.79,.99,.22,.08,'#626e6c','#ad9b80');lights.push([ex.x+.22,.92,ex.z+.78,1.9]);const rw=H.reward;if(!field)drum(b,rw.x,rw.z,[.006,.12],[.36,.31],[[pal[2]]],8,.20,.82);else{flags.push({at:[ex.x+.22,.80,ex.z+.78],length:.47,drop:.13,role:'cream'});}
  const brokenEnd=b.p.length/3;if(stateful)driftStump(b,sd.x,sd.z,sd.r,sd.h);const end=b.p.length/3,land=b.geom();if(stateful)land.setDrawRange(wholeStart,end-wholeStart);
  return {land,openedRange:stateful?{id:sd.id,wholeStart,brokenEnd,end}:undefined,greens:plants.geom(),warm:g.geom(),wet:wet.geom(),hulls:hs,flags,lights,signs,seaY:-2.38,marsh:[sh.x,sh.z],fog:mo,floor:p};

@@ -1,6 +1,7 @@
 import {coil,skiff} from './skiffBody.ts';
 import * as T from 'three';
 import {WORLD, FIELD, type WorldMode} from '../game/contract';
+import {LOOKOUT_REST,LOOKOUT_TERRACE} from '../islands/world-data/mist-rest.ts';
 import {Paper,V,arc,beam,box,ccw,cleanLoop,drum,ellipse,isoline,lineDist,normal,rand,ribbon,sdf,strips,tile,type Pt,type Vec} from './paperGeometry';
 export const TIDE=-2.38;
 export type Hull={poly:Pt[];water:Pt[];bb:[number,number,number,number]};
@@ -30,12 +31,9 @@ function roadSurface(b:Paper,p:Pt[],seed:number,mode:WorldMode){
  for(let i=0;i<n;i++){let [x,z]=p[i],q=normal(p,i),w=isA?(.47+.38*Math.max(0,Math.sin(x*1.34+z*.58))+.13*r()):(.25+.14*Math.sin(x*1.76+z*.55)+.07*r());
  inner.push(V(x-q[0]*w,.006,z-q[1]*w));edge.push(V(x-q[0]*(w+.12),.007,z-q[1]*(w+.12)));
  }
- // Three real surfaces: warm exposed cap, narrow paper incision and dark worked basalt.
  for(let i=0;i<n;i++){let j=(i+1)%n,cs=stone[Math.floor(r()*stone.length)];b.quad(outer[i],outer[j],inner[j],inner[i],cs);b.quad(inner[i],inner[j],edge[j],edge[i],isA?'#7a7770':'#82796f');}
  b.cap(edge.map(t=>[t[0],t[2]]),.008,isA?'#43546b':'#4a5869');
- // Hand-laid weathering: long low-contrast bedding interrupted before reaching actors; no false tell.
  for(let i=0;i<(isA?128:60);i++){let x=r()*19-9.5,z=r()*12.5-6.3,d=sdf(p,x,z);if(d>-.32||d<-(isA?5:.98))continue;let a=.14+r()*.55,w=.18+r()*.78,kk=isA?['#495a70','#45556b','#4e5c6e','#42536a']:['#515f70','#536273','#505969'];tile(b,x,.009+r()*.001,z,w,.04+r()*.14,a,kk[Math.floor(r()*kk.length)],r);}
- // Edge grit exists only on the stone lip, never across the playable lane.
  for(let i=0;i<n;i++){if(i%2&&r()>.32)continue;let q=normal(p,i),[x,z]=p[i],wx=x-q[0]*(.1+r()*.15),wz=z-q[1]*(.1+r()*.15),a=Math.atan2(q[0],-q[1]);tile(b,wx,.013,wz,.08+r()*.36,.04+r()*.08,a,['#8e877a','#b7ae90','#a7a584','#d9cbae'][i%4],r);}
 }
 function grass(b:Paper,x:number,y:number,z:number,size:number,seed:number,colset=0){
@@ -49,9 +47,7 @@ function tower(b:Paper,g:Paper,flags:Flag[],lights:LightSpot[],x:number,y:number
  const n=10,R=(v:number)=>s*v,Y=(v:number)=>y+s*v;
  const lev=(a:number[],d:number[],p:string[][])=>drum(b,x,z,a.map(Y),d.map(R),p,n,Math.PI*.05);
  lev([0,.11,.23,.38],[.91,.94,.79,.78],[stone,['#786e61'],stone]);lev([.37,.50,1.38,1.46,2.13,2.20,2.36],[.78,.72,.61,.61,.52,.51,.51],[['#634943','#725347'],['#8f574b','#a76956','#825245','#b66e57'],['#d0ab8a','#b39c83'],['#895348','#966250','#a86e5b'],['#c4a688'],['#895f4e']]);
- // Masonry is made of narrow inset paper cuts, rather than an undifferentiated cone.
  for(let k=0;k<7;k++){let yy=.62+k*.20,rr=.715-(yy-.50)*.12;for(let j=0;j<n;j++){let a=.15+(j+(k%2)*.43)*2*Math.PI/n;let ac=a+.21;let mid=(a+ac)*.5;let e:Vec=[x+R(rr)*Math.cos(a),Y(yy),z+R(rr)*Math.sin(a)];let q:Vec=[x+R(rr)*Math.cos(ac),Y(yy+.007),z+R(rr)*Math.sin(ac)];let v:Vec=[x+R(rr+.007)*Math.cos(mid),Y(yy+.022),z+R(rr+.007)*Math.sin(mid)];b.tri(e,v,q,k%2?'#b58268':'#6f4a44');}}
- // Two protected lantern windows face inland, on the lit clay tower.
  for(let k=0;k<2;k++){let ay=k?1.58:.72,rr=.76-(ay-.36)*.13,xx=x+(k?.09:-.09)*s,zz=z+rr*s;box(b,xx,Y(ay-.032),zz,R(.25),R(.395),R(.056),'#594441','#d2b18d');box(g,xx,Y(ay),zz+R(.036),R(.141),R(.282),R(.016),'#ffd282','#ffe6a9');box(b,xx,Y(ay+.125),zz+R(.05),R(.164),R(.028),R(.025),'#765646','#d4ae81');}
  lev([2.25,2.34,2.43,2.49],[.52,.72,.75,.67],[['#775c4f'],['#d6ba99'],['#8c755e']]);
  for(let j=0;j<n;j++){let a=.157+j*2*Math.PI/n,aa=.157+(j+1)*2*Math.PI/n;let xx=x+R(.69)*Math.cos(a),zz=z+R(.69)*Math.sin(a);beam(b,[xx,Y(2.45),zz],[xx,Y(2.73),zz],R(.023),R(.024),'#64594e','#5e5348',4);beam(b,[xx,Y(2.73),zz],[x+R(.69)*Math.cos(aa),Y(2.73),z+R(.69)*Math.sin(aa)],R(.021),R(.021),'#998469','#74624e',4);}
@@ -75,36 +71,38 @@ function moor(b:Paper,g:Paper,flags:Flag[],x:number,z:number,seed:number){
  for(let i of [-1,1]){let px=x,zz=z+i*.79;crag(b,px,0,zz,.22,.23,.13,seed+i,stone);beam(b,[px,.05,zz],[px+.035,.80,zz-.02],.108,.081,'#776253','#564b42',7);drum(b,px+.02,zz,[.49,.54,.58],[.11,.112,.104],[['#b1a383'],['#817363']],8);lantern(b,g,px+.035,.75,zz-.02,.32);if(i===-1)flags.push({at:[px+.05,.71,zz],length:.65,drop:.13,role:'ochre'});}
 }
 function well(b:Paper,x:number,z:number){
- // Face cut by a winch, not a generic ring around the battle. Inlaid increments stop at the old quay.
  for(let j=0;j<11;j++){let a=.1+j*.127;arc(b,x,.016,z,1.12,.89,a,a+.085,.034,j%3?'#848480':'#c2af8f',3);if(j%3===0){let u=Math.cos(a),v=Math.sin(a);ribbon(b,[[x+u*.95,.016,z+v*.77],[x+u*1.12,.016,z+v*.89]],.027,'#a39a86');}}
 }
 function wetDisk(b:Paper,p:Pt[],y:number){b.cap(p,y,'#ffffff');}
 export function buildCoast(mode:WorldMode):Coast{
  let b=new Paper(),g=new Paper(),w=new Paper(),grassB=new Paper(),flags:Flag[]=[],hulls:Hull[]=[],lights:LightSpot[]=[],signs:Sign[]=[],fog:Vec[]=[];
- const A=WORLD.approach,H=WORLD.arena,q=mode==='approach',rs=rand(q?695:103),terrain:Pt[]=q?isoline((x,z)=>Math.min(lineDist(A.path,x,z)-A.pathRadius-.15,lineDist(A.spur,x,z)-A.spurRadius-.10),-10,9,-4.5,4,.18):cleanLoop(H.outline.map(t=>[t[0],t[1]] as Pt),.55,789,.086);
+ const A=WORLD.approach,H=WORLD.arena,q=mode==='approach',rs=rand(q?695:103),terrain:Pt[]=q?isoline((x,z)=>Math.min(lineDist(A.path,x,z)-A.pathRadius-.15,lineDist(A.spur,x,z)-A.spurRadius-.10,Math.hypot(x-LOOKOUT_TERRACE.x,z-LOOKOUT_TERRACE.z)-LOOKOUT_TERRACE.r-.15),-10,9,-4.5,4,.18):cleanLoop(H.outline.map(t=>[t[0],t[1]] as Pt),.55,789,.086);
  shelf(b,hulls,terrain,0,'#c5b79c',q?297:894); roadSurface(b,terrain,122,mode);
  let smallout=(p:Pt[],top:number,k:string,seed:number,sc=.64,f=0)=>{let s=cleanLoop(p,.71,seed,.08);shelf(b,hulls,s,top,k,seed,{distant:f===1});let r=rand(seed);let maxi=s.length;for(let j=0;j<maxi;j+=4+Math.floor(r()*4)){let t=s[j],n=normal(s,j);grass(grassB,t[0]-n[0]*(.12+r()*.14),top,t[1]-n[1]*(.10+r()*.15),sc*(.33+.38*r()),seed+j,seed%3);}};
- // Broad backing headlands are real quiet geology beyond an unambiguously blue channel.
  let back=q?[[-24,-10.5],[-18,-9.1],[-13.2,-8.6],[-12,-7.9],[-10.5,-8.6],[-6.8,-8.85],[-4.7,-9.8],[-2.5,-9.9],[-1.45,-11.3],[3.8,-10.0],[6,-8.95],[8.2,-9.3],[9.6,-8.5],[14.4,-8.6],[16,-7.35],[23,-7.72],[25,-21],[-24,-21]]:[[-27,-13],[-18,-11.5],[-12.7,-10.8],[-9.6,-11.7],[-7,-10.2],[-4.8,-10.4],[-3.6,-10.8],[-1.5,-12.1],[4,-12.3],[7.5,-10.9],[11,-11.2],[13.2,-9.8],[21,-10.5],[26,-11.9],[26,-24],[-27,-24]];
  smallout(back as Pt[],q?.57:1.01,'#c4bda0',17,.85,1);
  if(q){
- // Left lighthouse on its own striated bed, not planted across the navigation lane.
  let lampRock:Pt[]=[[-10.9,2.96],[-10.23,2.43],[-9.40,2.29],[-8.71,2.71],[-8.50,3.43],[-8.94,4.05],[-9.98,4.42],[-10.74,4.06]];smallout(lampRock,.19,'#b5ae87',271,.85);
  tower(b,g,flags,lights,-9.60,.19,3.28,1.17);
- // Fishers' pale sail and notched landing in the distance triangulate the safe point, branch and lighthouse.
  let chalk:Pt[]=[[3.35,-4.5],[3.79,-5.83],[6.65,-6.39],[8.31,-5.92],[9.0,-4.68],[8.16,-3.37],[6.18,-3.48],[5.7,-3.10],[4.50,-3.48]];smallout(chalk,.55,'#d3c6a2',45,.91);foldedSail(b,flags,6.21,.55,-4.62,.96);
  const cBright=rand(450);for(let j=0;j<5;j++){let xx=-7.28+j*.175,zz=1.26+(xx+7.1)*.26;tile(b,xx,.017,zz,.11,.50+j*.043,-.22,['#9d8d79','#847d74','#a89b83'][j%3],cBright);}
  carriedWay(b,terrain,'approach');
- // Guided, actual branch stepping stones and step heights match FIELD instead of faking stairs.
  for(let j=0;j<3;j++){let z=.43-j*.42,x=-2.30+j*.18;tile(b,x,.016,z,.56,.29,-.22,'#999185',rs);}
  FIELD.steps.forEach((a,i)=>{stepSlab(b,a.x,a.z,a.hw,a.hz,a.h,i);ribbon(b,[[a.x-a.hw+.035,a.h+.002,a.z+a.hz-.035],[a.x-.06,a.h+.002,a.z+a.hz-.048],[a.x+a.hw-.03,a.h+.002,a.z+a.hz-.036]],.043,i?'#dbceac':'#c7bda1');});
- const s=FIELD.sugar; // Visible crackle folds are inside the slippery sugar slab, not a transparent floor over solid ground.
+ const s=FIELD.sugar;
  box(b,s.x,.0,s.z,s.hw*2,s.h*.88,s.hz*2,'#77a5a0','#b2c4ae');let sh:Pt[]=[[s.x-s.hw+.06,s.z-s.hz+.075],[s.x+s.hw-.06,s.z-s.hz+.075],[s.x+s.hw-.06,s.z+s.hz-.07],[s.x-s.hw+.06,s.z+s.hz-.07]];wetDisk(w,sh,s.h+.005);for(let i of [-1,1])ribbon(b,[[s.x-s.hw,s.h+.012,s.z+i*s.hz-.025*i],[s.x+s.hw,s.h+.012,s.z+i*s.hz-.025*i]],.065,'#d0d4af');
  for(let i=0;i<3;i++){let xx=s.x-.7+i*.59,z0=s.z-s.hz+.11;ribbon(b,[[xx,s.h+.012,z0],[xx+.25,s.h+.012,s.z+.04],[xx+.18,s.h+.012,s.z+.28]],.013,'#e1dcbd');}
  clothGate(b,g,flags,A.gate.x,A.gate.z);sign(b,signs,A.sign.x-.014,A.sign.z,mode);
- // Mooring/downwind lookout lane: an open varnished wood bench and small semaphore are fixed outside the footpath.
- let x=A.lookout.x,z=A.lookout.z-.26;for(let j of [-.34,.34]){beam(b,[x+j,0,z],[x+j,.34,z],.055,.05,'#665a4a');beam(b,[x+j,.02,z-.24],[x+j,.57,z-.27],.045,.035,'#6e6353');}
- box(b,x,.31,z-.07,.93,.075,.31,'#74604f','#ad8d69');box(b,x,.49,z-.27,.91,.12,.054,'#7b6251','#bb9c78');crag(b,6.96,0,1.23,.25,.26,.17,202,stone);beam(b,[6.96,.09,1.23],[7.01,1.52,1.205],.055,.029,'#80735d');flags.push({at:[7.00,1.48,1.21],length:.79,drop:.27,role:'ochre'});
+ // Mooring/downwind lookout bench rotated to face the open footpath center (LOOKOUT_REST.benchYaw).
+ const bc=LOOKOUT_REST.benchCenter,byaw=LOOKOUT_REST.benchYaw,cy=Math.cos(byaw),sy=Math.sin(byaw);
+ const lat=(lx:number,lz:number):[number,number]=>[bc.x+lx*cy+lz*sy,bc.z-lx*sy+lz*cy];
+ for(let j of [-.34,.34]){
+  const [fx,fz]=lat(j,.04),[bx0,bz0]=lat(j,-.13),[bx1,bz1]=lat(j,-.15);
+  beam(b,[fx,0,fz],[fx,.34,fz],.055,.05,'#665a4a');
+  beam(b,[bx0,.02,bz0],[bx1,.57,bz1],.045,.035,'#6e6353');
+ }
+ const [sx2,sz2]=lat(0,.01),[rx2,rz2]=lat(0,-.135);
+ box(b,sx2,.31,sz2,.95,.075,.30,'#74604f','#ad8d69',-byaw);box(b,rx2,.49,rz2,.93,.12,.054,'#7b6251','#bb9c78',-byaw);crag(b,6.96,0,1.23,.25,.26,.17,202,stone);beam(b,[6.96,.09,1.23],[7.01,1.52,1.205],.055,.029,'#80735d');flags.push({at:[7.00,1.48,1.21],length:.79,drop:.27,role:'ochre'});
  let sx=-6.84,sz=2.53;crag(b,sx,0,sz,.24,.22,.14,14,stone);beam(b,[sx,.11,sz],[sx-.055,.77,sz],.092,.075,'#736353');lantern(b,g,sx-.055,.75,sz,.37);lights.push([sx-.055,.95,sz,.61]);coil(b,sx+.36,.037,sz-.02,.70);
  for(let j=0;j<4;j++){let x=-9.72+j*.39,z=3.64+.15*j;crag(b,x,TIDE-.19,z,.27,.24,.25+j*.11,112+j,nearSea,'#576568');}
  skiff(b,-6.70,TIDE+.025,4.97,.90,-.19);let mooring:Vec[]=[[-6.84,.55,2.53],[-6.91,-.39,3.13],[-6.90,-1.47,3.79],[-6.78,TIDE+.17,4.72]];for(let j=1;j<mooring.length;j++)beam(b,mooring[j-1],mooring[j],.020,.019,'#ae9d7e','#877b64',5);
@@ -117,14 +115,10 @@ export function buildCoast(mode:WorldMode):Coast{
  crag(b,c.x+c.r*.33,0,c.z+.29,c.r*.42,c.r*.37,c.h*.36,63,front,'#8a8d81');grass(grassB,c.x-.15,c.h*.90,c.z-.04,.19,9,1);
  const d=H.covers[1];driftStump(b,d.x,d.z,d.r,d.h);
  const sh=H.shallows;let wet=shorePool(sh.x,sh.z,sh.rx,sh.rz),mud:Pt[]=wet.map(([x,z])=>[sh.x+(x-sh.x)*1.035,sh.z+(z-sh.z)*1.08]);b.cap(mud,.020,'#626e70');wetDisk(w,wet,.027);
- // Runoff trickles are shineless wet basalt, distinct from the slowdown water and tied to the seaward rim.
  let channel:Vec[]=[[-2.81,.022,3.81],[-2.55,.022,4.20],[-3.23,.022,4.48],[-3.66,.021,4.76],[-3.42,.021,5.22]];ribbon(b,channel,.205,'#636c6e');ribbon(b,channel,.081,'#71827e');
  for(let jj=0;jj<9;jj++){let aa=1.08+jj*.18,xx=sh.x+Math.cos(aa)*(sh.rx+.04),zz=sh.z+Math.sin(aa)*(sh.rz+.09);if(jj%3!==1)tile(b,xx,.024,zz,.30+.21*rs(),.035+.06*rs(),-.25,'#9d9e8e',rs);}
  for(let [xx,zz,rr] of [[-3.27,3.33,.095],[-3.54,3.12,.055],[-2.39,3.73,.067],[-.33,3.07,.073]])crag(b,xx,.019,zz,rr*1.4,rr,rr*.85,Math.round(rr*190),['#808c87','#6c7776','#62716f'],'#a4a793');
- // Warm, low, inactive stone. The removable tide seal is a state-driven mesh, never baked into this rock.
  let rw=H.reward;let rp=ellipse(rw.x,rw.z,.37,.31,8,129,.22);let bb0=rp.map(([xx,zz]):Vec=>[xx,.011,zz]),bb1=rp.map(([xx,zz]):Vec=>[rw.x+(xx-rw.x)*.87,.108,rw.z+(zz-rw.z)*.83]);strips(b,bb0,bb1,['#766b62','#91806d','#756d66'],59);b.surface([...bb1].reverse(),'#aa9576');
-
- // Embedded rail ends and elliptical range markings show the work that gave this place its shape.
  let t=H.exit;moor(b,g,flags,t.x+.22,t.z,915);sign(b,signs,t.x+.37,t.z-1.05,mode);for(let j=0;j<5;j++)tile(b,t.x+.18+j*.28,.014,t.z,.18,1.3-j*.11,-.10,['#8a8075','#797675'][j%2],rs);lights.push([t.x+.25,.90,t.z+.81,.82]);well(b,H.reward.x,H.reward.z);folioCrane(b,flags,3.85,-5.92);
  for(let j=0;j<3;j++){let xx=-4.71+j*.37,zz=-3.75-.05*j;tile(b,xx,.018,zz,.25,.071,-.17,'#878d88',rs);}
  for(let j=0;j<4;j++){let x=5.20+j*.36,z=-2.71-j*.05;tile(b,x,.014,z,.23,.65+.17*j,.19,'#72767a',rs);}
@@ -132,9 +126,7 @@ export function buildCoast(mode:WorldMode):Coast{
  skiff(b,-10.63,TIDE+.025,-.11,.87,1.51);
  fog=[[-3.0,.15,3.95],[-5.9,-.87,4.81],[3.93,-.85,6.23],[.69,-1.13,-7.03],[6.94,-1.06,-6.12],[-10.12,-1.02,2.75]];
  }
- // Geology at the waterline shifts through a few families, not evenly spaced round islands.
  for(let [x,z,rx,rz,hh,k] of (q?[[-3.9,4.82,.49,.69,.60,80],[-3.38,5.35,.27,.34,.34,82],[-.84,-4.94,.58,.51,.73,57],[8.1,3.78,.70,.53,.82,121],[-11.05,1.46,.72,.58,.83,61],[3.36,6.73,.68,.42,.45,81]]:[[-6.96,5.59,.51,.63,.65,51],[-6.44,5.96,.32,.38,.40,53],[3.68,7.67,1.04,.58,.72,85],[4.63,7.32,.31,.39,.42,123],[-9.83,-4.56,.51,.42,.71,64],[9.84,1.22,.67,.63,1.0,71]])){let h=ellipse(x,z,rx,rz,8,k,.23);shelf(b,hulls,h,TIDE+hh,'#797d75',k,{tall:hh+.46});}
- // Deliberately interrupted coastal oats; the central sparring lane has no particle foliage.
  let n=terrain.length;for(let i=0;i<n;i++){let [x,z]=terrain[i],vn=normal(terrain,i),p=rs();if(p>(q?.37:.25)||(!q&&x<-7&&Math.abs(z)<1.8))continue;let sz=(.20+rs()*.30)*(q?1:1.1);grass(grassB,x-vn[0]*.09,.018,z-vn[1]*.09,sz,i*7+36,rs()>.45?0:2);if(rs()>.48)grass(grassB,x-vn[0]*.24+.07,.018,z-vn[1]*.24,sz*.7,i*2+449,1);if(rs()>.69)rosette(grassB,x-vn[0]*.19,.019,z-vn[1]*.19,sz*.69,i+22);}
  return {land:b.geom(),greens:grassB.geom(),warm:g.geom(),wet:w.geom(),hulls,flags,lights,signs,seaY:TIDE,marsh:q?[FIELD.sugar.x,FIELD.sugar.z]:[H.shallows.x,H.shallows.z],fog,floor:terrain};
 }
@@ -143,30 +135,23 @@ function clipped(points:Pt[],f:(p:Pt)=>number):Pt[]{let o:Pt[]=[];for(let i=0;i<
 function carriedWay(b:Paper,floor:Pt[],mode:WorldMode){
  const q=mode==='approach',r=rand(q?502:5411),n=floor.length,inner=floor.map(([x,z],i):Pt=>{let v=normal(floor,i),k=q?.36:.60;return[x-v[0]*k,z-v[1]*k]});
  if(q){
-  // Foot-worn return rail is interrupted at the split. No road lane marks/painted arrows.
   const actual=WORLD.approach.path;const loc=(x:number)=>{let k=0;while(k+1<actual.length-1&&actual[k+1][0]<x)k++;let a=actual[k],d=actual[k+1];return a[1]+(d[1]-a[1])*(x-a[0])/(d[0]-a[0]);};
   for(let xx=-8.63;xx<7.52;){let l=.40+r()*1.5,gap=.05+r()*.15;for(let side of [-1,1]){if(side===-1&&xx>-3.6&&xx<-.9)continue;let z0=loc(xx)+side*(.78+.05*Math.sin(xx*.77));let p:Vec[]=[];for(let j=0;j<5;j++){let x=xx+l*j/4,z=z0+loc(x)-loc(xx)+(.020*Math.sin(x*4.4));if(sdf(floor,x,z)<-.31)p.push([x,.018,z]);}
     if(p.length>1){ribbon(b,p,side>0?.045:.032,side>0?'#303f50':'#59646b');if(side===1&&r()>.24)ribbon(b,p.map(([x,y,z])=>[x,y+.0008,z+.026]),.019,'#a3a093');}}
    xx+=l+gap;}
-  // Shallow slate inset joints, a readable worn coherent surface even without actor motion.
   for(let k=0;k<22;k++){let u=-8.1+k*.66+(r()-.5)*.19,v=loc(u),v0=v+(.15+r()*.77)*(k%3?1:-1);let p:Vec[]=[[u-.29,.017,v0-.16],[u+.01,.017,v0-.105],[u+.16,.017,v0+.008],[u+.33,.017,v0+.027]];p=p.filter(p=>sdf(floor,p[0],p[2])<-.47);if(p.length>1)ribbon(b,p,.016,'#3f4e5d');}
   return;
  }
- // A retired diagonal slipway cuts across natural salt shale. Split surfaces follow the physical boundary.
  const u=(a:number)=>.27*a-.73, dist=([x,z]:Pt)=>z-u(x),lo=-1.77,hi=1.59;
  let north=clipped(inner,t=>lo-dist(t)),south=clipped(inner,t=>dist(t)-hi),core=clipped(clipped(inner,t=>dist(t)-lo),t=>hi-dist(t));
  if(north.length>3)b.cap(north,.011,'#68736f');if(south.length>3)b.cap(south,.011,'#606972');if(core.length>3)b.cap(core,.012,'#39495f');
- // Gently variegated slate bed spread in broad, interlocking leaves, not floating identical rectangles.
  for(let flank of [-1,1]){for(let j=0;j<27;j++){let x=-8.2+r()*16.4,z=u(x)+flank*(1.68+r()*3.56);if(sdf(floor,x,z)>-1.25)continue;let pal=flank<0?['#737d77','#63716e','#6c7771','#7a8078']:['#66737a','#647079','#707a7d','#5c6871'];tile(b,x,.014,z,1.0+r()*1.95,.1+r()*.34,.26+(r()-.5)*.44,pal[j%4],r);}}
- // Every cap is genuinely flat, cut to the batten and backed by a soft dark joint. Uneven seams,
- // herringbone scars and turned-up insert corners reveal why this place exists rather than tracing the outer bowl.
  let at=-9.2,k=0;while(at<9.2){let end=at+1.14+r()*1.18;for(let row=0;row<3;row++){
   let p=clipped(core,([x])=>x-at-.010);p=clipped(p,([x])=>end-x-.008);let zl=lo+(hi-lo)*row/3,zh=lo+(hi-lo)*(row+1)/3;p=clipped(p,t=>dist(t)-zl-.010);p=clipped(p,t=>zh-dist(t)-.008);
   if(p.length<3)continue;let cols=['#45576e','#42546d','#495b70','#46586e','#43556c','#465970'];b.cap(p,.015,cols[(k+2*row+Math.floor(r()*3))%cols.length]);
   if(r()>.18){let x=at+.04,za=u(x)+zl+.03,zb=u(x)+zh-.04;let v:Vec[]=[[x,.017,za],[x+.015,.017,za+(zb-za)*.43],[x+.029,.017,zb]];if(v.every(v=>sdf(floor,v[0],v[2])<-.60))ribbon(b,v,.017,'#68717b');}
  }at=end;k++;}
  for(let side of [lo,hi]){let xx=-8.6;while(xx<8.1){let l=.36+r()*1.30,p:Vec[]=[];for(let j=0;j<=5;j++){let x=xx+l*j/5,z=u(x)+side+.025*Math.sin(1.43*x)+.009*Math.sin(x*7);if(sdf(floor,x,z)<-.66)p.push([x,.020,z]);}if(p.length>1){ribbon(b,p,.104,side===hi?'#535d65':'#6e7575');ribbon(b,p.map(([x,y,z])=>[x,y+.001,z-.023]),side===hi?.029:.043,side===hi?'#998d77':'#b2ae99');}xx+=l+(r()>.57?.16+r()*.23:.039);}}
- // Weathered recessed marine staples; their iron and sandblasted edges are not luminous hazards.
  for(let j=0;j<6;j++){let x=-6+j*2.21,z=u(x)+(j%2?lo+.23:hi-.24);if(sdf(floor,x,z)>-.8)continue;tile(b,x,.023,z,.23,.085,.22,'#787975',r);for(let a of [-1,1])b.cap(ellipse(x+a*.073,z+a*.015,.018,.018,5,8),.025,'#a29d88');}
 }
 function stepSlab(b:Paper,x:number,z:number,hw:number,hz:number,h:number,k:number){let shape:Pt[]=[[-1,-.73],[-.87,-1],[.78,-.97],[1,-.56],[.97,.62],[.73,1],[-.81,.94],[-1,.63]].map(([a,v]):Pt=>[x+a*hw,z+v*hz]);let a=shape.map(([xx,zz]):Vec=>[xx,-.002,zz]),d=shape.map(([xx,zz]):Vec=>[xx,h-.034,zz]),u=shape.map(([xx,zz]):Vec=>[x+(xx-x)*.958,h,z+(zz-z)*.93]);strips(b,a,d,['#657078','#758080','#68767a'],43+k);strips(b,d,u,['#a4aaa0','#b0b5a5']);b.surface([...u].reverse(),k?'#acb2a0':'#9ea598');let r=rand(153+k);for(let i=0;i<4;i++)tile(b,x+(r()-.5)*hw*1.45,h+.001,z+(r()-.5)*hz*1.25,.18+r()*.29,.021,0,'#8e9a92',r);}
