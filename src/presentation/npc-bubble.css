@@ -142,7 +142,7 @@
 /* Tail pointer matched to cream paper (#FFF8E7) + caramel border (#8C6D46). */
 .ri-npc-talk.ri-npc-cloud .ri-npc-tail,
 .pf-stage .ri-npc-talk.ri-npc-cloud .ri-npc-tail{
-  position:absolute;z-index:1;left:calc(var(--tip) - 12px);bottom:-12px;width:24px;height:14px;
+  position:absolute;z-index:1;left:calc(var(--tip) - 12px);bottom:-10px;width:24px;height:14px;
   transform:none;border:0;background:#8C6D46;clip-path:polygon(0 0,100% 0,58% 100%,42% 100%);
 }
 .ri-npc-talk.ri-npc-cloud .ri-npc-tail:after,
