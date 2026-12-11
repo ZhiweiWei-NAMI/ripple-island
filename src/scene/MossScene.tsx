@@ -76,7 +76,7 @@ export function CoastPrototype({runtime,theme}:{runtime:Runtime;theme?:IslandId}
  useFrame(()=>{if(mode!==runtime.state.mode)setMode(runtime.state.mode);if(tier!==runtime.quality)setTier(runtime.quality)},-7);
  useEffect(()=>()=>{geom.land.dispose();geom.greens.dispose();geom.warm.dispose();geom.wet.dispose()},[geom]);
  const ink=theme==='purple-bell'?amethystCourt:openDay;
- return <><color attach="background" args={[ink.sky]}/><fog attach="fog" args={[ink.mist,22,48]}/>
+ return <><color attach="background" args={[ink.sky]}/><fog attach="fog" args={[ink.mist,ink.fogNear,ink.fogFar]}/>
  <hemisphereLight args={[ink.fill,ink.bounce,ink.fillPower]}/><directionalLight position={[-6.5,11.3,4.9]} color={ink.sun} intensity={ink.keyPower} castShadow={tier==='high'} shadow-mapSize-width={1024} shadow-mapSize-height={1024} shadow-camera-left={-11} shadow-camera-right={11} shadow-camera-top={9} shadow-camera-bottom={-9} shadow-camera-near={.1} shadow-camera-far={36} shadow-bias={-.00065} shadow-normalBias={.004}/>
  {tier==='high'&&<directionalLight position={[6,5,-8]} color={ink.edge} intensity={.67}/>}<Land key={mode} model={geom} runtime={runtime} mode={mode} tier={tier}/></>;
 }
