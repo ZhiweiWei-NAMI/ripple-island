@@ -1,5 +1,6 @@
 import {EmberLesson} from "./EmberLesson";
-import {createEmberLessonGate} from "./ember-lesson-gate";
+import {GlideLesson} from "./GlideLesson";
+import {createSealLessonReader} from "./ember-lesson-gate";
 import {PackPickupMark,PickupReceipt} from "./PickupReceipt";
 import {createPickupInbox} from "./pickup-flow";
 import {StaminaDenial} from "./StaminaDenial";
@@ -86,8 +87,9 @@ import { PurpleHeavyLesson } from "./PurpleHeavyLesson";
 const selectShell = ({ panel, room, phase, input, loading, resumed, feedback, error }: HUD) =>
   ({ panel, room, phase, input, loading, resumed, feedback, error });
 const nothing = () => {};
-type Leaf = "ember" | "home" | "chart" | "gear" | "settings" | "quests" | "postcard";
+type Leaf = "glide" | "ember" | "home" | "chart" | "gear" | "settings" | "quests" | "postcard";
 const pausePages: Record<Leaf, string> = {
+  glide: "滑翔",
   ember: "余烬回响",
   home: "海岸手记",
   quests: "任务手记",
@@ -249,7 +251,7 @@ export function PaperPresentation({
   const packFromField=useRef(false);
   const packEntry=useRef<HTMLButtonElement>(null);
   const pickupInbox=useMemo(createPickupInbox,[s]);
-  const openEmberSlip=useMemo(()=>s?createEmberLessonGate(s):null,[s]);
+  const readSealLesson=useMemo(()=>s?createSealLessonReader(s):null,[s]);
   const start = () => {
     setPage("home");
     if (m) {
@@ -277,7 +279,7 @@ export function PaperPresentation({
     }
     if (v.panel === "pause") {
       if(page==="gear" && packFromField.current){packFromField.current=false;start();return;}
-      if(page==="postcard"||page==="ember"){start();return;}
+      if(page==="postcard"||page==="ember"||page==="glide"){start();return;}
       if (page !== "home") {
         setPage("home");
         feedback("");
@@ -311,16 +313,16 @@ export function PaperPresentation({
     // a new opening for a real walk-in or an explicit E/tap at the bottle.
     let seen=livePostcardOpening(state)?.id??0;
     return listenSimulationBatch(()=>{
-      if(hud.getState().panel==="playing"&&openEmberSlip?.()){
-        setPage("ember");m.pause();return;
-      }
+      if(hud.getState().panel!=="playing")return;
+      const lesson=readSealLesson?.();
+      if(lesson){setPage(lesson);m.pause();return;}
       const e=livePostcardOpening(state);
-      if(!e||e.id===seen||hud.getState().panel!=="playing")return;
+      if(!e||e.id===seen)return;
       seen=e.id;
       setPage("postcard");
       m.pause();
     });
-  },[m,playing,openEmberSlip]);
+  },[m,playing,readSealLesson]);
   useLayoutEffect(()=>{
     if(travelSurface==="chart"||travelSurface==="postcard"){
       if(dialog.current)dialog.current.scrollTop=0;
@@ -753,7 +755,7 @@ task={currentGoal&&<TaskCard goal={currentGoal} input={input} on={questView.ligh
           >
             {!illustratedOpening && !(v.panel==="pause"&&page==="ember") && <div className="pf-stamp">
               <span />
-              <Icon name="compass" />
+              <Icon name={v.panel==="pause"&&page==="glide"?"glide":"compass"} />
               <span />
             </div>}
             {illustratedOpening && (
@@ -846,7 +848,7 @@ task={currentGoal&&<TaskCard goal={currentGoal} input={input} on={questView.ligh
             )}
             {v.panel === "pause" && m && (
               <>
-                {page==="ember"&&j ? <EmberLesson input={input} attack={faces[0]} close={start}/> : <>
+                {page==="ember"&&j ? <EmberLesson input={input} attack={faces[0]} close={start}/> : page==="glide"&&j ? <GlideLesson input={input} journey={j} close={start}/> : <>
                 <div className="pf-eyebrow">
                   {title} / {room}
                 </div>
@@ -1005,7 +1007,7 @@ task={currentGoal&&<TaskCard goal={currentGoal} input={input} on={questView.ligh
                 </>}
                 {page === "gear" && j && s && m && <PackInventory state={s} j={j} input={input} tea={tea} playMenu={m.audio.playPackMenu} canDrink={supply} workbench={!packFromField.current} call={command} close={start} drink={()=>{if(!supply)return;start();m.keys.press("tea",input==="touch"?"touch":"keys");m.keys.release("tea");}}/>}
                 {page === "settings" && settings()}
-                {page !== "home" && page!=="ember" && page!=="postcard" && page!=="chart" && !(page==="gear" && packFromField.current) && !(page==="quests" && j && currentGoal) && (
+                {page !== "home" && page!=="glide" && page!=="ember" && page!=="postcard" && page!=="chart" && !(page==="gear" && packFromField.current) && !(page==="quests" && j && currentGoal) && (
                   <button className="pf-back" onClick={back}>
                     返回手记
                   </button>

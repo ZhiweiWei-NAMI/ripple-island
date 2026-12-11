@@ -50,13 +50,13 @@ export function learnedAction(
       // A route that crosses the three actual touch states must not tell an
       // airborne player to look for the on-land caption, or vice versa.
       return mode === "touch"
-        ? "在起飞处长按" +
+        ? "在峭壁起飞台长按" +
             actual +
-            "，船上长按「" +
+            "展伞起飞，船上长按「" +
             fieldFaceLabel("dodge", j.skills, "boat") +
-            "」；飞行中点「" +
+            "」也能起飞。飞行中点「" +
             fieldFaceLabel("dodge", j.skills, "glide") +
-            "」。"
-        : "在起飞处或船上长按 " + actual + " 展伞；飞行中短按收伞。";
+            "」收伞。"
+        : "在峭壁起飞台或船上，长按闪避键 " + actual + " 展伞起飞；飞行中短按收伞。";
   }
 }

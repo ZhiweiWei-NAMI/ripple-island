@@ -5,16 +5,22 @@ import {PICKUP_FLIGHT_MS, PICKUP_HOLD_MS} from "./pickup-flow.ts";
 // Let the actual full item receipt reach the backpack before unfolding the guide.
 // If the player sprints to the exit early, unfold while still safely in the cleared room.
 const readAfter=Math.ceil((PICKUP_HOLD_MS+PICKUP_FLIGHT_MS)*60/1000)+1;
-export function createEmberLessonGate(state:GameState){
+export function createSealLessonReader(state:GameState){
   let seen=readReceipt(state)?.id??0;
   return ()=>{
     const r=readReceipt(state), j=state.journey;
     if(!r||r.id<=seen||r.verb!=="取印"||!j||!state.playing||state.paused||
-       j.island!=="red-maple"||j.region!=="arena"||j.encounter!=="boss"||!state.defeated||!state.claimed||
-       j.keys[3]!=="red-maple"||!j.skills.includes("ember")||
-       !r.lines.some(l=>l.item.kind==="seal"&&l.item.island==="red-maple"&&l.quantity===1))return false;
-    if(state.tick-r.tick<readAfter && state.context?.id!=="return")return false;
+       j.region!=="arena"||j.encounter!=="boss"||!state.defeated||!state.claimed)return null;
+    const island=j.island, skill=island==="red-maple"?"ember":island==="wind-lantern"?"glide":null;
+    if(!skill||j.keys[skill==="ember"?3:4]!==island||!j.skills.includes(skill)||
+       !r.lines.some(l=>l.item.kind==="seal"&&l.item.island===island&&l.quantity===1))return null;
+    if(state.tick-r.tick<readAfter && state.context?.id!=="return")return null;
     seen=r.id;
-    return true;
+    return skill;
   };
+}
+// Retain the previous single-skill contract for the fourth-seal reader.
+export function createEmberLessonGate(state:GameState){
+  const read=createSealLessonReader(state);
+  return ()=>read()==="ember";
 }

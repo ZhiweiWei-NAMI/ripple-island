@@ -6,6 +6,7 @@ import type { Modality } from './pointers.ts';
 import { keycap, padcap, moveCaps, displayCode, PAPER_BINDINGS, type ActionName } from './bindings.ts';
 import { touchVerb } from './course.ts';
 import { fieldFaceLabel } from './learned-action.ts';
+export const WIND_GLIDE_GOAL='前往峭壁起飞台滑翔至中心灯塔';
 export type Side='main'|'field'|'secret'|'trade';
 /** There is no parcel before the first exchange or after 阿壳 receives the eyemask.
  * Read the same earned step as the pack; selecting a guide never awards an item. */
@@ -55,13 +56,15 @@ export function actionWord(a:ActionName,m:Modality,j:Journey,what='互动'){
 export function nextIsland(j:Journey):IslandId{return OUTER.find(i=>!j.keys.includes(i))||'lighthouse-center';}
 export function objective(s:GameState,m:Modality,notes:WalkNotes,side:Side='main'):Goal|null{
  const j=s.journey;if(!j)return null;const here=j.island,want=nextIsland(j),loc=ARCHIPELAGO[here],at=s.hero,c=s.context;
+ // Prior to the first lighthouse landing only. Side errands and subsequent visits keep their own goals.
+ const firstGlide=here==='wind-lantern'&&j.keys[4]===here&&j.skills.includes('glide')&&j.ending==='unlit'&&!j.visited.includes('lighthouse-center');
  const use=(verb:string)=>actionWord('interact',m,j,verb);const move=m==='touch'?'左手推摇杆':m==='pad'?'推左摇杆':`用 ${moveCaps().split(' / ')[0]} 或方向键移动`;
  const target=(id:string,title:string,instruction:string,p:WorldPoint,reach:number,region:Goal['region']=j.region,extra:Partial<Goal>={}):Goal=>({id,title,instruction,target:p,reach,region,island:here,...extra});
  const local=(siteId:string,title:string,far:string,optional=false):Goal=>{const v=loc.sites.find(n=>n.id===siteId)!;return target((optional?'side:':'')+here+':'+siteId,title,c?.id===v.id?`${use(c.label)}，${c.label}。`:far,v,v.reach,'land',{optional});};
  if(j.region==='arena'){
   const field=j.encounter==='field';if(field){if(s.defeated||(!s.boss?.hp&&!(s.adds||[]).some(f=>f.hp>0)))return target('field-return','从双灯出口回岛',c?.id==='return'?`${use(c.label)}回到原路。`:'去场地西面的双灯之间。',WORLD.arena.exit,.9,'arena',{optional:true});return {id:'field-fight',title:'苔林试手'===j.room?'可选：苔林试手':'可选：'+j.room,instruction:`${actionWord('attack',m,j)}挥击；西侧双灯可随时离场。`,optional:true,combat:true};}
   if(!j.keys.includes(here as OuterId)&&j.clears.includes(here as OuterId))return target('claim:'+here,'到石座拾取钥印',c?.id==='reward'?`${use(c.label)}，把钥印缝上伞。`:'首领已退场。走到东侧亮起的石座，靠近后拾取。',WORLD.arena.reward,1.05);
-  if(j.keys.includes(here as OuterId)&&s.defeated)return target('exit:'+here,'从西侧双灯回岛',c?.id==='return'?`${use(c.label)}回到岛上。`:'钥印已经收好；回到西侧双灯。',WORLD.arena.exit,.95);
+  if(j.keys.includes(here as OuterId)&&s.defeated)return target('exit:'+here,firstGlide?WIND_GLIDE_GOAL:'从西侧双灯回岛',c?.id==='return'?`${use(c.label)}回到岛上。`:firstGlide?'先从试场西侧双灯回岛，再沿跑道去起飞台。':'钥印已经收好；回到西侧双灯。',WORLD.arena.exit,.95);
   return {id:'boss-fight:'+here,title:'迎战'+(BOSS_NAMES[OUTER.indexOf(here as OuterId)]||'守卫'),instruction:`${actionWord('dodge',m,j)}避开地面预警，等它收招再${actionWord('attack',m,j)}。`,combat:true};
  }
  if(side==='trade'){
@@ -85,7 +88,7 @@ export function objective(s:GameState,m:Modality,notes:WalkNotes,side:Side='main
  }
  if(j.ending==='postcard'&&(side==='main'||j.region!=='land'||here==='lighthouse-center'||(side==='field'?j.flags.includes('field:'+here):j.flags.includes('chest:'+here))))return {id:'done',title:'灯塔已亮，明信片已寄出',instruction:'主线完成。可以返航、换物，或选择尚未探访的支线。'};
  if(j.region==='sea'){
-  if(j.gliding){const land=c?.id==='land-glide';return {id:'glide:'+want,title:land?'找到落岸位置':'滑翔前往'+NAMES[want],instruction:land?`${use(c!.label)}收伞落岸。`:'循气流回体力。看海图找下一座岛；海上收伞会回到船上。'};}
+  if(j.gliding){const land=c?.id==='land-glide'&&(!firstGlide||c.detail===NAMES[want]);return {id:'glide:'+want,title:land?'找到落岸位置':'滑翔前往'+NAMES[want],instruction:land?`${use(c!.label)}收伞落岸。`:firstGlide?'穿过海上气流环回体力，飞到中心灯塔上空再收伞落岸。':'循气流回体力。看海图找下一座岛；海上收伞会回到船上。'};}
   const id='dock-in:'+want,near=c?.id===id;return target('sail:'+want,'靠泊'+NAMES[want],near?`${use(c!.label)}，从这里下船。`:m==='touch'?'上下推摇杆给帆，左右推掌舵；驶到双浮标之间松舵。':m==='pad'?'左摇杆前后给帆、左右掌舵；到双浮标之间松舵。':`${displayCode(PAPER_BINDINGS.up[0])} / ${displayCode(PAPER_BINDINGS.down[0])} 给帆，${displayCode(PAPER_BINDINGS.left[0])} / ${displayCode(PAPER_BINDINGS.right[0])} 掌舵；驶到双浮标之间松舵。`,ARCHIPELAGO[want].dock.water,.65,'sea',{island:want});
  }
  if(side!=='main'&&here!=='lighthouse-center'){
@@ -100,6 +103,11 @@ export function objective(s:GameState,m:Modality,notes:WalkNotes,side:Side='main
    const phrase=here==='morning-moss'?`面向瀑帘纸结，${actionWord('attack',m,j)}普通挥击。每第三击带出回风斩。`:here==='moon-shell'?`等潮位标尺下降，再${use('查看转动潮闸')}扳下贝闸。`:here==='red-maple'?`面对灯盆，${actionWord('attack',m,j)}挥击。集齐三片枫叶可点燃纸藤。`:here==='wind-lantern'?`带着五色伞，到风标旁${use('校正风灯')}拨正灯芯。`:c?.id===p.id?`${use(c.label)}，听这一声。`:'走到对应钟前，再敲响它。';
    return target('side:puzzle:'+here+(seq?':'+seq:''),seq?'选做：第'+seq+'声 · '+p.label:'选做：'+p.label,phrase,p,p.reach,'land',{optional:true});
   }
+ }
+ if(firstGlide&&side==='main'){
+  const pad=siteOf('wind-lantern','updraft')!;
+  const hold=m==='touch'?'长按「'+fieldFaceLabel('dodge',j.skills)+'」':'长按 '+(m==='pad'?padcap('dodge'):keycap('dodge'));
+  return target('wind-lantern:updraft',WIND_GLIDE_GOAL,c?.id===pad.id?hold+' 展伞起飞，朝中心灯塔飞。':'沿跑道走到峭壁起飞台，再'+hold+' 展伞。',pad,pad.reach,'land');
  }
  if(here!==want){return local('dock', '回码头，去'+NAMES[want], '回到泊船木栈，上船再向下一座岛出发。');}
  if(here==='lighthouse-center'){
