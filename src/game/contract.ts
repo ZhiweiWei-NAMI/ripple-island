@@ -41,6 +41,8 @@ export type Outcome =
   | "land"
   | "dodge"
   | "dodge-denied"
+  | "guard-denied"
+  | "guard-spent"
   | "enter"
   | "retreat"
   | "clear"

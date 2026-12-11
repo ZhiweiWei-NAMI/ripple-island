@@ -28,6 +28,7 @@ export interface PresentationMachine {
     dismissTrailNotice?(): void;
     cancelContactIntents?(): void;
     cancelAttackContactIntent?(): void;
+    cancelGuardContactIntent?(): void;
     muted: boolean;
     quality: "high" | "low";
     tea: number;

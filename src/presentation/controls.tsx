@@ -11,7 +11,7 @@ import {
   shortcut,
   type FaceName,
 } from "./bindings";
-import { PointerSlots, type Modality, type InputPort } from "./pointers";
+import { PointerSlots, pointerLeftButtonBounds, type Modality, type InputPort } from "./pointers";
 import { thumbOrigin, thumbTravel, type Origin } from "./thumb";
 import { TouchCrest } from "./TouchCrest";
 import { EquipmentIcon } from "./equipment";
@@ -113,6 +113,27 @@ export function ActionFace({
         pressed.current.add(e.pointerId);
         e.currentTarget.dataset.pressed = "1";
         e.currentTarget.setPointerCapture(e.pointerId);
+      }}
+      onPointerMove={(e) => {
+        if (
+          face.id === "guard" &&
+          pressed.current.has(e.pointerId) &&
+          pointerLeftButtonBounds(e, e.currentTarget.getBoundingClientRect())
+        ) {
+          try {
+            if (e.currentTarget.hasPointerCapture?.(e.pointerId))
+              e.currentTarget.releasePointerCapture(e.pointerId);
+          } catch {}
+          finish(e, true);
+        }
+      }}
+      onPointerLeave={(e) => {
+        if (
+          face.id === "guard" &&
+          pressed.current.has(e.pointerId) &&
+          !e.currentTarget.hasPointerCapture?.(e.pointerId)
+        )
+          finish(e, true);
       }}
       onPointerUp={(e) => finish(e)}
       onPointerCancel={(e) => finish(e, true)}

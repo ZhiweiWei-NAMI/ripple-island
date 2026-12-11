@@ -36,12 +36,13 @@ export class Controls {
         e.ctrlKey ||
         e.metaKey ||
         e.defaultPrevented ||
-        e.target instanceof HTMLInputElement ||
-        e.target instanceof HTMLTextAreaElement
+        (typeof HTMLInputElement !== "undefined" && e.target instanceof HTMLInputElement) ||
+        (typeof HTMLTextAreaElement !== "undefined" && e.target instanceof HTMLTextAreaElement)
       )
         return;
       if (
         (e.code === "Space" || e.code === "Enter") &&
+        typeof HTMLButtonElement !== "undefined" &&
         e.target instanceof HTMLButtonElement
       )
         return;
@@ -69,9 +70,16 @@ export class Controls {
     };
     const up = (e: KeyboardEvent) => this.keys.delete(e.code);
     const lost = () => this.clear();
+    const vis = () => {
+      if (typeof document !== "undefined" && document.hidden) this.clear();
+    };
     window.addEventListener("keydown", down);
     window.addEventListener("keyup", up);
     window.addEventListener("blur", lost);
+    if (typeof document !== "undefined" && typeof document.addEventListener === "function") {
+      document.addEventListener("visibilitychange", vis);
+      this.off.push(() => document.removeEventListener("visibilitychange", vis));
+    }
     this.off.push(
       () => window.removeEventListener("keydown", down),
       () => window.removeEventListener("keyup", up),
@@ -107,6 +115,12 @@ export class Controls {
   abandonPointerAttack(): boolean {
     if (!this.touchHeld.delete("attack") || this.isHeld("attack")) return false;
     this.edges.delete("attack");
+    return true;
+  }
+  /** A cancelled guard contact clears touch hold and unconsumed guard edge unless hardware guard stays held. */
+  abandonPointerGuard(): boolean {
+    if (!this.touchHeld.delete("guard") || this.isHeld("guard")) return false;
+    this.edges.delete("guard");
     return true;
   }
   stick(x: number, z: number) {
@@ -148,6 +162,18 @@ export class Controls {
   /** Catch a short hardware edge without producing or draining a game frame. */
   pollPad(){if(this.active())this.capturePad(this.connectedPad());}
   frame(): Frame {
+    if (!this.active()) {
+      this.clear();
+      return {
+        x: 0,
+        z: 0,
+        run: false,
+        heldAttack: false,
+        heldDodge: false,
+        heldGuard: false,
+        edges: new Set(),
+      };
+    }
     const k = this.keys,
       j = this.joy;
     let x = j.x + Number(heldBind(k, "right")) - Number(heldBind(k, "left")),

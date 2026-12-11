@@ -7,6 +7,20 @@ type DenialFeed = Pick<GameState, "epoch" | "tick" | "playing" | "paused"> & {
 };
 export const DENIAL_DISPLAY_TICKS = 10;
 
+export function isStaminaDenialKind(kind: Feedback["kind"]): boolean {
+  return (
+    kind === "dodge-denied" ||
+    kind === "guard-denied" ||
+    kind === "guard-spent"
+  );
+}
+
+export function staminaDenialText(kind: Feedback["kind"]): string {
+  if (kind === "guard-spent") return "体力耗尽，潮盾已收起";
+  if (kind === "guard-denied") return "体力不足，无法举盾";
+  return "体力不足，本次未闪避";
+}
+
 /** Consume only new, live, authoritative refusals. Bare low SP or an input tag
  * can neither start the mark nor keep it alive. One scan when a batch has news. */
 export function createStaminaDenialWindow(s: DenialFeed) {
@@ -27,7 +41,7 @@ export function createStaminaDenialWindow(s: DenialFeed) {
     if (next !== tail) {
       for (let i = events.length - 1; i >= 0 && events[i].id > tail; --i) {
         const e = events[i];
-        if (e.kind === "dodge-denied" && e.source === "hero" && e.target === null && within(e)) {
+        if (isStaminaDenialKind(e.kind) && e.source === "hero" && e.target === null && within(e)) {
           visible = e; break;
         }
       }

@@ -4,16 +4,45 @@ export interface InputPort {
   press(action: ActionName, kind?: "keys" | "touch"): unknown;
   release(action: ActionName): unknown;
   abandonPointerAttack?(): boolean;
+  abandonPointerGuard?(): boolean;
   stick(x: number, z: number): unknown;
   clear(): unknown;
   isHeld?(action: ActionName): boolean;
   modality?: Modality;
 }
-type Port = Pick<InputPort, "press" | "release" | "abandonPointerAttack" | "stick">;
+type Port = Pick<
+  InputPort,
+  "press" | "release" | "abandonPointerAttack" | "abandonPointerGuard" | "stick"
+>;
+export const GUARD_BUTTON_SLOP_PX = 14;
+export function pointerLeftButtonBounds(
+  point: { clientX: number; clientY: number },
+  rect: {
+    left: number;
+    right: number;
+    top: number;
+    bottom: number;
+    width: number;
+    height: number;
+  },
+  slopPx = GUARD_BUTTON_SLOP_PX,
+): boolean {
+  if (rect.width <= 0 || rect.height <= 0) return false;
+  return (
+    point.clientX < rect.left - slopPx ||
+    point.clientX > rect.right + slopPx ||
+    point.clientY < rect.top - slopPx ||
+    point.clientY > rect.bottom + slopPx
+  );
+}
 /** A finger belongs to its origin until release or cancel. Rotating or leaving game clears all owners. */
 export class PointerSlots {
   private slots = new Map<number, ActionName | "stick">();
-  constructor(private readonly port: Port, private readonly onAttackCancelled?: () => void) {}
+  constructor(
+    private readonly port: Port,
+    private readonly onAttackCancelled?: () => void,
+    private readonly onGuardCancelled?: () => void,
+  ) {}
   startStick(id: number) {
     if (this.slots.has(id) || [...this.slots.values()].includes("stick"))
       return false;
@@ -43,6 +72,8 @@ export class PointerSlots {
     else if (![...this.slots.values()].includes(s)) {
       if (cancelled && s === "attack" && this.port.abandonPointerAttack) {
         if (this.port.abandonPointerAttack()) this.onAttackCancelled?.();
+      } else if (cancelled && s === "guard" && this.port.abandonPointerGuard) {
+        if (this.port.abandonPointerGuard()) this.onGuardCancelled?.();
       } else this.port.release(s);
     }
     return true;
