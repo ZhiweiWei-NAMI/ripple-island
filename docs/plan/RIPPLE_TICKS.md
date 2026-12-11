@@ -1,6 +1,6 @@
 # 涟漪群岛：296 项协作验收清单
 
-**170 / 296 已验收 · 2026-12-11（北京时间）**  
+**171 / 296 已验收 · 2026-12-11（北京时间）**  
 [原计划 v3（未改一字）](RIPPLE_MASTERPLAN_V3.md) · [当前开发分支](https://github.com/ZhiweiWei-NAMI/ripple-island/tree/work/masterplan-m1)
 
 - 外部协作者从本页**底部向上**挑选未打勾、无认领的独立项。先查开放/草稿 PR 是否已有人认领；开独立分支 `work/tick-<小写编号>`，将 PR 目标设为 `work/masterplan-m1`，标题写清编号。PR 暂未达到评审标准可建草稿，评审前转 Ready。不要直接改 main、此清单或原文。
@@ -208,7 +208,7 @@
 - [ ] [`T-CHK-013`](RIPPLE_MASTERPLAN_V3.md#L423) 蓄力预警底圈进度 90% 时转为深红并伴外圈脉冲急闪
 - [ ] [`T-CHK-014`](RIPPLE_MASTERPLAN_V3.md#L424) 蓄力预警底圈出招瞬间消散干脆，不残留半透明鬼影
 - [ ] [`T-CHK-015`](RIPPLE_MASTERPLAN_V3.md#L425) 蓄力预警底圈装饰花纹严格收束在真实伤圈内，无越界误导
-- [ ] [`T-CHK-016`](RIPPLE_MASTERPLAN_V3.md#L426) 潮盾开启瞬间护盾棱镜边缘清晰反光，暗光地牢内同样醒目
+- [x] [`T-CHK-016`](RIPPLE_MASTERPLAN_V3.md#L426) 潮盾开启瞬间护盾棱镜边缘清晰反光，暗光地牢内同样醒目
 - [ ] [`T-CHK-017`](RIPPLE_MASTERPLAN_V3.md#L427) 潮盾完美弹反成功瞬间触发金色浪花爆散与 `reflect` 脆响
 - [x] [`T-CHK-018`](RIPPLE_MASTERPLAN_V3.md#L428) 破壳重击蓄力满 23 帧时发出明确“蓄满闪光 + 提示音”
 - [x] [`T-CHK-019`](RIPPLE_MASTERPLAN_V3.md#L429) 破壳重击砸地波纹清晰贴地，与真实破甲范围严丝合缝
