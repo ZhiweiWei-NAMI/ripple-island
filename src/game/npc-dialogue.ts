@@ -16,7 +16,8 @@ export const TALKERS = {
 export const KEEPER_MAX_DISTANCE=3.2;
 // 120ms minimum protection. A fixed 60Hz step cannot open the gate between samples.
 export const KEEPER_RECOVERY_TICKS=Math.ceil(.120*60);
-const TYPE_STEP=2; // Chinese grapheme approximately every 33ms, based on the gameplay clock.
+export const KEEPER_TYPE_STEP=2; // 2 ticks at 60Hz (~33.3ms/glyph, within 28-35ms/glyph).
+export const KEEPER_TYPE_MS_PER_GLYPH=(KEEPER_TYPE_STEP/60)*1000;
 
 export const DIALOGUE_STATES = ['first-meet','missing-item','trade-complete','after-trade'] as const;
 export type DialogueState = (typeof DIALOGUE_STATES)[number];
@@ -354,7 +355,20 @@ export function cancelKeeperReading(s:GameState):boolean {
  closeKeeperSpeech(s);return true;
 }
 export function keeperGlyphCount(l:KeeperSpeech,tick:number){
- const n=l.pages[l.page].glyphs.length;return l.revealed?n:Math.min(n,1+Math.max(0,Math.floor((tick-l.pageAt)/TYPE_STEP)));
+ const n=l.pages[l.page].glyphs.length;
+ return l.revealed?n:Math.min(n,1+Math.max(0,Math.floor((tick-l.pageAt)/KEEPER_TYPE_STEP)));
+}
+/** Two-stage bubble click/tap contract:
+ * - While typing: reveal full current page without turning/closing; ignore if the final glyph
+ *   landed between pointerdown and pointerup so a reveal gesture can never skip a page.
+ * - Once complete: advance to the next page. Only the labeled button may close the final page. */
+export function resolveBubbleTapAction(l:KeeperSpeech,tick:number,startedWhileTyping:boolean,region:'paper'|'turn'):'reveal'|'page'|'close'|'ignore'{
+ const len=l.pages[l.page].glyphs.length;
+ if(startedWhileTyping){
+  return keeperGlyphCount(l,tick+1)>=len?'ignore':'reveal';
+ }
+ if(keeperGlyphCount(l,tick)<len)return 'reveal';
+ return l.page+1<l.pages.length?'page':region==='turn'?'close':'ignore';
 }
 /** A tap on the actual paging button can finish reading even if a nearby rest site now
  * has ordinary E focus. It still passes the same one-shot, fixed-tick interaction entry. */

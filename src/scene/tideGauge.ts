@@ -1,4 +1,17 @@
 import {Paper,beam,box,type Vec}from'./paperGeometry';
+/** Visual level only. The tide gate/wade still switch at their original
+ * 118/220 physics thresholds. Ease the surface at both crossings, including
+ * wrap; original valve drain damps both the basin and its actual float. */
+export function moonTideVisualBlend(tick:number){
+ const phase=((tick%220)+220)%220+.5;
+ const fall=phase>198?phase-220:phase;
+ const t=fall<22?(fall+22)/44:(phase-96)/44;
+ const x=Math.max(0,Math.min(1,t)),ease=x*x*(3-2*x);
+ return fall<22?1-ease:ease;
+}
+export const moonTideWetFraction=(tick:number,drain:number)=>moonTideVisualBlend(tick)*(1-drain);
+export const moonTideFloatY=(wet:number)=>.156+.384*wet;
+export const moonTideWaterLift=(wet:number)=>.075*wet;
 /** Tide staff fixed to the valve's pool, not to the player/HUD. Each group consumes one draw. */
 export function tideGauge(){const stave=new Paper(),float=new Paper(),x=.72,z=.63;
  for(const [y,h,c]of [[0,.075,'#7a7665'],[.075,.64,'#786e58'],[.715,.075,'#96896a']]as const)box(stave,x,y,z,y===0?.16:.082,h,y===0?.13:.083,c,c);

@@ -1,7 +1,5 @@
-import {moonLeaf} from '../game/moon-sluice';
-import {moonTideSample} from '../game/moon-tide';
-import {readSubtickAlpha} from '../game/scheduler';
-import {useEffect,useMemo,useRef}from'react';import{useFrame}from'@react-three/fiber';import *as T from'three';import type{Runtime}from'../game/contract';import{MOON_TIDE_GATE,groundHeight}from'../islands/world';import{Paper,box,beam,type Vec}from'./paperGeometry';
+import {moonLeaf,moonSluiceProgress} from '../game/moon-sluice';
+import {useEffect,useMemo,useRef}from'react';import{useFrame}from'@react-three/fiber';import *as T from'three';import type{Runtime}from'../game/contract';import{MOON_TIDE_GATE,groundHeight}from'../islands/world';import{Paper,box,beam,arc,type Vec}from'./paperGeometry';
 /** A small hinged skirting that is a barrier while upright and a real bridge when the low-tide catch is set. Permanent catch, never strands the walker when the next tide rolls in. */
 export function MoonTideBridge({runtime,material}:{runtime:Runtime,material:T.Material}){const leaf=useRef<T.Group>(null),wetMesh=useRef<T.Mesh>(null),s=MOON_TIDE_GATE;
  const g=useMemo(()=>{let dock=new Paper(),fold=new Paper(),pool=new Paper(),r=MOON_TIDE_GATE.halfWidth;
@@ -14,6 +12,6 @@ export function MoonTideBridge({runtime,material}:{runtime:Runtime,material:T.Ma
  for(let x of [-.59,.59])box(fold,x,.10,.074,.079,.93,.025,'#76674e','#a18d70');
  // Pale shell-shaped tide seal readable upright, becomes a brass inlay on the opened crossing.
  let base:Vec=[0,.43,-.03];for(let i=0;i<7;i++){let a=.14+i*(Math.PI-.28)/7,b=.14+(i+1)*(Math.PI-.28)/7;fold.tri(base,[Math.cos(a)*.235,.43+Math.sin(a)*.234,-.030],[Math.cos(b)*.235,.43+Math.sin(b)*.234,-.030],i%2?'#b7bda2':'#ded3a8');}
- return{fixed:dock.geom(),fold:fold.geom(),pool:pool.geom()};},[]);useEffect(()=>()=>{g.fixed.dispose();g.fold.dispose();g.pool.dispose()},[g]);useFrame(()=>{const alpha=readSubtickAlpha(runtime.state),sample=moonTideSample(runtime.state,alpha);if(leaf.current)leaf.current.rotation.x=moonLeaf(sample.sluiceProgress);if(wetMesh.current){wetMesh.current.visible=!sample.drained;wetMesh.current.position.y=sample.throatMeshY;}},-3);
- let x=s.center.x,z=s.center.z,y=groundHeight('moon-shell',s.center),yaw=Math.atan2(s.forward.x,s.forward.z),init=moonTideSample(runtime.state,readSubtickAlpha(runtime.state));return <group name="moon-echo-physical-tide-gate" position={[x,y,z]} rotation={[0,yaw,0]}><mesh geometry={g.fixed} material={material} receiveShadow/><mesh ref={wetMesh} visible={!init.drained} position={[0,init.throatMeshY,0]} geometry={g.pool} material={material}/><group ref={leaf} position={[0,.042,0]} rotation={[moonLeaf(init.sluiceProgress),0,0]}><mesh name="sluice-leaf-or-footbridge" geometry={g.fold} material={material} receiveShadow/></group></group>;
+ return{fixed:dock.geom(),fold:fold.geom(),pool:pool.geom()};},[]);useEffect(()=>()=>{g.fixed.dispose();g.fold.dispose();g.pool.dispose()},[g]);useFrame(()=>{const p=moonSluiceProgress(runtime.state);if(leaf.current)leaf.current.rotation.x=moonLeaf(p);if(wetMesh.current){wetMesh.current.visible=p<1;wetMesh.current.position.y=-.03*p;}},-3);
+ let x=s.center.x,z=s.center.z,y=groundHeight('moon-shell',s.center),yaw=Math.atan2(s.forward.x,s.forward.z);return <group name="moon-echo-physical-tide-gate" position={[x,y,z]} rotation={[0,yaw,0]}><mesh geometry={g.fixed} material={material} receiveShadow/><mesh ref={wetMesh} geometry={g.pool} material={material}/><group ref={leaf} position={[0,.042,0]} rotation={[moonLeaf(moonSluiceProgress(runtime.state)),0,0]}><mesh name="sluice-leaf-or-footbridge" geometry={g.fold} material={material} receiveShadow/></group></group>;
 }
