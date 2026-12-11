@@ -39,7 +39,7 @@ void main(){
    c=mix(warningPigment(uCharge.w),vec3(1.,.530,.189),leading*.92);
    c=mix(c,vec3(.231,.064,.044),max(outerInk,end*.72));
    c=mix(c,vec3(.88,.355,.085),innerInk);
-   c=mix(c,mix(vec3(.99,.445,.120),vec3(1.,.93,.78),.72*uCharge.z),outerLip);
+   c=mix(c,mix(warningStroke(uCharge.w),vec3(1.,.93,.78),.72*uCharge.z),outerLip);
    alpha=max(max(comb*uCharge.y,leading*(.24+.48*uCharge.y)),max(.73*outerInk,max(.93*outerLip,max(.58*innerInk,.64*end))))*tube*sector;
  }else{
    // The clock's arrival stitch is deliberately sparse and amber; it is
