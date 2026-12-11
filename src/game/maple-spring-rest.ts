@@ -2,6 +2,7 @@ import { WORLD, type GameState, type V2 } from './contract.ts';
 import {
   MAPLE_SPRING_POOL,
   MAPLE_SPRING_REST,
+  mapleSpringPoolContains,
 } from '../islands/world-data/maple-spring-rest.ts';
 import { siteOf, walkable } from '../islands/world.ts';
 
@@ -38,11 +39,21 @@ export function activeMapleRest(s: GameState) {
     : undefined;
 }
 
+/** Settle only after the actual post-KCC grounded seat pose, not when E starts it. */
+export function mapleRestReadyToCommit(s: GameState) {
+  const r = activeMapleRest(s), h = s.hero;
+  if (!r || r.seatedTick !== undefined || !h.grounded || h.hp <= 0 ||
+      h.phaseT < 28 || h.phaseT >= h.phaseDuration - MAPLE_SPRING_REST.standTicks ||
+      h.speed >= .12 || Math.hypot(h.x - MAPLE_SPRING_REST.seatAnchor.x, h.z - MAPLE_SPRING_REST.seatAnchor.z) >= .026)
+    return undefined;
+  return r;
+}
+
 /**
  * Combat aggro lock check: prevents sitting/healing when in arena, active encounter,
  * hostile boss/add presence, active telegraph/projectile threat, or damage/combat state.
  */
-export function isMapleCombatLocked(s: GameState): boolean {
+function isMapleCombatLocked(s: GameState): boolean {
   const j = s.journey;
   const h = s.hero;
   if (s.mode !== 'approach') return true;
@@ -70,16 +81,18 @@ export function canEnterMapleSpringRest(s: GameState): boolean {
   if (d > restSite.reach) {
     return false;
   }
+  // Local admission only. Never pull someone who is already in the visible
+  // basin into the seat. This dry approach margin exceeds the actual water collider.
+  if (mapleSpringPoolContains(h, WORLD.metrics.heroRadius - .005)) return false;
   return walkable('red-maple', h, 0.28, j.flags);
 }
 
 /**
  * Computes a pool-safe intermediate step target from `hero` to `goal` (`seatAnchor` or `standAnchor`)
- * so approaching from extreme water-edge azimuths arcs cleanly outside the spring basin collider
- * without ever rubbing or wedging against the water cylinder.
+ * so the controlled rest trajectory stays outside the paper basin without changing free travel.
  */
 export function mapleSpringStepTarget(hero: V2, goal: V2): V2 {
-  const safeR = MAPLE_SPRING_POOL.r + WORLD.metrics.heroRadius + 0.08;
+  const safeR = MAPLE_SPRING_POOL.waterRadius + WORLD.metrics.heroRadius + 0.08;
   if (pointToSegmentDist(MAPLE_SPRING_POOL, hero, goal) >= safeR - 0.015) {
     return goal;
   }

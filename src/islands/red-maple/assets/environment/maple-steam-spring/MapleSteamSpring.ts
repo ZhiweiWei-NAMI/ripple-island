@@ -991,7 +991,9 @@ export function createMapleSteamSpring(): MapleSteamSpringAsset {
   let restingTarget = 0;
   let restBlend = 0;
   let reducedMotion = false;
-  let lastElapsed = 0;
+  let lastElapsed: number | undefined;
+  let springElapsed = 0;
+  let wispPhase = 0;
   let disposed = false;
 
   const sliceAlphas = new Float32Array(MAPLE_STEAM_SLICE_CAPACITY);
@@ -1032,8 +1034,7 @@ export function createMapleSteamSpring(): MapleSteamSpringAsset {
     }
   };
 
-  const syncSteam = (dt: number, elapsed: number) => {
-    const stepDt = dt > 0 && Number.isFinite(dt) ? (dt < 0.1 ? dt : 0.1) : 1 / 60;
+  const syncSteam = (stepDt: number, elapsed: number) => {
     const rate = restingTarget > restBlend ? 3.2 : 2.2;
     restBlend += (restingTarget - restBlend) * (1 - Math.exp(-stepDt * rate));
     if (Math.abs(restingTarget - restBlend) < 1e-4) restBlend = restingTarget;
@@ -1075,6 +1076,8 @@ export function createMapleSteamSpring(): MapleSteamSpringAsset {
 
     const activeCount = reducedMotion ? 4 : MAPLE_STEAM_SLICE_CAPACITY;
     const cycleRate = reducedMotion ? 0.13 : 0.24 + 0.08 * restBlend;
+    // Changing the rate changes the next increment, not all the elapsed time.
+    wispPhase = (wispPhase + stepDt * cycleRate) % 1;
     let maxSliceOpacity = 0;
 
     for (let k = 0; k < MAPLE_STEAM_SLICE_CAPACITY; k++) {
@@ -1083,8 +1086,7 @@ export function createMapleSteamSpring(): MapleSteamSpringAsset {
         wispStyle[k * 4] = 0;
         continue;
       }
-      let u = (elapsed * cycleRate + seedPhase[k]) % 1;
-      if (u < 0) u += 1;
+      const u = (wispPhase + seedPhase[k]) % 1;
       const s = Math.sin(Math.PI * u);
       const env = s * Math.sqrt(s);
       const peak =
@@ -1131,7 +1133,7 @@ export function createMapleSteamSpring(): MapleSteamSpringAsset {
     currentState = state;
     const b = Math.max(0, Math.min(1, blend));
     partedBlend = state === 'wind-parted' ? b : 1 - b;
-    syncSteam(0, lastElapsed);
+    syncSteam(0, springElapsed);
   };
 
   const setResting = (resting: boolean): void => {
@@ -1143,14 +1145,19 @@ export function createMapleSteamSpring(): MapleSteamSpringAsset {
     if (disposed) return;
     if (reducedMotion === reduced) return;
     reducedMotion = reduced;
-    syncSteam(0, lastElapsed);
+    syncSteam(0, springElapsed);
   };
 
   const getSteamDiagnostics = (): MapleSteamDiagnostics => diagnostics;
 
-  const update = (dt: number, elapsed: number): void => {
-    if (disposed) return;
-    lastElapsed = elapsed;
+  const update = (_renderDt: number, simulationElapsed: number): void => {
+    if (disposed || !Number.isFinite(simulationElapsed) || simulationElapsed === lastElapsed)
+      return;
+    const step = lastElapsed === undefined ? 0 : Math.min(.10, Math.max(0, simulationElapsed - lastElapsed));
+    lastElapsed = simulationElapsed;
+    // Paused renders never advance steam or mark its GPU buffers dirty. After a
+    // view excursion or a cold clock reset, resume locally without a catch-up jump.
+    const elapsed = springElapsed += step;
 
     // Dynamic Origami Waterfall Stream Ripple with zero-allocation in-place normals
     const sAttr = streamGeo.attributes.position as THREE.BufferAttribute;
@@ -1176,7 +1183,7 @@ export function createMapleSteamSpring(): MapleSteamSpringAsset {
     leavesMesh.position.y = Math.sin(elapsed * 2.2) * 0.006 * leafMotion;
     leavesMesh.rotation.y = Math.sin(elapsed * 0.75) * 0.04 * leafMotion;
 
-    syncSteam(dt, elapsed);
+    syncSteam(step, elapsed);
   };
 
   setState('steaming', 1);

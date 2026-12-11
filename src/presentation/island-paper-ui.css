@@ -28,15 +28,15 @@
    little dock tags, not one long account toolbar. */
 .pf-stage .pf-overlay :is(.pf-vitals,.pf-tools,.pf-walk,.pf-mini) {
   color: var(--is-ink);
-  background: var(--is-paper);
-  border-color: var(--is-seam);
+  background: var(--paper-cream);
+  border-color: var(--paper-border-caramel);
   border-radius: 14px 17px 13px 15px / 13px 15px 14px 12px;
-  box-shadow: 0 2px 0 #415f554f, 0 2px 4px #29453825;
+  box-shadow: 0 2px 0 rgba(92, 68, 42, 0.28), 0 2px 4px #29453825;
 }
 .pf-stage .pf-overlay .pf-vitals {
-  background: #fff9e8;
-  border-color: #b4b395;
-  box-shadow: inset 0 -2px 0 #e5d7ad, 0 3px 0 #48645457;
+  background: var(--paper-cream);
+  border-color: var(--paper-border-caramel);
+  box-shadow: inset 0 -2px 0 #e5d7ad, var(--paper-board-shadow-sm);
 }
 .pf-stage .pf-place > svg {
   color: #4b745f;
@@ -225,11 +225,11 @@
    manually placed controls exactly as authored and tested. */
 .pf-stage .pf-overlay .q-task {
   color: var(--is-ink);
-  background: var(--is-paper-top);
-  border-color: #bfc4a8;
+  background: var(--paper-cream-top);
+  border-color: var(--paper-border-caramel);
   border-left-color: #86ac88;
   border-radius: 12px 15px 13px 10px;
-  box-shadow: 0 3px 0 #49665363, inset 0 -2px 0 #e9dfbd;
+  box-shadow: var(--paper-board-shadow-sm), inset 0 -2px 0 #e9dfbd;
 }
 .pf-stage .q-task-line { color: #4c6b59; }
 .pf-stage .q-task strong { color: #2f5347; font-weight: 770; }
@@ -246,10 +246,10 @@
 .pf-stage:is([data-panel="pause"],[data-panel="diary"]) > .pf-veil { background: #40564437; }
 .pf-stage:is([data-panel="pause"],[data-panel="diary"]) .pf-sheet {
   color: var(--is-ink);
-  background: var(--is-paper);
-  border: 1px solid #b8b198;
+  background: var(--paper-cream);
+  border: 1px solid var(--paper-border-caramel);
   border-radius: 21px 25px 19px 23px;
-  box-shadow: inset 0 3px 0 #fffbe9, inset 0 -3px 0 #e9dab1, 0 4px 0 #5e6d5680, 0 9px 20px #23382c32;
+  box-shadow: inset 0 3px 0 #fffbe9, inset 0 -3px 0 #e9dab1, var(--paper-board-shadow), 0 9px 20px #23382c32;
 }
 .pf-stage:is([data-panel="pause"],[data-panel="diary"]) .pf-sheet h2 {
   color: #35564b;
@@ -320,8 +320,8 @@
 }
 .pf-stage .pack-sheet :is(.pack-detail,.gear-work-card) {
   color: #365b4e;
-  background: #fffdf0;
-  border-color: #bdc3a7;
+  background: var(--paper-cream);
+  border-color: var(--paper-border-caramel);
   border-radius: 15px 17px 12px 14px;
   box-shadow: inset 0 -2px 0 #e9dfbf;
 }

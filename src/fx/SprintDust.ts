@@ -2,7 +2,6 @@ import * as T from "three";
 import type { GameState, V2 } from "../game/contract.ts";
 import { floorLegal, isSugar, surfaceHeight } from "../game/physics.ts";
 import { hasGroundSprint } from "../game/sprint-observation.ts";
-import { mapleSpringWetApron } from "../islands/world-data/maple-spring-rest.ts";
 import { ARCHIPELAGO, groundHeight, siteOf, surfaceAt, walkable } from "../islands/world.ts";
 
 type Vec3 = V2 & { readonly y: number };
@@ -30,7 +29,6 @@ export function dustGround(s: GameState, p: V2): number | null {
     const q = siteOf(j.island, "puzzle");
     if (q && nearWet(p, q.x + .29, q.z + .35, 1.23, .93)) return null;
   } else if (j.island === "red-maple") {
-    if (mapleSpringWetApron(p)) return null;
     const q = ARCHIPELAGO[j.island].landmarks.find(l => l.id === "mist")?.at;
     if (q && nearWet(p, q.x, q.z, 1.09, .72)) return null;
   }

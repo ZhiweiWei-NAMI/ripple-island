@@ -5,7 +5,7 @@ import * as T from 'three';
 import {CampaignGame} from '../src/game/campaign.ts';
 import {readyPhysics} from '../src/game/physics.ts';
 import {RED_VINE_GATE as gate,groundHeight,walkable} from '../src/islands/world.ts';
-import {MAPLE_OPEN} from '../src/game/maple-fuse.ts';
+import {MAPLE_OPEN,MAPLE_VINE_ASH_TICKS as ASH} from '../src/game/maple-fuse.ts';
 import {newMapleFuseView,updateMapleFuseView,MAPLE_SHOT_END} from '../src/scene/mapleFuseCamera.ts';
 import {mapleBurnPaper,mapleFusePoint} from '../src/scene/mapleFusePaper.ts';
 import type {Cmd} from '../src/game/simulation.ts';
@@ -33,9 +33,9 @@ for(const [w,h] of [[1280,720],[844,390],[568,320],[390,844]]){
   const camera=new T.OrthographicCamera(),a=w/h,baseWidth=Math.max(a<.83?7.3:12.1,a*6.35),mid=new T.Vector3();
   const clip=(xy:readonly number[],n=4)=>assert.ok(xy[0]>n&&xy[0]<w-n&&xy[1]>n&&xy[1]<h-n,`clipped ${xy}`);
   const bounds=(p:V3)=>coordinates(camera,p,w,h);const old=(p:V3)=>coordinates(native,p,w,h);
-  const anchor={x:0,y:0,z:0};let still='',focalCount=0,visibleTips=0;
+  const anchor={x:0,y:0,z:0};let still='',focalCount=0,visibleTips=0,previousWeight=1,previousCamera:T.Vector3|null=null;
   try{
-   for(let t=1;t<=154;t++){
+   for(let t=1;t<=67+Math.max(MAPLE_SHOT_END,ASH+36)+6;t++){
     const d=JSON.stringify(j),h0=s.hero;t===1?mid.set(h0.x+(a<.83?.5:1.35),.46,h0.z-.2):mid.lerp(new T.Vector3(h0.x+(a<.83?.5:1.35),.46,h0.z-.2),1-Math.exp(-5.7/60));
     tap(g,t);const version=JSON.stringify(j);let q=updateMapleFuseView(rt,s,a,calm);assert.equal(JSON.stringify(j),version);
     if(t===67)assert.notEqual(d,version);
@@ -60,7 +60,7 @@ for(const [w,h] of [[1280,720],[844,390],[568,320],[390,844]]){
       assert.equal(q.stage,'still');assert.equal(q.weight,1);const v=JSON.stringify([q.focus,q.width,q.backY]);
       if(!still){still=v;focalCount++;}else assert.equal(still,v,'no reduced-motion panning, easing, or zoom');
     }
-    if(age>=37&&age<MAPLE_SHOT_END){
+    if(age>=37&&age<=ASH){
       const [x0,y0]=bounds(lintel(-1.05,1.11)),[x1,y1]=bounds(lintel(1.05,0));
       for(const p of [[x0,y0],[x1,y1]])clip(p,14);
       assert.ok(x1-x0>(calm?44:95),`solid geometry width ${x1-x0}`);
@@ -68,7 +68,18 @@ for(const [w,h] of [[1280,720],[844,390],[568,320],[390,844]]){
       if(!calm){assert.equal(q.stage,'vine');assert.equal(q.weight,1);}
     }
     if(age===59||age===60){assert.equal(walkable('red-maple',gate.inside,.32,j.flags),age===60);}
-    if(age>=MAPLE_SHOT_END){assert.equal(q.weight,0);assert.equal(q.backY,8.2);const p=s.hero;assert.deepEqual(bounds(p),old(p));}
+    if(!calm&&age>=ASH&&age<MAPLE_SHOT_END){
+      assert.ok(q.weight>0&&q.weight<=previousWeight);
+      if(age>ASH)assert.equal(q.stage,'return');
+      if(previousCamera)assert.ok(previousCamera.distanceTo(camera.position)<.78,'no last-frame teleport');
+      previousWeight=q.weight;previousCamera=camera.position.clone();
+    }
+    const returned=age>=MAPLE_SHOT_END||(calm&&age>ASH);
+    if(returned){
+      assert.equal(q.weight,0);assert.equal(q.backY,8.2);
+      const p=s.hero;assert.deepEqual(bounds(p),old(p));
+      if(previousCamera){assert.ok(previousCamera.distanceTo(camera.position)<.12,'smooth exact handback');previousCamera=null;}
+    }
    }
    assert.equal(visibleTips,39);assert.equal(focalCount,calm?1:0);
   }finally{g.dispose();f.dispose();mat.dispose();}
@@ -109,5 +120,42 @@ test('accepted roll regains normal view at once; exact same physical move and fi
      assert.deepEqual(g.diary(),blind.diary());assert.deepEqual(g.state.hero,blind.state.hero);
      assert.equal(g.journey.flags.includes(MAPLE_OPEN),t>=127);
    }
+ }finally{g.dispose();blind.dispose();}
+});
+
+
+for(const cancelAt of [158,169,177])test('accepted late roll owns the view immediately at world tick '+cancelAt,()=>{
+  const g=start(),blind=start(),q=newMapleFuseView(),s=g.state;
+  try{
+    for(let t=1;t<cancelAt;t++){tap(g,t);tap(blind,t);updateMapleFuseView(q,s,1.8,false);}
+    assert.ok(q.weight>0,'actual post-latch hold or easing return still active');
+    const cmd=input({x:1,edges:new Set<Cmd>(['dodge'])});
+    g.step(cmd);blind.step(cmd);assert.equal(s.hero.phase,'dodge');assert.equal(updateMapleFuseView(q,s,1.8,false).weight,0);
+    for(let i=0;i<38;i++){
+      g.step(input());blind.step(input());
+      assert.equal(updateMapleFuseView(q,s,1.8,false).weight,0);
+      assert.deepEqual(g.diary(),blind.diary());assert.deepEqual(g.state.hero,blind.state.hero);
+    }
+  }finally{g.dispose();blind.dispose();}
+});
+
+test('actual post-latch movement or the existing hurt gate releases the ending, without touching simulation',()=>{
+ const g=start(),blind=start(),s=g.state,q=newMapleFuseView(),hurtView=newMapleFuseView();
+ try{
+  for(let t=1;t<=158;t++){tap(g,t);tap(blind,t);updateMapleFuseView(q,s,1.8,false);updateMapleFuseView(hurtView,s,1.8,false);}
+  assert.equal(q.weight,1);assert.equal(hurtView.weight,1);
+  // View-only branch test from a genuine live ignition: no attacks are fabricated
+  // in the drained brazier lane and the game's original state stays unchanged.
+  assert.equal(updateMapleFuseView(hurtView,{...s,hero:{...s.hero,phase:'hurt'}},1.8,false).weight,0);
+  assert.notEqual(s.hero.phase,'hurt');
+  let canceled=false;
+  for(let i=0;i<25;i++){
+   const move=input({x:1});g.step(move);blind.step(move);
+   const shouldYield=(s.hero.phase==='walk'&&s.hero.speed>.32)||Math.hypot(s.hero.x-q.heroX,s.hero.z-q.heroZ)>.32;
+   const now=updateMapleFuseView(q,s,1.8,false);
+   if(shouldYield||canceled){assert.equal(now.weight,0);canceled=true;}
+   assert.deepEqual(g.state.hero,blind.state.hero);assert.deepEqual(g.diary(),blind.diary());
+  }
+  assert.ok(canceled);assert.ok(g.journey.flags.includes(MAPLE_OPEN));
  }finally{g.dispose();blind.dispose();}
 });

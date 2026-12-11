@@ -30,7 +30,9 @@ export function MapleSteamSpringView({ runtime }: { runtime: Runtime }) {
     asset.root.visible = visible;
     if (!visible) return;
     asset.setReducedMotion(mediaRef.current?.matches ?? false);
-    asset.setResting(Boolean(activeMapleRest(s)));
+    const seated = activeMapleRest(s)?.seatedTick !== undefined &&
+      s.hero.phaseT < s.hero.phaseDuration - MAPLE_SPRING_REST.standTicks;
+    asset.setResting(seated);
     asset.update(dt, s.elapsed);
   });
 

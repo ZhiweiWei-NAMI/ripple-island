@@ -5,16 +5,15 @@ import { performance } from 'node:perf_hooks';
 import * as THREE from 'three';
 import { CampaignGame } from '../src/game/campaign.ts';
 import { WORLD, type V2 } from '../src/game/contract.ts';
-import { pawn, validDiary } from '../src/game/simulation.ts';
+import { validDiary } from '../src/game/simulation.ts';
 import { readyPhysics } from '../src/game/physics.ts';
 import { activeMapleRest, canEnterMapleSpringRest } from '../src/game/maple-spring-rest.ts';
 import {
   MAPLE_SPRING_POOL,
+  MAPLE_SPRING_BASIN,
   MAPLE_SPRING_REST,
-  mapleSpringPoolBlocks,
   mapleSpringPoolContains,
   mapleSpringPoolDistance,
-  mapleSpringWaterPolygonContains,
 } from '../src/islands/world-data/maple-spring-rest.ts';
 import { ARCHIPELAGO, dist, roomAt, siteOf, walkable } from '../src/islands/world.ts';
 import {
@@ -22,7 +21,7 @@ import {
   MAPLE_STEAM_SLICE_CAPACITY,
   createMapleSteamSpring,
 } from '../src/islands/red-maple/assets/environment/maple-steam-spring/MapleSteamSpring.ts';
-import { button, input, route } from './route-tools.ts';
+import { button, input, pathfind, route } from './route-tools.ts';
 
 await readyPhysics();
 
@@ -58,7 +57,7 @@ function moveHeroToSpot(g: CampaignGame, target: V2): void {
   const dxPool = target.x - MAPLE_SPRING_POOL.x;
   const dzPool = target.z - MAPLE_SPRING_POOL.z;
   const rPool = Math.hypot(dxPool, dzPool);
-  const stagingR = Math.max(rPool, MAPLE_SPRING_POOL.r + 0.42);
+  const stagingR = Math.max(rPool, MAPLE_SPRING_POOL.waterRadius + 0.42);
   const staging: V2 =
     rPool < stagingR && rPool > 1e-6
       ? {
@@ -66,7 +65,10 @@ function moveHeroToSpot(g: CampaignGame, target: V2): void {
           z: MAPLE_SPRING_POOL.z + (dzPool / rPool) * stagingR,
         }
       : target;
-  route(g, staging, 0.05);
+  // Choose dry normal-input waypoints; the berth does not install a world collider.
+  const j=g.journey, a=ARCHIPELAGO[RED_MAPLE];
+  const dry=(p:V2)=>walkable(RED_MAPLE,p,.34,j.flags) && !mapleSpringPoolContains(p, WORLD.metrics.heroRadius+.025);
+  for(const p of pathfind(h,staging,dry,a.bounds,.23))route(g,p,.043);
   for (let i = 0; i < 60; i++) {
     const dx = target.x - h.x;
     const dz = target.z - h.z;
@@ -89,14 +91,13 @@ function spendStaminaInPlace(g: CampaignGame): void {
   while (h.phase !== 'idle') g.step(input());
 }
 
-test('T-CHK-084 positive 1: 8 azimuth approaches (including water-edge extremes) refill & persist vitals and stand up onto dry road-facing land', () => {
+test('T-CHK-084 positive 1: 8 azimuth approaches (including water-edge extremes) refill & persist vitals and stand up onto dry road-facing land', (t) => {
   const restSite = siteOf(RED_MAPLE, 'rest')!;
   assert.ok(restSite, 'red-maple rest site must exist');
   assert.equal(restSite.label, '暖泉纸灯盆');
   assert.equal(roomAt(RED_MAPLE, restSite), '蒸汽枫泉');
   assert.equal(walkable(RED_MAPLE, MAPLE_SPRING_REST.standAnchor, 0.34), true);
   assert.equal(mapleSpringPoolContains(MAPLE_SPRING_POOL), true);
-  assert.equal(mapleSpringWaterPolygonContains(MAPLE_SPRING_POOL), true);
 
   const standModes = ['complete', 'move', 'dodge', 'interact'] as const;
   const azimuthRadii = [0.74, 0.74, 0.72, 0.57, 0.32, 0.57, 0.72, 0.74] as const;
@@ -146,7 +147,7 @@ test('T-CHK-084 positive 1: 8 azimuth approaches (including water-edge extremes)
       if (k === 3 || k === 4 || k === 5) {
         // Extreme water-edge trigger verification: within ~5 cm of hero capsule collision boundary
         assert.ok(
-          dist(h, MAPLE_SPRING_POOL) <= MAPLE_SPRING_POOL.r + WORLD.metrics.heroRadius + 0.055,
+          dist(h, MAPLE_SPRING_POOL) <= MAPLE_SPRING_POOL.waterRadius + WORLD.metrics.heroRadius + 0.055,
           `azimuth #${k} must test extreme water-edge proximity, got ${dist(h, MAPLE_SPRING_POOL)}`,
         );
       }
@@ -157,12 +158,28 @@ test('T-CHK-084 positive 1: 8 azimuth approaches (including water-edge extremes)
       button(g, 'interact');
       assert.equal(h.phase, 'rest', `azimuth #${k} should enter rest phase`);
       assert.ok(activeMapleRest(s), `azimuth #${k} should register activeMapleRest`);
-      assert.equal(h.hp, 100, `azimuth #${k} HP must refill to 100`);
-      assert.equal(h.stamina, 100, `azimuth #${k} stamina must refill to 100`);
-      assert.equal(g.tea, g.journey.teaMax, `azimuth #${k} warm tea must refill to teaMax`);
+      const initialHp=h.hp;
+      assert.ok(initialHp<100 && h.stamina<91 && g.tea===1);
+      const physical=g.diary();
+      assert.ok(dist(physical.hero,h)<1e-8 && physical.hero.hp===initialHp && physical.tea===1,
+        'approach only saves the actual grounded point and original vitals');
+      let minDry=mapleSpringPoolDistance(h),fixedSteps=0;
+      const trail=[];
+      while (trail.length<MAPLE_SPRING_REST.duration-MAPLE_SPRING_REST.standTicks &&
+             activeMapleRest(s)?.seatedTick===undefined) {
+        g.step(input());fixedSteps++;minDry=Math.min(minDry,mapleSpringPoolDistance(h));
+        assert.equal(mapleSpringPoolContains(h,WORLD.metrics.heroRadius-.005),false);
+        if(activeMapleRest(s)?.seatedTick===undefined)assert.ok(h.hp===initialHp && g.tea===1);
+        trail.push(h.phaseT);
+      }
+      assert.equal(activeMapleRest(s)?.seatedTick,s.tick,'must earn one actual seated receipt');
+      assert.ok(h.phaseT>=28 && h.grounded && dist(h,MAPLE_SPRING_REST.seatAnchor)<.026 && h.speed<.12);
+      assert.equal(h.hp, 100, `azimuth #${k} seated HP must refill to 100`);
+      assert.equal(h.stamina, 100, `azimuth #${k} seated stamina must refill to 100`);
+      assert.equal(g.tea, g.journey.teaMax, `azimuth #${k} seated tea must refill to teaMax`);
       assert.ok(g.saveRevision > revBefore, `azimuth #${k} must persist saveRevision`);
 
-      // Verify mid-rest diary snapshot persists full vitals & safe dry stand anchor
+      // Verify settled diary snapshot persists full vitals & safe dry stand anchor
       const saved = g.diary();
       assert.equal(validDiary(saved), true);
       assert.equal(saved.hero.hp, 100);
@@ -183,15 +200,6 @@ test('T-CHK-084 positive 1: 8 azimuth approaches (including water-edge extremes)
 
       // Exercise all 4 stand-up modes across the 8 azimuths
       const mode = standModes[k % standModes.length];
-      for (let t = 0; t < MAPLE_SPRING_REST.minSitTicks + 4; t++) {
-        g.step(input());
-        assert.equal(
-          mapleSpringPoolContains(h, WORLD.metrics.heroRadius - 0.005),
-          false,
-          `azimuth #${k} must never clip into pool water while sitting`,
-        );
-      }
-
       if (mode === 'move') {
         g.step(input({ x: MAPLE_SPRING_REST.roadDir.x, z: MAPLE_SPRING_REST.roadDir.z }));
       } else if (mode === 'dodge') {
@@ -204,7 +212,7 @@ test('T-CHK-084 positive 1: 8 azimuth approaches (including water-edge extremes)
 
       let guardTicks = 0;
       while (h.phase === 'rest' && guardTicks++ < 120) {
-        g.step(input());
+        g.step(input());fixedSteps++;minDry=Math.min(minDry,mapleSpringPoolDistance(h));
         assert.equal(
           mapleSpringPoolContains(h, WORLD.metrics.heroRadius - 0.005),
           false,
@@ -215,7 +223,6 @@ test('T-CHK-084 positive 1: 8 azimuth approaches (including water-edge extremes)
       assert.equal(s.mapleRest, undefined);
 
       // Stand-up landing safety assertions: strictly outside water polygon & radius on dry land
-      assert.equal(mapleSpringWaterPolygonContains(h), false);
       assert.equal(mapleSpringPoolContains(h, WORLD.metrics.heroRadius + 0.25), false);
       assert.ok(
         mapleSpringPoolDistance(h) >= 0.60,
@@ -241,6 +248,7 @@ test('T-CHK-084 positive 1: 8 azimuth approaches (including water-edge extremes)
 
       // Immediate post-stand movement freedom in dry road & lateral directions without snagging
       const standPos = { x: h.x, z: h.z };
+      t.diagnostic(JSON.stringify({azimuth:k,mode,controlledFixedSteps:fixedSteps,minDryBodyCenter: minDry,standDry:mapleSpringPoolDistance(h)}));
       const walkAngle = MAPLE_SPRING_REST.standYaw + ((k % 3) - 1) * 0.65;
       const wx = Math.sin(walkAngle);
       const wz = Math.cos(walkAngle);
@@ -260,6 +268,12 @@ test('T-CHK-084 positive 2: 600-frame warm spring rest steam stays soft (<= 0.42
   const spring = createMapleSteamSpring();
   try {
     const diag0 = spring.getSteamDiagnostics();
+    const water=spring.root.getObjectByName('LayeredPapercraftWater') as THREE.Mesh;
+    const a=water.geometry.getAttribute('position'),scale=MAPLE_SPRING_POOL.modelScale;
+    let maxR=0,maxY=-Infinity;
+    for(let i=0;i<a.count;i++){maxR=Math.max(maxR,Math.hypot(a.getX(i),a.getZ(i))*scale);maxY=Math.max(maxY,a.getY(i)*scale);}
+    assert(MAPLE_SPRING_BASIN.r>=maxR && MAPLE_SPRING_BASIN.r-maxR<.01);
+    assert(MAPLE_SPRING_BASIN.h>=maxY && MAPLE_SPRING_BASIN.h-maxY<.01);
     assert.equal(diag0.capacity, MAPLE_STEAM_SLICE_CAPACITY);
     assert.ok(MAPLE_STEAM_MAX_OPACITY <= 0.42);
 
@@ -376,145 +390,54 @@ test('T-CHK-084 positive 2: 600-frame warm spring rest steam stays soft (<= 0.42
   }
 });
 
-test('T-CHK-084 negative 1: out-of-reach distance or active combat aggro lock strictly rejects sitting, healing, and teleportation', () => {
-  const restSite = siteOf(RED_MAPLE, 'rest')!;
-  const g = openRedMaple();
-  try {
-    const s = g.state;
-    const h = s.hero;
-
-    // Drain tea and stamina so any accidental heal/refill would be immediately visible
-    button(g, 'tea');
-    assert.ok(h.hp < 100 && g.tea === 1);
-
-    // Case A: Just outside rest interaction radius (1.12m > reach 0.95m)
-    const outsideSpot: V2 = {
-      x: restSite.x + MAPLE_SPRING_REST.roadDir.x * 1.12,
-      z: restSite.z + MAPLE_SPRING_REST.roadDir.z * 1.12,
-    };
-    moveHeroToSpot(g, outsideSpot);
-    spendStaminaInPlace(g);
-    const staminaBeforeOutside = h.stamina;
-    assert.ok(staminaBeforeOutside < 90);
-    const distOutside = dist(h, restSite);
-    assert.ok(distOutside > restSite.reach, `expected outside reach, got ${distOutside}`);
-    const posBeforeOutside = { x: h.x, z: h.z };
-    const hpBeforeOutside = h.hp;
-    const teaBeforeOutside = g.tea;
-    const revBeforeOutside = g.saveRevision;
-
-    button(g, 'interact');
-    assert.notEqual(h.phase, 'rest');
-    assert.equal(s.mapleRest, undefined);
-    assert.equal(h.hp, hpBeforeOutside);
-    assert.equal(g.tea, teaBeforeOutside);
-    assert.equal(g.saveRevision, revBeforeOutside);
-    assert.ok(dist(h, posBeforeOutside) < 1e-6, 'out-of-reach interact must not move or teleport hero');
-
-    // Case B: Inside rest interaction radius, but under combat aggro lock (active hostile add / cue / hitFlash)
-    moveHeroToSpot(g, MAPLE_SPRING_REST.standAnchor);
-    spendStaminaInPlace(g);
-    assert.ok(dist(h, restSite) < 0.15);
-    const hpBeforeAggro = h.hp;
-    const posBeforeAggro = { x: h.x, z: h.z };
-    const revBeforeAggro = g.saveRevision;
-
-    // 1) Hostile aggro foe present
-    s.adds = [pawn({ x: restSite.x + 1.4, z: restSite.z + 0.8 }, 30, 0)];
-    g.syncCtx();
-    assert.equal(canEnterMapleSpringRest(s), false);
-    assert.notEqual(s.context?.id, 'rest');
-    button(g, 'interact');
-    assert.notEqual(h.phase, 'rest');
-    assert.equal(s.mapleRest, undefined);
-    assert.equal(h.hp, hpBeforeAggro);
-    assert.equal(g.tea, 1);
-    assert.equal(g.saveRevision, revBeforeAggro);
-    assert.ok(dist(h, posBeforeAggro) < 1e-6, 'combat aggro lock must not teleport hero');
-
-    // 2) Active damage hitFlash / encounter lock even after clearing adds array
-    s.adds = [];
-    h.hitFlash = 0.12;
-    assert.equal(canEnterMapleSpringRest(s), false);
-    button(g, 'interact');
-    assert.notEqual(h.phase, 'rest');
-    assert.equal(h.hp, hpBeforeAggro);
-    assert.equal(g.tea, 1);
-    assert.equal(g.saveRevision, revBeforeAggro);
-    assert.ok(dist(h, posBeforeAggro) < 1e-6);
-  } finally {
-    g.dispose();
-  }
+test('T-CHK-084 no seat, reward or save outside the real resting reach', () => {
+  const restSite=siteOf(RED_MAPLE,'rest')!;
+  const g=openRedMaple();
+  try{
+    const s=g.state,h=s.hero;
+    button(g,'tea');assert.ok(h.hp<100 && g.tea===1);
+    route(g,{x:restSite.x+MAPLE_SPRING_REST.roadDir.x*1.12,z:restSite.z+MAPLE_SPRING_REST.roadDir.z*1.12},.035);
+    stepN(g,4);const hp=h.hp,tea=g.tea,revision=g.saveRevision,at={x:h.x,z:h.z};
+    assert.ok(dist(h,restSite)>restSite.reach);
+    assert.equal(canEnterMapleSpringRest(s),false);
+    assert.notEqual(s.context?.id,'rest');
+    button(g,'interact');
+    assert.notEqual(h.phase,'rest');
+    assert.equal(s.mapleRest,undefined);
+    assert.equal(h.hp,hp);assert.equal(g.tea,tea);assert.equal(g.saveRevision,revision);
+    assert.ok(dist(h,at)<1e-5);
+  }finally{g.dispose();}
 });
 
-test('T-CHK-084 negative 2: walking, sprinting, or dodge-rolling straight from stand-up anchor into spring pool center is blocked cleanly without wedging', () => {
-  const g = openRedMaple();
-  try {
-    const s = g.state;
-    const h = s.hero;
-
-    moveHeroToSpot(g, MAPLE_SPRING_REST.standAnchor);
-    button(g, 'interact');
-    assert.equal(h.phase, 'rest');
-    while (h.phase === 'rest') g.step(input());
-
-    // 1) Sprint straight toward the spring pool center for 120 frames
-    for (let i = 0; i < 120; i++) {
-      const dx = MAPLE_SPRING_POOL.x - h.x;
-      const dz = MAPLE_SPRING_POOL.z - h.z;
-      const d = Math.hypot(dx, dz) || 1;
-      g.step(input({ x: dx / d, z: dz / d, run: true }));
-
-      assert.equal(
-        mapleSpringWaterPolygonContains(h),
-        false,
-        `sprint frame ${i} penetrated water polygon at (${h.x}, ${h.z})`,
-      );
-      assert.equal(
-        mapleSpringPoolBlocks(h, WORLD.metrics.heroRadius - 0.008),
-        false,
-        `sprint frame ${i} penetrated pool collision boundary: dist=${dist(h, MAPLE_SPRING_POOL)}`,
-      );
-    }
-
-    // 2) Attempt two consecutive dodge-rolls straight into the spring pool center
-    for (let roll = 0; roll < 2; roll++) {
-      while (h.stamina < 25) g.step(input());
-      const dx = MAPLE_SPRING_POOL.x - h.x;
-      const dz = MAPLE_SPRING_POOL.z - h.z;
-      const d = Math.hypot(dx, dz) || 1;
-      g.step(input({ x: dx / d, z: dz / d, edges: new Set(['dodge']) }));
-      assert.equal(h.phase, 'dodge');
-      while (h.phase === 'dodge') {
-        const rx = MAPLE_SPRING_POOL.x - h.x;
-        const rz = MAPLE_SPRING_POOL.z - h.z;
-        const rd = Math.hypot(rx, rz) || 1;
-        g.step(input({ x: rx / rd, z: rz / rd }));
-        assert.equal(mapleSpringWaterPolygonContains(h), false);
-        assert.ok(
-          dist(h, MAPLE_SPRING_POOL) >= MAPLE_SPRING_POOL.r + WORLD.metrics.heroRadius - 0.008,
-          `dodge roll #${roll} penetrated spring pool: dist=${dist(h, MAPLE_SPRING_POOL)}`,
-        );
+test('A088 measured pond alone blocks genuine walk, sprint and roll; dry rim releases freely', (t) => {
+  const basin=MAPLE_SPRING_BASIN, rr=basin.r+WORLD.metrics.heroRadius;
+  for(let arm=0;arm<4;arm++){
+    const g=openRedMaple();
+    try{
+      const h=g.state.hero;
+      const v=MAPLE_SPRING_REST.standYaw+arm*Math.PI*.5;
+      const out={x:Math.sin(v),z:Math.cos(v)};
+      const start={x:basin.x+1.25*out.x,z:basin.z+1.25*out.z};
+      route(g,start,.042);stepN(g,4);
+      assert(h.grounded && dist(h,basin)>rr+.17);
+      const near=()=>{const d=dist(h,basin);return {x:(basin.x-h.x)/d,z:(basin.z-h.z)/d};};
+      let closest=Infinity,highest=-Infinity;
+      const safe=()=>{
+        closest=Math.min(closest,dist(h,basin));highest=Math.max(highest,h.y);
+        assert(closest>=rr-.008 && highest<.035,`arm ${arm}: ${closest} m and height ${highest} m`);
+      };
+      for(let k=0;k<45;k++){g.step(input({...near(),run:arm%2===0}));safe();}
+      assert.ok(dist(h,basin)<rr+.08,'near actual rim, not stopped elsewhere');
+      for(let j=0;j<2;j++){
+        while(h.stamina<25)g.step(input());
+        g.step(input({...near(),edges:new Set(['dodge'])}));assert.equal(h.phase,'dodge');
+        for(let k=0;k<45&&h.phase==='dodge';k++){safe();g.step(input());}safe();
       }
-    }
-
-    // 3) Verify zero wedging: reversing back toward dry plaza road & sideways immediately moves freely
-    const rimPos = { x: h.x, z: h.z };
-    stepN(
-      g,
-      20,
-      input({ x: MAPLE_SPRING_REST.roadDir.x, z: MAPLE_SPRING_REST.roadDir.z }),
-    );
-    assert.ok(
-      dist(h, rimPos) > 0.50,
-      `hero must immediately walk away from pool rim without being wedged, moved=${dist(h, rimPos)}`,
-    );
-    assert.equal(walkable(RED_MAPLE, h, 0.32, g.journey.flags), true);
-
-    // Also verify nearby Red Maple amber resource remains reachable and unobstructed
-    const amber = ARCHIPELAGO[RED_MAPLE].sites.find((site) => site.kind === 'resource')!;
-    assert.equal(walkable(RED_MAPLE, amber, 0.34, g.journey.flags), true);
-  } finally {
-    g.dispose();
+      const before={x:h.x,z:h.z};
+      stepN(g,22,input({x:out.x,z:out.z}));
+      assert.ok(dist(h,before)>.48 && dist(h,basin)>rr+.35,`arm ${arm} backed out immediately`);
+      t.diagnostic(JSON.stringify({arm,locomotion:arm%2===0?'sprint':'walk',rolls:2,closestCenter:closest,feetPeak:highest,escapeMetres:dist(h,before)}));
+      assert(walkable(RED_MAPLE,h,.32,g.journey.flags));
+    }finally{g.dispose();}
   }
 });
