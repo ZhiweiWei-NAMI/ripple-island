@@ -1,0 +1,48 @@
+{
+  "schema": "ripple.asset-manifest.v1",
+  "id": "shore-ambience",
+  "assetCode": "A128",
+  "audioCode": "A10",
+  "displayName": "海风／潮汐环境循环",
+  "category": "audio",
+  "subCategory": "ambience",
+  "owner": "gemini-task-64",
+  "license": "Apache-2.0 (100% original procedural synthesis + FFmpeg libmp3lame inline MP3; zero external audio or WAV)",
+  "sourceUrl": "https://github.com/ZhiweiWei-NAMI/ripple-island/tree/main/src/content/shared/audio/shore-ambience",
+  "designReferences": [
+    "docs/asset-assignments-65-zh.md#task-64-A128",
+    "docs/webgl-asset-production-zh.md",
+    "src/fx/audio.ts",
+    "src/fx/music-inline.ts"
+  ],
+  "verificationStatus": "strict-decoder-sample-and-spectrum-audited-inventory-only",
+  "triangles": 0,
+  "bones": 0,
+  "materials": 0,
+  "audioFormat": "audio/mpeg (inline base64 MP3 + editable TS PCM synth)",
+  "sampleRate": 16000,
+  "channels": 2,
+  "bitrate": "24k",
+  "durationSec": 9.6,
+  "loop": true,
+  "rawMp3Bytes": 29276,
+  "decodedPeak": 0.2595,
+  "decodedRms": 0.0408,
+  "sprites": [
+    "shore_loop"
+  ],
+  "runtimeBytes": 42295,
+  "totalDirectoryBytes": 47513,
+  "strictRepairVerification": {
+    "frames": 153600,
+    "rawBytes": 29276,
+    "sha256": "a6e92b8201143ed45cebc9d58374bc7f1bc86d23bdc0a5a3b96d3569ecdde97b",
+    "peak": 0.259531,
+    "rms": 0.040817,
+    "endpoint_step": [
+      0.0004039999912492931,
+      0.0007110000005923212
+    ],
+    "stereo_correlation": 0.169782
+  }
+}

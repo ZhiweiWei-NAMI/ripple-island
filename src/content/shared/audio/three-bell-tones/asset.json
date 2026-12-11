@@ -1,0 +1,49 @@
+{
+  "schema": "ripple.audio-asset.v1",
+  "id": "three-bell-tones",
+  "assetCode": "A127",
+  "audioCode": "A09",
+  "displayName": "三口钟",
+  "category": "sfx",
+  "format": "audio/mpeg",
+  "sampleRate": 22050,
+  "channels": 1,
+  "bitrate": "48k",
+  "durationSec": 1.74,
+  "loop": false,
+  "gestureGated": true,
+  "eagerAudioContext": false,
+  "triggers": [
+    "bell:large",
+    "bell:medium",
+    "bell:small"
+  ],
+  "sprites": {
+    "large": [
+      0,
+      580
+    ],
+    "medium": [
+      610,
+      560
+    ],
+    "small": [
+      1200,
+      520
+    ]
+  },
+  "synthesisParameters": {
+    "pitchesHz": {
+      "large": 293.66,
+      "medium": 440.0,
+      "small": 587.33
+    },
+    "modalRatios": [
+      0.5,
+      1.0,
+      2.002,
+      2.414,
+      2.992
+    ]
+  }
+}
