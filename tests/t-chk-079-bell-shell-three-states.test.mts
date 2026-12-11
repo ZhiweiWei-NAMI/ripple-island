@@ -44,6 +44,25 @@ function beginSkirmish(entry=stageFront){
  return g;
 }
 
+/** Two ordinary westward whiffs in the live optional arena, followed by
+ * walking out through the actual exit and re-entering. The paid Wind rhythm
+ * persists but the original enemies start together again. No writes to state. */
+function earnWindSwings(g:CampaignGame,count:1|2=2){
+ const taps:Leg[]=Array.from({length:count},()=>[[5,1,'J'],[8,27,'']] as Leg[]).flat();
+ const first=replay(g,taps).events;
+ assert.equal(first.filter(e=>e.kind==='swing'&&e.source==='hero').length,count);
+ assert.equal(first.filter(e=>e.kind==='whiff'&&e.source==='hero').length,count);
+ assert.equal(g.journey.windBeat,count);
+ assert.equal(g.journey.ordinaryBeat,0);
+ for(let n=0;n<95&&g.state.context?.id!=='return';n++)g.step(input({x:-1}));
+ assert.equal(g.state.context?.id,'return');
+ button(g,'interact');assert.equal(g.state.context?.id,'skirmish');
+ button(g,'interact');assert.equal(g.journey.region,'arena');
+ assert.equal(g.journey.windBeat,count);
+ assert.equal(g.journey.ordinaryBeat,0);
+ assert.equal(g.state.boss?.hp,32);
+}
+
 function measureBellPose(g:CampaignGame){
  const b=g.state.boss!;
  const w=displayFieldCast(g.state,b).world;
@@ -229,9 +248,10 @@ test('T-CHK-079 State 2 (正面被挡 — 钟裙顶住刀刃): 压低前顶迎�
  const gBlock=beginSkirmish(),gUnstruck=beginSkirmish();
  const heroRig=makeCourier(),courierPose=new CourierPose(heroRig);
  try{
-  // 模拟此前已空挥两刀 (windBeat=2, ordinaryBeat=0)，验证第 3 刀普攻正面砍上钟裙时钢刃弹回且后续回风斩跟进也被严密挡住
-  gBlock.journey.windBeat=2;
-  gBlock.journey.ordinaryBeat=0;
+  // Earn both previous swings; keep the no-third-cut comparison on the
+  // exact same route, with its untouched target and true impact timing.
+  earnWindSwings(gBlock);
+  earnWindSwings(gUnstruck);
   replay(gBlock,approachBefore);
   replay(gUnstruck,approachBefore);
 
@@ -337,6 +357,77 @@ test('T-CHK-079 State 2 (正面被挡 — 钟裙顶住刀刃): 压低前顶迎�
   gBlock.dispose();
   gUnstruck.dispose();
  }
+});
+
+test('a paid third cut rebounded before the skirt lowered: the original action still cannot hit that foe with Wind',t=>{
+ const g=beginSkirmish();
+ try{
+  earnWindSwings(g);
+  const run=replay(g,[...approachBefore,[8,35,''],...frontSwingAfter,[8,16,'']]);
+  const blocked=run.events.find(bellSkirtReceipt);
+  const gust=run.events.find(e=>e.kind==='wind-release');
+  assert.ok(blocked&&gust);
+  assert.equal(blocked.bladeActionId,gust.originCutActionId);
+  assert.equal(blocked.epoch,gust.epoch);
+  assert.equal(blocked.bellSkirtFace,2199);
+  assert.equal(gust.tick-blocked.tick,5);
+  const phase=(tick:number)=>run.motion.find(x=>x.tick===tick)!.foes.find(f=>f.id==='bell-shell')!;
+  assert.equal(phase(blocked.tick).raised,true);
+  assert.equal(phase(gust.tick).state,'active');
+  assert.equal(phase(gust.tick).raised,false);
+  assert.equal(phase(gust.tick).hp,32);
+  assert.ok(!run.events.some(e=>e.kind==='wind-contact'&&e.targetId==='bell-shell'));
+  assert.deepEqual(run.events.find(e=>e.kind==='wind-contact'&&e.targetId==='echo-bat')?.health,
+    {owner:'echo-bat',before:29,after:18});
+  t.diagnostic(JSON.stringify({block:blocked.tick,wind:gust.tick,action:gust.originCutActionId,
+    face:blocked.bellSkirtFace,stillRaised:phase(gust.tick).raised}));
+ }finally{g.dispose();}
+});
+
+function liveWindFromHere(g:CampaignGame){
+ const s=g.state,h=s.hero,b=s.boss!,dx=b.x-h.x,dz=b.z-h.z,d=Math.hypot(dx,dz);
+ const tick=s.tick;
+ g.step(input({x:dx/d,z:dz/d,heldAttack:true,edges:new Set(['attack'])}));
+ const wait=replay(g,[[8,25,'']]);
+ const events=s.events.filter(e=>e.tick>tick),wind=events.find(e=>e.kind==='wind-release');
+ assert.ok(wind&&events.some(e=>e.kind==='whiff'&&e.bladeActionId===wind.originCutActionId));
+ assert.ok(!events.some(e=>e.bladeActionId===wind.originCutActionId&&bellSkirtReceipt(e)));
+ const at=wait.motion.find(x=>x.tick===wind.tick)!.foes.find(f=>f.id==='bell-shell')!;
+ return {wind,at,events};
+}
+
+test('a real empty third blade at the front leaves its independently longer Wind contact intact',t=>{
+ const g=beginSkirmish();
+ try{
+  earnWindSwings(g);
+  replay(g,[...approachBefore,[5,12,''],[8,4,'']]);
+  const {wind,at,events}=liveWindFromHere(g);
+  assert.equal(at.raised,true,'same raised front is not proof of a steel rebound');
+  assert.equal(wind.tick,351);
+  assert.deepEqual(events.find(e=>e.kind==='wind-contact'&&e.targetId==='bell-shell')?.health,
+    {owner:'bell-shell',before:32,after:21});
+  assert.deepEqual(events.find(e=>e.kind==='wind-contact'&&e.targetId==='echo-bat')?.health,
+    {owner:'echo-bat',before:29,after:18});
+  t.diagnostic(JSON.stringify({wind:wind.tick,raised:at.raised,noBlockedBlade:true}));
+ }finally{g.dispose();}
+});
+
+test('after the real heavy takes the skirt, a later paid third Wind may still hit the open body',t=>{
+ const g=beginSkirmish(stageBreak);
+ try{
+  earnWindSwings(g,1);
+  const heavy=replay(g,stageBreak.legs);
+  const plate=heavy.events.find(e=>e.armorBreak?.material==='bell-skirt');
+  assert.ok(plate);
+  assert.deepEqual(heavy.events.find(e=>e.tick===plate.tick&&e.health?.owner==='bell-shell')?.health,
+    {owner:'bell-shell',before:32,after:1});
+  assert.equal(g.journey.windBeat,2);
+  const {wind,at,events}=liveWindFromHere(g);
+  assert.equal(at.armor,0);
+  assert.deepEqual(events.find(e=>e.kind==='wind-contact'&&e.targetId==='bell-shell')?.health,
+    {owner:'bell-shell',before:1,after:0});
+  t.diagnostic(JSON.stringify({heavy:plate.tick,wind:wind.tick,platesNow:at.armor}));
+ }finally{g.dispose();}
 });
 
 test('T-CHK-079 State 3 (未出刀回防) 与负例 (远处面朝空挥、近身背对空挥): 平滑回防无掀裙抽搐，空挥零受击零顶刀且姿态完全一致',t=>{

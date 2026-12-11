@@ -17,6 +17,7 @@ import {stampPostcardOpening} from "./postcard-opening.ts";
 import {speakAtTrade,closeKeeperSpeech,keeperSpeech,consumeKeeperPage,advanceKeeperSpeech,protectKeeperInput,keeperApproach,type KeeperSpeech} from "./npc-dialogue.ts";
 import {skillRange,skillHalf,skillIntersects,intactMask,clearReach,exposed} from './player-reach.ts';
 import { WIND_VISUAL_TICKS,windStrokeContact } from "./wind-contract.ts";
+import {bellSkirtField,bellSkirtReceipt} from "./bell-skirt.ts";
 import {preMoveSkin,storyDecision} from './story-surfaces.ts';
 import {PRACTICE_CAST,postPoseOrdinary} from './practice-surfaces.ts';
 import {advanceFieldCast,advanceFixedFieldCast,isPaperKiteField,releaseFieldCast} from '../actors/fieldContactCast.ts';
@@ -2224,6 +2225,11 @@ export class CampaignGame extends MossGame {
         const u=unit(a.x-b.x,a.z-b.z);
         let p:V2;
         if(kind==="wind"&&combat){
+          // This follow-through belongs to the blade that met the actual
+          // skirt, even if the beast has since lowered it. The other targets
+          // (and a separately aimed Wind without a blocked blade) still test the paper arc.
+          if(bellSkirtField(s,b)&&s.events.some(e=>e.epoch===s.epoch&&e.bladeActionId===a.id&&
+            e.sourceId===b.id&&bellSkirtReceipt(e)))continue;
           const actual=windStrokeContact(a,a.yaw,b,rad,half,mask);
           if(!actual)continue;
           p=actual;
