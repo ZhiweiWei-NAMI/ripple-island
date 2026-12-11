@@ -1,14 +1,6 @@
 import * as T from 'three';
-import type {GameState,Pawn} from '../game/contract.ts';
-import {ARCHIPELAGO,signedLand} from '../islands/world.ts';
-
-/** Canonical R3F useFrame priority order guaranteeing 0-frame lag between hero pose and water reflection. */
-export const REFLECTION_FRAME_PRIORITY = Object.freeze({
- camera: -90,
- actors: -20,
- coastWater: -4,
- campaignWater: -2,
-});
+import type {GameState,Pawn} from '../game/contract';
+import {ARCHIPELAGO,signedLand} from '../islands/world';
 
 /*
  * The cached planar view contains architecture only. The soft coloured wash
@@ -109,7 +101,7 @@ type Objects={root:T.Object3D; bottom:T.Object3D;top:T.Object3D};
 const colors:Record<string,[number,number,number]>={
  'moss-king':[.13,.33,.095],'moss-hopper':[.21,.38,.105],'moss-roller':[.15,.30,.09],'crab-king':[.31,.23,.18],'great-bell':[.25,.16,.29],'maple-red':[.44,.14,.078],'maple-gold':[.45,.31,.105],'sea-lantern':[.17,.30,.26]};
 export function createLiveWash(expedition=false){
- const dir=new T.Vector3(),lo=new T.Vector3(),hi=new T.Vector3(),rootPos=new T.Vector3();let rememberedScene:T.Scene|null=null,epoch=-1,cast:T.Object3D|undefined,fx:T.Object3D|undefined,boat:T.Object3D|undefined,wing:T.Object3D|undefined,quest:T.Object3D|undefined,sails:T.Object3D|undefined,beam:T.Object3D|undefined,hero:Objects|undefined;
+ const dir=new T.Vector3(),lo=new T.Vector3(),hi=new T.Vector3();let rememberedScene:T.Scene|null=null,epoch=-1,cast:T.Object3D|undefined,fx:T.Object3D|undefined,boat:T.Object3D|undefined,wing:T.Object3D|undefined,quest:T.Object3D|undefined,sails:T.Object3D|undefined,beam:T.Object3D|undefined,hero:Objects|undefined;
  const foes=new Map<string,Objects>();const masked:T.Object3D[]=[];
  const write=(m:T.ShaderMaterial,a:T.Vector3,b:T.Vector3,r:number,type:number,rgb:readonly number[],gain=1)=>{const u=m.uniforms,i=u.washCount.value as number;if(i>=N)return;u.washLow.value[i].set(a.x,a.y,a.z,r);u.washHigh.value[i].set(b.x,b.y,b.z,expedition?(type<0?-gain:gain):type);u.washInk.value[i].set(rgb[0],rgb[1],rgb[2],type===1?1:0);u.washCount.value=i+1;};
  // A cap on the bank may still reflect INTO a puddle. Never stamp outside the
@@ -131,20 +123,14 @@ export function createLiveWash(expedition=false){
  return {update(scene:T.Scene,cam:T.Camera,s:GameState,sea:T.ShaderMaterial,wet:T.ShaderMaterial,inPool:PoolTest){
    if(rememberedScene!==scene||epoch!==s.epoch){rememberedScene=scene;epoch=s.epoch;cast=fx=boat=wing=quest=sails=beam=undefined;hero=undefined;foes.clear();}
    // Resolve once on level/rig creation. Never traverse the whole scene per actor or per frame.
-   if(!cast||!cast.parent){cast=scene.getObjectByName('moss.articulated-cast');hero=undefined;foes.clear();}
-   if((!hero||!hero.root.parent)&&cast){const root=cast.getObjectByName('moss.hero');if(root){const h=root.getObjectByName('moss.hero.gear.hat'),l=root.getObjectByName('moss.hero.hips')??root;if(h)hero={root,bottom:l,top:h};}}
+   if(!cast)cast=scene.getObjectByName('moss.articulated-cast');
+   if(!hero&&cast){const root=cast.getObjectByName('moss.hero');if(root){const h=root.getObjectByName('moss.hero.gear.hat'),l=root.getObjectByName('moss.hero.hips')??root;if(h)hero={root,bottom:l,top:h};}}
    sea.uniforms.washCount.value=wet.uniforms.washCount.value=0;
-   cam.updateWorldMatrix(true,false);cam.getWorldDirection(dir);const y=Math.min(-.15,dir.y);sea.uniforms.washView.value.set(dir.x/y,dir.z/y);wet.uniforms.washView.value.copy(sea.uniforms.washView.value);
+   cam.getWorldDirection(dir);const y=Math.min(-.15,dir.y);sea.uniforms.washView.value.set(dir.x/y,dir.z/y);wet.uniforms.washView.value.copy(sea.uniforms.washView.value);
    const j=s.journey;const helmed=!!j&&j.region==='sea'&&j.travel==='boat',land=!j||j.region!=='sea';
    if(hero?.root.visible&&(helmed||land)){
-     // Same-frame 0-lag synchronization: lock the reflection base (x, z) directly
-     // to the hero's live world position while preserving the current-frame vertical
-     // bone silhouette (hips -> hat) without smoothing, inertia, or 1-frame rig lag.
-     hero.root.updateWorldMatrix(true,true);
-     hero.root.getWorldPosition(rootPos);const yy=rootPos.y;
-     const dx=s.hero.x-rootPos.x,dz=s.hero.z-rootPos.z;
-     hero.bottom.getWorldPosition(lo);lo.set(s.hero.x,yy+(lo.y-yy)*.28,s.hero.z);
-     hero.top.getWorldPosition(hi);hi.set(hi.x+dx,hi.y-.105,hi.z+dz);
+     hero.root.getWorldPosition(lo);const yy=lo.y;
+     hero.bottom.getWorldPosition(lo);lo.y=yy+(lo.y-yy)*.28;hero.top.getWorldPosition(hi);hi.y-=.105;
      if(land&&pooled(wet,lo,hi,s.mode==='arena'?.027:yy+.026,.44,inPool))write(wet,lo,hi,.44,1,expedition?COAT:STAGE_COAT);
      // The same skinned actor can reflect from a pier before taking the helm.
      // The sea is depth-tested against the real shoreline, and never stores an
@@ -153,7 +139,7 @@ export function createLiveWash(expedition=false){
      const over=helmed?1:expedition?Math.min(1,Math.max(0,coast)):0;if(over>.006)write(sea,lo,hi,.44,1,expedition?COAT:STAGE_COAT,over*over*(3-2*over));
    }
    if(s.mode==='arena'){foe(s.boss??undefined,wet,inPool);if(s.adds)for(const p of s.adds)foe(p,wet,inPool);}
-   if(j&&j.region!=='arena'){if(!boat||!boat.parent)boat=scene.getObjectByName('one-helmed-skiff');if(boat?.visible){boat.getWorldPosition(lo);
+   if(j&&j.region!=='arena'){if(!boat)boat=scene.getObjectByName('one-helmed-skiff');if(boat?.visible){boat.getWorldPosition(lo);
      if(Math.abs(lo.x-s.hero.x)+Math.abs(lo.z-s.hero.z)<23){lo.set(0,.10,-.77);hi.set(0,.10,.85);boat.localToWorld(lo);boat.localToWorld(hi);write(sea,lo,hi,.50,-1,expedition?HULL:STAGE_HULL);}}}
   },hideMoving(scene:T.Scene){if(!fx)fx=scene.getObjectByName('Moss.Typed.FieldFX');if(!wing)wing=scene.getObjectByName('equipped-fold-umbrella');
     // Optional HUD lives directly under R3F's canvas. A late-mounted route
