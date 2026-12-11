@@ -160,7 +160,7 @@ function mountAkeHarness() {
         fingerYaw.push(ep.y);
         headPitch.push(eh.x);
         tipPositions.push(tp);
-        tipY.push(tp);
+        tipY.push(tp.y);
         soles.forEach((sole, idx) => soleYByFoot[idx].push(worldPos(sole).y));
       }
 
@@ -177,9 +177,9 @@ function mountAkeHarness() {
         clawRollSpan: span(clawRoll),
         fingerYawSpan: span(fingerYaw),
         headPitchSpan: span(headPitch),
-        meanTipY: avg(tipPositions.map(p => p.y)),
-        maxTipY: Math.max(...tipPositions.map(p => p.y)),
-        tipYSpan: span(tipPositions.map(p => p.y)),
+        meanTipY: avg(tipY),
+        maxTipY: Math.max(...tipY),
+        tipYSpan: span(tipY),
         tipSwing3D: maxPairwiseDistance(tipPositions),
         maxSoleDrift: Math.max(...soleYByFoot.map(ys => span(ys))),
       };
