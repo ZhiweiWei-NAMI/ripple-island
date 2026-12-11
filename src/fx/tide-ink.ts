@@ -62,10 +62,11 @@ export function createTideInk(){
  const map=(o:Vector3,x:number,y:number,z:number)=>o.set(ox+x*sx+z*fx,oy+y,oz+x*sz+z*fz);
 
  function shield(b:SkillInk,h:Pawn,eye:P,calm:boolean,load:Feedback|null,loadAge:number){
-  if(h.phase!=='guard'||h.hp<=0)return;
+  if(h.phase!=='guard'||h.hp<=0||h.stamina<=0)return;
   // The closed sheet is visible from the first true guard tick. A small unfolding
   // along the real facing, not a scaling flash or a full-circle floor marker.
   const open=calm?1:.88+.12*ease(h.phaseT/2.8),ready=tideReady(h,true);
+  const coldOpen=calm?0:1-ease(h.phaseT/5);
   ox=h.x;oy=h.y+.86;oz=h.z;fx=Math.sin(h.yaw);fz=Math.cos(h.yaw);sx=fz;sz=-fx;
   const lx=load?load.x-h.x:0,lz=load?load.z-h.z:0,ff=lx*fx+lz*fz,ss=lx*sx+lz*sz;
   const press=load&&ff>.06&&ff<.64&&Math.abs(ss)<.40&&Math.hypot(lx,lz)<.67
@@ -95,14 +96,15 @@ export function createTideInk(){
    const k=(i+1)%n;
    side.subVectors(silk[k],cusp);normal.subVectors(silk[i],cusp).cross(side).normalize();
    const optical=1-Math.min(1,Math.abs(normal.dot(eye)));
-   // A capped view-dependent Fresnel rim. Dark cut-edge and the thin icy
-   // reflected seam remain legible on both pale sand and dark stone.
-   const fresnel=.34+(TIDE_EDGE_LIGHT-.34)*optical*optical;
+   // Reflect cool light on a wider portion of the same paper fold.
+   // No new surface, and the gold timing/counter ink stays separate.
+   const fresnel=.45+(TIDE_EDGE_LIGHT-.45)*optical*optical;
+   const edge=Math.min(.96,fresnel+.22*coldOpen);
    b.tri(cusp,silk[i],silk[k],SHEET[i],.31,.44,.36);
    b.quad(silk[i],bevel[i],bevel[k],silk[k],INK.fold,.56);
    b.quad(bevel[i],rim[i],rim[k],bevel[k],INK.deep,.94);
-   A.lerpVectors(rim[i],bevel[i],.40);B.lerpVectors(rim[k],bevel[k],.40);
-   b.quad(bevel[i],A,B,bevel[k],INK.ice,fresnel,fresnel*.83);
+   A.lerpVectors(rim[i],bevel[i],.08);B.lerpVectors(rim[k],bevel[k],.08);
+   b.quad(bevel[i],A,B,bevel[k],INK.ice,edge,edge*.83);
    if(i===1||i===8||i===5||i===4){
     C.lerpVectors(cusp,silk[k],.70);
     b.tri(cusp,bevel[i],C,INK.sheen,.28,.62,.25);
