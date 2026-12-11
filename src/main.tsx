@@ -11,6 +11,7 @@ import { readDiary, writeDiary } from "./game/save";
 import { runFixedClock } from "./game/scheduler";
 import "./base.css";
 import { PaperPresentation } from "./presentation/PaperPresentation";
+import "./presentation/rounded-typography.css";
 import { CampaignGame } from "./game/campaign";
 import { cancelKeeperReading } from "./game/npc-dialogue";
 

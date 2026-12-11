@@ -225,7 +225,6 @@ export class MossGame implements Runtime {
   private groundedTicks = 0;
   private hy = 0;
   protected hxz = { x: 0, z: 0 };
-  private sugarGlide = false;
   private slammed = false;
   protected bossHit = false;
   protected poise = 0;
@@ -369,7 +368,6 @@ export class MossGame implements Runtime {
     this.poise = 0;
     this.edgeAT = this.edgeDO = 0;
     this.hxz = { x: 0, z: 0 };
-    this.sugarGlide = false;
     this.vfall = 0;
     this.zWind = 0;
     this.harmTick = s.tick - 250;
@@ -1119,12 +1117,6 @@ export class MossGame implements Runtime {
       mag = clamp(Math.hypot(fr.x, fr.z), 0, 1);
     let walk = s.mode === "arena" ? 3.12 : fr.run ? 4.45 : 3.08;
     if (s.mode === "arena" && wet(h)) walk *= 0.72;
-    const sugarAt = (pt: V2) =>
-      s.mode === "approach" &&
-      (this.body.terrain
-        ? this.body.terrain.surface(pt) === "sugar"
-        : isSugar(pt));
-    const sugar = sugarAt(h);
     let dx = 0,
       dz = 0;
     if (h.phase === "rest") {
@@ -1167,6 +1159,11 @@ export class MossGame implements Runtime {
             : h.phase === "guard"
               ? walk * 0.35
               : walk;
+      const sugar =
+        s.mode === "approach" &&
+        (this.body.terrain
+          ? this.body.terrain.surface(h) === "sugar"
+          : isSugar(h));
       let wx = moving ? i.x * mag * speed : 0,
         wz = moving ? i.z * mag * speed : 0;
       if (
@@ -1255,42 +1252,14 @@ export class MossGame implements Runtime {
       hdx = safe.x;
       hdz = safe.z;
     }
-    if (sugar) this.sugarGlide = true;
-    else if (s.mode !== "approach" || Math.hypot(this.hxz.x, this.hxz.z) <= 0.02)
-      this.sugarGlide = false;
-    const glideActive = this.sugarGlide || Math.hypot(hdx, hdz) > 0.145;
-    const pos = this.body.move(
-      "hero",
-      hdx,
-      hdz,
-      this.vfall * DT - 0.002,
-      glideActive,
-    );
-    const onSugar = sugar || sugarAt(pos);
-    if (onSugar) this.sugarGlide = true;
-    if (h.phase === "dodge" && !fr.rollInPlace && onSugar) {
-      const avx = pos.dx / DT,
-        avz = pos.dz / DT,
-        av = Math.hypot(avx, avz),
-        cap = av > 4.45 ? 4.45 / av : 1;
-      this.hxz.x = avx * cap;
-      this.hxz.z = avz * cap;
-    }
-    // Strip inward wall-normal momentum on sugar glide / high-speed approach contacts
-    // so low-friction coasting settles cleanly without wall jitter or corner wedging.
-    if (s.mode === "approach" && (glideActive || onSugar) && pos.blocked) {
-      if (pos.stalled) {
-        this.hxz.x = 0;
-        this.hxz.z = 0;
-      } else if (pos.wallNormals?.length) {
-        for (const wn of pos.wallNormals) {
-          const into = this.hxz.x * wn.x + this.hxz.z * wn.z;
-          if (into > 0) {
-            this.hxz.x -= into * wn.x;
-            this.hxz.z -= into * wn.z;
-          }
-        }
-      }
+    const mapleCoast=s.mode==="approach"&&h.grounded&&s.journey?.island==="red-maple"&&
+      s.journey.region==="land"&&s.journey.travel==="foot"&&this.body.terrain?.surface(h)==="sugar";
+    const pos = this.body.move("hero", hdx, hdz, this.vfall * DT - 0.002, mapleCoast);
+    // Remove only momentum still pointing into a registered sugar bank/cheek.
+    // Old thresholding left a low-speed request pressing the wall after stopping.
+    if(pos.mapleNormals)for(const n of pos.mapleNormals){
+      const into=this.hxz.x*n.x+this.hxz.z*n.z;
+      if(into>0){this.hxz.x-=into*n.x;this.hxz.z-=into*n.z;}
     }
     h.vx = pos.dx / DT;
     h.vz = pos.dz / DT;

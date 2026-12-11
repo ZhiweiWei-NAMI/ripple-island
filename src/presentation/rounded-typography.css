@@ -1,0 +1,90 @@
+/* T-UIA-002: Unified rounded typography hierarchy & badged numerals layer.
+   Loaded after field.css and island-paper-ui.css to enforce --font-rounded
+   and warm cream/caramel high-contrast capsule numerals without external fonts. */
+
+.pf-stage {
+  --is-ui-rounded: var(--font-rounded);
+  font-family: var(--font-rounded);
+}
+
+.pf-stage kbd {
+  font: 700 11px/1.1 var(--font-rounded);
+}
+
+.pf-save textarea {
+  font: 12px/1.5 var(--font-rounded);
+}
+
+.pf-face[data-needs-stamina] > .pf-effort-hint {
+  font: 700 9px/1.1 var(--font-rounded);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Titles: unified rounded display hierarchy */
+.pf-stage .pf-place strong {
+  font-family: var(--font-rounded);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.pf-sheet h1,
+.pf-sheet h2,
+.pf-stage:is([data-panel="pause"], [data-panel="diary"]) .pf-sheet h2 {
+  font-family: var(--font-rounded);
+  font-weight: 800;
+}
+
+.pf-sheet h1 {
+  letter-spacing: 0.1em;
+  text-shadow: 0 2px 0 rgba(74, 49, 29, 0.16);
+}
+
+/* HUD numerals: HP/SP meters, tool readouts, course caption, touch tea badge */
+.pf-stage .pf-vitals .pf-meter-row > b {
+  font: 800 11px/1.4 var(--font-rounded);
+  font-variant-numeric: tabular-nums;
+  color: var(--badge-brown-ink);
+  border-radius: 999px;
+  background: var(--badge-cream-bg);
+  box-shadow:
+    inset 0 0 0 1px var(--badge-brown-rim),
+    0 1px 0 rgba(74, 49, 29, 0.25);
+}
+
+/* Preserve low-SP refusal warning contrast on cream capsule */
+.pf-stage:has(> .pf-stamina-denial[data-stamina-denial]) .pf-meter-row.pf-sp > b {
+  color: #a13f2a;
+}
+
+.pf-stage .pf-tools b,
+.pf-stage .pf-course-caption b {
+  font-family: var(--font-rounded);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.pf-stage .q-touch .pf-tea-count {
+  color: var(--badge-brown-ink);
+  border-color: var(--badge-brown-rim);
+  background: var(--badge-caramel-bg);
+}
+
+/* Dialogue & trail notes: unified rounded typography */
+.pf-stage .ri-npc-talk .ri-npc-label {
+  font-family: var(--font-rounded);
+  font-weight: 800;
+}
+
+.pf-trail-sheet .pf-trail-name {
+  font: 800 12px/1.2 var(--font-rounded);
+  border-radius: 999px;
+  padding: 2px 7px;
+}
+
+.pf-trail-sheet .pf-trail-copy {
+  font: 650 15px/1.48 var(--font-rounded);
+}
+
+.pf-trail-sheet button {
+  font: 600 20px/1 var(--font-rounded);
+}
