@@ -1,0 +1,159 @@
+{
+  "schema": "ripple.environment-asset.v1",
+  "id": "paper-fog-gate",
+  "code": "A079-E15",
+  "displayName": "晨苔纸雾墙",
+  "island": "morning-moss",
+  "category": "environment",
+  "coordinateSystem": {
+    "up": "+Y",
+    "forward": "+Z",
+    "right": "+X",
+    "groundY": 0,
+    "unit": "meter"
+  },
+  "palette": {
+    "pillarSlate": "#6D6673",
+    "pillarSlateLight": "#8D8496",
+    "pillarSlateSun": "#A399AC",
+    "mossTop": "#749E66",
+    "mossHighlight": "#95BE82",
+    "mossShadow": "#5B8250",
+    "fogCream": "#E7E4D2",
+    "fogCreamBright": "#F3F0E2",
+    "fogCeladon": "#B8C8B4",
+    "fogCeladonDeep": "#9EB39A",
+    "cutPaperWhite": "#FAF6EE",
+    "thresholdStone": "#D5CEBD",
+    "blossomGold": "#E9C477",
+    "windSealGlow": "#D7EFE0",
+    "telegraphRim": "#F28C38",
+    "hitFlashTint": "#FFFDF8"
+  },
+  "proportions": {
+    "clearCorridorWidth": 2.04,
+    "pillarCenterOffsetX": 1.36,
+    "pillarTotalHeight": 1.86,
+    "sideButtressWorldX": 1.88,
+    "sideButtressWorldZ": -0.08,
+    "ribbonRootLength": 0.66,
+    "ribbonTipLength": 0.65,
+    "ribbonThickness": 0.026,
+    "paperEdgeThickness": 0.02
+  },
+  "navigation": {
+    "corridorClearWidth": 2.04,
+    "corridorLength": 1.5,
+    "corridorClearHeight": 2.4,
+    "pillarColliderLeft": {
+      "id": "paper-fog-pillar-left",
+      "center": [-1.54, 0.93, 0],
+      "size": [1.04, 1.86, 0.72]
+    },
+    "pillarColliderRight": {
+      "id": "paper-fog-pillar-right",
+      "center": [1.54, 0.93, 0],
+      "size": [1.04, 1.86, 0.72]
+    },
+    "fogBarrierCollider": {
+      "id": "paper-fog-barrier-center",
+      "center": [0, 0.86, 0],
+      "size": [2.1, 1.72, 0.56]
+    }
+  },
+  "bones": [
+    { "name": "root_ground", "parent": null, "position": [0, 0, 0] },
+    { "name": "threshold_base", "parent": "root_ground", "position": [0, 0, 0] },
+    { "name": "pillar_l", "parent": "root_ground", "position": [-1.36, 0, 0] },
+    { "name": "moss_cap_l", "parent": "pillar_l", "position": [0, 1.5, 0] },
+    { "name": "pillar_r", "parent": "root_ground", "position": [1.36, 0, 0] },
+    { "name": "moss_cap_r", "parent": "pillar_r", "position": [0, 1.5, 0] },
+    { "name": "fog_l1_root", "parent": "root_ground", "position": [-1.13, 0.34, 0.11] },
+    { "name": "fog_l1_tip", "parent": "fog_l1_root", "position": [0.66, 0, 0] },
+    { "name": "fog_l2_root", "parent": "root_ground", "position": [-1.13, 0.605, -0.05] },
+    { "name": "fog_l2_tip", "parent": "fog_l2_root", "position": [0.66, 0, 0] },
+    { "name": "fog_l3_root", "parent": "root_ground", "position": [-1.13, 0.87, 0.06] },
+    { "name": "fog_l3_tip", "parent": "fog_l3_root", "position": [0.66, 0, 0] },
+    { "name": "fog_l4_root", "parent": "root_ground", "position": [-1.13, 1.135, -0.06] },
+    { "name": "fog_l4_tip", "parent": "fog_l4_root", "position": [0.66, 0, 0] },
+    { "name": "fog_l5_root", "parent": "root_ground", "position": [-1.13, 1.4, 0.12] },
+    { "name": "fog_l5_tip", "parent": "fog_l5_root", "position": [0.66, 0, 0] },
+    { "name": "fog_r1_root", "parent": "root_ground", "position": [1.13, 0.34, 0.14] },
+    { "name": "fog_r1_tip", "parent": "fog_r1_root", "position": [-0.66, 0, 0] },
+    { "name": "fog_r2_root", "parent": "root_ground", "position": [1.13, 0.605, -0.09] },
+    { "name": "fog_r2_tip", "parent": "fog_r2_root", "position": [-0.66, 0, 0] },
+    { "name": "fog_r3_root", "parent": "root_ground", "position": [1.13, 0.87, -0.02] },
+    { "name": "fog_r3_tip", "parent": "fog_r3_root", "position": [-0.66, 0, 0] },
+    { "name": "fog_r4_root", "parent": "root_ground", "position": [1.13, 1.135, -0.02] },
+    { "name": "fog_r4_tip", "parent": "fog_r4_root", "position": [-0.66, 0, 0] },
+    { "name": "fog_r5_root", "parent": "root_ground", "position": [1.13, 1.4, 0.07] },
+    { "name": "fog_r5_tip", "parent": "fog_r5_root", "position": [-0.66, 0, 0] }
+  ],
+  "sockets": {
+    "ground": {
+      "bone": "root_ground",
+      "offset": [0, 0, 0],
+      "purpose": "小径地面原点与导航走廊锚点"
+    },
+    "corridorCenter": {
+      "bone": "root_ground",
+      "offset": [0, 0.87, 0],
+      "purpose": "回风斩交互判定参考点与吹散碎纸特效中心"
+    },
+    "pillarTopL": {
+      "bone": "moss_cap_l",
+      "offset": [0, 0.35, 0],
+      "purpose": "左侧覆苔界石柱顶挂点"
+    },
+    "pillarTopR": {
+      "bone": "moss_cap_r",
+      "offset": [0, 0.35, 0],
+      "purpose": "右侧覆苔界石柱顶挂点"
+    },
+    "windSealL": {
+      "bone": "pillar_l",
+      "offset": [0.24, 0.94, 0.22],
+      "purpose": "左石柱风纹纸印微光锚点"
+    },
+    "windSealR": {
+      "bone": "pillar_r",
+      "offset": [-0.24, 0.94, 0.22],
+      "purpose": "右石柱风纹纸印微光锚点"
+    },
+    "fogCenterCrest": {
+      "bone": "fog_l3_tip",
+      "offset": [0.48, 0.02, 0],
+      "purpose": "中央主雾层毛边波峰跟随挂点"
+    }
+  },
+  "states": {
+    "dense-blocking": {
+      "progress": 0,
+      "passable": false,
+      "waveYawAmpRad": 0.042,
+      "waveRollAmpRad": 0.024,
+      "waveHz": 0.42,
+      "emissiveIntensity": 0.1
+    },
+    "wind-parting": {
+      "progress": 0.45,
+      "passable": false,
+      "waveYawAmpRad": 0.125,
+      "waveRollAmpRad": 0.06,
+      "waveHz": 1.25,
+      "emissiveIntensity": 0.38
+    },
+    "dispersed-open": {
+      "progress": 1,
+      "passable": true,
+      "rootCurlYawRad": 1.02,
+      "tipCurlYawRad": 1.08,
+      "scrollTightenScaleX": 0.72,
+      "tipTightenScaleX": 0.74,
+      "waveYawAmpRad": 0.032,
+      "waveRollAmpRad": 0.018,
+      "waveHz": 0.5,
+      "emissiveIntensity": 0.26
+    }
+  }
+}
