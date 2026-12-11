@@ -1,14 +1,16 @@
 .pf-world>.ri-combat-receipts{position:absolute;z-index:1;inset:0;pointer-events:none!important;overflow:hidden;user-select:none;contain:layout paint}
 .pf-world>.ri-combat-receipts[hidden]{display:none}
-.ri-combat-note{position:absolute;inset:0 auto auto 0;display:block;width:max-content;white-space:nowrap;line-height:1;pointer-events:none;font:900 30px/.94 var(--font-rounded,system-ui,"Noto Sans CJK SC",sans-serif);font-variant-numeric:tabular-nums;letter-spacing:-.035em;color:#fffdf5;-webkit-text-stroke:3.5px #332a26;paint-order:stroke fill;text-shadow:0 2px #43332c;transform-origin:center bottom}
-.ri-combat-armored{font-weight:700;font-size:22px;letter-spacing:-.02em;color:#93a3b5;-webkit-text-stroke:2.4px #1f2a36;text-shadow:0 1px 0 #18212b;filter:none}
-.ri-combat-exposed{font-weight:900;font-size:36px;letter-spacing:-.04em;color:#ffffff;-webkit-text-stroke:4.6px #181210;text-shadow:0 2.5px 0 #181210,0 0 10px rgba(255,248,224,.45)}
+.ri-combat-note{position:absolute;inset:0 auto auto 0;display:block;width:max-content;white-space:nowrap;line-height:1;pointer-events:none;font:900 30px/.94 system-ui,"Noto Sans CJK SC",sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.035em;color:#fffdf5;-webkit-text-stroke:3.5px #332a26;paint-order:stroke fill;text-shadow:0 2px #43332c;transform-origin:center bottom}
 .ri-combat-hero{color:#ff8585;-webkit-text-stroke-color:#581b2b;text-shadow:0 2px #541e2d}
 .ri-combat-hero:before{content:"";display:inline-block;width:.28em;height:.26em;margin-right:.07em;vertical-align:.15em;background:#ff8585;clip-path:polygon(0 0,100% 0,50% 100%)}
 .ri-combat-opening{color:#ffd775;-webkit-text-stroke-color:#3e281e;text-shadow:0 2px #543a25;text-align:center}
-.ri-combat-opening-tag{display:block;width:max-content;margin:0 auto 2px;border:1px solid #b08b51;border-radius:5px;padding:2px 4px;background:#442f20;color:#ffe8b3;font:800 11px/1.1 var(--font-rounded,system-ui,"Noto Sans CJK SC",sans-serif);letter-spacing:.02em;-webkit-text-stroke:0;text-shadow:none}
+.ri-combat-opening-tag{display:block;width:max-content;margin:0 auto 2px;border:1px solid #b08b51;border-radius:5px;padding:2px 4px;background:#442f20;color:#ffe8b3;font:800 11px/1.1 system-ui,"Noto Sans CJK SC",sans-serif;letter-spacing:.02em;-webkit-text-stroke:0;text-shadow:none}
 .ri-combat-heal{color:#c9ffd8;-webkit-text-stroke-color:#1d544a}
 .ri-combat-block,.ri-combat-parry,.ri-combat-break{border:1px solid #adc4be;border-radius:6px;background:#233e42;color:#f2f9ee;font-size:14px;line-height:1.22;padding:2px 5px;letter-spacing:.03em;-webkit-text-stroke:0;text-shadow:none}
 .ri-combat-parry{background:#225061;color:#cff8ff;border-color:#8fdaed}
-.ri-combat-break{background:#3b2148;color:#fff5ff;border:1.5px solid #e7c2ee;font-weight:900;font-size:15px;padding:2px 7px;box-shadow:0 2px 0 #1e1026}
-@media (max-height:500px){.ri-combat-note{font-size:26px}.ri-combat-armored{font-size:19px}.ri-combat-exposed{font-size:31px}.ri-combat-block,.ri-combat-parry{font-size:13px}.ri-combat-break{font-size:14px}}
+.ri-combat-break{background:#462d51;color:#ffebff;border-color:#d4aed9}
+@media (max-height:500px){.ri-combat-note{font-size:26px}.ri-combat-block,.ri-combat-parry,.ri-combat-break{font-size:13px}}
+
+.ri-combat-crab-armor{color:#a6a9ad;text-align:center;-webkit-text-stroke-color:#373840;text-shadow:0 2px #33353b}
+.ri-combat-crab-armor-tag{display:block;width:max-content;margin:0 auto 2px;border:1px solid #969a9e;border-radius:5px;padding:2px 4px;background:#36383d;color:#d7d8db;font:800 11px/1.1 system-ui,"Noto Sans CJK SC",sans-serif;letter-spacing:.02em;-webkit-text-stroke:0;text-shadow:none}
+.ri-combat-crab-exposed{color:#fff}

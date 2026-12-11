@@ -11,7 +11,7 @@ import {MOON_QUAY,moonShoeStart,moonStepY,moonQuayTerrain} from "../islands/moon
 import {fishingApproach,gatherTick,overFishingStone} from '../islands/moon-shell/fishingStone.ts';
 import { forageWalkway } from "./forage-reach.ts";
 import {dealtDamage,receivedDamage} from "./equipment-stats.ts";
-import { stampCrabShell, stampHealth, type CrabShellReceiptState } from './health-receipt.ts';
+import { stampHealth } from './health-receipt.ts';
 import { chipFoeArmor, newFoeArmor } from "./foe-armor.ts";
 import {trackWorldInteraction,trackFieldAward} from './pickup-receipt.ts';
 import {stampPostcardOpening} from "./postcard-opening.ts";
@@ -193,7 +193,6 @@ export class CampaignGame extends MossGame {
   private projectileId = 0;
   private shieldArmor = 0;
   private moonRematchBeat?:Pick<Journey,"windBeat"|"ordinaryBeat">;
-  private moonCrackedUntil=0;
   private bellTouched = false;
   private bellPhrase = 0;
   private rollerCrash: {
@@ -229,43 +228,6 @@ export class CampaignGame extends MossGame {
     const s = this.state, j = s.journey;
     if (j?.region !== "arena" || j.encounter !== "boss" || j.island !== "moon-shell" || s.boss?.id !== "crab-king") return null;
     return s.moonRematch ? s.boss.foeArmor?.layers ?? null : this.shieldArmor;
-  }
-  private crabShellStateFor(b: Pawn): CrabShellReceiptState | undefined {
-    if (b !== this.state.boss) return undefined;
-    const layers = this.bossShellLayers;
-    if (layers === null) return undefined;
-    return layers > 0 ? "armored" : "exposed";
-  }
-  protected override sword(a: Pawn) {
-    const s = this.state, before = s.events.length;
-    super.sword(a);
-    const shell = s.boss ? this.crabShellStateFor(s.boss) : undefined;
-    if (shell) {
-      for (let i = before; i < s.events.length; i++) {
-        stampCrabShell(s.events[i], shell);
-      }
-    }
-  }
-  protected override wound(b: Pawn, c: CombatCue) {
-    const s = this.state, before = s.events.length;
-    super.wound(b, c);
-    if (
-      !s.moonRematch &&
-      this.journey.island === "moon-shell" &&
-      this.journey.encounter === "boss" &&
-      b === s.boss &&
-      this.shieldArmor > 0 &&
-      s.events.slice(before).some((e) => e.kind === "parry" && e.source === "hero" && e.target === "boss")
-    ) {
-      this.shieldArmor = Math.max(0, this.shieldArmor - 1);
-      const brk = this.emit("break", "hero", "boss", b, 0.84, unit(s.hero.x - b.x, s.hero.z - b.z));
-      brk.sourceId = "hero";
-      brk.targetId = b.id;
-      if (this.shieldArmor === 0) {
-        this.moonCrackedUntil = s.tick + CRACKED_CRAB_RECOVERY;
-        b.phaseDuration = Math.max(b.phaseDuration, CRACKED_CRAB_RECOVERY);
-      }
-    }
   }
   /** A HUD may display this waiting state, but it never owns the attack clock. */
   get chargeStatus(): { heldTicks:number; readyTicks:number; ready:boolean } | null {
@@ -353,7 +315,7 @@ export class CampaignGame extends MossGame {
     this.shieldArmor = 0;
     delete this.state.moonRematch;
     this.moonRematchBeat=undefined;
-    this.moonCrackedUntil=0;
+    delete this.state.moonCrackedUntil;
     this.journey.projectiles.length = 0;
     this.reefStop = null;
     delete this.journey.mooring;
@@ -1452,6 +1414,19 @@ export class CampaignGame extends MossGame {
       return 0;
     return dealtDamage(d,j.equipment.weapon,j.tone);
   }
+  protected tagOrdinaryReceipt(e:Feedback,b:Pawn){
+    const s=this.state,j=this.journey;
+    if(j.island!=="moon-shell"||j.encounter!=="boss"||b!==s.boss||b.id!=="crab-king")return;
+    // Called by the steel path before recoil or a later pose can replace the evidence.
+    const layers=s.moonRematch?b.foeArmor?.layers??0:this.shieldArmor;
+    if(e.kind==="block"&&layers>0&&b.phase==="windup")e.moonShellCut="guarded";
+    // An ordinary non-opening debit while plates remain is armored too.
+    // A genuine pre-contact recovery opening keeps its existing gold label.
+    if(layers>0&&e.health&&e.health.after<e.health.before&&!e.cutOpening)
+      e.moonShellCut="guarded";
+    if(e.health&&e.health.after<e.health.before&&s.moonRematch&&layers===0&&
+       b.phase==="hurt"&&s.tick<(s.moonCrackedUntil??0))e.moonShellCut="exposed";
+  }
   protected received(n: number) {
     const j = this.journey;
     return receivedDamage(n,j.equipment.armor,j.tone,j.assist,j.blessing);
@@ -1476,6 +1451,7 @@ export class CampaignGame extends MossGame {
       return;
     }
     if(s.moonRematch){
+      delete s.moonCrackedUntil;
       s.defeated=true;
       j.projectiles=[];
       this.say("练习结束。不重复发印记或材料，可从西侧双灯返回。");
@@ -1507,8 +1483,8 @@ export class CampaignGame extends MossGame {
   protected stagger(b: Pawn) {
     if (b === this.state.boss) {
       super.stagger(b);
-      if(this.journey.island==="moon-shell"&&this.moonCrackedUntil>this.state.tick)
-        b.phaseDuration=Math.max(b.phaseDuration,this.moonCrackedUntil-this.state.tick);
+      const remaining=(this.state.moonCrackedUntil??0)-this.state.tick;
+      if(this.state.moonRematch&&remaining>0)b.phaseDuration=Math.max(b.phaseDuration,remaining);
       const m = this.state.bell;
       if (this.greatBell(b) && m) {
         b.phaseDuration = BELL.stunned;
@@ -1647,24 +1623,7 @@ export class CampaignGame extends MossGame {
   protected override bossStep(b: Pawn, h: Pawn) {
     const s = this.state;
     if (!this.greatBell(b) || !awake(b)) {
-      const wasHurt = b.phase === "hurt";
       super.bossStep(b, h);
-      if (
-        wasHurt &&
-        b.phase !== "hurt" &&
-        awake(b) &&
-        this.journey.island === "moon-shell" &&
-        this.journey.encounter === "boss" &&
-        this.moonCrackedUntil > 0 &&
-        s.tick >= this.moonCrackedUntil
-      ) {
-        this.moonCrackedUntil = 0;
-        if (s.moonRematch) {
-          if (b.foeArmor?.material === "crab-shell") b.foeArmor.layers = b.foeArmor.max;
-        } else {
-          this.shieldArmor = 2;
-        }
-      }
       return;
     }
     if (!s.bell) {
@@ -1749,8 +1708,8 @@ export class CampaignGame extends MossGame {
     if (id === "purple-bell") b.phaseDuration += 10;
     if (id === "red-maple") b.phaseDuration = Math.max(27, b.phaseDuration - 8);
     if (id === "wind-lantern") b.phaseDuration += 3;
-    if (id === "moon-shell" && me === "sweep" && !this.state.moonRematch && this.shieldArmor === 0 && this.moonCrackedUntil <= this.state.tick)
-      this.shieldArmor = 2;
+    if (id === "moon-shell" && me === "sweep"&&!this.state.moonRematch)
+      this.shieldArmor = Math.min(2, this.shieldArmor + 1);
     if (this.journey.encounter === "field" && this.state.cue) {
       const c = this.state.cue,
         i = OUTER.indexOf(id as OuterId);
@@ -2138,7 +2097,7 @@ export class CampaignGame extends MossGame {
     e.targetId = b.id;
     const healthBefore=b.hp;
     b.hp = Math.max(0, b.hp - n);
-    stampHealth(e,healthBefore,b.hp,b.id??"primary",this.crabShellStateFor(b));
+    stampHealth(e,healthBefore,b.hp,b.id??"primary");
     b.hitFlash = 0.105;
     b.poseHold = 2;
     if (!b.hp) this.defeat(b);
@@ -2210,17 +2169,7 @@ export class CampaignGame extends MossGame {
       if (q.reflected) {
         const f = all.find((v) => awake(v) && len(v, q) < 0.79 + q.radius);
         if (f) {
-          const storyCrab = !s.moonRematch && id === "moon-shell" && j.encounter === "boss" && f === b && this.shieldArmor > 0;
-          if (storyCrab) {
-            this.shieldArmor = Math.max(0, this.shieldArmor - 1);
-            if (this.shieldArmor === 0) this.moonCrackedUntil = s.tick + CRACKED_CRAB_RECOVERY;
-          }
           const impact=this.extraHit(f,23,q,"reflect-contact",q.y);
-          if (storyCrab && awake(f)) {
-            const brk = this.emit("break", "hero", "boss", q, 0.84, unit(h.x - f.x, h.z - f.z));
-            brk.sourceId = "hero";
-            brk.targetId = f.id;
-          }
           if(q.source===ECHO_BAT_ID){impact.sourceId=q.source;impact.echoWaveId=q.id;}
           if (awake(f)) this.stagger(f);
           q.ttl = 0;
@@ -2355,7 +2304,7 @@ export class CampaignGame extends MossGame {
         // contacted plate on a living target; a lethal HP result is not itself
         // a reason to invent an armor event or to put a dead pawn into hurt.
         const cracked=heavy&&b.id?chipFoeArmor(b,p,a.id,shape.id):undefined;
-        const hitEv=this.extraHit(
+        this.extraHit(
           b,
           Math.round(
             (heavy ? 31 + (j.equipment.charm === 2 ? 3 : 0) : ember ? 18 : 9) *
@@ -2368,16 +2317,12 @@ export class CampaignGame extends MossGame {
           const e=this.emit("break","hero","boss",p,0.84,u);
           e.sourceId="hero";e.targetId=b.id;e.armorBreak=cracked;
           if(s.moonRematch&&b===s.boss&&cracked.after===0&&awake(b))
-            this.moonCrackedUntil=s.tick+CRACKED_CRAB_RECOVERY;
+            s.moonCrackedUntil=s.tick+CRACKED_CRAB_RECOVERY;
         }
         if (heavy && awake(b)) {
-          if (j.island === "moon-shell" && !s.moonRematch && b === s.boss && this.shieldArmor > 0) {
+          if (j.island === "moon-shell" && this.shieldArmor > 0) {
             this.shieldArmor = 0;
-            this.moonCrackedUntil = s.tick + CRACKED_CRAB_RECOVERY;
-            stampCrabShell(hitEv, "exposed");
-            const brk = this.emit("break", "hero", "boss", p, 0.84, u);
-            brk.sourceId = "hero";
-            brk.targetId = b.id;
+            this.emit("break", "hero", "boss", p, 0.84, u);
           }
           this.stagger(b);
         }

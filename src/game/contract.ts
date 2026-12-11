@@ -158,8 +158,6 @@ export interface Feedback {
   /** Only an authored qualifying contact/discharge can provide this ledger. */
   emberMark?:EmberMark;
   health?:HealthReceipt;
-  /** Moon Shell crab-king shell state at HP deduction: "armored" (>0 layers) vs "exposed" (0 layers / 2.5s topple). */
-  crabShellState?:"armored"|"exposed";
   /** Destination, departure and visit status of a real landing, never a diary restore. */
   landfall?: Readonly<{ from:IslandId; to:IslandId; via:"boat"|"glide"; firstVisit:boolean }>;
   /** Only a real, distinct worn item changed; not a selection, craft, or no-op. */
@@ -173,6 +171,8 @@ export interface Feedback {
   bellSkirtFace?:number;
   /** Positive ordinary damage from the pre-contact 22-base recovery/stagger branch. */
   cutOpening?:"recover"|"hurt";
+  /** Color treatment only, earned by a real ordinary contact on the trial crab. */
+  moonShellCut?:"guarded"|"exposed";
   /** Ordinary style receipt; also labels its optional wind follow-up. */
   normalCut?:NormalCutStyle;
   /** Origin attribution for skill follow-ups only; not an ordinary damage ID. */
@@ -241,6 +241,8 @@ export interface GameState {
   deckReturn?: V2 & {tick:number; y:number; yaw:number};
   /** Optional repeat of the Moon boss, not a new journey encounter or save flag. */
   moonRematch?: true;
+  /** Arena-only live recovery clock from the final real plate; never in a Diary. */
+  moonCrackedUntil?:number;
   /** Only exists while a controllable, grounded heavy is charged. The exact center and
    * radius are reused at release; never itself an event or damaging shape. */
   chargeAim?: ChargeAim | null;

@@ -2,10 +2,10 @@ import {useEffect,useRef} from 'react';
 import {useFrame,useThree} from '@react-three/fiber';
 import {Vector3} from 'three';
 import {WORLD,type Runtime,type Pawn,type GameState} from '../game/contract.ts';
-import {readFlair,stampNoteElement,type Flair,type Label} from './combat-receipts-model.ts';
+import {readFlair,type Flair,type Label} from './combat-receipts-model.ts';
 import './combat-receipts.css';
 
-export {readFlair,stampNoteElement,type Flair,type Label};
+export {readFlair,type Flair,type Label};
 
 type Note=Label&{el:HTMLSpanElement,id:number,born:number,x:number,y:number,z:number,w:number,h:number};
 type Box={l:number,r:number,t:number,b:number};
@@ -58,11 +58,16 @@ export function CombatReceipts({runtime}:{runtime:Runtime}){
     const e=s.events[j],age=s.tick-e.tick;
     if(e.epoch!==s.epoch||e.id<=prev||age<0||age>=staleTicks)continue;
     const q=readFlair(e,s);if(!q)continue;
-    const p=pick(s,q.who),el=document.createElement('span');
-    stampNoteElement(el,q,e.id,()=>{
-     const caption=document.createElement('span');caption.className='ri-combat-opening-tag';caption.setAttribute('aria-hidden','true');caption.textContent='破绽';return caption;
-    });
-    el.style.visibility='hidden';host.appendChild(el);
+    const p=pick(s,q.who),el=document.createElement('span');el.className='ri-combat-note ri-combat-'+q.kind;
+    el.dataset.rippleFloatingNumber=q.kind;el.dataset.event=String(e.id);el.dataset.owner=q.who;
+    el.textContent=q.text;
+    if(q.kind==='opening'){
+     const caption=document.createElement('span');caption.className='ri-combat-opening-tag';caption.setAttribute('aria-hidden','true');caption.textContent='破绽';el.prepend(caption);
+    }
+    if(q.kind==='crab-armor'){
+     const caption=document.createElement('span');caption.className='ri-combat-crab-armor-tag';caption.setAttribute('aria-hidden','true');caption.textContent='硬壳';el.prepend(caption);
+    }
+    el.setAttribute('aria-label',q.desc);el.style.visibility='hidden';host.appendChild(el);
     b.notes.push({...q,el,id:e.id,born:now,x:p?.x??e.x,y:p?.y??e.y,z:p?.z??e.z,w:0,h:0});spawned=true;
    }
    b.id=last.id;
@@ -88,9 +93,7 @@ export function CombatReceipts({runtime}:{runtime:Runtime}){
    v.set(n.x,y,n.z).project(camera);
    if(Math.abs(v.x)>1.03||Math.abs(v.y)>1.03||Math.abs(v.z)>1){n.el.style.visibility='hidden';continue;}
    const age=(now-n.born)/noteMs,up=1-(1-age)**2,tail=Math.max(0,(age-.53)/.47),fade=1-tail*tail*(3-2*tail),
-    popPeak=n.kind==='armored'?0:n.kind==='exposed'?.22:.12,
-    pop=b.calm||!popPeak?1:1+popPeak*Math.max(0,1-age/.16),
-    rise=b.calm?(n.kind==='armored'?5:7):n.kind==='armored'?4+13*up:n.kind==='exposed'?6+26*up:5+23*up,
+    pop=b.calm?1:1+.12*Math.max(0,1-age/.16),rise=b.calm?7:5+23*up,
     x=(v.x+1)*w/2,sy=(1-v.y)*h/2,cw=n.w*pop+8,ch=n.h*pop+8;
    let move:Box|undefined;
    for(const [dx,dy] of slots){
