@@ -1,6 +1,6 @@
 # 涟漪群岛：296 项协作验收清单
 
-**126 / 296 已验收 · 2026-12-11（北京时间）**  
+**127 / 296 已验收 · 2026-12-11（北京时间）**  
 [原计划 v3（未改一字）](RIPPLE_MASTERPLAN_V3.md) · [当前开发分支](https://github.com/ZhiweiWei-NAMI/ripple-island/tree/work/masterplan-m1)
 
 - 外部协作者从本页**底部向上**挑选未打勾、无认领的独立项。先查开放/草稿 PR 是否已有人认领；开独立分支 `work/tick-<小写编号>`，将 PR 目标设为 `work/masterplan-m1`，标题写清编号。PR 暂未达到评审标准可建草稿，评审前转 Ready。不要直接改 main、此清单或原文。
@@ -326,7 +326,7 @@
 - [x] [`T-UID-001`](RIPPLE_MASTERPLAN_V3.md#L652) 顶部状态区精简化与纸艺立体化
 - [x] [`T-UID-002`](RIPPLE_MASTERPLAN_V3.md#L653) 动森“集邮便签”式可开关任务卡
 - [x] [`T-UID-003`](RIPPLE_MASTERPLAN_V3.md#L654) 独立登岛手账横幅
-- [ ] [`T-UID-004`](RIPPLE_MASTERPLAN_V3.md#L655) Boss 战顶部横幅与护甲盾徽
+- [x] [`T-UID-004`](RIPPLE_MASTERPLAN_V3.md#L655) Boss 战顶部横幅与护甲盾徽
 
 ## T-UIE
 - [x] [`T-UIE-001`](RIPPLE_MASTERPLAN_V3.md#L656) 清理旧 CSS 死代码
