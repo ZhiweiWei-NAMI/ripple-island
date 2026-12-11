@@ -1,6 +1,6 @@
 # 涟漪群岛：296 项协作验收清单
 
-**127 / 296 已验收 · 2026-12-11（北京时间）**  
+**128 / 296 已验收 · 2026-12-11（北京时间）**  
 [原计划 v3（未改一字）](RIPPLE_MASTERPLAN_V3.md) · [当前开发分支](https://github.com/ZhiweiWei-NAMI/ripple-island/tree/work/masterplan-m1)
 
 - 外部协作者从本页**底部向上**挑选未打勾、无认领的独立项。先查开放/草稿 PR 是否已有人认领；开独立分支 `work/tick-<小写编号>`，将 PR 目标设为 `work/masterplan-m1`，标题写清编号。PR 暂未达到评审标准可建草稿，评审前转 Ready。不要直接改 main、此清单或原文。
@@ -64,7 +64,7 @@
 - [ ] [`T-ISL1-002`](RIPPLE_MASTERPLAN_V3.md#L94) 泊船木栈负向距离校验
 - [ ] [`T-ISL1-003`](RIPPLE_MASTERPLAN_V3.md#L95) 新档登岛首步任务闭环 · **本组认领：新档首步引导**
 - [ ] [`T-ISL1-004`](RIPPLE_MASTERPLAN_V3.md#L99) 阿壳动森气泡与换物第 1 步
-- [ ] [`T-ISL1-005`](RIPPLE_MASTERPLAN_V3.md#L100) 阿壳第 1 步防复领与多态分支
+- [x] [`T-ISL1-005`](RIPPLE_MASTERPLAN_V3.md#L100) 阿壳第 1 步防复领与多态分支
 - [ ] [`T-ISL1-006`](RIPPLE_MASTERPLAN_V3.md#L101) 阿壳第 6 步终极回访结算
 - [ ] [`T-ISL1-007`](RIPPLE_MASTERPLAN_V3.md#L105) 晨苔露珠专属 3D 模型与空苔叶底座
 - [ ] [`T-ISL1-008`](RIPPLE_MASTERPLAN_V3.md#L106) 晨苔露珠数值、音效与防复采
