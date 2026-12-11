@@ -20,6 +20,7 @@ import { ordinaryContacts } from "./ordinary-cut.ts";
 import { ORDINARY_CUT,ordinarySteel,steelPoint,closeShellPitch } from "./ordinary-geometry.ts";
 import { MIN_STAMINA } from "./stamina.ts";
 import { dodgePhaseReady,recoveryInputLife } from "./action-buffer.ts";
+import { grantParryChainWindow, syncParryChainGuard } from "./parry-chain.ts";
 import { nextOrdinaryStep,normalCutStyle,type NormalCutStep } from "./ordinary-rhythm.ts";
 import { savedJourney } from "./campaign-save.ts";
 import type { CampaignCommand, Journey, ItemSlot } from "./campaign-types.ts";
@@ -216,6 +217,7 @@ export class MossGame implements Runtime {
   protected aiTurn = 0;
   protected strike = 0;
   protected guardCool = 0;
+  protected parryChainUntil = -1;
   protected regen = 0;
   protected vfall = 0;
   private cutAction = -1;
@@ -330,6 +332,10 @@ export class MossGame implements Runtime {
     s.events.push(e);
     if (s.events.length > 96) s.events.shift();
     this.ecs.add({ feedback: e, heat: 64 });
+    if (kind === "tide-parry" && source === "hero")
+      this.parryChainUntil = grantParryChainWindow(s.hero, s.tick);
+    else if ((kind === "hurt" || kind === "interrupt") && target === "hero")
+      this.parryChainUntil = -1;
     this.uiVersion++;
     return e;
   }
@@ -377,6 +383,7 @@ export class MossGame implements Runtime {
     this.zWind = 0;
     this.harmTick = s.tick - 250;
     this.guardCool = 0;
+    this.parryChainUntil = -1;
     this.groundedTicks = 0;
     this.wait = 46;
     this.aiTurn = 0;
@@ -1123,7 +1130,9 @@ export class MossGame implements Runtime {
     this.regen = Math.max(0, this.regen - 1);
     this.guardCool = Math.max(0, this.guardCool - 1);
     h.stamina=this.staminaAfterRegen(h,this.regen);
-    this.heroAction(h, fr);rememberStoryCover(s);
+    this.heroAction(h, fr);
+    this.parryChainUntil = syncParryChainGuard(h, s.tick, this.parryChainUntil);
+    rememberStoryCover(s);
     if(!isMossPractice(s)&&!postPoseOrdinary(s)){
       // Preserve the existing outgoing-action order (drive, armour, phase and interruption):
       // display borrows this exact pre-movement pose on an active cut, hit OR miss.

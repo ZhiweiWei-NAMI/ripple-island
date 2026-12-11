@@ -366,6 +366,7 @@ export const RULE = {
   iframeFirst: 3,
   iframeLast: 12,
   parry: 9,
+  parryChain: 15,
   slamTell: 46,
   slamActive: 26,
   slamImpact: 18,
