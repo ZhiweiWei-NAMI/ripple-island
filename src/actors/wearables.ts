@@ -58,10 +58,17 @@ function charm(id:number):T.BufferGeometry {const tint=C[id]||C[0],part=(g:T.Buf
  case 3:pieces=[part(new T.OctahedronGeometry(1),[.095,.100,.048]),giz(loop(.070,.008),'#f2cd83',[1,1,1],[0,0,.02])];break;
  case 4:pieces=[src('paper-kite',['body','rim.L','rim.R','nose','tail.base'],[.145,.147,.055],[0,-.08,.02],[.26,0,-.20])];break;}
  pieces.push(giz(loop(.026,.007),'#e4c291',[1,1,1],[0,.10,0]));return stack(pieces)}
+function teaSteamWisp(seed:number):T.BufferGeometry{
+ const s=seed%2?1:-1;
+ return stack([
+  giz(cylinder(.016,.007,.13,5),'#faf6ee',[1.15,1,.62],[s*.012,.065,0],[.08,seed*.5,-s*.18]),
+  giz(cylinder(.011,.016,.12,5),'#fff7e4',[1.05,1,.58],[-s*.010,.175,.006],[-.06,seed*.5+.3,s*.22]),
+ ]);
+}
 type CachedSlots=Pick<Journey['equipment'],'hat'|'charm'|'armor'|'weapon'>;
 export class CourierEquipment{
  private selectedGear:SelectedWearables;private mesh:T.SkinnedMesh|undefined;private cols:T.BufferAttribute|undefined;private original:Float32Array|undefined;private categories:Uint8Array|undefined;
- private cup:T.Mesh|undefined;private mats=new T.MeshStandardMaterial({vertexColors:true,roughness:.96,flatShading:true,side:T.DoubleSide});private objects=new Map<string,T.Mesh>();private selected:CachedSlots={hat:-99,charm:-99,armor:-99,weapon:-99};
+ private cup:T.Mesh|undefined;private restSteam:T.Group|undefined;private steamMat=new T.MeshStandardMaterial({vertexColors:true,roughness:.92,flatShading:true,side:T.DoubleSide,transparent:true,opacity:.88,emissive:new T.Color('#faf6ee'),emissiveIntensity:.16});private mats=new T.MeshStandardMaterial({vertexColors:true,roughness:.96,flatShading:true,side:T.DoubleSide});private objects=new Map<string,T.Mesh>();private selected:CachedSlots={hat:-99,charm:-99,armor:-99,weapon:-99};
  constructor(private owner:ActorAdapter){this.selectedGear=new SelectedWearables(owner.world);const w=owner.world,o=w.getObjectByName('moss.hero.folded-and-bound') as T.SkinnedMesh;if(o?.isSkinnedMesh){this.mesh=o;this.cols=o.geometry.getAttribute('color') as T.BufferAttribute;
  const base=this.original=Float32Array.from(this.cols.array),kind=this.categories=new Uint8Array(this.cols.count),si=o.geometry.getAttribute('skinIndex'),p=o.geometry.getAttribute('position');
  const surfaces=gearSurfaces(o);if(surfaces?.tint){for(const [a,b]of surfaces.tint.mantle)kind.fill(1,a,b);for(const [a,b]of surfaces.tint.weapon)kind.fill(2,a,b);}else if(surfaces?.kind==='original')for(let i=0;i<kind.length;i++){const bone=o.skeleton.bones[si.getX(i)]?.name.split('.').pop()||'',x=i*3;const collar=bone==='chest'&&p.getY(i)>1.18&&p.getY(i)<1.36&&base[x]>base[x+1]*1.36&&base[x+1]>base[x+2]*1.5;
@@ -91,6 +98,27 @@ export class CourierEquipment{
  this.selected={...eq};this.owner.world.userData.equipment={...eq};}
  action(s:GameState){this.selectedGear.step(s.tick,s.journey?.awakened===true);const h=s.hero,age=s.tick-(h.drinkTick??-10000),sip=this.owner.world.userData.motion?.sip??0,actual=age>=0&&age<24;
   if(!this.cup&&sip>.001){const palm=this.owner.world.getObjectByName('moss.hero.palm.L');if(palm){this.cup=new T.Mesh(travelKettle(),this.mats);this.cup.name='moss.hero.travel.tea';this.cup.position.set(.018,.081,.047);palm.add(this.cup)}}
-  if(this.cup){this.cup.visible=sip>.001;this.cup.rotation.x=-.30*sip}const cupHat=this.objects.get('hat:3');if(cupHat&&this.selected.hat===3){const q=actual?Math.sin(Math.PI*Math.min(1,age/23)):0;cupHat.scale.set(1+q*.11,1-q*.31,1+q*.09);}}
- dispose(){this.selectedGear.dispose();if(this.cup){this.cup.parent?.remove(this.cup);this.cup.geometry.dispose()}for(const m of this.objects.values()){m.parent?.remove(m);m.geometry.dispose()}this.objects.clear();this.mats.dispose()}
+  if(this.cup){this.cup.visible=sip>.001;this.cup.rotation.x=-.30*sip}const cupHat=this.objects.get('hat:3');if(cupHat&&this.selected.hat===3){const q=actual?Math.sin(Math.PI*Math.min(1,age/23)):0;cupHat.scale.set(1+q*.11,1-q*.31,1+q*.09);}
+  const resting=h.phase==='rest';
+  if(resting&&!this.restSteam){
+   const headAnchor=this.owner.world.getObjectByName('moss.hero.gear.hat')??this.owner.world;
+   const grp=new T.Group();grp.name='moss.hero.rest-steam';
+   for(let i=0;i<3;i++){const w=new T.Mesh(teaSteamWisp(i),this.steamMat);w.name='moss.hero.rest-steam.'+i;grp.add(w);}
+   headAnchor.add(grp);this.restSteam=grp;
+  }
+  if(this.restSteam){
+   this.restSteam.visible=resting;
+   if(resting){
+    const env=Math.min(1,Math.max(.18,Math.sin(Math.PI*Math.min(1,Math.max(.08,h.progress||.25)))*1.25));
+    for(let i=0;i<this.restSteam.children.length;i++){
+     const w=this.restSteam.children[i],cyc=((s.elapsed*.85+i*.33)%1);
+     const swell=Math.sin(Math.PI*cyc)*env;
+     w.position.set((i-1)*.075+Math.sin(s.elapsed*2.4+i*2.1)*.018,.22+cyc*.26,.02+Math.cos(s.elapsed*2.0+i)*.015);
+     w.rotation.y=s.elapsed*1.1+i*2.09;
+     w.scale.setScalar(.65+.55*swell);
+    }
+    this.owner.world.userData.restSteam={active:true,wisps:this.restSteam.children.length,strength:env};
+   }else this.owner.world.userData.restSteam={active:false,wisps:this.restSteam.children.length,strength:0};
+  }else this.owner.world.userData.restSteam={active:false,wisps:0,strength:0};}
+ dispose(){this.selectedGear.dispose();if(this.cup){this.cup.parent?.remove(this.cup);this.cup.geometry.dispose()}if(this.restSteam){this.restSteam.parent?.remove(this.restSteam);for(const c of this.restSteam.children)if((c as T.Mesh).geometry)(c as T.Mesh).geometry.dispose();this.restSteam=undefined;}this.steamMat.dispose();for(const m of this.objects.values()){m.parent?.remove(m);m.geometry.dispose()}this.objects.clear();this.mats.dispose()}
 }

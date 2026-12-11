@@ -24,7 +24,7 @@ import {ordinaryBladeYaw,ordinarySteel,ordinaryGrip,raisedGrip,flatSteelTilt,pai
 import {PLAYER_REACH} from '../game/player-reach.ts';
 import {fieldBlade,fieldGrip,fieldPitch} from '../game/moss-field-cut.ts';
 import * as T from 'three';
-import type {Pawn,GameState} from '../game/contract';
+import {WORLD,type Pawn,type GameState} from '../game/contract.ts';
 import {PaperRig,type P,p3,v3} from './PaperRig.ts';
 import {CourierHandoff,type CourierBand} from './courierHandoff.ts';
 import {ChildContact} from './courierChildContact.ts';import {HERO_SCALE} from './courier.ts';import {WARDEN_SCALE} from './warden.ts';
@@ -290,7 +290,7 @@ export class CourierPose{
   if((was==='dodge'&&v!=='dodge'||this.airborne&&!inAir||disembark))for(const s of sides){const f=this.ft[s];f.mode='plant';f.lift=0;f.pitch=0;f.p.copy(this.neutral(a,s));f.yaw=this.yaw;f.serial++}
   // Bench is real geometry with seat top y=.385 and front edge z=-.015. The actor root
   // remains at the post-KCC support point; only the hips sit back over the front rail.
-  const arrived=S.journey?sm(1-(Math.max(0,a.speed-.11))/.95):sm((.47-Math.hypot(a.x-6.28,a.z-.15))/.34);
+  const arrived=S.journey?sm(1-(Math.max(0,a.speed-.11))/.95):sm((.47-Math.hypot(a.x-WORLD.approach.lookout.x,a.z-WORLD.approach.lookout.z))/.34);
   const seat=v==='rest'?(moonSeat?sm((a.phaseT-gatherTick(moonSeat))/14):sm((a.phaseT-(windSeat?18:12))/16))*sm((a.phaseDuration-a.phaseT)/(windSeat?WIND_REST.standTicks:16))*arrived:0;
   this.sitting=v==='rest'?seat:Math.max(0,this.sitting-dt*5.5);
   const seated=this.sitting;

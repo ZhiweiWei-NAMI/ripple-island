@@ -2,6 +2,13 @@ import type {Quay} from '../islands/harbour-planks.ts';
 import R from "@dimforge/rapier3d-compat";
 import { mapleBankStep } from "./maple-coast-contact.ts";
 import { WORLD, FIELD, type WorldMode, type V2 } from "./contract.ts";
+import {
+  LOOKOUT_REST,
+  LOOKOUT_TERRACE,
+  benchBlocks,
+  benchSlideStep,
+  type RoadBenchSpec,
+} from "../islands/world-data/mist-rest.ts";
 const EPS = 0.008,
   H = 0.43,
   HR = WORLD.metrics.heroRadius;
@@ -37,6 +44,10 @@ function poly(p: V2, arr: readonly (readonly number[])[]) {
 export function floorLegal(mode: WorldMode, p: V2, r: number = HR) {
   if (!Number.isFinite(p.x + p.z)) return false;
   if (mode === "approach") {
+    if (benchBlocks(LOOKOUT_REST, p, r)) return false;
+    if (Math.hypot(p.x - LOOKOUT_TERRACE.x, p.z - LOOKOUT_TERRACE.z) <= LOOKOUT_TERRACE.r - r + 1e-6) {
+      return true;
+    }
     const a = WORLD.approach;
     return [
       [a.path, a.pathRadius],
@@ -79,6 +90,7 @@ export interface TerrainSpec {
   height: (p: V2) => number;
   surface: (p: V2) => string;
   colliders: readonly (V2 & { r: number; h: number })[];
+  benches?: readonly RoadBenchSpec[];
   quay?:Quay;
   stairCap?:Float32Array;
   localCap?:{minX:number;maxX:number;minZ:number;maxZ:number;xyz:Float32Array};
@@ -99,6 +111,7 @@ export class Surface {
   private arenaCoverByHandle = new Map<number, string>();
   private terrainGround:number|undefined;
   private flatFloor: {top:number;apron:number}|null=null;
+  private benches: readonly RoadBenchSpec[] = [];
   terrain: TerrainSpec | null;
   world: R.World;
   controller: R.KinematicCharacterController;
@@ -122,6 +135,7 @@ export class Surface {
   ) {
     this.terrain = terrain;
     this.mode = mode;
+    this.benches = terrain ? (terrain.benches ?? []) : mode === "approach" ? [LOOKOUT_REST] : [];
     this.world = new R.World({ x: 0, y: -12, z: 0 });
     this.world.timestep = 1 / 60;
     const box = (
@@ -197,6 +211,15 @@ export class Surface {
           ),
         );
     } else box(0, -0.15, 0, 16, 0.15, 12, 0.8);
+    for (const bench of this.benches) {
+      const gy = terrain ? terrain.height(bench.benchCenter) : surfaceHeight(mode, bench.benchCenter);
+      this.world.createCollider(
+        R.ColliderDesc.cuboid(bench.halfWidth, bench.height * 0.5, bench.halfDepth)
+          .setTranslation(bench.benchCenter.x, gy + bench.height * 0.5, bench.benchCenter.z)
+          .setRotation({ x: 0, y: Math.sin(bench.benchYaw * 0.5), z: 0, w: Math.cos(bench.benchYaw * 0.5) })
+          .setFriction(0.8),
+      );
+    }
     if (!terrain && mode === "approach") {
       const a = FIELD.sugar;
       box(a.x, a.h / 2, a.z, a.hw, a.h / 2, a.hz, 0.05);
@@ -242,6 +265,15 @@ export class Surface {
     }
     this.world.step();
   }
+  placeHero(at: V2): { x: number; y: number; z: number } {
+    const gy = this.terrain?.height(at) ?? surfaceHeight(this.mode, at);
+    const l = H + HR;
+    const pos = { x: at.x, y: gy + l + EPS, z: at.z };
+    this.heroBody.setTranslation(pos, true);
+    this.heroBody.setNextKinematicTranslation(pos);
+    this.grounded = true;
+    return { x: at.x, y: Math.max(0, gy), z: at.z };
+  }
   controllerFor() {
     const c = this.world.createCharacterController(EPS);
     c.setUp({ x: 0, y: 1, z: 0 });
@@ -274,7 +306,11 @@ export class Surface {
     }
     const requestedLegal=can(b.x + dx,b.z + dz);
     if (!requestedLegal) {
-      if (can(b.x + dx, b.z)) dz = 0;
+      const slid = hero ? benchSlideStep(this.benches, b, dx, dz, r, can) : null;
+      if (slid) {
+        dx = slid.x;
+        dz = slid.z;
+      } else if (can(b.x + dx, b.z)) dz = 0;
       else if (can(b.x, b.z + dz)) dx = 0;
       else dx = dz = 0;
     }
@@ -295,13 +331,9 @@ export class Surface {
         const hit=k.computedCollision(0);
         if(hit?.collider?.handle===this.terrainGround && hit.normal1.y>.999 &&
            Math.abs(hit.witness1.y)<.003){
-          // Half a sample gap of lateral clearance covers the entire request.
-          // Never rescue an offside request, a step toward land, or a wall hit.
           let inside=true;
           for(let i=0;i<=8;i++)if(!span({x:b.x+dx*i/8,z:b.z+dz*i/8},r+.007)){inside=false;break;}
           if(inside){
-            // A second, horizontal Rapier cast, retaining every non-pawn
-            // collider including the bridge. Preserve original vertical support.
             k.computeColliderMovement(co,{x:dx,y:0,z:dz},undefined,undefined,c=>!this.pawnHandles.has(c.handle));
             const q=k.computedMovement();
             if(Math.hypot(q.x-dx,q.z-dz)<.0005)m={x:q.x,y:m.y,z:q.z};
@@ -317,8 +349,6 @@ export class Surface {
       const hit=k.computedCollision(0);
       let support=true;
       if(slowStoneWalk){
-        // A partly tilted stick can request ~41 mm. If adjoining tread triangles
-        // report twice, both must witness the same authored, level stone top.
         const level=this.terrain?.purpleStepHeight, top=level?.(b)??0;
         const onTop=(q:ReturnType<typeof k.computedCollision>)=>!!q&&
           q.collider?.handle===this.terrainGround&&q.normal1.y>.999&&
@@ -329,15 +359,11 @@ export class Surface {
         let inside=true;
         for(let i=0;i<=8;i++)if(!path({x:b.x+dx*i/8,z:b.z+dz*i/8},r+.007)){inside=false;break;}
         if(inside){
-          // Purely tangent retry for a severely shortened *level* sole contact.
-          // No collider excluded that the first pass includes, including treads and rails.
           k.computeColliderMovement(co,{x:dx,y:0,z:dz},undefined,undefined,c=>!this.pawnHandles.has(c.handle));
           const q=k.computedMovement();
           if(Math.hypot(q.x-dx,q.z-dz)<.0005){
             if(Math.abs(q.y)<.003&&(!slowStoneWalk||k.computedGrounded()&&k.numComputedCollisions()===0))m={x:q.x,y:m.y,z:q.z};
             else if(!slowStoneWalk&&q.y<0&&q.y>=dy&&k.computedGrounded()&&k.numComputedCollisions()===0){
-              // Only an authored stone bevel may use the tiny grounded descent
-              // resolved by the same cast. Never manufacture support or rise.
               const level=this.terrain?.purpleStepHeight, from=level?.(b)??0,
                 to=level?.({x:b.x+q.x,z:b.z+q.z})??0;
               if(from>0&&to<from&&Math.abs(hit.witness1.y-from)<.001&&q.y>=to-from-.001)m=q;
@@ -354,18 +380,11 @@ export class Surface {
       const onDeck=inside(b.x,b.z)||inside(next.x,next.z), apron=deck.apron;
       const onApron=(x:number,z:number)=>!!apron&&x>=apron.minX&&x<=apron.maxX&&z>=apron.minZ&&z<=apron.maxZ;
       const supportedPath=(dx:number,dz:number)=>[.25,.5,.75,1].every(t=>can(b.x+dx*t,b.z+dz*t));
-      // A legal, otherwise uninterrupted step only. No auto-steer along a shore,
-      // change to a slope, or ignoring the rail's shape when a capsule touches it.
       const snag=!onDeck&&requestedLegal&&onApron(b.x,b.z)&&onApron(next.x,next.z)&&
         Math.hypot(m.x,m.z)<Math.hypot(dx,dz)*.85&&
         this.terrain!.surface(b)!=='sugar'&&this.terrain!.surface(next)!=='sugar'&&supportedPath(dx,dz);
       if ((onDeck||snag) && this.terrain!.height(b)===deck.y &&
           this.terrain!.height(next)===deck.y) {
-        // Separately resolve tangential motion on the actual flat support. Mixing the
-        // downward grounding bias with a near-up coplanar normal can terminate the
-        // cast at first toe contact and consume the rest of the horizontal stride.
-        // Check every witness first. A side hit, shoulder, prop or off-deck step is
-        // never converted to a support; the second KCC sweep still includes obstacles.
         let onlyTop=true;
         for(let i=0;i<contacts;i++){
           const hit=k.computedCollision(i), id=hit?.collider?.handle;
@@ -382,8 +401,6 @@ export class Surface {
       }
     }
     if(mapleNormals&&(reqX||reqZ)){
-      // Keep the Rapier authorship of physical cheeks, not just the 2-D bank.
-      // A shallow support normal cannot remove horizontal sugar momentum.
       for(let i=0;i<k.numComputedCollisions();i++){
         const {normal1:n} = k.computedCollision(i) ?? {};
         if(!n)continue;

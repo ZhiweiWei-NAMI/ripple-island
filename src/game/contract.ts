@@ -307,7 +307,7 @@ export const WORLD = {
     spurRadius: 1.03,
     gate: { x: -1.65, z: -2.22 },
     sign: { x: -2.3, z: -0.32 },
-    lookout: { x: 6.28, z: 0.16 },
+    lookout: { x: 5.926, z: 0.494 },
   },
   arena: {
     outline: [
