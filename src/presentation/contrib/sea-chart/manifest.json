@@ -1,0 +1,26 @@
+{
+  "schema": "ripple.asset-manifest.v1",
+  "id": "sea-chart",
+  "assetCode": "A115",
+  "uiCode": "U09",
+  "displayName": "迷你海图",
+  "category": "hud",
+  "owner": "gemini-task-58",
+  "license": "Apache-2.0 (100% original React TSX + CSS + clean SVG vector papercraft HUD; zero embedded fonts or external URLs)",
+  "sourceUrl": "https://github.com/ZhiweiWei-NAMI/ripple-island/tree/main/src/presentation/contrib/sea-chart",
+  "designReferences": [
+    "docs/asset-assignments-65-zh.md#task-58-A115",
+    "docs/webgl-asset-production-zh.md",
+    "docs/integration-contract.md"
+  ],
+  "verificationStatus": "local-chromium-desktop-and-mobile-landscape-audited",
+  "iconPath": "icon.svg",
+  "triangles": 0,
+  "bones": 0,
+  "materials": 0,
+  "iconBytes": 573,
+  "runtimeBytes": 10881,
+  "totalDirectoryBytes": 11344,
+  "clips": [],
+  "sockets": []
+}

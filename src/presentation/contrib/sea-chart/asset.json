@@ -1,0 +1,17 @@
+{
+  "schema": "ripple.ui-hud-asset.v1",
+  "id": "sea-chart",
+  "assetCode": "A115",
+  "uiCode": "U09",
+  "displayName": "迷你海图",
+  "category": "hud-ui",
+  "renderer": "dom-react-svg-css",
+  "authority": "src/islands/world.ts (SEA_BOUNDS, ARCHIPELAGO, ISLAND_ORDER)",
+  "palette": {
+    "paperCutEdge": "#FAF6EE",
+    "warmParchment": "#F3EAD6",
+    "deepPineInk": "#283834",
+    "brassAccent": "#D8A34E"
+  },
+  "teleportAllowed": false
+}

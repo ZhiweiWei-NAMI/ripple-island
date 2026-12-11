@@ -1,0 +1,86 @@
+.ri-u09-chart {
+  background: #f4ecda;
+  border: 2px solid #faf6ee;
+  border-radius: 10px;
+  box-shadow: 0 3px 0 #5b7876, 0 6px 14px rgba(18, 32, 32, 0.24);
+  color: #243634;
+  padding: 6px 8px;
+  user-select: none;
+}
+.ri-u09-chart.is-mini {
+  width: 158px;
+}
+.ri-u09-chart.is-expanded {
+  width: min(272px, 78vw);
+}
+@media (max-height: 500px) {
+  .ri-u09-chart.is-mini {
+    width: 122px;
+    padding: 4px 6px;
+  }
+  .ri-u09-chart.is-expanded {
+    width: min(224px, 38vw);
+    max-height: 182px;
+    overflow-y: auto;
+    padding: 5px 6px;
+  }
+}
+.ri-u09-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 5px;
+  font-size: 11px;
+}
+.ri-u09-loc {
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ri-u09-toggle {
+  padding: 2px 7px;
+  border-radius: 5px;
+  border: 1.5px solid #456866;
+  background: #faf6ee;
+  color: #244442;
+  font: inherit;
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ri-u09-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 6px;
+}
+.ri-u09-footer {
+  margin-top: 6px;
+}
+.ri-u09-ports {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.ri-u09-ports button {
+  padding: 2px 6px;
+  border-radius: 5px;
+  border: 1px solid #6b8580;
+  background: #faf6ee;
+  color: #263b39;
+  font: inherit;
+  font-size: 10.5px;
+  cursor: pointer;
+}
+.ri-u09-ports button[aria-pressed="true"] {
+  background: #2e686b;
+  border-color: #20494b;
+  color: #ffe8a6;
+}
+.ri-u09-bearing {
+  margin: 5px 0 0;
+  font-size: 11px;
+  color: #38524f;
+}

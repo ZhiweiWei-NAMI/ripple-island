@@ -1,0 +1,127 @@
+.ri-u10-panel {
+  max-width: 520px;
+  padding: 14px 16px;
+  background: #f4ecda;
+  border: 2.5px solid #faf6ee;
+  border-radius: 12px 16px 12px 14px;
+  box-shadow: 0 4px 0 #7b6c57, 0 10px 24px rgba(18, 26, 25, 0.3);
+  color: #273430;
+}
+.ri-u10-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1.5px dashed #b7a78e;
+}
+.ri-u10-eyebrow {
+  font-size: 11px;
+  color: #5c6a64;
+}
+.ri-u10-title {
+  margin: 2px 0 0;
+  font-size: 17px;
+}
+.ri-u10-resume {
+  padding: 6px 11px;
+  border-radius: 8px;
+  border: 1.5px solid #2b5450;
+  background: #396d68;
+  color: #faf6ee;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ri-u10-resume kbd {
+  margin-left: 4px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(250, 246, 238, 0.2);
+  font-family: inherit;
+}
+.ri-u10-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+.ri-u10-card {
+  padding: 10px 12px;
+  background: #faf6ee;
+  border: 1.5px solid #cbbca3;
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ri-u10-card-label {
+  font-size: 11px;
+  color: #5f6d67;
+  font-weight: 600;
+}
+.ri-u10-tune {
+  font-size: 16px;
+  color: #2c5f63;
+}
+.ri-u10-talismans {
+  display: flex;
+  gap: 6px;
+}
+.ri-u10-charm {
+  padding: 2px 8px;
+  border-radius: 5px;
+  background: #e7dfd0;
+  color: #6b6255;
+  font-size: 11px;
+  font-weight: 700;
+}
+.ri-u10-charm.is-lit {
+  background: #dcefe8;
+  border: 1px solid #4e938a;
+  color: #235c55;
+}
+.ri-u10-desc {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: #46544f;
+}
+.ri-u10-action {
+  margin-top: auto;
+  padding: 6px 10px;
+  border-radius: 7px;
+  border: 1.5px solid #59726c;
+  background: #ede3cc;
+  color: #253632;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ri-u10-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1.5px dashed #b7a78e;
+}
+.ri-u10-bar button {
+  padding: 4px 9px;
+  border-radius: 6px;
+  border: 1.5px solid #7d705c;
+  background: #faf6ee;
+  font: inherit;
+  font-size: 11.5px;
+  cursor: pointer;
+}
+.ri-u10-vol {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  font-size: 11.5px;
+}
