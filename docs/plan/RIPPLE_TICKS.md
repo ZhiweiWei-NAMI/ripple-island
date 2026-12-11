@@ -1,6 +1,6 @@
 # 涟漪群岛：296 项协作验收清单
 
-**161 / 296 已验收 · 2026-12-11（北京时间）**  
+**162 / 296 已验收 · 2026-12-11（北京时间）**  
 [原计划 v3（未改一字）](RIPPLE_MASTERPLAN_V3.md) · [当前开发分支](https://github.com/ZhiweiWei-NAMI/ripple-island/tree/work/masterplan-m1)
 
 - 外部协作者从本页**底部向上**挑选未打勾、无认领的独立项。先查开放/草稿 PR 是否已有人认领；开独立分支 `work/tick-<小写编号>`，将 PR 目标设为 `work/masterplan-m1`，标题写清编号。PR 暂未达到评审标准可建草稿，评审前转 Ready。不要直接改 main、此清单或原文。
@@ -258,7 +258,7 @@
 - [x] [`T-CHK-063`](RIPPLE_MASTERPLAN_V3.md#L479) 潮闸扳下排干通道后，等待下一 `220` 帧周期通道仍保持干爽通行
 - [x] [`T-CHK-064`](RIPPLE_MASTERPLAN_V3.md#L480) 月贝母采集点全部可近身触发，无因潮水碰撞体导致的不可采死点
 - [x] [`T-CHK-065`](RIPPLE_MASTERPLAN_V3.md#L481) 巨贝拱廊折纸梯上下过程镜头不穿入拱顶贝壳内部造成黑屏
-- [ ] [`T-CHK-066`](RIPPLE_MASTERPLAN_V3.md#L482) 拍浪蟹泡泡弹被潮盾弹反后转为玩家侧金蓝色并准确回击拍浪蟹
+- [x] [`T-CHK-066`](RIPPLE_MASTERPLAN_V3.md#L482) 拍浪蟹泡泡弹被潮盾弹反后转为玩家侧金蓝色并准确回击拍浪蟹
 - [x] [`T-CHK-067`](RIPPLE_MASTERPLAN_V3.md#L483) 拍浪蟹带盾受击灰字与破甲倒地白字对比鲜明
 - [x] [`T-CHK-068`](RIPPLE_MASTERPLAN_V3.md#L484) 拿到`潮盾`后长按格挡体力消耗平滑，松手立即取消无粘滞
 - [ ] [`T-CHK-069`](RIPPLE_MASTERPLAN_V3.md#L488) 古钟石阶攀登全程无空气墙绊脚，西看台栏杆完整防坠落
