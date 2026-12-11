@@ -17,6 +17,8 @@
     position:fixed;
     z-index:110;
     pointer-events:none;
+    contain:layout style paint;
+    will-change:scale,opacity;
     border:2px solid #9b6117;
     border-radius:12px;
     box-shadow:inset 0 0 0 1px #fff6d6;

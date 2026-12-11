@@ -18,6 +18,7 @@ import {createHeadwindBed} from './headwind-bed';
 import {gatherClaimVoice,isGatherPickup,type GatherClaimBatch} from './gather-claim';
 import {createPurpleCrystalHum,purpleCrystalClaim,PURPLE_CLAIM_SECONDS} from './purple-crystal-audio';
 import {createLateWarning,startWarningTone,type WarningStart} from './late-warning';
+import {createUiAudioThrottle} from './ui-audio-throttle';
 
 /* Original little score: a four-bar headland hum and a separate, metered lantern dance.
    Notes and microfoley are synthesized into memory exactly once. Howler's Web Audio
@@ -212,6 +213,7 @@ export function createFieldAudio(){let open=false,dead=false,muted=false,epoch=-
   try{void ctx.resume().catch(()=>{/* A browser that refuses can be retried by another real input. */});}catch{/* Audio is optional; the game is not. */}
  }
  const stopWake=onAudioActivation(()=>{invited=true;wakeContext();});
+ const uiThrottle=createUiAudioThrottle();
  const lateWarning=createLateWarning((e:WarningStart)=>{
   if(!ctxReady()||muted||volume<.001)return null;
   try{
@@ -231,7 +233,7 @@ export function createFieldAudio(){let open=false,dead=false,muted=false,epoch=-
    if(canWakeAudio())wakeContext();
  }
  function setMuted(m:boolean){muted=!!m;if(muted){shortInk();lateWarning.silence();windBed.silence();purpleHum.silence(true);solvedChimes.silence();}for(const q of [...Object.values(music),...Object.values(sounds)])q?.mute(muted)}
- function play(k:Voice,e:Feedback,heroX:number){const q=sounds[k];if(muted||document.hidden||volume<.001||!q||q.state()!=='loaded'||!usableOutput()||(isSiteChime(k)&&!ctxReady())||(k!=='ui_equip'&&heardTick.get(k)===e.tick))return;if(k!=='ui_equip')heardTick.set(k,e.tick);if(['hit','parry','block','interrupt','hurt','shell','heavy'].includes(k)&&lastSfx>=0){sounds.swing?.fade(.60,0,11,lastSfx);lastSfx=-1}const id=q.play();q.volume(isSiteChime(k)?(e.source==='world'?.51:.84):k==='blade-wood'||k==='blade-stone'?.57:k==='chest_rope'?.66:k==='chest_open'?.72:k==='purple-crystal-claim'?.64:k==='ui_equip'?.67:k==='warn'?.59:k==='swing'?.74:.77,id);q.rate(k==='tea-empty'||isSiteChime(k)||k==='chest_rope'||k==='chest_open'||k==='claim'||k==='purple-crystal-claim'||k==='warn'||k==='ui_equip'?1:.98+(e.id%5)*.011,id);q.stereo(clamp((e.x-heroX)*.114,-.38,.38),id);if(k==='swing')lastSfx=id;starts.push({id:e.id,tick:e.tick,kind:k,semantic:k==='ui_equip'?'equip_click':undefined});if(starts.length>75)starts.shift();}
+ function play(k:Voice,e:Feedback,heroX:number){const q=sounds[k];if(muted||document.hidden||volume<.001||!q||q.state()!=='loaded'||!usableOutput()||(isSiteChime(k)&&!ctxReady())||(k!=='ui_equip'&&heardTick.get(k)===e.tick))return;if(k!=='ui_equip')heardTick.set(k,e.tick);if(['hit','parry','block','interrupt','hurt','shell','heavy'].includes(k)&&lastSfx>=0){sounds.swing?.fade(.60,0,11,lastSfx);lastSfx=-1}uiThrottle.noteCombat(k);const id=q.play();q.volume(isSiteChime(k)?(e.source==='world'?.51:.84):k==='blade-wood'||k==='blade-stone'?.57:k==='chest_rope'?.66:k==='chest_open'?.72:k==='purple-crystal-claim'?.64:k==='ui_equip'?.67:k==='warn'?.59:k==='swing'?.74:.77,id);q.rate(k==='tea-empty'||isSiteChime(k)||k==='chest_rope'||k==='chest_open'||k==='claim'||k==='purple-crystal-claim'||k==='warn'||k==='ui_equip'?1:.98+(e.id%5)*.011,id);q.stereo(clamp((e.x-heroX)*.114,-.38,.38),id);if(k==='swing')lastSfx=id;starts.push({id:e.id,tick:e.tick,kind:k,semantic:k==='ui_equip'?'equip_click':undefined});if(starts.length>75)starts.shift();}
  const outputReady=(liveVolume=volume)=>open&&!dead&&!muted&&!pageAway&&volume>=.001&&liveVolume>=.001&&!document.hidden;
  const uiReady=(liveVolume=volume)=>outputReady(liveVolume)&&ctxReady();
  // These taps are called by real visual/command commits, not by render or hover.
@@ -242,7 +244,14 @@ export function createFieldAudio(){let open=false,dead=false,muted=false,epoch=-
   const pulse=ink?.pulse;
   if((kind==='npc_syllable')!==!!pulse||
      !(pulse?outputReady(options?.volume)&&usableOutput():uiReady(options?.volume)))return false;
-  const gain=clamp(options?.gain??UI_VOLUME[kind]),rate=clamp(pulse?.rate??options?.rate??1,.65,1.55),pan=clamp(options?.pan??0,-.38,.38);
+  const baseGain=clamp(options?.gain??UI_VOLUME[kind]),rate=clamp(pulse?.rate??options?.rate??1,.65,1.55),pan=clamp(options?.pan??0,-.38,.38);
+  let gain=baseGain;
+  if(!pulse){
+   const q=sounds[kind];if(!q||q.state()!=='loaded')return false;
+   const gate=uiThrottle.acquire(kind,baseGain);
+   if(!gate.allowed)return false;
+   gain=gate.gain;
+  }
   // A beat owns exactly one backend. A running synth never also plays the
   // preloaded role WAV; an unavailable graph can use those same fallback bytes.
   if(pulse)stopInk();
@@ -265,7 +274,8 @@ export function createFieldAudio(){let open=false,dead=false,muted=false,epoch=-
  function playQuestPing(s:GameState,kind:'on'|'off'|'route'){
   if(!s.playing||s.paused||!uiReady(s.journey?.volume))return;
   const q=sounds.quest_ping;if(!q||q.state()!=='loaded')return;
-  const channel=q.play();q.volume(.62,channel);q.rate(kind==='off'?.92:kind==='on'?1.045:1,channel);q.stereo(0,channel);
+  const gate=uiThrottle.acquire('quest_ping',.62);if(!gate.allowed)return;
+  const channel=q.play();q.volume(gate.gain,channel);q.rate(kind==='off'?.92:kind==='on'?1.045:1,channel);q.stereo(0,channel);
   starts.push({id:-(++menuSequence),tick:s.tick,kind:'quest_ping',switch:kind});if(starts.length>75)starts.shift();
  }
  // Driven by a committed pack surface/page, not the paused simulation clock.
@@ -273,7 +283,8 @@ export function createFieldAudio(){let open=false,dead=false,muted=false,epoch=-
  function playPackMenu(k:PackMenuVoice,tick:number,liveVolume?:number){
   if(!uiReady(liveVolume))return;
   const q=sounds[k];if(!q||q.state()!=='loaded')return;
-  const channel=q.play();q.volume(k==='ui_open'?.51:.43,channel);q.rate(1,channel);q.stereo(0,channel);
+  const gate=uiThrottle.acquire(k,k==='ui_open'?.51:.43);if(!gate.allowed)return;
+  const channel=q.play();q.volume(gate.gain,channel);q.rate(1,channel);q.stereo(0,channel);
   starts.push({id:-(++menuSequence),tick,kind:k,semantic:k==='ui_open'?'bag_open':undefined});if(starts.length>75)starts.shift();
  }
  // Called only by an existing menu rejection, never from a disabled control,
@@ -282,7 +293,8 @@ export function createFieldAudio(){let open=false,dead=false,muted=false,epoch=-
   if(!open||dead||!s.playing||!s.paused)return;
   if(!uiReady()||(s.journey?.volume??1)<.001)return;
   const q=sounds.ui_deny;if(!q||q.state()!=='loaded')return;
-  const id=q.play();q.volume(.57,id);q.rate(1,id);q.stereo(0,id);
+  const gate=uiThrottle.acquire('ui_deny',.57);if(!gate.allowed)return;
+  const id=q.play();q.volume(gate.gain,id);q.rate(1,id);q.stereo(0,id);
   starts.push({id:-(++menuSequence),tick:s.tick,kind:'ui_deny'});if(starts.length>75)starts.shift();
  }
  // The committed visible face, never the world-post hover, determines paper audio.
@@ -291,8 +303,9 @@ export function createFieldAudio(){let open=false,dead=false,muted=false,epoch=-
   if(!s.playing||!uiReady(s.journey?.volume)||(edge.stage==='open'&&!s.paused))return;
   if(edge.sheet==='postcard'&&(s.journey?.keys.length!==5||!s.journey.flags.includes('postcard-open')))return;
   const k=edge.stage==='open'?'ui_open':'ui_close',q=sounds[k];if(!q||q.state()!=='loaded')return;
+  const gate=uiThrottle.acquire(k,edge.stage==='open'?.51:.49);if(!gate.allowed)return;
   const rate=edge.sheet==='chart'?.92:edge.sheet==='postcard'?1.08:1;
-  const channel=q.play();q.volume(edge.stage==='open'?.51:.49,channel);q.rate(rate,channel);q.stereo(0,channel);
+  const channel=q.play();q.volume(gate.gain,channel);q.rate(rate,channel);q.stereo(0,channel);
   starts.push({id:-(++menuSequence),tick:s.tick,kind:k,paper:edge.sheet});if(starts.length>75)starts.shift();
  }
  // Accept only a proven completion from this live scene. The one paused
@@ -404,5 +417,5 @@ export function createFieldAudio(){let open=false,dead=false,muted=false,epoch=-
    const special:Partial<Record<Feedback['kind'],Voice>>=skillVoices;const k:Voice|undefined=jtone??(kind==='blade-cover'?coverNib(e):kind==='cover-crash'&&e.source==='world'&&e.targetId==='moss-roller'?(e.sourceId==='stump-south'?'stump-snap':e.sourceId==='slate-north'?'slate-knock':undefined):kind==='bell-ring'?(e.variant?'bell-hi':'bell-lo'):isBronzeStop(e)?'bronze-stop':strikesHangingCopper(e,s)?'clapper-load':special[kind]??(kind in lengths?kind as Voice:undefined));if(k)play(k,e,s.hero.x);}
   if(s.boss?.phase==='windup'&&(s.cue||s.bell?.phase==='windup')&&s.boss.actionId!==cueId&&show){cueId=s.boss.actionId;play('warn',{id:cueId,tick:s.tick,epoch,kind:'swing',source:'boss',target:null,x:s.boss.x,y:s.boss.y,z:s.boss.z,nx:0,nz:1,variant:0},s.hero.x)}
  }
- function destroy(){dead=true;stopInk();solvedChimes.silence();stopWake();lateWarning.silence();window.removeEventListener('pagehide',leavePage);window.removeEventListener('pageshow',backToPage);windBed.destroy();purpleHum.destroy();clearTimeout(pending);for(const q of [...Object.values(music),...Object.values(sounds)])q?.unload()}
- return {unlock,sync,setMuted,destroy,playUiSfx:(kind:UiTactileVoice,options?:UiSfxOptions)=>playUiSfx(kind,options),playPackMenu,playUiDeny,playVoyagePaper,playQuestDone,playQuestPing,playNpcInk,inspect:()=>({unlocked:open,uiVoices:[...UI_TACTILE_VOICES],contextState:Howler.ctx?.state??null,muted,mode,tracks:Object.fromEntries(Object.entries(music).map(([k,v])=>[k,{state:v?.state(),playing:v?.playing()}])),starts:starts.slice(),purpleHum:purpleHum.inspect(),lateWarning:lateWarning.inspect(),errors:problems.slice()})};}
+ function destroy(){dead=true;uiThrottle.reset();stopInk();solvedChimes.silence();stopWake();lateWarning.silence();window.removeEventListener('pagehide',leavePage);window.removeEventListener('pageshow',backToPage);windBed.destroy();purpleHum.destroy();clearTimeout(pending);for(const q of [...Object.values(music),...Object.values(sounds)])q?.unload()}
+ return {unlock,sync,setMuted,destroy,playUiSfx:(kind:UiTactileVoice,options?:UiSfxOptions)=>playUiSfx(kind,options),playPackMenu,playUiDeny,playVoyagePaper,playQuestDone,playQuestPing,playNpcInk,inspect:()=>({unlocked:open,uiVoices:[...UI_TACTILE_VOICES],contextState:Howler.ctx?.state??null,muted,mode,tracks:Object.fromEntries(Object.entries(music).map(([k,v])=>[k,{state:v?.state(),playing:v?.playing()}])),starts:starts.slice(),purpleHum:purpleHum.inspect(),lateWarning:lateWarning.inspect(),uiThrottle:uiThrottle.inspect(),errors:problems.slice()})};}
