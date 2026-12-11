@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {Euler, Scene, Vector3, type Object3D} from 'three';
+import {Euler, OrthographicCamera, Scene, Vector3, type Object3D} from 'three';
 import {CampaignGame} from '../src/game/campaign.ts';
 import {readyPhysics} from '../src/game/physics.ts';
 import {parseDiary} from '../src/game/save.ts';
@@ -9,7 +9,7 @@ import {BELL_BREATH, BellBreathGate} from '../src/game/bell-parcel.ts';
 import {resolveNpcDialogue, closeKeeperSpeech, keeperSpeech} from '../src/game/npc-dialogue.ts';
 import {STAMP_TICKS, keeperStampTrack, resolveKeeperStampVisual, showKeeperStamp} from '../src/presentation/keeper-emote.ts';
 import {readPack} from '../src/presentation/pack-ledger.ts';
-import type {ScreenSpeaker} from '../src/presentation/npc-sight.ts';
+import {publishSpeakerScreen, watchSpeaker, type ScreenSpeaker} from '../src/presentation/npc-sight.ts';
 import {ARCHIPELAGO, dist, siteOf} from '../src/islands/world.ts';
 import {makeCourier} from '../src/actors/courier.ts';
 import {CourierPose} from '../src/actors/pose.ts';
@@ -473,3 +473,70 @@ test('reduced true keeper keeps contrasting readable poses without continued ima
   else Reflect.deleteProperty(globalThis,'matchMedia');
  }
 });
+
+
+for(const {w,h,half,reduced} of [{w:568,h:320,half:6.05,reduced:false},{w:568,h:320,half:6.05,reduced:true},{w:844,h:390,half:6.87102564102564,reduced:false}]){
+test('the real Bell performance has a safe '+w+'px '+(reduced?'reduced':'normal')+' cue without covering performers, controls or receipts', t => {
+  const media=Object.getOwnPropertyDescriptor(globalThis,'matchMedia');
+  if(reduced)Object.defineProperty(globalThis,'matchMedia',{value:()=>({matches:true}),configurable:true});
+  const run=mountBellScene('carrying'), track=keeperStampTrack();
+  const hh=half*h/w;
+  // Camera & CSS envelopes recorded from exact 20fa133b, real t77...137 paid page.
+  // The world envelope and projected anchor are not fixtures: production reprojects
+  // the actual acting rigs/props every sample from the earned parcel interaction.
+  const cam=new OrthographicCamera(-half,half,hh,-hh,.1,200);
+  cam.position.set(40.58805621780008,8.66,-68.07624909358807);
+  cam.quaternion.set(-.31176890478324004,0,0,.9501579605572216);cam.updateMatrixWorld(true);
+  const narrow=w===568;
+  const boxes=narrow?[
+    {l:213.99,r:354.01,t:6,b:89.75}, // receipt
+    {l:512,r:556,t:6,b:50}, // pause
+    {l:471.50,r:533.90,t:231.77,b:294.17}, // actual attack
+    {l:37.33,r:114.45,t:216.24,b:293.36}, // actual stick
+    {l:237.59,r:291,t:239.81,b:294}, // actual close
+    {l:290,r:344,t:239.81,b:294}, // actual next
+    {l:313.71,r:341.78,t:211.91,b:231.55}, // actual folio
+  ]:[
+    {l:351.99,r:492.01,t:6,b:89.75},
+    {l:788,r:832,t:6,b:50},
+    {l:713.62,r:789.66,t:283.54,b:359.59},
+    {l:61.30,r:155.29,t:264.54,b:358.52},
+    {l:463.98,r:531,t:214.31,b:267.62},
+    {l:519.98,r:592.86,t:214.31,b:267.62},
+    {l:570.44,r:593.88,t:118.60,b:139.55},
+  ];
+  const paper=narrow?{l:117.87,r:349.95,t:184.04,b:309.63}:{l:446.66,r:602.06,t:92.85,b:271.62};
+  const tail=narrow?{l:0,r:0,t:0,b:0}:{l:437,r:451,t:162,b:188};
+  let observed:ScreenSpeaker|null=null;
+  const unwatch=watchSpeaker(run.s,e=>{observed=e;},()=>false);
+  try{
+    run.interact();
+    const l=keeperSpeech(run.s)!;assert.equal(l.bellStage,'conch-duet');
+    let last:{x:number;y:number;slot:number}|null=null;
+    for(const age of [6,17,28,36,64]){
+      run.step(l.openedAt+age-run.s.tick);
+      publishSpeakerScreen(run.s,run.keepers.speakerAnchor(),cam,run.scene,{width:w,height:h},run.keepers.workEnvelope());
+      const e=observed as ScreenSpeaker|null;
+      assert.ok(e?.bellStage,'the native work envelope must be projected from real props');
+      const p=track.sample(run.s,e,[...boxes,e.bellStage],()=>[paper,tail]);
+      assert.ok(p, 'no paper cue at paid age '+age+' with actual projected envelope '+JSON.stringify(e.bellStage));
+      assert.equal(p.line,l.id);assert.equal(p.bellCue,age<28?'surprise':'resonance-note');
+      const painted={l:p.x-5,r:p.x+35,t:p.y-5,b:p.y+35};
+      assert.ok(painted.l>=8&&painted.r<=w-8&&painted.t>=8&&painted.b<=h-8);
+      for(const b of [...boxes,paper,tail,e.bellStage])assert.ok(painted.r<=b.l||painted.l>=b.r||painted.b<=b.t||painted.t>=b.b);
+      if(last){
+        assert.equal(p.slot,last.slot,'the animated performer must not switch sides during a real cue');
+        assert.ok(Math.abs(p.x-last.x)<=3&&Math.abs(p.y-last.y)<=3,'no visible anchor jump');
+      }
+      last=p;
+      if(age===6||age===36)t.diagnostic(JSON.stringify({age,projected:[e.x,e.y],work:e.bellStage,short:{x:p.x,y:p.y,slot:p.slot}}));
+    }
+    assert.deepEqual(run.tradeBag(),['紫钟蜂糖罐']);
+    run.g.pause(true);
+    assert.equal(track.sample(run.s,observed as unknown as ScreenSpeaker,boxes),null);
+  }finally{
+    unwatch();run.dispose();
+    if(reduced){if(media)Object.defineProperty(globalThis,'matchMedia',media);else Reflect.deleteProperty(globalThis,'matchMedia');}
+  }
+});
+}

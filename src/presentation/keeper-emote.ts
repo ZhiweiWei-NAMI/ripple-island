@@ -27,6 +27,29 @@ export function fitKeeperStamp(e:Gaze,blocks:readonly Box[],preferred=-1,paper?:
  }
  return null; // never push existing paper or controls aside to make room for decoration
 }
+/** The paid Bell scene reserves both performers and the real prop. When that
+ * displaces every temple slot, search just outside its visible upper wings.
+ * Five pixels cover the existing stamp's small tilt/scale/lift; the stamp
+ * never moves the receipt, dialogue, tail, or either actual pointer target. */
+function fitBellPerformanceStamp(e:Gaze,work:Box,blocks:readonly Box[],preferred:number,paper?:Box,tail?:Box){
+ const pad=5, maxReach=114;
+ const positions:[number,number][]=[];
+ for(const y of [e.y-38,e.y-51,e.y-23,e.y-65]){
+  for(const x of [work.r+pad+4,work.l-STAMP_SIZE-pad-4])positions.push([x,y]);
+ }
+ const order=positions.map((_,i)=>i),saved=preferred-offsets.length;
+ if(saved>=0&&saved<order.length){order.splice(saved,1);order.unshift(saved);}
+ for(const i of order){
+  const [rawX,rawY]=positions[i],x=Math.round(rawX),y=Math.round(rawY);
+  const visible={l:x-pad,r:x+STAMP_SIZE+pad,t:y-pad,b:y+STAMP_SIZE+pad};
+  if(Math.abs(x+STAMP_SIZE/2-e.x)>maxReach||
+     visible.l<8||visible.t<8||visible.r>e.w-8||visible.b>e.h-8)continue;
+  if(intersects(visible,work,1)||paper&&intersects(visible,paper,2)||tail&&intersects(visible,tail,2)||
+     blocks.some(q=>intersects(visible,q,2)))continue;
+  return {x,y,slot:i+offsets.length};
+ }
+ return null;
+}
 /** Resolve the die-cut visual icon & Bell-Keeper-specific cue without altering story branch emotion. */
 export function resolveKeeperStampVisual(
  l:Pick<OpenKeeperSpeech,'island'|'asset'|'emotion'|'bellStage'>,
@@ -68,9 +91,12 @@ export function keeperStampTrack(){
   if(spent||age<0||age>=STAMP_TICKS||!s.playing||s.paused||l.epoch!==e.epoch||l.epoch!==s.epoch||
      l.asset!==e.asset||bound!==e.anchor||!onLiveRig(e.anchor,l.asset))return stop();
   const [paper,tail]=obstacles?.()??[];
-  const p=fitKeeperStamp(e,blocks,slot,paper,tail);
+  const duet=l.island==='purple-bell'&&l.asset==='bell'&&l.bellStage==='conch-duet'&&!!bellPerformance(s,l.id);
+  const wing=()=>duet&&e.bellStage?fitBellPerformanceStamp(e,e.bellStage,blocks,slot,paper,tail):null;
+  const temple=()=>fitKeeperStamp(e,blocks,slot,paper,tail);
+  const p=slot>=offsets.length?wing()??temple():temple()??wing();
   if(!p){if(shown)stop();return null;}
-  const view=l.bellStage==='conch-duet'&&!bellPerformance(s,l.id)?{...l,bellStage:'tuned-after' as const}:l;
+  const view=l.bellStage==='conch-duet'&&!duet?{...l,bellStage:'tuned-after' as const}:l;
    const {cut,bellCue}=resolveKeeperStampVisual(view,age);
   shown=true;slot=p.slot;return {...p,age,line:l.id,emotion:l.emotion,cut,bellCue};
  };
