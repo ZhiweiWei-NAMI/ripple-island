@@ -1928,7 +1928,7 @@ export class CampaignGame extends MossGame {
         phase(b, "idle", 1);
         br.rest = 27;
       }
-    } else if (h.x > FIELD.arenaSafeX) {
+    } else if (h.x > FIELD.arenaSafeX && h.phase !== "dead") {
       b.yaw += clamp(diff(yaw, b.yaw), -0.105, 0.105);
       const distance = roll ? 4.7 : pinch ? 2.02 : guard ? 2.05 : 5.4;
       const last =
@@ -2697,6 +2697,11 @@ export class CampaignGame extends MossGame {
     this.tickMapleFuse();
     if(this.unearnedCliffRoll&&(h as Pawn).phase!=="dodge")this.unearnedCliffRoll=false;
     if (ep !== s.epoch) return;
+    if ((h as Pawn).phase === "dead") {
+      if (this.attackHeld) this.interruptCharge(fr.heldAttack);
+      s.chargeAim = null;
+      return;
+    }
     const camp=activeWindRest(s);
     if(camp&&camp.seatedTick===undefined&&h.phaseT>=WIND_REST.seatAge&&h.grounded&&
        this.restSeat&&len(h,this.restSeat)<.026&&h.speed<.12){
