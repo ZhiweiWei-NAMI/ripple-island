@@ -548,8 +548,6 @@ export function createBrazierAndVines(): BrazierAndVinesAsset {
     vertexColors: true,
     roughness: 0.86,
     metalness: 0.04,
-    emissive: new THREE.Color(0x000000),
-    emissiveIntensity: 0,
     flatShading: true,
     side: THREE.DoubleSide,
   });
@@ -707,7 +705,7 @@ export function createBrazierAndVines(): BrazierAndVinesAsset {
     roughness: 0.42,
     metalness: 0.0,
     emissive: new THREE.Color('#8A3318'),
-    emissiveIntensity: 0,
+    emissiveIntensity: 0.55,
     flatShading: true,
     side: THREE.DoubleSide,
   });
@@ -741,17 +739,11 @@ export function createBrazierAndVines(): BrazierAndVinesAsset {
     charredMesh.visible = showLit;
     flameMesh.visible = showLit;
     emberMesh.visible = showLit;
-    flameMat.emissiveIntensity = showLit ? 0.55 * clamped : 0;
 
     unlitMesh.scale.set(1, Math.max(0.01, 1 - clamped), 1);
-    if (showLit) {
-      const litScale = Math.max(0.01, clamped);
-      flameMesh.scale.set(1, litScale, 1);
-      emberMesh.scale.setScalar(litScale);
-    } else {
-      flameMesh.scale.set(1, 0, 1);
-      emberMesh.scale.setScalar(0);
-    }
+    const litScale = Math.max(0.01, clamped);
+    flameMesh.scale.set(1, litScale, 1);
+    emberMesh.scale.setScalar(litScale);
   };
 
   const setState = (state: BrazierAndVinesState, blend = 1): void => {
@@ -806,12 +798,9 @@ export function createBrazierAndVines(): BrazierAndVinesAsset {
       }
       fAttr.needsUpdate = true;
       flameGeo.computeVertexNormals();
-      flameMat.emissiveIntensity = (0.55 + 0.07 * Math.sin(elapsed * 8.4)) * litBlend;
 
       emberMesh.rotation.y = elapsed * 1.35;
       emberMesh.position.set(BX, Math.sin(elapsed * 3.2) * 0.045 * litBlend, BZ);
-    } else {
-      flameMat.emissiveIntensity = 0;
     }
   };
 

@@ -153,6 +153,8 @@ export type EmberMark = Readonly<{count:1|2|3; via:"ordinary"|"brazier"; targetI
 export interface Feedback {
   /** Pre-catch world Y, only on the exhausted sea → skiff receipt; never saved. */
   skiffCatchFromY?:number;
+  /** Foot at a real closed-fold heavy commit, not the aim, current foot or persisted progress. */
+  foldWallRelease?: Readonly<{foot:Readonly<V2>;actionId:number;impactAt:number}>;
   /** Only an authored qualifying contact/discharge can provide this ledger. */
   emberMark?:EmberMark;
   health?:HealthReceipt;
@@ -201,7 +203,7 @@ export interface Feedback {
 }
 /** One physically committed Great Bell phrase. World XZ/+Y metres, radians, fixed 60 Hz.
  * Published only in the Purple main arena. No enemy strike exists during windup.
- * Front is an expanding band, NOT a filled disk. Quiet gap centered opposite the guard.
+ * Windup forecasts the original band; only the four live sonic packets can strike.
  * When open/stunned the whole body is reachable; otherwise only clapper contact is open. */
 export interface BellMeasure {
   phase: "windup" | "wave" | "open" | "stunned";
@@ -219,6 +221,7 @@ export interface BellMeasure {
   halfWidth: number;
   clapper: V2 & { y: number };
   weakRadius: number;
+  sonic?: Array<V2 & { yaw: number; alive: boolean }>;
 }
 export interface ChargeAim extends V2 {
   /** Actual ground top in world metres, no decorative bias. */ y: number;

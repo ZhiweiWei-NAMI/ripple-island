@@ -1,5 +1,4 @@
 import {MOON_WADE_NOTE,moonWadeSpeed,trackMoonWade} from './moon-wade.ts';
-import {mapleSugarAt} from "../islands/world-data/maple-sugar.ts";
 import {activeWindRest} from "./wind-rest.ts";
 import {WIND_REST} from "../islands/world-data/wind-rest.ts";
 import {vaneAge,seatVane} from './wind-vane.ts';
@@ -1253,12 +1252,14 @@ export class MossGame implements Runtime {
       hdx = safe.x;
       hdz = safe.z;
     }
-    const pos = this.body.move("hero", hdx, hdz, this.vfall * DT - 0.002);
-    // Island sugar retains actual tangential motion, never velocity that the
-    // solid wall just rejected. The normal KCC still owns all collision tests.
-    if(s.journey?.island==="red-maple"&&mapleSugarAt(h)&&this.body.terrain?.surface(h)==="sugar"&&
-        Math.hypot(pos.dx-hdx,pos.dz-hdz)>.014){
-      this.hxz.x=pos.dx/DT;this.hxz.z=pos.dz/DT;
+    const mapleCoast=s.mode==="approach"&&h.grounded&&s.journey?.island==="red-maple"&&
+      s.journey.region==="land"&&s.journey.travel==="foot"&&this.body.terrain?.surface(h)==="sugar";
+    const pos = this.body.move("hero", hdx, hdz, this.vfall * DT - 0.002, mapleCoast);
+    // Remove only momentum still pointing into a registered sugar bank/cheek.
+    // Old thresholding left a low-speed request pressing the wall after stopping.
+    if(pos.mapleNormals)for(const n of pos.mapleNormals){
+      const into=this.hxz.x*n.x+this.hxz.z*n.z;
+      if(into>0){this.hxz.x-=into*n.x;this.hxz.z-=into*n.z;}
     }
     h.vx = pos.dx / DT;
     h.vz = pos.dz / DT;

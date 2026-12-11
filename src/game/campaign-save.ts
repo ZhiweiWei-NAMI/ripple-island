@@ -88,7 +88,6 @@ export function savedJourney(x: unknown): x is Journey {
       typeof j.assist === "boolean" &&
       whole(j.blessing, 0, 3) &&
       whole(j.ember, 0, 2) &&
-      (!j.flags.includes(MAPLE_OPEN) || j.skills.includes("ember")) &&
       (j.mapleFuse === undefined || (whole(j.mapleFuse,0,MAPLE_BURN_TICKS-1) &&
         j.skills.includes("ember") && !j.flags.includes(MAPLE_OPEN))) &&
       finite(j.volume, 0, 1) &&
