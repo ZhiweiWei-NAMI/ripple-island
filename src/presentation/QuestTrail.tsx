@@ -1,7 +1,8 @@
 import {useFrame} from '@react-three/fiber';
 import {useEffect,useMemo,useRef} from 'react';
-import {Object3D,type Group,type InstancedMesh,type Mesh,type MeshBasicMaterial} from 'three';
-import {groundHeight,OCEAN_Y,dist,type WorldPoint as P} from '../islands/world';
+import {Color,Object3D,type Group,type InstancedMesh,type Mesh,type MeshBasicMaterial} from 'three';
+import {groundHeight,OCEAN_Y,dist,roomInfo,type WorldPoint as P} from '../islands/world';
+import {mouthWash} from '../islands/world-data/bell-threshold';
 import {surfaceHeight} from '../game/physics';
 import type {Runtime} from '../game/contract';
 import {chartPath,spaceFor,prepareGuide,guideBeads,type GuideLine,type PlanSpace} from './quest-path';
@@ -16,6 +17,7 @@ export function QuestTrail({runtime}:{runtime:Runtime}){
  const halo=useRef<Group>(null),ink=useRef<MeshBasicMaterial>(null);
  const gather=useMemo(makeGatherInk,[]),gatherMesh=useRef<Mesh>(null);
  useEffect(()=>()=>gather.geometry.dispose(),[gather]);
+ const shade=useMemo(()=>({purple:false,tint:new Color()}),[]);
  const calm=useMemo(()=>typeof matchMedia==='function'?matchMedia('(prefers-reduced-motion: reduce)'):null,[]);
  const proof=useRef<{key:string;x:number;z:number;y:number|null;tail:P|null;site:P|null;chain:readonly P[]}>({key:'',x:Infinity,z:Infinity,y:null,tail:null,site:null,chain:[]});
  useFrame(()=>{const s=runtime.state,j=s.journey,req=readTrail(s),g=req?.goal,base=dark.current,glow=lit.current;if(!base||!glow)return;
@@ -59,14 +61,26 @@ export function QuestTrail({runtime}:{runtime:Runtime}){
  showHalo(pts);
  if(!pts.length){base.visible=glow.visible=false;c.points=[];base.userData.waypoints=[];base.userData.task=g.id;return;}
  base.visible=glow.visible=true;
+ // Tint only the light bead over the actual Purple interior floor. The footing and
+ // certified target ring keep their ordinary materials. Clear all slots on exit,
+ // including hidden ones that could be reused after a short route grows again.
+ const purple=j.island==='purple-bell'&&j.region==='land',changed=purple!==shade.purple;
+ if(changed&&!purple&&glow.instanceColor){glow.instanceColor.array.fill(1);glow.instanceColor.needsUpdate=true;}
+ shade.purple=purple;
  // Skip matrix uploads only when all displayed points are precisely the checked ones.
- if(base.userData.task===g.id&&pts.length===c.points.length&&pts.every((p,i)=>p.x===c.points[i].x&&p.z===c.points[i].z))return;
+ if(!changed&&base.userData.task===g.id&&pts.length===c.points.length&&pts.every((p,i)=>p.x===c.points[i].x&&p.z===c.points[i].z))return;
  c.points=pts;
- base.count=glow.count=pts.length;const ob=dummy.current;for(let i=0;i<pts.length;i++){
+ base.count=glow.count=pts.length;const ob=dummy.current;let tinted=false;for(let i=0;i<pts.length;i++){
   const t=pts[i],y=j.region==='sea'?OCEAN_Y+.075:j.region==='arena'?surfaceHeight('arena',t)+.053:groundHeight(j.island,t)+.054;
+  if(purple){
+   const floor=roomInfo('purple-bell',t).dungeon?1:0,w=mouthWash(t.x,t.z);
+   const scale=1-.24*(floor+(w.inside-floor)*w.weight);
+   if(Math.abs((glow.instanceColor?.getX(i)??1)-scale)>1e-5){glow.setColorAt(i,shade.tint.setScalar(scale));tinted=true;}
+  }
   const width=(j.region==='sea'?.20:.141)*(i%4===0?1.12:.9);ob.position.set(t.x,y,t.z);ob.rotation.set(0,Math.PI*.25,0);ob.scale.set(width,.029,width);ob.updateMatrix();base.setMatrixAt(i,ob.matrix);
   ob.position.y+=.024;ob.scale.set(width*.75,.028,width*.75);ob.updateMatrix();glow.setMatrixAt(i,ob.matrix);
- }base.instanceMatrix.needsUpdate=true;glow.instanceMatrix.needsUpdate=true;base.userData.waypoints=pts;base.userData.task=g.id;
+ }if(tinted&&glow.instanceColor)glow.instanceColor.needsUpdate=true;
+ base.instanceMatrix.needsUpdate=true;glow.instanceMatrix.needsUpdate=true;base.userData.waypoints=pts;base.userData.task=g.id;
  });
  // Match the actual last lamp after its current instance colour has been published.
  useFrame(()=>{const mesh=gatherMesh.current,lamps=lit.current;if(!mesh?.visible||!lamps?.visible||!lamps.count)return;
