@@ -21,7 +21,7 @@ import {preMoveSkin,storyDecision} from './story-surfaces.ts';
 import {PRACTICE_CAST,postPoseOrdinary} from './practice-surfaces.ts';
 import {advanceFieldCast,advanceFixedFieldCast,isPaperKiteField,releaseFieldCast} from '../actors/fieldContactCast.ts';
 import {isMossPractice} from "./moss-field-cut.ts";
-import {foldTouch, PURPLE_FOLD_WALL} from "../islands/world-data/purple-fold-wall.ts";
+import {foldBreakTouch, foldTouch, PURPLE_FOLD_WALL} from "../islands/world-data/purple-fold-wall.ts";
 import { chimeGripLift, sweepChime, type ChimeBladeContact } from "./chime-blade.ts";
 import {WIND_SIGN} from "../islands/world-data/wind-sign.ts";
 import { chimeContact, CHIME_BEATS, type ChimeResult } from "./chimes.ts";
@@ -139,7 +139,7 @@ function keepOrdinaryBeat(j:Journey,beat:NormalCutStep) {
   if(beat===(j.windBeat??0))delete j.ordinaryBeat;
   else j.ordinaryBeat=beat;
 }
-type SwingHit = { at: number; x: number; z: number; yaw: number; id: number };
+type SwingHit = { at: number; x: number; z: number; yaw: number; id: number; foldFoot?: V2 };
 type TwinBrain = {
   hit: boolean;
   yaw: number;
@@ -2292,8 +2292,8 @@ export class CampaignGame extends MossGame {
         if(face&&skillIntersects(a,a.yaw,face,0,rad,half))
           this.foldWallRebound(face,groundHeight(j.island,p)+PURPLE_FOLD_WALL.midY,face.normal).originCutActionId=a.id;
       }
-      if (p && j.island === "purple-bell" && heavy && !j.flags.includes("purple-wall-open")) {
-        const face = foldTouch(p, a, rad);
+      if (p && j.island === "purple-bell" && heavy && a.foldFoot && !j.flags.includes("purple-wall-open")) {
+        const face = foldBreakTouch(p, a.foldFoot, a, rad);
         if (face && mark(j, "purple-wall-open")) {
           const e = this.emit("break", "hero", "world", face,
             groundHeight(j.island, p) + PURPLE_FOLD_WALL.midY, face.normal);
@@ -2560,6 +2560,11 @@ export class CampaignGame extends MossGame {
     }
     if (releasing) {
       const aim = s.chargeAim ?? this.readyAim();
+      // The last visible mark owns the shock centre, not the player's feet.
+      // This pre-movement sample belongs only to this committed fold-wall attempt.
+      const foldFoot=j.island==="purple-bell"&&j.region==="land"&&j.travel==="foot"&&
+        !j.transition&&h.grounded&&!j.flags.includes("purple-wall-open")?{x:h.x,z:h.z}:undefined;
+      const impactAt=s.tick+13;
       h.attackYaw = h.yaw = aim.yaw;
       phase(h, "attack", 29);
       h.stamina -= 18;
@@ -2567,14 +2572,16 @@ export class CampaignGame extends MossGame {
       const n = dir(aim.yaw),
         p = { x: aim.x, z: aim.z };
       this.heavy = {
-        at: s.tick + 13,
+        at: impactAt,
         x: p.x,
         z: p.z,
         yaw: h.attackYaw,
         id: h.actionId,
+        foldFoot,
       };
       const e = this.emit("heavy-start", "hero", "world", p, aim.y + 0.04, n);
       e.radius = aim.radius;
+      if(foldFoot)e.foldWallRelease={foot:foldFoot,actionId:h.actionId,impactAt};
     }
     const ep = s.epoch, fromCharge=h.phase==="charge";
     const atPost = j.island === "lighthouse-center" && j.region === "land" && j.travel === "foot" &&

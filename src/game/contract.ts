@@ -153,6 +153,8 @@ export type EmberMark = Readonly<{count:1|2|3; via:"ordinary"|"brazier"; targetI
 export interface Feedback {
   /** Pre-catch world Y, only on the exhausted sea → skiff receipt; never saved. */
   skiffCatchFromY?:number;
+  /** Foot at a real closed-fold heavy commit, not the aim, current foot or persisted progress. */
+  foldWallRelease?: Readonly<{foot:Readonly<V2>;actionId:number;impactAt:number}>;
   /** Only an authored qualifying contact/discharge can provide this ledger. */
   emberMark?:EmberMark;
   health?:HealthReceipt;

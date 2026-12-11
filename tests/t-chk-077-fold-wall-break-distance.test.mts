@@ -4,6 +4,9 @@ import { readFileSync } from 'node:fs';
 import { CampaignGame } from '../src/game/campaign.ts';
 import { readyPhysics, len } from '../src/game/physics.ts';
 import { FOLD_WALL_ID } from '../src/game/purple-wall-contact.ts';
+import { Controls } from '../src/game/input.ts';
+import { PointerSlots } from '../src/presentation/pointers.ts';
+import { activeFoldGuide } from '../src/scene/fold-wall-guide.ts';
 import type { Diary } from '../src/game/simulation.ts';
 import { PURPLE_SHORTCUT, siteOf, walkable } from '../src/islands/world.ts';
 import {
@@ -451,4 +454,99 @@ test('T-CHK-077 正例（两侧有效交互端距墙 <= 0.6m 且震圈覆盖墙�
       g.dispose();
     }
   }
+});
+
+test('foldTouch remains plain surface geometry even if the query carries a facing angle and 2.05m radius',()=>{
+ const q={...toWorld(-(HW+.95),-.01),yaw:Math.PI/4};
+ assert.deepEqual(foldTouch(SITE,q,2.05),foldTouch(SITE,{x:q.x,z:q.z},2.05));
+ assert(foldTouch(SITE,q,2.05));
+});
+
+test('real key and thumb releases use pre-move feet at .599/.601m, with honest wall guide and 13th-tick cancel',t=>{
+ const trials=[
+  {d:.599,move:0,kind:'key',opens:true},
+  {d:.601,move:0,kind:'key',opens:false},
+  {d:.599,move:-.9,kind:'touch',opens:true},
+  {d:.601,move:.9,kind:'touch',opens:false},
+  {d:.599,move:0,kind:'touch',opens:false,cancel:true},
+ ] as const;
+ for(const q of trials){
+  const g=spawnNearFoldWall(),{state:s,journey:j}=g,h=s.hero;
+  const w=new EventTarget(), names=['window','HTMLInputElement','HTMLTextAreaElement','HTMLButtonElement'];
+  const descriptors=names.map(k=>Object.getOwnPropertyDescriptor(globalThis,k));
+  names.forEach((key,index)=>Object.defineProperty(globalThis,key,{configurable:true,writable:true,value:index===0?w:class{}}));
+  const controls=new Controls(()=>s.playing&&!s.paused,()=>{},()=>{assert.fail('unexpected menu');});
+  const pointers=new PointerSlots(controls,()=>g.cancelAttackContactIntent());
+  const move=(x:number)=>{
+   if(!pointers.wasStick(1))assert(pointers.startStick(1));
+   assert(pointers.moveStick(1,COS*x,-SIN*x));
+  };
+  const sample=()=>({tick:s.tick,x:h.x,z:h.z,d:wallDist(h)});
+  const step=()=>{
+   g.step(controls.frame());assert(h.grounded);
+   assert(walkable('purple-bell',h,.29,j.flags));assert(!j.transition);
+   return sample();
+  };
+  const key=(type:string,code:string)=>{
+   const e=Object.assign(new Event(type,{cancelable:true}),{code,repeat:false});
+   w.dispatchEvent(e);if(type==='keydown')assert(e.defaultPrevented);
+  };
+  const cold=new CampaignGame('low');
+  try{
+   route(g,toWorld(-(HW+.75),-.01),.009);
+   for(let t=0;t<8;t++)step();
+   if(q.kind==='key')key('keydown','KeyJ');else assert(pointers.startButton(2,'attack','touch'));
+   for(let t=0;t<23;t++)step();
+   assert(g.chargeStatus?.ready);
+   assert(!activeFoldGuide(s,SITE));
+   for(let n=0;n<360&&wallDist(h)>q.d+.000015;n++){
+    const delta=wallDist(h)-q.d;
+    // Slow authentic charge stride, not a spawn or actor adjustment.
+    const mag=Math.min(.19,Math.max(.072,(delta>.00175&&delta<.003?delta-.00084:delta)/(3.08*.18/60)));
+    move(mag);step();
+   }
+   const release=sample(),aim=s.chargeAim;
+   assert(Math.abs(release.d-q.d)<.00047,JSON.stringify(release));
+   assert(aim&&wallDist(aim)<.15&&foldTouch(SITE,aim,aim.radius));
+   assert.equal(!!activeFoldGuide(s,SITE),q.d<.6);
+   assert(!j.flags.includes(LATCH));
+   const revision=g.saveRevision,crystals=j.crystals;
+   if(q.move)move(q.move);else assert(pointers.end(1));
+   if(q.kind==='key')key('keyup','KeyJ');else assert(pointers.end(2));
+   const after=step();
+   const start=s.events.findLast(e=>e.kind==='heavy-start');
+   assert(start?.foldWallRelease);
+   assert.deepEqual(start.foldWallRelease.foot,{x:release.x,z:release.z});
+   assert.equal(start.foldWallRelease.actionId,h.actionId);
+   assert.equal(start.foldWallRelease.impactAt,start.tick+13);
+   if(q.move)assert.equal(after.d<.6,q.move>0);
+   assert.equal(!!activeFoldGuide(s,SITE),q.d<.6,'newly measured foot cannot alter committed guide');
+   while(s.tick<start.tick+12)step();
+   assert.equal(!!activeFoldGuide(s,SITE),q.d<.6);
+   assert(!j.flags.includes(LATCH));
+   if('cancel' in q)key('keydown','KeyK'); // The real K is legal exactly on the scheduled 13th step.
+   const impactFoot=step();
+   if('cancel' in q){key('keyup','KeyK');assert.equal(h.phase,'dodge');}
+   assert.equal(impactFoot.tick,start.tick+13);
+   assert(!activeFoldGuide(s,SITE),'no retained bright fibre after miss, impact or cancelled action');
+   const impact=s.events.findLast(e=>e.kind==='heavy-impact');
+   if('cancel' in q)assert.equal(impact,undefined);
+   else {assert(impact);assert.equal(impact.tick,start.tick+13);assert(len(aim,impact)<1e-7);assert.equal(impact.radius,2.05);}
+   const breaks=s.events.filter(e=>e.kind==='break'&&e.targetId===FOLD_WALL_ID);
+   assert.equal(breaks.length,Number(q.opens));
+   if(q.opens){assert.equal(breaks[0].tick,impact?.tick);assert(wallDist(breaks[0])<1e-7);}
+   assert.equal(j.flags.includes(LATCH),q.opens);
+   assert.equal(walkable('purple-bell',BRIDGE_WATER_KNEE,.32,j.flags),q.opens);
+   assert.equal(g.saveRevision,revision+Number(q.opens));assert.equal(j.crystals,crystals);
+   assert(cold.load(g.diary()));cold.start();
+   assert.equal(cold.journey.flags.includes(LATCH),q.opens);
+   assert(!cold.state.events.some(e=>e.targetId===FOLD_WALL_ID));
+   t.diagnostic(JSON.stringify({kind:q.kind,foot:release.d,after:after.d,impactFoot:impactFoot.d,
+    truthfulGuide:q.d<.6,sourceShapeTouch:wallDist(aim),start:start.tick,impact:impact?.tick,
+    cancelled:'cancel' in q,opens:q.opens}));
+  }finally{
+   pointers.clear();controls.dispose();g.dispose();cold.dispose();
+   names.forEach((k,i)=>{const prior=descriptors[i];if(prior)Object.defineProperty(globalThis,k,prior);else Reflect.deleteProperty(globalThis,k);});
+  }
+ }
 });

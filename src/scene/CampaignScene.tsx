@@ -39,7 +39,8 @@ import {skiffCatch,skiffCatchSail} from './skiffCatch';
 import {LaunchWind,FirstWindHoop} from './CliffWind';
 import {cliffCourse,cliffHeldUnfold} from './cliffCourse';
 import {flagsMesh,breezeMaterial} from './windCloth';
-import {foldWallRoot,foldTouch,PURPLE_FOLD_WALL} from '../islands/world-data/purple-fold-wall';
+import {foldWallRoot,PURPLE_FOLD_WALL} from '../islands/world-data/purple-fold-wall';
+import {activeFoldGuide} from './fold-wall-guide';
 import {useEffect,useMemo,useRef,useState} from 'react';import {useThree,useFrame} from '@react-three/fiber';import * as T from 'three';
 import {ISLAND_IDS,type IslandId} from '../islands/contract';import {ARCHIPELAGO,islandAt,towerAnchor,SEA_BOUNDS as B,SEA_REEFS,GLIDE_RINGS,PURPLE_SHORTCUT,OCEAN_Y,groundHeight,signedLand,surfaceAt,dist,type WorldSite} from '../islands/world';import {SEA_RLE,SEA_R8_W,SEA_R8_H} from '../islands/world-data/sea-depth';
 import type {Runtime,SceneProps} from '../game/contract';import {outer,type Journey} from '../game/campaign-types';
@@ -90,11 +91,7 @@ function RealFoldResponse({runtime,site,baseY,spanRef}:{runtime:Runtime;site:Wor
  if(z.epoch!==s.epoch){reset();z.epoch=s.epoch;}
  const open=j.flags.includes('purple-wall-open');
  if(!open){z.opened=false;if(z.halves.length)for(const n of z.halves)n.visible=false;
- let aim=s.chargeAim;
- // Retain the ivory crease during the real thirteen-tick release, not after a cancellation.
- if(!aim&&s.hero.phase==='attack'&&j.skills.includes('break')){const h=s.events.find(e=>e.epoch===s.epoch&&e.kind==='heavy-start'&&s.tick-e.tick>=0&&s.tick-e.tick<13);
-  if(h&&h.radius&&!s.events.some(e=>e.tick>=h.tick&&e.kind==='interrupt'&&e.target==='hero'))aim={x:h.x,y:h.y,z:h.z,yaw:Math.atan2(h.nx,h.nz),radius:h.radius};}
- const face=aim?foldTouch(site,aim,aim.radius):null;
+ const face=activeFoldGuide(s,site);
  if(!face){if(z.guide)z.guide.visible=false;return;}
  if(!z.guide){z.guide=new T.Mesh(fibreGuide(true),b.material);z.guide.name='purple.fold.wall-fibre';r.add(z.guide);}
  z.guide.visible=true;z.guide.position.y=-foldProfile(cos*(face.x-P.x)-sin*(face.z-P.z));return;
