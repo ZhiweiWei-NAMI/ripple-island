@@ -49,3 +49,38 @@ test('three-seal gate, legal turn sequence and J166: gold alone takes a normal c
   assert.deepEqual(strokes,[174]);assert.deepEqual([s.boss!.hp,b.hp],[82,48]);
  }finally{g.dispose();}
 });
+
+test('earned Maple gate: one ordinary fork swing keeps both real body contacts as red begins its tell',()=>{
+ const g=new CampaignGame('low');
+ try{
+  assert.ok(g.load(book));g.start();
+  assert.equal(g.state.context?.id,'boss');button(g,'interact');
+  const s=g.state,t=s.tick,red=s.boss!,gold=s.adds![0];
+  assert.ok(isMapleDuet(s));assert.equal(s.journey?.equipment.weapon,3);
+  assert.deepEqual([red.hp,gold.hp],[82,63]);
+  const hits:{at:number;who:string;before:number;after:number;age:number}[]=[],actions=new Set<number>();
+  for(let n=1;n<=169;n++){
+   // D + S for the opening diagonal bursts, one D + W correction, D otherwise.
+   // This is ordinary keyboard walking and a single J edge, never a charge or skill.
+   const down=n<18||n>=21&&n<24||n>=28&&n<31||n>=34&&n<36,up=n===149,j=n===157;
+   g.step(input({x:down||up?Math.SQRT1_2:1,z:down?Math.SQRT1_2:up?-Math.SQRT1_2:0,
+    heldAttack:j,edges:j?new Set(['attack']):new Set()}));
+   if(n===168){
+    assert.equal(red.phase,'windup');assert.equal(red.phaseT,2);
+    assert.equal(s.cue?.kind,'slam');
+   }
+   for(const e of s.events){
+    if(e.tick!==s.tick||e.source!=='hero'||!e.health||e.bladeActionId===undefined)continue;
+    const b=e.targetId===gold.id?gold:e.targetId===red.id?red:null;
+    assert.ok(b);assert.equal(e.kind,'hit');assert.equal(e.normalCut,'flat');
+    assert.equal(e.health.owner,b.id);assert.ok(e.bladeContactAge!==undefined);
+    const skin=displayFieldCast(s,b).world.getObjectByName('moss.cast.'+b.id+'.folded-and-bound') as SkinnedMesh;
+    assert.ok(distanceToSkin(skin,P.set(e.x,e.y,e.z))<.000002);
+    actions.add(e.bladeActionId);
+    hits.push({at:e.tick-t,who:e.health.owner,before:e.health.before,after:e.health.after,age:e.bladeContactAge});
+   }
+  }
+  assert.deepEqual(hits,[{at:165,who:'gold-fox',before:63,after:36,age:8},{at:168,who:'red-fox',before:82,after:67,age:11}]);
+  assert.equal(actions.size,1);assert.deepEqual([red.hp,gold.hp],[67,36]);
+ }finally{g.dispose();}
+});

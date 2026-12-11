@@ -1,8 +1,8 @@
 import { createStore } from "zustand/vanilla";
 import type { MossGame } from "./simulation.ts";
-import type { StorageMode } from "./save.ts";
+import type { DiarySaveView } from "./diary-save-queue.ts";
 export type Panel = "title" | "playing" | "pause" | "guide" | "diary" | "error";
-export interface HUD {
+export interface HUD extends DiarySaveView {
   panel: Panel;
   room: string;
   hp: number;
@@ -18,7 +18,6 @@ export interface HUD {
   muted: boolean;
   resumed: boolean;
   claimed: boolean;
-  storage: StorageMode;
   input: "keys" | "touch" | "pad";
   loading: boolean;
   error: string;
@@ -41,6 +40,7 @@ export const hud = createStore<HUD>(() => ({
   resumed: false,
   claimed: false,
   storage: "仅本次",
+  diaryStatus: "unwritten",
   input: "keys",
   loading: true,
   error: "",

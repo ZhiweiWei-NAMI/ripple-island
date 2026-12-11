@@ -1,7 +1,8 @@
 import {MOON_WADE_NOTE,moonWadeSpeed,trackMoonWade} from './moon-wade.ts';
-import {mapleSugarAt} from "../islands/world-data/maple-sugar.ts";
 import {activeWindRest} from "./wind-rest.ts";
 import {WIND_REST} from "../islands/world-data/wind-rest.ts";
+import {activeMapleRest,mapleSpringStepTarget} from "./maple-spring-rest.ts";
+import {MAPLE_SPRING_REST} from "../islands/world-data/maple-spring-rest.ts";
 import {vaneAge,seatVane} from './wind-vane.ts';
 import {fishingBeat,fishingMark,gatherTick} from '../islands/moon-shell/fishingStone.ts';
 import { observeGroundSprint, SPRINT_CONTACT_SPEED } from "./sprint-observation.ts";
@@ -49,6 +50,8 @@ import {
   surfaceHeight,
 } from "./physics.ts";
 export const DT = 1 / 60;
+// Learned Tide upkeep, separate from the existing cost of an actual block.
+const TIDE_HOLD_PER_TICK = 0.12;
 export type Cmd = "attack" | "dodge" | "guard" | "interact" | "tea" | "pause";
 export interface Frame {
   x: number;
@@ -326,41 +329,9 @@ export class MossGame implements Runtime {
     };
     s.events.push(e);
     if (s.events.length > 96) s.events.shift();
-    while (this.heat.size >= 96) {
-      for (const oldest of this.heat) {
-        this.ecs.remove(oldest);
-        break;
-      }
-    }
     this.ecs.add({ feedback: e, heat: 64 });
     this.uiVersion++;
     return e;
-  }
-  protected decayHeat() {
-    for (const e of [...this.heat]) {
-      e.heat!--;
-      if (e.heat! <= 0) this.ecs.remove(e);
-    }
-  }
-  inspectHealth() {
-    const s = this.state,
-      j = s.journey;
-    return {
-      tick: s.tick,
-      elapsed: s.elapsed,
-      epoch: s.epoch,
-      ecsEntities: this.ecs.size,
-      heatEntities: this.heat.size,
-      eventsLength: s.events.length,
-      projectilesLength: j?.projectiles.length ?? 0,
-      flagsLength: j?.flags.length ?? 0,
-      heroFinite:
-        Number.isFinite(s.hero.x) &&
-        Number.isFinite(s.hero.y) &&
-        Number.isFinite(s.hero.z) &&
-        Number.isFinite(s.hero.hp) &&
-        Number.isFinite(s.hero.stamina),
-    };
   }
   protected activeArenaCovers() {
     const ids = this.state.openedCovers;
@@ -381,6 +352,7 @@ export class MossGame implements Runtime {
   protected clearLayer(mode: WorldMode, at: V2) {
     const s = this.state;
     delete s.windRest;
+    delete s.mapleRest;
     this.body.dispose();
     s.epoch++;
     // A timed notice belongs to the world that issued it, not the next diary or layer.
@@ -437,7 +409,7 @@ export class MossGame implements Runtime {
     this.ret = floorLegal("approach", s.hero)
       ? { x: s.hero.x, z: s.hero.z }
       : { ...this.safe };
-    s.attempts = Math.min(999999, s.attempts + 1);
+    s.attempts++;
     this.clearLayer("arena", WORLD.arena.spawn);
     this.emit("enter", "world", "hero", s.hero, 0);
     this.say("潮石试场 · 两盏石灯之间，可原路撤离。");
@@ -654,11 +626,13 @@ export class MossGame implements Runtime {
   }
   protected heroAction(a: Pawn, fr: Frame) {
     const s = this.state;
+    const tide = s.journey?.skills.includes("tide") === true;
     const wish = Math.hypot(fr.x, fr.z) > 0.15 ? Math.atan2(fr.x, fr.z) : a.yaw;
     if (once(fr.edges, "attack")) this.edgeAT = recoveryInputLife(a,"attack");
     if (once(fr.edges, "dodge")) this.edgeDO = recoveryInputLife(a,"dodge");
     if (
       once(fr.edges, "guard") &&
+      (!tide || fr.heldGuard) &&
       this.guardCool <= 0 &&
       ["walk", "idle", "attack"].includes(a.phase) &&
       a.stamina >= MIN_STAMINA.guard
@@ -671,7 +645,8 @@ export class MossGame implements Runtime {
         this.edgeAT = 0;
       }
     }
-    if (a.phase === "guard" && !fr.heldGuard && a.phaseT > 3)
+    if (a.phase === "guard" &&
+        (tide ? !fr.heldGuard || a.stamina <= 0 : !fr.heldGuard && a.phaseT > 3))
       phase(a, "idle", 1);
     if(this.edgeDO>0&&dodgePhaseReady(a)) {
       // A low-stamina denial is consumed when the roll could have started. It
@@ -722,9 +697,16 @@ export class MossGame implements Runtime {
       e.bladeActionId=a.actionId;e.radius=ORDINARY_CUT.radius;e.halfAngle=ORDINARY_CUT.halfAngle;
       e.normalCut=a.normalCut;
     }
+    // Spend upkeep only if guard survived this tick's action decision. A
+    // released shield or successful roll cannot spend another guard frame.
+    if (tide && fr.heldGuard && a.phase === "guard") {
+      a.stamina = Math.max(0, a.stamina - TIDE_HOLD_PER_TICK);
+      if (a.stamina === 0) phase(a, "idle", 1);
+    }
   }
   protected worldGripLift(_a:Pawn):number|undefined{return undefined;}
   protected worldSwordContact(_a:Pawn,_age:number):boolean{return false;}
+  protected tagOrdinaryReceipt(_e:Feedback,_b:Pawn):void {}
   protected sword(a: Pawn) {
     const s=this.state,t=a.phaseT;
     if(a.phase!=="attack"||a.actionId!==this.cutAction||t<RULE.activeStart||t>RULE.activeEnd)return;
@@ -755,6 +737,7 @@ export class MossGame implements Runtime {
       if(damage<=0){
         const e=this.emit("block","boss","hero",k,k.y,{x:k.nx,z:k.nz});
         e.sourceId=b.id;e.targetId="hero";e.bladeActionId=a.actionId;e.bladeContactAge=q.age;e.normalCut=a.normalCut;
+        this.tagOrdinaryReceipt(e,b);
         continue;
       }
       const hpBefore=b.hp;
@@ -774,6 +757,7 @@ export class MossGame implements Runtime {
       stampHealth(e,hpBefore,b.hp,b.id??"primary");
       if(opening&&e.health&&e.health.before>e.health.after)e.cutOpening=opening;
       if(field)e.fieldCutDamage=hpBefore-b.hp;
+      this.tagOrdinaryReceipt(e,b);
       if(b.hp<=0)this.defeat(b);
       else {
         const away=unit(b.x-a.x,b.z-a.z),strength=s.journey?.encounter==="field"?.23:.10;
@@ -1111,7 +1095,10 @@ export class MossGame implements Runtime {
       a.hitFlash = Math.max(0, a.hitFlash - DT);
       a.poseHold = Math.max(0, a.poseHold - 1);
     }
-    this.decayHeat();
+    for (const e of [...this.heat]) {
+      e.heat!--;
+      if (e.heat! <= 0) this.ecs.remove(e);
+    }
     if (h.phase === "dead") {
       if (h.phaseT >= h.phaseDuration) {
         this.exit(true);
@@ -1150,29 +1137,59 @@ export class MossGame implements Runtime {
     let dx = 0,
       dz = 0;
     if (h.phase === "rest") {
-      const wind=activeWindRest(s);
-      if(wind)this.hxz.x=this.hxz.z=0;
-      const stone=s.journey?.island==="moon-shell"?s.fishingApproach:undefined;
-      const mark = stone?fishingMark(stone,h.phaseT/fishingBeat):undefined,
-        bench = mark ?? this.restSeat ?? WORLD.approach.lookout,
-        d = len(bench, h),
-        u = unit(bench.x - h.x, bench.z - h.z),
-        v = Math.min(3.6, d / DT);
-      dx = u.x * v;
-      dz = u.z * v;
-      const facing = mark?.yaw ?? 0;
-      h.yaw = approachYaw(h.yaw, facing, 0.18);
-      h.attackYaw = facing;
-      const rise=h.phaseDuration-(wind?WIND_REST.standTicks:16);
-      if (mag > 0.09 && (wind?wind.seatedTick!==undefined:h.phaseT >= (stone?Math.max(30,gatherTick(stone)+14):30)) && h.phaseT < rise) {
-        h.phaseT = rise;
-        h.progress = rise/h.phaseDuration;
-      }
-      // Stand up onto both still-planted shoes before accepting a walk from
-      // the shoreline seat. Carrying two fixed ankles on a moving root drags them.
-      if (!stone && !wind && mag > 0.09 && h.phaseT >= 72) {
-        dx = (i.x * mag * walk * (h.phaseT - 72)) / 8;
-        dz = (i.z * mag * walk * (h.phaseT - 72)) / 8;
+      const maple = activeMapleRest(s);
+      if (maple) {
+        this.hxz.x = this.hxz.z = 0;
+        const rise = h.phaseDuration - MAPLE_SPRING_REST.standTicks;
+        const cancelApproach = h.phaseT < rise && this.edgeDO > 0 && maple.seatedTick === undefined;
+        if (cancelApproach) {
+          // Consume early K as cancel, not as a buffered later roll or a paid sit.
+          this.edgeAT=this.edgeDO=0;
+          phase(h,"idle",1);
+        } else {
+          if (h.phaseT < rise && maple.seatedTick !== undefined &&
+              (this.edgeDO > 0 || (mag > 0.09 && h.phaseT >= MAPLE_SPRING_REST.minSitTicks))) {
+            this.edgeDO = 0;
+            h.phaseT = rise;
+            h.progress = rise / h.phaseDuration;
+          }
+          const rising = h.phaseT >= rise;
+          const goal = rising ? MAPLE_SPRING_REST.standAnchor : MAPLE_SPRING_REST.seatAnchor;
+          const wp = mapleSpringStepTarget(h, goal);
+          const d = len(wp, h),
+            u = unit(wp.x - h.x, wp.z - h.z),
+            v = d < 1e-5 ? 0 : Math.min(rising ? 4.5 : 3.6, d / DT);
+          dx = u.x * v;
+          dz = u.z * v;
+          const facing = MAPLE_SPRING_REST.standYaw;
+          h.yaw = approachYaw(h.yaw, facing, rising ? 0.34 : 0.20);
+          h.attackYaw = facing;
+        }
+      } else {
+        const wind=activeWindRest(s);
+        if(wind)this.hxz.x=this.hxz.z=0;
+        const stone=s.journey?.island==="moon-shell"?s.fishingApproach:undefined;
+        const mark = stone?fishingMark(stone,h.phaseT/fishingBeat):undefined,
+          bench = mark ?? this.restSeat ?? WORLD.approach.lookout,
+          d = len(bench, h),
+          u = unit(bench.x - h.x, bench.z - h.z),
+          v = Math.min(3.6, d / DT);
+        dx = u.x * v;
+        dz = u.z * v;
+        const facing = mark?.yaw ?? 0;
+        h.yaw = approachYaw(h.yaw, facing, 0.18);
+        h.attackYaw = facing;
+        const rise=h.phaseDuration-(wind?WIND_REST.standTicks:16);
+        if (mag > 0.09 && (wind?wind.seatedTick!==undefined:h.phaseT >= (stone?Math.max(30,gatherTick(stone)+14):30)) && h.phaseT < rise) {
+          h.phaseT = rise;
+          h.progress = rise/h.phaseDuration;
+        }
+        // Stand up onto both still-planted shoes before accepting a walk from
+        // the shoreline seat. Carrying two fixed ankles on a moving root drags them.
+        if (!stone && !wind && mag > 0.09 && h.phaseT >= 72) {
+          dx = (i.x * mag * walk * (h.phaseT - 72)) / 8;
+          dz = (i.z * mag * walk * (h.phaseT - 72)) / 8;
+        }
       }
     } else if (h.phase === "dodge") {
       const v = fr.rollInPlace ? 0 : 8.4 - (h.phaseT / RULE.dodge) * 3.3;
@@ -1282,12 +1299,14 @@ export class MossGame implements Runtime {
       hdx = safe.x;
       hdz = safe.z;
     }
-    const pos = this.body.move("hero", hdx, hdz, this.vfall * DT - 0.002);
-    // Island sugar retains actual tangential motion, never velocity that the
-    // solid wall just rejected. The normal KCC still owns all collision tests.
-    if(s.journey?.island==="red-maple"&&mapleSugarAt(h)&&this.body.terrain?.surface(h)==="sugar"&&
-        Math.hypot(pos.dx-hdx,pos.dz-hdz)>.014){
-      this.hxz.x=pos.dx/DT;this.hxz.z=pos.dz/DT;
+    const mapleCoast=s.mode==="approach"&&h.grounded&&s.journey?.island==="red-maple"&&
+      s.journey.region==="land"&&s.journey.travel==="foot"&&this.body.terrain?.surface(h)==="sugar";
+    const pos = this.body.move("hero", hdx, hdz, this.vfall * DT - 0.002, mapleCoast);
+    // Remove only momentum still pointing into a registered sugar bank/cheek.
+    // Old thresholding left a low-speed request pressing the wall after stopping.
+    if(pos.mapleNormals)for(const n of pos.mapleNormals){
+      const into=this.hxz.x*n.x+this.hxz.z*n.z;
+      if(into>0){this.hxz.x-=into*n.x;this.hxz.z-=into*n.z;}
     }
     h.vx = pos.dx / DT;
     h.vz = pos.dz / DT;

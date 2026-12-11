@@ -11,16 +11,16 @@
 }
 .pf-pocket-receipt *, .pf-pack-marker {pointer-events:none;}
 .pf-pocket-slip {
- background:#fff6df; border:1px solid #a2ab88; border-radius:18px 20px 15px 17px;
- padding:6px 9px 8px; box-shadow:0 3px 0 #4c654f78;
+ background:var(--paper-cream); border:1px solid var(--paper-border-caramel); border-radius:18px 20px 15px 17px;
+ padding:6px 9px 8px; box-shadow:var(--paper-board-shadow-sm);
  animation:pf-pocket-in .19s var(--spring-pop) both;
 }
 .pf-pocket-letter {
  display:flex; align-items:center; justify-content:space-between; gap:10px; padding:0 4px 4px;
  border-bottom:1px dashed #bdb290; margin-bottom:4px;
- font:800 11px/1.25 ui-rounded,"PingFang SC",system-ui,sans-serif;
+ font:800 11px/1.25 var(--font-rounded);
 }
-.pf-pocket-letter small {font:600 10px/1.2 ui-rounded,"PingFang SC",system-ui,sans-serif; color:#625848;}
+.pf-pocket-letter small {font:600 10px/1.2 var(--font-rounded); color:var(--paper-ink-muted);}
 .pf-pocket-gains {display:flex; flex-wrap:wrap; gap:3px 8px; align-items:center;}
 .pf-pocket-gain {
  display:flex; align-items:center; gap:6px; min-height:45px;
@@ -30,11 +30,12 @@
 .pf-stage .pf-pocket-picture>svg {display:block; width:44px; height:44px;}
 .pf-pocket-picture b {
  position:absolute; z-index:1; right:-1px; bottom:0; min-width:21px; padding:2px 4px;
- border:1px solid #b98945; border-radius:999px; background:#f6d47d; color:#574020;
- text-align:center; font:850 12px/1 ui-rounded,system-ui,sans-serif; font-variant-numeric:tabular-nums;
+ border:1px solid var(--badge-brown-rim); border-radius:999px; background:#f6d47d; color:var(--badge-brown-ink);
+ box-shadow:inset 0 1px 0 #fff5cf, 0 1px 0 rgba(74, 49, 29, 0.3);
+ text-align:center; font:800 12px/1 var(--font-rounded); font-variant-numeric:tabular-nums;
  animation:pf-gain-pop .33s var(--spring-pop) .07s both;
 }
-.pf-pocket-gain strong {font:750 13px/1.18 ui-rounded,"PingFang SC",system-ui,sans-serif; overflow-wrap:anywhere;}
+.pf-pocket-gain strong {font:800 13px/1.18 var(--font-rounded); overflow-wrap:anywhere;}
 .pf-pack-marker,.pf-pack-picture {position:relative; flex:none; display:grid; place-items:center;}
 .pf-pack-picture[data-pickup-animating] {animation:pf-bag-arrival .34s cubic-bezier(.2,.64,.4,1) both;}
 .pf-pack-unread {

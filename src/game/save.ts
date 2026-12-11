@@ -1,23 +1,15 @@
 import { validDiary, type Diary } from "./simulation.ts";
 const DB = "ripple.archipelago.campaign.offline.v2",
   KEY = "diary",
-  BACKUP_KEY = "diary:backup",
-  MAX_DIARY_CHARS = 24000;
-let cache: Promise<IDBDatabase | null> | null = null,
-  lastGood: Diary | null = null;
-export function resetSaveStateForTest() {
-  const prev = cache;
-  cache = null;
-  lastGood = null;
-  void prev?.then((db) => db?.close()).catch(() => {});
-}
+  BACKUP_KEY = "diary:backup";
+let cache: Promise<IDBDatabase | null> | null = null;
 function open() {
   return (cache ??= new Promise<IDBDatabase | null>((resolve) => {
     try {
       if (!globalThis.indexedDB) return resolve(null);
       let done = false;
       const r = indexedDB.open(DB, 1),
-        timer = globalThis.setTimeout(() => {
+        timer = window.setTimeout(() => {
           if (!done) {
             done = true;
             resolve(null);
@@ -45,111 +37,88 @@ function open() {
   }));
 }
 export type StorageMode = "IndexedDB" | "仅本次";
+// Read one coherent store snapshot. An IndexedDB request error aborts its
+// transaction, so a rescue read must not queue on that same transaction.
+function readCommitted(
+  db: IDBDatabase,
+  first: typeof KEY | typeof BACKUP_KEY,
+): Promise<Diary | null | undefined> {
+  return new Promise((resolve) => {
+    try {
+      const tx = db.transaction("v1", "readonly"),
+        store = tx.objectStore("v1");
+      let found: Diary | null = null;
+      tx.oncomplete = () => resolve(found);
+      tx.onabort = () => resolve(undefined);
+      const read = (key: typeof KEY | typeof BACKUP_KEY) => {
+        const request = store.get(key);
+        request.onsuccess = () => {
+          try {
+            if (validDiary(request.result)) found = request.result;
+            else if (key === KEY) read(BACKUP_KEY);
+          } catch {
+            tx.abort();
+          }
+        };
+      };
+      read(first);
+    } catch {
+      resolve(undefined);
+    }
+  });
+}
 export async function readDiary(): Promise<{
   kind: StorageMode;
   found: Diary | null;
 }> {
   const db = await open();
-  if (!db)
-    return {
-      kind: "仅本次",
-      found:
-        lastGood && validDiary(lastGood) ? structuredClone(lastGood) : null,
-    };
-  return new Promise((resolve) => {
-    try {
-      const store = db.transaction("v1", "readonly").objectStore("v1"),
-        r = store.get(KEY);
-      const fallback = () =>
-        lastGood && validDiary(lastGood) ? structuredClone(lastGood) : null;
-      r.onsuccess = () => {
-        if (validDiary(r.result)) {
-          const clean = structuredClone(r.result);
-          lastGood = structuredClone(clean);
-          resolve({ kind: "IndexedDB", found: clean });
-          return;
-        }
-        try {
-          const b = store.get(BACKUP_KEY);
-          b.onsuccess = () => {
-            if (validDiary(b.result)) {
-              const clean = structuredClone(b.result);
-              lastGood = structuredClone(clean);
-              resolve({ kind: "IndexedDB", found: clean });
-            } else {
-              resolve({ kind: "IndexedDB", found: fallback() });
-            }
-          };
-          b.onerror = () => resolve({ kind: "IndexedDB", found: fallback() });
-        } catch {
-          resolve({ kind: "IndexedDB", found: fallback() });
-        }
-      };
-      r.onerror = () => resolve({ kind: "仅本次", found: fallback() });
-    } catch {
-      resolve({
-        kind: "仅本次",
-        found:
-          lastGood && validDiary(lastGood) ? structuredClone(lastGood) : null,
-      });
-    }
-  });
+  if (!db) return { kind: "仅本次", found: null };
+  const found = await readCommitted(db, KEY);
+  if (found !== undefined) return { kind: "IndexedDB", found };
+  const backup = await readCommitted(db, BACKUP_KEY);
+  return backup ? { kind: "IndexedDB", found: backup } : { kind: "仅本次", found: null };
 }
 export async function writeDiary(d: Diary): Promise<StorageMode> {
-  if (!validDiary(d)) return "仅本次";
-  const clean = structuredClone(d),
-    prior = lastGood;
-  lastGood = structuredClone(clean);
+  let next: Diary;
+  try {
+    if (!validDiary(d)) return "仅本次";
+    next = structuredClone(d);
+  } catch {
+    return "仅本次";
+  }
   const db = await open();
   if (!db) return "仅本次";
   return new Promise((resolve) => {
     try {
       const tx = db.transaction("v1", "readwrite"),
         store = tx.objectStore("v1"),
-        cur = store.get(KEY);
-      cur.onsuccess = () => {
-        if (validDiary(cur.result))
-          store.put(structuredClone(cur.result), BACKUP_KEY);
-        else if (prior && validDiary(prior))
-          store.put(structuredClone(prior), BACKUP_KEY);
-        store.put(clean, KEY);
-      };
-      cur.onerror = () => {
-        if (prior && validDiary(prior))
-          store.put(structuredClone(prior), BACKUP_KEY);
-        store.put(clean, KEY);
-      };
+        current = store.get(KEY);
       tx.oncomplete = () => resolve("IndexedDB");
-      tx.onerror = tx.onabort = () => resolve("仅本次");
+      tx.onabort = () => resolve("仅本次");
+      current.onsuccess = () => {
+        try {
+          // A missing/corrupt primary cannot replace a valid backup. Rotate
+          // only the previous durable primary, in the same commit as its successor.
+          if (validDiary(current.result)) store.put(current.result, BACKUP_KEY);
+          store.put(next, KEY);
+        } catch {
+          tx.abort();
+        }
+      };
+      // The default request error aborts the transaction (including staged puts).
     } catch {
       resolve("仅本次");
     }
   });
 }
-export function parseDiary(text: string): Diary | null {
-  if (typeof text !== "string" || text.length === 0 || text.length > MAX_DIARY_CHARS)
-    return null;
+export function parseDiary(text: string) {
+  if (text.length > 12000) return null;
   try {
     const p: unknown = JSON.parse(text);
-    return validDiary(p) ? structuredClone(p) : null;
+    return validDiary(p) ? p : null;
   } catch {
     return null;
   }
-}
-export function recoverDiary(
-  input: unknown,
-  fallback: Diary | null = lastGood,
-): { diary: Diary | null; recovered: boolean } {
-  const direct =
-    typeof input === "string"
-      ? parseDiary(input)
-      : validDiary(input)
-        ? structuredClone(input)
-        : null;
-  if (direct) return { diary: direct, recovered: false };
-  if (fallback && validDiary(fallback))
-    return { diary: structuredClone(fallback), recovered: true };
-  return { diary: null, recovered: false };
 }
 export function exportDiary(d: Diary) {
   const url = URL.createObjectURL(
@@ -161,5 +130,5 @@ export function exportDiary(d: Diary) {
   document.body.appendChild(x);
   x.click();
   x.remove();
-  globalThis.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

@@ -119,32 +119,23 @@ export function createLateWarning(onStart:(s:WarningStart)=>Tone|null) {
  * new context, HTML5 autoplay fallback, sample decode, timer or draw call.
  * A scheduled hard end also prevents a stall from leaving a held tone. */
 export function startWarningTone(ctx:AudioContext, bus:GainNode, note:WarningStart):Tone|null {
-  const at=ctx.currentTime;
-  if (ctx.state!=="running" || !Number.isFinite(at) || !Number.isFinite(note.hz) || !(note.remaining>0)) return null;
+  if (ctx.state!=="running") return null;
   const osc=ctx.createOscillator(), gain=ctx.createGain();
-  const dur=Math.max(.028,Math.min(.195,note.remaining/60+.012)), end=at+dur;
-  const peak=.066, attackEnd=Math.min(at+.011,end-.016), holdEnd=Math.max(attackEnd+.001,end-.016);
+  const at=ctx.currentTime, end=at+Math.min(.195,note.remaining/60+.012);
   let closed=false, stopping=false;
-  const cleanup=()=>{
-    if(closed)return;
-    closed=true;
-    osc.onended=null;
-    try{osc.disconnect();}catch{/* detached */}
-    try{gain.disconnect();}catch{/* detached */}
-  };
   osc.type="triangle";
   osc.frequency.setValueAtTime(note.hz,at);
   osc.connect(gain); gain.connect(bus);
   gain.gain.setValueAtTime(0,at);
-  gain.gain.linearRampToValueAtTime(peak,attackEnd);
-  gain.gain.setValueAtTime(peak,holdEnd);
+  gain.gain.linearRampToValueAtTime(.066,Math.min(at+.011,end-.010));
+  gain.gain.setValueAtTime(.066,Math.max(at+.012,end-.016));
   gain.gain.linearRampToValueAtTime(0,end);
-  osc.onended=cleanup;
+  osc.onended=()=>{closed=true;osc.disconnect();gain.disconnect();};
   osc.start(at);osc.stop(end);
   return {
     tune(hz){
       const t=ctx.currentTime;
-      if (closed || stopping || !Number.isFinite(hz) || !Number.isFinite(t) || t>=end || ctx.state!=="running") return false;
+      if (closed || stopping || t>=end || ctx.state!=="running") return false;
       osc.frequency.setTargetAtTime(hz,t,.004);
       return true;
     },
@@ -152,19 +143,9 @@ export function startWarningTone(ctx:AudioContext, bus:GainNode, note:WarningSta
       if (closed || stopping) return;
       stopping=true;
       const t=ctx.currentTime;
-      if (ctx.state!=="running" || !Number.isFinite(t)) {
-        try{osc.stop();}catch{/* already stopped */}
-        cleanup();
-        return;
-      }
-      if(t>=end){cleanup();return;}
+      if(t>=end)return;
       if (typeof gain.gain.cancelAndHoldAtTime==="function") gain.gain.cancelAndHoldAtTime(t);
-      else {
-        const held=t<=attackEnd?peak*Math.max(0,(t-at)/Math.max(1e-4,attackEnd-at))
-          :t<=holdEnd?peak:peak*Math.max(0,(end-t)/Math.max(1e-4,end-holdEnd));
-        gain.gain.cancelScheduledValues(t);
-        gain.gain.setValueAtTime(Math.max(0,Math.min(peak,held)),t);
-      }
+      else {gain.gain.cancelScheduledValues(t);gain.gain.setTargetAtTime(0,t,.0015);}
       const stopAt=Math.min(end,t+.006);
       gain.gain.linearRampToValueAtTime(0,stopAt);
       osc.stop(stopAt);

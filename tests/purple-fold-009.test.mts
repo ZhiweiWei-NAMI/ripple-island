@@ -58,13 +58,21 @@ test('true ordinary working steel and third-swing wind both touch the wall, boun
   t.diagnostic(JSON.stringify({sword:sword.map(e=>[e.tick,e.bladeContactAge,e.x,e.y,e.z]),wind:[wind.tick,wind.x,wind.y,wind.z]}));
  }finally{g.dispose();}
 });
-test('real nearby covered heavy opens once; an outsized foot distance is not itself a false range proxy',t=>{
+test('real near covered heavy opens once; a distant overlapping ring cannot open the physical bridge',t=>{
  for(const d of [.55,1.31]){
   const g=visit(at(d)),reload=new CampaignGame('low');
   try{
    const cash=g.journey.crystals,v=hard(g);
    assert.equal(v.foot<.6,d<.6);assert(v.shockToFace<=v.radius);
-   assert(g.journey.flags.includes('purple-wall-open'));const e=g.state.events.filter(e=>e.kind==='break'&&e.targetId===FOLD_WALL_ID);
+   const e=g.state.events.filter(e=>e.kind==='break'&&e.targetId===FOLD_WALL_ID);
+   if(d>.6){
+    assert.equal(e.length,0);assert(!g.journey.flags.includes('purple-wall-open'));assert.equal(g.journey.crystals,cash);
+    assert(reload.load(g.diary()));reload.start();wait(reload,1);
+    assert(!reload.journey.flags.includes('purple-wall-open'));assert(!reload.state.events.some(e=>e.kind==='break'));
+    t.diagnostic(JSON.stringify({foot:v.foot,shockToFace:v.shockToFace,canvasRadius:v.radius,ignoredCoveredRange:true}));
+    continue;
+   }
+   assert(g.journey.flags.includes('purple-wall-open'));
    assert.equal(e.length,1);assert.equal(e[0].tick,v.actual.tick);assert(DIST(e[0])<1e-7);
    assert.equal(g.journey.crystals,cash);assert(reload.load(g.diary()));reload.start();wait(reload,1);
    assert(reload.journey.flags.includes('purple-wall-open'));assert(!reload.state.events.some(e=>e.targetId===FOLD_WALL_ID));
