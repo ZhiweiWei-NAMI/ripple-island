@@ -1,0 +1,48 @@
+{
+  "id": "A090",
+  "code": "E26",
+  "name": "windmill",
+  "titleZh": "风车",
+  "island": "wind-lantern",
+  "type": "environment-mechanism",
+  "version": "1.0.0",
+  "states": [
+    "braked",
+    "spinning",
+    "gale-spin"
+  ],
+  "defaultState": "braked",
+  "triangles": 912,
+  "drawCalls": 6,
+  "directoryBytes": 40404,
+  "palette": {
+    "islandDeck": "#EAE0CA",
+    "islandStrata": "#DFD2B7",
+    "paperCutEdge": "#FAF6EE",
+    "terracottaPlinthLight": "#B4604B",
+    "terracottaPlinthDark": "#8C5A45",
+    "towerCardstock": "#EAE0CA",
+    "roofOrigamiRed": "#C85A48",
+    "sparDarkWood": "#7A5E46",
+    "sailWhite": "#FAF6EE",
+    "sailCream": "#EFE3C8",
+    "sailRed": "#C85A48",
+    "windowWarmGlow": "#FFE29A"
+  },
+  "boundsMetres": {
+    "widthX": 2.517,
+    "heightY": 3.119,
+    "depthZ": 2.359,
+    "minY": 0,
+    "maxY": 3.119
+  },
+  "rotorSpec": {
+    "hubZMetres": 0.665,
+    "hubYMetres": 1.86,
+    "spinningRadPerSec": 0.85,
+    "galeSpinRadPerSec": 2.4,
+    "galePitchRad": 0.38,
+    "brakedAngleDeg": 45,
+    "minWallClearanceMetres": 0.162
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "id": "A089",
+  "code": "E25",
+  "name": "headwind-flags",
+  "titleZh": "逆风旗阵",
+  "island": "wind-lantern",
+  "category": "environment",
+  "owner": "task-45-wind-lantern-env",
+  "license": "MIT",
+  "sourceUrl": "local-procedural:ripple-island/wind-lantern/headwind-flags",
+  "triangles": 932,
+  "bones": 0,
+  "materials": 4,
+  "drawCalls": 5,
+  "runtimeBytes": 35692,
+  "states": [
+    "calm-breeze",
+    "headwind-gale"
+  ],
+  "clips": [
+    "calm-breeze",
+    "headwind-gale"
+  ],
+  "sockets": [
+    "entry-lower",
+    "exit-upper",
+    "wind-emitter-center"
+  ],
+  "boundsMetres": {
+    "widthX": 2.88,
+    "heightY": 2.778,
+    "depthZ": 4.291,
+    "minY": 0,
+    "maxY": 2.778
+  }
+}
