@@ -1,7 +1,7 @@
 import {recordBellParcel} from './bell-parcel.ts';
 import type {GameState,V2} from './contract.ts';
 import type {Cmd,Frame} from './simulation.ts';
-import type {OuterId} from './campaign-types.ts';
+import {TRADES,type Journey,type OuterId} from './campaign-types.ts';
 import {keeperStoryBeat, type KeeperContact, type KeeperEmotion} from './keeper-stories.ts';
 import {walkable,type WorldSite} from '../islands/world.ts';
 
@@ -17,12 +17,27 @@ export const KEEPER_MAX_DISTANCE=3.2;
 // 120ms minimum protection. A fixed 60Hz step cannot open the gate between samples.
 export const KEEPER_RECOVERY_TICKS=Math.ceil(.120*60);
 const TYPE_STEP=2; // Chinese grapheme approximately every 33ms, based on the gameplay clock.
+export type BellKeeperStage = 'offkey-before' | 'conch-duet' | 'tuned-after';
 type Page={text:string;glyphs:string[]};
 export type KeeperSpeech = {
  id:number;epoch:number;island:OuterId;name:string;asset:string;tint:string;mark:string;text:string;until:number;
  site:V2;speaker:V2;openedAt:number;pageAt:number;page:number;pages:Page[];revealed:boolean;
 };
-export type OpenKeeperSpeech = KeeperSpeech & {readonly emotion:KeeperEmotion};
+export type OpenKeeperSpeech = KeeperSpeech & {
+ readonly emotion:KeeperEmotion;
+ readonly bellStage?:BellKeeperStage;
+};
+export function bellKeeperStage(
+ j:Pick<Journey,'tradeStep'|'flags'>|null|undefined,
+ activeLine?:Pick<OpenKeeperSpeech,'island'|'emotion'|'bellStage'>|null,
+):BellKeeperStage {
+ if(activeLine?.island==='purple-bell'){
+  if(activeLine.bellStage)return activeLine.bellStage;
+  if(activeLine.emotion==='thanks')return 'conch-duet';
+ }
+ if(j&&(j.tradeStep>=3||j.flags.includes('trade:2')))return 'tuned-after';
+ return 'offkey-before';
+}
 type Session={epoch:number;line:OpenKeeperSpeech|null;guardUntil:number;heldMask:number;requestedPage:number};
 const sessions=new WeakMap<GameState,Session>();let serial=0;
 function session(s:GameState,make=false){
@@ -49,7 +64,10 @@ const lifetime=(text:string)=>Math.min(498,Math.max(310,120+[...text].length*8))
 export function speakAtTrade(s:GameState,id:OuterId,site:V2,item:string|null,step:number,contact:KeeperContact){
  const a=TALKERS[id],{pages:script,emotion}=keeperStoryBeat(id,item,step,contact),text=script.join(' ');
  const pages=script.map(text=>({text,glyphs:[...text]}));
- const line:OpenKeeperSpeech={emotion,id:++serial,epoch:s.epoch,island:id,name:a.name,asset:a.asset,tint:a.tint,mark:a.mark,text,
+ const bellStage:BellKeeperStage|undefined=id==='purple-bell'
+  ?(item===TRADES[2]?'conch-duet':step>=3||s.journey?.flags.includes('trade:2')?'tuned-after':'offkey-before')
+  :undefined;
+ const line:OpenKeeperSpeech={emotion,...(bellStage?{bellStage}:{}),id:++serial,epoch:s.epoch,island:id,name:a.name,asset:a.asset,tint:a.tint,mark:a.mark,text,
   until:s.tick+lifetime(text),site:{x:site.x,z:site.z},speaker:keeperStand(id,site),
   openedAt:s.tick,pageAt:s.tick,page:0,pages,revealed:false};
  recordBellParcel(s,id,item,step,line);session(s,true)!.line=line;return line;
