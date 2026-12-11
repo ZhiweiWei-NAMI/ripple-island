@@ -1,6 +1,13 @@
 import * as T from 'three';
-import type {GameState,Pawn} from '../game/contract';
-import {ARCHIPELAGO,signedLand} from '../islands/world';
+import type {GameState,Pawn} from '../game/contract.ts';
+import {ARCHIPELAGO,signedLand} from '../islands/world.ts';
+import {
+  adaptReflectionColor,
+  REFLECTION_LINEAR_LUMA_MAX,
+  REFLECTION_LINEAR_LUMA_MIN,
+  resolveReflectionWeatherTint,
+  type ReflectionWeatherProfile,
+} from './reflection-weather-tint.ts';
 
 /*
  * The cached planar view contains architecture only. The soft coloured wash
@@ -13,6 +20,7 @@ const makeWash=(expedition:boolean)=>`
 uniform float washCount;
 uniform vec2 washView;
 uniform vec4 washLow[3],washHigh[3],washInk[3];
+uniform vec4 washTint;
 vec2 stampOnPlane(vec3 q,float y){return q.xz+(q.y-y)*washView;}
 float markAlong(vec2 p,vec2 a,vec2 b,vec2 invRad,out float u){
  vec2 d=(b-a)*invRad,k=(p-a)*invRad;
@@ -20,6 +28,16 @@ float markAlong(vec2 p,vec2 a,vec2 b,vec2 invRad,out float u){
  vec2 v=k-u*d;return 1.-smoothstep(.095,1.,dot(v,v));
 }
 float diffuseMark(vec2 p,vec2 a,vec2 b,vec2 invRad){float u;return markAlong(p,a,b,invRad,u);}
+vec3 weatherTintWash(vec3 col){
+ vec3 tinted=mix(col,washTint.rgb,clamp(washTint.a,0.,.58));
+ float luma=dot(tinted,vec3(.2126,.7152,.0722));
+ if(luma<${REFLECTION_LINEAR_LUMA_MIN.toFixed(3)}){
+  tinted+=vec3(${REFLECTION_LINEAR_LUMA_MIN.toFixed(3)}-luma)*mix(vec3(.75),washTint.rgb,.45);
+ }else if(luma>${REFLECTION_LINEAR_LUMA_MAX.toFixed(3)}){
+  tinted*=${REFLECTION_LINEAR_LUMA_MAX.toFixed(3)}/luma;
+ }
+ return clamp(tinted,vec3(.012),vec3(.72));
+}
 vec3 liveWaterWash(vec3 base,vec3 pos,float ripple){
  if(washCount<.5)return base;
  vec2 p=pos.xz;
@@ -34,31 +52,32 @@ vec3 liveWaterWash(vec3 base,vec3 pos,float ripple){
     // Actual bow and stern, not a persistent wake. The brush is
     // elongated between them and rolls with the original seized skiff.
     float hull=diffuseMark(z,a,b,vec2(1.14,1.14)/r);
-    base=mix(base,ink.rgb,${expedition?'.48*gain*hull':'.56*hull'});
+    base=mix(base,weatherTintWash(ink.rgb),${expedition?'.48*gain*hull':'.56*hull'});
   }else{
     vec2 q=mix(a,b,.57),face=mix(a,b,.84);
     float along;float coat=markAlong(z,mix(a,b,.13),q,vec2(1.12,1.)/r,along);
     float cap=diffuseMark(z,b+vec2(-r*.14,0.),b+vec2(r*.14,0.),vec2(.99,1.22)/r);
     float cheek=diffuseMark(z,face,face,vec2(1.35,1.42)/r);
-    vec3 dark=vec3(.017,.058,.070),warm=ink.w>.5?vec3(.47,.36,.19):mix(ink.rgb,vec3(.51,.48,.27),.43);
+    vec3 dark=weatherTintWash(vec3(.032,.072,.084)),warm=weatherTintWash(ink.w>.5?vec3(.47,.36,.19):mix(ink.rgb,vec3(.51,.48,.27),.43));
     #ifdef DIFFUSE_LOW
     // Re-use the longitudinal coordinate already computed by the body brush.
     // In pale unmirrored water an all-dark wash read as undifferentiated shade:
     // muted chestnut boots give way to the courier's teal cloth, both still
     // softened by the same footprint. No new brush, sampler, bones or draw.
-    vec3 coatDye=ink.w>.5?mix(vec3(.159,.070,.040),vec3(.018,.196,.240),smoothstep(.09,.48,along)):mix(ink.rgb,dark,.55);
-    base=mix(base,coatDye,${expedition?'(ink.w>.5?.78:.62)*gain*coat':'(ink.w>.5?.78:.62)*coat'});
+    vec3 coatDye=weatherTintWash(ink.w>.5?mix(vec3(.159,.070,.040),vec3(.018,.196,.240),smoothstep(.09,.48,along)):mix(ink.rgb,dark,.55));
+    base=mix(base,coatDye,${expedition?'(ink.w>.5?.70:.58)*gain*coat':'(ink.w>.5?.70:.58)*coat'});
     #else
-    base=mix(base,mix(ink.rgb,dark,.55),${expedition?'.62*gain*coat':'.62*coat'});
+    base=mix(base,weatherTintWash(mix(ink.rgb,dark,.52)),${expedition?'.58*gain*coat':'.58*coat'});
     #endif
-    base=mix(base,warm,${expedition?'.33*gain*cheek':'.47*cheek'});
-    base=mix(base,ink.rgb,${expedition?'.66*gain*cap':'.72*cap'});
+    base=mix(base,warm,${expedition?'.33*gain*cheek':'.45*cheek'});
+    base=mix(base,weatherTintWash(ink.rgb),${expedition?'.62*gain*cap':'.66*cap'});
   }
  }return base;
 }`;
 export const washShader=makeWash(false),campaignWashShader=makeWash(true);
 
-export function washUniforms(){const vs=()=>Array.from({length:N},()=>new T.Vector4());return{washCount:{value:0},washView:{value:new T.Vector2(0,1.36)},washLow:{value:vs()},washHigh:{value:vs()},washInk:{value:vs()}};}
+const DEFAULT_TINT=resolveReflectionWeatherTint({island:'morning-moss',region:'land'});
+export function washUniforms(){const vs=()=>Array.from({length:N},()=>new T.Vector4());return{washCount:{value:0},washView:{value:new T.Vector2(0,1.36)},washLow:{value:vs()},washHigh:{value:vs()},washInk:{value:vs()},washTint:{value:new T.Vector4(DEFAULT_TINT.ambientLinear[0],DEFAULT_TINT.ambientLinear[1],DEFAULT_TINT.ambientLinear[2],DEFAULT_TINT.blendWeight)}};}
 /**
  * Conservative receiver broad phase. The two true polygon clips happen in
  * the high water surface draw or the low clipped sprite batch. Testing the
@@ -103,7 +122,8 @@ const colors:Record<string,[number,number,number]>={
 export function createLiveWash(expedition=false){
  const dir=new T.Vector3(),lo=new T.Vector3(),hi=new T.Vector3();let rememberedScene:T.Scene|null=null,epoch=-1,cast:T.Object3D|undefined,fx:T.Object3D|undefined,boat:T.Object3D|undefined,wing:T.Object3D|undefined,quest:T.Object3D|undefined,sails:T.Object3D|undefined,beam:T.Object3D|undefined,hero:Objects|undefined;
  const foes=new Map<string,Objects>();const masked:T.Object3D[]=[];
- const write=(m:T.ShaderMaterial,a:T.Vector3,b:T.Vector3,r:number,type:number,rgb:readonly number[],gain=1)=>{const u=m.uniforms,i=u.washCount.value as number;if(i>=N)return;u.washLow.value[i].set(a.x,a.y,a.z,r);u.washHigh.value[i].set(b.x,b.y,b.z,expedition?(type<0?-gain:gain):type);u.washInk.value[i].set(rgb[0],rgb[1],rgb[2],type===1?1:0);u.washCount.value=i+1;};
+ let activeProfile:ReflectionWeatherProfile=DEFAULT_TINT;
+ const write=(m:T.ShaderMaterial,a:T.Vector3,b:T.Vector3,r:number,type:number,rgb:readonly [number,number,number],gain=1)=>{const u=m.uniforms,i=u.washCount.value as number;if(i>=N)return;const adapted=adaptReflectionColor(rgb,activeProfile).linear;u.washLow.value[i].set(a.x,a.y,a.z,r);u.washHigh.value[i].set(b.x,b.y,b.z,expedition?(type<0?-gain:gain):type);u.washInk.value[i].set(adapted[0],adapted[1],adapted[2],type===1?1:0);u.washCount.value=i+1;};
  // A cap on the bank may still reflect INTO a puddle. Never stamp outside the
  // receiving water triangles; reject as soon as their projected brush no longer overlaps.
  function meets(m:T.ShaderMaterial,a:T.Vector3,b:T.Vector3,baseY:number,r:number,test:(x:number,z:number)=>boolean){
@@ -126,8 +146,23 @@ export function createLiveWash(expedition=false){
    if(!cast)cast=scene.getObjectByName('moss.articulated-cast');
    if(!hero&&cast){const root=cast.getObjectByName('moss.hero');if(root){const h=root.getObjectByName('moss.hero.gear.hat'),l=root.getObjectByName('moss.hero.hips')??root;if(h)hero={root,bottom:l,top:h};}}
    sea.uniforms.washCount.value=wet.uniforms.washCount.value=0;
+   const j=s.journey;
+   activeProfile=resolveReflectionWeatherTint({
+     island:j?.island??'morning-moss',
+     region:j?.region??'land',
+     weatherWet:j?.island==='moon-shell'&&s.tick%880>594,
+     beaconLit:!!j&&j.ending!=='unlit',
+   });
+   if(sea.uniforms.washTint){
+     (sea.uniforms.washTint.value as T.Vector4).set(
+       activeProfile.ambientLinear[0],activeProfile.ambientLinear[1],activeProfile.ambientLinear[2],activeProfile.blendWeight
+     );
+   }
+   if(wet.uniforms.washTint&&sea.uniforms.washTint){
+     (wet.uniforms.washTint.value as T.Vector4).copy(sea.uniforms.washTint.value as T.Vector4);
+   }
    cam.getWorldDirection(dir);const y=Math.min(-.15,dir.y);sea.uniforms.washView.value.set(dir.x/y,dir.z/y);wet.uniforms.washView.value.copy(sea.uniforms.washView.value);
-   const j=s.journey;const helmed=!!j&&j.region==='sea'&&j.travel==='boat',land=!j||j.region!=='sea';
+   const helmed=!!j&&j.region==='sea'&&j.travel==='boat',land=!j||j.region!=='sea';
    if(hero?.root.visible&&(helmed||land)){
      hero.root.getWorldPosition(lo);const yy=lo.y;
      hero.bottom.getWorldPosition(lo);lo.y=yy+(lo.y-yy)*.28;hero.top.getWorldPosition(hi);hi.y-=.105;
