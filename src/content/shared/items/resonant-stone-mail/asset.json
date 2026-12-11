@@ -1,0 +1,112 @@
+{
+  "schema": "ripple.webgl-armor-asset.v1",
+  "id": "resonant-stone-mail",
+  "assetCode": "A033",
+  "displayName": "共振石甲",
+  "category": "armor",
+  "coordinateSystem": {
+    "up": "+Y",
+    "forward": "+Z",
+    "right": "+X",
+    "neckOrigin": [
+      0,
+      0,
+      0
+    ],
+    "unit": "meter"
+  },
+  "cloakOverride": {
+    "baseColor": "#785E7D",
+    "shadeColor": "#5E4764",
+    "trimColor": "#D8B165",
+    "claspColor": "#D8B165",
+    "edgeHighlight": "#FAF6EE",
+    "roughness": 0.82,
+    "patternKind": "origami-stone-plates"
+  },
+  "palette": {
+    "paperWhiteEdge": "#FAF6EE",
+    "stoneLight": "#8E7494",
+    "stoneMid": "#765C7B",
+    "stoneDark": "#5B4461",
+    "goldInlay": "#D8B165",
+    "telegraphRim": "#FF8826",
+    "hitFlashTint": "#FFFDF7"
+  },
+  "bones": [
+    {
+      "name": "root_neck",
+      "parent": null,
+      "position": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "cloak_hem",
+      "parent": "root_neck",
+      "position": [
+        0,
+        -0.02,
+        0
+      ]
+    },
+    {
+      "name": "clasp_front",
+      "parent": "root_neck",
+      "position": [
+        0,
+        -0.055,
+        0.115
+      ]
+    }
+  ],
+  "sockets": {
+    "neckAnchor": {
+      "bone": "root_neck",
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "purpose": "Hero neck/collar mount origin"
+    },
+    "shoulderL": {
+      "bone": "cloak_hem",
+      "offset": [
+        -0.15,
+        -0.05,
+        0
+      ],
+      "purpose": "Left shoulder attachment"
+    },
+    "shoulderR": {
+      "bone": "cloak_hem",
+      "offset": [
+        0.15,
+        -0.05,
+        0
+      ],
+      "purpose": "Right shoulder attachment"
+    },
+    "chestCenter": {
+      "bone": "clasp_front",
+      "offset": [
+        0,
+        -0.04,
+        0.02
+      ],
+      "purpose": "Front emblem / clasp FX"
+    },
+    "backHem": {
+      "bone": "cloak_hem",
+      "offset": [
+        0,
+        -0.28,
+        -0.18
+      ],
+      "purpose": "Back cloak wind trail"
+    }
+  }
+}
