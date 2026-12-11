@@ -276,3 +276,10 @@
   left:var(--bell-award-name-x);--tag-lift:var(--bell-award-name-lift);
 }
 .ri-npc-talk .ri-npc-tail[hidden]{display:none}
+
+/* Bell's award rail only: this alternate print slot has no effect on the
+   assigned header/body width or either of the two real 52px controls. */
+.pf-touch .ri-npc-talk.ri-npc-cloud[data-bell-rail][data-bell-award-folio=left] .ri-npc-step{
+  top:-6px;left:6px;right:auto;
+  background:#FFF8E7;color:#755B3B;border-radius:4px;box-shadow:none
+}

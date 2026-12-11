@@ -1,9 +1,10 @@
 import type {ScreenBox as Box} from './frog-catch-paper.ts';
 export type BellBadge={w:number;h:number;angle:number};
-type Size={w:number;h:number;badge?:BellBadge};
+type BoxSize={w:number;h:number};
+type Size=BoxSize&{badge?:BellBadge;folio?:BoxSize};
 type Head={x:number;y:number;w:number;h:number};
 type Side='left'|'right';
-export type BellPaperDock={x:number;y:number;below:boolean;fit:boolean;bellRail?:boolean;tipX?:number;tipY?:number;catchSide?:Side;nameX?:number;nameLift?:number;noTail?:boolean;workFallback?:boolean};
+export type BellPaperDock={x:number;y:number;below:boolean;fit:boolean;bellRail?:boolean;tipX?:number;tipY?:number;catchSide?:Side;nameX?:number;nameLift?:number;folioSlot?:'left'|'right';noTail?:boolean;workFallback?:boolean};
 const floor=(r:number,l:number,h:number)=>Math.max(l,Math.min(h,Math.round(r)));
 const hit=(a:Box,b:Box)=>a.l<b.r&&a.r>b.l&&a.t<b.b&&a.b>b.t;
 const pad=(b:Box,g:number):Box=>({l:b.l-g,t:b.t-g,r:b.r+g,b:b.b+g});
@@ -12,6 +13,12 @@ const paperTail=(p:BellPaperDock,{w,h}:Size):Box=>{
  return catchSide==='left'?{l:x+w-9,t:py-13,r:x+w+16,b:py+13}:
   catchSide==='right'?{l:x-16,t:py-13,r:x+8,b:py+13}:{l:px-14,t:y+(below?-2:h-4),r:px+14,b:y+(below?16:h+11)};
 };
+// The folio lives in the card's positioned padding box, with allowance
+// for the text's visible print. Re-measure a future painted backing if added.
+export function bellFolioPaint(p:BellPaperDock,w:number,folio:BoxSize,slot:'left'|'right'):Box{
+ const l=p.x+(slot==='left'?8:w-8-folio.w),t=p.y+(slot==='left'?10:17);
+ return {l:l-1,t:t-1,r:l+folio.w+1,b:t+folio.h+1};
+}
 // CSS transform order is rotate(tilt) translateY(lift). Include the
 // translated 3px outward shadow, and a small allowance for CSS pixel rounding.
 export function bellNamePaint(p:BellPaperDock,b:BellBadge,left:number,lift:number):Box{
@@ -55,14 +62,30 @@ export function dockBellPaper(head:Head,stage:Box,hud:Box[],full:Size,compact:Si
   const stop=[...(allowPlain?[]:[inner]),...guards].filter(q=>zero.t<q.b&&zero.b>q.t);
   const choices=new Set([prefer,p.nameX??prefer,mn,mx,Math.ceil(5-zero.l),Math.floor(head.w-5-zero.r),
    ...stop.flatMap(q=>[Math.floor(q.l-zero.r),Math.ceil(q.r-zero.l)])].map(x=>floor(x,mn,mx)));
-  let nameX:number|null=null,score=Infinity;
+  let nameX:number|null=null,folioSlot:BellPaperDock['folioSlot'],score=Infinity;
+  const folioTail=pad(p.catchSide?tail:{...tail,l:tail.l+2,r:tail.r-2},1);
+  const folioFits=(slot:'left'|'right',name:Box)=>{
+   const f=bellFolioPaint(p,z.w,z.folio!,slot);
+   // One 104px right track contains both 52px handles. The left track
+   // carries ink from the first baseline downward; neither is a spare slot.
+   const buttons={l:p.x+z.w-110,t:p.y+z.h*.5-12,r:p.x+z.w-6,b:p.y+z.h*.5+40};
+   const ink={l:p.x+10,t:firstInk,r:p.x+z.w-110,b:p.y+z.h};
+   return inside(f,guards)&&!hit(f,pad(name,1))&&(allowPlain||!hit(f,folioTail))&&
+    !hit(f,pad(ink,2))&&!hit(f,pad(buttons,1));
+  };
   for(const left of choices){
    const box={...zero,l:zero.l+left,r:zero.r+left};
    if(!inside(box,guards)||!allowPlain&&hit(box,inner))continue;
-   const d=Math.abs(left-(p.nameX??prefer))+.12*Math.abs(left-prefer);
-   if(d<score){score=d;nameX=left;}
+   let slot:BellPaperDock['folioSlot'];
+   if(p.bellRail&&z.folio){
+    const first=p.folioSlot??'right',other=first==='right'?'left':'right';
+    if(folioFits(first,box))slot=first;else if(folioFits(other,box))slot=other;else continue;
+   }
+   const d=Math.abs(left-(p.nameX??prefer))+.12*Math.abs(left-prefer)+
+    (slot!==undefined&&slot!==(p.folioSlot??'right')?0.25:0);
+   if(d<score){score=d;nameX=left;folioSlot=slot;}
   }
-  return nameX===null?null:{...p,nameX,nameLift:lift,noTail:allowPlain,workFallback:allowWork};
+  return nameX===null?null:{...p,nameX,nameLift:lift,folioSlot,noTail:allowPlain,workFallback:allowWork};
  };
  if(prior){
   const z=prior.bellRail?rail:prior.fit?compact:full;
