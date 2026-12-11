@@ -1,0 +1,168 @@
+{
+  "schema": "ripple.webgl-environment-asset.v1",
+  "id": "doorway-frame",
+  "assetId": "A073",
+  "code": "E09",
+  "displayName": "门框",
+  "category": "environment",
+  "coordinateSystem": {
+    "up": "+Y",
+    "forward": "+Z",
+    "right": "+X",
+    "groundY": 0,
+    "unit": "meter"
+  },
+  "defaultTheme": "purple-bell",
+  "defaultVariant": "arched-stone-portal",
+  "defaultState": "open",
+  "palette": {
+    "cutEdgePaperWhite": "#FAF6EE",
+    "cutEdgePaperCore": "#EFE8DA",
+    "paperAmbientFloor": {
+      "surface": 0.3,
+      "cutEdge": 0.42
+    },
+    "themes": {
+      "purple-bell": {
+        "stonePrimary": "#7D688C",
+        "stoneSecondary": "#917CA1",
+        "stoneHighlight": "#A793B7",
+        "stoneShadow": "#544362",
+        "keystoneAccent": "#B7A2C8",
+        "timberPrimary": "#7F5C47",
+        "timberDark": "#5A3F31",
+        "sealSlabFace": "#675377",
+        "sealRuneAccent": "#E5C675"
+      },
+      "morning-moss": {
+        "stonePrimary": "#A59C88",
+        "stoneSecondary": "#B8AF9B",
+        "stoneHighlight": "#CCC3AE",
+        "stoneShadow": "#736C5D",
+        "keystoneAccent": "#8BB37E",
+        "timberPrimary": "#8C6747",
+        "timberDark": "#614630",
+        "sealSlabFace": "#87806F",
+        "sealRuneAccent": "#7AB579"
+      },
+      "moon-shell": {
+        "stonePrimary": "#D8BC84",
+        "stoneSecondary": "#E6CC98",
+        "stoneHighlight": "#F2DDAF",
+        "stoneShadow": "#9B7D4E",
+        "keystoneAccent": "#74BAC8",
+        "timberPrimary": "#9D734C",
+        "timberDark": "#6F4E33",
+        "sealSlabFace": "#B99C6B",
+        "sealRuneAccent": "#6EC4D2"
+      },
+      "red-maple": {
+        "stonePrimary": "#B96550",
+        "stoneSecondary": "#CC7963",
+        "stoneHighlight": "#DE917B",
+        "stoneShadow": "#7B3C30",
+        "keystoneAccent": "#E08B58",
+        "timberPrimary": "#874B36",
+        "timberDark": "#5D3123",
+        "sealSlabFace": "#964E3E",
+        "sealRuneAccent": "#F0B365"
+      },
+      "wind-lantern": {
+        "stonePrimary": "#DECAA3",
+        "stoneSecondary": "#EAD8B6",
+        "stoneHighlight": "#F4E6CA",
+        "stoneShadow": "#9C8868",
+        "keystoneAccent": "#E8B85F",
+        "timberPrimary": "#9D7149",
+        "timberDark": "#6E4D31",
+        "sealSlabFace": "#BEAA86",
+        "sealRuneAccent": "#F0C56D"
+      },
+      "lighthouse-center": {
+        "stonePrimary": "#D2BC93",
+        "stoneSecondary": "#E1CEAA",
+        "stoneHighlight": "#EFE0C2",
+        "stoneShadow": "#477886",
+        "keystoneAccent": "#63A1B0",
+        "timberPrimary": "#8F6A48",
+        "timberDark": "#624730",
+        "sealSlabFace": "#5A8592",
+        "sealRuneAccent": "#F2CE74"
+      }
+    }
+  },
+  "dimensions": {
+    "clearPassageWidthM": 1.6,
+    "clearPassageHeightM": 2.15,
+    "thresholdSurfaceHeightM": 0.05,
+    "soffitSpringlineHeightM": 2.2,
+    "cutEdgeMarginM": 0.024
+  },
+  "variants": {
+    "arched-stone-portal": {
+      "label": "错缝砌石券拱地牢门框（背侧铰链双扇折纸门扉＋独立嵌合符文封门石墙）",
+      "boundingBoxM": [3.08, 3.56, 1.91],
+      "targetTrianglesRange": [380, 620],
+      "trianglesByState": {
+        "open": 576,
+        "ajar": 576,
+        "sealed": 612
+      }
+    },
+    "trapezoid-cliff-portal": {
+      "label": "山体外立面梯形折纸巨石门洞（背侧铰链门扉＋独立嵌合符文封门石墙）",
+      "boundingBoxM": [3.68, 2.99, 1.92],
+      "targetTrianglesRange": [310, 480],
+      "trianglesByState": {
+        "open": 416,
+        "ajar": 416,
+        "sealed": 424
+      }
+    },
+    "timber-workshop-frame": {
+      "label": "工坊／室内暖木横梁门框（背侧铰链门扉＋柱前U形铁扣外挂封门横闩）",
+      "boundingBoxM": [2.88, 2.59, 1.49],
+      "targetTrianglesRange": [240, 420],
+      "trianglesByState": {
+        "open": 336,
+        "ajar": 336,
+        "sealed": 400
+      }
+    }
+  },
+  "states": {
+    "open": {
+      "doorSwingDeg": 100.8,
+      "walkable": true,
+      "clearWidthM": 1.6,
+      "clearHeightM": 2.15
+    },
+    "ajar": {
+      "leftDoorSwingDeg": 33.2,
+      "rightDoorSwingDeg": 24.1,
+      "walkable": false,
+      "clearWidthM": 0.22,
+      "clearHeightM": 2.15
+    },
+    "sealed": {
+      "doorSwingDeg": 0,
+      "sealSlabActive": true,
+      "walkable": false,
+      "clearWidthM": 0,
+      "clearHeightM": 0
+    }
+  },
+  "anchors": {
+    "thresholdEntry": [0, 0.05, 0.5],
+    "thresholdExit": [0, 0.05, -0.46],
+    "archKeystone": [0, 2.86, 0.56],
+    "jambSconceL": [-1.12, 1.58, 0.63],
+    "jambSconceR": [1.12, 1.58, 0.63]
+  },
+  "navCollisionProxy": {
+    "jambObstaclesAlwaysBlocking": true,
+    "openChannelClearWidthM": 1.6,
+    "openChannelClearHeightM": 2.15,
+    "sealedSwitchesChannelToObstacleBox": true
+  }
+}

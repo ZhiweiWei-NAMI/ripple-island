@@ -1,0 +1,76 @@
+{
+  "schema": "ripple.asset-manifest.v1",
+  "id": "rail-and-sign",
+  "assetId": "A074",
+  "code": "E10",
+  "displayName": "栏杆／路牌",
+  "island": "shared",
+  "category": "environment",
+  "owner": "gemini-collaborator",
+  "license": "Apache-2.0 (100% original procedural TypeScript/Three.js geometry; zero external textures, meshes, fonts, or reference pixels embedded)",
+  "sourceUrl": "https://github.com/ZhiweiWei-NAMI/ripple-island/tree/main/src/content/shared/environment/rail-and-sign",
+  "designReferences": [
+    "docs/asset-assignments-65-zh.md#A074",
+    "docs/visual-production-spec-v2.1-zh.md",
+    "docs/webgl-asset-production-zh.md",
+    "src/scene/coastLand.ts (pentagonal sign proportions & trial/look/return color token alignment)",
+    "assets/concept/01-connected-islands.png (visual proportion & palette study only; not embedded)",
+    "assets/concept/05-six-location-studies.png (lookout timber guardrail proportion & palette study only; not embedded)"
+  ],
+  "verificationStatus": "local-webgl2-verified-2026-12-09",
+  "triangles": 294,
+  "trianglesByVariant": {
+    "rail-and-sign-combo": 294,
+    "guardrail-span-2m4": 138,
+    "wayfinding-signpost": 206
+  },
+  "trianglesByVariantAndState": {
+    "rail-and-sign-combo": {
+      "calm": 294,
+      "wind-quiver": 294,
+      "highlighted": 294
+    },
+    "guardrail-span-2m4": {
+      "calm": 138,
+      "wind-quiver": 138,
+      "highlighted": 138
+    },
+    "wayfinding-signpost": {
+      "calm": 206,
+      "wind-quiver": 206,
+      "highlighted": 206
+    }
+  },
+  "bones": 0,
+  "materials": 2,
+  "runtimeBytes": 21429,
+  "variants": [
+    "rail-and-sign-combo",
+    "guardrail-span-2m4",
+    "wayfinding-signpost"
+  ],
+  "themes": [
+    "morning-moss",
+    "moon-shell",
+    "purple-bell",
+    "red-maple",
+    "wind-lantern",
+    "lighthouse-center"
+  ],
+  "states": [
+    "calm",
+    "wind-quiver",
+    "highlighted"
+  ],
+  "anchors": [
+    "railSnapStart",
+    "railSnapEnd",
+    "signPostBase",
+    "upperArrowTip",
+    "lowerArrowTip"
+  ],
+  "boundaryNotes": {
+    "geometryAndMaterials": "100% procedural Three.js BufferGeometry in metres (XZ horizontal plane, +Y up, base flush at y = 0). Single merged THREE.Mesh with 2 material groups (flat-shaded vertex-colored cardstock wood/stone/wayfinding blades with paperAmbientFloor = 0.30 + crisp #FAF6EE warm paper-white cut edges & double-sided watertight 3D shaft+head origami directional arrow reliefs raised +4.5..+15.5 mm proud of the sign faces with paperAmbientFloor = 0.42; zero embedded fonts), strictly THREE.FrontSide with explicit outward normal verification (0 degenerate faces, 0 flipped normals, 0 open boundary edges, 0 coplanar overlapping faces, <= 294 triangles across all 3 variants) and unique customProgramCacheKey values (2 Draw Calls per single module; 2 Draw Calls total for multi-span perimeter fences via createGuardrailLineBatch InstancedMesh).",
+    "worldTransformSafety": "In rail-and-sign-combo, the corner signpost rises to 1.48 m with blades centered at y = 1.07 m and y = 1.33 m (maintaining >= 3.9 cm clearance above the y = 0.92 m top handrail even during wind-quiver). setState('calm' | 'wind-quiver' | 'highlighted') never mutates root.position or root.rotation. getNavCollisionProxy() returns read-only metric cliff-edge barrier and signpost obstacleBoxes."
+  }
+}
