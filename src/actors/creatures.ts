@@ -144,7 +144,8 @@ export class NativeCreature implements ActorAdapter{
   if(sprout){turn('crown.PROP',-.27*prep+.20*release);turn('mantle.FRONT',-.27*prep+.21*guard);r.b['squash.MASS'].scale.y*=1-.09*prep;
    for(const [s,k] of [['L',1],['R',-1]] as const){turn('shoulder.'+s,-.47*prep+.25*guard,0,k*(.18*prep+.13*release));turn('leafCuff.'+s,0,0,k*.22*release)}}
   else if(this.look==='crab-king'||this.look==='scissor-crab'){turn('shell.hinge',-.24*prep+.24*guard+.60*fall);turn('body',-.1*prep+.18*release,0,.57*fall);
-   for(const [s,k] of [['L',1],['R',-1]] as const){turn('arm.'+s,-.25*prep+.22*release,0,-k*(.22*prep+.18*release-.27*fall));turn('jaw.moving.'+s,0,k*(.21*prep+.31*release),0)}}
+   const clack=this.look==='scissor-crab'&&ph==='windup'?Math.sin(u*Math.PI*4)*.14:0;
+   for(const [s,k] of [['L',1],['R',-1]] as const){turn('arm.'+s,-.25*prep+.22*release,0,-k*(.22*prep+.18*release-.27*fall));turn('jaw.moving.'+s,0,k*(.21*prep+.31*release+clack),0)}}
   else if(this.look==='great-bell'||this.look==='bell-shell'){const march=ph==='walk'?Math.sin(cy):0,bellHurt=bell?-.32*guard:.38*guard;
    turn('body',-.16*prep+.24*release+.31*fall-(bell?.12*guard:0),.13*release*variant,.09*march+.24*guard+.34*fall);
    turn('shell.hinge',-.52*prep+.49*release+bellHurt+.63*fall);turn('chime.bracket',.21*prep-.48*release-.42*guard,0,.11*march);
