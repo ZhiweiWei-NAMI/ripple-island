@@ -16,6 +16,8 @@ export interface Room {id:string;label:string;at:WorldPoint;r:number;formal:bool
 export interface Route {id:string;a:string;b:string;kind:string;r:number;points:WorldPoint[]}
 export interface IslandSpace{id:IslandId;title:string;center:WorldPoint;dock:{land:WorldPoint;water:WorldPoint;yaw:number};sites:WorldSite[];colliders:{x:number;z:number;r:number;h:number}[];rooms:Room[];routes:Route[];landmarks:{id:string;at:WorldPoint;room:string}[];weather:string;palette:string[];resourceName:string;bossName:string;bounds:{minX:number;maxX:number;minZ:number;maxZ:number}}
 export const OCEAN_Y=-.68;
+/** T-EDG-003: minimum unobstructed front/side-front interaction clearance radius around every barter NPC. */
+export const TRADE_NPC_CLEARANCE_RADIUS=1.2;
 export const SEA_BOUNDS={minX:-42,maxX:100,minZ:-108,maxZ:29} as const;
 export const dist=(a:WorldPoint,b:WorldPoint)=>Math.hypot(a.x-b.x,a.z-b.z);
 const seg=(p:WorldPoint,a:WorldPoint,b:WorldPoint)=>{let dx=b.x-a.x,dz=b.z-a.z,t=Math.min(1,Math.max(0,((p.x-a.x)*dx+(p.z-a.z)*dz)/(dx*dx+dz*dz||1)));return Math.hypot(p.x-a.x-t*dx,p.z-a.z-t*dz)};
@@ -64,10 +66,13 @@ function build(id:IslandId):IslandSpace{
   a.sites.push({id:pin.id,kind:'sign',...pin.at,label:WIND_SIGN.label,reach:WIND_SIGN.reach});
   // A single offset stake, not a collision disc across the walking/reading point.
   a.colliders.push({x:pin.at.x+WIND_SIGN.postX,z:pin.at.z+WIND_SIGN.postZ,r:.065,h:1.32});
+  // T-EDG-003: preserve >=1.2m unobstructed front/east-front approach apron for Bell Keeper without touching the west fold-wall cliff gap.
+  a.routes.unshift({id:'echo-wing--trade-apron',a:'echo-wing',b:'echo-wing',kind:'apron',r:.86,points:[{x:39.65,z:-78.30},{x:39.65,z:-78.30}]});
  }
  if(id==='wind-lantern'){
   a.sites.find(q=>q.kind==='rest')!.z+=WIND_REST.frontShift;
   const s=a.sites.find(q=>q.kind==='resource')!;for(const dx of SAND_RACK.feet)a.colliders.push({x:s.x+SAND_RACK.x+Math.cos(SAND_RACK.yaw)*dx,z:s.z+SAND_RACK.z-Math.sin(SAND_RACK.yaw)*dx,r:SAND_RACK.radius,h:.40+SAND_RACK.lift});}
+ for(const s of a.sites){if(s.kind==='trade')s.reach=Math.max(s.reach,TRADE_NPC_CLEARANCE_RADIUS+.02);}
  propFeet(a);a.bounds=calcBounds(a);return a;
 }
 export const ARCHIPELAGO=Object.fromEntries(ISLAND_IDS.map(id=>[id,build(id)])) as Record<IslandId,IslandSpace>;
