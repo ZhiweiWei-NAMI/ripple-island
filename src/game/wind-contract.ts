@@ -1,4 +1,5 @@
-import {WORLD,type V2} from "./contract.ts";
+import {WORLD,type Pawn,type V2} from "./contract.ts";
+import {foeArmorRaised} from "./foe-armor.ts";
 import {clearReach} from "./player-reach.ts";
 
 /** A performed cut hits on its release tick; its visible paper wake can live longer. */
@@ -6,12 +7,17 @@ export const WIND_VISUAL_TICKS=24;
 /** The existing skill contact hull, not a change to an enemy's movement collider. */
 export const WIND_TARGET_HULL=.72;
 const HULL_SQ=WIND_TARGET_HULL*WIND_TARGET_HULL;
+const BELL_SKIRT_FRONT=Math.cos(.95);
 const wrap=(a:number)=>Math.atan2(Math.sin(a),Math.cos(a));
 
 /** Intersect the hull with the same sector and intact rock discs as the ink.
  * Seek the familiar center/sector-edge ray first. If that ray is blocked,
  * visibility can still change across the hull, even in a very narrow opening. */
-export function windStrokeContact(from:V2,yaw:number,target:V2,radius:number,half:number,coverMask:number):V2|null{
+export function windStrokeContact(from:V2,yaw:number,target:V2&Partial<Pawn>,radius:number,half:number,coverMask:number):V2|null{
+  if(target.id==="bell-shell"&&target.look==="bell-shell"&&target.foeArmor?.material==="bell-skirt"&&foeArmorRaised(target as Pawn)){
+    const fx=from.x-target.x,fz=from.z-target.z,fd=Math.hypot(fx,fz),ay=target.attackYaw??0;
+    if(fd>1e-8&&fx*Math.sin(ay)+fz*Math.cos(ay)>=fd*BELL_SKIRT_FRONT)return null;
+  }
   const x=target.x-from.x,z=target.z-from.z,d2=x*x+z*z;
   if(x*Math.sin(yaw)+z*Math.cos(yaw)<=0||d2>(radius+WIND_TARGET_HULL)**2)return null;
   const off=wrap(Math.atan2(x,z)-yaw);
