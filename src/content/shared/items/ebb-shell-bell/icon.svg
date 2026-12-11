@@ -1,4 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="A037 退潮贝铃">
+  <!-- Modified: Ripple Islands paper pocket contrast pass. Reveal alternating rose and cool shell ribs; gold bell remains original. Original project SVG, Apache-2.0. -->
   <title>A037 退潮贝铃</title>
   <desc>Iridescent nacre 7-rib scalloped fan shell pendant with plum cord loop and dangling golden brass slit-bell.</desc>
   <defs>
@@ -30,11 +31,11 @@
     <circle cx="64" cy="34" r="6.5" fill="url(#goldBrass)" stroke="#FAF6EE" stroke-width="1.5"/>
     <!-- 7-ribbed iridescent nacre scalloped fan shell -->
     <g stroke="#FAF6EE" stroke-width="1.5" stroke-linejoin="round" filter="url(#layerLift)">
-      <path d="M64,36 L26,64 C22,72 28,80 36,78 L64,36 Z" fill="#F0DFD8"/>
-      <path d="M64,36 L36,78 C35,86 43,92 50,87 L64,36 Z" fill="#EAD4DF"/>
-      <path d="M64,36 L50,87 C51,95 59,97 64,91 L64,36 Z" fill="#DCE9EA"/>
+      <path d="M64,36 L26,64 C22,72 28,80 36,78 L64,36 Z" fill="#D9B4AF"/>
+      <path d="M64,36 L36,78 C35,86 43,92 50,87 L64,36 Z" fill="#CBA6BD"/>
+      <path d="M64,36 L50,87 C51,95 59,97 64,91 L64,36 Z" fill="#B8D7D9"/>
       <path d="M64,36 L64,91 C69,97 77,95 78,87 L64,36 Z" fill="#F6EFE2"/>
-      <path d="M64,36 L78,87 C85,92 93,86 92,78 L64,36 Z" fill="#E3D9EC"/>
+      <path d="M64,36 L78,87 C85,92 93,86 92,78 L64,36 Z" fill="#B8A6CC"/>
       <path d="M64,36 L92,78 C100,80 106,72 102,64 L64,36 Z" fill="#EFE0D3"/>
     </g>
     <!-- Subtle nacre rib fold highlight lines -->
