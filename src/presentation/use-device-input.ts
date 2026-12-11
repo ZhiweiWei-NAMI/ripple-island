@@ -2,8 +2,15 @@ import {useLayoutEffect,useRef,useState} from "react";
 import type {Modality} from "./pointers";
 import {useContactLayout} from "./use-contact-layout";
 
+export const isPrimaryTouchEnvironment = (): boolean => {
+ if (typeof matchMedia !== "function") return false;
+ if (matchMedia("(pointer: coarse)").matches) return true;
+ if (matchMedia("(pointer: fine)").matches) return false;
+ return matchMedia("(any-pointer: coarse)").matches;
+};
+
 const primary=(): "keys"|"touch" =>
- typeof matchMedia==="function"&&matchMedia("(pointer: coarse)").matches?"touch":"keys";
+ isPrimaryTouchEnvironment()?"touch":"keys";
 
 /** Real media boundaries start a new presentation surface, not a new game.
  * A hybrid's individual contact may still own its original deck until release. */
@@ -16,9 +23,10 @@ export function useDeviceInput(sampled:Modality,playing:boolean,cancelContacts:(
  useLayoutEffect(()=>{cancel.current=cancelContacts;shown.current=input;},[cancelContacts,input]);
  useLayoutEffect(()=>{
   const media=typeof matchMedia==="function"?matchMedia("(pointer: coarse)"):null;
+  const anyCoarse=typeof matchMedia==="function"?matchMedia("(any-pointer: coarse)"):null;
   let w=window.innerWidth,h=window.innerHeight;
   const sync=()=>{
-   const measured=media?.matches?"touch":"keys",previous=known.current;
+   const measured=primary(),previous=known.current;
    const resized=w!==window.innerWidth||h!==window.innerHeight;
    w=window.innerWidth;h=window.innerHeight;
    const changed=measured!==previous.primary;
@@ -31,8 +39,13 @@ export function useDeviceInput(sampled:Modality,playing:boolean,cancelContacts:(
    setDevice(known.current);
   };
   media?.addEventListener?.("change",sync);
+  anyCoarse?.addEventListener?.("change",sync);
   window.addEventListener("resize",sync,true);
-  return()=>{media?.removeEventListener?.("change",sync);window.removeEventListener("resize",sync,true);};
+  return()=>{
+   media?.removeEventListener?.("change",sync);
+   anyCoarse?.removeEventListener?.("change",sync);
+   window.removeEventListener("resize",sync,true);
+  };
  },[]);
  return {input,lastInput,contactGeneration:device.generation};
 }

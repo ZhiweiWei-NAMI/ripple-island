@@ -1,5 +1,7 @@
 import { useLayoutEffect, useRef } from 'react';
 import { keycap, padcap } from '../../bindings';
+import { touchVerb } from '../../course';
+import { InteractionCrest, interactionGlyph } from '../../interaction-crest';
 import type { Modality } from '../../pointers';
 import {
   listenProjection,
@@ -16,6 +18,41 @@ export interface WorldPromptProps {
   input: Modality;
 }
 
+function defaultTouchVerbForContext(id: string): string {
+  switch (id) {
+    case 'trade':
+      return '交谈';
+    case 'resource':
+      return '采集';
+    case 'dock':
+      return '登船';
+    case 'chest':
+      return '开启';
+    case 'rest':
+      return '歇脚';
+    case 'puzzle-1':
+    case 'puzzle-2':
+    case 'puzzle-3':
+      return '敲钟';
+    case 'lighthouse':
+      return '点亮';
+    default:
+      return id.startsWith('dock-in:') ? '靠岸' : '互动';
+  }
+}
+
+export function resolveWorldPromptVerb(id: string, verb: string, input: Modality): string {
+  if (input !== 'touch') return verb;
+  const stripped = verb
+    .replace(/(?:轻按|短按|点按|长按|按住|按)\s*\[?\s*(?:Space|Esc|Shift|[JKLEBMIRQH])\s*\]?\s*键?\s*/gi, '')
+    .replace(/\[\s*(?:Space|Esc|Shift|[JKLEBMIRQH])\s*\]\s*/gi, '')
+    .trim();
+  if (!stripped || stripped === '交互' || stripped === '互动') {
+    return defaultTouchVerbForContext(id);
+  }
+  return touchVerb(stripped);
+}
+
 function measureBox(el: Element, ox: number, oy: number): ScreenBox | null {
   const r = el.getBoundingClientRect();
   return r.width > 0 && r.height > 0
@@ -25,7 +62,9 @@ function measureBox(el: Element, ox: number, oy: number): ScreenBox | null {
 
 export function WorldPrompt({ id, verb, detail, input }: WorldPromptProps) {
   const ref = useRef<HTMLDivElement>(null);
-  const glyph = input === 'touch' ? '点右侧互动' : input === 'pad' ? padcap('interact') : keycap('interact');
+  const touch = input === 'touch';
+  const glyph = input === 'pad' ? padcap('interact') : keycap('interact');
+  const displayVerb = resolveWorldPromptVerb(id, verb, input);
 
   useLayoutEffect(() => {
     const el = ref.current;
@@ -41,7 +80,7 @@ export function WorldPrompt({ id, verb, detail, input }: WorldPromptProps) {
 
     const applyProjection = (proj: SurfaceProjection) => {
       const anchor = proj.target;
-      if (!anchor || anchor.id !== id || !verb) {
+      if (!anchor || anchor.id !== id || !displayVerb) {
         el.style.visibility = 'hidden';
         return;
       }
@@ -75,20 +114,26 @@ export function WorldPrompt({ id, verb, detail, input }: WorldPromptProps) {
     };
 
     return listenProjection(applyProjection);
-  }, [id, verb, detail, input]);
+  }, [id, displayVerb, detail, input]);
 
   return (
     <div
       ref={ref}
-      className="ri-u07-prompt"
+      className={'ri-u07-prompt' + (touch ? ' is-touch' : '')}
       data-context-id={id}
       role="status"
       aria-live="polite"
       style={{ visibility: 'hidden' }}
     >
-      <kbd className="ri-u07-key">{glyph}</kbd>
+      {touch ? (
+        <span className="ri-u07-crest" aria-hidden="true">
+          <InteractionCrest glyph={interactionGlyph(id)} />
+        </span>
+      ) : (
+        <kbd className="ri-u07-key">{glyph}</kbd>
+      )}
       <span className="ri-u07-text">
-        <b>{verb}</b>
+        <b>{displayVerb}</b>
         {detail && <small>{detail}</small>}
       </span>
     </div>

@@ -37,6 +37,7 @@ function ActionSlotButton({
 }) {
   const activePointers = useRef(new Set<number>());
   const btnRef = useRef<HTMLButtonElement>(null);
+  const touch = input === 'touch';
   const badge = input === 'pad' ? padcap(item.id) : keycap(item.id);
 
   const releaseAll = () => {
@@ -65,8 +66,8 @@ function ActionSlotButton({
       data-enabled={item.active ? '1' : '0'}
       aria-disabled={!item.active}
       aria-label={`${item.label}：${item.description}`}
-      aria-keyshortcuts={shortcut(item.id)}
-      title={`${badge} · ${item.description}`}
+      aria-keyshortcuts={touch ? undefined : shortcut(item.id)}
+      title={touch ? `${item.label} · ${item.description}` : `${badge} · ${item.description}`}
       onPointerDown={(e) => {
         if (e.button !== 0 || !item.active) return;
         e.preventDefault();
@@ -84,7 +85,7 @@ function ActionSlotButton({
         <Icon name={item.icon || item.id} />
       </span>
       <span className="ri-u05-label">{item.label}</span>
-      <kbd className="ri-u05-cap">{badge}</kbd>
+      {!touch && <kbd className="ri-u05-cap">{badge}</kbd>}
       {item.note && <small className="ri-u05-note">{item.note}</small>}
     </button>
   );

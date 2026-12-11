@@ -15,6 +15,126 @@ import { HintLedger } from "./hint-ledger";
 import type { PresentationMachine } from "./models";
 
 const windVane = siteOf("wind-lantern", "puzzle")!;
+
+const TOUCH_PRESS_RULES: ReadonlyArray<readonly [RegExp, string]> = [
+  // Glide fold-umbrella simulation notice ("按闪身键收伞" -> "点按收伞键收伞")
+  [/按闪身键收伞/g, "点按收伞键收伞"],
+  // Sail / rudder W/S & A/D instructions
+  [
+    /W(?![A-Za-z0-9])\s*\/\s*S(?![A-Za-z0-9])\s*给帆\s*[，,、]\s*A(?![A-Za-z0-9])\s*\/\s*D(?![A-Za-z0-9])\s*掌舵/gi,
+    "上下推左摇杆给帆，左右推左摇杆掌舵",
+  ],
+  // Multi-letter keys FIRST (WASD, Shift, Space, Escape/Esc)
+  [
+    /(?:用|按|推动|通过)?\s*\[?\s*WASD(?![A-Za-z0-9])(?:\s*\/\s*[↑←↓→]+)?\s*\]?\s*键?\s*/gi,
+    "拖动左摇杆",
+  ],
+  [
+    /(?:长按|按住|按)\s*\[?\s*Shift(?![A-Za-z0-9])\s*\]?\s*键?\s*/gi,
+    "推满左摇杆",
+  ],
+  [
+    /(?:轻按|短按|点按|按)\s*\[?\s*(?:Escape|Esc)(?![A-Za-z0-9])\s*\]?\s*键?\s*/gi,
+    "点按暂停",
+  ],
+  // Dodge / Jump / Glide (K / Space)
+  [
+    /(?:长按|按住)\s*\[?\s*(?:K(?![A-Za-z0-9])\s*\/\s*(?:Space(?![A-Za-z0-9])|空格)|Space(?![A-Za-z0-9])|K(?![A-Za-z0-9]))\s*\]?\s*键?\s*/gi,
+    "长按闪避键",
+  ],
+  [
+    /(?:轻按|短按|点按|按)\s*\[?\s*(?:K(?![A-Za-z0-9])\s*\/\s*(?:Space(?![A-Za-z0-9])|空格)|Space(?![A-Za-z0-9])|K(?![A-Za-z0-9]))\s*\]?\s*键?\s*/gi,
+    "点按闪避键",
+  ],
+  // Attack (J): distinguish charge/hold vs light tap
+  [
+    /(?:长按|按住)\s*\[?\s*J(?![A-Za-z0-9])\s*\]?\s*键?\s*/gi,
+    "长按普攻键",
+  ],
+  [
+    /(?:轻按|短按|点按|按)\s*\[?\s*J(?![A-Za-z0-9])\s*\]?\s*键?\s*/gi,
+    "点按普攻键",
+  ],
+  // Guard / Tide Shield (L)
+  [
+    /(?:长按|按住|点按|按)\s*\[?\s*L(?![A-Za-z0-9])\s*\]?\s*键?\s*/gi,
+    "长按潮盾",
+  ],
+  // Interact (E)
+  [
+    /(?:轻按|短按|点按|长按|按住|按)\s*\[?\s*E(?![A-Za-z0-9])\s*\]?\s*键?\s*/gi,
+    "点按互动键",
+  ],
+  // Bag / Pack (B / I)
+  [
+    /(?:轻按|短按|点按|按)\s*\[?\s*(?:B(?![A-Za-z0-9])\s*\/\s*I(?![A-Za-z0-9])|B(?![A-Za-z0-9])|I(?![A-Za-z0-9]))\s*\]?\s*键?\s*/gi,
+    "点按行囊",
+  ],
+  // Sea Chart (M)
+  [
+    /(?:轻按|短按|点按|按)\s*\[?\s*M(?![A-Za-z0-9])\s*\]?\s*键?\s*/gi,
+    "点按海图",
+  ],
+  // Tea / Heal (H / R)
+  [
+    /(?:轻按|短按|点按|按)\s*\[?\s*(?:H|R)(?![A-Za-z0-9])\s*\]?\s*键?\s*/gi,
+    "点按暖茶",
+  ],
+  // Switch / Tone (Q)
+  [
+    /(?:轻按|短按|点按|按)\s*\[?\s*Q(?![A-Za-z0-9])\s*\]?\s*键?\s*/gi,
+    "点按切换键",
+  ],
+  // Bracketed keycap badges such as [B], [M], [Esc], [E], [J], [K], [L]
+  [/\[\s*WASD\s*\]/gi, "左摇杆"],
+  [/\[\s*Shift\s*\]/gi, "推满左摇杆"],
+  [/\[\s*Space\s*\]/gi, "闪避键"],
+  [/\[\s*(?:Escape|Esc)\s*\]/gi, "暂停键"],
+  [/\[\s*E\s*\]/gi, "互动键"],
+  [/\[\s*J\s*\]/gi, "普攻键"],
+  [/\[\s*K\s*\]/gi, "闪避键"],
+  [/\[\s*L\s*\]/gi, "潮盾键"],
+  [/\[\s*(?:B\s*\/\s*I|B|I)\s*\]/gi, "行囊"],
+  [/\[\s*M\s*\]/gi, "海图"],
+  [/\[\s*(?:H|R)\s*\]/gi, "暖茶"],
+  [/\[\s*Q\s*\]/gi, "切换键"],
+  // Residual standalone keyboard tokens (never touches JSON, HTML, 1 MB, IndexedDB, WebGL, etc.)
+  [/\bWASD\b/gi, "左摇杆"],
+  [/\bShift\b/gi, "推满左摇杆"],
+  [/\bSpace\b/gi, "闪避键"],
+  [/\b(?:Escape|Esc)\b/gi, "暂停键"],
+  [/(?<![A-Za-z0-9])B\s*\/\s*I(?![A-Za-z0-9])/gi, "行囊"],
+  [/(?<![A-Za-z0-9])K\s*\/\s*空格/gi, "闪避键"],
+  [/(?<![A-Za-z0-9])E(?![A-Za-z0-9])\s*键?/g, "互动键"],
+  [/(?<![A-Za-z0-9])J(?![A-Za-z0-9])\s*键?/g, "普攻键"],
+  [/(?<![A-Za-z0-9])K(?![A-Za-z0-9])\s*键?/g, "闪避键"],
+  [/(?<![A-Za-z0-9])L(?![A-Za-z0-9])\s*键?/g, "潮盾键"],
+  [/(?<![A-Za-z0-9])(?:B|I)(?![A-Za-z0-9])\s*键/g, "行囊键"],
+  [/(?<![A-Za-z0-9])M(?![A-Za-z0-9])\s*键/g, "海图键"],
+  [/(?<![A-Za-z0-9])(?:H|R)(?![A-Za-z0-9])\s*键/g, "暖茶键"],
+  [/(?<![A-Za-z0-9])Q(?![A-Za-z0-9])\s*键/g, "切换键"],
+];
+
+/** Converts any simulation-emitted or dynamically injected keyboard key prompt
+ * into natural touch phrasing on mobile/touch mode, while preserving desktop
+ * key prompts verbatim when `input !== "touch"`. */
+export function formatFieldNoteText(
+  raw: string,
+  input: Modality,
+  _journey?: Pick<Journey, "skills" | "travel"> | null,
+): string {
+  if (!raw || input !== "touch") return raw;
+  let out = raw;
+  for (const [pattern, replacement] of TOUCH_PRESS_RULES) {
+    out = out.replace(pattern, replacement);
+  }
+  out = out
+    .replace(/行囊\s+行囊/g, "行囊")
+    .replace(/海图\s+海图/g, "海图")
+    .replace(/暖茶\s+暖茶/g, "暖茶");
+  return out;
+}
+
 export function charterText(j: Journey) {
   if (j.encounter === "field" && j.region === "arena")
     return "练习对手 · 西侧双灯可返回主路。";
@@ -109,9 +229,10 @@ export function FieldNote({
           text = hud.getState().hint;
         }
       }
-      if (text !== last) {
-        el.textContent = text;
-        last = text;
+      const formatted = formatFieldNoteText(text, input, j);
+      if (formatted !== last) {
+        el.textContent = formatted;
+        last = formatted;
       }
       if (important !== notice) {
         el.classList.toggle("pf-notice", important);

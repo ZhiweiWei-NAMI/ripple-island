@@ -14,9 +14,24 @@ export interface GlyphChipProps {
   label?: string;
 }
 
+const TOUCH_GESTURE_LABELS: Record<BindName | 'move', string> = {
+  move: '拖动左摇杆',
+  up: '上推左摇杆',
+  down: '下拉左摇杆',
+  left: '左推左摇杆',
+  right: '右推左摇杆',
+  run: '推满左摇杆',
+  attack: '点按挥击',
+  dodge: '轻点闪避',
+  guard: '按住潮盾',
+  interact: '点按互动',
+  tea: '点按茶壶',
+  pause: '点按暂停',
+};
+
 function resolveGlyphText(bind: BindName | 'move', modality: Modality): string {
   if (modality === 'touch') {
-    return bind === 'move' ? '左摇杆' : '触控键';
+    return TOUCH_GESTURE_LABELS[bind] ?? '触控键';
   }
   if (modality === 'pad') {
     if (bind === 'move' || bind === 'up' || bind === 'down' || bind === 'left' || bind === 'right') {
@@ -35,7 +50,11 @@ export function InputGlyphChip({ bind, modality = 'keys', label }: GlyphChipProp
   return (
     <span className={`ri-u06-chip is-${modality}`}>
       {label && <span className="ri-u06-verb">{label}</span>}
-      <kbd className="ri-u06-kbd">{text}</kbd>
+      {modality === 'touch' ? (
+        <span className="ri-u06-touch">{text}</span>
+      ) : (
+        <kbd className="ri-u06-kbd">{text}</kbd>
+      )}
     </span>
   );
 }

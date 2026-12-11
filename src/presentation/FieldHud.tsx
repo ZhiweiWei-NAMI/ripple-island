@@ -22,7 +22,7 @@ function Meter({ title, value, max, kind, floor = 0 }: {
   );
 }
 export function FieldMeters({ feed }: { feed: LiveHud }) {
-  const v = useSyncExternalStore(feed.subscribe, feed.vitals);
+  const v = useSyncExternalStore(feed.subscribe, feed.vitals, feed.vitals);
   return <>
     <Meter title="生命" value={v.hp} max={v.maxHp} kind="hp"/>
     <Meter title="体力" value={v.sp} max={v.maxSp} kind="sp" floor={v.floor}/>
@@ -42,7 +42,7 @@ function TeaCup({ full }: { full:boolean }) {
 }
 
 export function FieldTea({ feed, input, machine }: { feed: LiveHud; input: Modality; machine: PresentationMachine }) {
-  const v = useSyncExternalStore(feed.subscribe, feed.provisions);
+  const v = useSyncExternalStore(feed.subscribe, feed.provisions, feed.provisions);
   const thumb = useThumbTap(input);
   const dry = v.tea === 0 && machine.game.state.hero.hp > 0;
   const text = v.reason || "喝一口海盐柠檬茶";
@@ -69,7 +69,8 @@ export function FieldTea({ feed, input, machine }: { feed: LiveHud; input: Modal
 }
 
 export function FieldCoins({ feed, input }: { feed:LiveHud; input:Modality }) {
-  const money = useSyncExternalStore(feed.subscribe, () => feed.provisions().money);
+  const readMoney = () => feed.provisions().money;
+  const money = useSyncExternalStore(feed.subscribe, readMoney, readMoney);
   return money !== null && <span className="pf-money" data-avoid={input === "touch" ? "" : undefined} aria-label={"晶石 " + money}>
     <Icon name="crystal" /><b>{money}</b>
   </span>;

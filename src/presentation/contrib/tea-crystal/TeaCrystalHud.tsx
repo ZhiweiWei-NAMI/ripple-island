@@ -24,12 +24,13 @@ export function TeaCrystalHud({
   const capMax = Math.max(2, awakened ? 3 : teaMax);
   const charges = Math.max(0, Math.min(capMax, Math.round(tea)));
   const fillRatio = charges / capMax;
+  const touch = modality === 'touch';
   const bindingLabel = modality === 'pad' ? padcap('tea') : keycap('tea');
 
   const triggerDrink = () => {
     if (charges <= 0 || !port) return;
     onUnlockAudio?.();
-    port.press('tea', modality === 'touch' ? 'touch' : 'keys');
+    port.press('tea', touch ? 'touch' : 'keys');
     port.release('tea');
   };
 
@@ -40,8 +41,8 @@ export function TeaCrystalHud({
         className={'ri-u03-teapot' + (charges === 0 ? ' is-empty' : '')}
         disabled={charges <= 0}
         aria-label={`海盐柠檬茶：剩余 ${charges} / ${capMax} 盏`}
-        aria-keyshortcuts={shortcut('tea')}
-        title={`${bindingLabel} · 饮用海盐柠檬茶（${charges}/${capMax}）`}
+        aria-keyshortcuts={touch ? undefined : shortcut('tea')}
+        title={touch ? `饮用海盐柠檬茶（${charges}/${capMax}）` : `${bindingLabel} · 饮用海盐柠檬茶（${charges}/${capMax}）`}
         onClick={triggerDrink}
       >
         <svg className="ri-u03-pot-svg" viewBox="0 0 44 40" width="36" height="33" aria-hidden="true">
@@ -74,7 +75,7 @@ export function TeaCrystalHud({
             茶 <b>{charges}</b>/{capMax}
           </small>
         </span>
-        {modality !== 'touch' && <kbd className="ri-u03-kbd">{bindingLabel}</kbd>}
+        {!touch && <kbd className="ri-u03-kbd">{bindingLabel}</kbd>}
       </button>
 
       <div className="ri-u03-crystal" role="status" aria-label={`涟漪晶 ${Math.max(0, Math.round(crystals))}`}>

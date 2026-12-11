@@ -1,19 +1,28 @@
 import type { Journey } from '../../../game/campaign-types';
-import { keycap } from '../../bindings';
+import { keycap, padcap } from '../../bindings';
 import { tuneName, type PresentationMachine } from '../../models';
+import type { Modality } from '../../pointers';
+import { isPrimaryTouchEnvironment } from '../../use-device-input';
 import './pause-mode-blessing.css';
 
 export interface PauseModeBlessingProps {
   machine: PresentationMachine;
   journey: Journey;
+  input?: Modality;
   onResume?: () => void;
 }
 
 export function PauseModeBlessing({
   machine,
   journey,
+  input,
   onResume,
 }: PauseModeBlessingProps) {
+  const resolvedInput: Modality =
+    input ??
+    (machine.keys?.modality === 'touch' || isPrimaryTouchEnvironment()
+      ? 'touch'
+      : machine.keys?.modality ?? 'keys');
   const toneLabel = tuneName(journey.tone);
   const blessing = Math.max(0, Math.min(3, Math.round(journey.blessing)));
   const call = (op: 'tone' | 'assist' | 'volume', val?: number) => {
@@ -35,7 +44,13 @@ export function PauseModeBlessing({
             onResume?.();
           }}
         >
-          继续航行 <kbd>{keycap('pause')}</kbd>
+          继续航行
+          {resolvedInput !== 'touch' && (
+            <>
+              {' '}
+              <kbd>{resolvedInput === 'pad' ? padcap('pause') : keycap('pause')}</kbd>
+            </>
+          )}
         </button>
       </header>
 
