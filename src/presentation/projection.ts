@@ -3,6 +3,7 @@ import {readPurpleCrystalSight} from "../islands/purple-bell/sound-crystal.ts";
 import {WIND_SIGN} from "../islands/world-data/wind-sign.ts";
 import {lampPaneBounds} from "../scene/beaconLensSite.ts";
 import { readChimeSight } from "../scene/chimeSight.ts";
+import { resolveOverheadInteractLabel } from "../game/interact-target.ts";
 import { Vector3, type Camera } from "three";
 type XYZ = { x: number; z: number; y?: number };
 type Cue = {
@@ -20,7 +21,7 @@ type WorldInput = {
   epoch?: number;
   journey?: { region: string; island?: string; travel?: string; skills?: readonly string[]; flags?: readonly string[] };
   boss?: XYZ | null;
-  context?: ({ id: string } & XYZ) | null;
+  context?: ({ id: string; label?: string } & XYZ) | null;
   cue?: Cue | null;
   addCues?: Cue[];
 };
@@ -37,7 +38,7 @@ export interface ScreenBox {
 export interface SurfaceProjection {
   w: number;
   h: number;
-  target: (ScreenPoint & { id: string; bodies?: ScreenBox[] }) | null;
+  target: (ScreenPoint & { id: string; label?: string; bodies?: ScreenBox[] }) | null;
   hero: ScreenBox;
   warning: ScreenBox | null;
   warnings: ScreenBox[];
@@ -170,9 +171,18 @@ export function publishFieldProjection(
     hero: body,
     warning: warnings[0] || null,
     warnings,
-    target: c && allowed
-      ? { id: c.id, ...at(c.x, c.y || 0.12, c.z+(c.id===WIND_SIGN.id?WIND_SIGN.postZ:0)), ...(bodies ? { bodies } : {}) }
-      : vine && vineBody ? {id:vine.id,...at(vine.x,vine.y,vine.z),bodies:[vineBody]} : null,
+    target: (() => {
+      if (c && allowed) {
+        const overhead = resolveOverheadInteractLabel(c, allowed);
+        return {
+          id: c.id,
+          ...(overhead ? { label: overhead.label } : {}),
+          ...at(c.x, c.y || 0.12, c.z + (c.id === WIND_SIGN.id ? WIND_SIGN.postZ : 0)),
+          ...(bodies ? { bodies } : {}),
+        };
+      }
+      return vine && vineBody ? { id: vine.id, ...at(vine.x, vine.y, vine.z), bodies: [vineBody] } : null;
+    })(),
   };
   for (const fn of sinks) fn(latest);
 }
