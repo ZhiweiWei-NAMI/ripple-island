@@ -29,7 +29,7 @@ export function publishSpeakerScreen(s:GameState,node:Object3D|null,camera:Camer
  for(let n:Object3D|null=node;n;n=n.parent)if(!n.visible){none();return;}
  node.getWorldPosition(head);head.y+=.13;clip.copy(head).project(camera);
  const speechView=l||retained;
- if(clip.z<-1||clip.z>1||Math.abs(clip.x)>(speechView?1.16:.98)||Math.abs(clip.y)>(speechView?1.16:.96)){none();return;}
+ if(!Number.isFinite(clip.x)||!Number.isFinite(clip.y)||!Number.isFinite(clip.z)||clip.z<-1||clip.z>1||Math.abs(clip.x)>(speechView?1.16:.98)||Math.abs(clip.y)>(speechView?1.16:.96)){none();return;}
  const showPrompt=prompt&&Math.abs(clip.x)<=.98&&Math.abs(clip.y)<=.96;
  let c=cache.get(s);if(c?.id!==key){const mesh=scene.getObjectByName('coast/'+j.island)?.children.find(o=>o instanceof Mesh) as Mesh|undefined;
   c={id:key,at:-1000,head:new Vector3(Infinity,0,0),mesh:mesh||null,clear:true};cache.set(s,c);}
