@@ -5,7 +5,8 @@
   "displayName": "贝母轻锋",
   "category": "weapon",
   "owner": "gemini-collaborator",
-  "license": "Apache-2.0 (100% original procedural TypeScript/Three.js geometry + clean SVG vector icon; zero external assets)",
+  "license": "Apache-2.0 (contributed procedural TypeScript/Three.js geometry; icon provenance is listed separately)",
+  "iconProvenance": {"path": "icon.svg", "source": "retained-existing-repository-artwork", "revision": "2623a5417cfbbb2c60ae98e4cbaf4d80b66a4598", "blob": "064a850e23d502f64b0f0cd4216ff161ab4995a4", "excludedAlternatePullRequest": 3, "excludedAlternateBlob": "be234e346cc71713443332ecb1eed59e5c6a12d9"},
   "sourceUrl": "https://github.com/ZhiweiWei-NAMI/ripple-island/tree/main/src/content/shared/items/nacre-lightblade",
   "designReferences": [
     "assets/concept/08c-weapons-and-armor.png (visual silhouette & palette study only; not embedded)",
