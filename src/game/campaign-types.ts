@@ -114,8 +114,6 @@ export interface IslandSpace {
   colliders?: readonly (V2 & { r: number; h: number })[];
 }
 export interface SeaShot extends V2 {
-  /** Fixed launch origin for radial bell waves so pillar shadow occlusion stays anchored. */
-  origin?: V2;
   /** Actual reflected ring ray to the hanging clapper, including its vertical component. */
   resonator?: V2 & { y: number };
   vy?: number;
