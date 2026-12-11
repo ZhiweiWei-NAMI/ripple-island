@@ -16,7 +16,7 @@ import {
   type SplitPartBuckets,
   type SurfaceFeedbackState,
   type SurfaceUniforms
-} from './AkeHermitTypes';
+} from './AkeHermitTypes.ts';
 import {
   buildArtisanGlassesGeometry,
   buildCardstockCutoutBuckets,
@@ -35,7 +35,7 @@ import {
   buildWalkingLegsBankGeometry,
   mergeNonIndexedAndDispose,
   smoothStepRange
-} from './AkeHermitGeometry';
+} from './AkeHermitGeometry.ts';
 
 export {
   COMPASS_YAW_RAD,
@@ -71,6 +71,8 @@ export class AkeHermitRig {
   private facingYawRad = 0;
   private turnSign: 1 | -1 = 1;
   private applyVerticalArc = true;
+  private dialogueWaveMix = 0;
+  private dialogueWaveTimeSec = 0;
 
   constructor(customSpec?: Partial<AkeHermitAssetSpec>) {
     this.spec = customSpec
@@ -600,12 +602,19 @@ export class AkeHermitRig {
     return this.clipTimeSec;
   }
 
+  private getClipConfig(clip: AkeHermitClipName): { durationSec: number; loop: boolean } {
+    if (clip === 'wave') {
+      return this.spec.clips.wave ?? { durationSec: 0.74, loop: true };
+    }
+    return this.spec.clips[clip];
+  }
+
   public getClipDurationSec(clip: AkeHermitClipName = this.activeClip): number {
-    return this.spec.clips[clip].durationSec;
+    return this.getClipConfig(clip).durationSec;
   }
 
   public isClipFinished(): boolean {
-    const clipCfg = this.spec.clips[this.activeClip];
+    const clipCfg = this.getClipConfig(this.activeClip);
     if (clipCfg.loop) return false;
     return this.clipTimeSec >= clipCfg.durationSec;
   }
@@ -622,8 +631,61 @@ export class AkeHermitRig {
     this.sampleClip(clip, this.clipTimeSec, options);
   }
 
+  public updateDialogueGreeting(
+    params: { talking: boolean; targetYawRad: number; defaultYawRad?: number },
+    dtSec: number
+  ): void {
+    const dt = Math.max(0, dtSec);
+    const defaultYaw = params.defaultYawRad ?? -0.25;
+    const desiredYaw = params.talking ? params.targetYawRad : defaultYaw;
+    const err = Math.atan2(Math.sin(desiredYaw - this.facingYawRad), Math.cos(desiredYaw - this.facingYawRad));
+    const yawRate = params.talking ? 10.5 : 6.5;
+    this.setFacingYaw(this.facingYawRad + err * (1 - Math.exp(-dt * yawRate)));
+
+    const mixTarget = params.talking ? 1 : 0;
+    this.dialogueWaveMix += (mixTarget - this.dialogueWaveMix) * (1 - Math.exp(-dt * (params.talking ? 11.5 : 8.5)));
+    if (!params.talking && this.dialogueWaveMix < 0.0015) {
+      this.dialogueWaveMix = 0;
+      this.dialogueWaveTimeSec = 0;
+      if (this.activeClip === 'wave') this.activeClip = 'idle';
+      this.update(dt);
+      return;
+    }
+    this.dialogueWaveTimeSec += dt;
+    this.clipTimeSec += dt;
+    this.sampleClip('idle', this.clipTimeSec);
+    const wCfg = this.spec.clips.wave ?? {
+      durationSec: 0.74,
+      loop: true,
+      raisePitchRad: -0.74,
+      waveRollRad: 0.44,
+      clawFollowRad: 0.28,
+      nodPitchRad: 0.085
+    };
+    const m = this.dialogueWaveMix;
+    const ph = (this.dialogueWaveTimeSec / wCfg.durationSec) * Math.PI * 2;
+    const osc = Math.sin(ph);
+    const lag = Math.sin(ph - 0.55);
+    const nod = Math.sin(ph * 0.5);
+    const b = this.bones;
+    b.head_peek.rotation.x += (-0.06 + nod * wCfg.nodPitchRad) * m;
+    b.head_peek.rotation.y += (osc * 0.05 + (params.talking ? err * 0.22 : 0)) * m;
+    b.arm_r.rotation.order = 'YXZ';
+    b.arm_r.rotation.x += wCfg.raisePitchRad * m;
+    b.arm_r.rotation.y += (-0.12 + 0.18 * osc) * m;
+    b.arm_r.rotation.z += (-0.32 + osc * wCfg.waveRollRad) * m;
+    b.claw_r.rotation.z += lag * wCfg.clawFollowRad * m;
+    b.claw_r.rotation.y += lag * 0.22 * m;
+    b.pincer_r.rotation.x += (-0.22 - Math.max(0, osc) * 0.14) * m;
+    this.updateDynamicThreadBone('free');
+  }
+
+  public getDialogueWaveMix(): number {
+    return this.dialogueWaveMix;
+  }
+
   public update(dtSec: number): void {
-    const clipCfg = this.spec.clips[this.activeClip];
+    const clipCfg = this.getClipConfig(this.activeClip);
     this.clipTimeSec += Math.max(0, dtSec);
     if (clipCfg.loop && clipCfg.durationSec > 0) {
       this.clipTimeSec = this.clipTimeSec % clipCfg.durationSec;
@@ -919,6 +981,43 @@ export class AkeHermitRig {
 
         b.arm_l.rotation.x = -0.06 - arc * 0.12;
         b.arm_r.rotation.x = -0.04 - arc * 0.12;
+
+        this.updateDynamicThreadBone('free');
+        break;
+      }
+
+      case 'wave': {
+        const wCfg = this.spec.clips.wave ?? {
+          durationSec: 0.74,
+          loop: true,
+          raisePitchRad: -0.74,
+          waveRollRad: 0.44,
+          clawFollowRad: 0.28,
+          nodPitchRad: 0.085
+        };
+        const ph = (timeSec / wCfg.durationSec) * Math.PI * 2;
+        const osc = Math.sin(ph);
+        const lag = Math.sin(ph - 0.55);
+        const nod = Math.sin(ph * 0.5);
+
+        b.body_core.position.y = rest.body_core.y + 0.008 + Math.abs(osc) * 0.005;
+        b.shell_spiral.rotation.x = -0.05 - Math.abs(osc) * 0.025;
+        b.shell_spiral.rotation.z = lag * 0.04;
+
+        b.head_peek.rotation.x = -0.06 + nod * wCfg.nodPitchRad;
+        b.head_peek.rotation.y = osc * 0.05;
+        b.eyestalk_l.rotation.z = 0.05 + nod * 0.04;
+        b.eyestalk_r.rotation.z = -0.05 - nod * 0.04;
+
+        b.arm_r.rotation.order = 'YXZ';
+        b.arm_r.rotation.x = wCfg.raisePitchRad;
+        b.arm_r.rotation.y = -0.12 + 0.18 * osc;
+        b.arm_r.rotation.z = -0.32 + osc * wCfg.waveRollRad;
+        b.claw_r.rotation.z = lag * wCfg.clawFollowRad;
+        b.claw_r.rotation.y = lag * 0.22;
+        b.pincer_r.rotation.x = -0.24 - Math.max(0, osc) * 0.14;
+
+        b.apron_flap.rotation.x = -0.03 + Math.abs(osc) * 0.02;
 
         this.updateDynamicThreadBone('free');
         break;

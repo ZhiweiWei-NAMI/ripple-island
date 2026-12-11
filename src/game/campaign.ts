@@ -19,7 +19,7 @@ import { stampHealth } from './health-receipt.ts';
 import { chipFoeArmor, newFoeArmor } from "./foe-armor.ts";
 import {trackWorldInteraction,trackFieldAward} from './pickup-receipt.ts';
 import {stampPostcardOpening} from "./postcard-opening.ts";
-import {speakAtTrade,closeKeeperSpeech,keeperSpeech,consumeKeeperPage,advanceKeeperSpeech,protectKeeperInput,keeperApproach,type KeeperSpeech} from "./npc-dialogue.ts";
+import {speakAtTrade,closeKeeperSpeech,keeperSpeech,consumeKeeperPage,advanceKeeperSpeech,protectKeeperInput,keeperApproach,keeperStand,AKE_GREET_REACH,type KeeperSpeech} from "./npc-dialogue.ts";
 import {skillRange,skillHalf,skillIntersects,intactMask,clearReach,exposed} from './player-reach.ts';
 import { WIND_VISUAL_TICKS,windStrokeContact } from "./wind-contract.ts";
 import {bellSkirtField,bellSkirtReceipt} from "./bell-skirt.ts";
@@ -839,8 +839,12 @@ export class CampaignGame extends MossGame {
     const j = this.journey,
       h = this.state.hero;
     if (j.region !== "land") return null;
+    const siteRatio = (p: WorldSite) =>
+      p.kind === "trade" && j.island === "morning-moss"
+        ? Math.min(len(p, h) / p.reach, len(keeperStand("morning-moss", p), h) / AKE_GREET_REACH)
+        : len(p, h) / p.reach;
     const arr = ARCHIPELAGO[j.island].sites
-      .filter((p) => p.kind !== "ring" && len(p, h) <= p.reach)
+      .filter((p) => p.kind !== "ring" && siteRatio(p) <= 1)
       .filter((p) => p.kind !== "trade" || outer(j.island) && keeperApproach(this.state,j.island,p))
       .filter(
         (p) =>
@@ -851,7 +855,7 @@ export class CampaignGame extends MossGame {
           !(p.kind === "rest" && j.island === "red-maple" && !canEnterMapleSpringRest(this.state)) &&
           !(p.kind === "chest" && j.flags.includes("chest:" + j.island)),
       );
-    arr.sort((a, b) => len(a, h) / a.reach - len(b, h) / b.reach);
+    arr.sort((a, b) => siteRatio(a) - siteRatio(b));
     if (arr.length) return arr[0];
     // Only fall back to the longer gather reach: never steal another site's
     // ordinary E/touch action or an active reader's page button.
@@ -2763,7 +2767,7 @@ export class CampaignGame extends MossGame {
   }
   diary(): Diary {
     const s = this.state,
-      j = s.journey;
+      j = this.journey;
     if (!j) return super.diary();
     const copy: Journey = structuredClone(j),
       h = s.hero;

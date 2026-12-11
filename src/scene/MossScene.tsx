@@ -2,13 +2,15 @@ import {openDay,amethystCourt} from './daylight-palette';
 import {createLocalWaterSprites} from './localWaterSprites';
 import {createLiveWash,inWetMesh} from './liveWash';
 import {HeadwindStandards} from './HeadwindStandards';
+import {AkeStallProps} from './AkeStallProps';
+import {COAST_AKE_STALL_SITE} from './akeStallPaper';
 import {flagsMesh,breezeMaterial} from './windCloth';import type {IslandMesh} from './campaignLand';
 import {CampaignScene} from './CampaignScene';import {buildThemeArena} from './campaignLand';import type {IslandId} from '../islands/contract';
 import {useEffect,useMemo,useRef,useState} from 'react';
 import {useFrame,useThree,flushSync} from '@react-three/fiber';
 import * as T from 'three';
 import {WORLD,FIELD,type WorldMode,type Runtime,type SceneProps} from '../game/contract';
-import {buildCoast,TIDE,type Coast,type Flag} from './coastLand';
+import {buildCoast,TIDE,type Coast} from './coastLand';
 import {Paper,type Vec,arc} from './paperGeometry';
 import {bathymetry,paperMaps,waterMat,mistMat,signMat,simplifyWater} from './coastMaterials';
 type Tier='high'|'low';
@@ -58,17 +60,17 @@ function TideKeepsake({runtime}:{runtime:Runtime}){
  useFrame(()=>{let j=runtime.state.journey;let alive=j?j.clears.some(k=>k===j.island)&&!j.keys.some(k=>k===j.island):runtime.state.defeated&&!runtime.state.claimed;if(group.current)group.current.visible=alive&&(j as {encounter?:string}|undefined)?.encounter!=='field';if(disc.current&&alive){disc.current.rotation.z=-.13+.044*Math.sin(runtime.state.elapsed*2.16);disc.current.rotation.y=.13+.16*Math.cos(runtime.state.elapsed*1.52);}},-6);
  useEffect(()=>()=>geo.dispose(),[geo]);return <group ref={group} name="tide-seal-only-after-guardian" visible={runtime.state.defeated&&!runtime.state.claimed} position={[q.x,.112,q.z]}><group ref={disc} position={[0,.229,0]} rotation={[-.24,.12,-.13]}><mesh geometry={geo} castShadow><meshStandardMaterial vertexColors metalness={.13} roughness={.57} side={T.DoubleSide} emissive="#886335" emissiveIntensity={.075}/></mesh></group></group>
 }
-function Land({model,runtime,mode,tier}:{model:Coast;runtime:Runtime;mode:WorldMode;tier:Tier}){
+function Land({model,runtime,mode,tier,standalone}:{model:Coast;runtime:Runtime;mode:WorldMode;tier:Tier;standalone:boolean}){
  const clock=useRef({value:0}).current,buf=useMemo(()=>{const f=flagsMesh(model.flags);let gg=model.greens;let w=new Float32Array(gg.attributes.position.count);const pat=[0,.23,1,.23,0,1];for(let i=0;i<w.length;i++)w[i]=pat[i%6];gg.setAttribute('flex',new T.BufferAttribute(w,1));return f;},[model]);
- const maps=useMemo(paperMaps,[]),m=useMemo(()=>{let mat=tier==='high'?new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.94,metalness:0,normalMap:maps.normal,normalScale:new T.Vector2(.135,.135),roughnessMap:maps.rough}):new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),g=mat.clone(),f=mat.clone();breezeMaterial(g,clock,false);breezeMaterial(f,clock,true);return {mat,g,f}},[maps,clock,tier]);
- useEffect(()=>()=>{m.mat.dispose();m.g.dispose();m.f.dispose()},[m]);useEffect(()=>()=>{maps.normal.dispose();maps.rough.dispose()},[maps]);useEffect(()=>()=>{buf.dispose()},[buf]);
+ const maps=useMemo(paperMaps,[]),m=useMemo(()=>{let mat=tier==='high'?new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.94,metalness:0,normalMap:maps.normal,normalScale:new T.Vector2(.135,.135),roughnessMap:maps.rough}):new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),g=mat.clone(),f=mat.clone(),amber=new T.MeshBasicMaterial({vertexColors:true,toneMapped:false,side:T.DoubleSide});breezeMaterial(g,clock,false);breezeMaterial(f,clock,true);return {mat,g,f,amber}},[maps,clock,tier]);
+ useEffect(()=>()=>{m.mat.dispose();m.g.dispose();m.f.dispose();m.amber.dispose()},[m]);useEffect(()=>()=>{maps.normal.dispose();maps.rough.dispose()},[maps]);useEffect(()=>()=>{buf.dispose()},[buf]);
  useFrame(()=>{clock.value=runtime.state.elapsed;const v=model.openedRange;if(v){const gone=(runtime.state as {openedCovers?:readonly string[]}).openedCovers?.includes(v.id)===true,a=gone?0:v.wholeStart,n=gone?v.brokenEnd:v.end-a,range=model.land.drawRange;if(range.start!==a||range.count!==n)model.land.setDrawRange(a,n);}},-5);
  return <group name={mode==='approach'?'windmark--departure':'windmark--tide-court'}>
  <mesh name="cut-bedrock-and-built-props" geometry={model.land} material={m.mat} castShadow receiveShadow/>
  <mesh name="folded-oats" geometry={model.greens} material={m.g} castShadow={tier==='high'} receiveShadow/><mesh name="stitched-streamers" geometry={buf} material={m.f} castShadow={tier==='high'}/>
  <mesh name="amber-window-cells" geometry={model.warm}><meshBasicMaterial vertexColors toneMapped={false} side={T.DoubleSide}/></mesh>
  {model.lights.slice(0,tier==='high'?2:0).map(([x,y,z,k],i)=><pointLight key={i} position={[x,y,z]} color="#ffd18b" intensity={i===0?5.8:1.12} distance={k*1.8} decay={2}/>)}
- {model.signs.map((p,i)=><PlacedSign key={i} data={p}/>)}{mode==='approach'?<LookoutBreeze clock={clock}/>:<TideKeepsake runtime={runtime}/>}
+ {model.signs.map((p,i)=><PlacedSign key={i} data={p}/>)}{mode==='approach'?<><LookoutBreeze clock={clock}/>{standalone&&<AkeStallProps runtime={runtime} site={COAST_AKE_STALL_SITE} material={m.mat} emission={m.amber} shadow={tier==='high'} includeCanopy standaloneGroundY={0}/>}</>:<TideKeepsake runtime={runtime}/>}
  <WaterAndMist runtime={runtime} model={model} mode={mode} tier={tier}/></group>
 }
 export function CoastPrototype({runtime,theme}:{runtime:Runtime;theme?:IslandId}){
@@ -78,7 +80,7 @@ export function CoastPrototype({runtime,theme}:{runtime:Runtime;theme?:IslandId}
  const ink=theme==='purple-bell'?amethystCourt:openDay;
  return <><color attach="background" args={[ink.sky]}/><fog attach="fog" args={[ink.mist,22,48]}/>
  <hemisphereLight args={[ink.fill,ink.bounce,ink.fillPower]}/><directionalLight position={[-6.5,11.3,4.9]} color={ink.sun} intensity={ink.keyPower} castShadow={tier==='high'} shadow-mapSize-width={1024} shadow-mapSize-height={1024} shadow-camera-left={-11} shadow-camera-right={11} shadow-camera-top={9} shadow-camera-bottom={-9} shadow-camera-near={.1} shadow-camera-far={36} shadow-bias={-.00065} shadow-normalBias={.004}/>
- {tier==='high'&&<directionalLight position={[6,5,-8]} color={ink.edge} intensity={.67}/>}<Land key={mode} model={geom} runtime={runtime} mode={mode} tier={tier}/></>;
+ {tier==='high'&&<directionalLight position={[6,5,-8]} color={ink.edge} intensity={.67}/>}<Land key={mode} model={geom} runtime={runtime} mode={mode} tier={tier} standalone={theme===undefined}/></>;
 }
 export function MossScene({runtime}:SceneProps){
  const pick=():'campaign'|'wind-walk'|'neutral'|IslandId=>{const j=runtime.state.journey;return !j?'neutral':j.region==='arena'?j.island:j.island==='wind-lantern'&&j.region==='land'?'wind-walk':'campaign';};

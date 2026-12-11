@@ -14,6 +14,7 @@ export const TALKERS = {
  'wind-lantern':{name:'修灯学徒',asset:'apprentice',tint:'#88703e',mark:'lamp'}
 } as const;
 export const KEEPER_MAX_DISTANCE=3.2;
+export const AKE_GREET_REACH=1.28;
 // 120ms minimum protection. A fixed 60Hz step cannot open the gate between samples.
 export const KEEPER_RECOVERY_TICKS=Math.ceil(.120*60);
 export const KEEPER_TYPE_STEP=2; // 2 ticks at 60Hz (~33.3ms/glyph, within 28-35ms/glyph).
@@ -309,13 +310,22 @@ export function keeperStand(id:OuterId,site:V2):V2{
 /** Reach requires an open segment to the actual serving point. Authored stall poles, counter, shore,
  * dungeon portals and fold barriers reuse the same land walkability contract. This never affects
  * the player's movement, region, standing radius, or the other candidate sites. */
-export function keeperApproach(s:GameState,id:OuterId,site:WorldSite){
- const h=s.hero,dx=h.x-site.x,dz=h.z-site.z,d=Math.hypot(dx,dz);
- if(d>site.reach||!s.journey||s.journey.island!==id||s.journey.region!=='land')return false;
- const n=Math.ceil(d/.105);for(let i=1;i<n;i++){
-  const t=i/n;if(!walkable(id,{x:site.x+dx*t,z:site.z+dz*t},.045,s.journey.flags))return false;
+function clearWalkSegment(id:OuterId,from:V2,to:V2,flags:readonly string[]){
+ const dx=to.x-from.x,dz=to.z-from.z,d=Math.hypot(dx,dz),n=Math.ceil(d/.105);
+ for(let i=1;i<n;i++){
+  const t=i/n;if(!walkable(id,{x:from.x+dx*t,z:from.z+dz*t},.045,flags))return false;
  }
  return true;
+}
+export function keeperApproach(s:GameState,id:OuterId,site:WorldSite){
+ if(!s.journey||s.journey.island!==id||s.journey.region!=='land')return false;
+ const h=s.hero,d=Math.hypot(h.x-site.x,h.z-site.z);
+ if(d<=site.reach&&clearWalkSegment(id,site,h,s.journey.flags))return true;
+ if(id==='morning-moss'){
+  const stand=keeperStand(id,site),dx=h.x-stand.x,dz=h.z-stand.z,ds=Math.hypot(dx,dz);
+  if(ds<=AKE_GREET_REACH&&!(dx<-.12&&dz<-.12)&&walkable(id,h,.045,s.journey.flags)&&clearWalkSegment(id,stand,h,s.journey.flags))return true;
+ }
+ return false;
 }
 export function speakAtTrade(s:GameState,id:OuterId,site:V2,item:string|null,step:number,contact:KeeperContact){
  const a=TALKERS[id],branch=resolveNpcDialogue(id,item,step,contact);
