@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { SeaShot } from '../../../../game/campaign-types';
 import type { Feedback, Runtime } from '../../../../game/contract';
-import { liveShot, type SkillInk } from '../../../../fx/skill-ink';
+import type { createSkillInk, SkillInk } from '../../../../fx/skill-ink';
 import assetSpecJson from './asset.json';
 
 export type ProjectileVariantKind = SeaShot['kind']; // 'bubble' | 'wave' | 'gust'
@@ -448,11 +448,12 @@ export class ProjectileFamilyFX {
     }
   }
 
-  /** Zero-draw-call adapter delegating directly to `src/fx/skill-ink.ts` `liveShot`. */
+  /** Zero-draw-call adapter using the scene-owned `createSkillInk(stroke).liveShot`. */
   public drawShotsToSkillInk(
     ink: SkillInk,
     shots: readonly SeaShot[],
     camera: THREE.Camera,
+    liveShot: ReturnType<typeof createSkillInk>['liveShot'],
   ): void {
     const camX = new THREE.Vector3(1, 0, 0).applyQuaternion(camera.quaternion);
     const camY = new THREE.Vector3(0, 1, 0).applyQuaternion(camera.quaternion);
