@@ -30,8 +30,16 @@ export function pairedMoonEdges(s:GameState,tick=s.tick):[Feedback,Feedback]|nul
 export const ordinaryBisector=(yaw:number,variant:number)=>ordinaryBladeYaw(yaw,variant,(ORDINARY_CUT.activeFirst+ORDINARY_CUT.activeLast)*.5);
 export const ordinarySliceCount=(age:number)=>age<=ORDINARY_CUT.activeFirst?1:SLICE;
 export const ordinarySliceAge=(age:number,i:number)=>age-i/SLICE;
+/** T-CHK-002: Combo-2 (rising backhand) close-range core envelope so hugging mobs
+ * never fall into the forward hilt offset hole or d->0 singularity. */
+export const COMBO2_CLOSE_CORE=Object.freeze({
+ pointBlankRadius:.34,
+ hugRadius:.46,
+ symmetricHalfAngle:1.02,
+});
 export const ordinaryInFront=(h:Pawn,to:V2)=>{
  const x=to.x-h.x,z=to.z-h.z,d=Math.hypot(x,z);
+ if(h.normalCut==='rising'&&d<=COMBO2_CLOSE_CORE.pointBlankRadius)return true;
  return d>.00001&&(x*Math.sin(h.attackYaw)+z*Math.cos(h.attackYaw))/d>Math.cos(ORDINARY_CUT.maxRearAngle);
 };
 const smooth=(x:number)=>{const u=Math.min(1,Math.max(0,x));return u*u*(3-2*u);};
