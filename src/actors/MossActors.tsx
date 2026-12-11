@@ -1,3 +1,4 @@
+import {MapleSugarTracks} from "../fx/MapleSugarTracks";
 import {NightWatchCrab} from './NightWatchCrab';
 import {bellPerformance} from "../game/bell-parcel.ts";
 import {paintHatMirror} from './hat-mirror';
@@ -28,8 +29,8 @@ type Slot={borrowEpoch:number,actor:ActorAdapter,look:string,visual:string|null,
 const freeShade=(m:ReturnType<typeof contactShade>)=>{m.geometry.dispose();m.material.dispose()};
 export function MossActors({runtime}:SceneProps){
  const kit=useMemo(()=>{const root=new T.Group();root.name='moss.articulated-cast';let courier:CourierPose|undefined;const hero:ActorAdapter=approvedHero?verifyHero(approvedHero):(()=>{const rig=makeCourier(),pose=new CourierPose(rig);courier=pose;return{world:rig.world,update:(s:Parameters<CourierPose['update']>[0])=>pose.update(s),dispose:()=>rig.dispose()}})(),trial=makeWarden(),B=new WardenPose(trial);
-  const hs=contactShade('moss.hero.contact'),bs=contactShade('moss.warden.contact'),slots=new Map<string,Slot>();const vendors=new StallKeepers(hero.world.getObjectByName('moss.hero.palm.L')??hero.world.getObjectByName('moss.hero.travel.helm.L')),dust=new SprintDust(),mapleLeaves=new MapleFootLeaves(),nightWatch=new NightWatchCrab();root.add(hs,hero.world,vendors.group,nightWatch.group,dust.mesh,mapleLeaves.mesh);return{root,hero,courier,dust,mapleLeaves,vendors,nightWatch,gear:new CourierEquipment(hero),trial,B,hs,bs,slots,foeWhite:new FoeHitWhite()}},[]);
- useEffect(()=>()=>{kit.dust.dispose();kit.mapleLeaves.dispose();kit.vendors.dispose();kit.nightWatch.dispose();kit.gear.dispose();kit.hero.dispose();kit.trial.dispose();freeShade(kit.hs);freeShade(kit.bs);for(const i of kit.slots.values()){i.actor.dispose();freeShade(i.shade)}kit.slots.clear()},[kit]);
+  const hs=contactShade('moss.hero.contact'),bs=contactShade('moss.warden.contact'),slots=new Map<string,Slot>();const vendors=new StallKeepers(hero.world.getObjectByName('moss.hero.palm.L')??hero.world.getObjectByName('moss.hero.travel.helm.L')),dust=new SprintDust(),mapleLeaves=new MapleFootLeaves(),sugarTracks=new MapleSugarTracks(),sugarHeels=[new T.Vector3(),new T.Vector3()] as const,sugarFeet=["moss.hero.heel.L","moss.hero.heel.R"].map(n=>hero.world.getObjectByName(n)),nightWatch=new NightWatchCrab();root.add(hs,hero.world,vendors.group,nightWatch.group,dust.mesh,mapleLeaves.mesh,sugarTracks.mesh);return{root,hero,courier,dust,mapleLeaves,sugarTracks,sugarHeels,sugarFeet,vendors,nightWatch,gear:new CourierEquipment(hero),trial,B,hs,bs,slots,foeWhite:new FoeHitWhite()}},[]);
+ useEffect(()=>()=>{kit.dust.dispose();kit.mapleLeaves.dispose();kit.sugarTracks.dispose();kit.vendors.dispose();kit.nightWatch.dispose();kit.gear.dispose();kit.hero.dispose();kit.trial.dispose();freeShade(kit.hs);freeShade(kit.bs);for(const i of kit.slots.values()){i.actor.dispose();freeShade(i.shade)}kit.slots.clear()},[kit]);
  useEffect(()=>{
   if(!kit.foeWhite.usesWall)return;
   const drop=()=>kit.foeWhite.discard(runtime.state),visibility=()=>{if(document.hidden)drop();};
@@ -44,7 +45,7 @@ export function MossActors({runtime}:SceneProps){
   const landing=skiffCatch(s);
   if(landing){const visualHero={...h,y:landing.y};kit.hero.update({...s,hero:visualHero},visualHero);}else kit.hero.update(s,h);
   if(bell)vendors(); // Let the accepted parcel meet the left palm in the same rendered pose.
-  const footfalls=kit.courier?.sprintFootfalls??null;kit.dust.sync(s,footfalls);kit.mapleLeaves.sync(s,footfalls);if(s.journey)kit.gear.update(s.journey.equipment);kit.gear.action(s);
+  const footfalls=kit.courier?.sprintFootfalls??null;kit.dust.sync(s,footfalls);kit.mapleLeaves.sync(s,footfalls);const [sugarL,sugarR]=kit.sugarFeet;if(sugarL&&sugarR&&s.journey?.island==="red-maple"&&s.journey.flags.includes("sugar:red-maple")){sugarL.getWorldPosition(kit.sugarHeels[0]);sugarR.getWorldPosition(kit.sugarHeels[1]);kit.sugarTracks.sync(s,kit.sugarHeels);}else kit.sugarTracks.sync(s,null);if(s.journey)kit.gear.update(s.journey.equipment);kit.gear.action(s);
   paintHatMirror(gl,kit.hero.world,kit.gear);
   const helm=h.locomotion==='helm',glide=h.locomotion==='glide';kit.hs.visible=!glide;
   const ySupport=helm||h.grounded?h.y:s.journey?.region==='land'?groundHeight(s.journey.island,h):0;kit.hs.position.set(h.x,ySupport+.011,h.z);const gap=Math.max(0,(landing?.y??h.y)-ySupport);

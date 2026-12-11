@@ -1,3 +1,4 @@
+import {mapleSugarAt} from "../islands/world-data/maple-sugar.ts";
 import {activeWindRest} from "./wind-rest.ts";
 import {WIND_REST} from "../islands/world-data/wind-rest.ts";
 import {vaneAge,seatVane} from './wind-vane.ts';
@@ -1250,6 +1251,12 @@ export class MossGame implements Runtime {
       hdz = safe.z;
     }
     const pos = this.body.move("hero", hdx, hdz, this.vfall * DT - 0.002);
+    // Island sugar retains actual tangential motion, never velocity that the
+    // solid wall just rejected. The normal KCC still owns all collision tests.
+    if(s.journey?.island==="red-maple"&&mapleSugarAt(h)&&this.body.terrain?.surface(h)==="sugar"&&
+        Math.hypot(pos.dx-hdx,pos.dz-hdz)>.014){
+      this.hxz.x=pos.dx/DT;this.hxz.z=pos.dz/DT;
+    }
     h.vx = pos.dx / DT;
     h.vz = pos.dz / DT;
     h.speed = Math.hypot(h.vx, h.vz);
