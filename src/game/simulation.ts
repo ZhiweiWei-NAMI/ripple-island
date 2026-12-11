@@ -9,6 +9,7 @@ import { observeGroundSprint, SPRINT_CONTACT_SPEED } from "./sprint-observation.
 import { safeGroundFlinch } from "./ground-flinch.ts";
 import { SLAM_STEP_LIMIT, slamFlinchPoint } from "./slam-flinch.ts";
 import { stampHealth } from './health-receipt.ts';
+import { attenuateCrabShellDamage } from '../fx/crab-shell-feedback.ts';
 import { heroTouchesSweepFootprint } from "./sweep-footprint.ts";
 import {preMoveSkin,recordStoryDecision,rememberStoryCover} from './story-surfaces.ts';
 import {advanceFixedFieldCast} from '../actors/fieldContactCast.ts';
@@ -733,7 +734,8 @@ export class MossGame implements Runtime {
       }
       const opening=b.phase==="recover"||b.phase==="hurt"?b.phase:undefined;
       const hit=opening?22:b.phase==="active"?8:12;
-      const damage=this.dealt(hit,b,k);
+      const shellLayers=(this as {readonly bossShellLayers?:number|null}).bossShellLayers;
+      const damage=attenuateCrabShellDamage(this.dealt(hit,b,k),b,shellLayers);
       if(damage<=0){
         const e=this.emit("block","boss","hero",k,k.y,{x:k.nx,z:k.nz});
         e.sourceId=b.id;e.targetId="hero";e.bladeActionId=a.actionId;e.bladeContactAge=q.age;e.normalCut=a.normalCut;
