@@ -1,3 +1,4 @@
+import {bellPerformance} from "../game/bell-parcel.ts";
 import {paintHatMirror} from './hat-mirror';
 import {FoeHitWhite} from './FoeHitWhite';
 import {skiffCatch} from '../scene/skiffCatch';
@@ -34,9 +35,12 @@ export function MossActors({runtime}:SceneProps){
   document.addEventListener('visibilitychange',visibility);
   return()=>{window.removeEventListener('blur',drop);document.removeEventListener('visibilitychange',visibility);};
  },[kit,runtime]);
- useFrame(({camera,scene,size,gl})=>{const s=runtime.state,h=s.hero;kit.vendors.update(s);publishSpeakerScreen(s,kit.vendors.speakerAnchor(),camera,scene,size,kit.vendors.workEnvelope());
+ useFrame(({camera,scene,size,gl})=>{const s=runtime.state,h=s.hero;
+  const bell=!!bellPerformance(s),vendors=()=>{kit.vendors.update(s);publishSpeakerScreen(s,kit.vendors.speakerAnchor(),camera,scene,size,kit.vendors.workEnvelope());};
+  if(!bell)vendors();
   const landing=skiffCatch(s);
   if(landing){const visualHero={...h,y:landing.y};kit.hero.update({...s,hero:visualHero},visualHero);}else kit.hero.update(s,h);
+  if(bell)vendors(); // Let the accepted parcel meet the left palm in the same rendered pose.
   const footfalls=kit.courier?.sprintFootfalls??null;kit.dust.sync(s,footfalls);kit.mapleLeaves.sync(s,footfalls);if(s.journey)kit.gear.update(s.journey.equipment);kit.gear.action(s);
   paintHatMirror(gl,kit.hero.world,kit.gear);
   const helm=h.locomotion==='helm',glide=h.locomotion==='glide';kit.hs.visible=!glide;

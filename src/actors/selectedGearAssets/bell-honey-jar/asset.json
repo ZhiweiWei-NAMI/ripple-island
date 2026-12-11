@@ -1,0 +1,88 @@
+{
+  "schema": "ripple.webgl-item-asset.v1",
+  "id": "bell-honey-jar",
+  "assetCode": "A044",
+  "displayName": "紫钟蜂糖罐",
+  "category": "trade-item",
+  "slotIndex": 2,
+  "palette": {
+    "paperWhiteEdge": "#FAF6EE",
+    "jarPurpleLight": "#B396BE",
+    "jarPurpleMid": "#9575A2",
+    "jarPurpleDeep": "#6E4F7C",
+    "corkTop": "#D5A671",
+    "corkSide": "#B68552",
+    "twineCream": "#F2E8D4",
+    "syrupViolet": "#8D478E",
+    "syrupHighlight": "#B772B9",
+    "telegraphRim": "#FF8826",
+    "hitFlashTint": "#FFFDF7"
+  },
+  "bones": [
+    {
+      "name": "root_base",
+      "parent": null,
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "jar_body",
+      "parent": "root_base",
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "cork_stopper",
+      "parent": "jar_body",
+      "position": [
+        0.0,
+        0.145,
+        0.0
+      ]
+    },
+    {
+      "name": "syrup_drip",
+      "parent": "jar_body",
+      "position": [
+        0.02,
+        0.124,
+        0.053
+      ]
+    }
+  ],
+  "sockets": {
+    "ground": {
+      "bone": "root_base",
+      "offset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "purpose": "糖罐底面摆放原点（y = 0）"
+    },
+    "grip": {
+      "bone": "jar_body",
+      "offset": [
+        0.0,
+        0.075,
+        0.0
+      ],
+      "purpose": "角色怀抱或手持握点"
+    },
+    "corkTop": {
+      "bone": "cork_stopper",
+      "offset": [
+        0.0,
+        0.032,
+        0.0
+      ],
+      "purpose": "软木塞顶面挂点"
+    }
+  }
+}

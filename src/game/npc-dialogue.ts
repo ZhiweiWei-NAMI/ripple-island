@@ -1,3 +1,4 @@
+import {recordBellParcel} from './bell-parcel.ts';
 import type {GameState,V2} from './contract.ts';
 import type {Cmd,Frame} from './simulation.ts';
 import type {OuterId} from './campaign-types.ts';
@@ -51,7 +52,7 @@ export function speakAtTrade(s:GameState,id:OuterId,site:V2,item:string|null,ste
  const line:OpenKeeperSpeech={emotion,id:++serial,epoch:s.epoch,island:id,name:a.name,asset:a.asset,tint:a.tint,mark:a.mark,text,
   until:s.tick+lifetime(text),site:{x:site.x,z:site.z},speaker:keeperStand(id,site),
   openedAt:s.tick,pageAt:s.tick,page:0,pages,revealed:false};
- session(s,true)!.line=line;return line;
+ recordBellParcel(s,id,item,step,line);session(s,true)!.line=line;return line;
 }
 export function closeKeeperSpeech(s:GameState){
  const k=session(s);if(k?.line){k.line=null;k.requestedPage=-1;k.guardUntil=s.tick+KEEPER_RECOVERY_TICKS;}

@@ -79,6 +79,7 @@ import "./voyage-paper.css";
 import "./desktop-key-deck.css";
 import {QuestBook,TaskCard,FieldSurface,PostcardCompletionCard} from "./QuestPanels";
 import {taskProof,provenPostcardSend,type TaskCompletion} from "./task-completion";
+import {bellParcelSide,declineAutomaticBellGuide,leaveBellParcelRoute} from '../game/bell-parcel.ts';
 import {WalkNotes,objective,selectedSide,type Side} from "./quest";
 import {clearTrail,setTrail} from "./trail-link";
 import { QuestPreference, questPreferenceStorage } from "./quest-preferences";
@@ -386,13 +387,22 @@ export function PaperPresentation({
   if(s&&playing)notes.observe(s);
   const [sideIsland,setSideIsland]=useState<IslandId|null>(null);
   const sideOwner=useRef<Journey|undefined>(undefined);
-  const activeSide=selectedSide(side,sideIsland,sideOwner.current,j);
+  const chosenSide=selectedSide(side,sideIsland,sideOwner.current,j);
+  const activeSide=bellParcelSide(j,chosenSide,questView.lights);
+  const saveBellChoice=(changed:boolean)=>{
+    if(changed&&m)void m.store();
+  };
+  useLayoutEffect(()=>{
+    // Receiving the gift with guide lights already off, or turning them off during
+    // auto-follow, is a decline. Don't re-arm it upon import on another computer.
+    saveBellChoice(declineAutomaticBellGuide(j,chosenSide,questView.lights));
+  },[j,j?.bellParcelGuide,questView.lights,chosenSide]);
   const currentGoal=s?objective(s,input,notes,activeSide):null;
   const sceneKey=currentGoal?.id;
   useLayoutEffect(()=>{if(!s)return;setTrail(s,playing&&questView.lights,currentGoal);return()=>clearTrail(s);},[s,playing,questView.lights,sceneKey]);
   const selectRoute=(kind:Side)=>{
     const before=currentGoal?.id,after=s?objective(s,input,notes,kind)?.id:undefined;
-    sideOwner.current=j;setSide(kind);setSideIsland(j?.island??null);start();
+    saveBellChoice(leaveBellParcelRoute(j,kind));sideOwner.current=j;setSide(kind);setSideIsland(j?.island??null);start();
     if(s&&m&&before&&after&&before!==after)m.audio.playQuestPing(s,"route");
   };
   const command = (

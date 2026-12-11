@@ -1,4 +1,5 @@
 import {cliffHeldUnfold} from '../scene/cliffCourse.ts';
+import {bellPerformance} from "../game/bell-parcel.ts";
 import {windShieldRebound} from '../game/wind-shield.ts';
 import {vaneAge,vaneGrip,easeVane} from '../game/wind-vane.ts';
 import {MoonQuayFeet,moonHelmWeight} from './moonQuayFeet.ts';
@@ -512,6 +513,21 @@ export class CourierPose{
   else if(attack&&!heavy&&a.normalCut==='flat'&&ordinaryAge>=6&&ordinaryAge<=11&&
      !registered&&(postPoseOrdinary(S)||!!decision||!!shieldRebound))
    this.bindFlatSteel(a,ordinaryAge,contactHilt,!!decision||!!isMapleDuet(S));
+  const parcel=free&&a.speed<.45?bellPerformance(S):null;
+  if(parcel){
+   const age=S.tick-parcel.tick,w=sm((age-102)/20)*(1-sm((age-133)/5)),lower=sm((age-2)/14)*(1-sm((age-131)/7));
+   // The folded blade points down beside the body while both hands tell the story, never through the gift.
+   if(lower>0)forceQ(r.b.blade,worldq(r.b.blade).slerp(qy(this.yaw-.52).multiply(qx(55*RAD)).multiply(bladeRestToForward),lower));
+   if(w>0){
+    const d=new T.Vector3(parcel.actor.x-a.x,0,parcel.actor.z-a.z).normalize();
+    r.b.chest.rotateY(-Math.sign(d.x||1)*.91*w);r.b.head.rotateY(Math.sign(d.x||1)*.65*w);
+    r.world.updateMatrixWorld(true);
+    const l=r.b.handL,palm=r.named['moss.hero.palm.L'],p=point(palm),q=worldq(l);
+    const want=new T.Vector3(a.x+d.x*.34,a.y+.70,a.z+d.z*.19+.48);
+    const wr=p.clone().lerp(want,w).sub(p.sub(point(l)));
+    chain(r,'armL','elbowL','handL',wr,new T.Vector3(-d.x*.4,-.31,.84));forceQ(l,q);
+   }
+  }
   r.hit.value=cl(a.hitFlash/.12);r.brk.value=0;r.world.updateMatrixWorld(true);
   // Capture the actual planted heel, after both leg IK and pose handoffs.
   if(footfalls.mask&1)r.named['moss.hero.heel.L'].getWorldPosition(footfalls.points[0]);

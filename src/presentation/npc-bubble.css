@@ -93,3 +93,21 @@
 .ri-npc-talk[data-catch-side="left"] .ri-npc-tail{left:calc(100% - 9px);transform:rotate(-90deg);}
 
 .pf-stage .ri-npc-talk[data-catch-inset] .ri-npc-label{top:-1px;--tag-lift:0px;}
+
+/* A very short landscape screen can use a second one-row form only during
+   the Bell Keeper's awarded scene. Same text size and two native 52px targets. */
+.pf-touch .ri-npc-talk[data-bell-rail]{width:218px}
+.pf-touch .ri-npc-talk[data-bell-rail] .ri-npc-card{
+  display:grid;grid-template-columns:minmax(0,1fr) 104px;align-items:center;
+  padding:14px 2px 2px 8px;min-height:72px
+}
+.pf-touch .ri-npc-talk[data-bell-rail] .ri-npc-label{left:7px}
+.pf-touch .ri-npc-talk[data-bell-rail] .ri-npc-line{word-break:break-all}
+.pf-touch .ri-npc-talk[data-bell-rail] .ri-npc-page{
+  grid-template-columns:52px 52px;gap:0;min-height:52px
+}
+.pf-touch .ri-npc-talk[data-bell-rail] .ri-npc-step{
+  position:absolute;top:1px;right:4px;letter-spacing:0;white-space:nowrap
+}
+.pf-touch .ri-npc-talk[data-bell-rail] button.ri-npc-turn{width:52px;padding:0;gap:0}
+.pf-touch .ri-npc-talk[data-bell-rail] .ri-npc-page-pip{width:10px;height:10px;flex:none}

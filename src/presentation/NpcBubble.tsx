@@ -1,3 +1,4 @@
+import {dockBellPaper,type BellPaperDock} from './bell-parcel-paper.ts';
 import {reserveFrogPaper} from './frog-catch-paper.ts';
 import {useLayoutEffect,useRef,type PointerEvent} from 'react';
 import type {GameState} from '../game/contract';
@@ -13,7 +14,7 @@ import './npc-bubble.css';
 type Box={l:number;r:number;t:number;b:number};
 type Size={w:number;h:number};
 type ScreenHead={x:number;y:number;w:number;h:number};
-type Place={x:number;y:number;below:boolean;fit:boolean;headX:number;headY:number;rx?:number;ry?:number;catchSide?:'left'|'right';tipY?:number;insetTag?:boolean;tipX?:number};
+type Place={x:number;y:number;below:boolean;fit:boolean;bellRail?:boolean;headX:number;headY:number;rx?:number;ry?:number;catchSide?:'left'|'right';tipY?:number;insetTag?:boolean;tipX?:number};
 type SpeakerToken=Pick<ScreenSpeaker,'anchor'|'epoch'>;
 const sat=(v:number,lo:number,hi:number)=>Math.max(lo,Math.min(hi,v));
 const overlap=(l:number,t:number,r:number,b:number,q:Box,pad:number)=>
@@ -125,8 +126,9 @@ export function NpcBubble({s,interact,input,onInk}:{s:GameState;interact:()=>voi
   const stamp=emote.current;if(!stamp)return;
   const cue=keeperStampTrack(),stopCue=(line?:ScreenSpeaker['line'])=>{cue.stop(line);if(!stamp.hidden)stamp.hidden=true;};
   const name=el.querySelector('.ri-npc-name')!,line=el.querySelector('.ri-npc-ink')!,rest=el.querySelector('.ri-npc-veiled')!,ann=el.querySelector('.ri-npc-announcement')!,count=el.querySelector('.ri-npc-step')!,verb=el.querySelector('.ri-npc-turn-label')!;
-  let id=-1,pg=-1,glyphs=-1,full:Size={w:0,h:0},compact:Size|null=null,blocks:Box[]=[],last=-99,lastW=0,lastH=0,layout='',fadingAt=-1,wasTouch=false,rewardPhase='';
+  let id=-1,pg=-1,glyphs=-1,full:Size={w:0,h:0},compact:Size|null=null,bellRail:Size|null=null,blocks:Box[]=[],last=-99,lastW=0,lastH=0,layout='',fadingAt=-1,wasTouch=false,rewardPhase='';
   let speaker:SpeakerToken|null=null,pose:Place|null=null;
+  let bellDock:BellPaperDock|null=null,bellSpace:{box:Box;x:number;y:number}|null=null;
   const shape=()=>{const r=el.getBoundingClientRect();return {w:r.width||el.offsetWidth,h:r.height||el.offsetHeight};};
   const stage=el.closest('.pf-stage');
   const print=[el.querySelector('.ri-npc-card')!,el.querySelector('.ri-npc-label')!,advance,exit],tail=el.querySelector('.ri-npc-tail')!;
@@ -138,16 +140,16 @@ export function NpcBubble({s,interact,input,onInk}:{s:GameState;interact:()=>voi
    const bs=print.map(read);return [{l:Math.min(...bs.map(b=>b.l)),r:Math.max(...bs.map(b=>b.r)),
     t:Math.min(...bs.map(b=>b.t)),b:Math.max(...bs.map(b=>b.b))},read(tail)];
   };
-  const hide=()=>{stopCue();el.hidden=true;presses.current.clear();id=-1;pg=-1;glyphs=-1;fadingAt=-1;layout='';speaker=pose=null;};
+  const hide=()=>{stopCue();el.hidden=true;presses.current.clear();id=-1;pg=-1;glyphs=-1;fadingAt=-1;layout='';speaker=pose=null;bellDock=bellSpace=null;};
   const fade=()=>{if(el.hidden)return;if(s.paused||s.hero.hp<=0||!s.playing||s.journey?.region!=='land'){hide();return;}
    if(fadingAt<0){fadingAt=s.tick;el.dataset.phase='leaving';exit.disabled=advance.disabled=true;}
    if(s.tick-fadingAt>=KEEPER_RECOVERY_TICKS)hide();
   };
   const place=(p:Place,w:number)=>{
-   const {x,y,below,fit}=p,tip=p.tipX??Math.round(sat(p.headX-x,15,w-19)),key=x+'/'+y+'/'+below+'/'+tip+'/'+fit+'/'+(p.catchSide??'')+'/'+(p.tipY??'')+'/'+(p.insetTag??false);
+   const {x,y,below,fit}=p,tip=p.tipX??Math.round(sat(p.headX-x,15,w-19)),key=x+'/'+y+'/'+below+'/'+tip+'/'+fit+'/'+(p.catchSide??'')+'/'+(p.tipY??'')+'/'+(p.insetTag??false)+'/'+(p.bellRail??false);
    pose=p;
    if(layout===key)return;
-   layout=key;el.toggleAttribute('data-overhead-fit',fit);el.toggleAttribute('data-catch-inset',!!p.insetTag);
+   layout=key;el.toggleAttribute('data-overhead-fit',fit);el.toggleAttribute('data-catch-inset',!!p.insetTag);el.toggleAttribute('data-bell-rail',!!p.bellRail);
    if(p.catchSide){el.dataset.catchSide=p.catchSide;el.style.setProperty('--catch-tip-y',p.tipY+'px');}
    else if(el.dataset.catchSide){delete el.dataset.catchSide;el.style.removeProperty('--catch-tip-y');}
    el.style.transform='translate3d('+x+'px,'+y+'px,0)';el.style.setProperty('--tip',tip+'px');el.dataset.side=below?'below':'above';
@@ -171,7 +173,7 @@ export function NpcBubble({s,interact,input,onInk}:{s:GameState;interact:()=>voi
    }else{
     const fresh=id!==l.id;newPage=fresh||pg!==l.page;
     mark.hidden=true;exit.disabled=advance.disabled=false;
-    if(fresh){id=l.id;speaker={anchor:e.anchor,epoch:e.epoch};name.textContent=l.name;el.dataset.phase='present';el.hidden=false;el.style.setProperty('--speaker-ink',l.tint);el.dataset.mark=l.mark;el.dataset.speaker=l.asset;el.dataset.line=String(l.id);fadingAt=-1;}
+    if(fresh){bellDock=bellSpace=null;id=l.id;speaker={anchor:e.anchor,epoch:e.epoch};name.textContent=l.name;el.dataset.phase='present';el.hidden=false;el.style.setProperty('--speaker-ink',l.tint);el.dataset.mark=l.mark;el.dataset.speaker=l.asset;el.dataset.line=String(l.id);fadingAt=-1;}
     if(newPage){pg=l.page;glyphs=-1;ann.textContent=l.pages[pg].text;el.dataset.page=String(pg+1);el.toggleAttribute('data-next-page',pg+1<l.pages.length);
      count.textContent=l.pages.length>1?(pg+1)+' / '+l.pages.length:'';}
     const visible=keeperGlyphCount(l,s.tick);
@@ -183,36 +185,54 @@ export function NpcBubble({s,interact,input,onInk}:{s:GameState;interact:()=>voi
      onInk?.(s,l,visible);
     }
    }
+   if(e.bellStage)bellSpace={box:e.bellStage,x:e.x,y:e.y};
    const touch=!!stage?.classList.contains('pf-touch');
    const reflow=newPage||e.w!==lastW||e.h!==lastH||touch!==wasTouch;
    const reward=stage?.querySelector<HTMLElement>('[data-ripple-pickup]');
    const nextReward=reward?reward.dataset.pickupId+':'+reward.dataset.pickupPhase:'';
    if(reflow||(!l&&s.tick===fadingAt)||s.tick-last>=14||nextReward!==rewardPhase){
     if(reflow){
-     const fitted=el.hasAttribute('data-overhead-fit');
-     el.removeAttribute('data-overhead-fit');
+     const fitted=el.hasAttribute('data-overhead-fit'),railed=el.hasAttribute('data-bell-rail');
+     el.removeAttribute('data-overhead-fit');el.removeAttribute('data-bell-rail');
      full=touch?shape():{w:el.offsetWidth,h:el.offsetHeight};
      compact=null;
      if(touch){
       el.setAttribute('data-overhead-fit','');
       compact=shape();
      }
-     el.toggleAttribute('data-overhead-fit',fitted);
-    }else if(el.hasAttribute('data-overhead-fit')&&touch)compact=shape();
+     bellRail=null;
+     if(touch&&bellSpace){
+      el.removeAttribute('data-overhead-fit');el.setAttribute('data-bell-rail','');bellRail=shape();
+     }
+     el.toggleAttribute('data-overhead-fit',fitted);el.toggleAttribute('data-bell-rail',railed);
+    }else if(el.hasAttribute('data-bell-rail')&&touch)bellRail=shape();
+    else if(el.hasAttribute('data-overhead-fit')&&touch)compact=shape();
     else full=touch?shape():{w:el.offsetWidth,h:el.offsetHeight};
     lastW=e.w;lastH=e.h;last=s.tick;wasTouch=touch;rewardPhase=nextReward;
     const p=stage?.getBoundingClientRect();
-    blocks=Array.from(stage?.querySelectorAll<HTMLElement>('[data-avoid],.pf-vitals,.pf-task,.pf-task-card,.pf-mini,.pf-pause,.pf-right,.pf-action-rail')||[])
+    const guards='[data-avoid],.pf-vitals,.pf-task,.pf-task-card,.pf-mini,.pf-pause,.pf-right,.pf-action-rail';
+    blocks=Array.from(stage?.querySelectorAll<HTMLElement>(guards+(touch&&bellSpace?',.pf-face':''))||[])
      .filter(t=>t!==el&&!t.contains(el)&&!!t.offsetWidth&&(!touch||getComputedStyle(t).visibility!=='hidden'))
      .map(t=>{const b=t.getBoundingClientRect();return{l:b.left-(p?.left??0),r:b.right-(p?.left??0),t:b.top-(p?.top??0),b:b.bottom-(p?.top??0)};});
    }
    if(!l){
+    if(bellDock&&pose){place({...pose,headX:e.x,headY:e.y},bellDock.bellRail&&bellRail?bellRail.w:bellDock.fit&&compact?compact.w:full.w);return;}
     const size=pose?.fit?compact:full;
     // The same confirmed speaker keeps the same lateral sheet for its existing short fade.
     if((pose?.catchSide||pose?.insetTag)&&size){place({...pose,headX:e.x,headY:e.y},size.w);return;}
     const next=pose&&size&&followExit(e,pose,size,blocks,touch?5:2);
     if(!next||!size){hide();return;}
     place(next,size.w);return;
+   }
+   if(bellSpace){
+    const {box,x,y}=bellSpace,dx=e.x-x,dy=e.y-y,b={l:box.l+dx,r:box.r+dx,t:box.t+dy,b:box.b+dy};
+    bellDock=dockBellPaper(e,b,blocks,full,compact,bellDock,bellRail);
+    if(bellDock){
+     place({...bellDock,headX:e.x,headY:e.y},bellDock.bellRail&&bellRail?bellRail.w:bellDock.fit&&compact?compact.w:full.w);
+     const p=cue.sample(s,e,[...blocks,b],stampObstacles);
+     if(p)showKeeperStamp(stamp,p);else if(!stamp.hidden)stamp.hidden=true;
+     return;
+    }
    }
    // Prefer a full above-head card, then use the more tightly packed
    // action row if it genuinely opens a clean overhead corridor. No

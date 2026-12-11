@@ -143,6 +143,10 @@ export interface Mooring {
   length: number;
   tension: number;
 }
+export type BellParcelSide = "main" | "trade" | "field" | "secret";
+export type BellParcelGuide =
+  | { side: "auto" | "main" | "trade" }
+  | { side: "field" | "secret"; island: IslandId };
 export interface Journey {
   /** Active real berth line, never saved or used to snap an approaching hull. */
   mooring?: Mooring;
@@ -165,6 +169,8 @@ export interface Journey {
   /** Accepted conversations, not landfalls or transactions. Absent on earlier v2 diaries. */
   keeperTalk?: { fromStart: boolean; spokenTo: OuterId[] };
   tradeStep: number;
+  /** A choice for the currently held third gift only; absent in pre-guide v2 diaries. */
+  bellParcelGuide?: BellParcelGuide;
   gliding: boolean;
   ending: "unlit" | "lit" | "postcard";
   postcard: "moss" | "boat" | null;

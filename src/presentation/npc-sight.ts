@@ -4,7 +4,7 @@ import type {GameState} from '../game/contract.ts';
 import {TALKERS,keeperSpeech,type OpenKeeperSpeech} from '../game/npc-dialogue.ts';
 import {outer} from '../game/campaign-types.ts';
 import {siteOf} from '../islands/world.ts';
-export type ScreenSpeaker={line:OpenKeeperSpeech|null;anchor:Object3D;epoch:number;name:string;asset:string;tint:string;prompt:boolean;reachable:boolean;frogCatch?:ScreenBox;x:number;y:number;w:number;h:number;work?:{l:number;t:number;r:number;b:number}};
+export type ScreenSpeaker={line:OpenKeeperSpeech|null;anchor:Object3D;epoch:number;name:string;asset:string;tint:string;prompt:boolean;reachable:boolean;frogCatch?:ScreenBox;x:number;y:number;w:number;h:number;work?:ScreenBox;bellStage?:ScreenBox};
 type Observer={show:(e:ScreenSpeaker|null)=>void;follows:(anchor:Object3D,epoch:number)=>boolean};
 const listeners=new WeakMap<GameState,Set<Observer>>();
 export function watchSpeaker(s:GameState,show:Observer['show'],follows:Observer['follows']){
@@ -38,14 +38,14 @@ export function publishSpeakerScreen(s:GameState,node:Object3D|null,camera:Camer
  if(!c.clear){none();return;}
  const e:ScreenSpeaker={line:l,frogCatch:projectFrogCatch(l,scene,camera,size.width,size.height),anchor:node,epoch:s.epoch,name:a.name,asset:a.asset,tint:a.tint,prompt:showPrompt,reachable:showPrompt&&s.context?.id==='trade',
   x:(clip.x+1)*.5*size.width,y:(1-clip.y)*.5*size.height,w:size.width,h:size.height};
- if(work&&!work.isEmpty()&&l?.island==='wind-lantern'){
+ if(work&&!work.isEmpty()&&(l?.island==='wind-lantern'||l?.island==='purple-bell')){
   // Reserve the live hands / wings on this accepted repair only. Orthographic
   // projection of their actual 3-D envelope needs no DOM guesses or raycast.
   const b={l:Infinity,t:Infinity,r:-Infinity,b:-Infinity};
   for(let k=0;k<8;k++){clip.set(k&1?work.max.x:work.min.x,k&2?work.max.y:work.min.y,k&4?work.max.z:work.min.z).project(camera);
    const x=(clip.x+1)*.5*size.width,y=(1-clip.y)*.5*size.height;
    b.l=Math.min(b.l,x);b.r=Math.max(b.r,x);b.t=Math.min(b.t,y);b.b=Math.max(b.b,y);}
-  e.work=b;
+  if(l.island==='purple-bell')e.bellStage=b;else e.work=b;
  }
  for(const cb of cbs)cb.show(e);
 }

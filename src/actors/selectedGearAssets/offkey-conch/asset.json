@@ -1,0 +1,68 @@
+{
+  "schema": "ripple.webgl-item-asset.v1",
+  "id": "offkey-conch",
+  "assetCode": "A043",
+  "displayName": "走音的小海螺",
+  "category": "trade-item",
+  "slotIndex": 1,
+  "palette": {
+    "paperWhiteEdge": "#FAF6EE",
+    "shellCreamBright": "#F2E4D3",
+    "shellSandMid": "#DFC8AF",
+    "shellTanShade": "#C7AE94",
+    "lipCoralLight": "#ECA99C",
+    "lipRoseDeep": "#C7796E",
+    "throatShadow": "#9B534B",
+    "telegraphRim": "#FF8826",
+    "hitFlashTint": "#FFFDF7"
+  },
+  "bones": [
+    {
+      "name": "root_base",
+      "parent": null,
+      "position": [
+        0.0,
+        0.055,
+        0.0
+      ]
+    },
+    {
+      "name": "conch_body",
+      "parent": "root_base",
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "sockets": {
+    "ground": {
+      "bone": "root_base",
+      "offset": [
+        0.0,
+        -0.055,
+        0.0
+      ],
+      "purpose": "地面陈列接触原点"
+    },
+    "grip": {
+      "bone": "conch_body",
+      "offset": [
+        0.0,
+        0.01,
+        0.0
+      ],
+      "purpose": "角色手持吹奏握点"
+    },
+    "soundMouth": {
+      "bone": "conch_body",
+      "offset": [
+        -0.035,
+        -0.02,
+        0.048
+      ],
+      "purpose": "走音螺口音波挂点"
+    }
+  }
+}

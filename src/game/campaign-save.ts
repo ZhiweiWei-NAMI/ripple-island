@@ -54,6 +54,12 @@ export function savedJourney(x: unknown): x is Journey {
       strings(j.flags) &&
       strings(j.gathered) &&
       whole(j.tradeStep, 0, 6) &&
+      (j.bellParcelGuide === undefined ||
+        (j.bellParcelGuide != null && typeof j.bellParcelGuide === "object" && !Array.isArray(j.bellParcelGuide) &&
+          (("island" in j.bellParcelGuide)
+            ? (j.bellParcelGuide.side === "field" || j.bellParcelGuide.side === "secret") &&
+              ISLAND_IDS.includes(j.bellParcelGuide.island)
+            : ["auto", "main", "trade"].includes(j.bellParcelGuide.side)))) &&
       ["unlit", "lit", "postcard"].includes(j.ending) &&
       (j.ending === "unlit" || j.keys.length === 5) &&
       [null, "boat", "moss"].includes(j.postcard) &&

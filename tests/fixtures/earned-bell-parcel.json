@@ -1,0 +1,197 @@
+{
+ "empty": {
+  "earnedAtTick": 1652,
+  "route": "fresh → 离港 → 手动航线紫钟 → 步行到钟壳兽，未对话",
+  "diary": {
+   "version": 2,
+   "island": "archipelago",
+   "journey": {
+    "island": "purple-bell",
+    "region": "land",
+    "travel": "foot",
+    "room": "回音左翼",
+    "keys": [],
+    "clears": [],
+    "skills": [],
+    "windBeat": 0,
+    "flags": [],
+    "gathered": [],
+    "visited": [
+     "morning-moss",
+     "purple-bell"
+    ],
+    "keeperTalk": {
+     "fromStart": true,
+     "spokenTo": []
+    },
+    "tradeStep": 0,
+    "gliding": false,
+    "ending": "unlit",
+    "postcard": null,
+    "crystals": 3,
+    "materials": {
+     "morning-moss": 0,
+     "moon-shell": 0,
+     "purple-bell": 0,
+     "red-maple": 0,
+     "wind-lantern": 0
+    },
+    "equipment": {
+     "weapon": 0,
+     "armor": 0,
+     "charm": 0,
+     "hat": -1
+    },
+    "owned": {
+     "weapon": [
+      0
+     ],
+     "armor": [
+      0
+     ],
+     "charm": [
+      0
+     ],
+     "hat": []
+    },
+    "awakened": false,
+    "teaMax": 2,
+    "tone": "wind",
+    "assist": false,
+    "blessing": 0,
+    "ember": 0,
+    "puzzles": {},
+    "attempts": {},
+    "boat": {
+     "x": 9.429647308557358,
+     "z": -86.939071745482,
+     "yaw": -3.4523213630020906,
+     "speed": 0
+    },
+    "glideAltitude": 0,
+    "wind": {
+     "x": 0.31978526874910457,
+     "z": -0.09449482805975651
+    },
+    "projectiles": [],
+    "volume": 0.75,
+    "encounter": null
+   },
+   "keeperLogVersion": 1,
+   "hero": {
+    "x": 39.23805621781472,
+    "z": -79.02624909358337,
+    "hp": 100,
+    "stamina": 100
+   },
+   "tea": 2,
+   "claimed": false,
+   "defeated": false,
+   "attempts": 0,
+   "quality": "low",
+   "muted": false,
+   "lookout": false
+  }
+ },
+ "carrying": {
+  "earnedAtTick": 2400,
+  "route": "fresh → 阿壳(E) → 手动航线月贝 → 青蛙(E) → 手动航线紫钟 → 步行到钟壳兽，未对话",
+  "diary": {
+   "version": 2,
+   "island": "archipelago",
+   "journey": {
+    "island": "purple-bell",
+    "region": "land",
+    "travel": "foot",
+    "room": "回音左翼",
+    "keys": [],
+    "clears": [],
+    "skills": [],
+    "windBeat": 0,
+    "flags": [
+     "trade:0",
+     "trade:1"
+    ],
+    "gathered": [],
+    "visited": [
+     "morning-moss",
+     "moon-shell",
+     "purple-bell"
+    ],
+    "keeperTalk": {
+     "fromStart": true,
+     "spokenTo": [
+      "morning-moss",
+      "moon-shell"
+     ]
+    },
+    "tradeStep": 2,
+    "gliding": false,
+    "ending": "unlit",
+    "postcard": null,
+    "crystals": 3,
+    "materials": {
+     "morning-moss": 0,
+     "moon-shell": 0,
+     "purple-bell": 0,
+     "red-maple": 0,
+     "wind-lantern": 0
+    },
+    "equipment": {
+     "weapon": 0,
+     "armor": 0,
+     "charm": 0,
+     "hat": -1
+    },
+    "owned": {
+     "weapon": [
+      0
+     ],
+     "armor": [
+      0
+     ],
+     "charm": [
+      0
+     ],
+     "hat": []
+    },
+    "awakened": false,
+    "teaMax": 2,
+    "tone": "wind",
+    "assist": false,
+    "blessing": 0,
+    "ember": 0,
+    "puzzles": {},
+    "attempts": {},
+    "boat": {
+     "x": 9.333461307517123,
+     "z": -86.95620061980703,
+     "yaw": -3.953005016002835,
+     "speed": 0
+    },
+    "glideAltitude": 0,
+    "wind": {
+     "x": 0.2544514459230034,
+     "z": -0.06247683808408999
+    },
+    "projectiles": [],
+    "volume": 0.75,
+    "encounter": null
+   },
+   "keeperLogVersion": 1,
+   "hero": {
+    "x": 39.23805621781472,
+    "z": -79.02624909358337,
+    "hp": 100,
+    "stamina": 100
+   },
+   "tea": 2,
+   "claimed": false,
+   "defeated": false,
+   "attempts": 0,
+   "quality": "low",
+   "muted": false,
+   "lookout": false
+  }
+ }
+}

@@ -81,7 +81,7 @@ export function objective(s:GameState,m:Modality,notes:WalkNotes,side:Side='main
    }
    const spot=here===island?recipient:siteOf(here,'dock')!;
    if(here===island)return target(prefix+'give:'+island,'把'+(step===5?'眼罩交给阿壳':item+'送到交换摊'),c?.id===spot.id?use(c.label)+'，交出「'+item+'」。':'沿光点去'+recipient.label+'，交出「'+item+'」。',spot,spot.reach,'land',{optional:true});
-   return target(prefix+'leave:'+here,'回'+NAMES[here].replace(/岛$/,'')+'码头上船',c?.id===spot.id?use(c.label)+'扬帆，前往'+port+'。':'带着「'+item+'」去泊船木栈，扬帆前往'+port+'。',spot,spot.reach,'land',{optional:true});
+   return target(prefix+'leave:'+here,step===3&&here==='purple-bell'?'带糖罐去赤枫岛':'回'+NAMES[here].replace(/岛$/,'')+'码头上船',c?.id===spot.id?use(c.label)+'扬帆，前往'+port+'。':'带着「'+item+'」去泊船木栈，扬帆前往'+port+'。',spot,spot.reach,'land',{optional:true});
   }
   // A completed delivery is not a continuing side quest.
   side='main';

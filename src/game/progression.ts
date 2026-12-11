@@ -45,6 +45,7 @@ export function exchange(j: Journey, id: OuterId) {
   if (route[i] !== id) return null;
   j.tradeStep++;
   mark(j, "trade:" + i);
+  if (i === 3) delete j.bellParcelGuide; // The sugar jar has actually left the bag.
   if (i === 5 && !j.owned.charm.includes(5)) j.owned.charm.push(5);
   return TRADES[i];
 }
