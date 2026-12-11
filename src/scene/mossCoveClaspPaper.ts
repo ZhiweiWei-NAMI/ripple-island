@@ -2,6 +2,7 @@ import * as T from 'three';
 import type {GameState} from '../game/contract.ts';
 import {groundHeight,siteOf} from '../islands/world.ts';
 import {Paper,box,beam,type Vec} from './paperGeometry.ts';
+import {addMossCoveClaspLowRope} from './mossCoveClaspLowRope.ts';
 
 export const MOSS_COVE_PUZZLE_FLAG = 'puzzle:morning-moss';
 export const MOSS_COVE_CHEST_FLAG = 'chest:morning-moss';
@@ -79,7 +80,7 @@ export function mossCoveClaspFrame(s: GameState, calm = false) {
  };
 }
 
-export function buildMossCoveClaspGeometry() {
+export function buildMossCoveClaspGeometry(low = false) {
  const site = siteOf('morning-moss', 'chest')!;
  const fall = siteOf('morning-moss', 'puzzle')!;
  const base = groundHeight('morning-moss', site);
@@ -118,10 +119,12 @@ export function buildMossCoveClaspGeometry() {
  };
  // Bound sash creases over the top and catches on the face; when released it slips off
  // to the same wooden shoulder, so the untaken coffer stays visibly closed.
- ribbon(bound, [[-.074, .343, front + .058], [-.074, .448, front + .039], [-.074, .452, .19], [-.074, .452, -.02], [-.074, .45, back]], .054, '#a74e3e', '#c9644b');
- fold(bound, [-.078, .455, .10], [-.210, .506, .019], [-.208, .487, .159], [-.103, .462, .146]);
- fold(bound, [-.080, .455, .11], [.075, .496, .038], [.111, .486, .140], [-.049, .465, .156]);
- ribbon(loose, [[-.393, .346, .220], [-.466, .306, .306], [-.518, .170, .348], [-.500, .054, .400], [-.576, .032, .447]], .045, '#a75040', '#c96d4b');
+ if (!low) {
+  ribbon(bound, [[-.074, .343, front + .058], [-.074, .448, front + .039], [-.074, .452, .19], [-.074, .452, -.02], [-.074, .45, back]], .054, '#a74e3e', '#c9644b');
+  fold(bound, [-.078, .455, .10], [-.210, .506, .019], [-.208, .487, .159], [-.103, .462, .146]);
+  fold(bound, [-.080, .455, .11], [.075, .496, .038], [.111, .486, .140], [-.049, .465, .156]);
+  ribbon(loose, [[-.393, .346, .220], [-.466, .306, .306], [-.518, .170, .348], [-.500, .054, .400], [-.576, .032, .447]], .045, '#a75040', '#c96d4b');
+ }
  // The string follows a shoulder of the small cove, not a transversely stretched barrier.
  // Its far end is within the real wind-contact point, derived from the actual two sites.
  const sx = fall.x - site.x, sz = fall.z - site.z;
@@ -135,13 +138,16 @@ export function buildMossCoveClaspGeometry() {
  const relay = pin(.53, .87, .24), eye = pin(.80, 1.53, .32);
  beam(wood, [knot[0] - .12, floor(knot[0] - .12, knot[2]), knot[2]], [knot[0], knot[1] + .085, knot[2]], .056, .032, '#82775b', '#aa996d', 7);
  const cord = (b: Paper, vs: Vec[]) => { for (let i = 1; i < vs.length; i++) tie(b, vs[i - 1], vs[i], .021); };
- cord(bound, [[-.07, .365, front + .052], [.285, .406, .442], relay, eye, knot]);
- cord(loose, [[-.51, .040, .440], [-.28, .025, .533], [.17, .025, .567], [.35, .036, .670], relay, [.62, .045, 1.12], eye, [.83, .058, 1.66], [knot[0] - .069, .055, knot[2] - .077]]);
+ if (low) addMossCoveClaspLowRope({bound,loose,ends,front,back,w,floor,knot,relay,eye});
+ else {
+  cord(bound, [[-.07, .365, front + .052], [.285, .406, .442], relay, eye, knot]);
+  cord(loose, [[-.51, .040, .440], [-.28, .025, .533], [.17, .025, .567], [.35, .036, .670], relay, [.62, .045, 1.12], eye, [.83, .058, 1.66], [knot[0] - .069, .055, knot[2] - .077]]);
+ }
  const [kx, ky, kz] = knot;
  fold(insignia, [0, -.01, 0], [-.092, -.03, 0], [-.149, -.235, .019], [-.009, -.177, .044]);
  fold(insignia, [0, -.01, 0], [.12, -.07, .015], [.123, -.216, .061], [.001, -.148, .085]);
  // Two offcut tails sag from the post only after a real hit, matching the loose end at the chest.
- ribbon(ends, [[kx, ky, kz], [kx - .02, ky - .115, kz + .032], [kx + .07, ky - .188, kz + .105]], .034, '#ac5341', '#d07752');
+ if (!low) ribbon(ends, [[kx, ky, kz], [kx - .02, ky - .115, kz + .032], [kx + .07, ky - .188, kz + .105]], .034, '#ac5341', '#d07752');
  return {
   site,
   base,
@@ -157,7 +163,8 @@ export function buildMossCoveClaspGeometry() {
 }
 
 export function mossCoveClaspPaper(material: T.Material, motion = {epoch: -1, angle: 0}) {
- const body = buildMossCoveClaspGeometry();
+ // This site uses CampaignScene’s Lambert/Standard material pair for low/ordinary.
+ const body = buildMossCoveClaspGeometry((material as T.MeshLambertMaterial).isMeshLambertMaterial === true);
  const root = new T.Group();
  root.name = MOSS_COVE_NODES.root;
  root.position.set(body.site.x, body.base, body.site.z);
