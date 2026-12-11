@@ -1,3 +1,4 @@
+import {tactilePage,tactilePageEdge} from './ui-tactile-edges';
 import {EmberLesson} from "./EmberLesson";
 import {GlideLesson} from "./GlideLesson";
 import {createSealLessonReader} from "./ember-lesson-gate";
@@ -268,17 +269,14 @@ export function PaperPresentation({
   };
   const guide = () => {
     guideBack.current = v.panel;
-    m?.audio.playUiSfx?.("ui_open", { tick: s?.tick });
     panel("guide");
   };
   const back = () => {
     if (v.panel === "guide") {
-      m?.audio.playUiSfx?.("ui_close", { tick: s?.tick });
       panel(guideBack.current);
       return;
     }
     if (v.panel === "diary") {
-      m?.audio.playUiSfx?.("ui_close", { tick: s?.tick });
       panel("pause");
       setPage("home");
       return;
@@ -287,8 +285,6 @@ export function PaperPresentation({
       if(page==="gear" && packFromField.current){packFromField.current=false;start();return;}
       if(page==="postcard"||page==="ember"||page==="glide"){start();return;}
       if (page !== "home") {
-        if (page === "quests" || page === "settings")
-          m?.audio.playUiSfx?.("ui_close", { tick: s?.tick });
         setPage("home");
         feedback("");
       } else start();
@@ -309,6 +305,13 @@ export function PaperPresentation({
   const dialog = useDeckFocus(!playing, [v.panel, page].join("/"));
   const travelSurface=voyageSurface(v.panel,page);
   const priorSurface=useRef<typeof travelSurface>(travelSurface);
+  const uiPaper=tactilePage(v.panel,page),oldUiPaper=useRef(uiPaper);
+  useLayoutEffect(()=>{
+    const edge=tactilePageEdge(oldUiPaper.current,uiPaper);
+    oldUiPaper.current=uiPaper;
+    if(edge&&m)m.audio.playUiSfx?.(edge.kind,{tick:m.game.state.tick,volume:m.game.state.journey?.volume,face:edge.face});
+  },[uiPaper,m]);
+
   useLayoutEffect(()=>{
     const edge=voyageEdge(priorSurface.current,travelSurface);
     priorSurface.current=travelSurface;
@@ -418,7 +421,6 @@ export function PaperPresentation({
     slot?: ItemSlot,
   ) => {
     if (!m?.game.command) {
-      m?.audio.playUiSfx?.("ui_deny", { tick: m?.game.state.tick });
       feedback("此处暂不能使用。");
       return false;
     }
@@ -471,7 +473,6 @@ export function PaperPresentation({
   };
   const menuDetail = (q: Leaf) => {
     if(q==="gear")packFromField.current=false;
-    if(q==="quests"||q==="settings")m?.audio.playUiSfx?.("ui_open",{tick:s?.tick});
     setPage(q);
     feedback("");
   };
@@ -911,7 +912,7 @@ task={currentGoal&&<TaskCard goal={currentGoal} input={input} on={questView.ligh
                                 aria-pressed={j.tone === t}
                                 onClick={() => {
                                   if (j.tone !== t && command("tone"))
-                                    m?.audio.playUiSfx?.("ui_tab", { tick: s?.tick });
+                                    m?.audio.playUiSfx?.("ui_tab",{tick:s?.tick,volume:j?.volume});
                                 }}
                               >
                                 {tuneName(t)}
@@ -1033,7 +1034,7 @@ task={currentGoal&&<TaskCard goal={currentGoal} input={input} on={questView.ligh
                     <button className="pf-back" {...thumbTap(back)}>返回手记</button>
                   </footer>
                 </>}
-                {packPage && j && s && m && <PackInventory heading={<><div className="pf-eyebrow">{title} / {room}</div><h2 id="pf-menu-title">{pausePages.gear}</h2></>} back={packFromField.current?undefined:back} state={s} j={j} input={input} tea={tea} playMenu={m.audio.playPackMenu} canDrink={supply} workbench={!packFromField.current} call={command} close={start} drink={()=>{if(!supply)return;start();m.keys.press("tea",input==="touch"?"touch":"keys");m.keys.release("tea");}}/>}
+                {packPage && j && s && m && <PackInventory heading={<><div className="pf-eyebrow">{title} / {room}</div><h2 id="pf-menu-title">{pausePages.gear}</h2></>} back={packFromField.current?undefined:back} state={s} j={j} input={input} tea={tea} playMenu={(kind,tick)=>m.audio.playPackMenu(kind,tick,j.volume)} previewHat={()=>m.audio.playUiSfx?.("ui_equip",{tick:s.tick,volume:j.volume,gain:.44,rate:.92,semantic:"hat_preview"})} canDrink={supply} workbench={!packFromField.current} call={command} close={start} drink={()=>{if(!supply)return;start();m.keys.press("tea",input==="touch"?"touch":"keys");m.keys.release("tea");}}/>}
                 {page === "settings" && settings()}
                 {page !== "home" && page!=="glide" && page!=="ember" && page!=="postcard" && page!=="chart" && !packPage && !(page==="quests" && j && currentGoal) && (
                   <button className="pf-back" onClick={back}>

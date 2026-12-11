@@ -9,7 +9,6 @@ import {
   type Journey,
 } from '../../../game/campaign-types';
 import { recipe } from '../../../game/progression';
-import type { UiTactileVoice } from '../../../fx/audio';
 import { EquipmentIcon } from '../../equipment';
 import './equipment-dressing.css';
 
@@ -22,7 +21,6 @@ export type CampaignInvoker = (
 export interface EquipmentDressingProps {
   journey: Journey;
   call: CampaignInvoker;
-  onUiSfx?: (kind: UiTactileVoice) => void;
 }
 
 const SLOT_TITLES: Record<ItemSlot, string> = {
@@ -36,7 +34,7 @@ const CLOAK_SWATCHES = ['#C4AD78', '#779A6A', '#92B3AB', '#9187A1', '#B36D58', '
 const BLADE_SWATCHES = ['#B9956B', '#68A4A4', '#C8CCB9', '#A896BA', '#C97856', '#CEBA72'];
 const HAT_SWATCHES = ['#7E9F53', '#EDE2CC', '#7B698A', '#C85A42'];
 
-export function EquipmentDressing({ journey, call, onUiSfx }: EquipmentDressingProps) {
+export function EquipmentDressing({ journey, call }: EquipmentDressingProps) {
   const [slot, setSlot] = useState<ItemSlot>('hat');
   const [tryIndex, setTryIndex] = useState<number | null>(null);
 
@@ -109,7 +107,6 @@ export function EquipmentDressing({ journey, call, onUiSfx }: EquipmentDressingP
               role="tab"
               aria-selected={slot === s}
               onClick={() => {
-                if (slot !== s) onUiSfx?.('ui_tab');
                 setSlot(s);
                 setTryIndex(null);
               }}
@@ -149,8 +146,7 @@ export function EquipmentDressing({ journey, call, onUiSfx }: EquipmentDressingP
                       type="button"
                       disabled={worn}
                       onClick={() => {
-                        const ok = call(slot === 'hat' ? 'hat' : 'equip', idx, slot);
-                        onUiSfx?.(ok ? 'ui_equip' : 'ui_deny');
+                        call(slot === 'hat' ? 'hat' : 'equip', idx, slot);
                         setTryIndex(null);
                       }}
                     >
@@ -161,9 +157,7 @@ export function EquipmentDressing({ journey, call, onUiSfx }: EquipmentDressingP
                       type="button"
                       disabled={!canCraft}
                       onClick={() => {
-                        const ok = call('craft', idx, slot);
-                        if (ok) setTryIndex(null);
-                        else onUiSfx?.('ui_deny');
+                        if (call('craft', idx, slot)) setTryIndex(null);
                       }}
                     >
                       制作（{RESOURCES[OUTER.indexOf(rec.island)]} {journey.materials[rec.island]}/{rec.material} · 晶 {journey.crystals}/{rec.crystals}）
@@ -182,8 +176,7 @@ export function EquipmentDressing({ journey, call, onUiSfx }: EquipmentDressingP
             <button
               type="button"
               onClick={() => {
-                const ok = call('hat', -1, 'hat');
-                onUiSfx?.(ok ? 'ui_equip' : 'ui_deny');
+                call('hat', -1, 'hat');
                 setTryIndex(null);
               }}
             >
@@ -199,7 +192,7 @@ export function EquipmentDressing({ journey, call, onUiSfx }: EquipmentDressingP
                 journey.materials['red-maple'] < 3 ||
                 journey.crystals < 2
               }
-              onClick={() => { if (!call('awaken')) onUiSfx?.('ui_deny'); }}
+              onClick={() => call('awaken')}
             >
               {journey.awakened ? '暖茶壶已觉醒（上限 3）' : '觉醒暖茶壶（赤枫琥珀×3 · 晶×2）'}
             </button>

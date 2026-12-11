@@ -1,3 +1,4 @@
+import {chooseTactileTab} from './ui-tactile-edges';
 import {useLayoutEffect,useRef,useState} from "react";
 import {ITEMS,type CampaignCommand,type ItemSlot,type Journey} from "../game/campaign-types";
 import {InventoryGlyph} from "./item-symbol";
@@ -15,7 +16,7 @@ export function GearWorkshop({j,call,change,onTab}:{j:Journey;call:Command;chang
  useLayoutEffect(()=>{if(reader.current)reader.current.scrollTop=0;},[slot,index,receipt?.id]);
  return <div className="gear-workshop pf-satchel">
   <div className="pf-tabs gear-tabs" aria-label="制作配装类别">
-   {gearSlots.map(k=><button type="button" key={k} data-gear-category={k} aria-pressed={slot===k} onClick={()=>{if(slot!==k){setSlot(k);setChosen(null);onTab?.();}}}>{gearLabels[k]}</button>)}
+   {gearSlots.map(k=><button type="button" key={k} data-gear-category={k} aria-pressed={slot===k} onClick={()=>chooseTactileTab(slot,k,setSlot,()=>setChosen(null),onTab)}>{gearLabels[k]}</button>)}
   </div>
   <div className="gear-studio">
    <div className="gear-catalog" aria-label={gearLabels[slot]+"目录"}>{ITEMS[slot].map((name,i)=>{
