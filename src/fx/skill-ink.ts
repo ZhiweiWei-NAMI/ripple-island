@@ -1,6 +1,7 @@
 import type {Vector3} from 'three';
 import type {SeaShot} from '../game/campaign-types';
 import {makeInkPoints,type InkStroke,type SkillInk} from './frame-ink.ts';
+import {lanternGust,LANTERN_GUST_EDGE} from './lantern-gust-ink.ts';
 export type {SkillInk} from './frame-ink.ts';
 
 /* Reusable ink recipes only. These functions neither discover targets nor authorize skills.
@@ -125,6 +126,9 @@ function liveShot(b:SkillInk,q:SeaShot,camX:V,camY:V,camN:V,low:boolean,crowded:
   const wave=q.kind==='wave',color=friend?'#99ccc3':wave?'#b198bd':'#a8c4b3',edge=friend?'#54898b':wave?'#6b5479':'#687e71';
   // Maple twin wind keeps the sage front arc; the trailing fold catches warm gold.
   const goldGust=q.kind==='gust'&&q.source==='gold-fox'&&!q.reflected;
+  // Keep the gaps and both existing folds. Only the leading thin rim goes
+  // darker against the sea lantern's pale coat; returning shots keep their own colors.
+  const lantern=lanternGust(q);
   const a=v(),c=v(),sin=Math.sin(yaw),cos=Math.cos(yaw);
   for(let j=0;j<(crowded?1:2);j++){
    shotPoint(a,o,sin,cos,radius,wave,0,j);
@@ -132,7 +136,7 @@ function liveShot(b:SkillInk,q:SeaShot,camX:V,camY:V,camN:V,low:boolean,crowded:
     shotPoint(c,o,sin,cos,radius,wave,i/n,j);
     // In the one-arc crowd budget the central facets carry the gilding instead.
     const foil=goldGust&&(j===1||(crowded&&i>n*.25&&i<=n*.75));
-    stroke(b,a,c,radius*(foil&&j?.19:j?.102:.21),foil?'#d5ad48':edge,.95,yAxis);
+    stroke(b,a,c,radius*(foil&&j?.19:j?.102:.21),foil?'#d5ad48':lantern&&j===0?LANTERN_GUST_EDGE:edge,.95,yAxis);
     if(!crowded)stroke(b,a,c,radius*(foil?.124:j?.05:.083),foil?'#f9dc78':color,.95,yAxis);
     a.copy(c);
    }

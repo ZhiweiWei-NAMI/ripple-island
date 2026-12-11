@@ -1,6 +1,8 @@
 import {drawWindShieldSparks,windShieldReceipt,windShieldRebound} from '../game/wind-shield';
 import {createThermalPaper} from './thermal-paper';
 import {createWindInk} from './wind-ink';
+import {chargeLanternSwirl,lanternSlamCue,lanternSwirlGLSL} from './lantern-gust-ink';
+import {createLanternGustTrails} from './lantern-gust-trail';
 import {createTideInk,isTideParry,tideReflect} from './tide-ink';
 import {heldBreak,breakFlashAge} from './break-charge';
 import {createBreakInk} from './break-ink';
@@ -30,9 +32,10 @@ const YF=.027,cl=(v:number,a=0,b=1)=>Math.max(a,Math.min(b,v)),sm=(v:number)=>(v
 const rgb=makeInkPalette(), signs=[-1,1] as const;
 const colorDark='#374c49',cream='#fff1d4',ivory='#f3ead2',brass='#efa45d',teal='#aad3c9';
 const VX=`varying vec2 vXZ;void main(){vec4 wp=modelMatrix*vec4(position,1.);vXZ=wp.xz; gl_Position=projectionMatrix*viewMatrix*wp;}`;
-const FK=`varying vec2 vXZ;uniform vec2 uFoot,uDir,uSideSlope;uniform vec4 uCharge;uniform float uRadius,uDisc,uActive,uSafeX,uRay,uLaunch,uGuide,uArrived;
+const FK=`varying vec2 vXZ;uniform vec2 uFoot,uDir,uSideSlope,uLanternSwirl;uniform vec4 uCharge;uniform float uRadius,uDisc,uActive,uSafeX,uRay,uLaunch,uGuide,uArrived;
 ${warningInkGLSL}
 ${warningGuideGLSL}
+${lanternSwirlGLSL}
 void main(){vec2 rel=vXZ-uFoot;float len=length(rel), fw=dot(rel,uDir),side=dot(rel,vec2(uDir.y,-uDir.x));
  float d=len-uRadius;if(uDisc<.5)d=max(d,abs(side)*uSideSlope.x-fw*uSideSlope.y);d=max(d,uSafeX-vXZ.x);
  // Antialias only on the inside: no paint lies in the nominal safe area.
@@ -56,6 +59,13 @@ void main(){vec2 rel=vXZ-uFoot;float len=length(rel), fw=dot(rel,uDir),side=dot(
   col=vec3(.87,.189,.025);alpha=mix(.285,.04,uLaunch);
   if(uDisc<.5){float a=atan(side,fw);float ray=(1.-smoothstep(.235,.285,abs(a-uRay)))*smoothstep(.15,.44,len)*(1.-smoothstep(uRadius-.09,uRadius,len));col=mix(col,vec3(.94,.307,.043),ray*.50);alpha+=.15*ray;}
  }else{col=wash;alpha=base;}
+ // Printed into this actual ground cue: no extra mesh, bright overlay or new warning radius.
+ if(uLanternSwirl.x>0.){
+  float curl=lanternPaperCurl(rel,len,uRadius,uLanternSwirl.y,aa)*uLanternSwirl.x;
+  vec3 slate=mix(vec3(.245,.080,.052),vec3(.064,.122,.107),uCharge.w);
+  col=mix(col,slate,curl);
+  alpha=max(alpha,.87*curl);
+ }
  col=mix(col,vec3(.211,.055,.036),under);
  vec3 brick=mix(vec3(.99,.403,.072),vec3(1.,.609,.165),uActive);
  // Two ivory/brick accents only on the fixed inside seam, not the wash.
@@ -72,10 +82,10 @@ void main(){vec2 rel=vXZ-uFoot;float len=length(rel), fw=dot(rel,uDir),side=dot(
  #include <colorspace_fragment>
 }`;
 function floorGauge(){const outline=WORLD.arena.outline,shape=new T.Shape();outline.forEach(([x,z],i)=>i?shape.lineTo(x,-z):shape.moveTo(x,-z));shape.closePath();const geo=new T.ShapeGeometry(shape);geo.rotateX(-Math.PI/2);
- const mat=new T.ShaderMaterial({name:'Moss · true amber ground footprint',uniforms:{uFoot:{value:new T.Vector2()},uSafeX:{value:FIELD.arenaSafeX},uRay:{value:0},uLaunch:{value:0},uGuide:{value:0},uArrived:{value:0},uDir:{value:new T.Vector2()},uSideSlope:{value:new T.Vector2()},uCharge:{value:new T.Vector4()},uRadius:{value:1},uHalf:{value:1},uDisc:{value:1},uProgress:{value:0},uActive:{value:0}},vertexShader:VX,fragmentShader:FK,transparent:true,depthTest:true,depthWrite:false,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2,toneMapped:false});const mesh=new T.Mesh(geo,mat);mesh.name='fx.physical-ground-forewarning';mesh.position.y=YF;mesh.visible=false;mesh.renderOrder=2;
+ const mat=new T.ShaderMaterial({name:'Moss · true amber ground footprint',uniforms:{uFoot:{value:new T.Vector2()},uSafeX:{value:FIELD.arenaSafeX},uRay:{value:0},uLaunch:{value:0},uGuide:{value:0},uArrived:{value:0},uDir:{value:new T.Vector2()},uSideSlope:{value:new T.Vector2()},uCharge:{value:new T.Vector4()},uLanternSwirl:{value:new T.Vector2()},uRadius:{value:1},uHalf:{value:1},uDisc:{value:1},uProgress:{value:0},uActive:{value:0}},vertexShader:VX,fragmentShader:FK,transparent:true,depthTest:true,depthWrite:false,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2,toneMapped:false});const mesh=new T.Mesh(geo,mat);mesh.name='fx.physical-ground-forewarning';mesh.position.y=YF;mesh.visible=false;mesh.renderOrder=2;
  let windId=-1,windSpan=0;
- return {mesh,draw(q:CombatCue|null,active:boolean,ray:number,launch=false,foe?:NonNullable<Runtime['state']['boss']>,first=0,calm=false,arrived=false){
-   mesh.visible=!!q;if(!q){windId=-1;windSpan=0;return}if(!foe)return;
+ return {mesh,draw(q:CombatCue|null,active:boolean,ray:number,launch=false,foe?:NonNullable<Runtime['state']['boss']>,first=0,calm=false,arrived=false,lantern=false){
+   mesh.visible=!!q;if(!q){windId=-1;windSpan=0;mat.uniforms.uLanternSwirl.value.set(0,0);return}if(!foe)return;
    const u=mat.uniforms,disc=q.kind==='slam',c=disc?q.target:q.origin;
    if(foe.phase==='windup'){windId=foe.actionId;windSpan=foe.phaseDuration}
    else if(foe.actionId!==windId+1)windSpan=0;
@@ -83,6 +93,7 @@ function floorGauge(){const outline=WORLD.arena.outline,shape=new T.Shape();outl
    const p=arrived||active?1:!windSpan?0:releaseFraction(Math.min(shown,span-1),span);
    u.uArrived.value=arrived?1:0;u.uGuide.value=guideTip(p,0,q.radius,arrived,.027);
    u.uFoot.value.set(c.x,c.z);u.uDir.value.set(Math.sin(q.yaw),Math.cos(q.yaw));u.uSideSlope.value.set(Math.cos(q.halfAngle),Math.sin(q.halfAngle));u.uRadius.value=Math.max(.01,q.radius);u.uHalf.value=q.halfAngle;u.uDisc.value=disc?1:0;u.uActive.value=active?1:0;u.uLaunch.value=launch?1:0;u.uRay.value=ray;u.uProgress.value=cl(q.progress);chargeInk(p,calm,u.uCharge.value);
+   if(lantern)chargeLanternSwirl(p,q.yaw,calm,u.uLanternSwirl.value);else u.uLanternSwirl.value.x=0;
  },dispose(){geo.dispose();mat.dispose()}};}
 
 function batch(max=4200){const g=new T.BufferGeometry(),po=new T.Float32BufferAttribute(new Float32Array(max*3),3),co=new T.Float32BufferAttribute(new Float32Array(max*4),4);po.setUsage(T.DynamicDrawUsage);co.setUsage(T.DynamicDrawUsage);g.setAttribute('position',po);g.setAttribute('color',co);g.setDrawRange(0,0);
@@ -119,7 +130,7 @@ const shardHues:Record<ScatterKind,readonly string[]>={
 function createSystem(deviceLow:boolean){
  let low=deviceLow;
  const {beam,stroke}=makeInkLines(),{pluckedCut,heldGuardLip,splitMaterial,glideWake,liveShot,touchedWick}=createSkillInk(stroke);
- const thermalPaper=createThermalPaper();
+ const thermalPaper=createThermalPaper(),lanternTrails=createLanternGustTrails();
  const points=makeInkPoints(40),{set:V,copy}=points, groundNormal=new T.Vector3(0,1,0);
  const axes={X:new T.Vector3(),Y:new T.Vector3(),N:new T.Vector3()};
  const ribbonView:Trail[]=[];
@@ -242,7 +253,7 @@ function contact(batch:Batch,m:Mark,now:number){const age=now-m.t;if(age<0||age>
    const ray=hot&&cue.kind==='sweep'&&yd!==undefined&&last>first?yd*(2*cl((tt-first)/(last-first))-1)*cue.halfAngle:20;
    // Secondary launchers publish a cone of possible shots, not area damage.
    const launchOnly=foe===s.adds?.[0]&&cue.kind==='sweep'&&foe.look!=='scissor-crab';
-   gauge.draw(cue,hot,ray,launchOnly,foe,first,quiet,arrived);return cue;
+   gauge.draw(cue,hot,ray,launchOnly,foe,first,quiet,arrived,lanternSlamCue(s,foe,cue));return cue;
   }
   function glint(scene:T.Scene,who:Runtime['state']['boss'],cue:CombatCue|null){if(!who||!cue||who.phase!=='windup')return;const mark=scene.getObjectByName(who.id?'moss.foe.'+who.id+'.strike':'moss.warden.lamp.wick');if(!mark)return;
     points.rewind();const o=mark.getWorldPosition(V()),d=V(Math.sin(cue.yaw),0,Math.cos(cue.yaw)),t=V(Math.cos(cue.yaw),0,-Math.sin(cue.yaw));const f=.39+.38*sm(cue.progress);
@@ -388,6 +399,7 @@ function contact(batch:Batch,m:Mark,now:number){const age=now-m.t;if(age<0||age>
    tide.shield(ink,p,axes.N,!!calm?.matches,load,age);
   }
   if(learnedTide)for(const m of marks){const age=t-m.t;if(m.e&&age>=0&&age<12&&isTideParry(m.e))tide.counter(ink,m.e,tideReflect(s.events,m.e),age,!!calm?.matches);}
+  lanternTrails.draw(ink,s);
   // This skill's current hot ring and folds take priority over *optional*
   // drifting paper and old-contact strokes, not projectiles, wind or guard.
   embers.wave(ink,t,low,!!calm?.matches,floorProbe);
