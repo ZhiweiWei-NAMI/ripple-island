@@ -342,7 +342,7 @@ export function PaperPresentation({
   const liveHud = useMemo(() => createLiveHud(m?.game, listenSimulationBatch, () => performance.now()), [m]);
   const subscribeShell = useCallback((notify: () => void) =>
     playing ? liveHud.subscribe(notify) : nothing, [playing, liveHud]);
-  useSyncExternalStore(subscribeShell, liveHud.shell);
+  useSyncExternalStore(subscribeShell, liveHud.shell, liveHud.shell);
   // Native pointer captures and retained actions are both dropped when the surface disappears.
   useEffect(() => {
     if (!playing) slots?.clear();
@@ -354,8 +354,10 @@ export function PaperPresentation({
         if(hud.getState().panel==="playing"){e.preventDefault();openPack();return;}
         if(hud.getState().panel==="pause"&&page==="gear"){e.preventDefault();start();return;}
       }
-      if (bindOf(e.code) && !e.metaKey && !e.ctrlKey && playing)
+      if (bindOf(e.code) && !e.metaKey && !e.ctrlKey && playing && lastInput.current !== "keys") {
         lastInput.current = "keys";
+        paint((n) => n + 1);
+      }
       if (
         e.code === "Escape" &&
         !e.repeat &&
@@ -367,8 +369,10 @@ export function PaperPresentation({
       }
     };
     const touch = (e: globalThis.PointerEvent) => {
-      if (e.pointerType === "touch" || e.pointerType === "pen")
+      if ((e.pointerType === "touch" || e.pointerType === "pen") && lastInput.current !== "touch") {
         lastInput.current = "touch";
+        paint((n) => n + 1);
+      }
     };
     window.addEventListener("keydown", onKey);
     window.addEventListener("pointerdown", touch, true);

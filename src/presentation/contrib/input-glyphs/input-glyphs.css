@@ -46,6 +46,17 @@
   font-weight: 700;
   line-height: 1.1;
 }
+.ri-u06-touch {
+  display: inline-block;
+  padding: 2px 7px;
+  background: #e6efe9;
+  border: 1.5px solid #48635d;
+  border-radius: 999px;
+  color: #213631;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.15;
+}
 .ri-u06-chip.is-pad .ri-u06-kbd {
   border-radius: 999px;
   background: #304441;

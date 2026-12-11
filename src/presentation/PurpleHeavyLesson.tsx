@@ -61,9 +61,17 @@ function UseMark({crab=false}:{crab?:boolean}) {
     : <g stroke="#977d63" strokeWidth="1.25"><path d="m3 19 1-12 7-3 5 3 8-2 .5 13-8.5 3-6-3z" fill="#f8ecd3"/><path d="m11 4-.8 14 6.4 3-.6-14z" fill="#e4cfa6"/><path d="m21 7-2.5 5 1 1-3 4" stroke="#aa805d"/><path d="m4 20 5.5-2" stroke="#b38f6f"/></g>}
   </svg>;
 }
-export function PurpleHeavyLesson({state,input}:{state:GameState;input:Modality}) {
-  const [receipt, setReceipt] = useState<number|null>(null);
-  const active=useRef<number|null>(null), close=useRef<HTMLButtonElement>(null);
+export function PurpleHeavyLesson({
+  state,
+  input,
+  initialReceipt = null,
+}: {
+  state: GameState;
+  input: Modality;
+  initialReceipt?: number | null;
+}) {
+  const [receipt, setReceipt] = useState<number | null>(initialReceipt);
+  const active=useRef<number|null>(initialReceipt), close=useRef<HTMLButtonElement>(null);
   const thumbTap=useThumbTap(input);
   useLayoutEffect(()=>{
     const read=watchPurpleHeavyAward(state);
