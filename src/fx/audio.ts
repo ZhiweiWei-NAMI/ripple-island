@@ -9,7 +9,7 @@ import {coverNib,cutTap,blades,type BladeNib} from './cover-nib';
 import {Howl,Howler,type HowlOptions} from 'howler';
 import type {GameState,Runtime,Feedback} from '../game/contract';
 import {MUSIC} from './music-inline';
-import {CHIME_LENGTHS,CHIME_VOICES,isSiteChime,makeSiteChime,siteChime,type ChimeVoice} from './puzzle-chimes';
+import {CHIME_LENGTHS,CHIME_VOICES,canRingSiteChime,isSiteChime,makeSiteChime,siteChime,type ChimeVoice} from './puzzle-chimes';
 import {completesChimePhrase,createSolvedChimes,SOLVED_PITCHES} from './solved-chimes';
 import { SiteNoteWindow } from './site-note-window';
 import {canWakeAudio,onAudioActivation} from './audio-activation';
@@ -144,6 +144,7 @@ export function createFieldAudio(){let open=false,dead=false,muted=false,epoch=-
  let denyQuietUntil=-Infinity;
  const breakReady=createBreakReadyGate(),solvedChimes=createSolvedChimes();
  const ctxReady=()=>Howler.usingWebAudio&&Howler.ctx?.state==='running'&&!!Howler.masterGain;
+ const chimeReady=()=>canRingSiteChime({unlocked:open&&!dead,muted,volume,hidden:document.hidden,contextState:Howler.usingWebAudio?(Howler.ctx?.state??null):null,hasMasterGain:!!Howler.masterGain});
  const usableOutput=()=>!Howler.usingWebAudio||ctxReady();
  const windBed=createHeadwindBed(err=>{if(problems.length<4)problems.push(String(err));});
  const purpleHum=createPurpleCrystalHum(err=>{if(problems.length<4)problems.push(String(err));});
@@ -179,7 +180,7 @@ export function createFieldAudio(){let open=false,dead=false,muted=false,epoch=-
    if(canWakeAudio())wakeContext();
  }
  function setMuted(m:boolean){muted=!!m;if(muted){lateWarning.silence();windBed.silence();purpleHum.silence(true);solvedChimes.silence();}for(const q of [...Object.values(music),...Object.values(sounds)])q?.mute(muted)}
- function play(k:Voice,e:Feedback,heroX:number){const q=sounds[k];if(muted||document.hidden||volume<.001||!q||q.state()!=='loaded'||!usableOutput()||(isSiteChime(k)&&!ctxReady())||(k!=='ui_equip'&&heardTick.get(k)===e.tick))return;if(k!=='ui_equip')heardTick.set(k,e.tick);if(['hit','parry','block','interrupt','hurt','shell','heavy'].includes(k)&&lastSfx>=0){sounds.swing?.fade(.60,0,11,lastSfx);lastSfx=-1}const id=q.play();q.volume(isSiteChime(k)?(e.source==='world'?.51:.84):k==='blade-wood'||k==='blade-stone'?.57:k==='chest_rope'?.66:k==='chest_open'?.72:k==='purple-crystal-claim'?.64:k==='ui_equip'?.67:k==='warn'?.59:k==='swing'?.74:.77,id);q.rate(k==='tea-empty'||isSiteChime(k)||k==='chest_rope'||k==='chest_open'||k==='claim'||k==='purple-crystal-claim'||k==='warn'||k==='ui_equip'?1:.98+(e.id%5)*.011,id);q.stereo(clamp((e.x-heroX)*.114,-.38,.38),id);if(k==='swing')lastSfx=id;starts.push({id:e.id,tick:e.tick,kind:k,semantic:k==='ui_equip'?'equip_click':undefined});if(starts.length>75)starts.shift();}
+ function play(k:Voice,e:Feedback,heroX:number){const q=sounds[k];if(muted||document.hidden||volume<.001||!q||q.state()!=='loaded'||!usableOutput()||(isSiteChime(k)&&!chimeReady())||(k!=='ui_equip'&&heardTick.get(k)===e.tick))return;if(k!=='ui_equip')heardTick.set(k,e.tick);if(['hit','parry','block','interrupt','hurt','shell','heavy'].includes(k)&&lastSfx>=0){sounds.swing?.fade(.60,0,11,lastSfx);lastSfx=-1}const id=q.play();q.volume(isSiteChime(k)?(e.source==='world'?.51:.84):k==='blade-wood'||k==='blade-stone'?.57:k==='chest_rope'?.66:k==='chest_open'?.72:k==='purple-crystal-claim'?.64:k==='ui_equip'?.67:k==='warn'?.59:k==='swing'?.74:.77,id);q.rate(k==='tea-empty'||isSiteChime(k)||k==='chest_rope'||k==='chest_open'||k==='claim'||k==='purple-crystal-claim'||k==='warn'||k==='ui_equip'?1:.98+(e.id%5)*.011,id);q.stereo(clamp((e.x-heroX)*.114,-.38,.38),id);if(k==='swing')lastSfx=id;starts.push({id:e.id,tick:e.tick,kind:k,semantic:k==='ui_equip'?'equip_click':undefined});if(starts.length>75)starts.shift();}
  function playNpcInk(s:GameState,line:KeeperSpeech,visible:number){
   const pulse=inkVoice(line,visible);
   if(!pulse||!s.playing||s.paused||keeperSpeech(s)!==line||!open||dead||muted||volume<.001||document.hidden||!ctxReady())return;
@@ -314,7 +315,7 @@ export function createFieldAudio(){let open=false,dead=false,muted=false,epoch=-
    }
    const jtone=landLive?siteChime(e):undefined;if(!show||(isPlantedBellSound(e)?!bellWindow.contains(e.tick):jtone?!noteWindow.contains(e.tick):s.tick-e.tick>4))continue;if(e.kind==='hurt'&&s.events.some(q=>q.kind==='interrupt'&&q.epoch===e.epoch&&q.tick===e.tick&&q.source===e.source&&q.target===e.target))continue;const kind=e.kind;
    if(jtone&&completesChimePhrase(e)&&s.journey?.flags.includes('puzzle:purple-bell')){
-    if(!muted&&volume>=.001&&ctxReady())try{
+    if(chimeReady())try{
      if(solvedChimes.play(Howler.ctx,Howler.masterGain))for(const pitch of SOLVED_PITCHES){
       starts.push({id:e.id,tick:e.tick,kind:pitch});if(starts.length>75)starts.shift();
      }

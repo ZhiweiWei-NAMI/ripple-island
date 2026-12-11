@@ -31,11 +31,11 @@ test('Every confirmed wrong order has exactly the fourth voice; none for forged 
 const FS=22050;
 const pcm=(n:ChimeVoice)=>makeSiteChime(n,FS).channels[0];
 const bytes=(s:Float32Array)=>Buffer.from(s.buffer,s.byteOffset,s.byteLength);
-test('The three original notes remain bit-identical, with increasing pitch and independent duration',()=>{
- const shas=['d121160ba0af3ea50b9132db07a5fcfefb66e8342b1fe0bc7b487edbf72fdd32','4678421e29868538d8f0aed96d8985878139039208a8486906535701af5f6be8','886e290ec514e3a4b53f9abc3870c7c3e03e63ec173a22a2ba88985412cb2796'];
+test('The three calibrated notes remain deterministic, with fifth/fourth pitch steps and decreasing duration',()=>{
+ const shas=["4f4ecc6ce5476579bef84889d6bdd52aaba6b9bd79b0e9d3f93d711a46f2fcf9","f87714aaf9e22197d0857cd88223ff2536a387ebcaca9fa7580ff3360877f1d8","c0bf5a603177ae2b32caf13e77742a259fa5dd6799fee07cf5933096a88be1ac"];
  const measured=CHIME_VOICES.slice(0,3).map(n=>createHash('sha256').update(bytes(pcm(n))).digest('hex'));
  assert.deepEqual(measured,shas);
- assert.deepEqual(CHIME_VOICES.slice(0,3).map(n=>Math.round(CHIMES[n].frequency)),[262,349,440]);
+ assert.deepEqual(CHIME_VOICES.slice(0,3).map(n=>Math.round(CHIMES[n].frequency)),[294,440,587]);
 });
 test('Dissonance is a new short unclipped bronze voice with two real dissonant modes',()=>{
  const s=pcm('chime_dissonant');
