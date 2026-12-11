@@ -53,6 +53,7 @@ export interface Frame {
   heldAttack: boolean;
   heldGuard: boolean;
   heldDodge?: boolean;
+  rollInPlace?: boolean;
   edges: ReadonlySet<Cmd>;
 }
 export const blank = (): Frame => ({
@@ -1137,7 +1138,7 @@ export class MossGame implements Runtime {
         dz = (i.z * mag * walk * (h.phaseT - 72)) / 8;
       }
     } else if (h.phase === "dodge") {
-      const v = 8.4 - (h.phaseT / RULE.dodge) * 3.3;
+      const v = fr.rollInPlace ? 0 : 8.4 - (h.phaseT / RULE.dodge) * 3.3;
       dx = this.dashV.x * v;
       dz = this.dashV.z * v;
     } else {

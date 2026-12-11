@@ -30,7 +30,7 @@ import {GlideShadow} from './GlideShadow';
 import {HelmSail} from './HelmSail';
 import {skiffCatch,skiffCatchSail} from './skiffCatch';
 import {LaunchWind,FirstWindHoop} from './CliffWind';
-import {cliffCourse} from './cliffCourse';
+import {cliffCourse,cliffHeldUnfold} from './cliffCourse';
 import {flagsMesh,breezeMaterial} from './windCloth';
 import {foldWallRoot,foldTouch,PURPLE_FOLD_WALL} from '../islands/world-data/purple-fold-wall';
 import {useEffect,useMemo,useRef,useState} from 'react';import {useThree,useFrame} from '@react-three/fiber';import * as T from 'three';
@@ -231,19 +231,19 @@ function IslandMist({runtime,data,id,tier}:{runtime:Runtime;data:IslandMesh;id:I
  const x=useRef<T.Group>(null),mat=useMemo(mistMat,[]),last=useRef(-1);useEffect(()=>()=>mat.dispose(),[mat]);useFrame(()=>{let s=runtime.state,j=s.journey;if(!j||!x.current)return;let open=j.flags.includes('puzzle:'+id);x.current.visible=id!=='morning-moss'||!open;mat.uniforms.time.value=s.elapsed;for(let e of s.events)if(e.id>last.current&&e.epoch===s.epoch){last.current=e.id;if(e.kind==='swing'||e.kind==='land'){mat.uniforms.pulses.value[e.id%4].set(e.x,e.z,s.elapsed,.76);}}});
  return <group ref={x}>{data.mist.slice(0,tier==='high'?4:2).map((q,i)=><mesh key={i} position={q} rotation={[-.52,.07,-.041]} renderOrder={2} material={mat}><planeGeometry args={[id==='red-maple'?2.33:2.0,.75,7,2]}/></mesh>)}</group>;
 }
-function TravelRig({runtime,geo,mat}:{runtime:Runtime;geo:ReturnType<typeof proceduralProps>;mat:T.Material}){const boat=useRef<T.Group>(null),glider=useRef<T.Group>(null),wing=useRef<T.Mesh>(null);useFrame(()=>{let j=runtime.state.journey,h=runtime.state.hero;if(!j||!boat.current||!glider.current)return;const afloat=j.travel==='boat',flying=j.travel==='glide',settle=skiffCatch(runtime.state);boat.current.visible=j.region!=='arena';const va=vaneAge(runtime.state);glider.current.visible=flying||!!settle||va>=0;const d=ARCHIPELAGO[j.island].dock;
+function TravelRig({runtime,geo,mat}:{runtime:Runtime;geo:ReturnType<typeof proceduralProps>;mat:T.Material}){const boat=useRef<T.Group>(null),glider=useRef<T.Group>(null),wing=useRef<T.Mesh>(null);useFrame(()=>{let j=runtime.state.journey,h=runtime.state.hero;if(!j||!boat.current||!glider.current)return;const afloat=j.travel==='boat',flying=j.travel==='glide',settle=skiffCatch(runtime.state);boat.current.visible=j.region!=='arena';const va=vaneAge(runtime.state),open=cliffHeldUnfold(runtime.state);glider.current.visible=flying||!!settle||va>=0;const d=ARCHIPELAGO[j.island].dock;
  // The hull uses the simulated boat while helmed; at a land berth it remains waiting in WATER, never under the on-foot hero.
  const p=afloat?j.boat:(j.region==='land'?{...d.water,yaw:d.yaw}:j.boat);const helmed=afloat&&!j.transition;boat.current.position.set(p.x,settle?.deckY??(helmed?h.y:OCEAN_Y+.31),p.z);boat.current.rotation.set(0,helmed?h.yaw:p.yaw,(settle?.rock??Number(helmed))*Math.sin(runtime.state.elapsed*1.52)*.014);
  // An original-deck approach is still gliding: keep the wing and rider on
  // the same presentation lift. The exhausted helm catch instead uses its visual Y.
- if(flying||settle||va>=0){glider.current.position.set(h.x,flying?h.y+thermalLift(runtime.state):(settle?.y??h.y),h.z);glider.current.rotation.set(0,h.yaw,va>=0?0:.036*Math.sin(runtime.state.elapsed*2.0)*(1-(settle?.t??0)));}
+ if(flying||settle||va>=0){glider.current.position.set(h.x,flying?h.y+thermalLift(runtime.state)+(open?.offsetY??0):(settle?.y??h.y),h.z);glider.current.rotation.set(0,h.yaw,va>=0?0:.036*Math.sin(runtime.state.elapsed*2.0)*(1-(settle?.t??0)));}
  if(wing.current){
    // Cant the very same canopy away from the working shoulder about its
    // authored left grip; the handle point does not translate.
    const tilt=va>=0?VANE_CANOPY_ROLL*easeVane(va/13)*(1-easeVane((va-48)/11)):0,c=Math.cos(tilt),s=Math.sin(tilt);
    wing.current.rotation.z=tilt;wing.current.position.set(.29-.29*c+1.19*s,1.19-.29*s-1.19*c,0);
  }
- const weights=wing.current?.morphTargetInfluences;if(weights){weights[0]=va>=0?1-easeVane((va+1)/11)*(1-easeVane((va-48)/11)):settle?.fold??0;weights[1]=settle?.tuck??0;}
+ const weights=wing.current?.morphTargetInfluences;if(weights){weights[0]=va>=0?1-easeVane((va+1)/11)*(1-easeVane((va-48)/11)):open?.fold??settle?.fold??0;weights[1]=settle?.tuck??0;}
  },-5);return <><group ref={boat} name="one-helmed-skiff"><mesh geometry={geo.boat} material={mat} castShadow/><mesh geometry={geo.helm} material={mat}/><HelmSail runtime={runtime} mat={mat}/></group><group ref={glider} visible={false} name="equipped-fold-umbrella"><mesh ref={wing} args={[geo.glide,mat]}/></group></>}
 function Thermal({s,runtime,geo,mat}:{s:WorldSite;runtime:Runtime;geo:T.BufferGeometry;mat:T.Material}){const ref=useRef<T.Group>(null);useFrame(()=>{if(!ref.current)return;let h=runtime.state.hero,j=runtime.state.journey;ref.current.visible=!!j&&(dist(h,s)<15);if(ref.current.visible){ref.current.position.y=OCEAN_Y+1.36+.10*Math.sin(runtime.state.elapsed*2+s.x);ref.current.rotation.y=-runtime.state.elapsed*.57;}});return <group ref={ref} position={[s.x,OCEAN_Y+1.36,s.z]} scale={[1.36,1,1.36]}><mesh geometry={geo} material={mat}/></group>}
 function Settlement({runtime,mat}:{runtime:Runtime;mat:T.Material}){const gp=useRef<T.Group>(null),pose=useRef({x:0,z:0,yaw:0}),models=useRef<(T.Mesh|null)[]>([]);const geom=useMemo(()=>{let b=new Paper();skiff(b,0,.046,0,.44,-Math.PI*.5);beam(b,[0,.085,0],[0,.72,0],.016,.009,'#8c765c');b.tri([0,.23,0],[0,.69,0],[.26,.26,-.03],'#bd6e53');return b.geom()},[]);useEffect(()=>()=>geom.dispose(),[geom]);

@@ -1,7 +1,8 @@
 // Rendering only. The runway and the first physical thermal come from the same
 // registered world sites used by the campaign. No second set of coordinates.
+import type {GameState} from '../game/contract.ts';
 import type {Journey} from '../game/campaign-types.ts';
-import {GLIDE_RINGS, siteOf, type WorldPoint} from '../islands/world.ts';
+import {GLIDE_RINGS, groundHeight, siteOf, type WorldPoint} from '../islands/world.ts';
 const pad = siteOf('wind-lantern','updraft')!;
 const ring = GLIDE_RINGS.find(s => s.order === 1)!;
 const dx = ring.x - pad.x, dz = ring.z - pad.z;
@@ -44,4 +45,21 @@ export function updateCliffView(q:ReturnType<typeof newCliffView>,j:LaunchBook|u
   q.lift+=(goal-q.lift)*(1-Math.exp(-Math.min(.15,dt)*3.45));
   q.rise=smoothBand(q.lift,0,1);
   return q;
+}
+
+
+// Ground takeoff uses the original wing's GPU fold pose in reverse. Follow the true launch
+// receipt, so saves, four-seal rolls, ordinary flight, and deck catches never replay it.
+export function cliffHeldUnfold(s:GameState){
+  if(s.journey?.travel!=='glide'||s.journey.island!=='wind-lantern')return null;
+  for(let i=s.events.length-1;i>=0;i--){
+    const e=s.events[i],age=s.tick-e.tick;
+    if(e.epoch!==s.epoch||age>13)return null;
+    if(e.kind!=='glide-start'&&e.kind!=='glide-end')continue;
+    if(e.kind!=='glide-start'||e.sourceId!=='wind-cliff-held-launch'||age<0)return null;
+    const spread=smoothBand(age,0,12);
+    const lift=smoothBand(age+2,0,15);
+    return {fold:1-spread,offsetY:(groundHeight('wind-lantern',e)-e.y)*(1-lift)};
+  }
+  return null;
 }

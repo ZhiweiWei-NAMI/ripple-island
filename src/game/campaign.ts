@@ -171,6 +171,7 @@ export class CampaignGame extends MossGame {
   private confirmedSwing = -1;
   private airTap = false;
   private launchIntent = false;
+  private unearnedCliffRoll = false;
   private departedFromDeck = false;
   private seaVX = 0;
   private helmWasDriven = false;
@@ -293,7 +294,7 @@ export class CampaignGame extends MossGame {
     this.rollerCrash = null;
     this.bellTouched = false;
     this.attackHeld = this.dashHeld = 0;
-    this.airTap = this.launchIntent = false;
+    this.airTap = this.launchIntent = this.unearnedCliffRoll = false;
     this.lastWave = -1;
     this.lastRing = "";
     this.specificSwing = this.confirmedSwing = -1;
@@ -406,7 +407,7 @@ export class CampaignGame extends MossGame {
     }
     return a;
   }
-  private launchGlide() {
+  private launchGlide(fromHold = false) {
     const s = this.state,
       j = this.journey,
       h = s.hero;
@@ -418,6 +419,7 @@ export class CampaignGame extends MossGame {
     )
       return false;
     this.departedFromDeck = j.region === "sea" && j.travel === "boat";
+    const windCliffHold = fromHold && j.region === "land" && j.island === "wind-lantern";
     if (j.region === "land") {
       const u = siteOf(j.island, "updraft");
       if (!u || len(h, u) > u.reach + 0.28) return false;
@@ -436,9 +438,17 @@ export class CampaignGame extends MossGame {
     h.y = OCEAN_Y + j.glideAltitude;
     h.stamina -= 4;
     this.reefStop = null;
+    if(windCliffHold){
+      // Start along the actual wind lane rather than the direction used to walk onto the pad.
+      // Normal steering resumes on the next airborne step.
+      const first=GLIDE_RINGS[0];
+      h.yaw=Math.atan2(first.x-h.x,first.z-h.z);
+      h.grounded=false;
+    }
     this.seaVX = Math.sin(h.yaw) * 3.0;
     this.seaVZ = Math.cos(h.yaw) * 3.0;
-    this.emit("glide-start", "hero", null, h, h.y, dir(h.yaw));
+    const sail=this.emit("glide-start", "hero", null, h, h.y, dir(h.yaw));
+    if(windCliffHold)sail.sourceId="wind-cliff-held-launch";
     this.say("五色伞张开了。穿过气流环回力，按闪身键收伞。");
     this.saveRevision++;
     return true;
@@ -2390,7 +2400,8 @@ export class CampaignGame extends MossGame {
       f.edges.delete("guard");
       f.heldGuard = false;
     }
-    if (j.region === "land" && j.skills.includes("glide")) {
+    const unearnedWindPad=j.region==="land"&&j.island==="wind-lantern"&&j.keys.length<5;
+    if (j.region === "land" && (j.skills.includes("glide")||unearnedWindPad)) {
       // On the marked launch only, distinguish one real press: tap-to-roll vs
       // 200-ms hold-to-open. An upfront roll used to fling the character off the pad.
       const pad = siteOf(j.island, "updraft");
@@ -2400,7 +2411,7 @@ export class CampaignGame extends MossGame {
         fr.heldDodge &&
         pad &&
         len(h, pad) <= pad.reach + 0.12 &&
-        h.stamina >= MIN_STAMINA.glide &&
+        (unearnedWindPad?Math.hypot(f.x,f.z)<=.07&&h.stamina>=MIN_STAMINA.dodge:h.stamina>=MIN_STAMINA.glide) &&
         ["idle", "walk", "rest"].includes(h.phase)
       ) {
         this.launchIntent = true;
@@ -2419,15 +2430,19 @@ export class CampaignGame extends MossGame {
           if (++this.dashHeld >= 12) {
             this.launchIntent = false;
             this.dashHeld = 0;
-            if (this.launchGlide()) {
+            if (this.launchGlide(true)) {
               this.airTap = true;
               return;
             }
+            // Unqualified stationary hold: do the real roll without pushing off the ledge.
+            // A quick release above, or an ordinary directed dodge, keeps its full stride.
+            if(unearnedWindPad)this.unearnedCliffRoll=true;
             f.edges.add("dodge");
           }
         }
       }
     }
+    if(this.unearnedCliffRoll)f.rollInPlace=true;
     if(!fr.heldAttack)this.heavyNeedsRelease=false;
     if(h.phase==="charge"&&f.edges.has("dodge")&&dodgePhaseReady(h)&&
       this.staminaAfterRegen(h,this.regen-1)>=MIN_STAMINA.dodge) {
@@ -2504,6 +2519,7 @@ export class CampaignGame extends MossGame {
     }
     super.step(f);
     this.tickMapleFuse();
+    if(this.unearnedCliffRoll&&(h as Pawn).phase!=="dodge")this.unearnedCliffRoll=false;
     if (ep !== s.epoch) return;
     // Stamina may legitimately cross the floor on the base step's regeneration
     // tick while J is still held; only an actual roll cancels this late case.
