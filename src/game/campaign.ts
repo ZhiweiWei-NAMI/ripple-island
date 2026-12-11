@@ -1,4 +1,5 @@
 import {purpleStoneCap,purpleStoneY,purpleLookoutRail} from "../islands/world-data/purple-stone-lookout.ts";
+import { isResourceGathered } from "../islands/morning-moss/moss-dew-nodes.ts";
 import {MOON_SLUICE_HIGH_NOTE,rejectMoonSluice} from './moon-sluice-reject.ts';
 import {MOON_SLUICE_SOURCE,MOON_SLUICE_TARGET} from './moon-sluice.ts';
 import {MOON_TERRACE,archPoint,terraceCap,terraceSupport} from '../islands/moon-shell/terrace.ts';
@@ -846,7 +847,7 @@ export class CampaignGame extends MossGame {
         (p) =>
           !(p.kind === "puzzle" && j.island === "wind-lantern" &&
             (j.keys.length !== 5 || j.flags.includes("puzzle:wind-lantern"))) &&
-          !(p.kind === "resource" && (j.gathered.includes(j.island) ||
+          !(p.kind === "resource" && (isResourceGathered(j, j.island, p.id) ||
             j.equipment.charm === 0 && !forageWalkway(j.island,h,p,j.flags))) &&
           !(p.kind === "rest" && j.island === "red-maple" && !canEnterMapleSpringRest(this.state)) &&
           !(p.kind === "chest" && j.flags.includes("chest:" + j.island)),
@@ -856,12 +857,15 @@ export class CampaignGame extends MossGame {
     // Only fall back to the longer gather reach: never steal another site's
     // ordinary E/touch action or an active reader's page button.
     if (j.equipment.charm !== 0 || !outer(j.island) || j.gathered.includes(j.island) ||
-        !h.grounded || j.transition || j.travel !== "foot") return null;
-    const r = siteOf(j.island, "resource");
-    if (!r) return null;
-    const d = len(h,r);
-    return d > r.reach && d <= r.reach+CLOVER_FORAGE_BONUS &&
-      forageWalkway(j.island,h,r,j.flags) && !keeperSpeech(this.state) ? r : null;
+        !h.grounded || j.transition || j.travel !== "foot" || keeperSpeech(this.state)) return null;
+    const extra = ARCHIPELAGO[j.island].sites
+      .filter((r) => r.kind === "resource" && !isResourceGathered(j, j.island, r.id))
+      .filter((r) => {
+        const d = len(h, r);
+        return d > r.reach && d <= r.reach + CLOVER_FORAGE_BONUS && forageWalkway(j.island, h, r, j.flags);
+      });
+    extra.sort((a, b) => len(a, h) / a.reach - len(b, h) / b.reach);
+    return extra[0] ?? null;
   }
   syncCtx() {
     const s = this.state;
@@ -873,8 +877,8 @@ export class CampaignGame extends MossGame {
       h = s.hero;
     const previous = s.context;
     s.context = null;
-    const put = (id: string, label: string, detail: string, p: V2) =>
-      (s.context = { id, label, detail, x: p.x, z: p.z });
+    const put = (id: string, label: string, detail: string, p: V2, y?: number) =>
+      (s.context = { id, label, detail, x: p.x, z: p.z, ...(y !== undefined ? { y } : {}) });
     if (j.region === "arena") {
       if (near(h, WORLD.arena.exit, 1.05))
         put(
@@ -991,7 +995,15 @@ export class CampaignGame extends MossGame {
         label = tag === "wind-lantern" ? p.label : tag === "purple-bell" ? "敲" + p.label : "查看" + p.label;
         break;
     }
-    put(p.id, label, detail, p);
+    put(
+      p.id,
+      label,
+      detail,
+      p,
+      tag === "morning-moss" && p.kind === "resource"
+        ? groundHeight(tag, p) + 0.36
+        : undefined,
+    );
   }
   interact() {
     trackWorldInteraction(this.state,()=>this.commitWorldInteraction());
@@ -1035,7 +1047,23 @@ export class CampaignGame extends MossGame {
       }
       closeKeeperSpeech(s);
     }
-    if (!c) return;
+    if (!c) {
+      if (
+        j.region === "land" &&
+        j.island === "morning-moss" &&
+        j.travel === "foot" &&
+        !j.transition
+      ) {
+        const depleted = ARCHIPELAGO[j.island].sites.find(
+          (p) =>
+            p.kind === "resource" &&
+            len(p, s.hero) <= p.reach &&
+            isResourceGathered(j, j.island, p.id),
+        );
+        if (depleted) this.say("这株晨苔露珠已采尽，只留空苔叶底座。");
+      }
+      return;
+    }
     if (j.region === "sea") {
       if (c.id === "land-glide") {
         this.finishGlide();
@@ -1155,10 +1183,14 @@ export class CampaignGame extends MossGame {
         break;
       case "resource":
         if (outer(id)) {
-          const txt = gather(j, id);
+          const txt = gather(j, id, p.id);
           if (txt) {
             this.emit("pickup", "world", "hero", p, groundHeight(id, p) + 0.45);
-            this.say(txt + "。这个节点采空后不会再长。");
+            this.say(
+              id === "morning-moss"
+                ? txt + "。空苔叶底座留在原地，不会再长。"
+                : txt + "。这个节点采空后不会再长。",
+            );
           }
         }
         break;
