@@ -22,6 +22,8 @@ export interface HUD extends DiarySaveView {
   loading: boolean;
   error: string;
   feedback: string;
+  campFade: number;
+  campLabel: string;
 }
 export const hud = createStore<HUD>(() => ({
   panel: "title",
@@ -45,6 +47,8 @@ export const hud = createStore<HUD>(() => ({
   loading: true,
   error: "",
   feedback: "",
+  campFade: 0,
+  campLabel: "",
 }));
 export function sampleHUD(g: MossGame, input: HUD["input"]) {
   const s = g.state,
@@ -101,6 +105,8 @@ export function sampleHUD(g: MossGame, input: HUD["input"]) {
     muted: g.muted,
     claimed: s.claimed,
     input,
+    campFade: s.campReturn ? Math.max(0, Math.min(1, s.campReturn.opacity)) : 0,
+    campLabel: s.campReturn?.target.label ?? "",
   };
   const old = hud.getState();
   if ((Object.keys(v) as (keyof typeof v)[]).some((k) => old[k] !== v[k]))

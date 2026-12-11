@@ -1,0 +1,19 @@
+/* Smooth camp-return fade veil on hero KO; pointer-events: none and unmounted when opacity reaches 0. */
+.pf-camp-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 50% 48%, rgba(35, 29, 24, 0.92), rgba(20, 17, 14, 0.98));
+}
+.pf-camp-veil-note {
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: rgba(247, 239, 224, 0.12);
+  border: 1px solid rgba(247, 239, 224, 0.24);
+  color: #f6efe2;
+  font: 600 14px/1.4 var(--font-ui, system-ui, sans-serif);
+  letter-spacing: 0.04em;
+}

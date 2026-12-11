@@ -239,6 +239,8 @@ export interface GameState {
   windRest?: {epoch:number;actionId:number;seatedTick?:number};
   /** Red Maple warm-spring paper-lantern brazier rest transaction; transient runtime state. */
   mapleRest?: {epoch:number;actionId:number;startedTick:number;seatedTick?:number};
+  /** Transient fade-out/fade-in state during death-to-camp recovery; never serialized into Diary. */
+  campReturn?: import("./camp-respawn.ts").CampReturnTransition;
   /** Held fast helm or exhausted hold. No save field; easing to ordinary trim releases it. */
   skiffTrim?: "pull" | "spent";
   /** Voluntary approach to the original hull. Transient; mid-approach diaries use the anchored hull. */

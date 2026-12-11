@@ -12,6 +12,7 @@ import { createDiarySaveQueue, openedDiaryView } from "./game/diary-save-queue";
 import { runFixedClock } from "./game/scheduler";
 import "./base.css";
 import { PaperPresentation } from "./presentation/PaperPresentation";
+import { CampVeil } from "./presentation/CampVeil";
 import "./presentation/rounded-typography.css";
 import { CampaignGame } from "./game/campaign";
 import { cancelKeeperReading } from "./game/npc-dialogue";
@@ -186,16 +187,19 @@ function App() {
     };
   }, []);
   return (
-    <PaperPresentation
-      machine={m}
-      view={
-        m ? (
-          <ViewBoundary>
-            <GameView machine={m} quality={quality} />
-          </ViewBoundary>
-        ) : null
-      }
-    />
+    <>
+      <PaperPresentation
+        machine={m}
+        view={
+          m ? (
+            <ViewBoundary>
+              <GameView machine={m} quality={quality} />
+            </ViewBoundary>
+          ) : null
+        }
+      />
+      <CampVeil />
+    </>
   );
 }
 createRoot(document.getElementById("root")!).render(<App />);
