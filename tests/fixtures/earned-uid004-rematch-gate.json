@@ -1,0 +1,142 @@
+{
+  "version": 2,
+  "island": "archipelago",
+  "journey": {
+    "island": "moon-shell",
+    "region": "land",
+    "travel": "foot",
+    "room": "外礁干地可选交手点",
+    "keys": [
+      "morning-moss",
+      "moon-shell",
+      "purple-bell"
+    ],
+    "clears": [
+      "morning-moss",
+      "moon-shell",
+      "purple-bell"
+    ],
+    "skills": [
+      "wind",
+      "tide",
+      "break"
+    ],
+    "windBeat": 2,
+    "flags": [
+      "trade:0",
+      "field:morning-moss",
+      "patch:morning-moss",
+      "puzzle:morning-moss",
+      "chest:morning-moss",
+      "trade:1",
+      "field:moon-shell",
+      "patch:moon-shell",
+      "puzzle:moon-shell",
+      "chest:moon-shell",
+      "trade:2",
+      "field:purple-bell",
+      "patch:purple-bell",
+      "purple-wall-open",
+      "puzzle:purple-bell",
+      "chest:purple-bell"
+    ],
+    "gathered": [
+      "morning-moss",
+      "moon-shell",
+      "purple-bell"
+    ],
+    "visited": [
+      "morning-moss",
+      "moon-shell",
+      "purple-bell"
+    ],
+    "keeperTalk": {
+      "fromStart": true,
+      "spokenTo": [
+        "morning-moss",
+        "moon-shell",
+        "purple-bell"
+      ]
+    },
+    "tradeStep": 3,
+    "gliding": false,
+    "ending": "unlit",
+    "postcard": null,
+    "crystals": 69,
+    "materials": {
+      "morning-moss": 8,
+      "moon-shell": 8,
+      "purple-bell": 8,
+      "red-maple": 0,
+      "wind-lantern": 0
+    },
+    "equipment": {
+      "weapon": 3,
+      "armor": 3,
+      "charm": 0,
+      "hat": -1
+    },
+    "owned": {
+      "weapon": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "armor": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "charm": [
+        0
+      ],
+      "hat": []
+    },
+    "awakened": false,
+    "teaMax": 2,
+    "tone": "wind",
+    "assist": false,
+    "blessing": 0,
+    "ember": 0,
+    "puzzles": {
+      "morning-moss": 1,
+      "moon-shell": 1,
+      "purple-bell": 3
+    },
+    "attempts": {
+      "morning-moss": 1,
+      "moon-shell": 1,
+      "purple-bell": 1
+    },
+    "boat": {
+      "x": -30.776711624759173,
+      "z": -44.54564175046947,
+      "yaw": 0.03874577328630313,
+      "speed": 0
+    },
+    "glideAltitude": 0,
+    "wind": {
+      "x": 0.287751700390316,
+      "z": -0.060368651241939686
+    },
+    "projectiles": [],
+    "volume": 0.75,
+    "encounter": null
+  },
+  "keeperLogVersion": 1,
+  "hero": {
+    "x": -5.674298591495116,
+    "z": -45.34872081089122,
+    "hp": 89,
+    "stamina": 100
+  },
+  "tea": 1,
+  "claimed": true,
+  "defeated": true,
+  "attempts": 1,
+  "quality": "low",
+  "muted": false,
+  "lookout": true
+}
