@@ -1,0 +1,152 @@
+{
+  "schema": "ripple.webgl-environment-asset.v1",
+  "id": "rock-cover",
+  "assetId": "A069",
+  "code": "E05",
+  "displayName": "岩块／掩体",
+  "category": "environment",
+  "coordinateSystem": {
+    "up": "+Y",
+    "forward": "+Z",
+    "right": "+X",
+    "groundY": 0,
+    "unit": "meter"
+  },
+  "defaultTheme": "morning-moss",
+  "defaultVariant": "arena-cover-cluster",
+  "defaultState": "dry-intact",
+  "palette": {
+    "cutEdgePaperWhite": "#FAF6EE",
+    "cutEdgePaperCore": "#EFE7D8",
+    "themes": {
+      "morning-moss": {
+        "crownLight": "#B6A8B2",
+        "facetPrimary": "#978794",
+        "facetSecondary": "#837381",
+        "facetShadow": "#675866",
+        "wetTideBand": "#485B63",
+        "foliageLight": "#80B878",
+        "foliageDeep": "#548754"
+      },
+      "moon-shell": {
+        "crownLight": "#C8C0C7",
+        "facetPrimary": "#A9A0AA",
+        "facetSecondary": "#938A96",
+        "facetShadow": "#766E7A",
+        "wetTideBand": "#457685",
+        "foliageLight": "#68BECF",
+        "foliageDeep": "#388596"
+      },
+      "purple-bell": {
+        "crownLight": "#A692B6",
+        "facetPrimary": "#887499",
+        "facetSecondary": "#736084",
+        "facetShadow": "#5A496B",
+        "wetTideBand": "#3C4761",
+        "foliageLight": "#DFBE78",
+        "foliageDeep": "#A68346"
+      },
+      "red-maple": {
+        "crownLight": "#C29A93",
+        "facetPrimary": "#A47B75",
+        "facetSecondary": "#8E6661",
+        "facetShadow": "#704E4B",
+        "wetTideBand": "#4D4750",
+        "foliageLight": "#E0674E",
+        "foliageDeep": "#A83E2E"
+      },
+      "wind-lantern": {
+        "crownLight": "#EFE3C9",
+        "facetPrimary": "#DECDAE",
+        "facetSecondary": "#CBB896",
+        "facetShadow": "#AC9978",
+        "wetTideBand": "#587882",
+        "foliageLight": "#94BF74",
+        "foliageDeep": "#638E4F"
+      },
+      "lighthouse-center": {
+        "crownLight": "#E4D6BC",
+        "facetPrimary": "#CCC0A6",
+        "facetSecondary": "#B5A88F",
+        "facetShadow": "#8F846F",
+        "wetTideBand": "#3E6E7C",
+        "foliageLight": "#7AB278",
+        "foliageDeep": "#4B7D52"
+      }
+    }
+  },
+  "dimensions": {
+    "arenaCoverHeightM": 1.05,
+    "arenaCoverRadiusM": 0.86,
+    "angularBoulderHeightM": 0.76,
+    "angularBoulderRadiusM": 0.65,
+    "crackedPillarHeightM": 1.34,
+    "crackedPillarRadiusM": 0.68,
+    "cutEdgeThicknessM": 0.022
+  },
+  "variants": {
+    "arena-cover-cluster": {
+      "label": "不等角大平面切削主掩体岩＋分离副石块组（moss-capped 态含贴冠折纸苔帽）",
+      "boundingBoxM": [1.611, 1.05, 1.228],
+      "targetTrianglesRange": [110, 280],
+      "measuredTrianglesByState": {
+        "dry-intact": 154,
+        "moss-capped": 206,
+        "wet-shore": 154
+      }
+    },
+    "angular-boulder": {
+      "label": "七棱不等角大平面切削外凸折脊礁岩小件＋伴生礁石块",
+      "boundingBoxM": [1.195, 0.76, 1.07],
+      "targetTrianglesRange": [110, 280],
+      "measuredTrianglesByState": {
+        "dry-intact": 114,
+        "moss-capped": 166,
+        "wet-shore": 114
+      }
+    },
+    "cracked-pillar-rock": {
+      "label": "单块水密内凹三维 V 字折痕裂谷高耸掩体立岩＋碎石块",
+      "boundingBoxM": [1.282, 1.349, 1.15],
+      "targetTrianglesRange": [110, 280],
+      "measuredTrianglesByState": {
+        "dry-intact": 176,
+        "moss-capped": 228,
+        "wet-shore": 176
+      }
+    }
+  },
+  "states": {
+    "dry-intact": {
+      "surfaceRoughness": 0.84,
+      "cutEdgeRoughness": 0.74,
+      "wetDarkenFactor": 1.0,
+      "paperAmbientFloor": 0.3
+    },
+    "moss-capped": {
+      "surfaceRoughness": 0.86,
+      "cutEdgeRoughness": 0.74,
+      "wetDarkenFactor": 1.0,
+      "paperAmbientFloor": 0.3
+    },
+    "wet-shore": {
+      "surfaceRoughness": 0.52,
+      "cutEdgeRoughness": 0.56,
+      "wetDarkenFactor": 0.91,
+      "paperAmbientFloor": 0.3
+    }
+  },
+  "anchors": {
+    "baseCenter": [0, 0, 0],
+    "rockApex": [-0.02, 1.05, -0.03],
+    "coverSafeBehind": [0, 0, -1.0],
+    "flankLeft": [-0.96, 0, 0.08],
+    "flankRight": [0.96, 0, 0.08]
+  },
+  "navCollisionProxy": {
+    "walkable": false,
+    "coverHeightM": 1.05,
+    "footprintRadiusM": 0.86,
+    "obstacleCount": 2
+  }
+}

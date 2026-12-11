@@ -1,0 +1,151 @@
+{
+  "schema": "ripple.webgl-environment-asset.v1",
+  "id": "stone-steps",
+  "assetId": "A070",
+  "code": "E06",
+  "displayName": "石阶",
+  "category": "environment",
+  "coordinateSystem": {
+    "up": "+Y",
+    "forward": "+Z",
+    "right": "+X",
+    "groundY": 0,
+    "unit": "meter"
+  },
+  "defaultTheme": "morning-moss",
+  "defaultVariant": "straight-flight-6",
+  "defaultState": "standard",
+  "palette": {
+    "cutEdgePaperWhite": "#FAF6EE",
+    "cutEdgePaperCore": "#EFE7D8",
+    "themes": {
+      "morning-moss": {
+        "treadPrimary": "#D4C3A6",
+        "treadSecondary": "#C6B394",
+        "riserStone": "#988872",
+        "mortarGroove": "#6E6150",
+        "curbStone": "#8A7B68",
+        "foliageLight": "#7AB575"
+      },
+      "moon-shell": {
+        "treadPrimary": "#EDC87E",
+        "treadSecondary": "#DFB86B",
+        "riserStone": "#B58B48",
+        "mortarGroove": "#856332",
+        "curbStone": "#A67E42",
+        "foliageLight": "#62BACB"
+      },
+      "purple-bell": {
+        "treadPrimary": "#947FA6",
+        "treadSecondary": "#836E95",
+        "riserStone": "#635073",
+        "mortarGroove": "#463754",
+        "curbStone": "#584668",
+        "foliageLight": "#DFBE78"
+      },
+      "red-maple": {
+        "treadPrimary": "#D68268",
+        "treadSecondary": "#C56F56",
+        "riserStone": "#944839",
+        "mortarGroove": "#6B3127",
+        "curbStone": "#853F32",
+        "foliageLight": "#9AC968"
+      },
+      "wind-lantern": {
+        "treadPrimary": "#EDE0C4",
+        "treadSecondary": "#DFCFAF",
+        "riserStone": "#B5A17E",
+        "mortarGroove": "#857459",
+        "curbStone": "#A39070",
+        "foliageLight": "#8EB870"
+      },
+      "lighthouse-center": {
+        "treadPrimary": "#E4D2AE",
+        "treadSecondary": "#D5C19B",
+        "riserStone": "#548A97",
+        "mortarGroove": "#38636E",
+        "curbStone": "#487986",
+        "foliageLight": "#76AE74"
+      }
+    }
+  },
+  "dimensions": {
+    "stepRiseM": 0.18,
+    "straightStepRunM": 0.34,
+    "straightTotalWidthM": 1.836,
+    "straightClearWidthM": 1.44,
+    "straightTotalHeightM": 1.08,
+    "widePlazaTotalWidthM": 2.636,
+    "widePlazaClearWidthM": 2.16,
+    "widePlazaStepRunM": 0.38,
+    "widePlazaTotalHeightM": 0.72,
+    "cornerLandingElevationM": 0.54,
+    "cornerTotalHeightM": 1.08,
+    "retractedHeightScale": 0.22
+  },
+  "variants": {
+    "straight-flight-6": {
+      "label": "6 级标准分块条石踏步＋暖纸白唇边＋阶梯护边石栏基＋外扩前移入口方墩",
+      "boundingBoxM": [1.836, 1.148, 2.18],
+      "targetTrianglesRange": [340, 680],
+      "measuredTrianglesByState": {
+        "standard": 544,
+        "moss-crevice": 586,
+        "shortcut-retracted": 544
+      }
+    },
+    "wide-plaza-steps-4": {
+      "label": "4 级宽幅三拼条石广场石阶＋外扩前移入口方墩",
+      "boundingBoxM": [2.636, 0.788, 1.68],
+      "targetTrianglesRange": [340, 680],
+      "measuredTrianglesByState": {
+        "standard": 440,
+        "moss-crevice": 482,
+        "shortcut-retracted": 440
+      }
+    },
+    "corner-landing-steps": {
+      "label": "3 级＋方形转角石台＋3 级 L 形水密折返石阶",
+      "boundingBoxM": [2.46, 1.148, 2.475],
+      "targetTrianglesRange": [340, 680],
+      "measuredTrianglesByState": {
+        "standard": 584,
+        "moss-crevice": 626,
+        "shortcut-retracted": 584
+      }
+    }
+  },
+  "states": {
+    "standard": {
+      "climbable": true,
+      "heightScale": 1.0,
+      "surfaceRoughness": 0.83,
+      "paperAmbientFloor": 0.3
+    },
+    "moss-crevice": {
+      "climbable": true,
+      "heightScale": 1.0,
+      "surfaceRoughness": 0.86,
+      "paperAmbientFloor": 0.3
+    },
+    "shortcut-retracted": {
+      "climbable": false,
+      "heightScale": 0.22,
+      "surfaceRoughness": 0.83,
+      "paperAmbientFloor": 0.3
+    }
+  },
+  "anchors": {
+    "bottomEntry": [0, 0, 1.02],
+    "topExit": [0, 1.08, -1.02],
+    "midLanding": [0, 0.54, 0],
+    "curbLeft": [-0.81, 0.6, 0],
+    "curbRight": [0.81, 0.6, 0]
+  },
+  "navCollisionProxy": {
+    "climbable": true,
+    "rampCount": 1,
+    "stepSlabCount": 6,
+    "curbObstacleCount": 2
+  }
+}
