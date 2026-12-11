@@ -2,7 +2,7 @@ import {Box3,Matrix4,Triangle,Vector3} from 'three';
 import {groundHeight,type WorldSite} from '../islands/world.ts';
 import {foldTouch,foldWallRoot,PURPLE_FOLD_WALL as wall} from '../islands/world-data/purple-fold-wall.ts';
 import {workingSteelFaces,workingSteelMatrix} from './chime-sweep.ts';
-import {ordinarySteel} from './ordinary-geometry.ts';
+import {ordinarySteel,type SteelCover} from './ordinary-geometry.ts';
 import type {Pawn} from './contract.ts';
 
 export const FOLD_WALL_ID='purple-fold-wall';
@@ -42,4 +42,22 @@ export function foldBladeTouch(site:WorldSite,h:Pawn,age:number,fork:boolean){
    }
   }
  }
+}
+
+/** Represent the unopened purple-bell false wall as a solid oriented melee cover; returns null once opened. */
+export function falseWallSteelCover(site:WorldSite,opened:boolean):SteelCover|null{
+ if(opened)return null;
+ const root=foldWallRoot(site);
+ return {
+  id:FOLD_WALL_ID,
+  x:root.x,
+  z:root.z,
+  r:Math.hypot(wall.width/2,wall.depth/2),
+  h:wall.height,
+  baseY:groundHeight('purple-bell',site),
+  halfWidth:wall.width/2,
+  halfDepth:wall.depth/2,
+  yaw:wall.yaw,
+  solid:true,
+ };
 }
