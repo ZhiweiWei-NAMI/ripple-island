@@ -1,0 +1,75 @@
+{
+  "schema": "ripple.asset-manifest.v1",
+  "id": "sea-and-wake",
+  "assetId": "A068",
+  "code": "E04",
+  "displayName": "海面及航迹",
+  "island": "shared",
+  "category": "environment",
+  "owner": "gemini-collaborator",
+  "license": "Apache-2.0 (100% original procedural TypeScript/Three.js geometry; zero external textures, meshes, or reference pixels embedded)",
+  "sourceUrl": "https://github.com/ZhiweiWei-NAMI/ripple-island/tree/main/src/content/shared/environment/sea-and-wake",
+  "designReferences": [
+    "docs/asset-assignments-65-zh.md#A068",
+    "docs/visual-production-spec-v2.1-zh.md",
+    "docs/webgl-asset-production-zh.md",
+    "assets/concept/01-connected-islands.png (visual proportion & palette study only; not embedded)",
+    "assets/concept/05-six-location-studies.png (visual proportion & palette study only; not embedded)"
+  ],
+  "verificationStatus": "local-webgl2-rework-verified-2026-12-09",
+  "triangles": 662,
+  "trianglesByVariant": {
+    "sailing-wake-patch": 662,
+    "open-sea-swell": 600,
+    "updraft-sea-rings": 674
+  },
+  "trianglesByVariantAndState": {
+    "sailing-wake-patch": {
+      "calm-swell": 662,
+      "cruising-wake": 662,
+      "turning-wake": 662
+    },
+    "open-sea-swell": {
+      "calm-swell": 600,
+      "cruising-wake": 600,
+      "turning-wake": 600
+    },
+    "updraft-sea-rings": {
+      "calm-swell": 674,
+      "cruising-wake": 674,
+      "turning-wake": 674
+    }
+  },
+  "bones": 0,
+  "materials": 2,
+  "runtimeBytes": 20099,
+  "variants": [
+    "sailing-wake-patch",
+    "open-sea-swell",
+    "updraft-sea-rings"
+  ],
+  "themes": [
+    "morning-moss",
+    "moon-shell",
+    "purple-bell",
+    "red-maple",
+    "wind-lantern",
+    "lighthouse-center"
+  ],
+  "states": [
+    "calm-swell",
+    "cruising-wake",
+    "turning-wake"
+  ],
+  "anchors": [
+    "bowWakeApex",
+    "portWakeTail",
+    "starboardWakeTail",
+    "wakeCenter",
+    "seaTileOrigin"
+  ],
+  "boundaryNotes": {
+    "geometryAndMaterials": "100% procedural Three.js BufferGeometry in metres (XZ horizontal plane, +Y up, base flush at y = 0, 4m x 4m footprint). Single merged THREE.Mesh with 2 material groups (vertex-colored flat-shaded #2E7D8F -> #3C93A5 -> #58B4C4 -> #7ECFD9 layered sea wave cardstock terraces + #FAF6EE warm paper-white V-shaped dual wake wings, origami bow wave curls, concentric updraft ripple rings, grounded spiral wind fins, and elliptical foam flakes; capless 4m x 4m periodic seamless open-sea-swell geometry with 0 internal seam walls), strictly THREE.FrontSide with onBeforeCompile paperAmbientFloor (0.35 surface / 0.45 #FAF6EE wake & cut-edge), explicit outward normal verification (0 degenerate faces, 0 flipped normals, 0 coplanar overlaps) and unique customProgramCacheKey values (2 Draw Calls; 2 Draw Calls total for tiled oceans via createSeaAndWakeBatch InstancedMesh).",
+    "worldTransformSafety": "setState('calm-swell' | 'cruising-wake' | 'turning-wake') and update(dtSec) apply a coherent 4m-periodic vertical wave field across upper vertices (keeping minY = 0 and all wake/foam layers flush with their supporting sea terraces) without mutating root.position."
+  }
+}
