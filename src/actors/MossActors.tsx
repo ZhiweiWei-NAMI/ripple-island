@@ -4,6 +4,7 @@ import {bellPerformance} from "../game/bell-parcel.ts";
 import {paintHatMirror} from './hat-mirror';
 import {FoeHitWhite} from './FoeHitWhite';
 import {skiffCatch} from '../scene/skiffCatch';
+import {REFLECTION_FRAME_PRIORITY} from '../scene/liveWash';
 import {MapleFootLeaves} from '../fx/MapleFootLeaves';
 import {SprintDust} from "../fx/SprintDust";
 import { publishSpeakerScreen } from "../presentation/npc-sight";
@@ -64,7 +65,7 @@ export function MossActors({runtime}:SceneProps){
    o.actor.update(s,p);o.actor.setHitWhite?.(kit.foeWhite.weight(p.id??(p===b?'primary':id),s.tick));const soft=look.startsWith('maple-')?.85:['moss-king','crab-king','great-bell','sea-lantern'].includes(look)?1.42:.68;const floor=s.journey?.region==='land'?groundHeight(s.journey.island,p):0,gap=Math.max(0,p.y-floor);o.shade.position.set(p.x,floor+.014,p.z);o.shade.scale.set(soft+gap*.11,1,soft*.59+gap*.09);o.shade.material.uniforms.uOpacity.value=.24/(1+gap*.7);
   }
   for(const [id,o] of kit.slots){if(!used.has(id)){kit.root.remove(o.actor.world,o.shade);o.actor.dispose();freeShade(o.shade);kit.slots.delete(id)}}
- },-20);
+ },REFLECTION_FRAME_PRIORITY.actors);
  return <primitive object={kit.root}/>;
 }
 export default MossActors;

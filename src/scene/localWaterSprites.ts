@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {LOW_STAMP_RLE} from './lowStampAtlas';
+import {LOW_STAMP_RLE} from './lowStampAtlas.ts';
 const BASE=48,COLS=4,ROWS=2,W=BASE*COLS,H=BASE*ROWS,CAP=2304,QUAD=[0,1,2,0,2,3];
 let stock:T.DataTexture|undefined;
 function atlas(){if(stock)return stock;const raw=atob(LOW_STAMP_RLE),data=new Uint8Array(W*H*4);let n=0;for(let j=0;j<raw.length;){const tag=raw.charCodeAt(j++),count=tag&127;if(tag&128)n+=count*4;else for(let i=0;i<count*4;i++)data[n++]=raw.charCodeAt(j++);}if(n!==data.length)throw Error('Invalid local reflection atlas');stock=new T.DataTexture(data,W,H);stock.magFilter=T.LinearFilter;stock.minFilter=T.LinearFilter;stock.generateMipmaps=false;stock.needsUpdate=true;return stock;}
@@ -30,7 +30,7 @@ export function createLocalWaterSprites(expedition=false){
  function vertexUV(u:number,v:number,y:number){const px=(u-.5)*ww,py=(v-.5)*hh;emit(cx+px*xx+py*tx,cz+px*xz+py*tz,y+.0022,u,v);}
  function overWet(wet:T.ShaderMaterial,geometries:readonly T.BufferGeometry[]){const u=wet.uniforms;for(let i=0;i<u.washCount.value;i++){const lo=u.washLow.value[i],hi=u.washHigh.value[i],ink=u.washInk.value[i],view=u.washView.value;
   for(const geo of geometries){const d=getTris(geo);if(!d.length)continue;const b=geo.boundingBox!;set(lo,hi,ink,view,b.max.y);const ex=(Math.abs(xx)*ww+Math.abs(tx)*hh)*.5,ez=(Math.abs(xz)*ww+Math.abs(tz)*hh)*.5;if(cx+ex<b.min.x||cx-ex>b.max.x||cz+ez<b.min.z||cz-ez>b.max.z)continue;
-   for(let j=0;j<d.length;j+=9){const y=d[j+1];if(y!==b.max.y)set(lo,hi,ink,view,y);xyUV(ca,0,d[j],d[j+2]);xyUV(ca,2,d[j+3],d[j+5]);xyUV(ca,4,d[j+6],d[j+8]);let k=3;k=poly(ca,cb,k,0,0,1);if(k<3)continue;k=poly(cb,ca,k,0,1,-1);if(k<3)continue;k=poly(ca,cb,k,1,0,1);if(k<3)continue;k=poly(cb,ca,k,1,1,-1);if(k<3)continue;for(let z=1;z<k-1;z++){vertexUV(ca[0],ca[1],y);vertexUV(ca[z*2],ca[z*2+1],y);vertexUV(ca[(z+1)*2],ca[(z+1)*2+1],y);}}
+   let curY=b.max.y;for(let j=0;j<d.length;j+=9){const y=d[j+1];if(y!==curY){curY=y;set(lo,hi,ink,view,y);}xyUV(ca,0,d[j],d[j+2]);xyUV(ca,2,d[j+3],d[j+5]);xyUV(ca,4,d[j+6],d[j+8]);let k=3;k=poly(ca,cb,k,0,0,1);if(k<3)continue;k=poly(cb,ca,k,0,1,-1);if(k<3)continue;k=poly(ca,cb,k,1,0,1);if(k<3)continue;k=poly(cb,ca,k,1,1,-1);if(k<3)continue;for(let z=1;z<k-1;z++){vertexUV(ca[0],ca[1],y);vertexUV(ca[z*2],ca[z*2+1],y);vertexUV(ca[(z+1)*2],ca[(z+1)*2+1],y);}}
   }}}
  const wave=(x:number,z:number,t:number)=>.021*Math.sin(x*.94+z*.37+t*.77)+.013*Math.sin(-x*.47+z*1.04-t*.62);
  function seaY(m:T.Mesh,px:number,pz:number,t:number){const pars=(m.geometry as T.PlaneGeometry).parameters;if(!pars)return m.position.y;const dx=pars.width/pars.widthSegments,dz=pars.height/pars.heightSegments,gx=(px-m.position.x+pars.width/2)/dx,gz=(pz-m.position.z+pars.height/2)/dz,j=Math.floor(gx),k=Math.floor(gz),a=gx-j,b=gz-k,x0=m.position.x-pars.width/2+j*dx,z0=m.position.z-pars.height/2+k*dz;

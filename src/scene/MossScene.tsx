@@ -1,6 +1,6 @@
 import {openDay,amethystCourt} from './daylight-palette';
 import {createLocalWaterSprites} from './localWaterSprites';
-import {createLiveWash,inWetMesh} from './liveWash';
+import {createLiveWash,inWetMesh,REFLECTION_FRAME_PRIORITY} from './liveWash';
 import {HeadwindStandards} from './HeadwindStandards';
 import {flagsMesh,breezeMaterial} from './windCloth';import type {IslandMesh} from './campaignLand';
 import {CampaignScene} from './CampaignScene';import {buildThemeArena} from './campaignLand';import type {IslandId} from '../islands/contract';
@@ -45,7 +45,7 @@ function WaterAndMist({runtime,model,tier,mode}:{runtime:Runtime;model:Coast;tie
   // Reflection omits the underside/occluding seabed. Three global clipping applies to all lit terrain.
   pp.constant=-surfaceY+.014;gl.clippingPlanes=[pp];gl.xr.enabled=false;gl.shadowMap.autoUpdate=false;gl.setRenderTarget(rt);gl.autoClear=true;
   try{wash.hideMoving(scene);gl.clear();gl.render(scene,mc);mat.uniforms.mirrorSurface.value=rt.texture;mat.uniforms.useMirror.value=1;}finally{wash.restore();sea.current.visible=seaV;wet.current.visible=wetV;mist.current.visible=mistV;gl.clippingPlanes=oldClip;gl.shadowMap.autoUpdate=oldShadow;gl.xr.enabled=oldXR;gl.autoClear=oldClear;gl.setRenderTarget(oldRT);gl.setClearColor(tmpCol,alpha);}
- },-4);
+ },REFLECTION_FRAME_PRIORITY.coastWater);
  return <group name="water--two-elevations">{local&&<primitive object={local.mesh}/>}<mesh ref={sea} name="tide-depth-foam" position={[0,TIDE,-2]} rotation={[-Math.PI/2,0,0]} material={mats.a}><planeGeometry args={[110,85,tier==='high'?28:12,tier==='high'?22:10]}/></mesh><mesh ref={wet} name="only-laid-wet-stone" geometry={model.wet} material={mats.w}/><group ref={mist} name="slash-porous-paper-mist">{model.fog.map((p,i)=><mesh key={i} position={p} rotation={[-.58,-.10+.06*(i%3),i%2?.026:-.035]} material={mats.m} renderOrder={2}><planeGeometry args={[i%2?2.95:2.15,.66,7,2]}/></mesh>)}</group></group>;
 }
 function TideKeepsake({runtime}:{runtime:Runtime}){
@@ -56,7 +56,7 @@ function TideKeepsake({runtime}:{runtime:Runtime}){
  let pts:Vec[]=[];for(let j=0;j<20;j++){let f=j/19,x=-.145+f*.29,y=.040*Math.sin(f*7.0)-.034*f;pts.push([x,y,.047])}for(let i=1;i<pts.length;i++){let a=pts[i-1],b=pts[i];g.quad([a[0],a[1]-.017,a[2]],[b[0],b[1]-.016,b[2]],[b[0],b[1]+.014,b[2]],[a[0],a[1]+.014,a[2]],'#f0d59c');}
  g.tri([-.057,.068,.047],[-.007,.148,.047],[.089,.083,.047],'#f0d49a');return g.geom();},[]);
  useFrame(()=>{let j=runtime.state.journey;let alive=j?j.clears.some(k=>k===j.island)&&!j.keys.some(k=>k===j.island):runtime.state.defeated&&!runtime.state.claimed;if(group.current)group.current.visible=alive&&(j as {encounter?:string}|undefined)?.encounter!=='field';if(disc.current&&alive){disc.current.rotation.z=-.13+.044*Math.sin(runtime.state.elapsed*2.16);disc.current.rotation.y=.13+.16*Math.cos(runtime.state.elapsed*1.52);}},-6);
- useEffect(()=>()=>geo.dispose(),[geo]);return <group ref={group} name="tide-seal-only-after-guardian" visible={runtime.state.defeated&&!runtime.state.claimed} position={[q.x,.112,q.z]}><group ref={disc} position={[0,.229,0]} rotation={[-.24,.12,-.13]}><mesh geometry={geo} castShadow><meshStandardMaterial vertexColors metalness={.13} roughness={.57} side={T.DoubleSide} emissive="#886335" emissiveIntensity={.075}/></mesh></group></group>
+ useEffect(()=>()=>geo.dispose(),[geo]);return <group ref={group} name="tide-seal-only-after-guardian" visible={runtime.state.defeated&&!runtime.state.claimed} position={[q.x,.112,q.z]}><group ref={disc} position={[0,.229,0]} rotation={[-.24,.12,-.13]}><mesh geometry={geo} castShadow><meshStandardMaterial vertexColors metalness={.13} roughness={.57} side={T.DoubleSide} emissive="#886335" emissiveIntensity={.075}/></mesh></group></group>;
 }
 function Land({model,runtime,mode,tier}:{model:Coast;runtime:Runtime;mode:WorldMode;tier:Tier}){
  const clock=useRef({value:0}).current,buf=useMemo(()=>{const f=flagsMesh(model.flags);let gg=model.greens;let w=new Float32Array(gg.attributes.position.count);const pat=[0,.23,1,.23,0,1];for(let i=0;i<w.length;i++)w[i]=pat[i%6];gg.setAttribute('flex',new T.BufferAttribute(w,1));return f;},[model]);
@@ -69,7 +69,7 @@ function Land({model,runtime,mode,tier}:{model:Coast;runtime:Runtime;mode:WorldM
  <mesh name="amber-window-cells" geometry={model.warm}><meshBasicMaterial vertexColors toneMapped={false} side={T.DoubleSide}/></mesh>
  {model.lights.slice(0,tier==='high'?2:0).map(([x,y,z,k],i)=><pointLight key={i} position={[x,y,z]} color="#ffd18b" intensity={i===0?5.8:1.12} distance={k*1.8} decay={2}/>)}
  {model.signs.map((p,i)=><PlacedSign key={i} data={p}/>)}{mode==='approach'?<LookoutBreeze clock={clock}/>:<TideKeepsake runtime={runtime}/>}
- <WaterAndMist runtime={runtime} model={model} mode={mode} tier={tier}/></group>
+ <WaterAndMist runtime={runtime} model={model} mode={mode} tier={tier}/></group>;
 }
 export function CoastPrototype({runtime,theme}:{runtime:Runtime;theme?:IslandId}){
  const [mode,setMode]=useState<WorldMode>(runtime.state.mode),[tier,setTier]=useState<Tier>(runtime.quality),geom=useMemo(()=>theme?buildThemeArena(theme,(runtime.state.journey as {encounter?:string}|undefined)?.encounter==='field'):buildCoast(mode),[mode,theme]);
