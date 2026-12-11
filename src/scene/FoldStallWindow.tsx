@@ -38,7 +38,7 @@ float foldWindow(vec3 p, vec4 r,float z){
   const eligible=j?.island==='purple-bell'&&j.region==='land'&&j.travel==='foot'&&!j.transition;
   const ad=eligible?foldStallDistance(root,s.hero):Infinity,nearby=ad<1.25;
   const reading=nearby&&!!keeperSpeech(s);
-  const inMotion=nearby&&(!!s.chargeAim||s.events.some(e=>e.epoch===s.epoch&&e.kind==='break'&&e.targetId==='purple-fold-wall'&&s.tick-e.tick<21));
+  const inMotion=nearby&&(!!s.chargeAim||s.events.some(e=>e.epoch===s.epoch&&(e.kind==='break'||e.kind==='blade-cover')&&e.targetId==='purple-fold-wall'&&s.tick-e.tick<21));
   const wanted=foldStallWantsWindow(!!eligible,reading,inMotion,ad);
   const slab=wanted&&closed?scene.getObjectByName('purple.fold.wall-slab') as Mesh|undefined:undefined;
   const upper=wanted&&!closed?scene.getObjectByName('purple.fold.wall-upper') as Mesh|undefined:undefined;
