@@ -1,0 +1,39 @@
+{
+  "schema": "ripple.asset-manifest.v1",
+  "id": "projectile-family",
+  "assetCode": "A106",
+  "fxCode": "F12",
+  "displayName": "潮泡／音波／风刃投射物族",
+  "category": "fx",
+  "owner": "gemini-task-53",
+  "license": "Apache-2.0 (100% original procedural Three.js/TypeScript 3-variant watertight papercraft projectiles; zero external assets)",
+  "sourceUrl": "https://github.com/ZhiweiWei-NAMI/ripple-island/tree/main/src/content/shared/fx/projectile-family",
+  "designReferences": [
+    "docs/asset-assignments-65-zh.md#task-53-A106",
+    "docs/webgl-asset-production-zh.md",
+    "src/fx/skill-ink.ts"
+  ],
+  "verificationStatus": "local-webgl2-audited-awaiting-dario-game-html-integration",
+  "triangles": 84,
+  "bones": 0,
+  "materials": 2,
+  "variants": [
+    "bubble",
+    "wave",
+    "gust"
+  ],
+  "maxPooledParticlesHigh": 48,
+  "maxPooledParticlesLow": 24,
+  "runtimeBytes": 19446,
+  "totalDirectoryBytes": 20030,
+  "clips": [
+    "bubble_flight",
+    "wave_pulse",
+    "gust_slice",
+    "reflect_burst"
+  ],
+  "sockets": [
+    "projectile_origin",
+    "reflect_contact"
+  ]
+}

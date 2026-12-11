@@ -1,0 +1,33 @@
+{
+  "schema": "ripple.asset-manifest.v1",
+  "id": "sail-wake-splash",
+  "assetCode": "A105",
+  "fxCode": "F11",
+  "displayName": "航迹／水溅",
+  "category": "fx",
+  "owner": "gemini-task-53",
+  "license": "Apache-2.0 (100% original procedural Three.js/TypeScript papercraft wake ribbons & pooled splash shards; zero external assets)",
+  "sourceUrl": "https://github.com/ZhiweiWei-NAMI/ripple-island/tree/main/src/content/shared/fx/sail-wake-splash",
+  "designReferences": [
+    "docs/asset-assignments-65-zh.md#task-53-A105",
+    "docs/webgl-asset-production-zh.md",
+    "src/fx/README.md"
+  ],
+  "verificationStatus": "local-webgl2-audited-awaiting-dario-game-html-integration",
+  "triangles": 10,
+  "bones": 0,
+  "materials": 2,
+  "maxPooledParticlesHigh": 56,
+  "maxPooledParticlesLow": 28,
+  "runtimeBytes": 21299,
+  "totalDirectoryBytes": 21790,
+  "clips": [
+    "wake_ribbon",
+    "bow_spray",
+    "landfall_ring"
+  ],
+  "sockets": [
+    "boat_bow",
+    "boat_stern"
+  ]
+}

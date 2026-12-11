@@ -1,0 +1,25 @@
+{
+  "schema": "ripple.webgl-fx-asset.v1",
+  "id": "sail-wake-splash",
+  "assetCode": "A105",
+  "fxCode": "F11",
+  "displayName": "航迹／水溅",
+  "category": "fx",
+  "authority": "read-only-simulation-consumer",
+  "signals": [
+    "journey.boat",
+    "events:sail",
+    "events:landfall"
+  ],
+  "poolCap": {
+    "high": 56,
+    "low": 28,
+    "mobileSharedLimit": 96
+  },
+  "palette": {
+    "foamPaperWhite": "#FAF6EE",
+    "seafoamBright": "#9BD5CE",
+    "wakeTealMid": "#4E8E92",
+    "deepTideShade": "#2D5F66"
+  }
+}
