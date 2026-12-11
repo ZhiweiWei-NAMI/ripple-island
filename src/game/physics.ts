@@ -1,6 +1,7 @@
 import type {Quay} from '../islands/harbour-planks.ts';
 import R from "@dimforge/rapier3d-compat";
 import { mapleBankStep } from "./maple-coast-contact.ts";
+import { constrainMotionSubsteps, depenetrateColliders, type CylindricalObstacle } from "./roll-containment.ts";
 import { WORLD, FIELD, type WorldMode, type V2 } from "./contract.ts";
 const EPS = 0.008,
   H = 0.43,
@@ -175,7 +176,7 @@ export class Surface {
         // the actual mesh. A capsule spans a 14mm seam; a point ray does not.
         const q=terrain.quay,y=(q.top+q.bottom)*.5,sy=(q.top-q.bottom)*.5;
         for(const p of q.panels)this.world.createCollider(R.ColliderDesc.cuboid(q.width/2,sy,q.depth/2)
-          .setTranslation(p.x,y,p.z).setRotation({x:0,y:Math.sin(q.yaw/2),z:0,w:Math.cos(q.yaw/2)}).setFriction(.8));
+          .setTranslation(p.x,y,p.z).setRotation({x:0,y:Math.sin(p.yaw/2),z:0,w:Math.cos(p.yaw/2)}).setFriction(.8));
       }
       if(terrain.stairCap){
         const xyz=terrain.stairCap;
@@ -273,7 +274,11 @@ export class Surface {
       dx=bank.dx;dz=bank.dz;mapleNormals=bank.normals;
     }
     const requestedLegal=can(b.x + dx,b.z + dz);
-    if (!requestedLegal) {
+    if (hero && !coated) {
+      const safe = constrainMotionSubsteps(b, dx, dz, can);
+      dx = safe.dx;
+      dz = safe.dz;
+    } else if (!requestedLegal) {
       if (can(b.x + dx, b.z)) dz = 0;
       else if (can(b.x, b.z + dz)) dx = 0;
       else dx = dz = 0;
@@ -391,10 +396,27 @@ export class Surface {
         if(hm>.76&&n.x*reqX+n.z*reqZ< -1e-5)mapleNormals.push({x:-n.x/hm,z:-n.z/hm});
       }
     }
-    const x = b.x + m.x,
+    let x = b.x + m.x,
       z = b.z + m.z;
-    if (!can(x, z)) {
-      if(mapleNormals&&!mapleNormals.length&&(reqX||reqZ))mapleNormals.push(unit(reqX,reqZ));
+    if (hero) {
+      const obstacles: readonly CylindricalObstacle[] = this.terrain
+        ? this.terrain.colliders
+        : this.mode === "arena"
+          ? WORLD.arena.covers.filter((q) => {
+              for (const n of this.arenaCoverByHandle.values()) if (n === q.id) return true;
+              return false;
+            })
+          : [];
+      if (!can(x, z)) {
+        if (mapleNormals && !mapleNormals.length && (reqX || reqZ))
+          mapleNormals.push(unit(reqX, reqZ));
+        const clamped = constrainMotionSubsteps(b, m.x, m.z, can);
+        x = b.x + clamped.dx;
+        z = b.z + clamped.dz;
+      }
+      const separated = depenetrateColliders({ x, z }, b, r, obstacles, can);
+      m = { x: separated.x - b.x, y: m.y, z: separated.z - b.z };
+    } else if (!can(x, z)) {
       m = { x: 0, y: m.y, z: 0 };
     }
     const pos = { x: b.x + m.x, y: b.y + m.y, z: b.z + m.z };
