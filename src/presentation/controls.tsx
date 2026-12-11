@@ -13,6 +13,7 @@ import {
 } from "./bindings";
 import { PointerSlots, type Modality, type InputPort } from "./pointers";
 import { thumbOrigin, thumbTravel, type Origin } from "./thumb";
+import { isWithinCircularFaceHitbox, touchFaceTier } from "./thumb-face-hit";
 import { TouchCrest } from "./TouchCrest";
 import { EquipmentIcon } from "./equipment";
 import type { GameState } from "../game/contract";
@@ -91,6 +92,7 @@ export function ActionFace({
       type="button"
       className={"pf-face pf-" + face.id}
       data-command={face.id}
+      data-touch-tier={input === "touch" ? touchFaceTier(face.id) : undefined}
       data-cliff-launch={face.launch ? "" : undefined}
       data-avoid={input === "touch" ? "" : undefined}
       data-locked={face.locked ? "1" : undefined}
@@ -104,6 +106,16 @@ export function ActionFace({
       title={input === "touch" ? face.description : cap(face.id, input) + " · " + face.description}
       onPointerDown={(e) => {
         if (e.button !== 0 || !face.active) return;
+        if (
+          input === "touch" &&
+          !isWithinCircularFaceHitbox(
+            e.clientX,
+            e.clientY,
+            e.currentTarget.getBoundingClientRect(),
+          )
+        ) {
+          return;
+        }
         e.preventDefault();
         const kind =
           e.pointerType === "touch" || e.pointerType === "pen"

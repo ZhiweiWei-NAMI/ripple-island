@@ -101,7 +101,7 @@
   border-color: var(--cap-edge);
   box-shadow: 0 2px 0 var(--cap-shadow), 0 3px 5px #23423546;
 }
-.pf-stage .q-touch .pf-attack { --cap: #ffe18a; --cap-edge: #bfa872; --cap-shadow: #a68b5e; color: #494c31; }
+.pf-stage .q-touch .pf-attack { --cap: #ffe18a; --cap-edge: #bfa872; --cap-shadow: #a68b5e; color: #494c31; border-width: 2.5px; box-shadow: inset 0 0 0 2px #fff8dcbf, 0 0 0 2px #ffe18a66, 0 3px 0 var(--cap-shadow), 0 4px 8px #23423557; }
 .pf-stage .q-touch .pf-dodge { --cap: #ebf5df; --cap-edge: #9eb692; --cap-shadow: #809c78; }
 .pf-stage .q-touch .pf-guard { --cap: #e1f4ed; --cap-edge: #9db9af; --cap-shadow: #83a69c; }
 .pf-stage .q-touch .pf-interact { --cap: #fff5e2; --cap-edge: #b9b898; }
