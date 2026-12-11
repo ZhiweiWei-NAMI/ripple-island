@@ -4,7 +4,7 @@ import {reserveFrogPaper} from './frog-catch-paper.ts';
 import {BUBBLE_SAFE_GAP,resolvePageIndicator,resolveSpeakerBadge} from './npc-bubble-model.ts';
 import {useLayoutEffect,useRef,type PointerEvent} from 'react';
 import type {GameState} from '../game/contract';
-import {closeKeeperSpeech,keeperGlyphCount,keeperSpeech,requestKeeperPage,KEEPER_RECOVERY_TICKS} from '../game/npc-dialogue';
+import {closeKeeperSpeech,keeperGlyphCount,keeperSpeech,requestKeeperPage,resolveBubbleTapAction,KEEPER_RECOVERY_TICKS} from '../game/npc-dialogue';
 import {watchSpeaker,type ScreenSpeaker} from './npc-sight';
 import {KeeperEmote,showKeeperStamp} from './KeeperEmote';
 import {keeperStampTrack} from './keeper-emote';
@@ -116,12 +116,9 @@ export function NpcBubble({s,interact,input,onInk}:{s:GameState;interact:()=>voi
   if(!l||l.id!==p.line||l.page!==p.page||el?.dataset.phase!=='present'||el.dataset.page!==String(l.page+1)||
      regionAt(e)!==p.region||Math.hypot(e.clientX-p.x,e.clientY-p.y)>14)return;
   if(p.region==='exit'){closeKeeperSpeech(s);return;}
-  if(p.region==='paper'){
-   if(e.timeStamp-p.at>450)return;
-   // Revealing a line and turning it must always be separate gestures.
-   if(p.typing){if(keeperGlyphCount(l,s.tick+1)>=l.pages[l.page].glyphs.length)return;}
-   else if(l.page+1>=l.pages.length)return; // the final printed line is not a close button
-  }
+  if(p.region==='paper'&&e.timeStamp-p.at>450)return;
+  // Revealing a line and turning/closing it must always be separate gestures.
+  if(resolveBubbleTapAction(l,s.tick,p.typing,p.region)==='ignore')return;
   pageOnce();
  };
  useLayoutEffect(()=>{
