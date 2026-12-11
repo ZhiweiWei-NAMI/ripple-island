@@ -28,6 +28,23 @@ export function pairedMoonEdges(s:GameState,tick=s.tick):[Feedback,Feedback]|nul
  return null;
 }
 export const ordinaryBisector=(yaw:number,variant:number)=>ordinaryBladeYaw(yaw,variant,(ORDINARY_CUT.activeFirst+ORDINARY_CUT.activeLast)*.5);
+export type OrdinaryCombo1Arc=Readonly<{
+ hiltX:number;hiltZ:number;radius:number;startYaw:number;endYaw:number;
+ bisectorYaw:number;halfAngle:number;activeFirst:number;activeLast:number;
+}>;
+/** Single source of truth for Combo 1 ("flat") visual blade arc and real damage sector. */
+export function ordinaryCombo1Arc(h:Pick<Pawn,'x'|'z'|'attackYaw'|'variant'>):OrdinaryCombo1Arc{
+ const startYaw=ordinaryBladeYaw(h.attackYaw,h.variant,ORDINARY_CUT.activeFirst);
+ const endYaw=ordinaryBladeYaw(h.attackYaw,h.variant,ORDINARY_CUT.activeLast);
+ return {
+  hiltX:h.x+ORDINARY_CUT.hilt*Math.sin(h.attackYaw),
+  hiltZ:h.z+ORDINARY_CUT.hilt*Math.cos(h.attackYaw),
+  radius:ORDINARY_CUT.radius,startYaw,endYaw,
+  bisectorYaw:ordinaryBisector(h.attackYaw,h.variant),
+  halfAngle:ORDINARY_CUT.halfAngle,
+  activeFirst:ORDINARY_CUT.activeFirst,activeLast:ORDINARY_CUT.activeLast,
+ };
+}
 export const ordinarySliceCount=(age:number)=>age<=ORDINARY_CUT.activeFirst?1:SLICE;
 export const ordinarySliceAge=(age:number,i:number)=>age-i/SLICE;
 export const ordinaryInFront=(h:Pawn,to:V2)=>{

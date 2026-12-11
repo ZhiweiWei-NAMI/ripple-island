@@ -1,7 +1,8 @@
 import {WORLD,type Pawn} from './contract.ts';
 import {ORDINARY_CUT,ordinaryInFront,ordinarySteel,ordinaryGrip,stableTilt,bladeBlock,steelImpact,type SteelCover,type SteelRay,type SteelContact} from './ordinary-geometry.ts';
 export const STANDARD_CUT_BODY=WORLD.metrics.bossRadius*.91;
-const EDGE=.06,RAD=Math.PI/180;
+export const STANDARD_CUT_EDGE=.06;
+const EDGE=STANDARD_CUT_EDGE,RAD=Math.PI/180;
 type BodyContact={type:'body';who:Pawn}&SteelContact;
 type CoverContact={type:'cover';id:string}&SteelContact;
 export function standardCutHeight(foot:number,age:number,span:number){return foot+ordinaryGrip(age)+Math.tan(stableTilt(age)*RAD)*span;}
@@ -9,9 +10,9 @@ export function standardCutHeight(foot:number,age:number,span:number){return foo
 export function standardBodyCut(h:Pawn,l:SteelRay,b:Pawn,limit:number,height:number=WORLD.metrics.bossHeight):SteelContact|null{
  if(b.hp<=0||b.phase==='dead'||b.y>=.86||!ordinaryInFront(h,b))return null;
  const c=Math.hypot(l.dx,l.dz),u=l.dx/c,v=l.dz/c,dx=b.x-l.x,dz=b.z-l.z,along=dx*u+dz*v,cross=Math.abs(dx*v-dz*u);
- if(cross>=STANDARD_CUT_BODY+EDGE||along<=0)return null;
+ if(cross>STANDARD_CUT_BODY+EDGE||along<=0)return null;
  const raw=along-Math.sqrt(Math.max(0,STANDARD_CUT_BODY*STANDARD_CUT_BODY-cross*cross));
- let span=Math.max(.14,raw)/c;if(span>=limit)return null;
+ let span=Math.max(.14,raw)/c;if(span>limit)return null;
  if(h.normalCut==='rising'||h.normalCut==='cleave'){
   // Clip the same ray against the body's vertical extent. Keep the existing
   // planar shell/edge allowance for distance; don't award an overhead hit.
