@@ -7,7 +7,29 @@ const PI=Math.PI,TAU=2*PI,eps=1e-8,aroundTangent=2e-6;
 const clamp=(v:number,a=0,b=1)=>Math.max(a,Math.min(b,v));
 const silk=(v:number)=>(v=clamp(v),v*v*(3-2*v));
 const routeU=.105,routeV=.790; // The short rear curl; no detached outline outside the live sector.
-const paint=['#24575a','#32a99c','#f3f9e0','#407a82','#8fcebb','#8ec9a6','#d6efd5'] as const;
+/** T-CHK-003: Single-source cyan-white palette for the 3rd-hit Return Wind crescent blade. */
+export const WIND_BLADE_PALETTE=Object.freeze({
+ deepInk:'#24575a',
+ cyanBody:'#32a99c',
+ whiteEdge:'#f3f9e0',
+ foldInk:'#407a82',
+ cyanHighlight:'#8fcebb',
+ leafMint:'#8ec9a6',
+ leafWhite:'#d6efd5',
+});
+const paint=[
+ WIND_BLADE_PALETTE.deepInk,
+ WIND_BLADE_PALETTE.cyanBody,
+ WIND_BLADE_PALETTE.whiteEdge,
+ WIND_BLADE_PALETTE.foldInk,
+ WIND_BLADE_PALETTE.cyanHighlight,
+ WIND_BLADE_PALETTE.leafMint,
+ WIND_BLADE_PALETTE.leafWhite,
+] as const;
+const PALETTE_SET:ReadonlySet<string>=new Set(paint);
+export function isCyanWhiteWindColor(hex:string):boolean{
+ return PALETTE_SET.has(hex.toLowerCase());
+}
 const covers=WORLD.arena.covers;
 type GuardShape={angle:number,half:number,mask:number};
 type Track={count:number,u:Float64Array,sin:Float64Array,cos:Float64Array,arch:Float64Array,fold:Float64Array,bound:Float64Array};

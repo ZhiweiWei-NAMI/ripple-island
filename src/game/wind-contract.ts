@@ -1,10 +1,35 @@
-import {WORLD,type V2} from "./contract.ts";
-import {clearReach} from "./player-reach.ts";
+import {WORLD,type Feedback,type V2} from "./contract.ts";
+import {PLAYER_REACH,SITE_REACH,clearReach} from "./player-reach.ts";
 
 /** A performed cut hits on its release tick; its visible paper wake can live longer. */
 export const WIND_VISUAL_TICKS=24;
 /** The existing skill contact hull, not a change to an enemy's movement collider. */
 export const WIND_TARGET_HULL=.72;
+/** T-CHK-003: Ordinary combo 3rd hit triggers Return Wind (回风斩) once unlocked. */
+export const WIND_COMBO_STEP=3;
+/** Single-source reach & timing contract for 3rd-hit Return Wind vs ordinary blade reach. */
+export const WIND_BLADE_REACH_CONTRACT=Object.freeze({
+  comboStep:WIND_COMBO_STEP,
+  ordinaryRadius:PLAYER_REACH.ordinary,
+  combatRadius:PLAYER_REACH.wind,
+  combatHalfAngle:PLAYER_REACH.windHalf,
+  siteRadius:SITE_REACH.wind,
+  siteHalfAngle:SITE_REACH.windHalf,
+  targetHull:WIND_TARGET_HULL,
+  visualTicks:WIND_VISUAL_TICKS,
+  minCombatReachRatio:2.0,
+});
+/** Verify a Feedback event is a canonical hero 3rd-hit Return Wind release with compliant reach. */
+export function isCombo3WindRelease(e:Feedback,combat=true):boolean{
+  if(e.kind!=="wind-release"||e.source!=="hero"||e.target!=="world")return false;
+  if(e.originCutActionId===undefined||e.windVisualTicks!==WIND_VISUAL_TICKS)return false;
+  const expectedRadius=combat?WIND_BLADE_REACH_CONTRACT.combatRadius:WIND_BLADE_REACH_CONTRACT.siteRadius;
+  const expectedHalf=combat?WIND_BLADE_REACH_CONTRACT.combatHalfAngle:WIND_BLADE_REACH_CONTRACT.siteHalfAngle;
+  const radius=e.radius??0,halfAngle=e.halfAngle??0;
+  return Number.isFinite(radius)&&Number.isFinite(halfAngle)&&
+    radius>WIND_BLADE_REACH_CONTRACT.ordinaryRadius&&
+    radius>=expectedRadius-1e-6&&halfAngle>=expectedHalf-1e-6;
+}
 const HULL_SQ=WIND_TARGET_HULL*WIND_TARGET_HULL;
 const wrap=(a:number)=>Math.atan2(Math.sin(a),Math.cos(a));
 
