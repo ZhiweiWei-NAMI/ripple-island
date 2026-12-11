@@ -1,3 +1,4 @@
+import {vaneAge,seatVane} from './wind-vane.ts';
 import {fishingBeat,fishingMark,gatherTick} from '../islands/moon-shell/fishingStone.ts';
 import { observeGroundSprint, SPRINT_CONTACT_SPEED } from "./sprint-observation.ts";
 import { safeGroundFlinch } from "./ground-flinch.ts";
@@ -1216,6 +1217,11 @@ export class MossGame implements Runtime {
     }
     let hdx = dx * DT,
       hdz = dz * DT;
+    if(vaneAge(s)>=0){
+      // Step into the lever using the real grounded KCC, then brace against the gust.
+      const x=seatVane.x-h.x,z=seatVane.z-h.z,k=Math.min(1,.061/(Math.hypot(x,z)||1));
+      hdx=x*k;hdz=z*k;h.yaw=approachYaw(h.yaw,seatVane.yaw,.20);this.hxz.x=this.hxz.z=0;
+    }
     const enemy = s.boss;
     if (enemy && enemy.hp > 0) {
       let next: V2 = enemy;

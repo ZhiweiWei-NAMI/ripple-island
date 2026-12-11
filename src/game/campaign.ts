@@ -1,3 +1,4 @@
+import {vaneAge,startVane,VANE_LATCH} from './wind-vane.ts';
 import {MOON_QUAY,moonShoeStart,moonStepY,moonQuayTerrain} from "../islands/moon-berth.ts";
 import {fishingApproach,gatherTick,overFishingStone} from '../islands/moon-shell/fishingStone.ts';
 import { forageWalkway } from "./forage-reach.ts";
@@ -1262,9 +1263,7 @@ export class CampaignGame extends MossGame {
       return;
     }
     if (id === "wind-lantern" && j.keys.length === 5 && j.skills.includes("glide")) {
-      j.puzzles[id] = 1;
-      if(mark(j, "puzzle:" + id))this.loosenedChest(id);
-      this.say("风灯照向中心灯塔，工坊纸匣的绳扣松开了。");
+      if(vaneAge(this.state)<0){startVane(this.state);this.say("撑稳五色伞，借风把木臂拨向塔镜。");}
       return;
     }
     this.say(
@@ -2373,6 +2372,7 @@ export class CampaignGame extends MossGame {
     }
     const h = s.hero;
     let f = { ...fr, edges: new Set(fr.edges) };
+    if(vaneAge(s)>=0){f.edges.clear();f.x=f.z=0;f.run=f.heldAttack=f.heldGuard=f.heldDodge=false;}
     const openingKeeper=j.region==="land"&&fr.edges.has("interact")&&
       (h.phase==="idle"||h.phase==="walk")&&this.candidate()?.kind==="trade";
     if(protectKeeperInput(s,f,openingKeeper)){
@@ -2527,6 +2527,10 @@ export class CampaignGame extends MossGame {
         const cry=this.emit("fox-lament","boss","boss",survivor,survivor.y+.68);
         cry.sourceId=survivor.id;cry.targetId=fallen.id;
       }
+    }
+    if(vaneAge(s)>=VANE_LATCH&&mark(j,"puzzle:wind-lantern")){
+      j.puzzles["wind-lantern"]=1;this.loosenedChest("wind-lantern");this.saveRevision++;
+      this.say("风灯照向中心灯塔，千灯梯的小储室开了。");
     }
     this.tickChimes();
     if(isPaperKiteField(s)||preMoveSkin(s)&&!storyDecision(s))advanceFixedFieldCast(s);

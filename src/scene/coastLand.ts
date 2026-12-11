@@ -183,10 +183,11 @@ function driftStump(b:Paper,x:number,z:number,r:number,h:number){
  for(let i of [1,3,5,9,10]){let d=a[i],e=a[(i+1)%n],px=x+d[0]*r*.63,pz=z+d[1]*r*.64,top=rows[4][i];b.tri([px-.024,.23,pz],top,[x+e[0]*r*.58,h*.52,z+e[1]*r*.58],'#584c43');}
  let rope:Vec[]=[];for(let j=0;j<=36;j++){let f=j/36,t=.62+f*8.35;rope.push([x+.033+Math.cos(t)*r*.66,.45+.072*f+.06*Math.cos(t+.5),z-.03+Math.sin(t)*r*.59]);}for(let j=1;j<rope.length;j++)beam(b,rope[j-1],rope[j],.022,.022,j%3?'#b4a489':'#9b8e76','#8e7c68',4);
 }
-function folioCrane(b:Paper,flags:Flag[],x:number,z:number){let p=(dx:number,y:number,dz:number):Vec=>[x+dx,y,z+dz];crag(b,x,.0,z,.26,.24,.13,77,stone);
- beam(b,p(-.58,.02,-.07),p(.12,1.54,-.085),.07,.046,'#756758','#5b564d',7);beam(b,p(.37,.02,-.13),p(.10,1.47,-.095),.068,.05,'#83705c','#635748',7);beam(b,p(-.17,.96,-.04),p(.95,1.65,-.20),.059,.034,'#917b64','#655e52',7);beam(b,p(.19,1.08,-.08),p(.65,1.43,-.18),.035,.030,'#796e5d','#615a4f',5);
- let points:Vec[]=[p(-.47,.16,.01),p(.03,1.42,-.07),p(.81,1.55,-.17),p(.86,.77,-.17)];for(let j=1;j<points.length;j++)beam(b,points[j-1],points[j],.014,.013,'#a6997f','#6f6a5c',4);
- drum(b,x+.86,z-.17,[.47,.5,.68,.78],[.15,.16,.084,.04],[brass],8);flags.push({at:p(.93,1.59,-.18),length:.79,drop:.13,role:'red'});
+function folioCrane(b:Paper,flags:Flag[],x:number,z:number,articulated=false){let p=(dx:number,y:number,dz:number):Vec=>[x+dx,y,z+dz];crag(b,x,.0,z,.26,.24,.13,77,stone);
+ beam(b,p(-.58,.02,-.07),p(.12,1.54,-.085),.07,.046,'#756758','#5b564d',7);beam(b,p(.37,.02,-.13),p(.10,1.47,-.095),.068,.05,'#83705c','#635748',7);if(!articulated){beam(b,p(-.17,.96,-.04),p(.95,1.65,-.20),.059,.034,'#917b64','#655e52',7);beam(b,p(.19,1.08,-.08),p(.65,1.43,-.18),.035,.030,'#796e5d','#615a4f',5);
+ }let points:Vec[]=[p(-.47,.16,.01),p(.03,1.42,-.07),p(.81,1.55,-.17),p(.86,.77,-.17)];for(let j=1;j<points.length;j++)if(!articulated||j===1)beam(b,points[j-1],points[j],.014,.013,'#a6997f','#6f6a5c',4);
+ if(articulated){beam(b,p(.37,.04,-.13),p(.86,.46,-.17),.038,.036,'#896c51');beam(b,p(.18,.84,-.11),p(.86,.46,-.17),.031,.027,'#957a59');}
+ drum(b,x+.86,z-.17,[.47,.5,.68,.78],[.15,.16,.084,.04],[brass],8);if(!articulated)flags.push({at:p(.93,1.59,-.18),length:.79,drop:.13,role:'red'});
 }
 function rosette(b:Paper,x:number,y:number,z:number,r:number,seed:number){const rr=rand(seed);for(let j=0;j<9;j++){let a=rr()*6.28,dx=Math.cos(a),dz=Math.sin(a),l=r*(.47+rr()*.56),w=r*.15,mid:Vec=[x+dx*l*.55,y+l*.42,z+dz*l*.55],tip:Vec=[x+dx*l,y+l*.58,z+dz*l];b.tri([x+dz*w,y,z-dx*w],mid,tip,j%2?'#869d8a':'#a7b59b');b.tri(mid,[x-dz*w,y,z+dx*w],tip,j%2?'#738e82':'#829789');}}
 // Shared original paper kit. Campaign scenery reuses these authored forms instead of shipping duplicate art.

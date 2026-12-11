@@ -345,6 +345,10 @@ test("one fresh input-only journey: six island berths, five distinct bosses, fin
     if (id === "wind-lantern") {
       goSite(g, "puzzle");
       button(g, "interact");
+      // One real E starts a grounded turn; wait through the latch and stow
+      // before the next normal walking command. Nothing pays out here.
+      assert.ok(!j.flags.includes("puzzle:wind-lantern"));
+      for (let i = 0; i < 60; i++) g.step(input());
     }
     assert.ok(j.flags.includes("puzzle:" + id), "physical puzzle on " + id);
     goSite(g, "chest");

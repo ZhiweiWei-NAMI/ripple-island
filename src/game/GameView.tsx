@@ -1,3 +1,4 @@
+import {vaneAge,vaneCameraWeight,VANE_CAMERA_YAW} from './wind-vane';
 import {newTowerLook,updateTowerLook,towerSurvey} from '../scene/lighthouseLookout';
 import { harbourLook } from "../scene/beaconFleet";
 import { CombatReceipts } from "../presentation/CombatReceipts";
@@ -128,7 +129,11 @@ function Loop({ machine: m }: { machine: Machine }) {
     // Maintain the native follow pose underneath this one local pull-back.
     // Leave the screen-space direction of movement unchanged throughout.
     const overview=!!thumbDeck, mid=towerFocus.current.copy(target.current);
-    const frameWidth=vs.current+(towerSurvey.width(aspect,overview)-vs.current)*look;
+    const vane=vaneCameraWeight(vaneAge(s));
+    // Clear the right mitten and wooden grip without a cut, camera-target reset,
+    // or steering change outside the locked animation.
+    if(vane){mid.x+=(h.x+.62-mid.x)*vane;mid.y+=(h.y+.84-mid.y)*vane;mid.z+=(h.z-.20-mid.z)*vane;}
+    const frameWidth=(vs.current+(towerSurvey.width(aspect,overview)-vs.current)*look)*(1-.12*vane);
     if(look){mid.x+=(towerSurvey.x-(overview?8.8:0)-mid.x)*look;mid.z+=(towerSurvey.z-(overview?1.5:0)-mid.z)*look;mid.y+=(.20-mid.y)*look;}
     cam.userData.towerLook=look;cam.userData.nearFollowWidth=vs.current;
     cam.left = -frameWidth / 2;
@@ -137,7 +142,8 @@ function Loop({ machine: m }: { machine: Machine }) {
     cam.bottom = -cam.top;
     cam.zoom = 1;
     const back=1+4.7*look; // Pull back along the SAME sightline to bring the southern shore inside the near plane.
-    cam.position.copy(mid);cam.position.y+=8.2*back;cam.position.z+=11.15*back;
+    const reveal=VANE_CAMERA_YAW*vane;
+    cam.position.copy(mid);cam.position.y+=8.2*back;cam.position.x+=11.15*back*Math.sin(reveal);cam.position.z+=11.15*back*Math.cos(reveal);
     cam.far=110+68*look;
     if(look&&scene.fog instanceof T.Fog) {
       if(!oldFog.current||oldFog.current.fog!==scene.fog)oldFog.current={fog:scene.fog,near:scene.fog.near,far:scene.fog.far};

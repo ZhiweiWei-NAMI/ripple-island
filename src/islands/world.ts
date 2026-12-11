@@ -79,15 +79,26 @@ export const RED_VINE_GATE={label:'枫亭·卷叶藤岔',center:vc,forward:vf,si
 export const redVineOpen=(flags:readonly string[]=[])=>flags.includes(RED_VINE_GATE.flag);
 export function redVineBlocks(p:WorldPoint,r=.32,flags:readonly string[]=[]){if(redVineOpen(flags))return false;const x=p.x-vc.x,z=p.z-vc.z,along=x*vf.x+z*vf.z,side=Math.abs(x*vs.x+z*vs.z);if(along<-.105-r)return false;return (along<.42+r&&side<=RED_VINE_GATE.halfWidth+r)||routeDistance(p,vTail)<=vSpur.r+r+.02||dist(p,vVault.at)<=vVault.r+r+.025;}
 
+// The stairwell is a single 0.83m-radius dry spur. The sill follows its middle segment,
+ // past the runway fork, before the HUD's threshold. Its downstream footprint is the
+ // original stair and room, not a bounding rectangle across neighboring land.
+const ws=ARCHIPELAGO['wind-lantern'].routes.find(r=>r.id==='headwind--secret')!,wa=ws.points[1],wb=ws.points[2],wl=dist(wa,wb),wf={x:(wb.x-wa.x)/wl,z:(wb.z-wa.z)/wl},wc={x:wa.x+.14*wf.x,z:wa.z+.14*wf.z},wtail={...ws,points:[wc,...ws.points.slice(2)]},wvault=ARCHIPELAGO['wind-lantern'].rooms.find(r=>r.id==='secret')!;
+export const WIND_STAIR_GATE={center:wc,forward:wf,halfWidth:ws.r+.08,label:'千灯梯小储室',flag:'puzzle:wind-lantern',safeReturn:{x:wc.x-.80*wf.x-.47*wf.z,z:wc.z-.80*wf.z+.47*wf.x}};
+export function windStairBlocks(p:WorldPoint,r=.32,flags:readonly string[]=[]){
+ if(flags.includes(WIND_STAIR_GATE.flag))return false;
+ const dx=p.x-wc.x,dz=p.z-wc.z,along=dx*wf.x+dz*wf.z;
+ return along>=-.09-r&&(Math.abs(along)<=.09+r&&Math.abs(dx*wf.z-dz*wf.x)<=WIND_STAIR_GATE.halfWidth+r||routeDistance(p,wtail)<=ws.r+r+.02||dist(p,wvault.at)<=wvault.r+r+.02);
+}
 /** Closed optional land latches only. Consumers verify that the old point is legal with JUST this
  * real flag enabled before restoring a prior save. This report never mutates flags or rewards. */
 export function closedVaultAt(id:IslandId,p:WorldPoint,r=.32,flags:readonly string[]=[]):{unlockFlag:string;safeReturn:WorldPoint;label:string}|null{
+ if(id==='wind-lantern'&&windStairBlocks(p,r,flags))return{unlockFlag:WIND_STAIR_GATE.flag,safeReturn:WIND_STAIR_GATE.safeReturn,label:WIND_STAIR_GATE.label};
  if(id==='moon-shell'&&moonGateBlocks(p,r,flags))return{unlockFlag:'puzzle:moon-shell',safeReturn:MOON_TIDE_GATE.safeReturn,label:MOON_TIDE_GATE.label};
  if(id==='red-maple'&&redVineBlocks(p,r,flags))return{unlockFlag:RED_VINE_GATE.flag,safeReturn:RED_VINE_GATE.safeReturn,label:RED_VINE_GATE.label};
  return null;
 }
 export const PURPLE_SHORTCUT:Route={id:'folded-resonance-crossing',a:'echo-wing',b:'resonance',kind:'break-bridge',r:.88,points:[{x:39.20,z:-80.10},{x:37.08,z:-77.41},{x:35.41,z:-74.72},{x:32.947,z:-69.538}]};
-export function walkable(id:IslandId,p:WorldPoint,radius=.32,flags:readonly string[]=[]){if(id==='moon-shell'&&moonGateBlocks(p,radius,flags)||id==='red-maple'&&redVineBlocks(p,radius,flags))return false;let a=ARCHIPELAGO[id],d=a?signedLand(a,p):Infinity;if(id==='purple-bell'&&flags.includes('purple-wall-open'))d=Math.min(d,routeDistance(p,PURPLE_SHORTCUT)-PURPLE_SHORTCUT.r);return !!a&&Number.isFinite(p.x+p.z)&&d<=-Math.max(0,radius)+.004&&a.colliders.every(c=>Math.hypot(p.x-c.x,p.z-c.z)>=radius+c.r);}
+export function walkable(id:IslandId,p:WorldPoint,radius=.32,flags:readonly string[]=[]){if(id==='wind-lantern'&&windStairBlocks(p,radius,flags)||id==='moon-shell'&&moonGateBlocks(p,radius,flags)||id==='red-maple'&&redVineBlocks(p,radius,flags))return false;let a=ARCHIPELAGO[id],d=a?signedLand(a,p):Infinity;if(id==='purple-bell'&&flags.includes('purple-wall-open'))d=Math.min(d,routeDistance(p,PURPLE_SHORTCUT)-PURPLE_SHORTCUT.r);return !!a&&Number.isFinite(p.x+p.z)&&d<=-Math.max(0,radius)+.004&&a.colliders.every(c=>Math.hypot(p.x-c.x,p.z-c.z)>=radius+c.r);}
 export function sailable(p:WorldPoint,radius=.45){if(!Number.isFinite(p.x+p.z)||p.x<SEA_BOUNDS.minX+radius||p.x>SEA_BOUNDS.maxX-radius||p.z<SEA_BOUNDS.minZ+radius||p.z>SEA_BOUNDS.maxZ-radius)return false;
  for(let id of ISLAND_IDS){let a=ARCHIPELAGO[id],b=a.bounds;if(p.x<b.minX-radius||p.x>b.maxX+radius||p.z<b.minZ-radius||p.z>b.maxZ+radius)continue;if(signedLand(a,p)<radius)return false;}return SEA_REEFS.every(r=>dist(p,r)>=r.r+radius);}
 export const SEA_REEFS=[{x:-18.6,z:-21.1,r:1.05},{x:42.2,z:-69.9,r:1.19},{x:52.9,z:4.6,r:.85}];

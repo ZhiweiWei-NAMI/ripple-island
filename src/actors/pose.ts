@@ -1,4 +1,5 @@
 import {windShieldRebound} from '../game/wind-shield.ts';
+import {vaneAge,vaneGrip,easeVane} from '../game/wind-vane.ts';
 import {MoonQuayFeet,moonHelmWeight} from './moonQuayFeet.ts';
 import {nearMoonQuay} from '../islands/moon-berth.ts';
 import {fishingStone,gatherTick} from '../islands/moon-shell/fishingStone.ts';
@@ -491,8 +492,17 @@ export class CourierPose{
   const extra=attack&&!heavy?sm((u*24-3)/3)*sm((16-u*24)/5):0;
   r.b.blade.scale.z=1+(PLAYER_REACH.ordinary/PLAYER_REACH.originalBlade-1)*extra;
   rot(r,'bladeLeaf',0,169*(1-unfold),0);
-  if(vehicle){ // The one existing folded blade is carried at its actual sheath while both hands are occupied.
-   const t=helm?this.helm:this.kite,at=point(r.named['moss.hero.travel.sheath']),hand=r.b.handR;
+  const va=vaneAge(S);
+  if(va>=0){
+   const amt=easeVane((va+1)/12)*(1-easeVane((va-46)/13)),g=vaneGrip(va);
+   for(const side of sides){
+    const goal=side==='R'?new T.Vector3(g.x,g.y,g.z):new T.Vector3(.29,1.19,.10).applyAxisAngle(Y,a.yaw).add(new T.Vector3(a.x,a.y,a.z));
+    const wrist=r.b['hand'+side],anchor=r.named['moss.hero.palm.'+side],q=worldq(wrist),target=point(anchor).lerp(goal,amt).sub(point(anchor).sub(point(wrist)));
+    chain(r,'arm'+side,'elbow'+side,'hand'+side,target,new T.Vector3(sgn(side),-.45,-.32).applyAxisAngle(Y,a.yaw));forceQ(wrist,q);
+   }
+  }
+  if(vehicle||va>=0){ // The one existing folded blade is carried at its actual sheath while both hands are occupied.
+   const t=va>=0?1:helm?this.helm:this.kite,at=point(r.named['moss.hero.travel.sheath']),hand=r.b.handR;
    const bound=hand.worldToLocal(at);r.b.blade.position.lerp(bound,t);bladeYaw=this.yaw-2.63;elev=39;bladeBank=.82;
   }
   if(!roll){const ori=qy(bladeYaw).multiply(qx(-elev*RAD)).multiply(new T.Quaternion().setFromAxisAngle(ONE,bladeBank)).multiply(bladeRestToForward);forceQ(r.b.blade,ori)}else rot(r,'blade',-18,-36,-17);
