@@ -15,7 +15,7 @@
     "src/fx/audio.ts",
     "src/fx/music-inline.ts"
   ],
-  "verificationStatus": "local-ffprobe-pcm-and-tsc-audited-awaiting-dario-game-html-integration",
+  "verificationStatus": "strict-decoder-sample-and-spectrum-audited-inventory-only",
   "triangles": 0,
   "bones": 0,
   "materials": 0,
@@ -25,12 +25,24 @@
   "bitrate": "24k",
   "durationSec": 9.6,
   "loop": true,
-  "rawMp3Bytes": 29052,
-  "decodedPeak": 0.643,
-  "decodedRms": 0.1315,
+  "rawMp3Bytes": 29276,
+  "decodedPeak": 0.2595,
+  "decodedRms": 0.0408,
   "sprites": [
     "shore_loop"
   ],
-  "runtimeBytes": 49253,
-  "totalDirectoryBytes": 49903
+  "runtimeBytes": 42295,
+  "totalDirectoryBytes": 47513,
+  "strictRepairVerification": {
+    "frames": 153600,
+    "rawBytes": 29276,
+    "sha256": "a6e92b8201143ed45cebc9d58374bc7f1bc86d23bdc0a5a3b96d3569ecdde97b",
+    "peak": 0.259531,
+    "rms": 0.040817,
+    "endpoint_step": [
+      0.0004039999912492931,
+      0.0007110000005923212
+    ],
+    "stereo_correlation": 0.169782
+  }
 }

@@ -24,7 +24,6 @@ export interface ShoreAmbienceAudioController {
 
 const TAU = Math.PI * 2;
 const clamp = (v: number, lo = -1, hi = 1): number => (v < lo ? lo : v > hi ? hi : v);
-const midiHz = (m: number): number => 440 * Math.pow(2, (m - 69) / 12);
 
 function makeRng(seed: number): () => number {
   let s = (seed >>> 0) || 2463534242;
@@ -36,77 +35,45 @@ function makeRng(seed: number): () => number {
   };
 }
 
-function envAd(t: number, decay: number, atk = 0.002): number {
-  if (t < 0) return 0;
-  return (1 - Math.exp(-t / Math.max(1e-5, atk))) * Math.exp(-t / Math.max(1e-4, decay));
-}
+
 
 /**
  * Editable procedural PCM synthesizer for `A128 A10 海风／潮汐环境循环`.
  * Pure memory computation: creates zero AudioContext or Howl instances, and performs zero network I/O.
  */
 export function synthesizeShoreAmbienceAudio(spec: ShoreAmbienceAudioSpec = assetSpecJson): SynthesizedPcmBuffer {
-  const fs = spec.sampleRate;
-  const n = Math.max(64, Math.round(spec.durationSec * fs));
-  const L = new Float32Array(n);
-  const R = new Float32Array(n);
+  const fs = spec.sampleRate, n = Math.round(spec.durationSec * fs);
+  const left = new Float32Array(n), right = new Float32Array(n), noise = new Float32Array(n);
   const rnd = makeRng(64704);
-  let lp = 0;
-  let mid = 0;
-  let ph = 0;
-
-  const spriteEntries = Object.entries(spec.sprites) as Array<[ShoreAmbienceAudioVariant, [number, number]]>;
-  for (let i = 0; i < n; i++) {
-    const t = i / fs;
-    const w = (i / n) * TAU;
-    const ns = rnd() * 2 - 1;
-    lp += 0.14 * (ns - lp);
-    mid += 0.46 * (ns - mid);
-    const hi = ns - mid;
-    let sigL = 0;
-    let sigR = 0;
-
-    if (spec.loop) {
-      const baseHz = midiHz(38);
-      const fifthHz = midiHz(45);
-      const swellL = 0.5 - 0.5 * Math.cos(2 * w - 0.22);
-      const swellR = 0.5 - 0.5 * Math.cos(2 * w + 0.48);
-      const beatHz = spec.category === 'bgm' ? (spec.category === 'bgm' && spec.id === 'bgm-gale' ? 2.5 : 2.0833) : 0.21;
-      const pulse = 0.5 + 0.5 * Math.sin(TAU * beatHz * t);
-      const melodic =
-        0.22 * Math.sin(TAU * baseHz * 2 * t) * (0.65 + 0.35 * pulse) +
-        0.16 * Math.sin(TAU * fifthHz * 2 * t + Math.sin(w)) * pulse +
-        0.12 * Math.sin(TAU * baseHz * 4 * t) * (0.4 + 0.6 * swellL);
-      sigL = (lp * (0.24 + 0.34 * swellL) + hi * 0.04 + melodic) * 0.85;
-      sigR = (lp * (0.24 + 0.34 * swellR) + hi * 0.04 + melodic * 0.94) * 0.85;
-    } else {
-      for (let idx = 0; idx < spriteEntries.length; idx++) {
-        const [, [offsetMs, durMs]] = spriteEntries[idx];
-        const dt = t - offsetMs / 1000;
-        const span = durMs / 1000;
-        if (dt >= 0 && dt < span) {
-          const f0 = 220 * Math.pow(1.34, idx + 1);
-          ph += (TAU * (f0 + 95 * Math.exp(-dt / 0.024))) / fs;
-          const gate = clamp((span - dt) / 0.025, 0, 1);
-          const tone =
-            0.52 * Math.sin(ph) * envAd(dt, span * 0.36, 0.0012) +
-            0.28 * Math.sin(ph * 2.003) * envAd(dt, span * 0.24, 0.001) +
-            0.36 * (mid - lp + 0.5 * hi) * envAd(dt, Math.min(0.065, span * 0.22), 0.0008);
-          sigL += tone * gate;
-          sigR += tone * gate;
-        }
-      }
+  for (let i = 0; i < n; i++) noise[i] = rnd() * 2 - 1;
+  let slow = 0, mid = 0;
+  // Warm up with the same periodic noise before rendering the actual loop.
+  for (let k = 0; k < 2 * n; k++) {
+    const i = k % n, raw = noise[i], t = i / fs, w = TAU * i / n;
+    slow += .035 * (raw - slow);
+    mid += .19 * (raw - mid);
+    if (k < n) continue;
+    const rate = spec.synthesisParameters.swellCyclesPerLoop;
+    const a = .5 - .5 * Math.cos(rate * w - .38), b = .5 - .5 * Math.cos(rate * w + .58);
+    const wind = .24 * slow + .064 * (mid - slow);
+    const land = (mid - slow) * .27;
+    let horizon = 0;
+    for (const [j, f] of spec.synthesisParameters.horizonHarmonicsHz.entries()) {
+      horizon += Math.sin(TAU * f * t + j * .31) * (.020 / (j + 1));
     }
-
-    L[i] = Math.tanh(sigL * 1.25);
-    R[i] = Math.tanh(sigR * 1.25);
+    left[i] = Math.tanh((wind + land * a) * 1.25 + horizon * (.52 + .31 * a));
+    right[i] = Math.tanh((wind - land * b) * 1.25 + horizon * (.52 + .31 * b));
   }
-
-  return {
-    channels: [L, R],
-    sampleRate: fs,
-    durationSec: spec.durationSec,
-  };
+  // Match endpoint value using a soft, short tail correction, without shortening the authored loop.
+  const blend = Math.round(.090 * fs);
+  for (const side of [left, right]) {
+    const delta = side[0] - side[n - 1];
+    for (let i = 0; i < blend; i++) {
+      const q = i / (blend - 1);
+      side[n - blend + i] += delta * q * q * (3 - 2 * q);
+    }
+  }
+  return { channels: [left, right], sampleRate: fs, durationSec: spec.durationSec };
 }
 
 /**
