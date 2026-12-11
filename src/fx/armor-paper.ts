@@ -62,13 +62,12 @@ function registered(scene:Object3D,id:string){
  const o=scene.getObjectByName('moss.cast.'+id+'.folded-and-bound') as SkinnedMesh|undefined;
  return o?.isSkinnedMesh&&o.visible&&o.parent?.visible&&o.skeleton?.bones?.length?o:null;
 }
-const scratchSurface:Surface={p:vec(),n:vec(),tri:[0,0,0],gap:0};
 function surface(s:SkinnedMesh,part:Part,e:Feedback):Surface|null{
  const faces=nativeFaces(s,part);
  if(!faces.length)return null;
  s.updateWorldMatrix(true,true);
  const pos=vecs[3].set(e.x,e.y,e.z),normal=vecs[4].set(e.nx,0,e.nz).normalize(),pt=vecs[5],n=vecs[6];
- let found=false,score=.76*.76;
+ let record:Surface|null=null,score=.76*.76;
  for(const f of faces){
   s.getVertexPosition(f[0],plane.a).applyMatrix4(s.matrixWorld);
   s.getVertexPosition(f[1],plane.b).applyMatrix4(s.matrixWorld);
@@ -77,30 +76,22 @@ function surface(s:SkinnedMesh,part:Part,e:Feedback):Surface|null{
   plane.closestPointToPoint(pos,pt);plane.getNormal(n);
   const d=pt.distanceToSquared(pos),front=n.dot(normal),cost=d+.020*Math.max(0,-front);
   if(cost<score){
-   score=cost;found=true;
-   scratchSurface.p.copy(pt);scratchSurface.n.copy(n);scratchSurface.tri=f;scratchSurface.gap=Math.sqrt(d);
+   score=cost;
+   if(!record)record={p:vec(),n:vec(),tri:f,gap:0};
+   record.p.copy(pt);record.n.copy(n);record.tri=f;record.gap=Math.sqrt(d);
   }
  }
- return found?scratchSurface:null;
+ return record;
 }
 type Cast={e:Feedback;part:Part;mount:Surface;forward:Vector3;side:Vector3};
-type CastSlot={e:Feedback|null;part:Part;mount:Surface;forward:Vector3;side:Vector3};
-const LIFE=23,CAST_POOL_CAP=4;
+const LIFE=23;
 export function createArmorPaper(){
  let readyEpoch=-1;
  const casts:Cast[]=[];
- const freeCasts:CastSlot[]=Array.from({length:CAST_POOL_CAP},()=>({
-  e:null,part:'outer-shell',mount:{p:vec(),n:vec(),tri:[0,0,0],gap:0},forward:vec(),side:vec(),
- }));
  const used=new Set<string>();
  const v=Array.from({length:18},vec);
  const up=new Vector3(0,1,0);
- function retireCast(w:Cast){
-  const slot=w as unknown as CastSlot;
-  slot.e=null;
-  freeCasts.push(slot);
- }
- function reset(){while(casts.length)retireCast(casts.pop()!);used.clear();readyEpoch=-1;}
+ function reset(){casts.length=0;used.clear();readyEpoch=-1;}
  function prepare(scene:Scene,s:GameState){
   if(readyEpoch===s.epoch)return;
   const adds=s.adds;
@@ -125,18 +116,10 @@ export function createArmorPaper(){
   const part=partOf(a),mount=surface(skin,part,e);
   if(!mount)return false;
   used.add(key);
-  while(casts.length>=CAST_POOL_CAP||freeCasts.length===0){
-   const oldest=casts.shift();
-   if(!oldest)break;
-   retireCast(oldest);
-  }
-  const slot=freeCasts.pop()!;
-  slot.e=e;slot.part=part;
-  slot.mount.p.copy(mount.p);slot.mount.n.copy(mount.n);slot.mount.tri=mount.tri;slot.mount.gap=mount.gap;
-  slot.forward.set(e.nx,0,e.nz).normalize();
-  slot.side.set(slot.forward.z,0,-slot.forward.x);
-  if(slot.mount.n.dot(slot.forward)<-.01)slot.mount.n.negate();
-  casts.push(slot as Cast);
+  const f=new Vector3(e.nx,0,e.nz).normalize(),side=new Vector3(f.z,0,-f.x);
+  if(mount.n.dot(f)<-.01)mount.n.negate();
+  casts.push({e,part,mount,forward:f,side});
+  if(casts.length>4)casts.shift();
   return true;
  }
  function split(b:SkillInk,w:Cast,age:number,fade:number,calm:boolean){
@@ -228,7 +211,7 @@ export function createArmorPaper(){
  function draw(b:SkillInk,tick:number,axes:Axes,low:boolean,calm:boolean){
   let left=0;
   for(const w of casts){
-   const age=tick-w.e.tick;if(age<0||age>=LIFE){retireCast(w);continue;}
+   const age=tick-w.e.tick;if(age<0||age>=LIFE)continue;
    casts[left++]=w;
    const alpha=1-ease((age-6)/(LIFE-6));
    split(b,w,age,alpha,calm);
@@ -238,5 +221,5 @@ export function createArmorPaper(){
   }
   casts.length=left;
  }
- return {take,prepare,draw,reset,get activeCount(){return casts.length;},get capacity(){return CAST_POOL_CAP;}};
+ return {take,prepare,draw,reset};
 }
