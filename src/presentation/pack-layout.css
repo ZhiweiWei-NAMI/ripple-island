@@ -271,3 +271,9 @@
 @media (max-height:490px) and (orientation:landscape) {
   .pf-stage.pf-touch .pack-sheet .pack-scroll-hint {inset-inline-start:115px;inset-block-end:3px;}
 }
+
+/* Only the existing scrollable detail sheet changes; its header, tabs and action stay put. */
+.pack-detail-reading > .pack-trade-clue { margin:4px 0; }
+.pack-trade-clue > div { display:flex; flex-wrap:wrap; gap:0 7px; }
+.pack-trade-clue dt { font-weight:700; }
+.pack-trade-clue dd { margin:0; min-width:0; overflow-wrap:anywhere; }

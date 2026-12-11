@@ -13,7 +13,7 @@ import { HatMirror } from "./HatMirror";
 import { GearComparison } from "./GearComparison";
 import { percent } from "./gear-comparison-model";
 import { armorFactor,weaponFactor } from "../game/equipment-stats";
-import { PACK_GROUPS,PACK_GROUP_LABEL,readPack,type PackGroup } from "./pack-ledger";
+import { PACK_GROUPS,PACK_GROUP_LABEL,packEmptyMessage,readPack,type PackGroup } from "./pack-ledger";
 import "./pack-layout.css";
 import "./hat-mirror.css";
 type PackScroll="none"|"down"|"end";
@@ -136,7 +136,16 @@ export function PackInventory({heading,back,input,state,j,tea,canDrink,drink,wor
          key={chosen.key + (input==="touch"&&receipt ? ":" + change?.id : "")}>
          {input==="touch"&&receipt}
          <p className="pack-origin">{chosen.where}</p>
-         {equip?<GearComparison j={j} slot={equip.slot} index={equip.index} compact/>:chosen.recipes?.length?<>
+         {equip?<>
+           <GearComparison j={j} slot={equip.slot} index={equip.index} compact/>
+           {chosen.tradeClue?.completed&&<dl className="pack-trade-clue pack-trade-clue-complete" data-pack-trade-clue="trade:complete" aria-label="换物闭环记录">
+             <div><dt>当前持有人</dt><dd data-trade-holder>{chosen.tradeClue.holderClue}</dd></div>
+             <div><dt>换物状态</dt><dd data-trade-status>五岛换物已完成</dd></div>
+           </dl>}
+         </>:chosen.tradeClue?<dl className="pack-trade-clue" data-pack-trade-clue={chosen.key} aria-label="换物线索与下一站">
+           <div><dt>当前持有人</dt><dd data-trade-holder>{chosen.tradeClue.holderClue}</dd></div>
+           <div><dt>下一站岛屿</dt><dd data-trade-next-island>{chosen.tradeClue.nextIslandName} · 交给 {chosen.tradeClue.nextKeeper}</dd></div>
+         </dl>:chosen.recipes?.length?<>
            <p><strong>可用此特产制作</strong></p>
            <ul className="pack-material-recipes" aria-label="可打造装备">
              {chosen.recipes.map(name=><li key={name}>{name}</li>)}
@@ -149,7 +158,7 @@ export function PackInventory({heading,back,input,state,j,tea,canDrink,drink,wor
          {equip&&<button type="button" className="pack-use gear-equip-button" disabled={!!chosen.equipped&&equip.slot!=="hat"} onClick={()=>{if(submit(equip.slot==="hat"?"hat":"equip",chosen.equipped&&equip.slot==="hat"?-1:equip.index,equip.slot)&&equip.slot==="hat")stageHat(null);}}>{chosen.equipped?equip.slot==="hat"?"摘下纸帽":"当前已装备":"装备此物"}</button>}
          {chosen.ref.kind==="material"&&<button type="button" className="pack-use" onClick={e=>{carryPaperPress(e.currentTarget);select("制作");}}>查看制作配方</button>}
        </footer>}
-     </article>:<p className="pack-empty">{group==="换物"?"现在没有待交换的物件。跟着岛民的线索继续。":group==="纸帽"?"还没有纸帽。可到「装备打造」的纸帽配方制作。":group==="钥印"?"还没有钥印。先去晨苔岛挑战苔跳王，胜利后拾取。":"这一栏目前没有物品。"}</p>}
+     </article>:<p className="pack-empty">{packEmptyMessage(group,j)}</p>}
    </div>}
  </section></>
 }
