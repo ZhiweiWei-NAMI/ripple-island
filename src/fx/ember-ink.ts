@@ -2,6 +2,7 @@ import {Vector3} from 'three';
 import type {Feedback,Pawn} from '../game/contract';
 import type {FloorProbe,SkillInk} from './skill-ink';
 import {createPaperGroundDisk} from './break-ink.ts';
+import {resolveGroundConformY} from './heavy-tread.ts';
 
 type Plane={X:Vector3;Y:Vector3;N:Vector3};
 const TICKS=20,THIRD=9;
@@ -84,8 +85,9 @@ export function createEmberInk(){
   }
  }
  function at(p:Vector3,e:Feedback,a:number,r:number,y:number,sample?:FloorProbe){
-  const x=e.x+Math.sin(a)*r,z=e.z+Math.cos(a)*r,h=sample?sample(x,z):e.y-.045;
-  if(h===null)return false;p.set(x,h+y,z);return true;
+  const x=e.x+Math.sin(a)*r,z=e.z+Math.cos(a)*r;
+  const h=resolveGroundConformY(x,z,e.y-.045,y,sample);
+  if(h===null)return false;p.set(x,h,z);return true;
  }
  function wave(b:SkillInk,tick:number,low:boolean,calm:boolean,sample?:FloorProbe,part:'rim'|'flame'|'all'='all'){
   const e=disk.event;if(!e)return;const age=tick-e.tick;if(age<0)return;

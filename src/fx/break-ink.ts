@@ -2,7 +2,7 @@ import {Vector3} from 'three';
 import {WORLD,type Feedback,type Pawn} from '../game/contract.ts';
 import {clearReach} from '../game/player-reach.ts';
 import type {FloorProbe,SkillInk} from './skill-ink.ts';
-import type {HeavyTreadProbe} from './heavy-tread.ts';
+import {resolveGroundConformY,type HeavyTreadProbe} from './heavy-tread.ts';
 import type {HeldBreak} from './break-charge.ts';
 
 const TAU=2*Math.PI,EPS=2e-6,TICKS=18;
@@ -127,8 +127,8 @@ export function createBreakInk(){
  }
  function surface(v:Vector3,e:Feedback,a:number,r:number,off:number,height:FloorProbe|undefined){
   const x=e.x+Math.sin(a)*r,z=e.z+Math.cos(a)*r;
-  const y=height?height(x,z):e.y-.045;
-  if(y===null)return false;v.set(x,y+off,z);return true;
+  const y=resolveGroundConformY(x,z,e.y-.045,off,height);
+  if(y===null)return false;v.set(x,y,z);return true;
  }
  function preview(b:SkillInk,e:Feedback,age:number,sample?:FloorProbe){
   if(age<0||age>=13||!(e.radius&&e.radius>0))return;
@@ -181,8 +181,8 @@ export function createBreakInk(){
    const w=Math.min(m-wingA,wingB-m)*.90;
    if(rr>.28&&surface(V[0],e,m-w,nose,.038,sample)&&surface(V[1],e,m+w*.41,notch,.043,sample)
      &&surface(V[2],e,m+w,rr,.038,sample)&&surface(V[3],e,m-w*.450,notch+.075,.041,sample)){
-      b.quad(V[0],V[1],V[2],V[3],COLORS.soot,alive*.95,alive*.82);
-      V[4].lerpVectors(V[1],V[3],.39);b.tri(V[0],V[4],V[2],COLORS.flint,alive*.81,alive*.94,alive*.46);
+     b.quad(V[0],V[1],V[2],V[3],COLORS.soot,alive*.95,alive*.82);
+     V[4].lerpVectors(V[1],V[3],.39);b.tri(V[0],V[4],V[2],COLORS.flint,alive*.81,alive*.94,alive*.46);
    }
    if(calm||age>=14||wingCap<.63)continue;
    const travel=ease((age+.65)/6),base=Math.min(wingCap-.138,r*(.34+.075*(i%3)+.17*travel));
@@ -190,9 +190,9 @@ export function createBreakInk(){
    const lift=.13+hump*(.28+.06*(i%4)),skew=w*.79;
    if(surface(V[0],e,m-skew,base-.089,.057+lift,sample)&&surface(V[1],e,m+skew,base+.015,.045+lift,sample)
     &&surface(V[2],e,m,base+.124,.135+lift,sample)&&surface(V[3],e,m,base-.023,.019+lift,sample)){
-     b.tri(V[0],V[1],V[2],COLORS.shardEdge,alive*.92);
-     b.tri(V[0],V[2],V[3],COLORS.shard,alive*.89);
-     b.tri(V[1],V[3],V[2],COLORS.slab,alive*.93);
+    b.tri(V[0],V[1],V[2],COLORS.shardEdge,alive*.92);
+    b.tri(V[0],V[2],V[3],COLORS.shard,alive*.89);
+    b.tri(V[1],V[3],V[2],COLORS.slab,alive*.93);
    }
   }
  }

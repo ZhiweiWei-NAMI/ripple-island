@@ -1,9 +1,47 @@
 import {Vector3} from 'three';
 import type {IslandId} from '../islands/contract.ts';
-import {groundHeight} from '../islands/world.ts';
+import {ARCHIPELAGO,PURPLE_SHORTCUT,groundHeight,routeDistance,signedLand} from '../islands/world.ts';
 import {onMoonTerrace,terraceWalk} from '../islands/moon-shell/terrace.ts';
 import {nearPurpleStone,purpleStoneTreads} from '../islands/world-data/purple-stone-lookout.ts';
 import type {FloorProbe,SkillInk} from './skill-ink.ts';
+
+/** T-EDG-005: Safe anti-Z-fighting vertical clearance offsets (metres) above conformed ground. */
+export const GROUND_CONFORM_OFFSET=Object.freeze({
+ min:.02,
+ max:.06,
+ aimBracket:.034,
+ heavyRimOuter:.036,
+ heavyRimInner:.041,
+ heavyPreview:.045,
+ emberRim:.043,
+ windBase:.045,
+});
+
+/** Sample island walkable ground height including open fold-wall bridge spans, with finite guard. */
+export function probeIslandGround(id:IslandId,x:number,z:number,flags:readonly string[]=[]):number|null{
+ if(!Number.isFinite(x)||!Number.isFinite(z))return null;
+ const a=ARCHIPELAGO[id];if(!a)return null;
+ const p={x,z};
+ let d=signedLand(a,p);
+ if(id==='purple-bell'&&flags.includes('purple-wall-open')){
+  d=Math.min(d,routeDistance(p,PURPLE_SHORTCUT)-PURPLE_SHORTCUT.r);
+ }
+ if(d>.015)return null;
+ const h=groundHeight(id,p);
+ return Number.isFinite(h)?h:0;
+}
+
+/** Resolve a finite ground-conformed Y coordinate with anti-Z-fighting lift.
+ * Returns null only when sample explicitly marks (x,z) as off-land (e.g. open water) or coords are non-finite. */
+export function resolveGroundConformY(x:number,z:number,fallbackGroundY:number,lift:number,sample?:FloorProbe):number|null{
+ if(!Number.isFinite(x)||!Number.isFinite(z))return null;
+ const safeFallback=Number.isFinite(fallbackGroundY)?fallbackGroundY:0;
+ const safeLift=Number.isFinite(lift)?lift:GROUND_CONFORM_OFFSET.heavyPreview;
+ if(!sample)return safeFallback+safeLift;
+ const raw=sample(x,z);
+ if(raw===null)return null;
+ return (Number.isFinite(raw)?raw:safeFallback)+safeLift;
+}
 
 type Pt=readonly [number,number,number];
 type Vertex={x:number;z:number;u:number;v:number;lift:number;alpha:number};
@@ -24,7 +62,7 @@ function sheet(faces:readonly (readonly Pt[])[],left:Pt,right:Pt){
 }
 type Sheet=ReturnType<typeof sheet>;
 export type HeavyTreadProbe=FloorProbe & {rim?:(b:SkillInk,p:readonly Vector3[],col:string,front:number,back:number)=>boolean};
-export function makeHeavyTreadProbe(island:()=>IslandId,land:FloorProbe):HeavyTreadProbe{
+export function makeHeavyTreadProbe(island:()=>IslandId,land:FloorProbe,flags?:()=>readonly string[]):HeavyTreadProbe{
  let moon:Sheet|undefined,purple:Sheet|undefined;
  const pt={x:0,z:0},O=scratch(),A=scratch(),B=scratch(),world=Array.from({length:10},()=>new Vector3());
  function near(x:number,z:number){pt.x=x;pt.z=z;const id=island();
@@ -32,8 +70,20 @@ export function makeHeavyTreadProbe(island:()=>IslandId,land:FloorProbe):HeavyTr
   if(id==='purple-bell'&&nearPurpleStone(pt)){if(!purple){const faces=purpleStoneTreads.map(x=>x.triangle);purple=sheet(faces,faces[0][0],faces[0][1]);}return purple;}
   return undefined;
  }
- const probe:HeavyTreadProbe=(x,z)=>{const base=land(x,z);if(base===null)return null;const s=near(x,z);if(!s)return base;
-  const u=s.u(x,z),v=s.v(x,z);return u>=s.begin-eps&&u<=s.end+eps&&v>=-eps&&v<=s.width+eps?Math.max(base,s.top(u)):base;};
+ const probe:HeavyTreadProbe=(x,z)=>{
+  if(!Number.isFinite(x)||!Number.isFinite(z))return null;
+  let base=land(x,z);
+  if(base===null){
+   const id=island();
+   if(id==='purple-bell'&&flags?.().includes('purple-wall-open')){
+    pt.x=x;pt.z=z;
+    if(routeDistance(pt,PURPLE_SHORTCUT)<=PURPLE_SHORTCUT.r+.015)base=groundHeight(id,pt);
+   }
+  }
+  if(base===null||!Number.isFinite(base))return null;
+  const s=near(x,z);if(!s)return base;
+  const u=s.u(x,z),v=s.v(x,z);return u>=s.begin-eps&&u<=s.end+eps&&v>=-eps&&v<=s.width+eps?Math.max(base,s.top(u)):base;
+ };
  function copy(a:Vertex,b:Vertex){a.x=b.x;a.z=b.z;a.u=b.u;a.v=b.v;a.lift=b.lift;a.alpha=b.alpha;}
  function split(n:number,src:Vertex[],dst:Vertex[],axis:'u'|'v',edge:number,lo:boolean){
   let m=0,p=src[n-1],wp=p[axis]-edge,inside=lo?wp>=0:wp<=0;
@@ -63,7 +113,7 @@ export function makeHeavyTreadProbe(island:()=>IslandId,land:FloorProbe):HeavyTr
     let n=4;for(let j=0;j<4;j++)copy(A[j],O[j]);n=split(n,A,B,'v',lv,true);if(n<3)continue;n=split(n,B,A,'v',hv,false);if(n<3)continue;
     n=split(n,A,B,'u',lu,true);if(n<3)continue;n=split(n,B,A,'u',hu,false);if(n<3)continue;
     const above=row===0&&ci>0&&ci<last;let dry=true;
-    for(let j=0;j<n;j++){const v=A[j],base=land(v.x,v.z);if(base===null){dry=false;break;}
+    for(let j=0;j<n;j++){const v=A[j],base=land(v.x,v.z);if(base===null||!Number.isFinite(base)){dry=false;break;}
      world[j].set(v.x,(above?Math.max(base,s.top(v.u)):base)+v.lift,v.z);}
     if(dry)for(let j=1;j<n-1;j++){const a=A[0],c=A[j],d=A[j+1];if(Math.abs((c.x-a.x)*(d.z-a.z)-(d.x-a.x)*(c.z-a.z))>eps)ink.tri(world[0],world[j],world[j+1],col,a.alpha,c.alpha,d.alpha);}
    }
