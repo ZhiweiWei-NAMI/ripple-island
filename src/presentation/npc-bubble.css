@@ -1,5 +1,5 @@
 /* Classic Animal Crossing style double-layer cloud cream dialogue bubble (T-UIB-002). */
-.ri-npc-talk{position:absolute;left:0;top:0;z-index:7;pointer-events:none;width:clamp(248px,32vw,352px);max-width:calc(100% - 24px);color:#433424;--speaker-ink:#528268;--badge-bg:#E8D8B8;--badge-ink:#3E2D18;--badge-border:#8C6D46;--badge-shadow:rgba(104,78,44,0.45);--badge-tilt:-2deg;--tag-lift:0px;--tip:35%;font-family:var(--font-rounded);text-align:left;line-height:1.35;isolation:isolate;box-sizing:border-box;will-change:transform}
+.ri-npc-talk{position:absolute;left:0;top:0;z-index:7;pointer-events:none;width:clamp(248px,32vw,352px);max-width:calc(100% - 24px);color:#433424;--speaker-ink:#528268;--badge-bg:#E8D8B8;--badge-ink:#3E2D18;--badge-border:#8C6D46;--badge-shadow:rgba(104,78,44,0.45);--badge-tilt:-2deg;--tag-lift:0px;--tip:35%;font-family:var(--font-rounded);text-align:left;line-height:1.35;isolation:isolate;box-sizing:border-box;-webkit-text-size-adjust:100%;text-size-adjust:100%;will-change:transform}
 .ri-npc-talk[hidden]{display:none!important}
 
 /* Per-character pill nameplate CSS fallbacks (all >= 7.0:1 contrast). */
@@ -32,14 +32,14 @@
   border-radius:28px;
   background-color:#FFF8E7;
   background-image:linear-gradient(180deg,#FFFDF5 0%,#FFF8E7 36%,#FBF0D6 100%);
-  box-shadow:0 5px 0 #8C6D46,0 10px 20px rgba(72,49,24,0.22),inset 0 2px 0 rgba(255,255,255,0.88),inset 0 -3px 0 #EBDAB8;
+  box-shadow:0 5px 0 #8C6D46,0 10px 22px rgba(36,24,12,0.34),0 0 0 1px rgba(67,52,36,0.18),inset 0 2px 0 rgba(255,255,255,0.92),inset 0 -3px 0 #EBDAB8;
   color:#433424;min-height:74px;box-sizing:border-box;padding:22px 46px 4px 18px;
 }
 .ri-npc-talk.ri-npc-cloud .ri-npc-card::before,
 .pf-stage .ri-npc-talk.ri-npc-cloud .ri-npc-card::before{
   content:'';position:absolute;inset:-4px;z-index:-2;pointer-events:none;box-sizing:border-box;
-  border:2px solid rgba(255,248,231,0.72);border-image:none;border-radius:31px;
-  box-shadow:0 2px 6px rgba(72,49,24,0.12);
+  border:2px solid rgba(255,250,236,0.92);border-image:none;border-radius:31px;
+  box-shadow:0 3px 10px rgba(36,24,12,0.26);
 }
 .ri-npc-talk.ri-npc-cloud .ri-npc-card::after,
 .pf-stage .ri-npc-talk.ri-npc-cloud .ri-npc-card::after{
@@ -73,7 +73,7 @@
 .ri-npc-talk.ri-npc-cloud .ri-npc-line,
 .pf-stage .ri-npc-talk.ri-npc-cloud .ri-npc-line{
   display:block;position:relative;color:#433424;font-family:var(--font-rounded);font-size:15.5px;font-weight:650;
-  line-height:1.5;min-height:1.5em;text-wrap:wrap;word-break:normal;letter-spacing:.025em;overflow-wrap:anywhere;
+  line-height:1.5;min-height:1.5em;max-width:100%;text-wrap:wrap;word-break:normal;letter-spacing:.025em;overflow-wrap:anywhere;
 }
 .ri-npc-veiled{visibility:hidden}
 .ri-npc-announcement{position:absolute;overflow:hidden;width:1px;height:1px;clip-path:inset(50%);white-space:nowrap}
