@@ -19,9 +19,9 @@
   "materials": 2,
   "meshes": 8,
   "degenerateTriangles": 0,
-  "iconBytes": 3409,
-  "runtimeBytes": 25533,
-  "totalDirectoryBytes": 26028,
+  "iconBytes": 3567,
+  "runtimeBytes": 25691,
+  "totalDirectoryBytes": 26444,
   "sockets": [
     "headMount",
     "brimFront",
