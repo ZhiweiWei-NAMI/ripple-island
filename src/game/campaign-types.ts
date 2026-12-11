@@ -117,6 +117,10 @@ export interface SeaShot extends V2 {
   /** Actual reflected ring ray to the hanging clapper, including its vertical component. */
   resonator?: V2 & { y: number };
   vy?: number;
+  /** Locked return target entity ID when reflected by Tide Shield. */
+  targetId?: string;
+  /** Player-side gold-blue palette flag assigned when a bubble is parried by Tide Shield. */
+  tint?: "gold-blue";
   id: number;
   kind: "bubble" | "wave" | "gust";
   vx: number;

@@ -80,14 +80,14 @@ export type FoeArmor = {
   readonly max: 1 | 2;
   layers: 0 | 1 | 2;
 };
-/** An actual, target-specific plate lost on a committed, unobstructed heavy. */
+/** An actual, target-specific plate lost on a committed heavy or Tide-reflected return hit. */
 export type ArmorBreakReceipt = Readonly<{
   material: FoeArmor["material"];
   before: 1 | 2;
   after: 0 | 1;
   actionId: number;
   impactEventId: number;
-  cause: "heavy";
+  cause: "heavy" | "reflect";
 }>;
 export interface Pawn extends V2 {
   foeArmor?: FoeArmor;

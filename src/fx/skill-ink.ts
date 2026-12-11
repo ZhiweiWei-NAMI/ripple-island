@@ -10,6 +10,27 @@ export type {SkillInk} from './frame-ink.ts';
    simulation adapter. They reuse the main triangle stream; zero extra draw calls. */
 export type FloorProbe=(x:number,z:number)=>number|null;type V=Vector3;type P=Readonly<{x:number;y:number;z:number}>;
 const signs=[-1,1] as const;
+
+export const HOSTILE_BUBBLE_PALETTE={
+ edge:'#594f70',
+ lip:'#c1bcd3',
+ core:'#a09ab5',
+ glint:'#e6e4d6',
+} as const;
+
+/** Player-side Gold-Blue palette for bubbles reflected by Tide Shield:
+ * vivid ocean-blue inner core paired with warm-gold prism rim and dual gold-blue wake. */
+export const REFLECTED_BUBBLE_PALETTE={
+ rimGold:'#ffc251',
+ crestGold:'#fff1a1',
+ glintGold:'#fff6bd',
+ collarBlue:'#1b7ea6',
+ coreBlue:'#238cb3',
+ coreCyan:'#35cdf1',
+ wakeBlue:'#238cb3',
+ wakeGold:'#ffc251',
+} as const;
+
 export function createSkillInk(stroke:InkStroke){
  // One independent bank per scene. The longest guard packet keeps fewer
  // than 24 named points; a shot rewinds at each ring segment.
@@ -111,18 +132,63 @@ function liveShot(b:SkillInk,q:SeaShot,camX:V,camY:V,camN:V,low:boolean,crowded:
  const radius=Math.max(.045,q.radius),o=v(q.x,q.y,q.z),yaw=Math.atan2(q.vx,q.vz),friend=q.reflected||q.source==='hero',n=crowded?6:low?9:MAPLE_GOLD_GUST_BLADE.facets;
  const saved=work.mark();
  if(q.kind==='bubble'){
-  const edge=friend?'#659f9c':'#594f70',lip=friend?'#ebefd6':'#c1bcd3';
-  for(let i=0;i<n;i++){
+  const goldBlue=friend||q.tint==='gold-blue';
+  if(goldBlue){
+   const P=REFLECTED_BUBBLE_PALETTE;
+   for(let i=0;i<n;i++){
+    work.rewind(saved);
+    const a=tau*i/n,c=tau*(i+1)/n;
+    const ao=billboard(o,camX,camY,a,radius*1.03),am=billboard(o,camX,camY,a,radius*.85),ai=billboard(o,camX,camY,a,radius*.67);
+    const ci=billboard(o,camX,camY,c,radius*.67),cm=billboard(o,camX,camY,c,radius*.85),co=billboard(o,camX,camY,c,radius*1.03);
+    // Warm-gold prism outer rim + deep ocean-blue inner collar + luminous sea-blue core.
+    b.quad(ao,am,cm,co,P.rimGold,.98);
+    b.quad(am,ai,ci,cm,P.collarBlue,.93);
+    b.tri(o,ai,ci,i%2===0?P.coreBlue:P.coreCyan,.78);
+    if(!crowded&&i<n*.56){
+     b.quad(
+      billboard(o,camX,camY,a,radius*1.06),
+      billboard(o,camX,camY,a,radius*.95),
+      billboard(o,camX,camY,c,radius*.95),
+      billboard(o,camX,camY,c,radius*1.06),
+      P.crestGold,
+      .96,
+     );
+    }
+   }
    work.rewind(saved);
-   const a=tau*i/n,c=tau*(i+1)/n;
-   const ao=billboard(o,camX,camY,a,radius),ai=billboard(o,camX,camY,a,radius*.77);
-   const ci=billboard(o,camX,camY,c,radius*.77),co=billboard(o,camX,camY,c,radius);
-   b.quad(ao,ai,ci,co,edge,.98);
-   if(!crowded){if(i<n*.51)b.quad(billboard(o,camX,camY,a,radius*.97),billboard(o,camX,camY,a,radius*.89),billboard(o,camX,camY,c,radius*.89),billboard(o,camX,camY,c,radius*.97),lip,.91);
-    if(i<n*.64)b.tri(o,ai,ci,friend?'#9ecdc0':'#a09ab5',.27);}
+   if(!crowded){
+    const p=copy(o).addScaledVector(camX,-.25*radius).addScaledVector(camY,.27*radius),
+     d=copy(p).addScaledVector(camX,.30*radius).addScaledVector(camY,.18*radius);
+    stroke(b,p,d,Math.max(.020,radius*.115),P.glintGold,.96,camN);
+   }
+   work.rewind(saved);
+   const speed=Math.hypot(q.vx,q.vz);
+   if(speed>1e-5){
+    const d=v(q.vx/speed,0,q.vz/speed),
+     blueStart=copy(o).addScaledVector(d,-radius*.60),
+     blueEnd=copy(o).addScaledVector(d,-radius*(crowded?1.45:1.98));
+    stroke(b,blueStart,blueEnd,radius*.34,P.wakeBlue,.82,camN,.14);
+    const goldStart=copy(o).addScaledVector(d,-radius*.54),
+     goldEnd=copy(o).addScaledVector(d,-radius*(crowded?1.26:1.72));
+    stroke(b,goldStart,goldEnd,radius*.17,P.wakeGold,.95,camN,.22);
+    if(!crowded){
+     stroke(b,copy(o).addScaledVector(d,-radius*.50),copy(o).addScaledVector(d,-radius*1.14),radius*.09,P.crestGold,.92,camN,.28);
+    }
+   }
+  }else{
+   const H=HOSTILE_BUBBLE_PALETTE;
+   for(let i=0;i<n;i++){
+    work.rewind(saved);
+    const a=tau*i/n,c=tau*(i+1)/n;
+    const ao=billboard(o,camX,camY,a,radius),ai=billboard(o,camX,camY,a,radius*.77);
+    const ci=billboard(o,camX,camY,c,radius*.77),co=billboard(o,camX,camY,c,radius);
+    b.quad(ao,ai,ci,co,H.edge,.98);
+    if(!crowded){if(i<n*.51)b.quad(billboard(o,camX,camY,a,radius*.97),billboard(o,camX,camY,a,radius*.89),billboard(o,camX,camY,c,radius*.89),billboard(o,camX,camY,c,radius*.97),H.lip,.91);
+     if(i<n*.64)b.tri(o,ai,ci,H.core,.27);}
+   }
+   work.rewind(saved);
+   if(!crowded){const p=copy(o).addScaledVector(camX,-.25*radius).addScaledVector(camY,.27*radius),d=copy(p).addScaledVector(camX,.28*radius).addScaledVector(camY,.17*radius);stroke(b,p,d,Math.max(.018,radius*.105),H.glint,.9,camN);}
   }
-  work.rewind(saved);
-  if(!crowded){const p=copy(o).addScaledVector(camX,-.25*radius).addScaledVector(camY,.27*radius),d=copy(p).addScaledVector(camX,.28*radius).addScaledVector(camY,.17*radius);stroke(b,p,d,Math.max(.018,radius*.105),'#e6e4d6',.9,camN);}
  }else{
   const wave=q.kind==='wave',echo=wave&&q.source==='echo-bat',color=friend?'#99ccc3':echo?'#d7a6f6':wave?'#b198bd':'#a8c4b3',edge=friend?'#54898b':echo?'#523168':wave?'#6b5479':'#687e71';
   // Maple twin wind keeps the sage front arc; the trailing fold catches warm gold.
@@ -143,9 +209,9 @@ function liveShot(b:SkillInk,q:SeaShot,camX:V,camY:V,camN:V,low:boolean,crowded:
     a.copy(c);
    }
   }
+  work.rewind(saved);
+  if(friend&&!crowded){const d=v(q.vx,0,q.vz).normalize(),tail=copy(o).addScaledVector(d,-radius*.73);stroke(b,tail,copy(tail).addScaledVector(d,-radius*.88),radius*.19,'#b6d0bb',.68,camN);}
  }
- work.rewind(saved);
- if(friend&&!crowded){const d=v(q.vx,0,q.vz).normalize(),tail=copy(o).addScaledVector(d,-radius*.73);stroke(b,tail,copy(tail).addScaledVector(d,-radius*.88),radius*.19,'#b6d0bb',.68,camN);}
 }
 function shotPoint(out:V,o:V,sin:number,cos:number,r:number,wave:boolean,u:number,j:number,goldGust:boolean){
  const canonical=goldGust?mapleGoldGustArc(u,j):null;

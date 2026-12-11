@@ -30,7 +30,8 @@
     "hostileBubbleIndigo": "#685E85",
     "hostileWaveViolet": "#8E6FA8",
     "hostileGustSage": "#769484",
-    "reflectedBubbleTeal": "#5AA8A4",
+    "reflectedBubbleTeal": "#238CB3",
+    "reflectedBubbleGold": "#FFC251",
     "reflectedCrestJade": "#8ED6C8"
   }
 }
