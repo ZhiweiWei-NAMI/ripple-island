@@ -4,7 +4,7 @@ import {tactilePage,tactilePageEdge} from './ui-tactile-edges';
 import {EmberLesson} from "./EmberLesson";
 import {GlideLesson} from "./GlideLesson";
 import {createSealLessonReader} from "./ember-lesson-gate";
-import {PackEntryButton,PickupReceipt} from "./PickupReceipt";
+import {PackPickupMark,PickupReceipt} from "./PickupReceipt";
 import {createPickupInbox} from "./pickup-flow";
 import {StaminaDenial} from "./StaminaDenial";
 import {LandfallBanner} from "./LandfallBanner";
@@ -256,7 +256,8 @@ export function PaperPresentation({
     feedback = (t: string) => hud.setState({ feedback: t });
   const packFromField=useRef(false);
   const packEntry=useRef<HTMLButtonElement>(null);
-  const pickupInbox=useMemo(createPickupInbox,[s]);
+  // Sailing changes the scene epoch; restoring a diary replaces the Journey itself.
+  const pickupInbox=useMemo(createPickupInbox,[s,j]);
   const readSealLesson=useMemo(()=>s?createSealLessonReader(s):null,[s]);
   const start = () => {
     setPage("home");
@@ -661,7 +662,7 @@ vitals={<>
 tools={<>
           <div className="pf-tools" data-avoid={input === "touch" ? undefined : ""}>
             {input!=="touch"&&<FieldCoins feed={liveHud} input={input}/>}
-            {j && <PackEntryButton buttonRef={packEntry} inbox={pickupInbox} input={input} thumbProps={thumbTap(openPack)} />}
+            {j && <button type="button" className="pf-pack-shortcut" ref={packEntry} data-avoid={input==="touch"?"":undefined} data-pack-entry aria-label="打开行囊" aria-keyshortcuts={input==="keys"?"B I":undefined} title={input==="keys"?"打开行囊 · B / I":"打开行囊"} {...thumbTap(openPack)}><PackPickupMark inbox={pickupInbox}/><b>行囊</b>{input==="keys"&&<kbd>B / I</kbd>}</button>}
             <button
               className="pf-pause" data-avoid={input === "touch" ? "" : undefined}
               aria-label="暂停并打开手记"

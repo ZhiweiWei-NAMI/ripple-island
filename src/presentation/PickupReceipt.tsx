@@ -1,11 +1,10 @@
-import {useEffect,useLayoutEffect,useRef,useSyncExternalStore,type ButtonHTMLAttributes,type RefObject} from "react";
+import {useEffect,useLayoutEffect,useRef,useSyncExternalStore,type RefObject} from "react";
 import type {GameState} from "../game/contract";
 import {listenSimulationBatch} from "../game/scheduler";
 import {readReceipt} from "../game/pickup-receipt";
 import {InventoryGlyph,itemName} from "./item-symbol";
-import {createPickupObserver,PICKUP_FLIGHT_MS,PICKUP_HOLD_MS,type PickupInbox} from "./pickup-flow";
+import {PICKUP_FLIGHT_MS,PICKUP_HOLD_MS,type PickupInbox} from "./pickup-flow";
 import {pickupAt,pickupProvisional,pickupVector,watchPickupPockets,type PickupPocketLayout,type PickupSize} from "./pickup-placement";
-import type {Modality} from "./pointers";
 import "./pickup-receipt.css";
 
 type Entry=RefObject<HTMLButtonElement|null>;
@@ -44,41 +43,6 @@ export function PackPickupMark({inbox}:{inbox:PickupInbox}){
    {cue.unread&&<span className="pf-pack-unread" data-pickup-unread="" aria-hidden="true"/>}
  </span>;
 }
-
-export function PackEntryButton({
-  buttonRef,
-  inbox,
-  input,
-  thumbProps,
-}:{
-  buttonRef:Entry;
-  inbox:PickupInbox;
-  input:Modality;
-  thumbProps:ButtonHTMLAttributes<HTMLButtonElement>;
-}){
-  const cue=useSyncExternalStore(inbox.subscribe,inbox.cue,inbox.cue);
-  const label=cue.unread?"打开行囊（有新物品）":"打开行囊";
-  const title=input==="keys"?(cue.unread?"打开行囊（有新物品） · B / I":"打开行囊 · B / I"):label;
-  return (
-    <button
-      type="button"
-      className="pf-pack-shortcut"
-      ref={buttonRef}
-      data-avoid={input==="touch"?"":undefined}
-      data-pack-entry=""
-      data-pack-unread={cue.unread?"true":undefined}
-      aria-label={label}
-      aria-keyshortcuts={input==="keys"?"B I":undefined}
-      title={title}
-      {...thumbProps}
-    >
-      <PackPickupMark inbox={inbox}/>
-      <b>行囊</b>
-      {input==="keys"&&<kbd>B / I</kbd>}
-    </button>
-  );
-}
-
 export function PickupReceipt({state,inbox,playing,reading,entry}:{state:GameState;inbox:PickupInbox;playing:boolean;reading:boolean;entry:Entry}){
  const gift=useSyncExternalStore(inbox.subscribe,inbox.card,inbox.card);
  const node=useRef<HTMLElement>(null),gutters=useRef<HTMLSpanElement>(null);
@@ -93,34 +57,19 @@ export function PickupReceipt({state,inbox,playing,reading,entry}:{state:GameSta
    });
    return ()=>{cleanup();layout.current=null;};
  },[playing,entry]);
- const observer=useRef<ReturnType<typeof createPickupObserver>|null>(null);
- const observerInbox=useRef<PickupInbox|null>(null);
- if(observerInbox.current!==inbox||!observer.current){
-   observerInbox.current=inbox;
-   observer.current=createPickupObserver(inbox,{
-     epoch:state.epoch,
-     island:state.journey?.island,
-     region:state.journey?.region,
-     transfer:state.journey?.transition?.kind,
-   });
- }
+ const last=useRef({e:state.epoch,island:state.journey?.island,region:state.journey?.region,transfer:state.journey?.transition?.kind});
  useLayoutEffect(()=>{
    const quiet=prefersQuiet();
    const sample=()=>{
-     const j=state.journey;
-     observer.current?.({
-       epoch:state.epoch,
-       island:j?.island,
-       region:j?.region,
-       transfer:j?.transition?.kind,
-       playing,
-       statePlaying:state.playing,
-       paused:state.paused,
-       hidden:document.hidden,
-       reading,
-       reduced:quiet.matches,
-       receipt:readReceipt(state),
-     });
+     const j=state.journey, transfer=j?.transition?.kind, hidden=document.hidden;
+     const was=last.current;
+     if(was.e!==state.epoch||was.island!==j?.island||was.region!==j?.region||was.transfer!==transfer){
+       last.current={e:state.epoch,island:j?.island,region:j?.region,transfer};
+       inbox.interrupt(reading);
+     }
+     const live=playing&&state.playing&&!state.paused&&!hidden&&!transfer;
+     if(!live)inbox.interrupt(reading);
+     inbox.receive(readReceipt(state),reading?"reading":live?"field":"quiet",quiet.matches);
    };
    sample();
    const unsubscribe=listenSimulationBatch(sample);
