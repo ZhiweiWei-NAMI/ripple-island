@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 
 export const BRAZIER_AND_VINES_STATES = ['unlit-blocked', 'lit-cleared'] as const;
+/** Calibrated paper-vine burn-to-ash duration (seconds), strictly within 0.8s-1.2s. */
+export const BRAZIER_VINE_BURN_SECONDS = 1.0;
 export type BrazierAndVinesState = (typeof BRAZIER_AND_VINES_STATES)[number];
 
 export interface NavigationCollider {
@@ -635,7 +637,9 @@ export function createBrazierAndVines(): BrazierAndVinesAsset {
 
   const unlitGeo = unlitB.build();
   const unlitBasePos = new Float32Array(unlitGeo.attributes.position.array as Float32Array);
-  const unlitMesh = new THREE.Mesh(unlitGeo, paperMat);
+  const unlitBaseCol = new Float32Array(unlitGeo.attributes.color.array as Float32Array);
+  const unlitMat = paperMat.clone();
+  const unlitMesh = new THREE.Mesh(unlitGeo, unlitMat);
   unlitMesh.name = 'UnlitDryVineCurtain';
   root.add(unlitMesh);
 
@@ -731,19 +735,77 @@ export function createBrazierAndVines(): BrazierAndVinesAsset {
   let litBlend = 0;
   let disposed = false;
 
-  const applyVisibilityAndScale = (b: number) => {
+  const smooth01 = (v: number): number => {
+    const u = Math.max(0, Math.min(1, v));
+    return u * u * (3 - 2 * u);
+  };
+
+  const deformBurningVines = (p: number, elapsed: number): void => {
+    const posAttr = unlitGeo.attributes.position as THREE.BufferAttribute;
+    const colAttr = unlitGeo.attributes.color as THREE.BufferAttribute;
+    const arr = posAttr.array as Float32Array;
+    const carr = colAttr.array as Float32Array;
+    const q = smooth01(p);
+    const shrink = 1 - q;
+    const glow = Math.sin(Math.PI * Math.min(1, p / 0.42)) * (1 - smooth01((p - 0.30) / 0.18));
+    const charMix = smooth01((p - 0.10) / 0.50);
+
+    for (let i = 0; i < arr.length; i += 3) {
+      const bx0 = unlitBasePos[i];
+      const by0 = unlitBasePos[i + 1];
+      const bz0 = unlitBasePos[i + 2];
+      if (bz0 < 0.1) {
+        const hangFactor = Math.max(0, (1.72 - by0) / 1.55);
+        const sway = Math.sin(elapsed * 2.1 + bx0 * 3.5) * 0.022 * hangFactor * hangFactor * shrink;
+        const anchorX = AX + (bx0 - AX) * 0.35;
+        const anchorY = 1.48;
+        arr[i] = anchorX + (bx0 - anchorX) * shrink + sway * 0.6 + (bx0 - AX) * 0.16 * q;
+        arr[i + 1] = anchorY + (by0 - anchorY) * shrink + 0.24 * q;
+        arr[i + 2] = AZ + (bz0 - AZ) * shrink + sway + 0.10 * q;
+      } else {
+        arr[i] = BX + (bx0 - BX) * shrink;
+        arr[i + 1] = 0.46 + (by0 - 0.46) * shrink;
+        arr[i + 2] = BZ + (bz0 - BZ) * shrink;
+      }
+      for (let d = 0; d < 3; d++) {
+        const baseC = unlitBaseCol[i + d];
+        const charred = baseC + (C_COAL[d] - baseC) * charMix;
+        carr[i + d] = charred + (C_FLAME_ORG[d] - charred) * glow;
+      }
+    }
+    posAttr.needsUpdate = true;
+    colAttr.needsUpdate = true;
+    unlitGeo.computeVertexNormals();
+  };
+
+  const applyVisibilityAndScale = (b: number, elapsed = 0) => {
     const clamped = Math.max(0, Math.min(1, b));
     litBlend = clamped;
-    unlitMesh.visible = clamped < 0.98;
-    const showLit = clamped > 0.02;
+    const q = smooth01(clamped);
+    const vineOpacity = clamped <= 0 ? 1 : clamped >= 1 ? 0 : 1 - (0.12 * q + 0.88 * smooth01((clamped - 0.18) / 0.82));
+    const burning = clamped > 0 && clamped < 1;
+    if (unlitMat.transparent !== burning) {
+      unlitMat.transparent = burning;
+      unlitMat.needsUpdate = true;
+    }
+    unlitMat.depthWrite = clamped < 0.55;
+    unlitMat.opacity = vineOpacity;
+    unlitMesh.visible = clamped < 1;
+    unlitMesh.scale.set(1, 1, 1);
+    if (unlitMesh.visible) {
+      deformBurningVines(clamped, elapsed);
+    }
+
+    const showLit = clamped > 0 || currentState === 'lit-cleared';
     charredMesh.visible = showLit;
     flameMesh.visible = showLit;
     emberMesh.visible = showLit;
 
-    unlitMesh.scale.set(1, Math.max(0.01, 1 - clamped), 1);
-    const litScale = Math.max(0.01, clamped);
-    flameMesh.scale.set(1, litScale, 1);
-    emberMesh.scale.setScalar(litScale);
+    const stubScale = smooth01((clamped - 0.20) / 0.80);
+    charredMesh.scale.setScalar(Math.max(0.001, stubScale));
+    const flameScale = currentState === 'lit-cleared' ? 1 : Math.max(0.001, q);
+    flameMesh.scale.set(1, flameScale, 1);
+    emberMesh.scale.setScalar(flameScale);
   };
 
   const setState = (state: BrazierAndVinesState, blend = 1): void => {
@@ -755,30 +817,13 @@ export function createBrazierAndVines(): BrazierAndVinesAsset {
     applyVisibilityAndScale(target === 1 ? b : 1 - b);
   };
 
-  const update = (_dt: number, elapsed: number): void => {
+  const update = (dt: number, elapsed: number): void => {
     if (disposed) return;
 
-    if (unlitMesh.visible) {
-      const posAttr = unlitGeo.attributes.position as THREE.BufferAttribute;
-      const arr = posAttr.array as Float32Array;
-      for (let i = 0; i < arr.length; i += 3) {
-        const bx0 = unlitBasePos[i];
-        const by0 = unlitBasePos[i + 1];
-        const bz0 = unlitBasePos[i + 2];
-        if (bz0 < 0.1) {
-          const hangFactor = Math.max(0, (1.72 - by0) / 1.55);
-          const sway = Math.sin(elapsed * 2.1 + bx0 * 3.5) * 0.022 * hangFactor * hangFactor;
-          arr[i] = bx0 + sway * 0.6;
-          arr[i + 1] = by0;
-          arr[i + 2] = bz0 + sway;
-        } else {
-          arr[i] = bx0;
-          arr[i + 1] = by0;
-          arr[i + 2] = bz0;
-        }
-      }
-      posAttr.needsUpdate = true;
-      unlitGeo.computeVertexNormals();
+    if (currentState === 'lit-cleared' && litBlend < 1 && dt > 0) {
+      applyVisibilityAndScale(Math.min(1, litBlend + dt / BRAZIER_VINE_BURN_SECONDS), elapsed);
+    } else if (unlitMesh.visible) {
+      deformBurningVines(litBlend, elapsed);
     }
 
     if (flameMesh.visible) {
@@ -807,7 +852,7 @@ export function createBrazierAndVines(): BrazierAndVinesAsset {
   setState('unlit-blocked', 1);
 
   const getNavigationMeta = (): BrazierNavigationMeta => {
-    const blocked = currentState === 'unlit-blocked';
+    const blocked = currentState === 'unlit-blocked' || litBlend < 1;
     const colliders: NavigationCollider[] = [
       {
         id: 'brazier-tripod-and-pad',
@@ -886,6 +931,7 @@ export function createBrazierAndVines(): BrazierAndVinesAsset {
     flameGeo.dispose();
     emberGeo.dispose();
     paperMat.dispose();
+    unlitMat.dispose();
     flameMat.dispose();
     root.clear();
   };
