@@ -80,6 +80,7 @@ export interface TerrainSpec {
   surface: (p: V2) => string;
   colliders: readonly (V2 & { r: number; h: number })[];
   quay?:Quay;
+  stairCap?:Float32Array;
   localCap?:{minX:number;maxX:number;minZ:number;maxZ:number;xyz:Float32Array};
   spawnHeight?:(p:V2)=>number;
   /** Only the opened Purple bridge over water, not its shore or stone cheeks. */
@@ -166,6 +167,11 @@ export class Surface {
         const q=terrain.quay,y=(q.top+q.bottom)*.5,sy=(q.top-q.bottom)*.5;
         for(const p of q.panels)this.world.createCollider(R.ColliderDesc.cuboid(q.width/2,sy,q.depth/2)
           .setTranslation(p.x,y,p.z).setRotation({x:0,y:Math.sin(q.yaw/2),z:0,w:Math.cos(q.yaw/2)}).setFriction(.8));
+      }
+      if(terrain.stairCap){
+        const xyz=terrain.stairCap;
+        this.world.createCollider(R.ColliderDesc.trimesh(xyz,Uint32Array.from({length:xyz.length/3},(_,i)=>i))
+          .setFriction(.8));
       }
       if (deck) {
         const {minX,maxX,minZ,maxZ,y,cheek:q} = deck;

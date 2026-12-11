@@ -89,7 +89,12 @@ export function PackInventory({heading,back,input,state,j,tea,canDrink,drink,wor
          key={chosen.key + (input==="touch"&&receipt ? ":" + change?.id : "")}>
          {input==="touch"&&receipt}
          <p className="pack-origin">{chosen.where}</p>
-         {equip?<GearComparison j={j} slot={equip.slot} index={equip.index} compact/>:<p>{chosen.use}</p>}
+         {equip?<GearComparison j={j} slot={equip.slot} index={equip.index} compact/>:chosen.recipes?.length?<>
+           <p><strong>可用此特产制作</strong></p>
+           <ul className="pack-material-recipes" aria-label="可打造装备">
+             {chosen.recipes.map(name=><li key={name}>{name}</li>)}
+           </ul>
+         </>:<p>{chosen.use}</p>}
        </div>
        {action&&<footer className="pack-detail-action">
          {input!=="touch"&&receipt}

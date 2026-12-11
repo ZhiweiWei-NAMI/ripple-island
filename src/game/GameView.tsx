@@ -1,12 +1,9 @@
+import {moonTerraceLift} from '../islands/moon-shell/terrace';
 import {newMapleFuseView,updateMapleFuseView} from '../scene/mapleFuseCamera';
-import {
-  ensureCameraOutsideShellDomes,
-  newMoonShellArchView,
-  updateMoonShellArchCamera,
-} from '../scene/moonShellArchCamera';
 import {vaneAge,vaneCameraWeight,VANE_CAMERA_YAW} from './wind-vane';
 import {newTowerLook,updateTowerLook,towerSurvey} from '../scene/lighthouseLookout';
 import { harbourLook } from "../scene/beaconFleet";
+import { shiftMossStompCamera } from "../scene/mossStompShake";
 import { CombatReceipts } from "../presentation/CombatReceipts";
 import { QuestTrail } from "../presentation/QuestTrail";
 import { Canvas, useThree, useFrame } from "@react-three/fiber";
@@ -39,7 +36,6 @@ function Loop({ machine: m }: { machine: Machine }) {
     vs = useRef(0),
     runway = useRef(newCliffView()),
     maple = useRef(newMapleFuseView()),
-    moonArch = useRef(newMoonShellArchView()),
     tower = useRef(newTowerLook()), towerFocus = useRef(new T.Vector3()),
     oldFog = useRef<{fog:T.Fog,near:number,far:number}|null>(null),
     coarse = useRef<MediaQueryList | null>(null),
@@ -80,8 +76,7 @@ function Loop({ machine: m }: { machine: Machine }) {
         : h.x + (b ? b.x - h.x : 0) * pull;
     const tz =
       s.mode === "approach" ? h.z - 0.2 : h.z + (b ? b.z - h.z : 0) * pull;
-    const archView = updateMoonShellArchCamera(moonArch.current, s, dt);
-    const hgt = (s.mode === "arena" ? 1.11 : 0.46) + archView.focusLiftY,
+    const hgt = s.mode === "arena" ? 1.11 : 0.46,
       focus = new T.Vector3(tx, hgt, tz);
     // Only the five-seal wind-cliff launch gets a ground establishing shot.
     // Keep the pilot and the real first sea hoop together; all other cameras
@@ -94,7 +89,7 @@ function Loop({ machine: m }: { machine: Machine }) {
       focus.x += (h.x+(cliffCourse.ring.x-h.x)*(thumbDeck ? .55 : .635)-focus.x)*cv.compose;
       focus.z += (h.z+(cliffCourse.ring.z-h.z)*.60-focus.z)*cv.compose;
     }
-    focus.y += .36*cv.rise;
+    focus.y += .36*cv.rise+moonTerraceLift(s);
     const minW = near
       ? s.mode === "arena"
         ? 7.4
@@ -149,7 +144,7 @@ function Loop({ machine: m }: { machine: Machine }) {
     const mapleView=updateMapleFuseView(maple.current,s,aspect,!!calm.current?.matches,!document.hidden);
     if(mapleView.weight){const q=mapleView.focus,w=mapleView.weight;mid.x+=(q.x-mid.x)*w;mid.y+=(q.y-mid.y)*w;mid.z+=(q.z-mid.z)*w;
       frameWidth+=(mapleView.width-frameWidth)*w;}
-    cam.userData.towerLook=look;cam.userData.mapleLook=mapleView.weight;cam.userData.nearFollowWidth=vs.current;cam.userData.moonShellArch=archView.active;
+    cam.userData.towerLook=look;cam.userData.mapleLook=mapleView.weight;cam.userData.nearFollowWidth=vs.current;
     cam.left = -frameWidth / 2;
     cam.right = frameWidth / 2;
     cam.top = frameWidth / (aspect * 2);
@@ -157,19 +152,22 @@ function Loop({ machine: m }: { machine: Machine }) {
     cam.zoom = 1;
     const back=1+4.7*look; // Pull back along the SAME sightline to bring the southern shore inside the near plane.
     const reveal=VANE_CAMERA_YAW*vane;
-    cam.position.copy(mid);cam.position.y+=mapleView.backY*back+archView.backLiftY;cam.position.x+=11.15*back*Math.sin(reveal);cam.position.z+=11.15*back*Math.cos(reveal);
+    cam.position.copy(mid);cam.position.y+=mapleView.backY*back;cam.position.x+=11.15*back*Math.sin(reveal);cam.position.z+=11.15*back*Math.cos(reveal);
     cam.far=110+68*look;
     if(look&&scene.fog instanceof T.Fog) {
       if(!oldFog.current||oldFog.current.fog!==scene.fog)oldFog.current={fog:scene.fog,near:scene.fog.near,far:scene.fog.far};
       scene.fog.near=oldFog.current.near+67*look;scene.fog.far=oldFog.current.far+127*look;
     } else if(oldFog.current){const f=oldFog.current;f.fog.near=f.near;f.fog.far=f.far;oldFog.current=null;}
     cam.position.y += cv.rise*.99;
-    if(s.journey?.island==='moon-shell'&&s.journey.region==='land')ensureCameraOutsideShellDomes(cam.position,mid,cam.near);
     cam.lookAt(mid);
     shiftTideCamera(cam, s, vs.current / Math.max(1, size.width), !!calm.current?.matches);
     cam.updateProjectionMatrix();
     cam.updateMatrixWorld();
     publishFieldProjection(cam, size, s);
+    shiftMossStompCamera(cam, s, size, {
+      reducedMotion: !!calm.current?.matches,
+      coarsePointer: !!coarse.current?.matches,
+    });
     if (location.hash === "#observe") {
       const context = gl.getContext() as WebGL2RenderingContext;
       let skins = 0,
@@ -191,7 +189,9 @@ function Loop({ machine: m }: { machine: Machine }) {
         bones,
         camera: {
           x: cam.position.x,
+          y: cam.position.y,
           z: cam.position.z,
+          stompShakeY: cam.userData.mossStompShakeY ?? 0,
           width: frameWidth,
           maple: mapleView.stage,
           center: [mid.x,mid.y,mid.z],
