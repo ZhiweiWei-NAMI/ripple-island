@@ -7,6 +7,10 @@ const quietCue:Cue={unread:false,pulse:0};
 export const PICKUP_HOLD_MS=1400;
 export const PICKUP_FLIGHT_MS=320;
 
+export function isSpecialtyOrTradeReceipt(r:Receipt|null):boolean{
+  return !!r&&r.lines.some(line=>line.item.kind==="material"||line.item.kind==="trade");
+}
+
 /** An ephemeral read inbox, never an inventory. IDs come only from committed
  * reward receipts. Seeing the same receipt again cannot restore a card. */
 export function createPickupInbox(){
@@ -24,12 +28,12 @@ export function createPickupInbox(){
    cue:()=>cue,
    subscribe(fn:Handler){listeners.add(fn);return ()=>{listeners.delete(fn);};},
    receive(r:Receipt|null,mode:"field"|"quiet"|"reading",reduced:boolean){
-     if(!r||r.id<=seen)return;
+     if(!r||r.id<=seen||r.lines.length===0)return;
      seen=r.id;
      if(mode==="reading")return;
      if(mode==="quiet"){change(active,true,0);return;}
-     if(active){pending.push(r);if(reduced)change(active,true,0);return;}
-     change(r,cue.unread||reduced,cue.pulse);
+     if(active){pending.push(r);change(active,true,reduced?0:cue.pulse);return;}
+     change(r,true,cue.pulse);
    },
    quiet(){if(active)change(active,true,0);},
    claimPulse(id:number){
@@ -45,9 +49,55 @@ export function createPickupInbox(){
      pending.length=0;
      change(null,reading?false:cue.unread||hadWork,0);
    },
+   reset(){
+     pending.length=0;
+     change(null,false,0);
+   },
  };
 }
 export type PickupInbox=ReturnType<typeof createPickupInbox>;
+
+export type PickupSample = {
+  epoch:number;
+  island?:string;
+  region?:string;
+  transfer?:string;
+  playing:boolean;
+  statePlaying:boolean;
+  paused:boolean;
+  hidden:boolean;
+  reading:boolean;
+  reduced:boolean;
+  receipt:Receipt|null;
+};
+
+/** Synchronizes live gameplay samples into the ephemeral pickup inbox:
+ * - Epoch change (new game / save load / diary import) resets any stale unread dot.
+ * - Island / region / transfer changes within the same epoch dismiss transient cards
+ *   without inventing a false unread dot or dropping an already-earned unread dot.
+ * - Opening the backpack (reading === true) immediately clears the unread dot. */
+export function createPickupObserver(
+  inbox:PickupInbox,
+  initial?:Pick<PickupSample,"epoch"|"island"|"region"|"transfer">,
+){
+  let last=initial?{...initial}:null;
+  return (sample:PickupSample)=>{
+    if(last){
+      if(last.epoch!==sample.epoch){
+        last={epoch:sample.epoch,island:sample.island,region:sample.region,transfer:sample.transfer};
+        inbox.reset();
+      }else if(last.island!==sample.island||last.region!==sample.region||last.transfer!==sample.transfer){
+        last={epoch:sample.epoch,island:sample.island,region:sample.region,transfer:sample.transfer};
+        inbox.interrupt(sample.reading);
+      }
+    }else{
+      last={epoch:sample.epoch,island:sample.island,region:sample.region,transfer:sample.transfer};
+    }
+    const live=sample.playing&&sample.statePlaying&&!sample.paused&&!sample.hidden&&!sample.transfer;
+    if(!live)inbox.interrupt(sample.reading);
+    inbox.receive(sample.receipt,sample.reading?"reading":live?"field":"quiet",sample.reduced);
+  };
+}
 
 /** The legacy shelf's visual preference comes first, then another measured
  * safe slot. On a genuinely full screen the real bag unread cue is enough:
