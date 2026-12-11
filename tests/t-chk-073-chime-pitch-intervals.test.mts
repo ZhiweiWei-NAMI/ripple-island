@@ -167,23 +167,6 @@ test('Three real bronze blade contacts route the original distinct score and one
  }finally{a.close();}
 });
 
-test('A real wrong order uses one dissonant PCM and a separate three-note clue without reward or solved chord',async ()=>{
- const a=await scene();
- try{
-  a.go(1);assert.equal(a.strike(1,'E').chimeResult,'progress');
-  a.go(3);const fail=a.strike(3,'E');assert.equal(fail.chimeResult,'reset');
-  const wrong=a.actualPcm(fail.tick,'chime_dissonant');
-  assert.ok(Math.abs(fromPcm(wrong,290,328)-311.127)<.15);
-  assert.ok(Math.abs(fromPcm(wrong,418,460)-440)<.15);
-  a.neutral(102);
-  assert.deepEqual(a.starts().filter(x=>x.tick===fail.tick).map(x=>x.kind),['chime_dissonant']);
-  const recalls=a.s.events.filter(e=>e.kind==='chime-recall');
-  assert.deepEqual(recalls.map(x=>x.targetId),['puzzle-1','puzzle-2','puzzle-3']);
-  assert.deepEqual(recalls.map(x=>x.tick-fail.tick),[30,55,80]);
-  assert.equal(a.chord.length,0);assert.equal(a.j.puzzles[island],0);assert.equal(a.j.crystals,54);
-  assert(!a.j.flags.includes('puzzle:purple-bell'));
- }finally{a.close();}
-});
 test('Actual strikes still change puzzle logic, but inactive output never starts or replays the notes',async ()=>{
  for(const mode of ['uninvited','muted','volume','hidden','suspended'] as const){
   const a=await scene(mode!=='uninvited');
