@@ -1,0 +1,48 @@
+{
+  "schema": "ripple.asset-manifest.v1",
+  "id": "ebb-tide-path",
+  "code": "A081-E17",
+  "displayName": "月贝回潮浅滩通路",
+  "island": "moon-shell",
+  "category": "environment",
+  "owner": "gemini-task-41",
+  "license": "Apache-2.0 (100% original procedural TypeScript/Three.js papercraft SkinnedMesh geometry; zero external textures, meshes, or reference pixels embedded)",
+  "sourceUrl": "https://github.com/ZhiweiWei-NAMI/ripple-island/tree/main/src/islands/moon-shell/assets/environment/ebb-tide-path",
+  "designReferences": [
+    "docs/asset-assignments-65-zh.md#task-41-A081",
+    "docs/visual-production-spec-v2.1-zh.md",
+    "docs/webgl-asset-production-zh.md",
+    "docs/world-plans/moon-shell.design.json#wet-pocket",
+    "src/scene/CampaignScene.tsx#StateMechanism-moon-shell",
+    "assets/concept/05-six-location-studies.png (top-center Moon Shell reef stepping-stone lagoon study only; not embedded)"
+  ],
+  "verificationStatus": "verified-single-skinnedmesh-headless-webgl2-renders-and-navigation-proxy",
+  "triangles": 920,
+  "bones": 10,
+  "materials": 3,
+  "meshes": 1,
+  "drawCalls": 3,
+  "runtimeBytes": 24968,
+  "states": [
+    "high-tide-submerged",
+    "ebb-tide-exposed"
+  ],
+  "clips": [
+    "high-tide-submerged",
+    "ebb-tide-exposed",
+    "tide-transition"
+  ],
+  "sockets": [
+    "ground",
+    "shoreEntry",
+    "reefExit",
+    "midPathCenter",
+    "waterSurface",
+    "tideBuoyMark",
+    "starfishPocket"
+  ],
+  "boundaryNotes": {
+    "motion": "Single-SkinnedMesh 10-bone Moon Shell tidal reef causeway featuring an arc of 7 height-staggered grey-green (#8F9B8E) and warm sand (#C9B894) polygonal stepping stones grounded firmly to the seabed, two-tone turquoise tidal water (#4AA8B8 / #78CBD6) with #FAF6EE cardstock shoreline/reef foam ribbons, white branching and tubular paper corals, a 5-armed #DF6D51 origami starfish, and a shoreward tide-scale sandstone pillar with a sliding cyan-white buoy.",
+    "navigationRule": "Strictly enforces moon-shell.design.json content rule: floating water/foam sheets are never treated as walkable dry floor; high-tide-submerged physically submerges middle low stepping stones beneath the water plane (passable: false), while ebb-tide-exposed lowers the tide and buoy to expose the full 7-stone dry causeway (passable: true)."
+  }
+}
