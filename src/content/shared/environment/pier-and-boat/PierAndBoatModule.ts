@@ -128,7 +128,7 @@ const mkT = (
 });
 
 export const PIER_AND_BOAT_THEMES: Readonly<Record<IslandId, PBPal>> = {
-  'morning-moss': mkT('#C89461', '#BC8755', '#D29F6D', '#7C563B', '#6E4C35', '#523726', '#BF8052', '#99613B', '#C85A48', '#DA6D5A', '#AC4636', '#EDF6F4'),
+  'morning-moss': mkT('#C89461', '#BC8755', '#D29F6D', '#5A3923', '#4A2E1B', '#351F12', '#BF8052', '#99613B', '#C85A48', '#DA6D5A', '#AC4636', '#EDF6F4'),
   'moon-shell': mkT('#D4A470', '#C79662', '#DEB07E', '#8A6244', '#79553B', '#5C3F2B', '#C78859', '#A16840', '#C85A48', '#DE715D', '#AE4737', '#EAF5F6'),
   'purple-bell': mkT('#B68763', '#A87A57', '#C2936F', '#6F4F3D', '#604334', '#473026', '#B37750', '#8E5A3A', '#C85A48', '#D76A58', '#A64334', '#EFEFF5'),
   'red-maple': mkT('#C58A59', '#B87D4E', '#CF9665', '#784E35', '#68422D', '#4E3020', '#BC7A4D', '#955B36', '#C85A48', '#DF705B', '#AA4434', '#F4EFEA'),
@@ -416,6 +416,8 @@ function buildPier(pal: PBPal, hasBerthFender: boolean): PierBoatGeomPart {
 
   addBox(gb, [-0.68, 0.180, -1.75], [-0.54, 0.252, 1.75], bm);
   addBox(gb, [0.54, 0.180, -1.75], [0.68, 0.252, 1.75], bm);
+  addBox(gb, [-DECK_HALF_W - 0.048, 0.220, -1.76], [-DECK_HALF_W - 0.004, DECK_Y - 0.004, 1.76], pD, false, ec, true);
+  addBox(gb, [DECK_HALF_W + 0.004, 0.220, -1.76], [DECK_HALF_W + 0.048, DECK_Y - 0.004, 1.76], pD, false, ec, true);
   for (const bz of [-1.36, 0, 1.36]) {
     addBox(gb, [-1.00, 0.105, bz - 0.072], [hasBerthFender ? 1.06 : 1.00, 0.177, bz + 0.072], pT);
   }

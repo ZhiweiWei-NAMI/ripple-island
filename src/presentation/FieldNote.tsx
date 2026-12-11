@@ -127,6 +127,7 @@ export function FieldNote({
       ref={ref}
       className="pf-note"
       data-avoid
+      data-bottom-deck
       role="status"
       aria-live="polite"
       aria-atomic

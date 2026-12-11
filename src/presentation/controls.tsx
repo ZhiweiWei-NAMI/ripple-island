@@ -17,6 +17,8 @@ import { TouchCrest } from "./TouchCrest";
 import { EquipmentIcon } from "./equipment";
 import type { GameState } from "../game/contract";
 import {
+  BOTTOM_BAR_CLEARANCE_PX,
+  isBottomDeckElement,
   listenProjection,
   listenFieldFrame,
   placeLabel,
@@ -505,7 +507,7 @@ export function NearAction({
     const root = el.closest(".pf-overlay");
     if (!root) return;
     const stage = root.parentElement, dialogue = root.querySelector<HTMLElement>(".ri-npc-talk");
-    let b: ScreenBox[] = [], revision = -1, speaker = false;
+    let b: ScreenBox[] = [], bottomBars: ScreenBox[] = [], revision = -1, speaker = false;
     let next = 0,
       ww = 0,
       hh = 0,
@@ -526,12 +528,21 @@ export function NearAction({
         ww = clip.width;
         hh = clip.height;
         const nearby = stage?.querySelectorAll('.lf-journal,[data-ripple-pickup][data-pickup-phase="hold"]') ?? [];
-        b = [...root.querySelectorAll("[data-avoid]"), ...nearby, ...(talking ? [dialogue] : [])]
-          .filter(a => a!==el && !a.hasAttribute("data-capacity-wait") && getComputedStyle(a).visibility !== "hidden")
-          .map(e => box(e, rr.x, rr.y))
-          .filter((a): a is ScreenBox => !!a);
+        const nodes = [...root.querySelectorAll("[data-avoid]"), ...nearby, ...(talking ? [dialogue] : [])]
+          .filter(a => a!==el && !a.hasAttribute("data-capacity-wait") && getComputedStyle(a).visibility !== "hidden");
+        b = [];
+        bottomBars = [];
+        for (const node of nodes) {
+          const measured = box(node, rr.x, rr.y);
+          if (!measured) continue;
+          b.push(measured);
+          if (isBottomDeckElement(node)) bottomBars.push(measured);
+        }
       }
-      const p = placeLabel(anchor, ww, hh, s, [s.hero, ...s.warnings, ...b]);
+      const p = placeLabel(anchor, ww, hh, s, [s.hero, ...s.warnings, ...b], 6, {
+        bottomBars,
+        bottomClearance: BOTTOM_BAR_CLEARANCE_PX,
+      });
       if (!p) {
         el.style.visibility = "hidden";
         return;

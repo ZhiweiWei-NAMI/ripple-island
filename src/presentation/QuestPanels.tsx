@@ -25,11 +25,11 @@ function DesktopField({p,beforeSpeaker}:FieldPart){
   <div className="q-field-left"><header className="q-status">{p.vitals}</header><aside className="q-desk-log">{p.task}</aside></div>
   <header className="q-desk-head">{p.tools}{p.chart}</header>{p.encounter}
  </>;
- return <>{p.notices}<footer className="q-keyboard-deck" aria-label="操作快捷键">{p.movement}{p.actions}</footer></>;
+ return <>{p.notices}<footer className="q-keyboard-deck" data-bottom-deck aria-label="操作快捷键">{p.movement}{p.actions}</footer></>;
 }
 function TouchField({p,beforeSpeaker}:FieldPart){
  if(beforeSpeaker)return <><div className="q-field-left">{p.vitals}<aside className="q-pocket-task">{p.task}</aside></div><header className="q-pocket-head">{p.tools}{p.chart}</header>{p.encounter}</>;
- return <>{p.notices}<div className="q-left-thumb" aria-label="左手移动">{p.movement}</div><div className="q-right-thumb" aria-label="右手动作">{p.actions}</div></>;
+ return <>{p.notices}<div className="q-left-thumb" data-bottom-deck aria-label="左手移动">{p.movement}</div><div className="q-right-thumb" data-bottom-deck aria-label="右手动作">{p.actions}</div></>;
 }
 /** Replace both control subtrees on a device switch, not the speaker between them.
  * Keeping the same paper here preserves its focus, projection and print cursor.

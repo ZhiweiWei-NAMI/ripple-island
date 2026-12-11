@@ -17,5 +17,5 @@ export const meadowLeaves=['#6e925f','#8eac71','#a7b982','#6e9980'];
 export const emberLeaves=['#b95e4d','#d17654','#e19560','#c46b57'];
 // Only scene illumination. Do not put these into toneMappingExposure, HUD,
  // the safety ink's material or the reflectivity/cadence of a water plane.
-export const openDay={sky:'#cededb',mist:'#c3d3cf',fill:'#f7f7ed',bounce:'#a7b8b0',sun:'#fff1df',edge:'#c6dfeb',fillPower:1.54,keyPower:2.26};
-export const amethystCourt={sky:'#c3c2cc',mist:'#b7b9c6',fill:'#f3edf8',bounce:'#a099b5',sun:'#fff0ea',edge:'#cad4ee',fillPower:1.50,keyPower:2.28};
+export const openDay={sky:'#cededb',mist:'#c3d3cf',fill:'#f7f7ed',bounce:'#a7b8b0',sun:'#fff1df',edge:'#c6dfeb',fillPower:1.54,keyPower:2.26,fogNear:25,fogFar:56};
+export const amethystCourt={sky:'#c3c2cc',mist:'#b7b9c6',fill:'#f3edf8',bounce:'#a099b5',sun:'#fff0ea',edge:'#cad4ee',fillPower:1.50,keyPower:2.28,fogNear:24,fogFar:52};

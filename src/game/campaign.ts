@@ -53,7 +53,7 @@ import {
   bellSegmentContact,
   bellRimRejects,
 } from "./bell.ts";
-import { BERTH_RADIUS, boatCleat, grabMooring, payLine } from "./harbor.ts";
+import { BERTH_RADIUS, DOCK_BOARDING_REACH, boatCleat, dockBoardingReady, grabMooring, payLine } from "./harbor.ts";
 import { ROLL, previewRoll, touchesRollingBody } from "./roll-lane.ts";
 import { heroTouchesSweepFootprint } from "./sweep-footprint.ts";
 import { MAPLE_DECK } from "../islands/world-data/maple-footbridge.ts";
@@ -839,8 +839,10 @@ export class CampaignGame extends MossGame {
     const j = this.journey,
       h = this.state.hero;
     if (j.region !== "land") return null;
+    const siteReach = (p: WorldSite) => (p.kind === "dock" ? DOCK_BOARDING_REACH : p.reach);
     const arr = ARCHIPELAGO[j.island].sites
-      .filter((p) => p.kind !== "ring" && len(p, h) <= p.reach)
+      .filter((p) => p.kind !== "ring" && len(p, h) <= siteReach(p))
+      .filter((p) => p.kind !== "dock" || dockBoardingReady(j.island, h))
       .filter((p) => p.kind !== "trade" || outer(j.island) && keeperApproach(this.state,j.island,p))
       .filter(
         (p) =>
@@ -851,7 +853,7 @@ export class CampaignGame extends MossGame {
           !(p.kind === "rest" && j.island === "red-maple" && !canEnterMapleSpringRest(this.state)) &&
           !(p.kind === "chest" && j.flags.includes("chest:" + j.island)),
       );
-    arr.sort((a, b) => len(a, h) / a.reach - len(b, h) / b.reach);
+    arr.sort((a, b) => len(a, h) / siteReach(a) - len(b, h) / siteReach(b));
     if (arr.length) return arr[0];
     // Only fall back to the longer gather reach: never steal another site's
     // ordinary E/touch action or an active reader's page button.
@@ -2763,7 +2765,7 @@ export class CampaignGame extends MossGame {
   }
   diary(): Diary {
     const s = this.state,
-      j = s.journey;
+      j = this.journey;
     if (!j) return super.diary();
     const copy: Journey = structuredClone(j),
       h = s.hero;

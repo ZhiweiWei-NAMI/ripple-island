@@ -1,6 +1,6 @@
 import {paintMoonTerrace} from './moonTerracePaper';
 import {purpleStoneTreads,purpleLookoutRail} from '../islands/world-data/purple-stone-lookout';
-import {quayLayout} from '../islands/harbour-planks.ts';
+import {quayLayout,pierTimberPalette,pierSilhouetteLayout} from '../islands/harbour-planks.ts';
 import {visitCoastFacets} from '../islands/coast-facets.ts';
 import {makeFishingStone} from '../islands/moon-shell/fishingStone.ts';
 import {makeMapleBridge} from './mapleBridgePaper';
@@ -42,14 +42,14 @@ function bell(b:Paper,x:number,y:number,z:number,s:number){beam(b,[x-.46*s,y,z],
 function bench(b:Paper,x:number,y:number,z:number,s=1){for(let p of [-.36,.36]){box(b,x+p*s,y,z,.095*s,.27*s,.24*s,'#736252','#8f7c66');beam(b,[x+p*s,y,z-.18*s],[x+p*s,y+.51*s,z-.20*s],.04*s,.036*s,'#6c6054');}box(b,x,y+.315*s,z,.99*s,.07*s,.31*s,'#8c735c','#b69a77');box(b,x,y+.51*s,z-.17*s,1.0*s,.12*s,.055*s,'#8f795f','#b59b77');}
 function canopy(b:Paper,g:Paper,x:number,y:number,z:number,s:number,pal:string,panels=b){for(let a of [-1,1])for(let d of [-1,1])beam(b,[x+a*.56*s,y,z+d*.33*s],[x+a*.56*s,y+1.06*s,z+d*.33*s],s*.038,s*.026,'#7e6c56');let ap:Vec=[x+.02*s,y+1.43*s,z-.12*s],r:Vec[]=[[-.69,-.43],[.69,-.43],[.69,.43],[-.69,.43]].map(([u,v])=>[x+u*s,y+1.02*s,z+v*s]);for(let j=0;j<4;j++)panels.tri(r[j],r[(j+1)%4],ap,j%2?pal:'#dcd1ad');box(panels,x,y+.36*s,z+.15*s,1.0*s,.10*s,.37*s,'#7a6654','#bc9e77');lantern(b,g,x+.55*s,y+.77*s,z+.34*s,.18*s);}
 const wood=['#826c57','#937b62','#a98f70','#8e7963'];
-function makePier(b:Paper,a:IslandSpace){let r=a.routes.find(q=>q.kind==='pier')!,p=r.points[0],d=r.points[1],dx=d.x-p.x,dz=d.z-p.z,q=quayLayout(p,d),vx=q.ux,vz=q.uz;for(let i=0;i<q.panels.length;i++){const {x,z}=q.panels[i];box(b,x,q.bottom,z,q.width,q.top-q.bottom,q.depth,wood[i%4],wood[(i+1)%4],-q.yaw);}for(let t of [.12,.79])for(let k of [-1,1]){let x=p.x+dx*t+vz*.55*k,z=p.z+dz*t-vx*.55*k;beam(b,[x,OCEAN_Y-.19,z],[x,.28,z],.074,.063,'#756351','#514b44',7);}coil(b,p.x+dx*.82+vz*.44,.095,p.z+dz*.82-vx*.44,.68);
+function makePier(b:Paper,a:IslandSpace,id:IslandId){let r=a.routes.find(q=>q.kind==='pier')!,p=r.points[0],d=r.points[1],dx=d.x-p.x,dz=d.z-p.z,q=quayLayout(p,d),vx=q.ux,vz=q.uz,pal=pierTimberPalette(id),sil=pierSilhouetteLayout(q);for(let i=0;i<q.panels.length;i++){const {x,z}=q.panels[i];box(b,x,q.bottom,z,q.width,q.top-q.bottom,q.depth,pal.plankSide,pal.planks[i%4],-q.yaw);}for(const f of sil.flanks){box(b,f.x,f.bottom,f.z,f.width,f.top-f.bottom,f.span,pal.curbDeep,pal.curbTop,-q.yaw);box(b,f.creaseX,f.top-.014,f.creaseZ,.014,.015,f.span,pal.curbSide,pal.foldCrease,-q.yaw);}box(b,sil.toe.x,sil.toe.bottom,sil.toe.z,sil.toe.width,sil.toe.top-sil.toe.bottom,sil.toe.depth,pal.curbDeep,pal.curbTop,-q.yaw);for(const post of sil.posts){beam(b,[post.x,OCEAN_Y-.20,post.z],[post.x,post.topY,post.z],.082,.072,pal.pilingBody,pal.pilingShade,7);if(post.bollard)drum(b,post.x,post.z,[post.topY-.035,post.topY+.012,post.topY+.042],[.086,.094,.066],[[pal.curbDeep],[pal.bollardCap]],7);}coil(b,p.x+dx*.82+vz*.44,.095,p.z+dz*.82-vx*.44,.68);
  // The dock interaction watches dock.water, not a random coastline pixel. Paired buoys straddle
  // precisely that point, with more than 1.9 metres of clear water between hulls.
  const water=a.dock.water;for(let k of [-1,1]){let xx=water.x+vz*1.21*k,zz=water.z-vx*1.21*k;drum(b,xx,zz,[OCEAN_Y-.10,OCEAN_Y+.09,OCEAN_Y+.17,OCEAN_Y+.27],[.089,.15,.134,.052],[[k<0?'#b9634f':'#71977b'],['#e1d4ae'],[k<0?'#b46550':'#71947c']],7,.13);beam(b,[xx,OCEAN_Y+.22,zz],[xx,OCEAN_Y+.69,zz],.022,.017,'#826e51');let yy=OCEAN_Y+.63;b.tri([xx,yy,zz],[xx+.22,yy+.031,zz-.035],[xx+.026,yy-.12,zz],k<0?'#c97658':'#dacb99');}}
 
 export function buildIsle(id:IslandId):IslandMesh{
  const a=ARCHIPELAGO[id],pal=paperDaybook(id).paper,rnd=rand(320+id.length*23),b=new Paper(),g=new Paper(),plants=new Paper(),w=new Paper(),foldStall=id==='purple-bell'?new Paper():undefined,flags:Flag[]=[],lights:LightSpot[]=[],mill:Vec[]=[],villageLamps:VillageLamp[]=[],mist:Vec[]=[],rings=COASTS[id] as Pt[][];
- flattenTop(b,id,rings,pal,rnd);makePier(b,a);if(id==='lighthouse-center')lookoutRail(b);const prop=(x:number,z:number)=>groundHeight(id,{x,z});
+ flattenTop(b,id,rings,pal,rnd);makePier(b,a,id);if(id==='lighthouse-center')lookoutRail(b);const prop=(x:number,z:number)=>groundHeight(id,{x,z});
  for(let inx=0;inx<rings.length;inx++){
   let p=cleanLoop(rings[inx],.54,39+inx,.013);if(inx)p=p.reverse();const n=p.length;
   let normals=p.map((_,i)=>normal(p,i)),c=p.map(([x,z])=>prop(x,z)),t=[0,.05,.14,.21,.33,.45,.50,.72,1,1.48],offs=[0,.012,.041,-.014,.02,-.055,-.021,-.061,-.074,-.16];let rr=t.map((k,j)=>p.map(([x,z],i):Vec=>{let nr=normals[i],y=c[i]-(c[i]-OCEAN_Y)*k,sc=offs[j]+.025*(j>1?Math.sin(x*2.13+z*1.04+j*.25):0);return[x+nr[0]*sc,y,z+nr[1]*sc]}));
