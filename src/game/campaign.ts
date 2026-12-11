@@ -2211,6 +2211,7 @@ export class CampaignGame extends MossGame {
         if (f) {
           const impact=this.extraHit(f,23,q,"reflect-contact",q.y);
           if(q.source===ECHO_BAT_ID){impact.sourceId=q.source;impact.echoWaveId=q.id;}
+          if(q.kind==="bubble"&&q.source==="crab-king"&&f.id==="crab-king")impact.crabBubbleReturnId=q.id;
           if (awake(f)) this.stagger(f);
           q.ttl = 0;
         }
@@ -2247,6 +2248,7 @@ export class CampaignGame extends MossGame {
             h.stamina + 7 + (j.equipment.charm === 1 ? 4 : 0),
           );
           const reflected=this.emit("reflect","hero","boss",q,q.y,vel);
+          if(q.kind==="bubble"&&q.source==="crab-king"&&foe.id==="crab-king")reflected.crabBubbleReturnId=q.id;
           const parry=this.emit("tide-parry","hero","boss",q,q.y,{x:-u.x,z:-u.z});
           if(q.source===ECHO_BAT_ID){
             reflected.sourceId=parry.sourceId=q.source;
