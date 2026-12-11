@@ -1,5 +1,8 @@
 import {cliffHeldUnfold} from '../scene/cliffCourse.ts';
 import {bellPerformance} from "../game/bell-parcel.ts";
+import {activeWindRest} from '../game/wind-rest.ts';
+import {WIND_REST} from '../islands/world-data/wind-rest.ts';
+import {bearOnWindBench,windBenchFoot} from './nightWatchSupport.ts';
 import {windShieldRebound} from '../game/wind-shield.ts';
 import {vaneAge,vaneGrip,easeVane} from '../game/wind-vane.ts';
 import {MoonQuayFeet,moonHelmWeight} from './moonQuayFeet.ts';
@@ -204,6 +207,7 @@ export class CourierPose{
   }
   if(this.tick===S.tick&&!force)return;const dt=this.tick<0?1/60:cl((S.tick-this.tick)/60,0,.10);this.tick=S.tick;
   if(this.shoulderCast){this.r.b.armR.position.copy(this.rightShoulderRest);this.shoulderCast=false;}
+  const windSeat=activeWindRest(S);
   const moonSeat=a.phase==='rest'&&S.journey?.island==='moon-shell'&&S.journey.region==='land'?S.fishingApproach:undefined;
   if(moonSeat)beginFishingFeet(this.r,S.epoch,a.actionId);
   const registered=chimeFrameRoot(S),decision=storyDecision(S);
@@ -280,7 +284,7 @@ export class CourierPose{
   // Bench is real geometry with seat top y=.385 and front edge z=-.015. The actor root
   // remains at the post-KCC support point; only the hips sit back over the front rail.
   const arrived=S.journey?sm(1-(Math.max(0,a.speed-.11))/.95):sm((.47-Math.hypot(a.x-6.28,a.z-.15))/.34);
-  const seat=v==='rest'?(moonSeat?sm((a.phaseT-gatherTick(moonSeat))/14):sm((a.phaseT-12)/16))*sm((a.phaseDuration-a.phaseT)/16)*arrived:0;
+  const seat=v==='rest'?(moonSeat?sm((a.phaseT-gatherTick(moonSeat))/14):sm((a.phaseT-(windSeat?18:12))/16))*sm((a.phaseDuration-a.phaseT)/(windSeat?WIND_REST.standTicks:16))*arrived:0;
   this.sitting=v==='rest'?seat:Math.max(0,this.sitting-dt*5.5);
   const seated=this.sitting;
   const teaAge=S.tick-(a.drinkTick??-10000);const sip=!vehicle&&['idle','walk','rest'].includes(v)&&teaAge>=0&&teaAge<24?kc([[0,0],[6,.85],[9,1],[15,1],[23,0]],teaAge):0;
@@ -314,7 +318,7 @@ export class CourierPose{
   r.b.roll.position.copy(this.rollBase);rot(r,'roll',roll?kc([[0,0],[.10,8],[.27,68],[.47,163],[.68,269],[.86,338],[1,360]],u):dead?72*sm(u):0,0,roll?-10*Math.sin(Math.PI*u):dead?14*sm(u):0);
   r.b.hips.position.copy(this.hipBase).add(new T.Vector3(.018*osc,-.046-.066*amp+lift-(guard?.086+load*.052:0)-.047*Math.abs(cut)-.047*recoil-.085*tuck-.102*loadCharge-.087*downCut-.143/HERO_SCALE*seated-.082*this.helm-.035*this.kite,.004-.266/HERO_SCALE*seated));
   rot(r,'hips',2+amp*3-4*recoil-4*seated,6.8*osc+7*cut,2.5*wave*amp);
-  if(moonSeat){r.b.hips.position.z-=(fishingStone.hipsBack-.266)*seated/HERO_SCALE;r.b.hips.rotation.x*=1-seated;r.b.hips.rotation.z*=1-seated;}
+  if(moonSeat||windSeat){r.b.hips.position.z-=((moonSeat?fishingStone.hipsBack:WIND_REST.hipsBack)-.266)*seated/HERO_SCALE;r.b.hips.rotation.x*=1-seated;r.b.hips.rotation.z*=1-seated;}
   rot(r,'spine',6+7*amp+(guard?13-10*load:0)+7*Math.abs(cut)-22*recoil+22*tuck-8*loadCharge+21*downCut+20*seated+11*this.helm+16*this.kite, -8.2*osc+17*cut-16*loadCharge+8*downCut,-4*turn+3*wave*amp-9*turn*this.kite);
   rot(r,'chest',2+4*amp+(guard?5-7*load:0)-11*recoil+17*tuck-12*seated+.9*br,-7.6*osc+24*cut,3.5*turn-4*recoil);
   // A side glance (~17 degrees at full profile), physical aperture, and separate cheek keep the true E/W distinct from the back.
@@ -368,7 +372,13 @@ export class CourierPose{
     const pivot=f.p.clone().add(pivotLocal.clone().sub(center(s)).multiplyScalar(HERO_SCALE).applyAxisAngle(Y,f.yaw));pivot.y=a.y+f.lift;
     if(quay)pivot.y=quay.height(S,s,pivot,pivotLocal,fq,f,dt);
     const ank=pivot.add(v3(r.station['boot'+s]).sub(pivotLocal).multiplyScalar(HERO_SCALE).applyQuaternion(fq));
-    const bearing=moonSeat?fishingFoot(r,s,ank,fq,a.phaseT,moonSeat):f.mode==='plant';
+    const windPlant=windSeat&&windBenchFoot(r,s,ank,fq,a.phaseT);
+    const bearing=moonSeat?fishingFoot(r,s,ank,fq,a.phaseT,moonSeat):windPlant||f.mode==='plant';
+    if(windPlant){
+     const boot=r.station['boot'+s],mid=center(s);
+     f.mode='plant';f.lift=f.pitch=f.yaw=0;
+     f.p.set(ank.x+(mid.x-boot[0])*HERO_SCALE,a.y,ank.z+(mid.z-boot[2])*HERO_SCALE);
+    }
     if(moonSeat&&a.phaseT>=gatherTick(moonSeat)){f.mode='plant';f.lift=f.pitch=0;f.yaw=moonSeat.yaw;f.p.set(ank.x+Math.sin(f.yaw)*.045*HERO_SCALE,a.y,ank.z+Math.cos(f.yaw)*.045*HERO_SCALE);}
     const upper=r.b['thigh'+s],up=point(upper),L=(v3(r.station['thigh'+s]).distanceTo(v3(r.station['shin'+s]))+v3(r.station['shin'+s]).distanceTo(v3(r.station['boot'+s])))*HERO_SCALE-(free?.009:.001);
     const hd=(up.x-ank.x)**2+(up.z-ank.z)**2,maxRise=Math.sqrt(Math.max(.001,L*L-hd));
@@ -391,6 +401,7 @@ export class CourierPose{
    if(free||moonSeat)this.suspension=Math.max(this.suspension,drop);
    if(this.suspension>.0001){r.b.hips.position.y-=this.suspension/HERO_SCALE;r.b.hips.updateWorldMatrix(true,true)}
    if(moonSeat)bearOnFishingStone(r,seated);
+   if(windSeat)bearOnWindBench(r,seated);
    for(const s of sides){const go=goals[s];chain(r,'thigh'+s,'shin'+s,'boot'+s,go.ank,go.fw);forceQ(r.b['boot'+s],go.q)}
   }
   const ordinaryAge=u*24, cutStyle=attack&&!heavy?a.normalCut:undefined;

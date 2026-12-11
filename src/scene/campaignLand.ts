@@ -5,6 +5,7 @@ import {makeMapleBridge} from './mapleBridgePaper';
 import {mouthWash,bellMouth} from '../islands/world-data/bell-threshold';
 import type {VillageLamp} from './villageGust';
 import {WIND_SIGN} from '../islands/world-data/wind-sign';
+import {WIND_REST} from '../islands/world-data/wind-rest.ts';
 import {lookoutRail} from './lookoutRail';
 import {paperDaybook,duskInlay,meadowLeaves,emberLeaves} from './daylight-palette';
 import {chimeRack} from './puzzleChimes';
@@ -99,7 +100,19 @@ export function buildIsle(id:IslandId):IslandMesh{
     break;
    }
    case'trade':canopy(b,g,x-.20,y,z-.59,.85,id==='red-maple'?'#af6755':id==='purple-bell'?'#907492':id==='moon-shell'?'#859593':'#b79d6f');break;
-   case'rest':if(id==='moon-shell')makeFishingStone(b,x,y,z);else bench(b,x,y,z-.25,1);break;
+   case'rest':{
+    if(id==='moon-shell')makeFishingStone(b,x,y,z);
+    else if(id==='wind-lantern'){
+     const q=WIND_REST,woodZ=z+q.benchZ;
+     for(const side of [-1,1]){
+      box(b,x+side*.359,y,woodZ,.093,q.top-.052,.245,'#865c45','#a77a50');
+      beam(b,[x+side*.36,y,woodZ-.12],[x+side*.36,y+.48,woodZ-.17],.038,.032,'#7c5743','#845e46');
+     }
+     box(b,x,y+q.top-.058,woodZ,q.halfWidth*2,.058,q.edgeFront*2,'#aa714f','#e1ad74');
+     box(b,x,y+.415,woodZ-.172,.998,.111,.052,'#a27253','#cf9c6d');
+    }else bench(b,x,y,z-.25,1);
+    break;
+   }
    case'boss':{let shift=.64;for(let j of [-1,1]){crag(b,x+j*shift,y,z-.16,.16,.15,.17,767+j,['#807672','#8f8580'],'#b1a693');beam(b,[x+j*shift,y+.10,z-.16],[x+j*(shift+.065),y+1.13,z-.18],.057,.044,'#766152');flags.push({at:[x+j*shift,y+1.07,z-.18],length:.43,drop:.16,role:j>0?'red':'ochre'});}
     // Exact trial end, never an automatic trigger. Twin notches point perpendicular to the calm loop.
     arc(b,x,y+.023,z,.57,.43,3.49,5.89,.042,'#ad916b',9);break;}

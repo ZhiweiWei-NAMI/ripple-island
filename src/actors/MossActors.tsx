@@ -1,3 +1,4 @@
+import {NightWatchCrab} from './NightWatchCrab';
 import {bellPerformance} from "../game/bell-parcel.ts";
 import {paintHatMirror} from './hat-mirror';
 import {FoeHitWhite} from './FoeHitWhite';
@@ -22,12 +23,13 @@ function contactShade(name:string){
  fragmentShader:'varying vec2 v; uniform float uOpacity; void main(){vec2 k=(v-.5)*2.;float d=dot(k,k);float a=(1.-smoothstep(.08,1.,d))*uOpacity;if(a<.004)discard;gl_FragColor=vec4(.105,.118,.088,a);}'});
  const mesh=new T.Mesh(g,m);mesh.name=name;mesh.renderOrder=1;return mesh;
 }
+const restMotion=typeof matchMedia==='function'?matchMedia('(prefers-reduced-motion: reduce)'):null;
 type Slot={borrowEpoch:number,actor:ActorAdapter,look:string,visual:string|null,shade:ReturnType<typeof contactShade>};
 const freeShade=(m:ReturnType<typeof contactShade>)=>{m.geometry.dispose();m.material.dispose()};
 export function MossActors({runtime}:SceneProps){
  const kit=useMemo(()=>{const root=new T.Group();root.name='moss.articulated-cast';let courier:CourierPose|undefined;const hero:ActorAdapter=approvedHero?verifyHero(approvedHero):(()=>{const rig=makeCourier(),pose=new CourierPose(rig);courier=pose;return{world:rig.world,update:(s:Parameters<CourierPose['update']>[0])=>pose.update(s),dispose:()=>rig.dispose()}})(),trial=makeWarden(),B=new WardenPose(trial);
-  const hs=contactShade('moss.hero.contact'),bs=contactShade('moss.warden.contact'),slots=new Map<string,Slot>();const vendors=new StallKeepers(hero.world.getObjectByName('moss.hero.palm.L')??hero.world.getObjectByName('moss.hero.travel.helm.L')),dust=new SprintDust(),mapleLeaves=new MapleFootLeaves();root.add(hs,hero.world,vendors.group,dust.mesh,mapleLeaves.mesh);return{root,hero,courier,dust,mapleLeaves,vendors,gear:new CourierEquipment(hero),trial,B,hs,bs,slots,foeWhite:new FoeHitWhite()}},[]);
- useEffect(()=>()=>{kit.dust.dispose();kit.mapleLeaves.dispose();kit.vendors.dispose();kit.gear.dispose();kit.hero.dispose();kit.trial.dispose();freeShade(kit.hs);freeShade(kit.bs);for(const i of kit.slots.values()){i.actor.dispose();freeShade(i.shade)}kit.slots.clear()},[kit]);
+  const hs=contactShade('moss.hero.contact'),bs=contactShade('moss.warden.contact'),slots=new Map<string,Slot>();const vendors=new StallKeepers(hero.world.getObjectByName('moss.hero.palm.L')??hero.world.getObjectByName('moss.hero.travel.helm.L')),dust=new SprintDust(),mapleLeaves=new MapleFootLeaves(),nightWatch=new NightWatchCrab();root.add(hs,hero.world,vendors.group,nightWatch.group,dust.mesh,mapleLeaves.mesh);return{root,hero,courier,dust,mapleLeaves,vendors,nightWatch,gear:new CourierEquipment(hero),trial,B,hs,bs,slots,foeWhite:new FoeHitWhite()}},[]);
+ useEffect(()=>()=>{kit.dust.dispose();kit.mapleLeaves.dispose();kit.vendors.dispose();kit.nightWatch.dispose();kit.gear.dispose();kit.hero.dispose();kit.trial.dispose();freeShade(kit.hs);freeShade(kit.bs);for(const i of kit.slots.values()){i.actor.dispose();freeShade(i.shade)}kit.slots.clear()},[kit]);
  useEffect(()=>{
   if(!kit.foeWhite.usesWall)return;
   const drop=()=>kit.foeWhite.discard(runtime.state),visibility=()=>{if(document.hidden)drop();};
@@ -38,6 +40,7 @@ export function MossActors({runtime}:SceneProps){
  useFrame(({camera,scene,size,gl})=>{const s=runtime.state,h=s.hero;
   const bell=!!bellPerformance(s),vendors=()=>{kit.vendors.update(s);publishSpeakerScreen(s,kit.vendors.speakerAnchor(),camera,scene,size,kit.vendors.workEnvelope());};
   if(!bell)vendors();
+  kit.nightWatch.update(s,restMotion?.matches===true);
   const landing=skiffCatch(s);
   if(landing){const visualHero={...h,y:landing.y};kit.hero.update({...s,hero:visualHero},visualHero);}else kit.hero.update(s,h);
   if(bell)vendors(); // Let the accepted parcel meet the left palm in the same rendered pose.

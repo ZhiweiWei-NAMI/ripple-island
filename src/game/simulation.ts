@@ -1,3 +1,5 @@
+import {activeWindRest} from "./wind-rest.ts";
+import {WIND_REST} from "../islands/world-data/wind-rest.ts";
 import {vaneAge,seatVane} from './wind-vane.ts';
 import {fishingBeat,fishingMark,gatherTick} from '../islands/moon-shell/fishingStone.ts';
 import { observeGroundSprint, SPRINT_CONTACT_SPEED } from "./sprint-observation.ts";
@@ -344,6 +346,7 @@ export class MossGame implements Runtime {
   }
   protected clearLayer(mode: WorldMode, at: V2) {
     const s = this.state;
+    delete s.windRest;
     this.body.dispose();
     s.epoch++;
     // A timed notice belongs to the world that issued it, not the next diary or layer.
@@ -1115,6 +1118,8 @@ export class MossGame implements Runtime {
     let dx = 0,
       dz = 0;
     if (h.phase === "rest") {
+      const wind=activeWindRest(s);
+      if(wind)this.hxz.x=this.hxz.z=0;
       const stone=s.journey?.island==="moon-shell"?s.fishingApproach:undefined;
       const mark = stone?fishingMark(stone,h.phaseT/fishingBeat):undefined,
         bench = mark ?? this.restSeat ?? WORLD.approach.lookout,
@@ -1126,14 +1131,14 @@ export class MossGame implements Runtime {
       const facing = mark?.yaw ?? 0;
       h.yaw = approachYaw(h.yaw, facing, 0.18);
       h.attackYaw = facing;
-      const rise=h.phaseDuration-16;
-      if (mag > 0.09 && h.phaseT >= (stone?Math.max(30,gatherTick(stone)+14):30) && h.phaseT < rise) {
+      const rise=h.phaseDuration-(wind?WIND_REST.standTicks:16);
+      if (mag > 0.09 && (wind?wind.seatedTick!==undefined:h.phaseT >= (stone?Math.max(30,gatherTick(stone)+14):30)) && h.phaseT < rise) {
         h.phaseT = rise;
         h.progress = rise/h.phaseDuration;
       }
       // Stand up onto both still-planted shoes before accepting a walk from
       // the shoreline seat. Carrying two fixed ankles on a moving root drags them.
-      if (!stone && mag > 0.09 && h.phaseT >= 72) {
+      if (!stone && !wind && mag > 0.09 && h.phaseT >= 72) {
         dx = (i.x * mag * walk * (h.phaseT - 72)) / 8;
         dz = (i.z * mag * walk * (h.phaseT - 72)) / 8;
       }

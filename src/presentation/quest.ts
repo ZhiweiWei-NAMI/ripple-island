@@ -46,7 +46,7 @@ export class WalkNotes {
    // landing tour. Do not send a returning player back to the entrance.
    let local=learnedAtFlag?rows.length:0;const here=roomInfo(i,s.hero);for(let k=0;k<rows.length;k++){const pin=stageAnchor(i,rows[k]);if(pin&&roomInfo(i,pin).id===here.id&&dist(pin,s.hero)<Math.max(1.8,here.r*.9))local=Math.max(local,k);}this.advance(j,i,local);
   }if(i==='morning-moss'&&j.tradeStep>0)this.advance(j,i,1);
-  for(let k=0;k<rows.length;k++){const r=rows[k],p=stageAnchor(i,r);if(!p)continue;if((r.kind==='rest'&&s.hero.phase==='rest'&&dist(p,s.hero)<1.3)||(!r.kind&&dist(p,s.hero)<1.25))this.advance(j,i,k+1);}
+  for(let k=0;k<rows.length;k++){const r=rows[k],p=stageAnchor(i,r);if(!p)continue;if((r.kind==='rest'&&s.hero.phase==='rest'&&(i!=='wind-lantern'||s.windRest?.seatedTick!==undefined)&&dist(p,s.hero)<1.3)||(!r.kind&&dist(p,s.hero)<1.25))this.advance(j,i,k+1);}
  }
 }
 export function actionWord(a:ActionName,m:Modality,j:Journey,what='互动'){

@@ -1,3 +1,5 @@
+import {activeWindRest} from './wind-rest.ts';
+import {WIND_REST,windBenchBlocks} from '../islands/world-data/wind-rest.ts';
 import {vaneAge,startVane,VANE_LATCH} from './wind-vane.ts';
 import {MAPLE_BURN_TICKS,MAPLE_OPEN,MAPLE_WICK,mapleWickAt} from "./maple-fuse.ts";
 import {MOON_QUAY,moonShoeStart,moonStepY,moonQuayTerrain} from "../islands/moon-berth.ts";
@@ -931,6 +933,7 @@ export class CampaignGame extends MossGame {
         break;
       case "rest":
         label = "歇脚补茶";
+        if(tag==="wind-lantern")detail=h.z<p.z-.045?"从长椅正面坐下":"守夜蟹歇脚台 · 坐下补给并存盘";
         break;
       case "resource":
         label = "采集" + p.label;
@@ -1060,6 +1063,24 @@ export class CampaignGame extends MossGame {
         if (outer(id)) this.enterField(id);
         return;
       case "rest":
+        if(id==="wind-lantern"){
+          const h=s.hero,d=len(h,p);
+          if(j.travel!=="foot"||j.transition||!h.grounded||!["idle","walk"].includes(h.phase))return;
+          // Only a genuinely clear approach from the front, never a pull
+          // through the backboard. The fixed step still owns every foot move.
+          const n=Math.ceil(d/.06);
+          for(let k=0;k<=n;k++){
+            const t=n?k/n:1;
+            if(h.z<p.z-.045||!walkable(id,{x:h.x+(p.x-h.x)*t,z:h.z+(p.z-h.z)*t},.32,j.flags)){
+              this.say("请从歇脚台正面坐下。");return;
+            }
+          }
+          this.restSeat=p2(p);
+          phase(h,"rest",WIND_REST.duration);
+          s.windRest={epoch:s.epoch,actionId:h.actionId};
+          this.syncCtx();
+          return; // The refill and save belong to the physically seated tick.
+        }
         // Free exploration has no furniture KCC. Do not pull a pre-existing
         // overlapping avatar through a real slab to commit a seated reward.
         if(id==="moon-shell"&&overFishingStone(s.hero.x,s.hero.z)){
@@ -2521,6 +2542,18 @@ export class CampaignGame extends MossGame {
     this.tickMapleFuse();
     if(this.unearnedCliffRoll&&(h as Pawn).phase!=="dodge")this.unearnedCliffRoll=false;
     if (ep !== s.epoch) return;
+    const camp=activeWindRest(s);
+    if(camp&&camp.seatedTick===undefined&&h.phaseT>=WIND_REST.seatAge&&h.grounded&&
+       this.restSeat&&len(h,this.restSeat)<.026&&h.speed<.12){
+      camp.seatedTick=s.tick;
+      h.hp=h.maxHp;
+      h.stamina=h.maxStamina;
+      this.tea=j.teaMax;
+      this.lookout=true;
+      this.say("坐稳啦。生命、体力与茶壶都已补满。");
+      this.saveRevision++;
+    }else if(!camp&&s.windRest&&
+             (s.windRest.seatedTick===undefined||s.tick-s.windRest.seatedTick>=WIND_REST.nodTicks))delete s.windRest;
     // Stamina may legitimately cross the floor on the base step's regeneration
     // tick while J is still held; only an actual roll cancels this late case.
     if(fromCharge&&(h as Pawn).phase==="dodge")this.cancelChargeForDodge(fr.heldAttack);
@@ -2653,6 +2686,12 @@ export class CampaignGame extends MossGame {
     const j = structuredClone(d.journey);
     let p = p2(d.hero),
       recoveredFrom = "";
+    if(j.region==="land"&&j.island==="wind-lantern"){
+      const front=siteOf(j.island,"rest")!;
+      // A legitimate older diary could stand in the formerly unregistered
+      // planks. Resume in front of those same planks, preserving its vitals.
+      if(windBenchBlocks(front,p,.32)&&walkable(j.island,front,.32,j.flags))p=p2(front);
+    }
     if (j.region === "land" && !walkable(j.island, p, 0.28, j.flags)) {
       // Only the old physically legal vault footprint qualifies. Testing the
       // former terrain with a temporary flag does not mutate the diary or grant
