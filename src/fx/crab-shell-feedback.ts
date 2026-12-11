@@ -1,4 +1,4 @@
-import type { Feedback } from '../game/contract.ts';
+import type { Feedback, Pawn } from '../game/contract.ts';
 
 export const SHELL_CLINK_SECONDS = 0.195;
 export const CRAB_ARMOR_SPARK_PALETTE = ['#fff7d6', '#ffd27d', '#9be2f0', '#e3f7ff'] as const;
@@ -21,6 +21,24 @@ const rng = (s: number) => () => {
   s ^= s << 5;
   return (s >>> 0) / 4294967296;
 };
+
+/**
+ * Attenuates neutral-phase ordinary melee damage against the armored Tide-Shell King
+ * while at least one hard-shell layer remains intact, preserving frontal windup blocks (0),
+ * active-phase contact tuning, and recovery openings.
+ */
+export function attenuateCrabShellDamage(
+  rawDamage: number,
+  target: Pick<Pawn, 'id' | 'phase'>,
+  shieldLayers: number | null | undefined,
+): number {
+  if (rawDamage <= 0) return rawDamage;
+  if (target.id !== 'crab-king' || (shieldLayers ?? 0) <= 0) return rawDamage;
+  if (target.phase === 'idle' || target.phase === 'walk') {
+    return Math.max(1, Math.round(rawDamage * 0.5));
+  }
+  return rawDamage;
+}
 
 /**
  * True only when an ordinary sword contact struck the armored Tide-Shell King

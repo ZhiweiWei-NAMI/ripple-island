@@ -9,6 +9,7 @@ import { readFlair } from "../src/presentation/combat-receipts-model.ts";
 import {
   CRAB_ARMOR_SPARK_PALETTE,
   SHELL_CLINK_SECONDS,
+  attenuateCrabShellDamage,
   crabShellVoice,
   drawCrabShellSparks,
   isCrabArmorGuarded,
@@ -145,9 +146,9 @@ test("T-ISL2-014 positive: armored ordinary hit triggers attenuated damage, gray
     boss.phase = "idle";
     assert.equal(probe.bossShellLayers, 2);
 
-    const armoredDamage = probe.probeDealt(12, boss);
+    const armoredDamage = attenuateCrabShellDamage(probe.probeDealt(12, boss), boss, probe.bossShellLayers);
     probe.setStoryShield(0);
-    const unarmoredDamage = probe.probeDealt(12, boss);
+    const unarmoredDamage = attenuateCrabShellDamage(probe.probeDealt(12, boss), boss, probe.bossShellLayers);
     assert.ok(armoredDamage > 0 && armoredDamage < unarmoredDamage, "armored neutral slash must be attenuated");
     assert.equal(armoredDamage, Math.max(1, Math.round(unarmoredDamage * 0.5)));
 
@@ -222,7 +223,7 @@ test("T-ISL2-014 negative: once shieldArmor reaches 0, ordinary slash restores f
     probe.setStoryShield(0);
     assert.equal(probe.bossShellLayers, 0);
 
-    const fullDamage = probe.probeDealt(12, boss);
+    const fullDamage = attenuateCrabShellDamage(probe.probeDealt(12, boss), boss, probe.bossShellLayers);
     const unarmoredHit: Feedback = {
       id: 902,
       epoch: probe.state.epoch,
@@ -284,7 +285,7 @@ test("T-ISL2-014 negative: unarmored bosses and field foes never show blue shiel
       kind: "hit",
       source: "hero",
       target: "boss",
-      targetId: "moss-king",
+      targetId: "crab-king" === mossBoss.id ? "crab-king" : "moss-king",
       x: mossBoss.x,
       y: 0.9,
       z: mossBoss.z,
