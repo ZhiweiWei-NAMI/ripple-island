@@ -1,4 +1,5 @@
 import {SoleSurfaceContact} from './soleSurfaceContact.ts';
+import {alignStoppedPlantedYaw,applySafeAnkleOrientation,shouldGatherStoppedFoot,STOP_BRAKE_CUTOFF_SPEED,stopSettleDuration,stopSettleLift} from './hero-stop-settle.ts';
 import {onMoonTerrace,terraceCap} from '../islands/moon-shell/terrace.ts';
 import {groundHeight as terraceGround} from '../islands/world.ts';
 import {nearPurpleStone,purpleStoneCap} from '../islands/world-data/purple-stone-lookout.ts';
@@ -131,10 +132,10 @@ export class CourierPose{
   }else{
    // Set down the currently unloaded boot, then gather the other only after genuine contact transfer.
    for(const s of sides){const f=this.ft[s];if(f.mode==='swing'){f.mode='settle';f.start.copy(f.p);f.goal.copy(this.neutral(a,s));f.age=0;f.initialLift=f.lift;f.serial++}}
-   if(sides.every(s=>this.ft[s].mode==='plant')){let sel:Side|null=null,mx=a.phase==='rest'?.028:.105;for(const s of sides){const f=this.ft[s],d=this.neutral(a,s).distanceTo(f.p);if(d>mx){mx=d;sel=s}}if(sel){const f=this.ft[sel];f.mode='settle';f.start.copy(f.p);f.goal.copy(this.neutral(a,sel));f.initialLift=0;f.age=0;f.serial++}}
-   for(const s of sides){const f=this.ft[s];if(f.mode==='settle'){f.age+=dt;const u=cl(f.age/.155);f.p.lerpVectors(f.start,f.goal,sm(u));f.lift=le(f.initialLift,0,sm(u))+.045*Math.sin(Math.PI*u)**2;f.pitch*=Math.exp(-dt*21);f.yaw=chase(f.yaw,this.yaw,dt*9);if(u>=1){f.mode='plant';f.lift=0;f.pitch=0;f.serial++}}else{f.pitch*=Math.exp(-dt*20);if(Math.abs(f.pitch)<.1)f.pitch=0}}
+   if(sides.every(s=>this.ft[s].mode==='plant')){let sel:Side|null=null,bestScore=0;for(const s of sides){const f=this.ft[s],d=this.neutral(a,s).distanceTo(f.p),dyaw=Math.abs(angle(f.yaw,this.yaw));if(shouldGatherStoppedFoot(d,dyaw,a.phase==='rest')){const score=d+dyaw*.25;if(score>bestScore){bestScore=score;sel=s}}}if(sel){const f=this.ft[sel];f.mode='settle';f.start.copy(f.p);f.goal.copy(this.neutral(a,sel));f.initialLift=0;f.age=0;f.serial++}}
+   for(const s of sides){const f=this.ft[s];if(f.mode==='settle'){f.goal.copy(this.neutral(a,s));const span=f.start.distanceTo(f.goal),dyaw=angle(f.yaw,this.yaw),dur=stopSettleDuration(span,dyaw,f.initialLift);f.age+=dt;const u=cl(f.age/dur);f.p.lerpVectors(f.start,f.goal,sm(u));f.lift=stopSettleLift(u,f.initialLift,span,dyaw);f.pitch*=Math.exp(-dt*24);if(Math.abs(f.pitch)<.1)f.pitch=0;f.yaw=chase(f.yaw,this.yaw,dt*16);if(u>=1){f.p.copy(f.goal);f.mode='plant';f.lift=0;f.pitch=0;f.yaw=this.yaw;f.heel=false;f.serial++}}else{f.lift=0;f.pitch*=Math.exp(-dt*24);if(Math.abs(f.pitch)<.1){f.pitch=0;f.heel=false;}f.yaw=alignStoppedPlantedYaw(f.yaw,this.yaw,dt);}}
   }
-  this.walking=moving;if(!Number.isFinite(this.phase))this.phase=ph0;
+  this.walking=moving;this.phase=Number.isFinite(this.phase)?mod(this.phase):mod(ph0);
  }
  private restoreVerticalSteelBase(){
   if(!this.verticalSteelVisible)return;
@@ -302,7 +303,7 @@ export class CourierPose{
   this.handoff.begin(gesture,dt,a.phaseT,arrival);
   this.restoreVerticalSteelBase();
   r.b.blade.position.copy(this.bladeRest);
-  const walks=(v==='walk'||v==='idle'||v==='attack'||v==='rest'&&a.phaseT<28)&&dist>.00035&&a.grounded;
+  const walks=(v==='walk'||(v==='idle'&&a.speed>=STOP_BRAKE_CUTOFF_SPEED)||v==='attack'||v==='rest'&&a.phaseT<28)&&dist>.00035&&a.grounded;
   this.airborne=inAir;
   if(quay&&dockStep){for(const s of sides)quay.step(S,s,this.ft[s]);this.walking=false;}
   else if(helm){for(const s of sides){const g=sgn(s),f=this.ft[s];f.mode='plant';f.lift=0;
@@ -419,7 +420,8 @@ export class CourierPose{
    if(this.suspension>.0001){r.b.hips.position.y-=this.suspension/HERO_SCALE;r.b.hips.updateWorldMatrix(true,true)}
    if(moonSeat)bearOnFishingStone(r,seated);
    if(windSeat)bearOnWindBench(r,seated);
-   for(const s of sides){const go=goals[s];chain(r,'thigh'+s,'shin'+s,'boot'+s,go.ank,go.fw);forceQ(r.b['boot'+s],go.q)}
+   const clampStopAnkle=(!walks||v==='idle')&&!moonSeat&&!windSeat&&!quay&&!helm;
+   for(const s of sides){const go=goals[s];chain(r,'thigh'+s,'shin'+s,'boot'+s,go.ank,go.fw);applySafeAnkleOrientation(r.b['boot'+s],go.q,clampStopAnkle)}
   }
   const ordinaryAge=u*24, cutStyle=attack&&!heavy?a.normalCut:undefined;
   const sweepUp=cutStyle==='rising', sweepDown=cutStyle==='cleave';
