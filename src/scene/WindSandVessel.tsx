@@ -4,6 +4,7 @@ import * as T from 'three';
 import type {Runtime} from '../game/contract';
 import {SAND_RACK} from '../islands/world-data/wind-sand-rack';
 import {Paper,beam,box,drum,type Vec} from './paperGeometry';
+import {SpecialtyRimGlow} from './SpecialtyRimGlow';
 
 const N=10, angle=.17;
 const at=(r:number,h:number,i:number):Vec=>[r*Math.cos(angle+i*2*Math.PI/N),h,r*.91*Math.sin(angle+i*2*Math.PI/N)];
@@ -116,6 +117,7 @@ export function WindSandVessel({runtime,x,y,z,wood,light}:{runtime:Runtime;x:num
       <mesh name="wind-sand.cork-and-glints" geometry={geo.edge} material={wood}/>
       <mesh name="wind-sand.luminous-bed-and-stream" geometry={geo.sand} material={light}/>
       <mesh ref={fall} name="wind-sand.falling-grains" geometry={geo.grain} material={light}/>
+      <SpecialtyRimGlow id="wind-lantern" runtime={runtime} position={[0,SAND_RACK.lift,0]}/>
     </group>
   </group>;
 }
