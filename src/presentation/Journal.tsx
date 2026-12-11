@@ -1,8 +1,9 @@
 import { useRef, useState } from "react";
+import { useStore } from "zustand";
 import type { Journey, ItemSlot, CampaignCommand } from "../game/campaign-types";
 import { exportDiary, parseDiary } from "../game/save";
 import type { Diary } from "../game/simulation";
-import { hud } from "../game/ui-store";
+import { hud, type HUD } from "../game/ui-store";
 import type { PresentationMachine } from "./models";
 import { GearWorkshop } from "./GearWorkshop";
 import type { PackEquipReceipt } from "./pack-success-model";
@@ -11,6 +12,14 @@ export function Satchel({j,call,change,onTab}:{j:Journey;call:Command;change?:Pa
   return <GearWorkshop j={j} call={call} change={change} onTab={onTab}/>;
 }
 type Pending = { data: Diary; name: string; request: number };
+const diaryStatusOf = (state: HUD) => state.diaryStatus;
+const statusLine: Record<HUD["diaryStatus"], string> = {
+  unwritten: "当前没有确认可续玩的本机游记。",
+  saving: "正在保存游记…",
+  durable: "本机已有可续玩的游记。",
+  "session-only": "当前进度尚未写入本机，只在本次保留。",
+};
+const retrySave = "可再次点「保存到本机」重试，或导出 JSON 留底。";
 export function SaveJournal({
   m,
   feedback,
@@ -25,7 +34,7 @@ export function SaveJournal({
     [paste, setPaste] = useState(false),
     [code, setCode] = useState(""),
     [busy, setBusy] = useState(false);
-  const storage = hud.getState().storage;
+  const status = useStore(hud, diaryStatusOf);
   const invalidatePreview = () => {
     const request = ++selection.current;
     setPending(null);
@@ -73,7 +82,9 @@ export function SaveJournal({
       await m.restore(pending.data);
       setPending(null);
       setCode("");
-      feedback("已用所选游记恢复进度。");
+      feedback(hud.getState().diaryStatus === "session-only"
+        ? "游记已读入，但本次进度未写入本机。" + retrySave
+        : "已用所选游记恢复进度。");
     } catch {
       feedback("这份游记未能恢复，请保留原文件。");
     } finally {
@@ -86,21 +97,23 @@ export function SaveJournal({
     try {
       await m.store();
       feedback(
-        hud.getState().storage === "IndexedDB"
+        hud.getState().diaryStatus === "durable"
           ? "游记已保存在这个浏览器。"
-          : "浏览器未开放本地存储，请导出 JSON。",
+          : hud.getState().diaryStatus === "saving"
+            ? statusLine.saving
+            : "本次未能保存到本机。" + retrySave,
       );
     } catch {
-      feedback("未能保存；请导出 JSON 留底。");
+      feedback("本次未能保存到本机。" + retrySave);
     } finally {
       setBusy(false);
     }
   };
   return (
     <div className="pf-save">
-      <p>
-        {storage === "IndexedDB" ? "本机可续玩。" : "这里只暂存本次进度。"}{" "}
-        换浏览器或移动 HTML 前，先导出游记。
+      <p data-diary-status={status}>
+        {statusLine[status]}{" "}
+        {status === "session-only" ? retrySave : "换浏览器或移动 HTML 前，先导出游记。"}
       </p>
       <div className="pf-command-grid">
         <button disabled={busy} onClick={() => void save()}>
