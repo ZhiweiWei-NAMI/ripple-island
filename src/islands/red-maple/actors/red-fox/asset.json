@@ -435,12 +435,12 @@
     "charge": {
       "durationSec": 0.72,
       "loop": false,
-      "chestDropY": -0.125,
-      "pelvisLiftY": -0.105,
-      "frontBraceWideX": 0.056,
-      "frontBraceForwardZ": 0.068,
+      "chestDropY": -0.155,
+      "pelvisLiftY": 0.025,
+      "frontBraceWideX": 0.052,
+      "frontBraceForwardZ": 0.065,
       "mantleFlareRad": 0.42,
-      "tailCoilPitchRad": -0.74,
+      "tailCoilPitchRad": 0.32,
       "tremorHz": 24.0,
       "tremorAmp": 0.0065
     },

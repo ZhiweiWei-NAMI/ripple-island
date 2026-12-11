@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import assetSpecJson from './asset.json' with { type: 'json' };
+import assetSpecJson from './asset.json';
 import {
   COMPASS_YAW_RAD,
   createPaperMaterial,
@@ -31,7 +31,7 @@ import {
   type RigBudgetStats,
   type SurfaceUniforms,
   type HullSection
-} from './RedFoxGeometry.ts';
+} from './RedFoxGeometry';
 export {
   type CompassDirection8,
   type PlayClipOptions,
@@ -42,7 +42,7 @@ export {
   type RigBudgetStats,
   type SurfaceFeedbackState,
   COMPASS_YAW_RAD
-} from './RedFoxGeometry.ts';
+} from './RedFoxGeometry';
 
 const DEFAULT_SPEC = assetSpecJson as unknown as RedFoxAssetSpec;
 export class RedFoxRig {
@@ -1261,48 +1261,46 @@ export class RedFoxRig {
       }
 
       case 'charge': {
-        // Low-slung horizontal pounce-wedge telegraph (红狐低伏弓背前压蓄势):
-        // Lower torso & chest close to ground, shift center of mass forward, pin ears & flatten giant tail backward.
         const cfg = this.spec.clips.charge;
         const u = THREE.MathUtils.clamp(timeSec / cfg.durationSec, 0, 1);
-        const ease = 1 - Math.pow(1 - u, 2.2);
+        const ease = 1 - Math.pow(1 - u, 2.4);
         const tremor = Math.sin(timeSec * cfg.tremorHz * Math.PI * 2) * cfg.tremorAmp * u;
 
         b.body_pelvis.position.set(
           tremor,
           rest.body_pelvis.y + cfg.pelvisLiftY * ease,
-          rest.body_pelvis.z + 0.088 * ease
+          rest.body_pelvis.z - 0.045 * ease
         );
-        const crouchPitch = 0.22 * ease;
+        const crouchPitch = 0.36 * ease;
         b.body_pelvis.rotation.x = crouchPitch;
 
-        b.spine_chest.position.y = rest.spine_chest.y + cfg.chestDropY * ease * 0.24;
-        b.spine_chest.rotation.x = 0.06 * ease;
+        b.spine_chest.position.y = rest.spine_chest.y + cfg.chestDropY * ease * 0.22;
+        b.spine_chest.rotation.x = 0.08 * ease;
 
-        b.neck.rotation.x = -0.18 * ease;
-        b.head.rotation.x = -0.16 * ease;
-        b.jaw.rotation.x = 0.10 * ease;
+        b.neck.rotation.x = -0.26 * ease;
+        b.head.rotation.x = -0.18 * ease;
+        b.jaw.rotation.x = 0.08 * ease;
 
-        b.ear_l.rotation.x = -0.48 * ease;
-        b.ear_l.rotation.z = -0.20 * ease;
-        b.ear_r.rotation.x = -0.48 * ease;
-        b.ear_r.rotation.z = 0.20 * ease;
+        b.ear_l.rotation.x = -0.46 * ease;
+        b.ear_l.rotation.z = -0.18 * ease;
+        b.ear_r.rotation.x = -0.46 * ease;
+        b.ear_r.rotation.z = 0.18 * ease;
 
         b.mantle_leaf_l.rotation.z = cfg.mantleFlareRad * ease;
         b.mantle_leaf_l.rotation.y = -0.24 * ease;
         b.mantle_leaf_r.rotation.z = -cfg.mantleFlareRad * ease;
         b.mantle_leaf_r.rotation.y = 0.24 * ease;
-        b.dorsal_bract.rotation.x = 0.22 * ease;
+        b.dorsal_bract.rotation.x = 0.20 * ease;
 
-        b.tail_base.rotation.x = -crouchPitch + cfg.tailCoilPitchRad * 1.12 * ease;
-        b.tail_mid.rotation.x = cfg.tailCoilPitchRad * 0.42 * ease;
+        b.tail_base.rotation.x = -crouchPitch + cfg.tailCoilPitchRad * 0.45 * ease;
+        b.tail_mid.rotation.x = cfg.tailCoilPitchRad * 0.55 * ease;
         b.tail_tip.rotation.x = -0.18 * ease;
         b.tail_tip.position.x = tremor * 0.8;
 
         flTarget.set(prop.stanceFrontX + cfg.frontBraceWideX * ease, 0, prop.stanceFrontZ + cfg.frontBraceForwardZ * ease);
         frTarget.set(-(prop.stanceFrontX + cfg.frontBraceWideX * ease), 0, prop.stanceFrontZ + cfg.frontBraceForwardZ * ease);
-        hlTarget.set(prop.stanceHindX + 0.024 * ease, 0, prop.stanceHindZ - 0.035 * ease);
-        hrTarget.set(-(prop.stanceHindX + 0.024 * ease), 0, prop.stanceHindZ - 0.035 * ease);
+        hlTarget.set(prop.stanceHindX + 0.02 * ease, 0, prop.stanceHindZ - 0.04 * ease);
+        hrTarget.set(-(prop.stanceHindX + 0.02 * ease), 0, prop.stanceHindZ - 0.04 * ease);
 
         this.solveAllFourLegs({
           fl: flTarget,
@@ -1311,7 +1309,7 @@ export class RedFoxRig {
           hr: hrTarget,
           flYaw: 0.14 * ease,
           frYaw: -0.14 * ease,
-          elbowSplay: 0.16 + 0.32 * ease
+          elbowSplay: 0.16 + 0.28 * ease
         });
         break;
       }
@@ -1322,21 +1320,14 @@ export class RedFoxRig {
 
         if (u < cfg.airStart) {
           const p = u / cfg.airStart;
-          b.body_pelvis.position.y = THREE.MathUtils.lerp(rest.body_pelvis.y - 0.105, rest.body_pelvis.y + 0.03, p);
-          b.body_pelvis.position.z = THREE.MathUtils.lerp(rest.body_pelvis.z + 0.088, rest.body_pelvis.z + 0.125, p);
-          b.body_pelvis.rotation.x = THREE.MathUtils.lerp(0.28, -0.18, p);
-          b.spine_chest.rotation.x = THREE.MathUtils.lerp(0.10, -0.06, p);
-          b.neck.rotation.x = -0.18 * (1 - p);
-          b.jaw.rotation.x = 0.10 + 0.22 * p;
-          b.tail_base.rotation.x = THREE.MathUtils.lerp(-1.10, -0.56, p);
-          b.tail_mid.rotation.x = -0.26;
-          flTarget.x += 0.056 * (1 - p * 0.5);
-          frTarget.x -= 0.056 * (1 - p * 0.5);
-          flTarget.z += 0.068 + 0.06 * p;
-          frTarget.z += 0.068 + 0.06 * p;
-          flTarget.y = 0.04 * p;
-          frTarget.y = 0.04 * p;
-          this.solveAllFourLegs({ fl: flTarget, fr: frTarget, hl: hlTarget, hr: hrTarget, elbowSplay: 0.42 - 0.08 * p });
+          b.body_pelvis.position.y = rest.body_pelvis.y - 0.06 * p;
+          b.body_pelvis.position.z = rest.body_pelvis.z - 0.05 * p;
+          b.body_pelvis.rotation.x = 0.24 * p;
+          b.neck.rotation.x = -0.22 * p;
+          b.jaw.rotation.x = 0.18 * p;
+          flTarget.x += 0.04 * p;
+          frTarget.x -= 0.04 * p;
+          this.solveAllFourLegs({ fl: flTarget, fr: frTarget, hl: hlTarget, hr: hrTarget, elbowSplay: 0.34 });
         } else if (u < cfg.airEnd) {
           const airU = (u - cfg.airStart) / (cfg.airEnd - cfg.airStart);
           const arc = Math.sin(airU * Math.PI);
