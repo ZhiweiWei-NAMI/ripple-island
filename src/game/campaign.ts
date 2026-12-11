@@ -1,3 +1,4 @@
+import {MOON_SLUICE_HIGH_NOTE,rejectMoonSluice} from './moon-sluice-reject.ts';
 import {MOON_SLUICE_SOURCE,MOON_SLUICE_TARGET} from './moon-sluice.ts';
 import {ECHO_BAT_ID,ECHO_DIVE,echoBatField} from './echo-bat.ts';
 import {FOLD_WALL_ID,foldBladeTouch} from './purple-wall-contact.ts';
@@ -1310,7 +1311,10 @@ export class CampaignGame extends MossGame {
           this.loosenedChest(id);
         }
         this.say("贝闸打开了，水正排出浅滩。回音贝洞的纸匣也解开了。");
-      } else this.say("潮线正高。等水纹退下再扳贝闸。");
+      } else {
+        rejectMoonSluice(this.state);
+        this.say(MOON_SLUICE_HIGH_NOTE,2.7);
+      }
       return;
     }
     if (id === "wind-lantern" && j.keys.length === 5 && j.skills.includes("glide")) {
