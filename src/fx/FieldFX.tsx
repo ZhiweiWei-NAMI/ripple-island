@@ -5,7 +5,7 @@ import {createThermalPaper} from './thermal-paper';
 import {createWindInk} from './wind-ink';
 import {chargeLanternSwirl,lanternSlamCue,lanternSwirlGLSL} from './lantern-gust-ink';
 import {createLanternGustTrails} from './lantern-gust-trail';
-import {createTideInk,isTideParry,tideReflect} from './tide-ink';
+import {createTideInk,isTideDarkDungeon,isTideParry,tideReflect} from './tide-ink';
 import {heldBreak,breakFlashAge} from './break-charge';
 import {createBreakInk} from './break-ink';
 import {createEmberInk} from './ember-ink';
@@ -427,10 +427,10 @@ function contact(batch:Batch,m:Mark,now:number){const age=now-m.t;if(age<0||age>
   // Real projectiles already occupy the stream. Keep the defensive sheet and
   // confirmed counter legible before optional fragments; no tide event is authored here.
   const learnedTide=!!j?.skills.includes('tide');
-  if(learnedTide&&p.phase==='guard'){
+  if(learnedTide&&p.phase==='guard'&&p.hp>0&&p.stamina>0){
    const m=heldCatch,age=m?t-m.tick:100;
    const load=m&&p.actionId===heldAction&&s.bell&&m.kind==='block'&&m.source==='hero'&&m.targetId==='great-bell'&&age>=0&&age<10&&m.y-p.y>=.14&&m.y-p.y<=.49?m:null;
-   tide.shield(ink,p,axes.N,!!calm?.matches,load,age);
+   tide.shield(ink,p,axes.N,!!calm?.matches,load,age,isTideDarkDungeon(s));
   }
   if(learnedTide)for(const m of marks){const age=t-m.t;if(m.e&&age>=0&&age<12&&isTideParry(m.e))tide.counter(ink,m.e,tideReflect(s.events,m.e),age,!!calm?.matches);}
   lanternTrails.draw(ink,s);

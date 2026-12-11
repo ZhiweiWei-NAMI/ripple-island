@@ -1,8 +1,23 @@
 import {Vector3,type OrthographicCamera} from 'three';
 import {RULE,type Feedback,type GameState,type Pawn} from '../game/contract.ts';
+import {roomInfo} from '../islands/world.ts';
 import type {SkillInk} from './skill-ink.ts';
 
 export const TIDE_EDGE_LIGHT=.72;
+export const TIDE_OPEN_PULSE_TICKS=5;
+export const TIDE_RIM_COLORS={
+ prismCyan:'#b8f4ff',
+ moonWhite:'#f4feff',
+ prismGold:'#fff3c4',
+} as const;
+export interface TidePrismRimProfile{
+ openPulse:number;
+ fresnel:number;
+ outerRimAlpha:number;
+ rimColor:string;
+ sheenPeak:number;
+ sheenColor:string;
+}
 const INK={deep:'#143f62',ocean:'#238cb3',fold:'#4389ad',ice:'#a3ecff',sheen:'#e5faff',
            goldShadow:'#79542c',gold:'#ffc251',goldFoam:'#fff1a1',
            brine:'#075a85',surge:'#35cdf1',foam:'#dcfcff',crash:'#ffca67',crashFoam:'#fff6bd',
@@ -20,6 +35,31 @@ const ease=(x:number)=>(x=cl(x),x*x*(3-2*x));
 
 export function tideReady(h:Guard,learned:boolean){
  return learned&&h.hp>0&&h.phase==='guard'&&h.phaseT>=0&&h.phaseT<RULE.parry;
+}
+export function isTideDarkDungeon(s:Pick<GameState,'journey'|'hero'>):boolean{
+ const j=s.journey;
+ if(!j)return false;
+ if(j.region==='arena')return j.island==='purple-bell';
+ if(j.region==='land')return !!roomInfo(j.island,s.hero).dungeon;
+ return false;
+}
+export function tidePrismRimProfile(phaseT:number,optical:number,darkDungeon=false,calm=false):TidePrismRimProfile{
+ const opt=cl(optical);
+ const openPulse=!calm&&phaseT>=0&&phaseT<TIDE_OPEN_PULSE_TICKS
+  ?1-ease(phaseT/TIDE_OPEN_PULSE_TICKS)
+  :0;
+ const floor=darkDungeon?.56:.38;
+ const peak=darkDungeon?.92:TIDE_EDGE_LIGHT;
+ const baseFresnel=floor+(peak-floor)*opt*opt;
+ const fresnel=Math.min(.98,baseFresnel+openPulse*(darkDungeon?.22:.24));
+ const steadyRim=(darkDungeon?.74:.54)+(darkDungeon?.20:.24)*opt*opt;
+ const outerRimAlpha=Math.min(1,steadyRim+openPulse*.22);
+ const rimColor=openPulse>.35||darkDungeon||opt>.55
+  ?TIDE_RIM_COLORS.moonWhite
+  :TIDE_RIM_COLORS.prismCyan;
+ const sheenPeak=Math.min(.96,(darkDungeon?.78:.62)+openPulse*.28);
+ const sheenColor=openPulse>.45?TIDE_RIM_COLORS.prismGold:INK.sheen;
+ return {openPulse,fresnel,outerRimAlpha,rimColor,sheenPeak,sheenColor};
 }
 export function isTideParry(e:Feedback){
  return e.kind==='tide-parry'&&e.source==='hero'&&e.target==='boss';
@@ -61,8 +101,8 @@ export function createTideInk(){
  let ox=0,oy=0,oz=0,fx=0,fz=1,sx=1,sz=0;
  const map=(o:Vector3,x:number,y:number,z:number)=>o.set(ox+x*sx+z*fx,oy+y,oz+x*sz+z*fz);
 
- function shield(b:SkillInk,h:Pawn,eye:P,calm:boolean,load:Feedback|null,loadAge:number){
-  if(h.phase!=='guard'||h.hp<=0)return;
+ function shield(b:SkillInk,h:Pawn,eye:P,calm:boolean,load:Feedback|null,loadAge:number,darkDungeon=false){
+  if(h.phase!=='guard'||h.hp<=0||h.stamina<=0)return;
   // The closed sheet is visible from the first true guard tick. A small unfolding
   // along the real facing, not a scaling flash or a full-circle floor marker.
   const open=calm?1:.88+.12*ease(h.phaseT/2.8),ready=tideReady(h,true);
@@ -95,17 +135,23 @@ export function createTideInk(){
    const k=(i+1)%n;
    side.subVectors(silk[k],cusp);normal.subVectors(silk[i],cusp).cross(side).normalize();
    const optical=1-Math.min(1,Math.abs(normal.dot(eye)));
-   // A capped view-dependent Fresnel rim. Dark cut-edge and the thin icy
-   // reflected seam remain legible on both pale sand and dark stone.
-   const fresnel=.34+(TIDE_EDGE_LIGHT-.34)*optical*optical;
+   // Self-lit view-dependent Fresnel seam + crisp outer prism rim reflection.
+   // Stays sharply legible on bright sunlit sand and in dark purple-bell dungeons.
+   const rimProfile=tidePrismRimProfile(h.phaseT,optical,darkDungeon,calm);
    b.tri(cusp,silk[i],silk[k],SHEET[i],.31,.44,.36);
    b.quad(silk[i],bevel[i],bevel[k],silk[k],INK.fold,.56);
-   b.quad(bevel[i],rim[i],rim[k],bevel[k],INK.deep,.94);
+   b.quad(bevel[i],rim[i],rim[k],bevel[k],INK.deep,darkDungeon?.88:.94);
    A.lerpVectors(rim[i],bevel[i],.40);B.lerpVectors(rim[k],bevel[k],.40);
-   b.quad(bevel[i],A,B,bevel[k],INK.ice,fresnel,fresnel*.83);
+   b.quad(bevel[i],A,B,bevel[k],INK.ice,rimProfile.fresnel,rimProfile.fresnel*.83);
+   V[3].lerpVectors(rim[i],bevel[i],.18);V[4].lerpVectors(rim[k],bevel[k],.18);
+   b.quad(rim[i],V[3],V[4],rim[k],rimProfile.rimColor,rimProfile.outerRimAlpha,rimProfile.outerRimAlpha*.88);
+   if(rimProfile.openPulse>.02&&i%2===0){
+    V[5].lerpVectors(rim[i],rim[k],.58);
+    b.tri(bevel[i],rim[i],V[5],rimProfile.sheenColor,.34*rimProfile.openPulse,.94*rimProfile.openPulse,.52*rimProfile.openPulse);
+   }
    if(i===1||i===8||i===5||i===4){
     C.lerpVectors(cusp,silk[k],.70);
-    b.tri(cusp,bevel[i],C,INK.sheen,.28,.62,.25);
+    b.tri(cusp,bevel[i],C,rimProfile.sheenColor,.28+.14*rimProfile.openPulse,rimProfile.sheenPeak,.25+.10*rimProfile.openPulse);
    }
    if(!ready)continue;
    // A separated gold wave-crest, on the inclined paper rim (never a damage disk).
