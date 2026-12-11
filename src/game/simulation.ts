@@ -702,6 +702,13 @@ export class MossGame implements Runtime {
       }
       const b=q.who;
       this.cutSeen.add(b);
+      if(k.windShieldFace!==undefined){
+        const e=this.emit('block','boss','hero',k,k.y,{x:k.nx,z:k.nz});
+        e.sourceId=b.id;e.targetId='hero';e.bladeActionId=a.actionId;e.bladeContactAge=q.age;e.normalCut=a.normalCut;
+        e.windShieldFace=k.windShieldFace;e.bladeHilt={x:q.l.x,y:q.l.y,z:q.l.z};
+        // This blade has rebounded: no next active frame, whiff, poise, rhythm, or armor debit.
+        this.cutAction=-1;return;
+      }
       const opening=b.phase==="recover"||b.phase==="hurt"?b.phase:undefined;
       const hit=opening?22:b.phase==="active"?8:12;
       const damage=this.dealt(hit,b,k);

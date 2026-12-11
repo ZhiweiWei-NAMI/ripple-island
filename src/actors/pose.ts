@@ -1,3 +1,4 @@
+import {windShieldRebound} from '../game/wind-shield.ts';
 import {MoonQuayFeet,moonHelmWeight} from './moonQuayFeet.ts';
 import {nearMoonQuay} from '../islands/moon-berth.ts';
 import {fishingStone,gatherTick} from '../islands/moon-shell/fishingStone.ts';
@@ -223,10 +224,11 @@ export class CourierPose{
     this.guardContact=e.tick;this.guardAction=a.actionId;break}}this.guardEvent=last}
   const guardAge=S.tick-this.guardContact;
   const load=v==='guard'&&a.actionId===this.guardAction&&guardAge>=0&&guardAge<13?1-sm((guardAge-2)/10):0;
+  const shieldRebound=windShieldRebound(S,a);
   let hitAge=a.progress||0;
   const verticalSteel=a.phaseDuration===24&&(a.normalCut==='rising'||a.normalCut==='cleave');
   let contactHilt:{x:number;y:number;z:number}|undefined;
-  if(a.poseHold>0&&v==='attack'){
+  if(a.poseHold>0&&v==='attack'&&!shieldRebound){
    const recent=S.events.slice().reverse().find(e=>e.epoch===S.epoch&&e.source==='hero'&&(e.kind==='hit'||e.kind==='interrupt'||verticalSteel&&e.kind==='blade-cover'&&e.bladeActionId===a.actionId)&&S.tick-e.tick<6);
    // When one cut crossed two bodies in this step, end at its later surface.
    const ev=recent&&recent.bladeActionId===a.actionId?(pairedMoonEdges(S,recent.tick)?.[1]??recent):recent;
@@ -265,6 +267,10 @@ export class CourierPose{
     if(e.epoch===S.epoch&&e.kind==='chime-strike'&&e.bladeActionId===a.actionId&&e.bladeContactAge!==undefined){
      hitAge=e.bladeContactAge/a.phaseDuration;bronzeGrip=contactHilt=e.bladeHilt;break;}
    }
+  }
+  if(shieldRebound){
+   hitAge=shieldRebound.age/a.phaseDuration;
+   if(shieldRebound.dt===0)bronzeGrip=contactHilt=shieldRebound.event.bladeHilt;
   }
   const inAir=glide||!helm&&!a.grounded&&a.y>.045&&v!=='dodge'&&v!=='dead';this.airMix=le(this.airMix,inAir?1:0,1-Math.exp(-dt*(inAir?13:21)));
   if((was==='dodge'&&v!=='dodge'||this.airborne&&!inAir||disembark))for(const s of sides){const f=this.ft[s];f.mode='plant';f.lift=0;f.pitch=0;f.p.copy(this.neutral(a,s));f.yaw=this.yaw;f.serial++}
@@ -493,7 +499,7 @@ export class CourierPose{
   if(this.handoff.weapon())unfold=cl(1-r.b.bladeLeaf.quaternion.angleTo(OPEN_LEAF)/(169*RAD));
   if(verticalSteel)this.bindVerticalSteel(a,ordinaryAge,contactHilt,!!registered||!!decision||!!isMapleDuet(S));
   else if(attack&&!heavy&&a.normalCut==='flat'&&ordinaryAge>=6&&ordinaryAge<=11&&
-     !registered&&(postPoseOrdinary(S)||!!decision))
+     !registered&&(postPoseOrdinary(S)||!!decision||!!shieldRebound))
    this.bindFlatSteel(a,ordinaryAge,contactHilt,!!decision||!!isMapleDuet(S));
   r.hit.value=cl(a.hitFlash/.12);r.brk.value=0;r.world.updateMatrixWorld(true);
   // Capture the actual planted heel, after both leg IK and pose handoffs.
