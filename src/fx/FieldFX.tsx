@@ -70,7 +70,7 @@ void main(){vec2 rel=vXZ-uFoot;float len=length(rel), fw=dot(rel,uDir),side=dot(
   alpha=max(alpha,.87*curl);
  }
  col=mix(col,vec3(.211,.055,.036),under);
- vec3 brick=mix(vec3(.99,.403,.072),vec3(1.,.609,.165),uActive);
+ vec3 brick=mix(warningStroke(uCharge.w),vec3(1.,.609,.165),uActive);
  // Two ivory/brick accents only on the fixed inside seam, not the wash.
  col=mix(col,mix(brick,vec3(1.,.93,.78),.72*uCharge.z*(1.-uActive)),edge);
  col=mix(col,vec3(.96,.410,.088),key*.65);
