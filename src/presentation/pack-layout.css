@@ -253,3 +253,21 @@
   .pf-touch .pack-detail .pack-detail-reading {margin-block-start:4px;}
   .pf-touch .pack-detail .pack-detail-action {margin-top:3px;padding-top:3px;}
 }
+
+/* The left cue shares the existing title baseline without taking a track,
+   changing a tray size, or taking a click. The active words never ellipsize. */
+.pf-stage .pack-sheet .pack-page-title {position:relative;}
+.pf-stage .pack-sheet .pack-scroll-hint {
+  position:absolute;inset-inline:138px 0;inset-block-end:4px;
+  display:flex;align-items:baseline;pointer-events:none;
+  color:#3d5c4c;font-size:12px;font-weight:750;line-height:1.1;white-space:nowrap;
+}
+.pf-stage .pack-sheet .pack-scroll-signal {flex:none;}
+.pf-stage .pack-sheet .pack-scroll-total {min-inline-size:0;overflow:hidden;text-overflow:ellipsis;}
+.pf-stage .pack-sheet .pack-scroll-hint[data-pack-scroll-hint="none"] {visibility:hidden;}
+.pf-stage .pack-sheet .pack-items:focus-visible {outline:2px solid #705435;outline-offset:-3px;}
+/* This is the same right header label, not another row above the recipes. */
+.pf-stage .pack-sheet [data-pack-detail-scroll-hint] {white-space:nowrap;}
+@media (max-height:490px) and (orientation:landscape) {
+  .pf-stage.pf-touch .pack-sheet .pack-scroll-hint {inset-inline-start:115px;inset-block-end:3px;}
+}

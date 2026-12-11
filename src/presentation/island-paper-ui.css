@@ -382,8 +382,8 @@
 .pf-stage .ri-npc-talk .ri-npc-label > :is(svg,b) {
   color: var(--tag-ink); transform: translateY(var(--tag-lift)); pointer-events: none;
 }
-.pf-stage .ri-npc-talk .ri-npc-line { color: #32473c; }
-.pf-stage .ri-npc-talk .ri-npc-step { color: #3e4a31; }
+.pf-stage .ri-npc-talk .ri-npc-line { color: #40574b; }
+.pf-stage .ri-npc-talk .ri-npc-step { color: #596448; }
 .pf-stage .ri-npc-talk .ri-npc-tail,
 .pf-stage .ri-npc-talk[data-side="below"] .ri-npc-tail { background: #ac895a; }
 .pf-stage .ri-npc-talk .ri-npc-tail:after { background: #f7dda7; }
