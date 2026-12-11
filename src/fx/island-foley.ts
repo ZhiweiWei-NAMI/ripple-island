@@ -39,53 +39,65 @@ export const NPC_SYLLABLE_PROFILES:Record<KeeperKey,NpcSyllableProfile>={
 export type NpcSyllableOptions=Readonly<{muted?:boolean;volume?:number;rate?:number;pan?:number}>;
 type SyllableContext=Pick<AudioContext,'state'|'currentTime'|'createOscillator'|'createGain'>&Partial<Pick<AudioContext,'createStereoPanner'>>;
 
-/** Pure Web Audio Animal Crossing-style syllable synthesis.
- * Respects mute, near-zero volume, and unlocked/running AudioContext — never creates a context or queues playback. */
+type InkSyllable = Readonly<{stop:()=>void}>;
+/** A brief resident voice in a running graph, owned by its current reader.
+ * No implicit activation or queue; disconnecting the bus cuts even an active note. */
 export function npc_syllable(
  ctx:SyllableContext|null|undefined,
  dest:AudioNode|null|undefined,
  speaker:string,
  options?:NpcSyllableOptions
-):boolean{
- if(!ctx||!dest||ctx.state!=='running'||options?.muted)return false;
+):InkSyllable|null{
+ if(!ctx||!dest||ctx.state!=='running'||options?.muted)return null;
  const vol=options?.volume??.48;
- if(!(vol>=.001)||!Object.hasOwn(NPC_SYLLABLE_PROFILES,speaker))return false;
- const p=NPC_SYLLABLE_PROFILES[speaker as KeeperKey];
+ if(!(vol>=.001)||!Object.hasOwn(NPC_SYLLABLE_PROFILES,speaker))return null;
+ const audio=ctx,p=NPC_SYLLABLE_PROFILES[speaker as KeeperKey];
  const rate=Math.max(.8,Math.min(1.25,options?.rate??1));
- const baseHz=p.hz*rate,at=ctx.currentTime,end=at+p.duration;
- const bus=ctx.createGain();
- bus.gain.setValueAtTime(.0001,at);
- bus.gain.linearRampToValueAtTime(.22*vol,at+.004);
- bus.gain.exponentialRampToValueAtTime(.0001,end);
- let out:AudioNode=bus;
- const pan=options?.pan??0;
- if(Math.abs(pan)>.001&&typeof ctx.createStereoPanner==='function'){
-  const panner=ctx.createStereoPanner();
-  panner.pan.setValueAtTime(Math.max(-1,Math.min(1,pan)),at);
-  bus.connect(panner);panner.connect(dest);out=panner;
- }else{
-  bus.connect(dest);
+ const baseHz=p.hz*rate,at=audio.currentTime,end=at+p.duration;
+ const nodes:AudioNode[]=[],voices:OscillatorNode[]=[];
+ let ended=false;
+ function release(cut:boolean){
+  if(ended)return;
+  ended=true;
+  for(const n of nodes)try{n.disconnect();}catch{/* already disconnected */}
+  for(const o of voices){
+   o.onended=null;
+   if(cut)try{o.stop(audio.currentTime);}catch{/* already ended */}
+  }
  }
- const nodes:AudioNode[]=[bus];
- if(out!==bus)nodes.push(out);
- const startOsc=(wave:OscillatorType,f0:number,f1:number,gainVal:number)=>{
-  const osc=ctx.createOscillator(),g=ctx.createGain();
-  osc.type=wave;
-  osc.frequency.setValueAtTime(f0,at);
-  osc.frequency.exponentialRampToValueAtTime(Math.max(40,f1),end);
-  g.gain.setValueAtTime(gainVal,at);
-  osc.connect(g);g.connect(bus);
-  nodes.push(osc,g);
-  osc.start(at);osc.stop(end);
-  return osc;
- };
- const main=startOsc(p.wave,baseHz*(1+p.bend*.6),baseHz*(1-p.bend*.25),1);
- startOsc('sine',baseHz*p.overtoneRatio,baseHz*p.overtoneRatio*(1-p.bend*.15),p.overtoneGain);
- if(p.bellShimmerRatio&&p.bellShimmerGain){
-  startOsc('sine',baseHz*p.bellShimmerRatio,baseHz*p.bellShimmerRatio*.995,p.bellShimmerGain);
+ try{
+  const bus=audio.createGain();nodes.push(bus);
+  bus.gain.setValueAtTime(.0001,at);
+  bus.gain.linearRampToValueAtTime(.22*vol,at+.004);
+  bus.gain.exponentialRampToValueAtTime(.0001,end);
+  const pan=options?.pan??0;
+  if(Math.abs(pan)>.001&&typeof audio.createStereoPanner==='function'){
+   const panner=audio.createStereoPanner();nodes.push(panner);
+   panner.pan.setValueAtTime(Math.max(-1,Math.min(1,pan)),at);
+   bus.connect(panner);panner.connect(dest);
+  }else bus.connect(dest);
+  const startOsc=(wave:OscillatorType,f0:number,f1:number,gainVal:number)=>{
+   const osc=audio.createOscillator();nodes.push(osc);
+   const g=audio.createGain();nodes.push(g);
+   osc.type=wave;
+   osc.frequency.setValueAtTime(f0,at);
+   osc.frequency.exponentialRampToValueAtTime(Math.max(40,f1),end);
+   g.gain.setValueAtTime(gainVal,at);
+   osc.connect(g);g.connect(bus);
+   osc.start(at);voices.push(osc);osc.stop(end);
+   return osc;
+  };
+  const main=startOsc(p.wave,baseHz*(1+p.bend*.6),baseHz*(1-p.bend*.25),1);
+  startOsc('sine',baseHz*p.overtoneRatio,baseHz*p.overtoneRatio*(1-p.bend*.15),p.overtoneGain);
+  if(p.bellShimmerRatio&&p.bellShimmerGain)
+   startOsc('sine',baseHz*p.bellShimmerRatio,baseHz*p.bellShimmerRatio*.995,p.bellShimmerGain);
+  main.onended=()=>release(false);
+  return {stop:()=>release(true)};
+ }catch{
+  // Partial construction is possible during a device/context change.
+  release(true);
+  return null;
  }
- main.onended=()=>{for(const n of nodes)try{n.disconnect();}catch{/* already disconnected */}};
- return true;
 }
 
 const significant=/[\p{L}\p{N}]/u;

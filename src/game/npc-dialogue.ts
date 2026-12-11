@@ -72,21 +72,21 @@ export function cancelKeeperReading(s:GameState):boolean {
  if(!s.playing||s.paused||!keeperSpeech(s))return false;
  closeKeeperSpeech(s);return true;
 }
-export function keeperGlyphCount(l:KeeperSpeech,tick:number,reducedMotion=false){
+export function keeperGlyphCount(l:KeeperSpeech,tick:number){
  const n=l.pages[l.page].glyphs.length;
- return l.revealed||reducedMotion?n:Math.min(n,1+Math.max(0,Math.floor((tick-l.pageAt)/KEEPER_TYPE_STEP)));
+ return l.revealed?n:Math.min(n,1+Math.max(0,Math.floor((tick-l.pageAt)/KEEPER_TYPE_STEP)));
 }
 /** Two-stage bubble click/tap contract:
  * - While typing: reveal full current page without turning/closing; ignore if the final glyph
  *   landed between pointerdown and pointerup so a reveal gesture can never skip a page.
- * - Once complete: advance to the next page, or close on the final page. */
-export function resolveBubbleTapAction(l:KeeperSpeech,tick:number,startedWhileTyping:boolean):'reveal'|'page'|'close'|'ignore'{
+ * - Once complete: advance to the next page. Only the labeled button may close the final page. */
+export function resolveBubbleTapAction(l:KeeperSpeech,tick:number,startedWhileTyping:boolean,region:'paper'|'turn'):'reveal'|'page'|'close'|'ignore'{
  const len=l.pages[l.page].glyphs.length;
  if(startedWhileTyping){
   return keeperGlyphCount(l,tick+1)>=len?'ignore':'reveal';
  }
  if(keeperGlyphCount(l,tick)<len)return 'reveal';
- return l.page+1<l.pages.length?'page':'close';
+ return l.page+1<l.pages.length?'page':region==='turn'?'close':'ignore';
 }
 /** A tap on the actual paging button can finish reading even if a nearby rest site now
  * has ordinary E focus. It still passes the same one-shot, fixed-tick interaction entry. */

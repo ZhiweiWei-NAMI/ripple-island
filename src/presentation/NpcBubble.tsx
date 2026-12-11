@@ -116,7 +116,7 @@ export function NpcBubble({s,interact,input,onInk}:{s:GameState;interact:()=>voi
   if(p.region==='exit'){closeKeeperSpeech(s);return;}
   if(p.region==='paper'&&e.timeStamp-p.at>450)return;
   // Revealing a line and turning/closing it must always be separate gestures.
-  if(resolveBubbleTapAction(l,s.tick,p.typing)==='ignore')return;
+  if(resolveBubbleTapAction(l,s.tick,p.typing,p.region)==='ignore')return;
   pageOnce();
  };
  useLayoutEffect(()=>{
@@ -175,9 +175,7 @@ export function NpcBubble({s,interact,input,onInk}:{s:GameState;interact:()=>voi
     if(fresh){bellDock=bellSpace=null;id=l.id;speaker={anchor:e.anchor,epoch:e.epoch};name.textContent=l.name;el.dataset.phase='present';el.hidden=false;el.style.setProperty('--speaker-ink',l.tint);el.dataset.mark=l.mark;el.dataset.speaker=l.asset;el.dataset.line=String(l.id);fadingAt=-1;}
     if(newPage){pg=l.page;glyphs=-1;ann.textContent=l.pages[pg].text;el.dataset.page=String(pg+1);el.toggleAttribute('data-next-page',pg+1<l.pages.length);
      count.textContent=l.pages.length>1?(pg+1)+' / '+l.pages.length:'';}
-    const reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if(reduced&&!l.revealed)l.revealed=true;
-    const visible=keeperGlyphCount(l,s.tick,reduced);
+    const visible=keeperGlyphCount(l,s.tick);
     if(visible!==glyphs){
      glyphs=visible;const chars=l.pages[pg].glyphs;line.textContent=chars.slice(0,visible).join('');rest.textContent=chars.slice(visible).join('');
      const next=visible<chars.length?'读完':pg<l.pages.length-1?'下一句':'收起';

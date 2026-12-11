@@ -136,7 +136,7 @@ function createMockAudioContext(state: AudioContextState = 'running') {
  return {ctx, dest, oscillators, getPannerCount: () => pannerCount};
 }
 
-test('T-UIB-001 typewriter cadence stays within 28-35ms/glyph and supports prefers-reduced-motion without losing state', () => {
+test('T-UIB-001 typewriter cadence stays within 28-35ms/glyph without changing the reader state', () => {
  assert.ok(
   KEEPER_TYPE_MS_PER_GLYPH >= 28 && KEEPER_TYPE_MS_PER_GLYPH <= 35,
   `Expected 28-35ms/glyph, got ${KEEPER_TYPE_MS_PER_GLYPH}ms`,
@@ -155,8 +155,8 @@ test('T-UIB-001 typewriter cadence stays within 28-35ms/glyph and supports prefe
  // Clamps at total length.
  assert.equal(keeperGlyphCount(line, 100 + total * 10), total);
 
- // Under prefers-reduced-motion: reduce, full text is immediately readable while preserving page/id state.
- assert.equal(keeperGlyphCount(line, 100, true), total);
+ // Reading the visual cadence doesn't mutate the gameplay reader.
+ assert.equal(line.revealed, false);
  assert.equal(line.page, 0);
  assert.equal(line.id, 701);
  assert.equal(line.pages.length, 2);
@@ -211,7 +211,7 @@ test('T-UIB-001 five characters have distinct base frequencies and npc_syllable 
  for (const key of keys) {
   const {ctx, dest, oscillators, getPannerCount} = createMockAudioContext('running');
   const ok = npc_syllable(ctx, dest, key, {muted: false, volume: 0.5, rate: 1, pan: 0.15});
-  assert.equal(ok, true);
+  assert.ok(ok);
   assert.equal(getPannerCount(), 1);
   assert.equal(oscillators.length, key === 'bell' ? 3 : 2);
   measuredMainHz.set(key, oscillators[0].startHz);
@@ -226,43 +226,67 @@ test('T-UIB-001 five characters have distinct base frequencies and npc_syllable 
  // Negative: muted, near-zero volume, suspended/closed/null AudioContext, and unknown speaker never play.
  {
   const {ctx, dest, oscillators} = createMockAudioContext('running');
-  assert.equal(npc_syllable(ctx, dest, 'ake', {muted: true, volume: 0.5}), false);
-  assert.equal(npc_syllable(ctx, dest, 'ake', {muted: false, volume: 0}), false);
-  assert.equal(npc_syllable(ctx, dest, 'unknown_npc', {muted: false, volume: 0.5}), false);
+  assert.equal(npc_syllable(ctx, dest, 'ake', {muted: true, volume: 0.5}), null);
+  assert.equal(npc_syllable(ctx, dest, 'ake', {muted: false, volume: 0}), null);
+  assert.equal(npc_syllable(ctx, dest, 'unknown_npc', {muted: false, volume: 0.5}), null);
   assert.equal(oscillators.length, 0);
  }
  {
   const {ctx, dest, oscillators} = createMockAudioContext('suspended');
-  assert.equal(npc_syllable(ctx, dest, 'fox', {muted: false, volume: 0.5}), false);
+  assert.equal(npc_syllable(ctx, dest, 'fox', {muted: false, volume: 0.5}), null);
   assert.equal(oscillators.length, 0);
  }
  {
   const {ctx, dest, oscillators} = createMockAudioContext('closed');
-  assert.equal(npc_syllable(ctx, dest, 'frog', {muted: false, volume: 0.5}), false);
+  assert.equal(npc_syllable(ctx, dest, 'frog', {muted: false, volume: 0.5}), null);
   assert.equal(oscillators.length, 0);
  }
- assert.equal(npc_syllable(null, null, 'ake', {muted: false, volume: 0.5}), false);
+ assert.equal(npc_syllable(null, null, 'ake', {muted: false, volume: 0.5}), null);
 });
 
-test('T-UIB-001 clicking or pressing E while typing only completes current page; next press turns page or closes (positive & negative)', () => {
+
+test('cancelling a live syllable cuts all its voices; partial graph failures do not leak an oscillator', () => {
+ const active=createMockAudioContext();
+ const voice=npc_syllable(active.ctx,active.dest,'bell',{volume:.48});
+ assert.ok(voice);
+ assert.equal(active.oscillators.length,3);
+ active.ctx.currentTime+=.001;
+ voice.stop();voice.stop();
+ assert(active.oscillators.every(o=>o.stoppedAt===active.ctx.currentTime&&o.disconnected&&o.onended===null));
+
+ const fault=createMockAudioContext();
+ const osc=fault.ctx.createOscillator;
+ let made=0;
+ fault.ctx.createOscillator=()=>{
+  if(made++>0)throw Error('device graph refused a node');
+  return osc();
+ };
+ assert.equal(npc_syllable(fault.ctx,fault.dest,'ake'),null);
+ assert.equal(fault.oscillators.length,1);
+ assert(fault.oscillators[0].disconnected);
+ assert.equal(fault.oscillators[0].stoppedAt,fault.ctx.currentTime);
+});
+
+test('T-UIB-001 while typing a press only completes; only the labeled control or E may close a complete final page', () => {
  // Pure two-stage bubble tap decision tests (positive & negative).
  const line = makeSpeech('ake', '潮水慢慢退去。', '这是最后一页。');
  // While typing on page 0 -> reveal only, never page.
- assert.equal(resolveBubbleTapAction(line, 102, true), 'reveal');
+ for(const region of ['paper','turn'] as const)assert.equal(resolveBubbleTapAction(line, 102, true, region), 'reveal');
  // Negative race guard: gesture started while typing, but final glyph lands at tick+1 -> ignore so it does NOT skip page 0.
  const almostDoneTick = 100 + (line.pages[0].glyphs.length - 1) * KEEPER_TYPE_STEP - 1;
- assert.equal(resolveBubbleTapAction(line, almostDoneTick, true), 'ignore');
+ for(const region of ['paper','turn'] as const)assert.equal(resolveBubbleTapAction(line, almostDoneTick, true, region), 'ignore');
  // After completion on page 0 -> advance to page 1.
  line.revealed = true;
- assert.equal(resolveBubbleTapAction(line, 102, false), 'page');
+ for(const region of ['paper','turn'] as const)assert.equal(resolveBubbleTapAction(line, 102, false, region), 'page');
  // On final page while typing -> reveal only, never close.
  line.page = 1;
  line.pageAt = 200;
  line.revealed = false;
- assert.equal(resolveBubbleTapAction(line, 202, true), 'reveal');
- // After completion on final page -> close.
+ for(const region of ['paper','turn'] as const)assert.equal(resolveBubbleTapAction(line, 202, true, region), 'reveal');
+ // After completion on final page, the paper stays readable; only the labeled button closes.
  line.revealed = true;
- assert.equal(resolveBubbleTapAction(line, 202, false), 'close');
+ assert.equal(resolveBubbleTapAction(line, 202, false, 'paper'), 'ignore');
+ assert.equal(resolveBubbleTapAction(line, 202, false, 'turn'), 'close');
 
  // End-to-end CampaignGame E-key two-stage pagination & close verification.
  const g = new CampaignGame('low');
