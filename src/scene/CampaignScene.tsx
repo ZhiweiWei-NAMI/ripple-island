@@ -23,6 +23,8 @@ import {createLiveWash,wetReceivers} from './liveWash';
 import {MossCoveClasp} from './MossCoveClasp';
 import {PurpleSoundCrystal} from './PurpleSoundCrystal';
 import {WindSandVessel} from './WindSandVessel';
+import {MoonNacreShell} from './MoonNacreShell';
+import {isMoonNacreResourceSite} from './moonNacrePaper';
 import {PostcardBottle} from './PostcardBottle';
 import {MooringLine} from "./MooringLine";
 import {chimeBody} from '../islands/world-data/chime-layout';
@@ -159,6 +161,7 @@ function ActiveSite({s,id,runtime,geo,mat,emission}:{s:WorldSite;id:IslandId;run
  if(s.kind==='postcard'&&id==='lighthouse-center')return <PostcardBottle runtime={runtime} x={s.x} y={t} z={s.z}/>;
  if(s.kind==='resource'&&id==='purple-bell')return <PurpleSoundCrystal runtime={runtime} material={mat}/>;
  if(s.kind==='resource'&&id==='wind-lantern')return <WindSandVessel runtime={runtime} x={s.x} y={t} z={s.z} wood={mat} light={emission}/>;
+ if(isMoonNacreResourceSite(id,s.kind))return <MoonNacreShell runtime={runtime} material={mat} emission={emission}/>;
  if(s.kind==='resource')return <group ref={x} position={[s.x,t+.067,s.z]}><mesh geometry={geo.resource} material={mat}/></group>;
  if(s.kind==='chest'&&id==='morning-moss')return <MossCoveClasp runtime={runtime} material={mat}/>;
  if(s.kind==='chest'&&id==='red-maple')return <MapleParcel runtime={runtime} material={mat}/>;
