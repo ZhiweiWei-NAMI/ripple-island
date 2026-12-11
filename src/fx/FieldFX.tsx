@@ -113,7 +113,8 @@ function pieces(low:boolean){const cap=low?28:56,g=pieceGeo();const mat=new T.Me
  // that fixed-capacity buffer outside of the first real hit frame.
  mesh.setColorAt(0,rgb('#ffffff'));
  const colors=mesh.instanceColor!,uploadMatrices=writeInkRange(mesh.instanceMatrix),uploadColors=writeInkRange(colors);
- const obj=new T.Object3D(),particles=Array.from({length:cap},():Bit=>({live:false,t:0,life:0,x:0,y:0,z:0,vx:0,vy:0,vz:0,size:0,thin:false,roll:0,pitch:0,spin:0,color:'#ffffff'}));let cursor=0,limit=cap;
+ const obj=new T.Object3D(),particles=Array.from({length:cap},():Bit=>({live:false,t:0,life:0,x:0,y:0,z:0,vx:0,vy:0,vz:0,size:0,thin:false,roll:number0(),pitch:0,spin:0,color:'#ffffff'}));let cursor=0,limit=cap;
+ function number0(){return 0}
  function emit(t:number,life:number,x:number,y:number,z:number,vx:number,vy:number,vz:number,size:number,thin:boolean,roll:number,pitch:number,spin:number,color:string){
   const b=particles[cursor++%limit];b.t=t;b.life=life;b.x=x;b.y=y;b.z=z;b.vx=vx;b.vy=vy;b.vz=vz;b.size=size;b.thin=thin;b.roll=roll;b.pitch=pitch;b.spin=spin;b.color=color;b.live=true;
  }
@@ -290,6 +291,7 @@ function contact(batch:Batch,m:Mark,now:number){const age=now-m.t;if(age<0||age>
     if(windShieldReceipt(e)||bellSkirtReceipt(e)){addMark(e,18);continue;} // Only gold paper, not generic gray shell shards.
     if(e.kind==='blade-cover'){if(coverNib(e)){addMark(e,22);if(e.targetId==='purple-fold-wall')scatter(e,low?2:3,'ground');}continue;}
     if(e.kind==='cover-crash'&&e.source==='world'&&e.targetId==='moss-roller'){addMark(e,22);continue;}
+    if(e.kind==='cover-crash'&&e.target==='world'){addMark(e,14);scatter(e,low?1:2,'shell');continue;}
     if((e.kind==='hurt'&&e.target==='hero')||(e.source==='hero'&&(e.kind==='parry'||e.kind==='tide-parry'||e.kind==='dodge')))heldCatch=null;
     if(e.kind==='block'&&e.source==='hero'&&e.target==='boss'){
       // In this contract SOURCE is the defender. Never collect a foe shell as the hero's block.
@@ -306,7 +308,7 @@ function contact(batch:Batch,m:Mark,now:number){const age=now-m.t;if(age<0||age>
   const boss=s.boss,active=boss?.phase==='active',extra=s.adds?.[0];
   const bell=s.mode==='arena'&&boss?.id==='great-bell'&&boss.hp>0?s.bell:null;
   const rung=!!bell&&bell.phase==='wave'&&bell.age===1&&authoredWarningStrike(s.events,t,s.epoch,'bell-ring',bell.origin)===t;
-  bronze.draw(bell,!!calm?.matches,rung);
+  bronze.draw(bell,!!calm?.matches,rung,s.openedCovers);
   const lane=s.addCues?.[0];const rc=extra?.id==='moss-roller'&&extra.hp>0&&s.mode==='arena'&&lane?.lane&&
     (extra.phase==='windup'||extra.phase==='active'&&extra.phaseT>=(lane.activeFirst??0)&&extra.phaseT<=(lane.activeLast??extra.phaseDuration))?lane:null;
   roller.draw(rc?.lane,extra?.phase==='active',rc?.yaw,rc?.progress);
@@ -440,7 +442,7 @@ function contact(batch:Batch,m:Mark,now:number){const age=now-m.t;if(age<0||age>
     beam(ink,a,b,.058,'#556961',.90,groundNormal);beam(ink,a,b,.022,'#bdccab',.95,groundNormal);}}
   for(const m of marks){points.rewind();const e=m.e!,k=e.kind,age=t-e.tick,pt=V(e.x,e.y,e.z);
 
-   if(m.robe)drawRobeWitness(ink,m.robe,age);else if(k==='blade-cover')inkCoverNib(ink,e,age,points);else if(k==='cover-crash')rollerContact(ink,e,age,s.events.some(v=>v.kind==='break'&&v.tick===e.tick&&v.targetId===e.sourceId),low,points);
+   if(m.robe)drawRobeWitness(ink,m.robe,age);else if(k==='blade-cover')inkCoverNib(ink,e,age,points);else if(k==='cover-crash'&&e.target==='world'){if(age>=0&&age<=13){const f=1-sm(age/13),n=Math.hypot(e.nx,e.nz)||1,nx=e.nx/n,nz=e.nz/n,lat=V(nz,0,-nx),out=V(nx,0,nz),o=copy(pt).addScaledVector(out,.018),sonic=e.sourceId==='great-bell';for(const sg of signs){const a=copy(o).addScaledVector(lat,sg*.04),b=copy(o).addScaledVector(lat,sg*(.16+.014*age)).addScaledVector(out,.055);b.y+=.045;beam(ink,a,b,.034,sonic?'#4d2d66':'#5f6a6c',f*.9,axes.N);beam(ink,a,b,.015,sonic?'#f2dcff':'#e6e2cf',f*.94,axes.N);}}}else if(k==='cover-crash')rollerContact(ink,e,age,s.events.some(v=>v.kind==='break'&&v.tick===e.tick&&v.targetId===e.sourceId),low,points);
    else if(k==='wind-start'){if(age>=0&&age<7&&ht&&tp&&p.phase==='attack'){const h=ht.getWorldPosition(V()),tip=tp.getWorldPosition(V()),a=copy(h).lerp(tip,.41),b=copy(h).lerp(tip,.72);beam(ink,a,b,.029,'#8bb7ae',(.24+.50*age/7),axes.N);}}
    else if(k==='wind-contact'){const d=V(e.nx,0,e.nz).normalize();
     pluckedCut(ink,pt,axes.X,axes.Y,axes.N,age,d);}

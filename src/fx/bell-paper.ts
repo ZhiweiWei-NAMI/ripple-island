@@ -1,26 +1,38 @@
 import * as T from 'three';
-import {chargeInk,releaseFraction,warningInkGLSL} from './warning-rim';
-import {FIELD,type BellMeasure} from '../game/contract';
-import {BELL} from '../game/bell';
-import {guideTip,warningGuideGLSL} from './warning-guide';
-import {bellForecastBounds} from './bell-route';
+import {chargeInk,releaseFraction,warningInkGLSL} from './warning-rim.ts';
+import {FIELD,WORLD,type BellMeasure} from '../game/contract.ts';
+import {BELL} from '../game/bell.ts';
+import {guideTip,warningGuideGLSL} from './warning-guide.ts';
+import {bellForecastBounds} from './bell-route.ts';
 
 /* Purple Main only. Exact moving annular sector, never a disk or a recycled generic
- * wedge. The actual pinched sector is used by the solver, including its physical ends.
+ * wedge. The actual pinched sector is used by the solver, including its physical ends
+ * and the acoustic shadow cast behind intact arena pillars.
  * All colours are unlit pigment at ground height; the open rear and step-out are empty. */
 const vs=`varying vec2 vWorld;void main(){vec4 wp=modelMatrix*vec4(position,1.);vWorld=wp.xz;gl_Position=projectionMatrix*viewMatrix*wp;}`;
 const fs=`varying vec2 vWorld;
 uniform vec2 uFoot,uQuiet,uNotchSide;
+uniform vec3 uCover0,uCover1;
 uniform vec4 uCharge;
 uniform float uInner,uOuter,uCenter,uHalf,uWave,uSafe,uGuide,uArrived;
 ${warningInkGLSL}
 ${warningGuideGLSL}
+float coverReach(vec2 foot,vec2 dir,float reach,vec3 cov){
+ if(cov.z<=0.)return reach;
+ vec2 d=cov.xy-foot;float along=dot(d,dir),det=cov.z*cov.z-(dot(d,d)-along*along);
+ if(det<=0.)return reach;
+ float ex=sqrt(det);if(along+ex<=.0001)return reach;
+ return min(reach,max(0.,along-ex));
+}
 void main(){
  vec2 q=vWorld-uFoot;float r=length(q),fw=dot(q,uQuiet),sd=dot(q,vec2(uQuiet.y,-uQuiet.x));
  // Positive is the *open* rear wedge. Keep both ends straight and capped.
  float quiet=fw*uNotchSide.x-abs(sd)*uNotchSide.y,px=clamp(fwidth(r),.006,.022);
  if(vWorld.x<uSafe||quiet>=0.||r>uOuter+.18)discard;
- float sector=1.-smoothstep(-px,0.,quiet),alpha=0.;vec3 c=vec3(.37,.145,.044);
+ vec2 dir=q/max(r,.00001);
+ float clearR=coverReach(uFoot,dir,coverReach(uFoot,dir,uOuter+.25,uCover0),uCover1);
+ if(r>clearR+px)discard;
+ float sector=(1.-smoothstep(-px,0.,quiet))*(1.-smoothstep(clearR-px,clearR+px,r)),alpha=0.;vec3 c=vec3(.37,.145,.044);
  if(uWave<.5){
    // This is an open score of the *swept route*. The actual narrow wave
    // below follows the authoritative band; the rear wedge is always blank.
@@ -64,10 +76,11 @@ void main(){
  #include <colorspace_fragment>
 }`;
 export function bellPaper(arenaMesh:T.Mesh){
- const mat=new T.ShaderMaterial({name:'Purple Bell · planted bronze & empty quiet notch',uniforms:{uFoot:{value:new T.Vector2()},uQuiet:{value:new T.Vector2()},uNotchSide:{value:new T.Vector2()},uCharge:{value:new T.Vector4()},uInner:{value:.59},uOuter:{value:3.84},uCenter:{value:0},uHalf:{value:.13},uNotch:{value:.91},uAge:{value:0},uWave:{value:0},uGuide:{value:0},uArrived:{value:0},uSafe:{value:FIELD.arenaSafeX}},vertexShader:vs,fragmentShader:fs,transparent:true,depthTest:true,depthWrite:false,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2,toneMapped:false});
+ const c0=WORLD.arena.covers[0],c1=WORLD.arena.covers[1];
+ const mat=new T.ShaderMaterial({name:'Purple Bell · planted bronze & empty quiet notch',uniforms:{uFoot:{value:new T.Vector2()},uQuiet:{value:new T.Vector2()},uNotchSide:{value:new T.Vector2()},uCover0:{value:new T.Vector3(c0.x,c0.z,c0.r)},uCover1:{value:new T.Vector3(c1.x,c1.z,c1.r)},uCharge:{value:new T.Vector4()},uInner:{value:.59},uOuter:{value:3.84},uCenter:{value:0},uHalf:{value:.13},uNotch:{value:.91},uAge:{value:0},uWave:{value:0},uGuide:{value:0},uArrived:{value:0},uSafe:{value:FIELD.arenaSafeX}},vertexShader:vs,fragmentShader:fs,transparent:true,depthTest:true,depthWrite:false,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2,toneMapped:false});
  const mesh=new T.Mesh(arenaMesh.geometry,mat);mesh.position.y=arenaMesh.position.y+.001;mesh.renderOrder=arenaMesh.renderOrder;mesh.visible=false;mesh.name='fx.great-bell-actual-moving-paper-band';
  const route={inner:0,outer:0};
- return {mesh,draw(m:BellMeasure|null|undefined,calm=false,rung=false){
+ return {mesh,draw(m:BellMeasure|null|undefined,calm=false,rung=false,opened?:readonly string[]){
   const wave=!!m&&m.phase==='wave'&&m.age>=1&&m.age<=m.duration&&m.radius>0;
   const bridge=!!m&&m.phase==='wave'&&m.age===0;
   mesh.visible=!!m&&(m.phase==='windup'||bridge||wave);
@@ -76,6 +89,8 @@ export function bellPaper(arenaMesh:T.Mesh){
   // The still-silent age-zero frame is still short of the forecast boundary.
   const u=mat.uniforms,p=wave?1:bridge?releaseFraction(BELL.tell,BELL.tell+1):releaseFraction(m.age,m.duration+1);
   bellForecastBounds(m,route);
+  u.uCover0.value.set(c0.x,c0.z,opened?.includes(c0.id)?0:c0.r);
+  u.uCover1.value.set(c1.x,c1.z,opened?.includes(c1.id)?0:c1.r);
   u.uArrived.value=wave&&rung?1:0;
   u.uGuide.value=guideTip(p,route.inner,route.outer,wave&&rung,.028);
   u.uFoot.value.set(m.origin.x,m.origin.z);u.uQuiet.value.set(Math.sin(m.quietYaw),Math.cos(m.quietYaw));u.uNotchSide.value.set(Math.sin(m.quietHalf),Math.cos(m.quietHalf));u.uInner.value=route.inner;u.uOuter.value=route.outer;u.uHalf.value=m.halfWidth;u.uNotch.value=m.quietHalf;u.uCenter.value=m.radius;u.uAge.value=Math.min(1,m.age/Math.max(1,m.duration));u.uWave.value=wave?1:0;chargeInk(p,calm,u.uCharge.value);
