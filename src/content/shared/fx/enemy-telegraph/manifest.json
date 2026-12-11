@@ -1,0 +1,54 @@
+{
+  "schema": "ripple.asset-manifest.v1",
+  "id": "enemy-telegraph",
+  "code": "A096",
+  "fxSlot": "F02",
+  "displayName": "敌方预警描边与落点",
+  "island": "shared",
+  "category": "vfx",
+  "targetPath": "src/content/shared/fx/enemy-telegraph/",
+  "owner": "gemini-collaborator-task48",
+  "license": "Apache-2.0 (100% original procedural TypeScript/Three.js & GLSL non-additive origami shader; zero external textures, meshes, or reference pixels embedded)",
+  "sourceUrl": "https://github.com/ZhiweiWei-NAMI/ripple-island/tree/main/src/content/shared/fx/enemy-telegraph",
+  "designReferences": [
+    "docs/asset-assignments-65-zh.md#task-48-A096",
+    "docs/webgl-asset-production-zh.md#fx-F02",
+    "docs/visual-production-spec-v2.1-zh.md",
+    "src/fx/FieldFX.tsx",
+    "src/fx/README.md"
+  ],
+  "verificationStatus": "local-webgl2-audited-awaiting-dario-game-html-integration",
+  "triangles": 1308,
+  "bones": 0,
+  "materials": 3,
+  "runtimeBytes": 27240,
+  "instancePoolLimits": {
+    "low": 2,
+    "high": 2
+  },
+  "variants": [
+    "slamDisc",
+    "sweepSector",
+    "lineCorridor"
+  ],
+  "exports": [
+    "EnemyTelegraphFX",
+    "createEnemyTelegraphFX",
+    "emitEnemyStrikeGlintInk",
+    "computeEnemyTelegraphRimWeight",
+    "isFriendlyNpcActor",
+    "assetSpec",
+    "manifest"
+  ],
+  "boundaryNotes": {
+    "readOnlyContract": "Consumes read-only CombatCue ('slam' | 'sweep' 100% compatible with main repo, plus extended 'line' trajectory corridor with optional lineWidth) and hostile FoePhase strictly in arena windup and valid active window; hides immediately on interrupt, hurt, recover, death, or friendly NPC. Friendly NPCs are strictly barred from ever displaying an orange ground warning.",
+    "shaderAndLegibility": "Non-additive GLSL ground ShaderMaterial (NormalBlending, depthTest:true, depthWrite:false, polygonOffset:true) renders #3F1408 deep burnt-umber ink frame and #FA6712->#FF9B2A warm-orange cut-paper edges across slam circular rings (12 sun-ray tick teeth), sweep cone sectors (uRay live sweep), and uMode>1.5 straight trajectory corridors (progressive origami chevron arrow ticks marching along launch yaw), all conforming to FloorProbe (+Y normals via computeVertexNormals) and clipped by uSafeX.",
+    "zeroAllocation": "Pre-allocated 18x18 terrain-conforming gauge patches, reusable Vector3 registers, organ wake ring buffer, and dynamic organ glint ink stream guarantee 0 heap allocations per update()."
+  },
+  "budgets": {
+    "runtimeBytes": 27240,
+    "triangles": 1308,
+    "materials": 3,
+    "bones": 0
+  }
+}
