@@ -360,7 +360,9 @@ export class MossGame implements Runtime {
     this.messageUntil = 0;
     this.cutAction=-1;
     this.cutConfirmed=false;this.localCutStep=0;
+    this.cutWorld=false;
     this.cutSeen.clear();this.cutCovers.clear();this.cutPush=new WeakMap();
+    this.poiseOn=new WeakMap();
     s.events = [];
     s.cue = null;
     s.chargeAim = null;
@@ -378,6 +380,8 @@ export class MossGame implements Runtime {
     this.harmTick = s.tick - 250;
     this.guardCool = 0;
     this.groundedTicks = 0;
+    this.hy = 0;
+    this.regen = 0;
     this.wait = 46;
     this.aiTurn = 0;
     const old = s.hero;
