@@ -12,13 +12,15 @@ const leafOutline=EMBER_LEAF.map(([x,y])=>x+","+-y).join(" ");
 const maple=paperDaybook("red-maple");
 const arrangements=[[[35,28,-9]],[[21,29,-14],[49,26,13]],[[16,23,-15],[53,23,15],[35,42,-3]]];
 function Leaves({count}:{count:number}){
+  const full=count===3;
   return <svg viewBox="0 0 70 60" aria-hidden="true" focusable="false">
     {arrangements[count-1].map(([x,y,angle],i)=><g key={i} data-lesson-leaf="" transform={`translate(${x} ${y}) rotate(${angle}) scale(12)`}>
       <path d="M-.18 .54 -.045 .5 .055 1 -.11 1.32 -.22 1.3Z" fill={C.seedStem}/>
-      <polygon points={leafOutline} fill={C.seedEdge} transform="translate(.012 .08) scale(1.09)"/>
-      <polygon points={leafOutline} fill={count===3&&i===2?C.seedRidge:C.seedRed} stroke={C.seedEdge} strokeWidth=".07" strokeLinejoin="round"/>
+      <polygon points={leafOutline} fill={C.seedEdge} transform={`translate(.012 .06) scale(${full?1.15:1.09})`}/>
+      <polygon points={leafOutline} fill={full?C.seedRidge:C.seedRed} stroke={C.seedEdge} strokeWidth={full?".09":".07"} strokeLinejoin="round"/>
       <path d="M0 -1.13 .23 -.56 .54 -.75 .48 -.30 .94 -.38 .58 .01 .78 .30 .29 .45 -.07 1.02Z" fill={C.seedFold}/>
-      <path d="M-.10 .77 .035 -.70 .105 .38Z" fill={C.seedSpine}/>
+      <path d={full?"M-.16 .70 .02 -.84 .18 .42Z":"M-.10 .77 .035 -.70 .105 .38Z"} fill={C.seedSpine}/>
+      <path d={full?"M0 .56 .15 .06 0 -.72 -.15 .06Z":"M-.035 .34 .022 -.44 .052 .20Z"} fill={C.seedCore}/>
     </g>)}
   </svg>;
 }
@@ -32,7 +34,7 @@ function RingPlate(){
     <g opacity=".78" fill={C.coal}><path d="m10 24 9 2 4 5-10-3zm14-5 4-4 5 3-7 5zm168 62 13-4-6 7-11 1z"/></g>
     <ellipse cx="113" cy="56" rx="72" ry="27" fill="none" stroke="#fff0bf" strokeWidth="1.2" strokeDasharray="3.2 4.5" opacity=".85"/>
     <ellipse cx="113" cy="57" rx="11" ry="3.2" fill={C.soot} opacity=".8"/>
-    <path d="m106 56 7-11 7 11-7 3z" fill={C.seedSpine} stroke={C.soot} strokeWidth="1.25"/>
+    <path d="m106 56 7-11 7 11-7 3z" fill={C.seedCore} stroke={C.seedEdge} strokeWidth="1.35"/>
     <g className="ember-lesson-ring" data-lesson-ring="">
       <ellipse cx="113" cy="56" rx="71.8" ry="26.8" fill="none" stroke={C.soot} strokeWidth="8"/>
       <ellipse cx="113" cy="55.3" rx="71.2" ry="26" fill="none" stroke={C.red} strokeWidth="4.7"/>
@@ -61,7 +63,7 @@ export function EmberLesson({input,attack,close}:{input:Modality;attack:Face;clo
         <li key={name} data-leaf-step={i+1}><span>第 {i+1} 击</span><Leaves count={i+1}/><strong>{name}</strong></li>)}</ol>
       <figure className="ember-swatch"><figcaption>火环示意</figcaption><RingPlate/></figure>
     </div>
-    <div className="ember-footer"><p><strong>在红枫地上认火种</strong><br/>找叶心的金线。第三片亮起时，脚下火环绽开，暗红外沿衬着金色火尖。</p>
+    <div className="ember-footer"><p><strong>在红枫地上认火种</strong><br/>找深墨外沿与炽白金叶心。第三片满点时，火种齐亮，脚下火环绽开。</p>
       <button className="pf-primary" type="button" {...thumb(close)}>收起手记 <span aria-hidden="true">↗</span></button></div>
   </article>;
 }
