@@ -5,6 +5,7 @@ import {RULE,type Pawn} from "./contract.ts";
  * therefore read at age 19 or 16; outside that final six/five frame window it
  * cannot latch. The extra 1 accounts for decrement just before the next read. */
 export function recoveryInputLife(a:Pawn,command:"attack"|"dodge") {
+  if(command==="attack"&&(a.hp<=0||["hurt","dead","rest"].includes(a.phase)))return 0;
   const span=a.phase==="dodge"?RULE.rollInputTail:
     a.phase==="attack"&&command==="attack"?RULE.cutInputTail:null;
   if(span===null)return 7; // preserve existing early-cancel K and non-combo input
