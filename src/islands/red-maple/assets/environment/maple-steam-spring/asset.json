@@ -1,0 +1,64 @@
+{
+  "id": "A088",
+  "code": "E24",
+  "name": "maple-steam-spring",
+  "titleZh": "蒸汽枫泉",
+  "island": "red-maple",
+  "category": "environment",
+  "entry": "index.ts",
+  "states": [
+    "steaming",
+    "wind-parted"
+  ],
+  "defaultState": "steaming",
+  "triangles": 936,
+  "drawCalls": 6,
+  "directoryBytes": 41042,
+  "boundsMetres": {
+    "widthX": 3.754,
+    "heightY": 1.492,
+    "depthZ": 3.748,
+    "minY": 0,
+    "maxY": 1.492
+  },
+  "palette": {
+    "paperCutEdge": "#FAF6EE",
+    "pureSteamWhite": "#FFFFFF",
+    "springOuterTeal": "#7BC0C6",
+    "springMidTeal": "#9ED8DA",
+    "springCoreFoam": "#DFF4F2",
+    "bambooSpoutGold": "#D6A860",
+    "boulderBlueGrey": "#848C9B",
+    "boulderWarmGrey": "#9A9590",
+    "mapleLeafCrimson": "#C84A37",
+    "mapleLeafGold": "#EA9E45"
+  },
+  "sockets": [
+    {
+      "id": "front-steps-entry",
+      "position": [
+        0,
+        0.075,
+        1.76
+      ]
+    },
+    {
+      "id": "spring-soak-threshold",
+      "position": [
+        0,
+        0.205,
+        1
+      ]
+    },
+    {
+      "id": "bamboo-spout-splash",
+      "position": [
+        0.46,
+        0.23,
+        -0.44
+      ]
+    }
+  ],
+  "license": "CC0-1.0 (100% original procedural TypeScript/Three.js)",
+  "owner": "task-44-red-maple"
+}
