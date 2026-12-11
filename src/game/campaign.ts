@@ -243,8 +243,13 @@ export class CampaignGame extends MossGame {
     return {heldTicks:this.attackHeld,readyTicks:HEAVY_READY_TICKS,ready:this.charged&&h.phase==="charge"};
   }
   override pause(v = !this.state.paused) {
-    if (v) closeKeeperSpeech(this.state); // A pause/resume between two paints cannot resurrect a reader.
-    if (v && this.charged) this.chargePaused = true;
+    if (v) {
+      closeKeeperSpeech(this.state); // A pause/resume between two paints cannot resurrect a reader.
+      if (this.charged) this.chargePaused = true;
+      else this.attackHeld = 0;
+      this.dashHeld = 0;
+      this.launchIntent = false;
+    }
     super.pause(v);
   }
   /** Losing the last attack contact discards only the uncommitted attack.
