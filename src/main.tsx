@@ -13,6 +13,7 @@ import { runFixedClock } from "./game/scheduler";
 import "./base.css";
 import { PaperPresentation } from "./presentation/PaperPresentation";
 import "./presentation/rounded-typography.css";
+import "./presentation/paper-ui-unification.css";
 import { CampaignGame } from "./game/campaign";
 import { cancelKeeperReading } from "./game/npc-dialogue";
 
