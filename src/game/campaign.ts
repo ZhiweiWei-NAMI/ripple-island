@@ -41,10 +41,14 @@ import {
 } from "./simulation.ts";
 import {
   BELL,
+  BELL_SONIC,
   bellStart,
   bellWaveRadius,
   touchesBellWave,
   bellRimRejects,
+  isOccludedByPillars,
+  sweptCircleHit,
+  sweptPillarImpact,
 } from "./bell.ts";
 import { BERTH_RADIUS, boatCleat, grabMooring, payLine } from "./harbor.ts";
 import { ROLL, previewRoll, touchesRollingBody } from "./roll-lane.ts";
@@ -192,6 +196,10 @@ export class CampaignGame extends MossGame {
   private moonCrackedUntil=0;
   private bellTouched = false;
   private bellPhrase = 0;
+  private bellParriedStrike = -1;
+  private bellParriedTick = -999;
+  private bellBlockedStrike = -1;
+  private bellBlockedTick = -999;
   private rollerCrash: {
     cover: string;
     nx: number;
@@ -297,6 +305,8 @@ export class CampaignGame extends MossGame {
     this.charged = this.chargePaused = this.heavyNeedsRelease = false;
     this.state.chargeAim = this.state.bell = null;
     this.bellPhrase = 0;
+    this.bellParriedStrike = this.bellBlockedStrike = -1;
+    this.bellParriedTick = this.bellBlockedTick = -999;
     this.rollerCrash = null;
     this.bellTouched = false;
     this.attackHeld = this.dashHeld = 0;
@@ -1472,6 +1482,8 @@ export class CampaignGame extends MossGame {
         m.duration = BELL.stunned;
         m.radius = 0;
         this.bellTouched = true;
+        for (const q of this.journey.projectiles)
+          if (!q.reflected && q.source === b.id) q.ttl = 0;
       }
       return;
     }
@@ -1533,30 +1545,58 @@ export class CampaignGame extends MossGame {
         ry = anchor.y - 0.32,
         rd = Math.hypot(rx, ry, rz) || 1,
         v = unit(rx, rz);
+      this.bellParriedStrike = m.strikeId;
+      this.bellParriedTick = s.tick;
       this.emit("tide-parry", "hero", "boss", p, 0.32, {
         x: -u.x,
         z: -u.z,
       }).targetId = b.id;
       this.emit("reflect", "hero", "boss", p, 0.32, v).targetId = b.id;
-      j.projectiles.push({
-        id: ++this.projectileId,
-        kind: "wave",
-        source: b.id!,
-        x: p.x,
-        z: p.z,
-        y: 0.32,
-        vx: (rx / rd) * 5.7,
-        vz: (rz / rd) * 5.7,
-        vy: (ry / rd) * 5.7,
-        resonator: anchor,
-        radius: 0.17,
-        ttl: 90,
-        reflected: true,
-      });
+      let caught: (typeof j.projectiles)[number] | undefined,
+        bestD = Infinity;
+      for (const q of j.projectiles) {
+        if (q.reflected || q.source !== b.id || q.ttl <= 0) continue;
+        const qd = len(h, q);
+        if (qd <= WORLD.metrics.heroRadius + q.radius + 0.32 && qd < bestD) {
+          caught = q;
+          bestD = qd;
+        }
+      }
+      if (caught) {
+        caught.x = p.x;
+        caught.z = p.z;
+        caught.y = 0.32;
+        caught.vx = (rx / rd) * 5.7;
+        caught.vz = (rz / rd) * 5.7;
+        caught.vy = (ry / rd) * 5.7;
+        caught.resonator = anchor;
+        caught.radius = 0.17;
+        caught.ttl = 90;
+        caught.reflected = true;
+        delete caught.origin;
+      } else {
+        j.projectiles.push({
+          id: ++this.projectileId,
+          kind: "wave",
+          source: b.id!,
+          x: p.x,
+          z: p.z,
+          y: 0.32,
+          vx: (rx / rd) * 5.7,
+          vz: (rz / rd) * 5.7,
+          vy: (ry / rd) * 5.7,
+          resonator: anchor,
+          radius: 0.17,
+          ttl: 90,
+          reflected: true,
+        });
+      }
       h.stamina = Math.min(100, h.stamina + 7);
       return;
     }
     if (h.phase === "guard" && faced && h.stamina >= 10) {
+      this.bellBlockedStrike = m.strikeId;
+      this.bellBlockedTick = s.tick;
       h.stamina -= j.tone === "tide" ? 7 : 10;
       this.regen = 32;
       this.emit("block", "hero", "boss", p, 0.32, {
@@ -1638,7 +1678,7 @@ export class CampaignGame extends MossGame {
         !this.bellTouched &&
         h.x >= FIELD.arenaSafeX &&
         h.phase !== "dead" &&
-        touchesBellWave(m, h, WORLD.metrics.heroRadius)
+        touchesBellWave(m, h, WORLD.metrics.heroRadius, this.activeArenaCovers())
       )
         this.meetBell(b, h);
     }
@@ -1684,21 +1724,27 @@ export class CampaignGame extends MossGame {
     offset: number,
     speed: number,
     radius: number,
+    muzzle = 0.72,
+    ttl = 112,
   ) {
-    const j = this.journey,base=this.cutBase(b),
-      u = dir(b.attackYaw + offset);
+    const j = this.journey,
+      m = this.greatBell(b) ? this.state.bell : null,
+      base = m ? m.origin : this.cutBase(b),
+      yaw = m ? m.yaw : b.attackYaw,
+      u = dir(yaw + offset);
     j.projectiles.push({
       id: ++this.projectileId,
       kind,
-      x: base.x + u.x * 0.72,
-      z: base.z + u.z * 0.72,
+      x: base.x + u.x * muzzle,
+      z: base.z + u.z * muzzle,
       y: kind === "wave" ? 0.32 : 0.62,
       vx: u.x * speed,
       vz: u.z * speed,
       radius,
-      ttl: 112,
+      ttl,
       reflected: false,
       source: b.id || "boss",
+      ...(m ? { origin: { x: base.x, z: base.z } } : {}),
     });
   }
   private extra: ReturnType<Surface["addExtra"]> | null = null;
@@ -2081,82 +2127,226 @@ export class CampaignGame extends MossGame {
       if (id === "moon-shell")
         for (const a of j.encounter === "field" ? [0] : [-0.35, 0, 0.35])
           this.fire(b, "bubble", a, 2.8, 0.28);
-      if (id === "purple-bell" && j.encounter === "field")
-        for (const a of [-0.13, 0.13]) this.fire(b, "wave", a, 3.2, 0.24);
+      if (id === "purple-bell") {
+        if (j.encounter === "field")
+          for (const a of [-0.13, 0.13]) this.fire(b, "wave", a, 3.2, 0.24);
+        else
+          for (const a of BELL_SONIC.offsets)
+            this.fire(
+              b,
+              "wave",
+              a,
+              BELL_SONIC.speed,
+              BELL_SONIC.radius,
+              BELL_SONIC.muzzle,
+              BELL.wave,
+            );
+      }
       if (id === "wind-lantern")
         for (const a of j.encounter === "field"
           ? [-0.18, 0.18]
           : [-0.65, -0.29, 0, 0.29, 0.65])
           this.fire(b, "gust", a, 3.5, 0.24);
     }
-    const all = [b, ...(s.adds || [])];
+    const all = [b, ...(s.adds || [])],
+      covers = this.activeArenaCovers();
+    const shatterOnPillar = (
+      q: (typeof j.projectiles)[number],
+      hit: NonNullable<ReturnType<typeof sweptPillarImpact>>,
+    ) => {
+      const crash = this.emit(
+        "cover-crash",
+        q.reflected ? "hero" : "boss",
+        "world",
+        hit.surface,
+        q.y,
+        { x: hit.nx, z: hit.nz },
+      );
+      crash.sourceId = q.source;
+      crash.targetId = hit.id;
+      q.ttl = 0;
+    };
     for (const q of j.projectiles) {
-      q.x += q.vx * DT;
-      q.z += q.vz * DT;
+      if (q.ttl <= 0) continue;
+      const launchStep = !q.reflected && !!q.origin && q.ttl === BELL.wave;
+      const prev = launchStep
+        ? { x: q.origin!.x, z: q.origin!.z }
+        : { x: q.x, z: q.z };
+      const next = { x: q.x + q.vx * DT, z: q.z + q.vz * DT };
+      const prevY = q.y;
       if (q.vy) q.y += q.vy * DT;
       q.ttl--;
+      const pillarHit = sweptPillarImpact(prev, next, q.radius, covers);
+      const end = pillarHit ? pillarHit.center : next;
+      if (pillarHit && q.vy) q.y = prevY + q.vy * DT * pillarHit.t;
+      q.x = end.x;
+      q.z = end.z;
       if (
-        q.x < FIELD.arenaSafeX ||
-        Math.abs(q.z) > 5.75 ||
-        q.x > 8.2 ||
-        this.activeArenaCovers().some((o) => len(o, q) < o.r + q.radius)
+        !pillarHit &&
+        (q.x < FIELD.arenaSafeX || Math.abs(q.z) > 5.75 || q.x > 8.2)
       ) {
         q.ttl = 0;
         continue;
       }
       if (q.reflected && q.resonator) {
         const a = q.resonator,
-          dx = q.x - a.x,
+          hit2d = sweptCircleHit(prev, end, a, 0.19 + q.radius);
+        const dx = q.x - a.x,
           dz = q.z - a.z,
           dy = q.y - a.y,
           d = Math.hypot(dx, dy, dz);
-        if (d <= 0.19 + q.radius && awake(b)) {
+        if (
+          (d <= 0.19 + q.radius ||
+            (hit2d &&
+              Math.abs(prevY + (q.y - prevY) * hit2d.t - a.y) <=
+                0.28 + q.radius)) &&
+          awake(b) &&
+          !isOccludedByPillars(hit2d ? hit2d.point : q, a, covers)
+        ) {
+          const cx = hit2d ? hit2d.point.x - a.x : dx,
+            cz = hit2d ? hit2d.point.z - a.z : dz,
+            cy = hit2d ? prevY + (q.y - prevY) * hit2d.t - a.y : dy,
+            cd = Math.hypot(cx, cy, cz) || 1;
           const p = {
-            x: a.x + (dx / (d || 1)) * 0.19,
-            z: a.z + (dz / (d || 1)) * 0.19,
+            x: a.x + (cx / cd) * 0.19,
+            z: a.z + (cz / cd) * 0.19,
           };
           this.extraHit(
             b,
             23,
             p,
             "reflect-contact",
-            a.y + (dy / (d || 1)) * 0.19,
+            a.y + (cy / cd) * 0.19,
           );
           if (awake(b)) this.stagger(b);
           q.ttl = 0;
+        } else if (pillarHit) {
+          shatterOnPillar(q, pillarHit);
         }
         continue;
       }
       if (q.reflected) {
-        const f = all.find((v) => awake(v) && len(v, q) < 0.79 + q.radius);
+        const f = all.find(
+          (v) =>
+            awake(v) &&
+            len(v, q) < 0.79 + q.radius &&
+            !isOccludedByPillars(q, v, covers),
+        );
         if (f) {
-          const impact=this.extraHit(f,23,q,"reflect-contact",q.y);
-          if(q.source===ECHO_BAT_ID){impact.sourceId=q.source;impact.echoWaveId=q.id;}
+          const impact = this.extraHit(f, 23, q, "reflect-contact", q.y);
+          if (q.source === ECHO_BAT_ID) {
+            impact.sourceId = q.source;
+            impact.echoWaveId = q.id;
+          }
           if (awake(f)) this.stagger(f);
           q.ttl = 0;
+        } else if (pillarHit) {
+          shatterOnPillar(q, pillarHit);
         }
         continue;
       }
-      if (
-        h.x < FIELD.arenaSafeX ||
-        !near(h, q, 0.32 + q.radius) ||
-        h.phase === "dead"
-      )
+      const isBellSonic = q.source === "great-bell" && this.greatBell(b);
+      const muzzlePos = { x: next.x - q.vx * DT, z: next.z - q.vz * DT };
+      const stoppedBeforeMuzzle =
+        launchStep &&
+        !!pillarHit &&
+        len(q.origin!, end) <= len(q.origin!, muzzlePos) + 1e-6;
+      const heroSweep = stoppedBeforeMuzzle
+        ? null
+        : isBellSonic
+          ? sweptCircleHit(
+              launchStep ? muzzlePos : prev,
+              end,
+              h,
+              WORLD.metrics.heroRadius + q.radius,
+            )
+          : near(h, end, 0.32 + q.radius)
+            ? { t: 1, point: end }
+            : null;
+      const contactPos = heroSweep ? heroSweep.point : end;
+      const heroOccluded =
+        !heroSweep ||
+        isOccludedByPillars(contactPos, h, covers) ||
+        (!!q.origin && isOccludedByPillars(q.origin, h, covers));
+      if (h.x < FIELD.arenaSafeX || heroOccluded || h.phase === "dead") {
+        if (pillarHit) shatterOnPillar(q, pillarHit);
         continue;
+      }
+      const m = isBellSonic ? s.bell : null;
+      if (
+        isBellSonic &&
+        m &&
+        ((this.bellParriedStrike === m.strikeId &&
+          s.tick - this.bellParriedTick <= 15) ||
+          (this.bellBlockedStrike === m.strikeId &&
+            s.tick - this.bellBlockedTick <= 12 &&
+            h.phase === "guard"))
+      ) {
+        q.ttl = 0;
+        continue;
+      }
       const u = unit(q.vx, q.vz),
-        face = Math.abs(diff(h.yaw, Math.atan2(-u.x, -u.z))) < 1.55;
+        face =
+          Math.abs(
+            diff(
+              h.yaw,
+              isBellSonic && m
+                ? angle(h, m.origin)
+                : Math.atan2(-u.x, -u.z),
+            ),
+          ) < 1.55;
       if (
         h.phase === "dodge" &&
         h.phaseT >= RULE.iframeFirst &&
         h.phaseT <= RULE.iframeLast
       ) {
         q.ttl = 0;
-        const evade=this.emit("whiff","boss","world",q,q.y,u);
-        if(q.source===ECHO_BAT_ID){evade.sourceId=q.source;evade.echoWaveId=q.id;}
+        const evade = this.emit("whiff", "boss", "world", contactPos, q.y, u);
+        if (isBellSonic) evade.sourceId = b.id;
+        if (q.source === ECHO_BAT_ID) {
+          evade.sourceId = q.source;
+          evade.echoWaveId = q.id;
+        }
         continue;
       }
       if (h.phase === "guard" && face) {
         if (h.phaseT < RULE.parry && j.skills.includes("tide")) {
+          if (isBellSonic) {
+            const anchor = m
+                ? { ...m.clapper }
+                : { x: b.x, y: 0.81, z: b.z },
+              rx = anchor.x - contactPos.x,
+              rz = anchor.z - contactPos.z,
+              ry = anchor.y - 0.32,
+              rd = Math.hypot(rx, ry, rz) || 1,
+              vel = unit(rx, rz);
+            this.bellTouched = true;
+            if (m) {
+              this.bellParriedStrike = m.strikeId;
+              this.bellParriedTick = s.tick;
+            }
+            q.x = contactPos.x;
+            q.z = contactPos.z;
+            q.y = 0.32;
+            q.reflected = true;
+            q.resonator = anchor;
+            q.vx = (rx / rd) * 5.7;
+            q.vz = (rz / rd) * 5.7;
+            q.vy = (ry / rd) * 5.7;
+            q.ttl = 90;
+            delete q.origin;
+            h.stamina = Math.min(
+              100,
+              h.stamina + 7 + (j.equipment.charm === 1 ? 4 : 0),
+            );
+            this.emit("tide-parry", "hero", "boss", contactPos, 0.32, {
+              x: -u.x,
+              z: -u.z,
+            }).targetId = b.id;
+            this.emit("reflect", "hero", "boss", contactPos, 0.32, vel).targetId =
+              b.id;
+            continue;
+          }
           const foe = all.find((v) => v.id === q.source && awake(v)) || b,
             vel = unit(foe.x - q.x, foe.z - q.z);
           q.reflected = true;
@@ -2167,24 +2357,44 @@ export class CampaignGame extends MossGame {
             100,
             h.stamina + 7 + (j.equipment.charm === 1 ? 4 : 0),
           );
-          const reflected=this.emit("reflect","hero","boss",q,q.y,vel);
-          const parry=this.emit("tide-parry","hero","boss",q,q.y,{x:-u.x,z:-u.z});
-          if(q.source===ECHO_BAT_ID){
-            reflected.sourceId=parry.sourceId=q.source;
-            reflected.targetId=parry.targetId=foe.id;
-            reflected.echoWaveId=parry.echoWaveId=q.id;
+          const reflected = this.emit("reflect", "hero", "boss", q, q.y, vel);
+          const parry = this.emit("tide-parry", "hero", "boss", q, q.y, {
+            x: -u.x,
+            z: -u.z,
+          });
+          if (q.source === ECHO_BAT_ID) {
+            reflected.sourceId = parry.sourceId = q.source;
+            reflected.targetId = parry.targetId = foe.id;
+            reflected.echoWaveId = parry.echoWaveId = q.id;
           }
           continue;
         }
         if (h.stamina >= 10) {
+          if (isBellSonic) {
+            this.bellTouched = true;
+            if (m) {
+              this.bellBlockedStrike = m.strikeId;
+              this.bellBlockedTick = s.tick;
+            }
+            this.regen = 32;
+            h.poseHold = 2;
+          }
           h.stamina -= j.tone === "tide" ? 7 : 10;
-          this.emit("block", "hero", "boss", q, q.y, u);
+          const blk = this.emit("block", "hero", "boss", contactPos, q.y, isBellSonic ? { x: -u.x, z: -u.z } : u);
+          if (isBellSonic) blk.targetId = b.id;
           q.ttl = 0;
           continue;
         }
       }
-      const hurt=this.hurtOrb(q.kind==="wave"?14:11,q,u,q.source,q.source===ECHO_BAT_ID?q.y:undefined);
-      if(hurt&&q.source===ECHO_BAT_ID)hurt.echoWaveId=q.id;
+      if (isBellSonic) this.bellTouched = true;
+      const hurt = this.hurtOrb(
+        isBellSonic ? 19 : q.kind === "wave" ? 14 : 11,
+        contactPos,
+        u,
+        q.source,
+        isBellSonic ? 0.32 : q.source === ECHO_BAT_ID ? q.y : undefined,
+      );
+      if (hurt && q.source === ECHO_BAT_ID) hurt.echoWaveId = q.id;
       q.ttl = 0;
     }
     j.projectiles = j.projectiles.filter((q) => q.ttl > 0);
