@@ -875,7 +875,7 @@ export class CampaignGame extends MossGame {
         j.clears.includes(j.island as OuterId) &&
         !j.keys.includes(j.island as OuterId) &&
         near(h, WORLD.arena.reward, 1.15) &&
-        (!s.boss || s.boss.phase !== "dead" || s.boss.phaseT > 32)
+        (!s.boss || s.boss.hp <= 0 || s.boss.phase === "dead")
       )
         put(
           "reward",
@@ -1425,11 +1425,13 @@ export class CampaignGame extends MossGame {
     if (b.phase === "dead") return;
     b.hp = 0;
     phase(b, "dead", 76);
+    this.cutPush.delete(b);
     if (b === s.boss) {
       s.bell = null;
       s.cue = null;
       s.bossMove = null;
       this.jump = null;
+      this.body.setFoeCollapsed(true);
     } else s.addCues = [];
     const survivor=[s.boss,...(s.adds??[])].find(a=>a&&awake(a));
     if(survivor){
