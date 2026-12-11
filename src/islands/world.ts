@@ -77,6 +77,19 @@ const WIND_BENCH_SITE=ARCHIPELAGO['wind-lantern'].sites.find(q=>q.kind==='rest')
 export function mooringEye(id:IslandId,side:-1|1):WorldPoint{let b=ARCHIPELAGO[id].dock;return{x:b.water.x+Math.cos(b.yaw)*1.21*side,z:b.water.z-Math.sin(b.yaw)*1.21*side};}
 
 export function islandAt(p:WorldPoint):IslandId|null{for(let id of ISLAND_IDS){let a=ARCHIPELAGO[id],b=a.bounds;if(p.x>=b.minX&&p.x<=b.maxX&&p.z>=b.minZ&&p.z<=b.maxZ&&signedLand(a,p)<=0)return id;}return null;}
+// Morning Moss waterfall paper-fog curtain: upstream puzzle swing spot stays open, while the narrow gorge
+// doorway and downstream cove chamber remain physically sealed until wind slash clears puzzle:morning-moss.
+const mossIsland=ARCHIPELAGO['morning-moss'],mossSpur=mossIsland.routes.find(r=>r.id==='mist-cove')!,fga=mossSpur.points[1],fgb=mossSpur.points[2],fgl=dist(fga,fgb),fgf={x:(fgb.x-fga.x)/fgl,z:(fgb.z-fga.z)/fgl},fgs={x:fgf.z,z:-fgf.x},fgc={x:fga.x+(fgb.x-fga.x)*.90,z:fga.z+(fgb.z-fga.z)*.90};
+const fgAt=(n:number,side=0):WorldPoint=>({x:fgc.x+fgf.x*n+fgs.x*side,z:fgc.z+fgf.z*n+fgs.z*side});
+const fgTail:Route={...mossSpur,points:[fgc,...mossSpur.points.slice(2)]},fgVault=mossIsland.rooms.find(r=>r.id==='cove')!;
+export const MOSS_FOG_GATE={label:'瀑布密室·瀑帘纸雾',center:fgc,forward:fgf,side:fgs,halfWidth:mossSpur.r+.08,halfDepth:.105,outside:fgAt(-1.05),inside:fgAt(.75),safeReturn:fgAt(-1.12),room:'cove',flag:'puzzle:morning-moss'} as const;
+export const mossFogOpen=(flags:readonly string[]=[])=>flags.includes(MOSS_FOG_GATE.flag);
+export function mossFogBlocks(p:WorldPoint,r=.32,flags:readonly string[]=[]){
+ if(mossFogOpen(flags))return false;
+ const x=p.x-fgc.x,z=p.z-fgc.z,along=x*fgf.x+z*fgf.z,side=Math.abs(x*fgs.x+z*fgs.z);
+ if(along<-MOSS_FOG_GATE.halfDepth-r)return false;
+ return (along<.46+r&&side<=MOSS_FOG_GATE.halfWidth+r)||routeDistance(p,fgTail)<=mossSpur.r+r+.02||dist(p,fgVault.at)<=fgVault.r+r+.025;
+}
 // The sluice is the only entrance to this optional dead end. Coordinate source is the actual secret spur; the normal coast and boss route are separate.
 const moonSpur=ARCHIPELAGO['moon-shell'].routes.find(r=>r.id==='echo-cave--secret')!,ma=moonSpur.points[1],mb=moonSpur.points[2],mglen=dist(ma,mb),mf={x:(mb.x-ma.x)/mglen,z:(mb.z-ma.z)/mglen},ms={x:mf.z,z:-mf.x},mc={x:ma.x+(mb.x-ma.x)*.8,z:ma.z+(mb.z-ma.z)*.8};
 const mAt=(v:number,s=0):WorldPoint=>({x:mc.x+mf.x*v+ms.x*s,z:mc.z+mf.z*v+ms.z*s});
@@ -105,6 +118,7 @@ export function windStairBlocks(p:WorldPoint,r=.32,flags:readonly string[]=[]){
 /** Closed optional land latches only. Consumers verify that the old point is legal with JUST this
  * real flag enabled before restoring a prior save. This report never mutates flags or rewards. */
 export function closedVaultAt(id:IslandId,p:WorldPoint,r=.32,flags:readonly string[]=[]):{unlockFlag:string;safeReturn:WorldPoint;label:string}|null{
+ if(id==='morning-moss'&&mossFogBlocks(p,r,flags))return{unlockFlag:MOSS_FOG_GATE.flag,safeReturn:MOSS_FOG_GATE.safeReturn,label:MOSS_FOG_GATE.label};
  if(id==='wind-lantern'&&windStairBlocks(p,r,flags))return{unlockFlag:WIND_STAIR_GATE.flag,safeReturn:WIND_STAIR_GATE.safeReturn,label:WIND_STAIR_GATE.label};
  if(id==='moon-shell'&&moonGateBlocks(p,r,flags))return{unlockFlag:'puzzle:moon-shell',safeReturn:MOON_TIDE_GATE.safeReturn,label:MOON_TIDE_GATE.label};
  if(id==='red-maple'&&redVineBlocks(p,r,flags))return{unlockFlag:RED_VINE_GATE.flag,safeReturn:RED_VINE_GATE.safeReturn,label:RED_VINE_GATE.label};
@@ -116,7 +130,7 @@ export function closedVaultAt(id:IslandId,p:WorldPoint,r=.32,flags:readonly stri
 const foldOldApron={x:39.20,z:-80.10},foldKnee={x:37.08,z:-77.41};
 const foldApronSeam={x:foldOldApron.x+(foldKnee.x-foldOldApron.x)*5/11,z:foldOldApron.z+(foldKnee.z-foldOldApron.z)*5/11};
 export const PURPLE_SHORTCUT:Route={id:'folded-resonance-crossing',a:'echo-wing',b:'resonance',kind:'break-bridge',r:.88,points:[{x:38.04,z:-80.07},foldApronSeam,foldKnee,{x:35.41,z:-74.72},{x:32.947,z:-69.538}]};
-export function walkable(id:IslandId,p:WorldPoint,radius=.32,flags:readonly string[]=[]){if(id==='wind-lantern'&&(windStairBlocks(p,radius,flags)||windBenchBlocks(WIND_BENCH_SITE,p,radius))||id==='moon-shell'&&moonGateBlocks(p,radius,flags)||id==='red-maple'&&redVineBlocks(p,radius,flags))return false;let a=ARCHIPELAGO[id],d=a?signedLand(a,p):Infinity;if(id==='purple-bell'&&flags.includes('purple-wall-open'))d=Math.min(d,routeDistance(p,PURPLE_SHORTCUT)-PURPLE_SHORTCUT.r);return !!a&&Number.isFinite(p.x+p.z)&&d<=-Math.max(0,radius)+.004&&a.colliders.every(c=>Math.hypot(p.x-c.x,p.z-c.z)>=radius+c.r);}
+export function walkable(id:IslandId,p:WorldPoint,radius=.32,flags:readonly string[]=[]){if(id==='morning-moss'&&mossFogBlocks(p,radius,flags)||id==='wind-lantern'&&(windStairBlocks(p,radius,flags)||windBenchBlocks(WIND_BENCH_SITE,p,radius))||id==='moon-shell'&&moonGateBlocks(p,radius,flags)||id==='red-maple'&&redVineBlocks(p,radius,flags))return false;let a=ARCHIPELAGO[id],d=a?signedLand(a,p):Infinity;if(id==='purple-bell'&&flags.includes('purple-wall-open'))d=Math.min(d,routeDistance(p,PURPLE_SHORTCUT)-PURPLE_SHORTCUT.r);return !!a&&Number.isFinite(p.x+p.z)&&d<=-Math.max(0,radius)+.004&&a.colliders.every(c=>Math.hypot(p.x-c.x,p.z-c.z)>=radius+c.r);}
 /** The only migration for a diary standing in the formerly open A088 footprint.
  * Verify the entire original Red Maple load-floor test, without this one collider. */
 export function oldMapleSpringStandingPoint(p:WorldPoint,flags:readonly string[]):boolean{
@@ -129,7 +143,7 @@ export function sailable(p:WorldPoint,radius=.45){if(!Number.isFinite(p.x+p.z)||
  for(let id of ISLAND_IDS){let a=ARCHIPELAGO[id],b=a.bounds;if(p.x<b.minX-radius||p.x>b.maxX+radius||p.z<b.minZ-radius||p.z>b.maxZ+radius)continue;if(signedLand(a,p)<radius)return false;}return SEA_REEFS.every(r=>dist(p,r)>=r.r+radius);}
 export const SEA_REEFS=[{x:-18.6,z:-21.1,r:1.05},{x:42.2,z:-69.9,r:1.19},{x:52.9,z:4.6,r:.85}];
 export function roomInfo(id:IslandId,p:WorldPoint){let a=ARCHIPELAGO[id],best=a.rooms[0],bd=Infinity;for(let r of a.rooms){if(r.arena)continue;let d=dist(r.at,p)-Math.min(.95,r.r*.24);if(d<bd){bd=d;best=r}}return best;}
-export function roomAt(id:IslandId,p:WorldPoint):string{let r=roomInfo(id,p);if(id==='red-maple'&&r.id==='secret'&&(p.x-vc.x)*vf.x+(p.z-vc.z)*vf.z<RED_VINE_GATE.halfDepth)return vIsland.rooms.find(q=>q.id==='pavilion')!.label;if(id==='moon-shell'&&r.id==='secret'&&(p.x-mc.x)*mf.x+(p.z-mc.z)*mf.z<MOON_TIDE_GATE.halfDepth)return ARCHIPELAGO[id].rooms.find(q=>q.id==='echo-cave')!.label;return r.label;}
+export function roomAt(id:IslandId,p:WorldPoint):string{let r=roomInfo(id,p);if(id==='morning-moss'&&r.id==='cove'&&(p.x-fgc.x)*fgf.x+(p.z-fgc.z)*fgf.z<MOSS_FOG_GATE.halfDepth)return mossIsland.rooms.find(q=>q.id==='mist')!.label;if(id==='red-maple'&&r.id==='secret'&&(p.x-vc.x)*vf.x+(p.z-vc.z)*vf.z<RED_VINE_GATE.halfDepth)return vIsland.rooms.find(q=>q.id==='pavilion')!.label;if(id==='moon-shell'&&r.id==='secret'&&(p.x-mc.x)*mf.x+(p.z-mc.z)*mf.z<MOON_TIDE_GATE.halfDepth)return ARCHIPELAGO[id].rooms.find(q=>q.id==='echo-cave')!.label;return r.label;}
 export function siteOf(id:IslandId,kind:SiteKind){return ARCHIPELAGO[id].sites.find(s=>s.kind===kind);}
 export function surfaceAt(id:IslandId,p:WorldPoint,flags:readonly string[]=[]):'earth'|'stone'|'timber'|'sugar'|'shallows'|'wind'|'updraft'{let a=ARCHIPELAGO[id];let dock=a.routes[a.routes.length-1];if(dock.kind==='pier'&&routeDistance(p,dock)<dock.r+.06)return'timber';let s=siteOf(id,'updraft');if(s&&dist(s,p)<1.13)return'updraft';let puzzle=siteOf(id,'puzzle');if(id==='moon-shell'&&puzzle&&dist(p,puzzle)<1.55&&!moonPassOpen(flags))return'shallows';if(id==='red-maple'&&flags.includes('sugar:red-maple')&&(mapleSugarAt(p)||puzzle&&dist(p,puzzle)<1.27))return'sugar';if(id==='red-maple'&&mapleBoardAt(p))return'timber';let r=roomInfo(id,p);if(id==='wind-lantern'&&r.id==='headwind')return'wind';if(id==='purple-bell'||id==='lighthouse-center'||r.id==='echo-cave')return'stone';return'earth';}
 const ease=(p:WorldPoint,c:WorldPoint,r:number)=>{let t=Math.min(1,Math.max(0,1-dist(p,c)/r));return t*t*(3-2*t)};
