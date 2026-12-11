@@ -716,8 +716,8 @@ function buildOrigamiEarGeometry(sideSign: -1 | 1, spec: EchoBatAssetSpec): THRE
   const pPinnaMidOut = [sideSign * w * 0.36, h * 0.40, 0.002] as const;
   const pPinnaBaseOut = [sideSign * w * 0.22, 0.004, -0.002] as const;
 
-  const ringOut = [pBaseIn, pMidIn, pApex, pMidOut, pBaseOut];
-  const ringIn = [pPinnaBaseIn, pPinnaMidIn, pPinnaApex, pPinnaMidOut, pPinnaBaseOut];
+  const ringOut: ReadonlyArray<readonly [number, number, number]> = [pBaseIn, pMidIn, pApex, pMidOut, pBaseOut];
+  const ringIn: ReadonlyArray<readonly [number, number, number]> = [pPinnaBaseIn, pPinnaMidIn, pPinnaApex, pPinnaMidOut, pPinnaBaseOut];
 
   for (let i = 0; i < ringOut.length - 1; i++) {
     const a0 = addV(...ringOut[i], colOuter);
