@@ -5,7 +5,7 @@ export const blades={ 'blade-wood':.080, 'blade-stone':.115 } as const;
 export type BladeNib=keyof typeof blades;
 export function coverNib(e:Feedback):BladeNib|undefined{
  if(e.kind!=='blade-cover'||e.source!=='hero'||e.sourceId!=='hero'||e.target!=='world')return;
- return e.targetId==='stump-south'?'blade-wood':e.targetId==='slate-north'?'blade-stone':undefined;
+ return e.targetId==='stump-south'?'blade-wood':(e.targetId==='slate-north'||e.targetId==='purple-fold-wall')?'blade-stone':undefined;
 }
 export function inkCoverNib(b:SkillInk,e:Feedback,age:number,points:InkPoints){
  const k=coverNib(e);if(!k||age<0||age>7)return;

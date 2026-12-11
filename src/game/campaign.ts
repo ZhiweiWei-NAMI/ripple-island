@@ -1,3 +1,4 @@
+import {FOLD_WALL_ID,foldBladeTouch} from './purple-wall-contact.ts';
 import {activeWindRest} from './wind-rest.ts';
 import {WIND_REST,windBenchBlocks} from '../islands/world-data/wind-rest.ts';
 import {vaneAge,startVane,VANE_LATCH} from './wind-vane.ts';
@@ -1232,8 +1233,20 @@ export class CampaignGame extends MossGame {
   }
   protected override worldGripLift(h:Pawn){return chimeGripLift(this.state,h);}
   protected override worldSwordContact(h:Pawn,age:number){
-    const cut=sweepChime(this.state,h,age);if(!cut)return false;
-    this.solve(cut.site,"purple-bell",cut);this.saveRevision++;return true;
+    const s=this.state,j=s.journey,cut=sweepChime(s,h,age);
+    if(cut){this.solve(cut.site,"purple-bell",cut);this.saveRevision++;return true;}
+    if(j?.island!=="purple-bell"||j.region!=="land"||!h.normalCut||j.flags.includes("purple-wall-open"))return false;
+    if(s.events.some(e=>e.targetId===FOLD_WALL_ID&&e.kind==="blade-cover"&&e.bladeActionId===h.actionId))return false;
+    const site=siteOf(j.island,"puzzle"),touch=site&&foldBladeTouch(site,h,age,j.equipment.weapon===3);
+    if(touch){
+      const e=this.foldWallRebound(touch,touch.y,{x:touch.nx,z:touch.nz});
+      e.bladeActionId=h.actionId;e.bladeContactAge=touch.t;
+    }
+    return false; // Preserve the three bells' own independent steel/phrase resolution.
+  }
+  private foldWallRebound(p:V2,y:number,normal:V2){
+    const e=this.emit("blade-cover","hero","world",p,y,normal);
+    e.sourceId="hero";e.targetId=FOLD_WALL_ID;return e;
   }
   private ringChime(p:WorldSite, direct:boolean,result?:ChimeResult,cut?:ChimeBladeContact){
     const n=p.order;
@@ -2243,12 +2256,17 @@ export class CampaignGame extends MossGame {
       const p = siteOf(j.island, "puzzle");
       // The fold is beside the first chime. A ground shock tests the existing
       // oriented slab, not the chime's E hotspot. Other island contacts stay unchanged.
+      if(p&&j.island==="purple-bell"&&!heavy&&!ember&&!j.flags.includes("purple-wall-open")){
+        const face=foldTouch(p,a,rad);
+        if(face&&skillIntersects(a,a.yaw,face,0,rad,half))
+          this.foldWallRebound(face,groundHeight(j.island,p)+PURPLE_FOLD_WALL.midY,face.normal).originCutActionId=a.id;
+      }
       if (p && j.island === "purple-bell" && heavy && !j.flags.includes("purple-wall-open")) {
         const face = foldTouch(p, a, rad);
         if (face && mark(j, "purple-wall-open")) {
           const e = this.emit("break", "hero", "world", face,
             groundHeight(j.island, p) + PURPLE_FOLD_WALL.midY, face.normal);
-          e.targetId = "purple-fold-wall";
+          e.targetId = FOLD_WALL_ID;
           this.say("紫墙的折层裂开了，露出回廊的小径。");
           this.saveRevision++;
         }

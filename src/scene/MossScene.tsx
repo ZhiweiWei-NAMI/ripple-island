@@ -82,7 +82,7 @@ export function CoastPrototype({runtime,theme}:{runtime:Runtime;theme?:IslandId}
 }
 export function MossScene({runtime}:SceneProps){
  const pick=():'campaign'|'wind-walk'|'neutral'|IslandId=>{const j=runtime.state.journey;return !j?'neutral':j.region==='arena'?j.island:j.island==='wind-lantern'&&j.region==='land'?'wind-walk':'campaign';};
- const [kind,setKind]=useState<'campaign'|'wind-walk'|'neutral'|IslandId>(pick);const cc=useRef(new Map<IslandId,IslandMesh>()).current;useEffect(()=>()=>{for(const v of cc.values()){v.solid.dispose();v.plants.dispose();v.emit.dispose();v.wet.dispose();}cc.clear();},[cc]);
+ const [kind,setKind]=useState<'campaign'|'wind-walk'|'neutral'|IslandId>(pick);const cc=useRef(new Map<IslandId,IslandMesh>()).current;useEffect(()=>()=>{for(const v of cc.values()){v.solid.dispose();v.foldStall?.dispose();v.plants.dispose();v.emit.dispose();v.wet.dispose();}cc.clear();},[cc]);
  useFrame(()=>{const k=pick();if(k!==kind)flushSync(()=>setKind(k));},-8);
  return kind==='campaign'||kind==='wind-walk'?<><CampaignScene runtime={runtime} reuse={cc}/>{kind==='wind-walk'&&<HeadwindStandards runtime={runtime}/>}</>:<CoastPrototype key={kind} runtime={runtime} theme={kind==='neutral'?undefined:kind}/>;
 }
