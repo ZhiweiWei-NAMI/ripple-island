@@ -64,6 +64,9 @@ export function CombatReceipts({runtime}:{runtime:Runtime}){
     if(q.kind==='opening'){
      const caption=document.createElement('span');caption.className='ri-combat-opening-tag';caption.setAttribute('aria-hidden','true');caption.textContent='破绽';el.prepend(caption);
     }
+    if(q.kind==='crab-armor'){
+     const caption=document.createElement('span');caption.className='ri-combat-crab-armor-tag';caption.setAttribute('aria-hidden','true');caption.textContent='硬壳';el.prepend(caption);
+    }
     el.setAttribute('aria-label',q.desc);el.style.visibility='hidden';host.appendChild(el);
     b.notes.push({...q,el,id:e.id,born:now,x:p?.x??e.x,y:p?.y??e.y,z:p?.z??e.z,w:0,h:0});spawned=true;
    }

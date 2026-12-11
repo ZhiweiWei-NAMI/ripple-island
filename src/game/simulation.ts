@@ -692,6 +692,7 @@ export class MossGame implements Runtime {
   }
   protected worldGripLift(_a:Pawn):number|undefined{return undefined;}
   protected worldSwordContact(_a:Pawn,_age:number):boolean{return false;}
+  protected tagOrdinaryReceipt(_e:Feedback,_b:Pawn):void {}
   protected sword(a: Pawn) {
     const s=this.state,t=a.phaseT;
     if(a.phase!=="attack"||a.actionId!==this.cutAction||t<RULE.activeStart||t>RULE.activeEnd)return;
@@ -722,6 +723,7 @@ export class MossGame implements Runtime {
       if(damage<=0){
         const e=this.emit("block","boss","hero",k,k.y,{x:k.nx,z:k.nz});
         e.sourceId=b.id;e.targetId="hero";e.bladeActionId=a.actionId;e.bladeContactAge=q.age;e.normalCut=a.normalCut;
+        this.tagOrdinaryReceipt(e,b);
         continue;
       }
       const hpBefore=b.hp;
@@ -741,6 +743,7 @@ export class MossGame implements Runtime {
       stampHealth(e,hpBefore,b.hp,b.id??"primary");
       if(opening&&e.health&&e.health.before>e.health.after)e.cutOpening=opening;
       if(field)e.fieldCutDamage=hpBefore-b.hp;
+      this.tagOrdinaryReceipt(e,b);
       if(b.hp<=0)this.defeat(b);
       else {
         const away=unit(b.x-a.x,b.z-a.z),strength=s.journey?.encounter==="field"?.23:.10;

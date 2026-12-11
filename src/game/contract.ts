@@ -171,6 +171,8 @@ export interface Feedback {
   bellSkirtFace?:number;
   /** Positive ordinary damage from the pre-contact 22-base recovery/stagger branch. */
   cutOpening?:"recover"|"hurt";
+  /** Color treatment only, earned by a real ordinary contact on the trial crab. */
+  moonShellCut?:"guarded"|"exposed";
   /** Ordinary style receipt; also labels its optional wind follow-up. */
   normalCut?:NormalCutStyle;
   /** Origin attribution for skill follow-ups only; not an ordinary damage ID. */
@@ -239,6 +241,8 @@ export interface GameState {
   deckReturn?: V2 & {tick:number; y:number; yaw:number};
   /** Optional repeat of the Moon boss, not a new journey encounter or save flag. */
   moonRematch?: true;
+  /** Arena-only live recovery clock from the final real plate; never in a Diary. */
+  moonCrackedUntil?:number;
   /** Only exists while a controllable, grounded heavy is charged. The exact center and
    * radius are reused at release; never itself an event or damaging shape. */
   chargeAim?: ChargeAim | null;
