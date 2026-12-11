@@ -48,6 +48,8 @@ import {
   surfaceHeight,
 } from "./physics.ts";
 export const DT = 1 / 60;
+// Learned Tide upkeep, separate from the existing cost of an actual block.
+const TIDE_HOLD_PER_TICK = 0.12;
 export type Cmd = "attack" | "dodge" | "guard" | "interact" | "tea" | "pause";
 export interface Frame {
   x: number;
@@ -220,7 +222,7 @@ export class MossGame implements Runtime {
   private localCutStep:NormalCutStep=0;
   private cutSeen=new Set<Pawn>();
   private cutCovers=new Set<string>();
-  protected cutPush=new WeakMap<Pawn,V2&{start:number;flight?:{action:number;frames:number};mode?:"free"|"planted"|"bell-hull";bellId?:number;offset?:V2}>();
+  private cutPush=new WeakMap<Pawn,V2&{start:number;flight?:{action:number;frames:number};mode?:"free"|"planted"|"bell-hull";bellId?:number;offset?:V2}>();
   private bz = 0;
   private groundedTicks = 0;
   private hy = 0;
@@ -500,7 +502,7 @@ export class MossGame implements Runtime {
       if (
         s.defeated &&
         !s.claimed &&
-        (!s.boss || s.boss.hp <= 0 || s.boss.phase === "dead")
+        (!s.boss || (s.boss.phase === "dead" && s.boss.phaseT > 32))
       )
         eq(
           "reward",
@@ -621,11 +623,13 @@ export class MossGame implements Runtime {
   }
   protected heroAction(a: Pawn, fr: Frame) {
     const s = this.state;
+    const tide = s.journey?.skills.includes("tide") === true;
     const wish = Math.hypot(fr.x, fr.z) > 0.15 ? Math.atan2(fr.x, fr.z) : a.yaw;
     if (once(fr.edges, "attack")) this.edgeAT = recoveryInputLife(a,"attack");
     if (once(fr.edges, "dodge")) this.edgeDO = recoveryInputLife(a,"dodge");
     if (
       once(fr.edges, "guard") &&
+      (!tide || fr.heldGuard) &&
       this.guardCool <= 0 &&
       ["walk", "idle", "attack"].includes(a.phase) &&
       a.stamina >= MIN_STAMINA.guard
@@ -638,7 +642,8 @@ export class MossGame implements Runtime {
         this.edgeAT = 0;
       }
     }
-    if (a.phase === "guard" && !fr.heldGuard && a.phaseT > 3)
+    if (a.phase === "guard" &&
+        (tide ? !fr.heldGuard || a.stamina <= 0 : !fr.heldGuard && a.phaseT > 3))
       phase(a, "idle", 1);
     if(this.edgeDO>0&&dodgePhaseReady(a)) {
       // A low-stamina denial is consumed when the roll could have started. It
@@ -662,8 +667,6 @@ export class MossGame implements Runtime {
       a.attackYaw = wish;
       if (
         s.boss &&
-        s.boss.hp > 0 &&
-        s.boss.phase !== "dead" &&
         len(a, s.boss) < 1.64 &&
         Math.abs(delta(ang(a, s.boss), wish)) < 0.56
       )
@@ -691,9 +694,16 @@ export class MossGame implements Runtime {
       e.bladeActionId=a.actionId;e.radius=ORDINARY_CUT.radius;e.halfAngle=ORDINARY_CUT.halfAngle;
       e.normalCut=a.normalCut;
     }
+    // Spend upkeep only if guard survived this tick's action decision. A
+    // released shield or successful roll cannot spend another guard frame.
+    if (tide && fr.heldGuard && a.phase === "guard") {
+      a.stamina = Math.max(0, a.stamina - TIDE_HOLD_PER_TICK);
+      if (a.stamina === 0) phase(a, "idle", 1);
+    }
   }
   protected worldGripLift(_a:Pawn):number|undefined{return undefined;}
   protected worldSwordContact(_a:Pawn,_age:number):boolean{return false;}
+  protected tagOrdinaryReceipt(_e:Feedback,_b:Pawn):void {}
   protected sword(a: Pawn) {
     const s=this.state,t=a.phaseT;
     if(a.phase!=="attack"||a.actionId!==this.cutAction||t<RULE.activeStart||t>RULE.activeEnd)return;
@@ -724,6 +734,7 @@ export class MossGame implements Runtime {
       if(damage<=0){
         const e=this.emit("block","boss","hero",k,k.y,{x:k.nx,z:k.nz});
         e.sourceId=b.id;e.targetId="hero";e.bladeActionId=a.actionId;e.bladeContactAge=q.age;e.normalCut=a.normalCut;
+        this.tagOrdinaryReceipt(e,b);
         continue;
       }
       const hpBefore=b.hp;
@@ -743,6 +754,7 @@ export class MossGame implements Runtime {
       stampHealth(e,hpBefore,b.hp,b.id??"primary");
       if(opening&&e.health&&e.health.before>e.health.after)e.cutOpening=opening;
       if(field)e.fieldCutDamage=hpBefore-b.hp;
+      this.tagOrdinaryReceipt(e,b);
       if(b.hp<=0)this.defeat(b);
       else {
         const away=unit(b.x-a.x,b.z-a.z),strength=s.journey?.encounter==="field"?.23:.10;
@@ -789,7 +801,6 @@ export class MossGame implements Runtime {
     return q?.mode==="bell-hull"&&(!!q.offset||this.state.tick-q.start<5);
   }
   protected moveFoe<T extends V2>(b:Pawn,dx:number,dz:number,move:(x:number,z:number)=>T) {
-    if(b.hp<=0||b.phase==="dead"){this.cutPush.delete(b);return move(dx,dz);}
     const q=this.cutPush.get(b),s=this.state;
     if(!q) return move(dx,dz);
     const age=s.tick-q.start,planted=b.phase==="windup"||b.phase==="active";
@@ -846,9 +857,6 @@ export class MossGame implements Runtime {
     const s = this.state;
     b.hp = 0;
     phase(b, "dead", 76);
-    this.jump = null;
-    this.cutPush.delete(b);
-    if (b === s.boss) this.body.setFoeCollapsed(true);
     s.defeated = true;
     s.cue = null;
     s.bossMove = null;
@@ -1031,7 +1039,7 @@ export class MossGame implements Runtime {
         } else this.setWalk(b, false);
       } else this.setWalk(b, false);
     }
-    if (b.hp > 0 && b.phase !== "dead") {
+    if (b.hp > 0) {
       const safe = clearDisc(base, dx, dz, h, dir(b.yaw + Math.PI),isMossPractice(s)&&b.look==="moss-hopper"?.77:bodyGap);
       dx = safe.x;
       dz = safe.z;
@@ -1238,7 +1246,7 @@ export class MossGame implements Runtime {
       hdx=x*k;hdz=z*k;h.yaw=approachYaw(h.yaw,seatVane.yaw,.20);this.hxz.x=this.hxz.z=0;
     }
     const enemy = s.boss;
-    if (enemy && enemy.hp > 0 && enemy.phase !== "dead") {
+    if (enemy && enemy.hp > 0) {
       let next: V2 = enemy;
       if (enemy.phase === "active" && s.bossMove === "slam" && this.jump) {
         const u = clamp((enemy.phaseT + 1) / RULE.slamImpact, 0, 1),
@@ -1288,7 +1296,7 @@ export class MossGame implements Runtime {
       this.hy = Math.max(this.hy, h.y);
     }
     if (s.boss) {
-      this.body.setFoeCollapsed(s.boss.hp <= 0 || s.boss.phase === "dead");
+      this.body.foeCollapsed = s.boss.phase === "dead" && s.boss.phaseT > 32;
       this.bossStep(s.boss, h);
     }
     this.body.step();

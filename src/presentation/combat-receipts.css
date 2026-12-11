@@ -10,3 +10,7 @@
 .ri-combat-parry{background:#225061;color:#cff8ff;border-color:#8fdaed}
 .ri-combat-break{background:#462d51;color:#ffebff;border-color:#d4aed9}
 @media (max-height:500px){.ri-combat-note{font-size:26px}.ri-combat-block,.ri-combat-parry,.ri-combat-break{font-size:13px}}
+
+.ri-combat-crab-armor{color:#a6a9ad;text-align:center;-webkit-text-stroke-color:#373840;text-shadow:0 2px #33353b}
+.ri-combat-crab-armor-tag{display:block;width:max-content;margin:0 auto 2px;border:1px solid #969a9e;border-radius:5px;padding:2px 4px;background:#36383d;color:#d7d8db;font:800 11px/1.1 system-ui,"Noto Sans CJK SC",sans-serif;letter-spacing:.02em;-webkit-text-stroke:0;text-shadow:none}
+.ri-combat-crab-exposed{color:#fff}

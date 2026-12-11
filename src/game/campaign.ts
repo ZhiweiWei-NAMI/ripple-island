@@ -19,7 +19,7 @@ import {speakAtTrade,closeKeeperSpeech,keeperSpeech,consumeKeeperPage,advanceKee
 import {skillRange,skillHalf,skillIntersects,intactMask,clearReach,exposed} from './player-reach.ts';
 import { WIND_VISUAL_TICKS,windStrokeContact } from "./wind-contract.ts";
 import {bellSkirtField,bellSkirtReceipt} from "./bell-skirt.ts";
-import {preMoveSkin,storyDecision} from './story-surfaces.ts';
+import {isMorningStory,preMoveSkin,storyDecision} from './story-surfaces.ts';
 import {PRACTICE_CAST,postPoseOrdinary} from './practice-surfaces.ts';
 import {advanceFieldCast,advanceFixedFieldCast,isPaperKiteField,releaseFieldCast} from '../actors/fieldContactCast.ts';
 import {isMossPractice} from "./moss-field-cut.ts";
@@ -193,7 +193,6 @@ export class CampaignGame extends MossGame {
   private projectileId = 0;
   private shieldArmor = 0;
   private moonRematchBeat?:Pick<Journey,"windBeat"|"ordinaryBeat">;
-  private moonCrackedUntil=0;
   private bellTouched = false;
   private bellPhrase = 0;
   private rollerCrash: {
@@ -316,7 +315,7 @@ export class CampaignGame extends MossGame {
     this.shieldArmor = 0;
     delete this.state.moonRematch;
     this.moonRematchBeat=undefined;
-    this.moonCrackedUntil=0;
+    delete this.state.moonCrackedUntil;
     this.journey.projectiles.length = 0;
     this.reefStop = null;
     delete this.journey.mooring;
@@ -869,13 +868,17 @@ export class CampaignGame extends MossGame {
             : "西岸双灯 · 返回石门",
           WORLD.arena.exit,
         );
+      // The first seal must not wait for the Moss King's remaining fall animation.
+      // Keep the authored grace period for every other encounter.
+      const fallenMossKing =
+        s.defeated && isMorningStory(s) && s.boss?.phase === "dead" && s.boss.hp === 0;
       if (
         !s.moonRematch &&
         j.encounter !== "field" &&
         j.clears.includes(j.island as OuterId) &&
         !j.keys.includes(j.island as OuterId) &&
         near(h, WORLD.arena.reward, 1.15) &&
-        (!s.boss || s.boss.hp <= 0 || s.boss.phase === "dead")
+        (!s.boss || s.boss.phase !== "dead" || s.boss.phaseT > 32 || fallenMossKing)
       )
         put(
           "reward",
@@ -1415,6 +1418,19 @@ export class CampaignGame extends MossGame {
       return 0;
     return dealtDamage(d,j.equipment.weapon,j.tone);
   }
+  protected tagOrdinaryReceipt(e:Feedback,b:Pawn){
+    const s=this.state,j=this.journey;
+    if(j.island!=="moon-shell"||j.encounter!=="boss"||b!==s.boss||b.id!=="crab-king")return;
+    // Called by the steel path before recoil or a later pose can replace the evidence.
+    const layers=s.moonRematch?b.foeArmor?.layers??0:this.shieldArmor;
+    if(e.kind==="block"&&layers>0&&b.phase==="windup")e.moonShellCut="guarded";
+    // An ordinary non-opening debit while plates remain is armored too.
+    // A genuine pre-contact recovery opening keeps its existing gold label.
+    if(layers>0&&e.health&&e.health.after<e.health.before&&!e.cutOpening)
+      e.moonShellCut="guarded";
+    if(e.health&&e.health.after<e.health.before&&s.moonRematch&&layers===0&&
+       b.phase==="hurt"&&s.tick<(s.moonCrackedUntil??0))e.moonShellCut="exposed";
+  }
   protected received(n: number) {
     const j = this.journey;
     return receivedDamage(n,j.equipment.armor,j.tone,j.assist,j.blessing);
@@ -1425,13 +1441,11 @@ export class CampaignGame extends MossGame {
     if (b.phase === "dead") return;
     b.hp = 0;
     phase(b, "dead", 76);
-    this.cutPush.delete(b);
     if (b === s.boss) {
       s.bell = null;
       s.cue = null;
       s.bossMove = null;
       this.jump = null;
-      this.body.setFoeCollapsed(true);
     } else s.addCues = [];
     const survivor=[s.boss,...(s.adds??[])].find(a=>a&&awake(a));
     if(survivor){
@@ -1441,6 +1455,7 @@ export class CampaignGame extends MossGame {
       return;
     }
     if(s.moonRematch){
+      delete s.moonCrackedUntil;
       s.defeated=true;
       j.projectiles=[];
       this.say("练习结束。不重复发印记或材料，可从西侧双灯返回。");
@@ -1472,8 +1487,8 @@ export class CampaignGame extends MossGame {
   protected stagger(b: Pawn) {
     if (b === this.state.boss) {
       super.stagger(b);
-      if(this.state.moonRematch&&this.moonCrackedUntil>this.state.tick)
-        b.phaseDuration=Math.max(b.phaseDuration,this.moonCrackedUntil-this.state.tick);
+      const remaining=(this.state.moonCrackedUntil??0)-this.state.tick;
+      if(this.state.moonRematch&&remaining>0)b.phaseDuration=Math.max(b.phaseDuration,remaining);
       const m = this.state.bell;
       if (this.greatBell(b) && m) {
         b.phaseDuration = BELL.stunned;
@@ -2306,7 +2321,7 @@ export class CampaignGame extends MossGame {
           const e=this.emit("break","hero","boss",p,0.84,u);
           e.sourceId="hero";e.targetId=b.id;e.armorBreak=cracked;
           if(s.moonRematch&&b===s.boss&&cracked.after===0&&awake(b))
-            this.moonCrackedUntil=s.tick+CRACKED_CRAB_RECOVERY;
+            s.moonCrackedUntil=s.tick+CRACKED_CRAB_RECOVERY;
         }
         if (heavy && awake(b)) {
           if (j.island === "moon-shell" && this.shieldArmor > 0) {
