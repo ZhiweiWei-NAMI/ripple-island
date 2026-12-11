@@ -290,4 +290,5 @@ export function CampaignScene({runtime,reuse}:{runtime:Runtime;reuse:Map<IslandI
  <LookoutCoasts runtime={runtime} near={view}/><LocalWeather runtime={runtime}/>{view.includes('lighthouse-center')&&<><LighthouseBerthGrille runtime={runtime}/><Settlement runtime={runtime} mat={mats.base}/></>}<IslandWaters runtime={runtime} tier={tier} models={models}/><TravelRig runtime={runtime} geo={kit} mat={mats.base}/><GlideShadow runtime={runtime}/><MooringLine runtime={runtime}/>
  <PassageLandscape runtime={runtime} near={view}/>
  {GLIDE_RINGS.map(s=>s.id===cliffCourse.ring.id?<FirstWindHoop key={s.id} runtime={runtime} material={mats.base}/>:<Thermal key={s.id} s={s} runtime={runtime} geo={kit.ring} mat={mats.base}/>)}
- {SEA_REEFS.map((r,i)=><mesh key={i} position={[r.x,OCEAN_Y+.16,r.z]} scale={[r.r,.46,r.r*.83]}><dodeodecahedronGeometry is invalid? WAIT NO! Let's check line 293!
+ {SEA_REEFS.map((r,i)=><mesh key={i} position={[r.x,OCEAN_Y+.16,r.z]} scale={[r.r,.46,r.r*.83]}><dodecahedronGeometry args={[1,0]}/><meshLambertMaterial color={i%2?'#566867':'#59676b'}/></mesh>)}</group></>;
+}
