@@ -22,6 +22,7 @@ import {chimeBody} from '../islands/world-data/chime-layout';
 import {PurpleChimeInstallation as PurpleChimes} from './PurpleChimeImpact';
 import {WindVaneRay} from './WindVaneRay';
 import {MapleVineThreshold} from './MapleVineThreshold';
+import {MapleParcel} from './MapleParcel';
 import {tideGauge} from './tideGauge';
 import {MoonTideBridge} from './MoonTideBridge';
 import {thermalLift} from './thermalLift';
@@ -144,6 +145,7 @@ function ActiveSite({s,id,runtime,geo,mat,emission}:{s:WorldSite;id:IslandId;run
  if(s.kind==='resource'&&id==='wind-lantern')return <WindSandVessel runtime={runtime} x={s.x} y={t} z={s.z} wood={mat} light={emission}/>;
  if(s.kind==='resource')return <group ref={x} position={[s.x,t+.067,s.z]}><mesh geometry={geo.resource} material={mat}/></group>;
  if(s.kind==='chest'&&id==='morning-moss')return <MossCoveClasp runtime={runtime} material={mat}/>;
+ if(s.kind==='chest'&&id==='red-maple')return <MapleParcel runtime={runtime} material={mat}/>;
  if(s.kind==='chest')return <group ref={x} position={[s.x,t,s.z]}><mesh geometry={geo.lid} material={mat}/></group>;
  if(s.kind==='updraft'&&id==='wind-lantern')return <LaunchWind runtime={runtime} material={mat}/>;
  if(s.kind==='updraft')return <group ref={x} position={[s.x,t+.15,s.z]}><mesh geometry={geo.ring} material={mat}/></group>;

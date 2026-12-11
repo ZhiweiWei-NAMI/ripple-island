@@ -108,7 +108,7 @@ export function buildIsle(id:IslandId):IslandMesh{
     arc(b,x,y+.015,z,.40,.32,.08,2.61,.025,'#b3aa88',9);break;}
    case'resource':if(id!=='wind-lantern')crag(b,x,y,z,.20,.18,.084,s.id.length*31,['#81837b','#8d8f82'],'#a19b85');break;
    case'puzzle':{if(id==='purple-bell'&&s.order===1)chimeRack(b);if(id==='moon-shell'){drum(b,x,z,[y,y+.11],[.32,.28],[['#899490','#94a39b']],7);w.cap(ellipse(x+.29,z+.35,1.04,.76,18,187,.22),y+.026,'#ffffff');}if(id==='red-maple'){makeMapleBridge(b);}if(id==='wind-lantern')folioCrane(b,flags,x,z,true);break;}
-   case'chest':{box(b,x,y,z,.53,.22,.34,'#78604c','#b29972');box(b,x,y+.18,z,.56,.046,.36,'#846d55','#a58d66');break;}
+   case'chest':{if(id==='red-maple')break;box(b,x,y,z,.53,.22,.34,'#78604c','#b29972');box(b,x,y+.18,z,.56,.046,.36,'#846d55','#a58d66');break;}
    case'updraft':{for(let j=0;j<4;j++){let t=-2+j*.62;arc(b,x,y+.018,z,.68,.58,t,t+.31,.029,'#b9bc9d',4);}const outbound=id==='wind-lantern',mast=outbound?1.02:.73;beam(b,[x-.48,y,z-.36],[x-.47,y+mast,z-.36],.042,.029,'#847760');flags.push({at:[x-.47,y+mast-.01,z-.36],length:outbound?.98:.65,drop:outbound?.22:.13,role:outbound?'red':'cream',angle:outbound?cliffCourse.clothAngle:undefined});break;}
    case'postcard':break; // Named movable bottle and card are drawn by the postcard site, not baked into land.
   }
