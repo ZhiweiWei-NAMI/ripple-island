@@ -1,0 +1,56 @@
+{
+  "schema": "ripple.island-asset/v1",
+  "id": "wind-guard",
+  "assetId": "A011",
+  "taskNumber": "06",
+  "island": "wind-lantern",
+  "owner": "gemini-collaborator",
+  "category": "actor",
+  "tier": "mob",
+  "look": "wind-guard",
+  "nameZh": "巡风卫",
+  "nameEn": "Wind Guard",
+  "adapterSchema": "ripple.actor/v1",
+  "entry": "./index.ts",
+  "exports": {
+    "rigClass": "WindGuardRig",
+    "rigFactory": "createWindGuardRig",
+    "actorAdapter": "windGuardActor"
+  },
+  "coordinates": {
+    "units": "meters",
+    "up": "+Y",
+    "forward": "+Z",
+    "defaultCompass": "S",
+    "groundAnchor": [0, 0, 0],
+    "standingHeightM": 1.1541,
+    "idleBoundingBox": {
+      "min": [-0.4671, 0.0, -0.4288],
+      "max": [0.4773, 1.1541, 0.4336]
+    }
+  },
+  "budgets": {
+    "triangles": 1072,
+    "trianglesRange": [400, 1200],
+    "surfaceTriangles": 832,
+    "cutEdgeTriangles": 240,
+    "vertices": 3216,
+    "bones": 17,
+    "deformSkinnedBones": 16,
+    "groundRootBones": 1,
+    "bonesRange": [8, 18],
+    "materials": 2,
+    "materialsMax": 2,
+    "drawCalls": 2,
+    "runtimeBytes": 37363,
+    "cullSide": "FrontSide"
+  },
+  "provenance": {
+    "method": "100% pure procedural TypeScript/Three.js origami SkinnedMesh authoring",
+    "externalModels": 0,
+    "externalTextures": 0,
+    "license": "MIT / Project-Original (ZhiweiWei-NAMI/ripple-island)",
+    "sourceUrl": "https://github.com/ZhiweiWei-NAMI/ripple-island/tree/main/src/islands/wind-lantern/actors/wind-guard",
+    "provenanceDoc": "./PROVENANCE.md"
+  }
+}

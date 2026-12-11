@@ -1,0 +1,103 @@
+{
+  "schema": "ripple.asset-manifest.v1",
+  "id": "wind-guard",
+  "assetId": "A011",
+  "look": "wind-guard",
+  "labelZh": "巡风卫",
+  "labelEn": "Wind Guard",
+  "island": "wind-lantern",
+  "owner": "gemini-collaborator",
+  "license": "MIT / Project-Original (ZhiweiWei-NAMI/ripple-island)",
+  "sourceUrl": "https://github.com/ZhiweiWei-NAMI/ripple-island/tree/main/src/islands/wind-lantern/actors/wind-guard",
+  "entry": "./index.ts",
+  "adapterAbi": "ripple.actor/v1",
+  "triangles": 1072,
+  "surfaceTriangles": 832,
+  "cutEdgeTriangles": 240,
+  "vertices": 3216,
+  "bones": 17,
+  "boneBreakdown": {
+    "total": 17,
+    "groundRootBones": 1,
+    "deformSkinnedBones": 16,
+    "description": "17 根骨骼：1 根地面根骨 (root_ground) + 16 根变形蒙皮骨"
+  },
+  "boneNames": [
+    "root_ground",
+    "pelvis",
+    "torso",
+    "head",
+    "crest_plume",
+    "cape_l",
+    "cape_r",
+    "shoulder_l",
+    "forearm_l",
+    "shield_l",
+    "shoulder_r",
+    "forearm_r",
+    "blade_r",
+    "thigh_l",
+    "foot_l",
+    "thigh_r",
+    "foot_r"
+  ],
+  "materials": 2,
+  "materialSpecs": [
+    {
+      "name": "wind-guard.surface",
+      "type": "MeshStandardMaterial",
+      "flatShading": true,
+      "side": "FrontSide",
+      "vertexColors": true,
+      "uniforms": ["uTelegraph", "uHitFlash"]
+    },
+    {
+      "name": "wind-guard.cut-edge",
+      "type": "MeshStandardMaterial",
+      "flatShading": false,
+      "side": "FrontSide",
+      "vertexColors": true,
+      "uniforms": ["uTelegraph", "uHitFlash"]
+    }
+  ],
+  "drawCalls": 2,
+  "runtimeBytes": 37363,
+  "sourceBytes": 90726,
+  "gpuVertexBufferBytes": 192960,
+  "clips": [
+    { "name": "idle", "durationSec": 1.6, "loop": true },
+    { "name": "move", "durationSec": 0.8, "loop": true },
+    { "name": "turn", "durationSec": 0.55, "loop": false },
+    { "name": "charge", "durationSec": 0.65, "loop": false },
+    { "name": "attack", "durationSec": 0.75, "loop": false },
+    { "name": "hit", "durationSec": 0.45, "loop": false },
+    { "name": "recover", "durationSec": 0.65, "loop": false },
+    { "name": "defeat", "durationSec": 1.1, "loop": false }
+  ],
+  "sockets": [
+    "ground",
+    "soleL",
+    "soleR",
+    "strike",
+    "weak",
+    "head",
+    "shieldFace",
+    "bladeTip"
+  ],
+  "engineAnchors": [
+    "moss.foe.<entityId>.strike",
+    "moss.foe.<entityId>.weak",
+    "moss.foe.<entityId>.head",
+    "moss.foe.<entityId>.ground"
+  ],
+  "compassDirections": ["S", "SE", "E", "NE", "N", "NW", "W", "SW"],
+  "verification": {
+    "verifyActorPassed": true,
+    "tscNoEmitPassed": true,
+    "interPartMeshIntersections": 0,
+    "coplanarOverlapPairs": 0,
+    "minSkinnedYAcrossAllClips": -0.00001,
+    "maxUprightStanceSoleY": 0.0,
+    "adapterPhaseBlendSmoothTick1": true
+  }
+}
