@@ -2,10 +2,30 @@ import type {SeaShot} from '../game/campaign-types.ts';
 import {FIELD,RULE,WORLD,type GameState} from '../game/contract.ts';
 import {floorLegal} from '../game/physics.ts';
 import {makeInkPoints,type SkillInk} from './frame-ink.ts';
-import {lanternGust} from './lantern-gust-ink.ts';
+import {lanternGust,LANTERN_GUST_EDGE} from './lantern-gust-ink.ts';
 
 const trailReach=1.68, half=.057, margin=half+.027, floor=.042;
-type Track={x:number;z:number;vx:number;vz:number;frame:number};
+export const LANTERN_GUST_TRAIL_POOL_CAPACITY=32;
+export const WIND_COMBAT_INK_PALETTE=[
+ '#274d47','#bd9a61',LANTERN_GUST_EDGE,'#a8c4b3','#687e71',
+ '#99ccc3','#54898b','#8c653e','#f0c789',
+] as const;
+
+type TrackSlot={active:boolean;id:number;x:number;z:number;vx:number;vz:number;frame:number};
+export interface LanternGustPoolStats{
+ readonly capacity:number;
+ readonly active:number;
+ readonly peakActive:number;
+ readonly drawn:number;
+ readonly recycled:number;
+ readonly throttled:number;
+ readonly resets:number;
+}
+
+/** Prewarm all Wind Lantern combat hex hues into the shared ink palette before frame 1. */
+export function prewarmWindCombatPalette(palette:(hex:string)=>unknown){
+ for(const hex of WIND_COMBAT_INK_PALETTE)palette(hex);
+}
 
 /** The track is only behind a living bolt, on ground it already traversed.
  * Clip the full width before a solid or the retreat/land boundary. */
@@ -37,35 +57,82 @@ function groundRun(q:SeaShot,ux:number,uz:number,length:number,opened:readonly s
 }
 
 /** A small scuff behind each orb, not a replacement bolt or future danger beam.
- * Both paper facets use FieldFX's original depth-tested ink. The mantle or
- * the rocks may hide a segment; the exposed flown track still separates the fan. */
-export function createLanternGustTrails(){
- const track=new Map<number,Track>();
- // The hot path reuses one private clipping endpoint; no renderer or
- // projectile can retain it. Keep the existing per-shot history without a new cap.
+ * Both paper facets use FieldFX's original depth-tested ink. Uses a fixed-capacity
+ * pre-allocated slot pool so 5-gust fans and high-pressure waves never allocate
+ * per-shot Track objects or grow unboundedly in the combat hot path. */
+export function createLanternGustTrails(capacity=LANTERN_GUST_TRAIL_POOL_CAPACITY){
+ const cap=Math.max(5,Math.floor(capacity));
+ const pool:TrackSlot[]=Array.from({length:cap},()=>({active:false,id:-1,x:0,z:0,vx:0,vz:0,frame:0}));
  const end={x:0,z:0};
  const points=makeInkPoints(6),{set:p}=points;
  let epoch=-1,tick=-1,frame=0;
+ let activeCount=0,peakActive=0,drawn=0,recycled=0,throttled=0,resets=0;
+
+ function reset(){
+  for(let i=0;i<cap;i++){
+   const slot=pool[i];
+   slot.active=false;slot.id=-1;slot.x=0;slot.z=0;slot.vx=0;slot.vz=0;slot.frame=0;
+  }
+  activeCount=0;
+  resets++;
+ }
+
+ function prewarm(){
+  points.rewind();
+  for(let i=0;i<6;i++)p(0,floor,0);
+  points.rewind();
+  end.x=0;end.z=0;
+ }
+
  function draw(ink:SkillInk,s:GameState){
   const j=s.journey;
-  if(epoch!==s.epoch||s.tick<tick)track.clear();
+  if(epoch!==s.epoch||s.tick<tick)reset();
   epoch=s.epoch;tick=s.tick;
   if(s.mode!=='arena'||j?.region!=='arena'||j.island!=='wind-lantern'||j.encounter!=='boss'||
-     s.defeated||s.boss?.id!=='sea-lantern'||s.boss.hp<=0){track.clear();return}
+     s.defeated||s.boss?.id!=='sea-lantern'||s.boss.hp<=0){
+   if(activeCount>0)reset();
+   return;
+  }
   frame++;
   for(const q of j.projectiles){
    if(!lanternGust(q))continue;
    const speed=Math.hypot(q.vx,q.vz);
    if(!(speed>.1))continue;
    const ux=q.vx/speed,uz=q.vz/speed;
-   let start=track.get(q.id);
+   let slot:TrackSlot|null=null,freeIdx=-1,staleIdx=-1;
+   for(let i=0;i<cap;i++){
+    const cand=pool[i];
+    if(cand.active){
+     if(cand.id===q.id){slot=cand;break;}
+     if(staleIdx<0&&cand.frame!==frame)staleIdx=i;
+    }else if(freeIdx<0){
+     freeIdx=i;
+    }
+   }
    // shots() advances once before a newly emitted gust is published. Retain
    // that real first step, then grow from the first observed position only.
-   if(!start||start.vx!==q.vx||start.vz!==q.vz){
-    start={x:q.x-q.vx/RULE.hz,z:q.z-q.vz/RULE.hz,vx:q.vx,vz:q.vz,frame};track.set(q.id,start);
+   if(!slot){
+    if(freeIdx>=0){
+     slot=pool[freeIdx];
+     slot.active=true;
+     activeCount++;
+     if(activeCount>peakActive)peakActive=activeCount;
+    }else if(staleIdx>=0){
+     slot=pool[staleIdx];
+     recycled++;
+    }else{
+     throttled++;
+     continue;
+    }
+    slot.id=q.id;
+    slot.x=q.x-q.vx/RULE.hz;slot.z=q.z-q.vz/RULE.hz;
+    slot.vx=q.vx;slot.vz=q.vz;
+   }else if(slot.vx!==q.vx||slot.vz!==q.vz){
+    slot.x=q.x-q.vx/RULE.hz;slot.z=q.z-q.vz/RULE.hz;
+    slot.vx=q.vx;slot.vz=q.vz;
    }
-   start.frame=frame;
-   const travelled=(q.x-start.x)*ux+(q.z-start.z)*uz;
+   slot.frame=frame;
+   const travelled=(q.x-slot.x)*ux+(q.z-slot.z)*uz;
    const length=groundRun(q,ux,uz,Math.min(trailReach,travelled),s.openedCovers,end);
    if(length<.038)continue;
    const x=q.x-ux*length,z=q.z-uz*length;
@@ -77,8 +144,20 @@ export function createLanternGustTrails(){
     f=p(q.x-sx*tip*.63,floor,q.z-sz*tip*.63);
    ink.quad(a,b,c,d,'#274d47',.94,.73);
    ink.quad(b,e,f,c,'#bd9a61',.88,.64);
+   drawn++;
   }
-  for(const [id,r] of track)if(r.frame!==frame)track.delete(id);
+  for(let i=0;i<cap;i++){
+   const slot=pool[i];
+   if(slot.active&&slot.frame!==frame){
+    slot.active=false;slot.id=-1;activeCount--;
+   }
+  }
  }
- return {draw};
+
+ function stats():LanternGustPoolStats{
+  return {capacity:cap,active:activeCount,peakActive,drawn,recycled,throttled,resets};
+ }
+
+ prewarm();
+ return {draw,reset,prewarm,stats};
 }
