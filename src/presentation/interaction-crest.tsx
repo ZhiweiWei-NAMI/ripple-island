@@ -1,16 +1,5 @@
-/** Source of truth is the currently accepted *context ID*, not the wording
- * of a label, the nearest decoration, or the selected quest. */
-export type InteractionGlyph="hand"|"talk"|"gather"|"bell"|"chest"|"sail";
-export function interactionGlyph(id:string|undefined|null):InteractionGlyph {
- switch(id){
-  case "trade":return "talk";
-  case "resource":return "gather";
-  case "puzzle-1":case "puzzle-2":case "puzzle-3":return "bell";
-  case "chest":return "chest";
-  case "dock":return "sail";
-  default:return id?.startsWith("dock-in:") ? "sail" : "hand";
- }
-}
+import {interactionGlyph,type InteractionGlyph} from "./interaction-glyph";
+export {interactionGlyph,type InteractionGlyph};
 /** Hand-cut silhouettes for the five actual context classes. The simultaneous
  * world prompt reuses the same SVG, so venue and button always correspond. */
 export function InteractionCrest({glyph}:{glyph:InteractionGlyph}){

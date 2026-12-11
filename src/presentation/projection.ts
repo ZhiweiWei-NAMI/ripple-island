@@ -42,6 +42,13 @@ export interface SurfaceProjection {
   warning: ScreenBox | null;
   warnings: ScreenBox[];
 }
+export const BOTTOM_BAR_CLEARANCE_PX = 12;
+export const WORLD_PROMPT_TAIL_PX = 7;
+export interface PlaceLabelOptions {
+  bottomBars?: readonly ScreenBox[];
+  bottomClearance?: number;
+  tailAllowance?: number;
+}
 type VisibleSiteBounds = { minX: number; minY: number; minZ: number; maxX: number; maxY: number; maxZ: number };
 const postcardBounds = new WeakMap<object, readonly VisibleSiteBounds[]>();
 /** Only a mounted, visible echo-post bottle owns its physical bounds. No speculative prompt or extra projection loop. */
@@ -181,6 +188,20 @@ export const overlap = (a: ScreenBox, b: ScreenBox, m = 3) =>
   a.right + m > b.left &&
   a.top - m < b.bottom &&
   a.bottom + m > b.top;
+export function rectIntersectionArea(a: ScreenBox, b: ScreenBox): number {
+  const ix = Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left));
+  const iy = Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
+  return ix * iy;
+}
+export function rectClearancePx(a: ScreenBox, b: ScreenBox): number {
+  if (rectIntersectionArea(a, b) > 0) return 0;
+  const dx = Math.max(a.left - b.right, 0, b.left - a.right);
+  const dy = Math.max(a.top - b.bottom, 0, b.top - a.bottom);
+  return Math.hypot(dx, dy);
+}
+export function isBottomDeckElement(el: Element): boolean {
+  return el.hasAttribute("data-bottom-deck") || !!el.closest("[data-bottom-deck]");
+}
 export function placeLabel(
   anchor: ScreenPoint & { bodies?: ScreenBox[] },
   w: number,
@@ -188,6 +209,7 @@ export function placeLabel(
   screen: { w: number; h: number },
   avoid: ScreenBox[],
   margin = 6,
+  opts?: PlaceLabelOptions,
 ) {
   if (anchor.bodies?.length) avoid = [...avoid, ...anchor.bodies];
   const x = anchor.x,
@@ -200,7 +222,12 @@ export function placeLabel(
     w > screen.w - 2 * margin
   )
     return null;
-  const choices = [
+  const bottomBars = opts?.bottomBars ?? [];
+  const bottomClearance = Math.max(margin, opts?.bottomClearance ?? BOTTOM_BAR_CLEARANCE_PX);
+  const tailAllowance = Math.max(0, opts?.tailAllowance ?? 0);
+  const bottomEdgeMargin =
+    bottomBars.length > 0 ? Math.max(margin, bottomClearance + tailAllowance) : margin + tailAllowance;
+  const choices: [number, number][] = [
     [x, y - 28],
     [x, y - 50],
     [x + w * 0.4, y - 29],
@@ -217,16 +244,70 @@ export function placeLabel(
       [x, r.top - 7],
       [x, r.bottom + h + 7],
     );
+  if (bottomBars.length > 0) {
+    for (const bar of bottomBars) {
+      const safeY = bar.top - bottomClearance - tailAllowance;
+      choices.push(
+        [x, safeY],
+        [x - w * 0.45, safeY],
+        [x + w * 0.45, safeY],
+        [bar.left - w / 2 - bottomClearance, Math.min(y - 16, screen.h - bottomEdgeMargin)],
+        [bar.right + w / 2 + bottomClearance, Math.min(y - 16, screen.h - bottomEdgeMargin)],
+      );
+    }
+    const highestTop = bottomBars.reduce((acc, b) => Math.min(acc, b.top), screen.h);
+    if (highestTop < screen.h) {
+      const liftY = highestTop - bottomClearance - tailAllowance;
+      choices.push(
+        [x, liftY],
+        [screen.w * 0.5, Math.min(y - 18, liftY)],
+        [screen.w * 0.5, liftY],
+      );
+    }
+  }
+  const maxGap = y > screen.h * 0.55 && bottomBars.length > 0 ? Math.max(195, screen.h * 0.56) : 105;
   for (const [u, v] of choices) {
-    const fx = Math.max(w / 2 + margin, Math.min(screen.w - w / 2 - margin, u)),
-      fy = Math.max(h + margin, Math.min(screen.h - margin, v));
-    const r = { left: fx - w / 2, top: fy - h, right: fx + w / 2, bottom: fy };
-    if (avoid.some((q) => overlap(r, q))) continue;
+    const clampedX = Math.max(w / 2 + margin, Math.min(screen.w - w / 2 - margin, u));
+    let clampedY = Math.max(h + margin, Math.min(screen.h - bottomEdgeMargin, v));
+    for (const bar of bottomBars) {
+      const horizNear =
+        clampedX + w / 2 + bottomClearance > bar.left &&
+        clampedX - w / 2 - bottomClearance < bar.right;
+      if (horizNear && clampedY + tailAllowance + bottomClearance > bar.top) {
+        const candidateTopY = bar.top - bottomClearance - tailAllowance;
+        if (candidateTopY >= h + margin) clampedY = candidateTopY;
+      }
+    }
+    const fx = Math.round(clampedX),
+      fy = Math.round(clampedY);
+    if (
+      fx - w / 2 < margin - 0.5 ||
+      fx + w / 2 > screen.w - margin + 0.5 ||
+      fy - h < margin - 0.5 ||
+      fy > screen.h - bottomEdgeMargin + 0.5
+    )
+      continue;
+    const r: ScreenBox = { left: fx - w / 2, top: fy - h, right: fx + w / 2, bottom: fy };
+    const rWithTail: ScreenBox = {
+      left: r.left,
+      top: r.top,
+      right: r.right,
+      bottom: r.bottom + tailAllowance,
+    };
+    if (avoid.some((q) => overlap(rWithTail, q))) continue;
+    if (
+      bottomBars.some(
+        (bar) =>
+          rectIntersectionArea(rWithTail, bar) > 0 ||
+          rectClearancePx(rWithTail, bar) < bottomClearance,
+      )
+    )
+      continue;
     const gap = Math.hypot(
       Math.max(r.left - x, 0, x - r.right),
       Math.max(r.top - y, 0, y - r.bottom),
     );
-    if (gap > 105) continue;
+    if (gap > maxGap) continue;
     return { x: fx, y: fy };
   }
   return null;

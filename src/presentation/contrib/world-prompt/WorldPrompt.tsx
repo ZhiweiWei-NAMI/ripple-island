@@ -2,6 +2,9 @@ import { useLayoutEffect, useRef } from 'react';
 import { keycap, padcap } from '../../bindings';
 import type { Modality } from '../../pointers';
 import {
+  BOTTOM_BAR_CLEARANCE_PX,
+  WORLD_PROMPT_TAIL_PX,
+  isBottomDeckElement,
   listenProjection,
   placeLabel,
   type ScreenBox,
@@ -34,6 +37,7 @@ export function WorldPrompt({ id, verb, detail, input }: WorldPromptProps) {
     if (!container) return;
 
     let cachedAvoid: ScreenBox[] = [];
+    let cachedBottomBars: ScreenBox[] = [];
     let nextScan = 0;
     let w = 0;
     let h = 0;
@@ -52,13 +56,32 @@ export function WorldPrompt({ id, verb, detail, input }: WorldPromptProps) {
         const selfRect = el.getBoundingClientRect();
         w = Math.max(88, selfRect.width);
         h = Math.max(30, selfRect.height);
-        cachedAvoid = Array.from(container.querySelectorAll('[data-avoid]'))
-          .filter((node) => node !== el && getComputedStyle(node).visibility !== 'hidden')
-          .map((node) => measureBox(node, rootRect.left, rootRect.top))
-          .filter((b): b is ScreenBox => b !== null);
+        const nodes = Array.from(container.querySelectorAll('[data-avoid]')).filter(
+          (node) => node !== el && getComputedStyle(node).visibility !== 'hidden',
+        );
+        cachedAvoid = [];
+        cachedBottomBars = [];
+        for (const node of nodes) {
+          const measured = measureBox(node, rootRect.left, rootRect.top);
+          if (!measured) continue;
+          cachedAvoid.push(measured);
+          if (isBottomDeckElement(node)) cachedBottomBars.push(measured);
+        }
       }
 
-      const placed = placeLabel(anchor, w, h, proj, [proj.hero, ...proj.warnings, ...cachedAvoid]);
+      const placed = placeLabel(
+        anchor,
+        w,
+        h,
+        proj,
+        [proj.hero, ...proj.warnings, ...cachedAvoid],
+        6,
+        {
+          bottomBars: cachedBottomBars,
+          bottomClearance: BOTTOM_BAR_CLEARANCE_PX,
+          tailAllowance: WORLD_PROMPT_TAIL_PX,
+        },
+      );
       if (!placed) {
         el.style.visibility = 'hidden';
         return;
