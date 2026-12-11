@@ -18,7 +18,6 @@ import {createHeadwindBed} from './headwind-bed';
 import {gatherClaimVoice,isGatherPickup,type GatherClaimBatch} from './gather-claim';
 import {createPurpleCrystalHum,purpleCrystalClaim,PURPLE_CLAIM_SECONDS} from './purple-crystal-audio';
 import {createLateWarning,startWarningTone,type WarningStart} from './late-warning';
-import {createCombatHitLimiter,ensureMasterBusLimiter} from './hit-limiter';
 
 /* Original little score: a four-bar headland hum and a separate, metered lantern dance.
    Notes and microfoley are synthesized into memory exactly once. Howler's Web Audio
@@ -193,8 +192,6 @@ export function createFieldAudio(){let open=false,dead=false,muted=false,epoch=-
  const conchGate=new BellBreathGate();
 
  const breakReady=createBreakReadyGate(),solvedChimes=createSolvedChimes();
- const hitLimiter=createCombatHitLimiter(()=>window.performance?.now?.()??Date.now());let busLimiter:ReturnType<typeof ensureMasterBusLimiter>=null;
- const wireBusLimiter=()=>{if(Howler.usingWebAudio&&Howler.ctx&&Howler.masterGain)busLimiter=ensureMasterBusLimiter(Howler.ctx,Howler.masterGain);};
  const ctxReady=()=>Howler.usingWebAudio&&Howler.ctx?.state==='running'&&!!Howler.masterGain;
  const usableOutput=()=>!Howler.usingWebAudio||ctxReady();
  const windBed=createHeadwindBed(err=>{if(problems.length<4)problems.push(String(err));});
@@ -211,7 +208,7 @@ export function createFieldAudio(){let open=false,dead=false,muted=false,epoch=-
   if(!Howler.ctx)Howler.volume();
   const ctx=Howler.ctx;
   if(!ctx||ctx.state==='closed'||(requestedContext===ctx&&ctx.state==='running'))return;
-  requestedContext=ctx;wireBusLimiter();
+  requestedContext=ctx;
   try{void ctx.resume().catch(()=>{/* A browser that refuses can be retried by another real input. */});}catch{/* Audio is optional; the game is not. */}
  }
  const stopWake=onAudioActivation(()=>{invited=true;wakeContext();});
@@ -225,7 +222,7 @@ export function createFieldAudio(){let open=false,dead=false,muted=false,epoch=-
  });
 
  function make(w:{channels:Float32Array[];sampleRate:number},loop:boolean,volume:number){const opt:HowlOptions & {stereo:number}={src:[waveURL(w.channels,w.sampleRate)],format:['wav'],html5:false,preload:true,stereo:.00001,loop,volume,mute:muted,onloaderror:(_id,msg)=>{if(problems.length<4)problems.push(String(msg))},onplayerror:(_id,msg)=>{if(problems.length<4)problems.push(String(msg))}};return new Howl(opt)}
- function unlock(){if(dead||!invited||pageAway||document.hidden)return;if(!open){open=true;const basic:Voice[]=['purple-crystal-claim','offkey-conch','fox-lament','tea-empty','swing','hit','parry','block','interrupt','hurt','slam','dodge','claim','warn',...uiOneShots,'heavy-ready','bronze-stop','unfold',...CHIME_VOICES,...Object.keys(FOLEY_LENGTHS) as IslandFoley[]];for(const k of basic){const w=voice(k);solvedChimes.keep(k,w.channels[0],w.sampleRate);sounds[k]=make(w,false,.70);}
+ function unlock(){if(dead||!invited||pageAway||document.hidden)return;if(!open){open=true;const basic:Voice[]=['purple-crystal-claim','offkey-conch','fox-lament','tea-empty','swing','hit','parry','block','tide','reflect','interrupt','hurt','slam','dodge','claim','warn',...uiOneShots,'heavy-ready','bronze-stop','unfold',...CHIME_VOICES,...Object.keys(FOLEY_LENGTHS) as IslandFoley[]];for(const k of basic){const w=voice(k);solvedChimes.keep(k,w.channels[0],w.sampleRate);sounds[k]=make(w,false,.70);}
     // Hand-authored score() is encoded off the hot path. Loading these inline bytes does not fetch.
     const track=(n:'approach'|'arena')=>new Howl({src:[MUSIC[n]],format:['mp3'],preload:true,html5:false,loop:true,volume:0,mute:muted,onload:()=>{mode=''},onloaderror:(_id,msg)=>{if(problems.length<4)problems.push(String(msg))}});
     const jobs:(()=>void)[]=[()=>music.approach=track('approach'),()=>music.arena=track('arena'),...(Object.keys(lengths) as Voice[]).filter(k=>k!=='npc_syllable'&&!basic.includes(k)).map(k=>()=>{if(!sounds[k])sounds[k]=make(voice(k),false,.70)})];let loadedJobs=0;const run=()=>{if(dead)return;const j=jobs.shift();j?.();if(++loadedJobs<=2)mode='';if(jobs.length)pending=window.setTimeout(run,25)};pending=window.setTimeout(run,0);
@@ -234,7 +231,7 @@ export function createFieldAudio(){let open=false,dead=false,muted=false,epoch=-
    if(canWakeAudio())wakeContext();
  }
  function setMuted(m:boolean){muted=!!m;if(muted){shortInk();lateWarning.silence();windBed.silence();purpleHum.silence(true);solvedChimes.silence();}for(const q of [...Object.values(music),...Object.values(sounds)])q?.mute(muted)}
- function play(k:Voice,e:Feedback,heroX:number){const q=sounds[k];if(muted||document.hidden||volume<.001||!q||q.state()!=='loaded'||!usableOutput()||(isSiteChime(k)&&!ctxReady())||(k!=='ui_equip'&&heardTick.get(k)===e.tick))return;const gate=hitLimiter.admit(k,e.tick);if(!gate.allowed)return;if(k!=='ui_equip')heardTick.set(k,e.tick);if(['hit','parry','block','interrupt','hurt','shell','heavy'].includes(k)&&lastSfx>=0){sounds.swing?.fade(.60,0,11,lastSfx);lastSfx=-1}const id=q.play();const baseVol=isSiteChime(k)?(e.source==='world'?.51:.84):k==='blade-wood'||k==='blade-stone'?.57:k==='chest_rope'?.66:k==='chest_open'?.72:k==='purple-crystal-claim'?.64:k==='ui_equip'?.67:k==='warn'?.59:k==='swing'?.74:.77;q.volume(baseVol*gate.gainScale,id);q.rate(k==='tea-empty'||isSiteChime(k)||k==='chest_rope'||k==='chest_open'||k==='claim'||k==='purple-crystal-claim'||k==='warn'||k==='ui_equip'?1:.98+(e.id%5)*.011,id);q.stereo(clamp((e.x-heroX)*.114,-.38,.38),id);if(k==='swing')lastSfx=id;starts.push({id:e.id,tick:e.tick,kind:k,semantic:k==='ui_equip'?'equip_click':undefined});if(starts.length>75)starts.shift();}
+ function play(k:Voice,e:Feedback,heroX:number){const q=sounds[k];if(muted||document.hidden||volume<.001||!q||q.state()!=='loaded'||!usableOutput()||(isSiteChime(k)&&!ctxReady())||(k!=='ui_equip'&&heardTick.get(k)===e.tick))return;if(k!=='ui_equip')heardTick.set(k,e.tick);if(['hit','parry','block','interrupt','hurt','shell','heavy'].includes(k)&&lastSfx>=0){sounds.swing?.fade(.60,0,11,lastSfx);lastSfx=-1}const id=q.play();q.volume(isSiteChime(k)?(e.source==='world'?.51:.84):k==='blade-wood'||k==='blade-stone'?.57:k==='chest_rope'?.66:k==='chest_open'?.72:k==='purple-crystal-claim'?.64:k==='ui_equip'?.67:k==='warn'?.59:k==='swing'?.74:.77,id);q.rate(k==='tea-empty'||isSiteChime(k)||k==='chest_rope'||k==='chest_open'||k==='claim'||k==='purple-crystal-claim'||k==='warn'||k==='ui_equip'?1:.98+(e.id%5)*.011,id);q.stereo(clamp((e.x-heroX)*.114,-.38,.38),id);if(k==='swing')lastSfx=id;starts.push({id:e.id,tick:e.tick,kind:k,semantic:k==='ui_equip'?'equip_click':undefined});if(starts.length>75)starts.shift();}
  const outputReady=(liveVolume=volume)=>open&&!dead&&!muted&&!pageAway&&volume>=.001&&liveVolume>=.001&&!document.hidden;
  const uiReady=(liveVolume=volume)=>outputReady(liveVolume)&&ctxReady();
  // These taps are called by real visual/command commits, not by render or hover.
@@ -318,7 +315,6 @@ export function createFieldAudio(){let open=false,dead=false,muted=false,epoch=-
  }
  function sync(rt:Runtime,gatherBatch?:GatherClaimBatch){
   if(!open||dead)return;
-  wireBusLimiter();
   const s=rt.state,show=s.playing&&!s.paused;
   const requested=s.journey?.volume??1;
   if(Math.abs(volume-requested)>.001){volume=clamp(requested);Howler.volume(volume)}
@@ -338,7 +334,7 @@ export function createFieldAudio(){let open=false,dead=false,muted=false,epoch=-
   }}
   const localOut=show&&!pageAway&&!document.hidden&&!muted&&volume>=.001&&ctxReady()?Howler.masterGain:null;
   windBed.sync(s,localOut);purpleHum.sync(s,localOut);
-  if(epoch!==s.epoch){epoch=s.epoch;cursor=-1;cueId=-1;lastSfx=-1;heardTick.clear();hitLimiter.reset();solvedChimes.silence();for(const q of Object.values(sounds))q?.stop();}
+  if(epoch!==s.epoch){epoch=s.epoch;cursor=-1;cueId=-1;lastSfx=-1;heardTick.clear();solvedChimes.silence();for(const q of Object.values(sounds))q?.stop();}
   const landLive=!!(show&&!document.hidden&&s.journey?.island==='purple-bell'&&s.journey.region==='land');
   const horn=sounds['offkey-conch'],call=conchGate.take(s,keeperSpeech(s)?.id,landLive&&!pageAway&&!muted&&volume>=.001&&ctxReady()&&horn?.state()==='loaded');
   if(call&&horn){const ch=horn.play();horn.volume(.65,ch);horn.rate(1,ch);horn.stereo(clamp((call.actor.x-s.hero.x)*.114,-.38,.38),ch);starts.push({id:-(++menuSequence),tick:s.tick,kind:'offkey-conch'});if(starts.length>75)starts.shift();}
@@ -404,9 +400,10 @@ export function createFieldAudio(){let open=false,dead=false,muted=false,epoch=-
     continue; // The high voice is already in the chord. Never double the last strike.
    }
    if(kind==='break'&&e.target==='world'&&e.targetId&&s.events.some(v=>v.tick===e.tick&&v.kind==='cover-crash'&&v.sourceId===e.targetId))continue;
+   // Keep each perfect contact's audio on its canonical tide-parry event in either raw-event order.
    if((kind==='parry'&&s.events.some(q=>q.tick===e.tick&&q.kind==='tide-parry'))||(kind==='reflect'&&s.events.some(q=>q.tick===e.tick&&q.kind==='tide-parry')))continue;
-   const special:Partial<Record<Feedback['kind'],Voice>>=skillVoices;const k:Voice|undefined=jtone??(kind==='blade-cover'?coverNib(e):kind==='cover-crash'&&e.source==='world'&&e.targetId==='moss-roller'?(e.sourceId==='stump-south'?'stump-snap':e.sourceId==='slate-north'?'slate-knock':undefined):kind==='bell-ring'?(e.variant?'bell-hi':'bell-lo'):isBronzeStop(e)?'bronze-stop':strikesHangingCopper(e,s)?'clapper-load':special[kind]??(kind in lengths?kind as Voice:undefined));if(k)play(k,e,s.hero.x);}
+   const special:Partial<Record<Feedback['kind'],Voice>>=skillVoices;const k:Voice|undefined=jtone??(kind==='blade-cover'?coverNib(e):kind==='cover-crash'&&e.source==='world'&&e.targetId==='moss-roller'?(e.sourceId==='stump-south'?'stump-snap':e.sourceId==='slate-north'?'slate-knock':undefined):kind==='bell-ring'?(e.variant?'bell-hi':'bell-lo'):isBronzeStop(e)?'bronze-stop':strikesHangingCopper(e,s)?'clapper-load':special[kind]??(kind in lengths?kind as Voice:undefined));if(k)play(k,e,s.hero.x);if(kind==='tide-parry'&&e.source==='hero'&&e.target==='boss')play('reflect',e,s.hero.x);}
   if(s.boss?.phase==='windup'&&(s.cue||s.bell?.phase==='windup')&&s.boss.actionId!==cueId&&show){cueId=s.boss.actionId;play('warn',{id:cueId,tick:s.tick,epoch,kind:'swing',source:'boss',target:null,x:s.boss.x,y:s.boss.y,z:s.boss.z,nx:0,nz:1,variant:0},s.hero.x)}
  }
- function destroy(){dead=true;stopInk();solvedChimes.silence();stopWake();lateWarning.silence();hitLimiter.reset();busLimiter?.detach();busLimiter=null;window.removeEventListener('pagehide',leavePage);window.removeEventListener('pageshow',backToPage);windBed.destroy();purpleHum.destroy();clearTimeout(pending);for(const q of [...Object.values(music),...Object.values(sounds)])q?.unload()}
- return {unlock,sync,setMuted,destroy,playUiSfx:(kind:UiTactileVoice,options?:UiSfxOptions)=>playUiSfx(kind,options),playPackMenu,playUiDeny,playVoyagePaper,playQuestDone,playQuestPing,playNpcInk,inspect:()=>({unlocked:open,uiVoices:[...UI_TACTILE_VOICES],contextState:Howler.ctx?.state??null,muted,mode,tracks:Object.fromEntries(Object.entries(music).map(([k,v])=>[k,{state:v?.state(),playing:v?.playing()}])),starts:starts.slice(),purpleHum:purpleHum.inspect(),lateWarning:lateWarning.inspect(),hitLimiter:hitLimiter.inspect(),busLimiterAttached:!!busLimiter,errors:problems.slice()})};}
+ function destroy(){dead=true;stopInk();solvedChimes.silence();stopWake();lateWarning.silence();window.removeEventListener('pagehide',leavePage);window.removeEventListener('pageshow',backToPage);windBed.destroy();purpleHum.destroy();clearTimeout(pending);for(const q of [...Object.values(music),...Object.values(sounds)])q?.unload()}
+ return {unlock,sync,setMuted,destroy,playUiSfx:(kind:UiTactileVoice,options?:UiSfxOptions)=>playUiSfx(kind,options),playPackMenu,playUiDeny,playVoyagePaper,playQuestDone,playQuestPing,playNpcInk,inspect:()=>({unlocked:open,uiVoices:[...UI_TACTILE_VOICES],contextState:Howler.ctx?.state??null,muted,mode,tracks:Object.fromEntries(Object.entries(music).map(([k,v])=>[k,{state:v?.state(),playing:v?.playing()}])),starts:starts.slice(),purpleHum:purpleHum.inspect(),lateWarning:lateWarning.inspect(),errors:problems.slice()})};}

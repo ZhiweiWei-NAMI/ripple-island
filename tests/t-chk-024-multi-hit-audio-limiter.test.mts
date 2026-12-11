@@ -1,360 +1,108 @@
+import test from 'node:test';
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
-import {
-  HIT_LIMITER_CONFIG,
-  compressLinearPeak,
-  createCombatHitLimiter,
-  ensureMasterBusLimiter,
-} from '../src/fx/hit-limiter.ts';
+import {createHash} from 'node:crypto';
+import {readFileSync} from 'node:fs';
+import {registerHooks} from 'node:module';
+import {CampaignGame} from '../src/game/campaign.ts';
+import {readyPhysics} from '../src/game/physics.ts';
+import {button,input} from './route-tools.ts';
 
-test('T-CHK-024 (positive): single hit keeps full 1.0 gain; 3-6 multi-hits within <= 40ms attenuate & cap at 3 voices', () => {
-  let clock = 1000;
-  const limiter = createCombatHitLimiter(() => clock);
-
-  // 1. Single monster hit: full clarity & volume (scale = 1.0)
-  const solo = limiter.admit('hit', 100, clock);
-  assert.deepEqual(solo, { allowed: true, gainScale: 1.0, activeInWindow: 1 });
-
-  // After > 40ms & >= 3 ticks, next single hit is also full 1.0
-  clock += 60;
-  const soloLater = limiter.admit('hit', 104, clock);
-  assert.deepEqual(soloLater, { allowed: true, gainScale: 1.0, activeInWindow: 1 });
-
-  // 2. Burst of 6 hits within 32ms (ticks 200..202): 1st=1.0, 2nd=0.65, 3rd=0.45, 4th..6th throttled
-  clock = 2000;
-  const burstVoices = ['hit', 'heavy', 'shell', 'interrupt', 'hit', 'hurt'] as const;
-  const burstTicks = [200, 200, 201, 201, 202, 202];
-  const results = burstVoices.map((v, idx) => limiter.admit(v, burstTicks[idx], clock + idx * 6));
-
-  assert.equal(results[0].allowed, true);
-  assert.equal(results[0].gainScale, 1.0);
-  assert.equal(results[1].allowed, true);
-  assert.equal(results[1].gainScale, 0.65);
-  assert.equal(results[2].allowed, true);
-  assert.equal(results[2].gainScale, 0.45);
-  for (const dropped of results.slice(3)) {
-    assert.equal(dropped.allowed, false);
-    assert.equal(dropped.gainScale, 0);
+await readyPhysics();
+type Clip={tick:number; rate:number; gain:number; pan:number; data:Float32Array; hz:number; hash:string};
+const sha=(b:Uint8Array)=>createHash('sha256').update(b).digest('hex');
+function decodeVoice(src:string){
+ if(!src.startsWith('data:audio/wav;base64,'))return null; // embedded MP3 music is not this meter's subject
+ const w=Buffer.from(src.slice(src.indexOf(',')+1),'base64');
+ assert.equal(w.toString('ascii',0,4),'RIFF');assert.equal(w.readUInt16LE(22),1);
+ assert.equal(w.readUInt16LE(34),16);
+ const p=w.subarray(44),hz=w.readUInt32LE(24);
+ return {data:Float32Array.from({length:p.length/2},(_,i)=>p.readInt16LE(2*i)/32768),hz,hash:sha(p)};
+}
+const encode=(samples:Float32Array)=>{
+ const bytes=Buffer.alloc(2*samples.length);
+ samples.forEach((v,i)=>{const x=Math.max(-1,Math.min(1,v));bytes.writeInt16LE(Math.trunc((x<0?32768:32767)*x),i*2);});
+ return sha(bytes);
+};
+const param=()=>({value:0,setTargetAtTime(){},setValueAtTime(){},linearRampToValueAtTime(){},exponentialRampToValueAtTime(){},cancelScheduledValues(){}});
+const node=()=>({gain:param(),pan:param(),frequency:param(),connect(){},disconnect(){},start(){},stop(){}});
+function submix(clips:Clip[]){
+ // Meter these real, actually scheduled mono WAVs before music, global gain or speaker output.
+ const hz=22050,end=Math.ceil(Math.max(...clips.map(v=>v.tick/60+v.data.length/(v.hz*v.rate)))*hz)+2;
+ const channels=[new Float32Array(end),new Float32Array(end)];
+ for(const v of clips){
+  const start=Math.round(v.tick*hz/60),step=v.rate*v.hz/hz,theta=(v.pan+1)*Math.PI/4;
+  for(let i=0;i*step+1<v.data.length;i++){
+   const at=i*step,j=Math.floor(at),p=at-j,level=(v.data[j]*(1-p)+v.data[j+1]*p)*v.gain;
+   channels[0][start+i]+=Math.cos(theta)*level;channels[1][start+i]+=Math.sin(theta)*level;
   }
-  const stats = limiter.inspect();
-  assert.equal(stats.activeInWindow, HIT_LIMITER_CONFIG.maxConcurrent);
-  assert.equal(stats.throttled, 3);
-
-  // Non-combat voices (e.g. ui_open, claim) are never attenuated or throttled by combat hit limiter
-  const ui = limiter.admit('ui_open', 202, clock + 32);
-  assert.equal(ui.allowed, true);
-  assert.equal(ui.gainScale, 1.0);
-});
-
-test('T-CHK-024 (positive): WebAudio master bus DynamicsCompressorNode attaches once with soft-limiter params and detaches cleanly', () => {
-  const connections: Array<[string, string]> = [];
-  const createdParams: Record<string, number> = {};
-  let compressorCount = 0;
-
-  const destination = { id: 'destination' } as unknown as AudioDestinationNode;
-  const makeParam = (name: string) => ({
-    value: 0,
-    setValueAtTime(v: number) {
-      this.value = v;
-      createdParams[name] = v;
-    },
-  });
-
-  const ctx = {
-    state: 'running',
-    currentTime: 0,
-    destination,
-    createDynamicsCompressor() {
-      compressorCount++;
-      return {
-        id: 'compressor',
-        threshold: makeParam('threshold'),
-        knee: makeParam('knee'),
-        ratio: makeParam('ratio'),
-        attack: makeParam('attack'),
-        release: makeParam('release'),
-        connect(target: { id?: string }) {
-          connections.push(['compressor', target.id ?? 'unknown']);
-        },
-        disconnect() {
-          connections.push(['compressor:disconnect', 'all']);
-        },
-      } as unknown as DynamicsCompressorNode;
-    },
-  } as unknown as AudioContext;
-
-  const masterGain = {
-    id: 'masterGain',
-    connect(target: { id?: string }) {
-      connections.push(['masterGain', target.id ?? 'unknown']);
-    },
-    disconnect(target?: { id?: string }) {
-      connections.push(['masterGain:disconnect', target?.id ?? 'all']);
-    },
-  } as unknown as GainNode;
-
-  const h1 = ensureMasterBusLimiter(ctx, masterGain);
-  const h2 = ensureMasterBusLimiter(ctx, masterGain);
-  assert.ok(h1, 'bus limiter handle should be created');
-  assert.equal(h1, h2, 'repeated attach must be idempotent without leaking duplicate compressor nodes');
-  assert.equal(compressorCount, 1);
-
-  assert.equal(createdParams.threshold, HIT_LIMITER_CONFIG.compressor.threshold);
-  assert.equal(createdParams.knee, HIT_LIMITER_CONFIG.compressor.knee);
-  assert.equal(createdParams.ratio, HIT_LIMITER_CONFIG.compressor.ratio);
-  assert.equal(createdParams.attack, HIT_LIMITER_CONFIG.compressor.attack);
-  assert.equal(createdParams.release, HIT_LIMITER_CONFIG.compressor.release);
-  assert.deepEqual(connections, [
-    ['masterGain:disconnect', 'all'],
-    ['masterGain', 'compressor'],
-    ['compressor', 'destination'],
-  ]);
-
-  h1!.detach();
-  assert.deepEqual(connections.slice(3), [
-    ['masterGain:disconnect', 'compressor'],
-    ['compressor:disconnect', 'all'],
-    ['masterGain', 'destination'],
-  ]);
-});
-
-test('T-CHK-024 (end-to-end & negative guard): createFieldAudio limits 6-enemy burst peak < 1.0, preserves solo hit, and leaks zero nodes when muted or spamming', async () => {
-  const { registerHooks } = await import('node:module');
-
-  let fakeNow = 5000;
-  let compressorCreates = 0;
-  let compressorDisconnects = 0;
-  let unloadedHowls = 0;
-  const played: Array<{ vol: number; rate: number; pan: number }> = [];
-  const listeners = new Map<string, Set<(e: unknown) => void>>();
-
-  class FakeHowl {
-    private vol = 0.7;
-    private loop: boolean;
-    constructor(opts?: { loop?: boolean }) {
-      this.loop = !!opts?.loop;
-    }
-    state() {
-      return 'loaded';
-    }
-    playing() {
-      return false;
-    }
-    play() {
-      if (this.loop) return 0;
-      played.push({ vol: this.vol, rate: 1, pan: 0 });
-      return played.length;
-    }
-    volume(v?: number, id?: number) {
-      if (v !== undefined) {
-        this.vol = v;
-        if (id && played[id - 1]) played[id - 1].vol = v;
-      }
-      return this.vol;
-    }
-    rate(r: number, id: number) {
-      if (id && played[id - 1]) played[id - 1].rate = r;
-    }
-    stereo(p: number, id: number) {
-      if (id && played[id - 1]) played[id - 1].pan = p;
-    }
-    stop() {}
-    mute() {}
-    fade() {}
-    unload() {
-      unloadedHowls++;
-    }
+ }
+ return channels.map(a=>{let peak=0,over=0;for(const v of a){const x=Math.abs(v);if(x>peak)peak=x;if(x>=1)over++;}return {peak,over};});
+}
+const books=JSON.parse(readFileSync(new URL('./fixtures/ordinary-combo-replays.json',import.meta.url),'utf8'));
+async function replay(which:'two'|'wind'){
+ const g=new CampaignGame('low');assert.ok(g.load(books[which].book));g.start();const s=g.state;
+ const clips:Clip[]=[],graph:string[]=[],jobs:Array<()=>void>=[],tracks:number[]=[];
+ const listen=new Map<string,Set<(e:unknown)=>void>>();
+ const w={performance:{now:()=>s.tick*1000/60},
+  addEventListener(k:string,f:(e:unknown)=>void){if(!listen.has(k))listen.set(k,new Set());listen.get(k)!.add(f);},
+  removeEventListener(k:string,f:(e:unknown)=>void){listen.get(k)?.delete(f);},
+  setTimeout(f:()=>void){jobs.push(f);return jobs.length;},clearTimeout(){}};
+ const ctx={state:'running',currentTime:0,destination:{},resume:()=>Promise.resolve(),
+  createGain:node,createStereoPanner:node,createOscillator:node,
+  createDynamicsCompressor(){graph.push('create');return {...node(),threshold:param(),ratio:param(),knee:param(),attack:param(),release:param()};}};
+ const master={...node(),connect(){graph.push('master.connect');},disconnect(){graph.push('master.disconnect');}};
+ class Howl{
+  active=false;values=new Map<number,Clip>();sequence=0;
+  constructor(readonly options:{src:string[];loop?:boolean}){}
+  state(){return 'loaded';}playing(){return this.active;}stop(){this.active=false;}unload(){this.active=false;}mute(){}fade(){}
+  play(){const id=++this.sequence;this.active=true;if(this.options.loop)tracks.push(s.tick);
+   const decoded=decodeVoice(this.options.src[0]);if(decoded){const c={...decoded,tick:s.tick,rate:1,gain:0.7,pan:0};this.values.set(id,c);clips.push(c);}return id;}
+  volume(v?:number,id?:number){const c=id===undefined?undefined:this.values.get(id);if(c&&v!==undefined)c.gain=v;return c?.gain??.75;}
+  rate(v:number,id:number){const c=this.values.get(id);if(c)c.rate=v;}
+  stereo(v:number,id:number){const c=this.values.get(id);if(c)c.pan=v;}
+ }
+ const globals={__ripple024Howler:{Howl,Howler:{ctx,masterGain:master,volume(){return 1;},usingWebAudio:true}},
+  window:w,document:{hidden:false},navigator:{userActivation:{isActive:true}}};
+ const saved=Object.keys(globals).map(k=>[k,Object.getOwnPropertyDescriptor(globalThis,k)] as const);
+ for(const [key,value] of Object.entries(globals))Object.defineProperty(globalThis,key,{value,configurable:true,writable:true});
+ const url='data:text/javascript;base64,'+Buffer.from('export const Howler=new Proxy({},{get:(_,k)=>globalThis.__ripple024Howler.Howler[k]}),Howl=class{constructor(o){return new globalThis.__ripple024Howler.Howl(o);}};').toString('base64');
+ const hook=registerHooks({resolve(spec,context,next){if(spec==='howler')return {url,shortCircuit:true};
+  try{return next(spec,context);}catch(err){if(spec.startsWith('.')&&!/\.[\w]+$/.test(spec))return next(spec+'.ts',context);throw err;}}});
+ let audio:ReturnType<typeof import('../src/fx/audio.ts').createFieldAudio>|undefined;
+ try{
+  const mod=await import('../src/fx/audio.ts');audio=mod.createFieldAudio();
+  for(const f of listen.get('pointerup')??[])f({type:'pointerup',pointerType:'touch',button:0,isTrusted:true});
+  audio.unlock();assert.ok(audio.inspect().unlocked);
+  let cap=255;while(jobs.length&&cap-->0)jobs.shift()!();assert.ok(cap>0);
+  const sync=()=>{ctx.currentTime=s.tick/60;audio!.sync(g);audio!.sync(g);};
+  sync();button(g,'interact');sync();assert.equal(g.journey.region,'arena');
+  const fix=books[which],hits:Array<[number,string|undefined,number,number]>=[];let at=0,J=false,K=false;
+  for(let r=1;r<=fix.length;r++){
+   if(fix.inputChanges[at+1]?.[0]===r)at++;
+   const [,x,z,j,k]=fix.inputChanges[at],mag=Math.max(1,Math.hypot(x,z)),edges=new Set<'attack'|'dodge'>();
+   if(j&&!J)edges.add('attack');if(k&&!K)edges.add('dodge');J=!!j;K=!!k;
+   g.step(input({x:x/mag,z:z/mag,heldAttack:J,heldDodge:K,edges}));
+   for(const e of s.events)if(e.tick===s.tick&&e.health)hits.push([e.tick,e.health.owner,e.health.before,e.health.after]);sync();
   }
-
-  const destination = { id: 'dest' };
-  const fakeCtx = {
-    state: 'running',
-    currentTime: 0,
-    destination,
-    resume: () => Promise.resolve(),
-    createDynamicsCompressor() {
-      compressorCreates++;
-      const param = () => ({ value: 0, setValueAtTime(v: number) { this.value = v; } });
-      return {
-        threshold: param(),
-        knee: param(),
-        ratio: param(),
-        attack: param(),
-        release: param(),
-        connect() {},
-        disconnect() {
-          compressorDisconnects++;
-        },
-      };
-    },
-  };
-  const fakeMasterGain = { connect() {}, disconnect() {} };
-  const shim = {
-    Howl: FakeHowl,
-    Howler: {
-      ctx: fakeCtx,
-      masterGain: fakeMasterGain,
-      usingWebAudio: true,
-      volume() {
-        return 1;
-      },
-    },
-  };
-
-  const globals = {
-    __tChk024Mixer: shim,
-    window: {
-      performance: { now: () => fakeNow },
-      setTimeout: (fn: () => void) => {
-        fn();
-        return 1;
-      },
-      clearTimeout: () => {},
-      addEventListener(k: string, fn: (e: unknown) => void) {
-        if (!listeners.has(k)) listeners.set(k, new Set());
-        listeners.get(k)!.add(fn);
-      },
-      removeEventListener(k: string, fn: (e: unknown) => void) {
-        listeners.get(k)?.delete(fn);
-      },
-    },
-    document: { hidden: false },
-    navigator: { userActivation: { isActive: true } },
-  };
-  const prev = Object.keys(globals).map((k) => [k, Object.getOwnPropertyDescriptor(globalThis, k)] as const);
-  for (const [k, val] of Object.entries(globals)) {
-    Object.defineProperty(globalThis, k, { configurable: true, writable: true, value: val });
+  const hashOf=(k:Parameters<typeof mod.voice>[0])=>encode(mod.voice(k).channels[0]);
+  const starts=audio.inspect().starts;
+  if(which==='two'){
+   assert.deepEqual(hits.filter(e=>e[0]===336),[[336,'bubble-shell',28,15],[336,'scissor-crab',25,16]]);
+   assert.equal(starts.filter(e=>e.tick===336&&e.kind==='hit').length,1,'two receipts, exactly one played impact on their shared tick');
+   assert.equal(clips.filter(e=>e.tick===336&&e.hash===hashOf('hit')).length,1);
+  }else{
+   assert.deepEqual(hits.filter(e=>e[0]===184||e[0]===185),[[184,'sea-lantern',131,102],[184,'sea-lantern',102,80],[185,'sea-lantern',80,69]]);
+   for(const [kind,tick] of [['hit',184],['ember',184],['wick',184],['wind',185],['breeze',185]] as const){
+    assert.equal(starts.filter(e=>e.kind===kind&&e.tick===tick).length,1);
+    assert.equal(clips.filter(e=>e.tick===tick&&e.hash===hashOf(kind)).length,1,kind+' is a distinct voice, not duplicate impact');
+   }
   }
-
-  const modUrl = 'data:text/javascript,' + encodeURIComponent('export const {Howl,Howler}=globalThis.__tChk024Mixer;');
-  const hook = registerHooks({
-    resolve(spec, ctx, next) {
-      if (spec === 'howler') return { url: modUrl, shortCircuit: true };
-      try {
-        return next(spec, ctx);
-      } catch (e) {
-        if (spec.startsWith('.') && !/\.[\w]+$/.test(spec)) return next(spec + '.ts', ctx);
-        throw e;
-      }
-    },
-  });
-
-  try {
-    const { createFieldAudio, voice } = await import('../src/fx/audio.ts?tchk024=1');
-    hook.deregister();
-
-    const audio = createFieldAudio();
-    for (const fn of listeners.get('pointerdown') ?? []) {
-      fn({ type: 'pointerdown', isTrusted: true, pointerType: 'mouse', button: 0 });
-    }
-    audio.unlock();
-
-    let nextId = 1;
-    const makeRt = (tick: number, events: Array<{ kind: string; tick: number; x?: number }>) =>
-      ({
-        state: {
-          playing: true,
-          paused: false,
-          epoch: 1,
-          tick,
-          hero: { x: 0, y: 0, z: 0 },
-          journey: { region: 'land', island: 'morning-moss', flags: [], volume: 1 },
-          events: events.map((ev) => ({
-            id: nextId++,
-            epoch: 1,
-            tick: ev.tick,
-            kind: ev.kind,
-            source: 'hero',
-            target: 'foe',
-            x: ev.x ?? 1,
-            y: 0,
-            z: 0,
-            nx: 0,
-            nz: 1,
-            variant: 0,
-          })),
-        },
-      }) as Parameters<typeof audio.sync>[0];
-
-    // 1. Solo hit keeps full 0.77 volume
-    audio.sync(makeRt(10, [{ kind: 'hit', tick: 10 }]));
-    assert.equal(played.length, 1);
-    assert.ok(Math.abs(played[0].vol - 0.77) < 1e-6, `solo hit volume should stay 0.77, got ${played[0].vol}`);
-    assert.equal(audio.inspect().busLimiterAttached, true);
-    assert.equal(compressorCreates, 1);
-
-    // 2. 6-monster burst within 25ms (ticks 50..52): capped at 3 voices with progressive attenuation
-    played.length = 0;
-    fakeNow += 200;
-    audio.sync(
-      makeRt(52, [
-        { kind: 'hit', tick: 50 },
-        { kind: 'heavy-impact', tick: 50 },
-        { kind: 'hit', tick: 51 },
-        { kind: 'break', tick: 51 },
-        { kind: 'hit', tick: 52 },
-        { kind: 'interrupt', tick: 52 },
-      ]),
-    );
-    assert.equal(played.length, 3, '6-enemy burst within <= 40ms must cap at 3 concurrent voices');
-    assert.ok(Math.abs(played[0].vol - 0.77 * 1.0) < 1e-6);
-    assert.ok(Math.abs(played[1].vol - 0.77 * 0.65) < 1e-6);
-    assert.ok(Math.abs(played[2].vol - 0.77 * 0.45) < 1e-6);
-
-    // Verify actual synthesized PCM peak of the 3 admitted hits + compressor stays strictly < 1.0 (no clipping),
-    // while 6 unattenuated raw hits would clip > 1.0.
-    const hitPcm = voice('hit').channels[0];
-    const heavyPcm = voice('heavy').channels[0];
-    const peakOf = (buf: Float32Array) => {
-      let m = 0;
-      for (let i = 0; i < buf.length; i++) m = Math.max(m, Math.abs(buf[i]));
-      return m;
-    };
-    const rawSixSumPeak = 6 * 0.77 * peakOf(hitPcm);
-    assert.ok(rawSixSumPeak > 1.0, `sanity: 6 unattenuated hits clip (${rawSixSumPeak.toFixed(2)})`);
-
-    const limitedLinearPeak =
-      played[0].vol * peakOf(hitPcm) +
-      played[1].vol * peakOf(heavyPcm) +
-      played[2].vol * peakOf(hitPcm);
-    const busOutputPeak = compressLinearPeak(limitedLinearPeak);
-    assert.ok(
-      busOutputPeak < 0.98,
-      `compressed multi-hit bus peak must stay strictly below 1.0 clipping threshold, got ${busOutputPeak.toFixed(3)}`,
-    );
-
-    // 3. Negative guard: muted state spawns ZERO audio nodes and does not mutate limiter counts
-    played.length = 0;
-    const beforeMuted = audio.inspect().hitLimiter;
-    audio.setMuted(true);
-    for (let i = 0; i < 20; i++) {
-      fakeNow += 5;
-      audio.sync(makeRt(100 + i, [{ kind: 'hit', tick: 100 + i }]));
-    }
-    assert.equal(played.length, 0, 'muted bursts must not spawn any audio playback nodes');
-    assert.equal(audio.inspect().hitLimiter.admitted, beforeMuted.admitted);
-
-    // 4. Negative guard: sustained high-frequency combo keeps sliding window bounded <= maxConcurrent
-    audio.setMuted(false);
-    for (let i = 0; i < 60; i++) {
-      fakeNow += 16;
-      audio.sync(makeRt(200 + i, [{ kind: 'hit', tick: 200 + i }]));
-      assert.ok(
-        audio.inspect().hitLimiter.activeInWindow <= HIT_LIMITER_CONFIG.maxConcurrent,
-        'active window must stay bounded by maxConcurrent',
-      );
-    }
-
-    // 5. Destroy cleanly disconnects compressor and unloads Howl instances
-    audio.destroy();
-    assert.equal(compressorDisconnects, 1, 'destroy() must disconnect master bus compressor');
-    assert.ok(unloadedHowls > 0, 'destroy() must unload Howl instances');
-    assert.equal(audio.inspect().busLimiterAttached, false);
-  } finally {
-    hook.deregister();
-    for (const [k, desc] of prev) {
-      if (desc) Object.defineProperty(globalThis, k, desc);
-      else Reflect.deleteProperty(globalThis, k);
-    }
-  }
-});
+  assert.ok(tracks.length>0,'the pre-existing music actually started');
+  const peaks=submix(clips);for(const p of peaks){assert.ok(p.peak>0.12&&p.peak<0.95);assert.equal(p.over,0);}
+  audio.destroy();audio=undefined;
+  assert.deepEqual(graph,[],'do not reroute the shared music/ambient/solved-bell master to limit one bracket of impacts');
+  return peaks;
+ }finally{try{audio?.destroy();}finally{hook.deregister();g.dispose();for(const [k,v] of saved){if(v)Object.defineProperty(globalThis,k,v);else Reflect.deleteProperty(globalThis,k);}}}
+}
+test('one blade landing on two actual Moon foes has one unclipped digital impact',async()=>{const peaks=await replay('two');console.log('Moon impact WAV submix',peaks);});
+test('overlapping Wind and Ember damage keeps each distinct voice within digital headroom',async()=>{const peaks=await replay('wind');console.log('Wind combo WAV submix',peaks);});
