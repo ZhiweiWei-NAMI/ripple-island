@@ -10,6 +10,10 @@ type Track={x:number;z:number;vx:number;vz:number;frame:number};
 /** The track is only behind a living bolt, on ground it already traversed.
  * Clip the full width before a solid or the retreat/land boundary. */
 export function lanternGustGroundRun(q:SeaShot,ux:number,uz:number,length:number,opened?:readonly string[]) {
+ return groundRun(q,ux,uz,length,opened);
+}
+
+function groundRun(q:SeaShot,ux:number,uz:number,length:number,opened:readonly string[]|undefined,scratch?:{x:number;z:number}) {
  const limit=FIELD.arenaSafeX+margin;
  if(q.x<limit || !floorLegal('arena',q,margin))return 0;
  let reach=ux>0?Math.min(length,(q.x-limit)/ux):length;
@@ -21,7 +25,8 @@ export function lanternGustGroundRun(q:SeaShot,ux:number,uz:number,length:number
   const chord=Math.sqrt(det);
   if(along+chord>=0)reach=Math.max(0,Math.min(reach,along-chord-.013));
  }
- const end={x:q.x-ux*reach,z:q.z-uz*reach};
+ const end=scratch??{x:0,z:0};
+ end.x=q.x-ux*reach;end.z=q.z-uz*reach;
  if(floorLegal('arena',end,margin))return reach;
  let lo=0,hi=reach;
  for(let i=0;i<6;i++){
@@ -36,6 +41,9 @@ export function lanternGustGroundRun(q:SeaShot,ux:number,uz:number,length:number
  * the rocks may hide a segment; the exposed flown track still separates the fan. */
 export function createLanternGustTrails(){
  const track=new Map<number,Track>();
+ // The hot path reuses one private clipping endpoint; no renderer or
+ // projectile can retain it. Keep the existing per-shot history without a new cap.
+ const end={x:0,z:0};
  const points=makeInkPoints(6),{set:p}=points;
  let epoch=-1,tick=-1,frame=0;
  function draw(ink:SkillInk,s:GameState){
@@ -58,7 +66,7 @@ export function createLanternGustTrails(){
    }
    start.frame=frame;
    const travelled=(q.x-start.x)*ux+(q.z-start.z)*uz;
-   const length=lanternGustGroundRun(q,ux,uz,Math.min(trailReach,travelled),s.openedCovers);
+   const length=groundRun(q,ux,uz,Math.min(trailReach,travelled),s.openedCovers,end);
    if(length<.038)continue;
    const x=q.x-ux*length,z=q.z-uz*length;
    const tail=Math.min(half,length*.52),tip=tail*.40;
