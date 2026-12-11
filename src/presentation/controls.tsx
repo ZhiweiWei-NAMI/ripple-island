@@ -12,7 +12,7 @@ import {
   type FaceName,
 } from "./bindings";
 import { PointerSlots, type Modality, type InputPort } from "./pointers";
-import { thumbOrigin, thumbTravel, type Origin } from "./thumb";
+import { resolveDynamicStickAnchor, thumbTravel, type Origin } from "./thumb";
 import { TouchCrest } from "./TouchCrest";
 import { EquipmentIcon } from "./equipment";
 import type { GameState } from "../game/contract";
@@ -395,7 +395,7 @@ export function Stick({
 }) {
   const thumb = useRef<HTMLSpanElement>(null),
     ring = useRef<HTMLDivElement>(null),
-    active = useRef<{ origin: Origin; diameter: number } | null>(null);
+    active = useRef<{ pointerId: number; origin: Origin; diameter: number } | null>(null);
   const rest = () => {
     active.current = null;
     if (thumb.current) thumb.current.style.transform = "";
@@ -406,7 +406,7 @@ export function Stick({
   };
   const move = (e: PointerEvent<HTMLDivElement>) => {
     const p = active.current;
-    if (!p || !slots.wasStick(e.pointerId)) return;
+    if (!p || p.pointerId !== e.pointerId || !slots.wasStick(e.pointerId)) return;
     const v = thumbTravel({ x: e.clientX, y: e.clientY }, p.origin, p.diameter);
     slots.moveStick(e.pointerId, v.x, v.z);
     if (thumb.current)
@@ -423,11 +423,16 @@ export function Stick({
       slots.clear();
       rest();
     };
+    const onVisibility = () => {
+      if (document.hidden) clean();
+    };
     window.addEventListener("resize", clean);
     window.addEventListener("blur", clean);
+    document.addEventListener("visibilitychange", onVisibility);
     return () => {
       window.removeEventListener("resize", clean);
       window.removeEventListener("blur", clean);
+      document.removeEventListener("visibilitychange", onVisibility);
       clean();
     };
   }, [slots]);
@@ -441,24 +446,34 @@ export function Stick({
       }
       onPointerDown={(e) => {
         const dial = ring.current;
-        if (e.button !== 0 || !dial || !slots.startStick(e.pointerId)) return;
+        if (e.button !== 0 || !dial || active.current) return;
+        const safeRect = e.currentTarget.closest(".q-left-thumb")?.getBoundingClientRect();
+        const safe = safeRect
+          ? { left: safeRect.left, top: safeRect.top, right: safeRect.right, bottom: safeRect.bottom }
+          : { left: 0, top: 0, right: window.innerWidth, bottom: window.innerHeight };
+        // Snap off any in-flight return transition before reading the true rest rect.
+        dial.setAttribute("data-dragging", "1");
+        dial.style.transform = "";
+        const r = dial.getBoundingClientRect();
+        const center = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+        const anchor = resolveDynamicStickAnchor(
+          { x: e.clientX, y: e.clientY },
+          center,
+          r.width,
+          safe,
+          e.target,
+        );
+        if (!anchor || !slots.startStick(e.pointerId)) {
+          dial.removeAttribute("data-dragging");
+          return;
+        }
         e.preventDefault();
         unlock();
-        const r = dial.getBoundingClientRect(),
-          center = { x: r.left + r.width / 2, y: r.top + r.height / 2 },
-          origin = thumbOrigin({ x: e.clientX, y: e.clientY }, center, r.width);
-        active.current = { origin, diameter: r.width };
-        dial.setAttribute("data-dragging", "1");
+        active.current = { pointerId: e.pointerId, origin: anchor.origin, diameter: r.width };
         // Visual clamp only. A touch at a screen edge still starts at zero and
         // keeps its original finger origin, rather than accidentally steering.
-        const margin = r.width / 2 + 2,
-          inset = (n: number, lo: number, hi: number) =>
-            Math.min(hi, Math.max(lo, n));
-        const safe=e.currentTarget.closest(".q-left-thumb")?.getBoundingClientRect();
-        const x = inset(origin.x, (safe?.left??0)+margin, (safe?.right??window.innerWidth)-margin),
-          y = inset(origin.y, (safe?.top??0)+margin, (safe?.bottom??window.innerHeight)-margin);
         dial.style.transform =
-          "translate(" + (x - center.x) + "px," + (y - center.y) + "px)";
+          "translate(" + anchor.offset.x + "px," + anchor.offset.y + "px)";
         e.currentTarget.setPointerCapture(e.pointerId);
         move(e);
       }}
