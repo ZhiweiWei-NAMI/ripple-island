@@ -3,18 +3,16 @@ import {useFrame,useThree} from '@react-three/fiber';
 import {Vector3} from 'three';
 import {WORLD,type Runtime,type Pawn,type GameState} from '../game/contract.ts';
 import {readFlair,type Flair,type Label} from './combat-receipts-model.ts';
+import {pickReceiptPawn,placeCombatReceiptBox,type ReceiptBox} from './combat-receipts-layout.ts';
 import './combat-receipts.css';
 
 export {readFlair,type Flair,type Label};
 
-type Note=Label&{el:HTMLSpanElement,id:number,born:number,x:number,y:number,z:number,w:number,h:number};
-type Box={l:number,r:number,t:number,b:number};
+type Note=Label&{el:HTMLSpanElement,id:number,tick:number,bladeActionId?:number,born:number,x:number,y:number,z:number,w:number,h:number};
+type Box=ReceiptBox;
 const noteMs=650,staleTicks=39;
 const word=(kind:Flair)=>kind==='block'||kind==='parry'||kind==='break';
-const overlap=(a:Box,b:Box)=>a.l<b.r+3&&a.r>b.l-3&&a.t<b.b+3&&a.b>b.t-3;
-const pick=(s:GameState,who:string):Pawn|undefined=>who==='hero'?s.hero:who==='primary'?s.boss??undefined:s.boss?.id===who?s.boss:s.adds?.find(v=>v.id===who);
 const level=(s:GameState,p:Pawn|undefined,who:string)=>who==='hero'?1.71:!p?1.49:p.look==='great-bell'||p.look==='beacon-ward'?2.26:p.look==='moss-roller'?1.24:s.journey?.encounter==='field'?1.44:1.99;
-const slots=[[0,0],[0,-1.13],[.61,-.14],[-.61,-.14],[1.12,0],[-1.12,0],[.75,-1.19],[-.75,-1.19],[0,-2.28],[0,.51],[-1.45,-.66],[1.45,-.66]] as const;
 const guards='[data-avoid],.pf-vitals,.pf-foe,.pf-side-fact,.pf-tools > button';
 // Parallel rays are correct for the game's orthographic camera. Only solid,
 // intact arena cover may hide an already-landed tag.
@@ -58,7 +56,7 @@ export function CombatReceipts({runtime}:{runtime:Runtime}){
     const e=s.events[j],age=s.tick-e.tick;
     if(e.epoch!==s.epoch||e.id<=prev||age<0||age>=staleTicks)continue;
     const q=readFlair(e,s);if(!q)continue;
-    const p=pick(s,q.who),el=document.createElement('span');el.className='ri-combat-note ri-combat-'+q.kind;
+    const p=pickReceiptPawn(s,q.who,e.x,e.z),el=document.createElement('span');el.className='ri-combat-note ri-combat-'+q.kind;
     el.dataset.rippleFloatingNumber=q.kind;el.dataset.event=String(e.id);el.dataset.owner=q.who;
     el.textContent=q.text;
     if(q.kind==='opening'){
@@ -68,7 +66,7 @@ export function CombatReceipts({runtime}:{runtime:Runtime}){
      const caption=document.createElement('span');caption.className='ri-combat-crab-armor-tag';caption.setAttribute('aria-hidden','true');caption.textContent='硬壳';el.prepend(caption);
     }
     el.setAttribute('aria-label',q.desc);el.style.visibility='hidden';host.appendChild(el);
-    b.notes.push({...q,el,id:e.id,born:now,x:p?.x??e.x,y:p?.y??e.y,z:p?.z??e.z,w:0,h:0});spawned=true;
+    b.notes.push({...q,el,id:e.id,tick:e.tick,bladeActionId:e.bladeActionId,born:now,x:p?.x??e.x,y:p?.y??e.y,z:p?.z??e.z,w:0,h:0});spawned=true;
    }
    b.id=last.id;
   }
@@ -88,18 +86,15 @@ export function CombatReceipts({runtime}:{runtime:Runtime}){
   const busy=b.avoid.slice(),v=proj.current,dir=ray.current;camera.getWorldDirection(dir).negate();
   const ordered=b.notes.slice().sort((a,z)=>Number(word(a.kind))-Number(word(z.kind))||z.id-a.id);
   for(const n of ordered){
-   const p=pick(s,n.who);if(p){n.x=p.x;n.y=p.y;n.z=p.z;}const y=n.y+level(s,p,n.who);
+   const p=pickReceiptPawn(s,n.who,n.x,n.z);if(p){n.x=p.x;n.y=p.y;n.z=p.z;}const y=n.y+level(s,p,n.who);
    if(s.mode==='arena'&&hiddenByCover(n.x,y,n.z,dir,s.openedCovers)){n.el.style.visibility='hidden';continue;}
    v.set(n.x,y,n.z).project(camera);
    if(Math.abs(v.x)>1.03||Math.abs(v.y)>1.03||Math.abs(v.z)>1){n.el.style.visibility='hidden';continue;}
    const age=(now-n.born)/noteMs,up=1-(1-age)**2,tail=Math.max(0,(age-.53)/.47),fade=1-tail*tail*(3-2*tail),
     pop=b.calm?1:1+.12*Math.max(0,1-age/.16),rise=b.calm?7:5+23*up,
     x=(v.x+1)*w/2,sy=(1-v.y)*h/2,cw=n.w*pop+8,ch=n.h*pop+8;
-   let move:Box|undefined;
-   for(const [dx,dy] of slots){
-    const cx=x+dx*cw,bot=sy-rise+dy*ch,bb={l:cx-cw/2,r:cx+cw/2,t:bot-ch,b:bot+3};
-    if(bb.l>4&&bb.r<w-4&&bb.t>4&&bb.b<h-4&&!busy.some(t=>overlap(bb,t))){move=bb;break;}
-   }
+   const multiHit=n.kind==='enemy'&&ordered.some(o=>o!==n&&o.kind==='enemy'&&(n.bladeActionId!==undefined?o.bladeActionId===n.bladeActionId:o.tick===n.tick));
+   const move=placeCombatReceiptBox(x,sy-rise,cw,ch,w,h,busy,multiHit);
    if(!move){n.el.style.visibility='hidden';continue;}
    busy.push(move);n.el.style.visibility='visible';
    n.el.style.transform=`translate3d(${(move.l+move.r)*.5}px,${move.b-3}px,0) translate(-50%,-100%) scale(${pop})`;
