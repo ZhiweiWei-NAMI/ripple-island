@@ -1,6 +1,6 @@
 # 涟漪群岛：296 项协作验收清单
 
-**139 / 296 已验收 · 2026-12-11（北京时间）**  
+**140 / 296 已验收 · 2026-12-11（北京时间）**  
 [原计划 v3（未改一字）](RIPPLE_MASTERPLAN_V3.md) · [当前开发分支](https://github.com/ZhiweiWei-NAMI/ripple-island/tree/work/masterplan-m1)
 
 - 外部协作者从本页**底部向上**挑选未打勾、无认领的独立项。先查开放/草稿 PR 是否已有人认领；开独立分支 `work/tick-<小写编号>`，将 PR 目标设为 `work/masterplan-m1`，标题写清编号。PR 暂未达到评审标准可建草稿，评审前转 Ready。不要直接改 main、此清单或原文。
@@ -255,7 +255,7 @@
 - [ ] [`T-CHK-060`](RIPPLE_MASTERPLAN_V3.md#L476) 月贝岛青蛙气泡不与海面反光混成一团导致字迹难辨
 - [ ] [`T-CHK-061`](RIPPLE_MASTERPLAN_V3.md#L477) 涨落潮谜阵水位变化曲线平滑，无瞬间跳变水位现象
 - [ ] [`T-CHK-062`](RIPPLE_MASTERPLAN_V3.md#L478) 涨落潮谜阵水尺刻度在退潮剩余最后 3 秒闪烁提示
-- [ ] [`T-CHK-063`](RIPPLE_MASTERPLAN_V3.md#L479) 潮闸扳下排干通道后，等待下一 `220` 帧周期通道仍保持干爽通行
+- [x] [`T-CHK-063`](RIPPLE_MASTERPLAN_V3.md#L479) 潮闸扳下排干通道后，等待下一 `220` 帧周期通道仍保持干爽通行
 - [ ] [`T-CHK-064`](RIPPLE_MASTERPLAN_V3.md#L480) 月贝母采集点全部可近身触发，无因潮水碰撞体导致的不可采死点
 - [ ] [`T-CHK-065`](RIPPLE_MASTERPLAN_V3.md#L481) 巨贝拱廊折纸梯上下过程镜头不穿入拱顶贝壳内部造成黑屏
 - [ ] [`T-CHK-066`](RIPPLE_MASTERPLAN_V3.md#L482) 拍浪蟹泡泡弹被潮盾弹反后转为玩家侧金蓝色并准确回击拍浪蟹
