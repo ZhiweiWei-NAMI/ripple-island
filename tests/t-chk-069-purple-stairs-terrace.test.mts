@@ -9,6 +9,7 @@ import {readyPhysics,type Surface} from "../src/game/physics.ts";
 import type {V2} from "../src/game/contract.ts";
 import {ARCHIPELAGO,dist,groundHeight,routeDistance,signedLand} from "../src/islands/world.ts";
 import {button,goSite,input,route} from "./route-tools.ts";
+import {thumbTravel} from "../src/presentation/thumb.ts";
 
 const hook=registerHooks({resolve(spec,ctx,next){
  try{return next(spec,ctx);}catch(e){
@@ -122,6 +123,56 @@ test("both visible West Terrace parapets have matched faces, genuine rail contac
   for(const p of [...east.points].reverse())follow(g,p,false);
   assert.equal(g.journey.room,"地牢入口");
  }finally{mesh.material.dispose();mesh.geometry.dispose();g.dispose();}
+});
+
+
+// Fixed-tick stick moves from the independent 844×390/568×320 held-centre
+// trials, compressed as real move coordinates relative to the captured pole.
+// Replay from the earned berth, not from authored hip coordinates. Both
+// press/release pairs began at the actual dial centre; no state writes.
+const heldCenter = [
+ {diameter:93.984375, fullHold:167, end:248, label:844,
+  moves:[[65,21.083694458007812,14.890625],[143,18.559112548828125,13.094512939453125],[144,17.72711181640625,12.508087158203125],[145,16.94292449951172,11.9544677734375],[146,16.20349884033203,11.43328857421875],[147,15.506645202636719,10.94195556640625],[148,14.849700927734375,10.479095458984375],[149,14.2303466796875,10.043121337890625],[150,0,0],[167,-4.57818603515625,25.402618408203125]]},
+ {diameter:77.109375, fullHold:166, end:245, label:568,
+  moves:[[65,17.376197814941406,12.27215576171875],[142,15.371833801269531,10.83892822265625],[143,14.703216552734375,10.367645263671875],[144,14.0731201171875,9.923309326171875],[145,13.479225158691406,9.5045166015625],[146,12.919578552246094,9.10968017578125],[147,12.392196655273438,8.7374267578125],[148,11.894844055175781,8.386962890625],[149,0,0],[166,-3.7701568603515625,20.936187744140625]]},
+] as const;
+
+test("earned partial-stick centre walks do not lose real fixed steps on adjacent Purple tread tops",()=>{
+ for(const tape of heldCenter){
+  const g=new CampaignGame("low");
+  try{
+   assert.ok(g.load(fixture));g.start();assert.equal(g.state.context?.id,"dock-in:"+id);
+   const {hero:h}=g.state, epoch0=g.state.epoch, edges=new Map(tape.moves.map(([tick,x,y])=>[tick,[x,y]]));
+   let peak=0, vector={x:0,z:0}, islandEpoch=0, start:V2|null=null;
+   while(g.state.tick<tape.end){
+    const t=g.state.tick, moved=edges.get(t);
+    if(moved)vector=thumbTravel({x:moved[0],y:moved[1]},{x:0,y:0},tape.diameter);
+    if(t===tape.fullHold){start=pos(h);islandEpoch=g.state.epoch;assert.ok(islandEpoch>epoch0);}
+    const before=pos(h);
+    g.step(input({...vector,run:Math.hypot(vector.x,vector.z)>.86,...(t===5?{edges:new Set(["interact"])}:{})}));
+    if(t>=tape.fullHold+6){
+     assert.equal(g.journey.island,id);assert.equal(g.journey.travel,"foot");
+     assert.equal(g.state.epoch,islandEpoch);assert.equal(h.hp,80);assert.equal(h.stamina,h.maxStamina);assert.ok(h.grounded);
+     assert.equal(h.phase,"walk");
+     assert.ok(dist(h,before)>.020, `held ${tape.label} tread walk shortened at fixed tick ${g.state.tick}: ${dist(h,before)}`);
+    }
+    if(start)peak=Math.max(peak,h.y);
+   }
+   assert.ok(start&&dist(start,h)>3&&peak>.235);
+   for(let i=0;i<10;i++)g.step(input());
+   // Genuinely walk back at the same .80 stick force; downhill bevels and
+   // normal bottom exit remain physical, with ordinary HP and energy untouched.
+   const [foot]=stair.points;
+   let count=0;
+   for(;dist(foot,h)>.12&&count<170;count++){
+    const x=foot.x-h.x,z=foot.z-h.z,m=Math.hypot(x,z),old=pos(h);
+    g.step(input({x:.80*x/m,z:.80*z/m}));
+    assert.ok(h.grounded);assert.equal(h.hp,80);assert.equal(h.stamina,h.maxStamina);
+    if(count>5&&m>.45)assert.ok(dist(old,h)>.020,"no swallowed slow descending stride");
+   }
+   assert.ok(count<170&&dist(foot,h)<.12);
+  }finally{g.dispose();}
+ }
 });
 
 test("the real +36 cm side returns down the bevel without losing a sprint stride",()=>{

@@ -309,11 +309,23 @@ export class Surface {
         }
       }
     }
-    const path=this.terrain?.purplePath, asked=path?Math.hypot(dx,dz):0;
+    const path=this.terrain?.purplePath, asked=path?Math.hypot(dx,dz):0,
+      slowStoneWalk=asked>=.040&&asked<.045;
     if(hero&&path&&this.terrainGround!==undefined&&requestedLegal&&grounded&&
-       contacts===1&&dy<=0&&dy>-.035&&asked>=.045&&asked<=.10&&Math.hypot(m.x,m.z)<.20*asked){
+       (contacts===1||slowStoneWalk&&contacts===2)&&dy<=0&&dy>-.035&&
+       asked>=.040&&asked<=.10&&Math.hypot(m.x,m.z)<.20*asked){
       const hit=k.computedCollision(0);
-      if(hit?.collider?.handle===this.terrainGround&&hit.normal1.y>.999&&Math.abs(b.y-l-EPS-hit.witness1.y)<.015){
+      let support=true;
+      if(slowStoneWalk){
+        // A partly tilted stick can request ~41 mm. If adjoining tread triangles
+        // report twice, both must witness the same authored, level stone top.
+        const level=this.terrain?.purpleStepHeight, top=level?.(b)??0;
+        const onTop=(q:ReturnType<typeof k.computedCollision>)=>!!q&&
+          q.collider?.handle===this.terrainGround&&q.normal1.y>.999&&
+          Math.abs(q.witness1.y-top)<.001&&Math.abs((level?.(q.witness1)??0)-top)<.001;
+        support=top>0&&onTop(hit)&&(contacts===1||onTop(k.computedCollision(1)));
+      }
+      if(support&&hit?.collider?.handle===this.terrainGround&&hit.normal1.y>.999&&Math.abs(b.y-l-EPS-hit.witness1.y)<.015){
         let inside=true;
         for(let i=0;i<=8;i++)if(!path({x:b.x+dx*i/8,z:b.z+dz*i/8},r+.007)){inside=false;break;}
         if(inside){
@@ -322,8 +334,8 @@ export class Surface {
           k.computeColliderMovement(co,{x:dx,y:0,z:dz},undefined,undefined,c=>!this.pawnHandles.has(c.handle));
           const q=k.computedMovement();
           if(Math.hypot(q.x-dx,q.z-dz)<.0005){
-            if(Math.abs(q.y)<.003)m={x:q.x,y:m.y,z:q.z};
-            else if(q.y<0&&q.y>=dy&&k.computedGrounded()&&k.numComputedCollisions()===0){
+            if(Math.abs(q.y)<.003&&(!slowStoneWalk||k.computedGrounded()&&k.numComputedCollisions()===0))m={x:q.x,y:m.y,z:q.z};
+            else if(!slowStoneWalk&&q.y<0&&q.y>=dy&&k.computedGrounded()&&k.numComputedCollisions()===0){
               // Only an authored stone bevel may use the tiny grounded descent
               // resolved by the same cast. Never manufacture support or rise.
               const level=this.terrain?.purpleStepHeight, from=level?.(b)??0,
