@@ -95,6 +95,11 @@ export function NpcBubble({s,interact,input,onInk}:{s:GameState;interact:()=>voi
   if(close.current?.contains(actual))return 'exit';
   return turn.current?.contains(actual)?'turn':'paper';
  };
+ // Observe accepted ink-button presses without changing the real region owner.
+ const pressButton=(region:Region)=>region==='exit'?close.current:region==='turn'?turn.current:null;
+ const clearPressInk=(button:HTMLButtonElement|null,pointerId?:number)=>{
+  if(button&&(pointerId===undefined||button.dataset.paperHeld===String(pointerId)))delete button.dataset.paperHeld;
+ };
  const paperDown=(e:PointerEvent<HTMLDivElement>)=>{
   if(e.button!==0)return;
   const region=regionAt(e),el=ref.current,l=keeperSpeech(s);
@@ -102,9 +107,14 @@ export function NpcBubble({s,interact,input,onInk}:{s:GameState;interact:()=>voi
   for(const p of presses.current.values())if(p.region===region)return; // a second thumb cannot claim the same surface
   presses.current.set(e.pointerId,{region,line:l.id,page:l.page,x:e.clientX,y:e.clientY,at:e.timeStamp,typing:el.dataset.inkComplete==='false'});
   e.currentTarget.setPointerCapture(e.pointerId);
+  const button=pressButton(region);
+  if(button&&!button.disabled)button.dataset.paperHeld=String(e.pointerId);
   if(region==='paper')e.preventDefault(); // a neighboring adjusted button must not steal focus
  };
- const paperCancel=(e:PointerEvent<HTMLDivElement>)=>{presses.current.delete(e.pointerId);};
+ const paperCancel=(e:PointerEvent<HTMLDivElement>)=>{
+  clearPressInk(close.current,e.pointerId);clearPressInk(turn.current,e.pointerId);
+  presses.current.delete(e.pointerId);
+ };
  const paperMove=(e:PointerEvent<HTMLDivElement>)=>{
   const p=presses.current.get(e.pointerId);
   if(p&&Math.hypot(e.clientX-p.x,e.clientY-p.y)>14)paperCancel(e);
@@ -146,9 +156,9 @@ export function NpcBubble({s,interact,input,onInk}:{s:GameState;interact:()=>voi
    const bs=print.map(read);return [{l:Math.min(...bs.map(b=>b.l)),r:Math.max(...bs.map(b=>b.r)),
     t:Math.min(...bs.map(b=>b.t)),b:Math.max(...bs.map(b=>b.b))},read(tail)];
   };
-  const hide=()=>{stopCue();el.hidden=true;el.dataset.indicator='hidden';el.removeAttribute('data-bell-work-fallback');el.removeAttribute('data-bell-award-measure');presses.current.clear();id=-1;pg=-1;glyphs=-1;fadingAt=-1;layout='';speaker=pose=null;bellDock=bellSpace=null;};
+  const hide=()=>{stopCue();el.hidden=true;el.dataset.indicator='hidden';el.removeAttribute('data-bell-work-fallback');el.removeAttribute('data-bell-award-measure');presses.current.clear();clearPressInk(exit);clearPressInk(advance);id=-1;pg=-1;glyphs=-1;fadingAt=-1;layout='';speaker=pose=null;bellDock=bellSpace=null;};
   const fade=()=>{if(el.hidden)return;if(s.paused||s.hero.hp<=0||!s.playing||s.journey?.region!=='land'){hide();return;}
-   if(fadingAt<0){fadingAt=s.tick;el.dataset.phase='leaving';exit.disabled=advance.disabled=true;}
+   if(fadingAt<0){fadingAt=s.tick;el.dataset.phase='leaving';clearPressInk(exit);clearPressInk(advance);exit.disabled=advance.disabled=true;}
    if(s.tick-fadingAt>=KEEPER_RECOVERY_TICKS)hide();
   };
   const place=(p:Place,w:number)=>{
@@ -326,7 +336,7 @@ export function NpcBubble({s,interact,input,onInk}:{s:GameState;interact:()=>voi
     <span className="ri-npc-line" aria-hidden="true"><span className="ri-npc-ink"/><span className="ri-npc-veiled"/></span>
     <span className="ri-npc-announcement" role="status" aria-live="polite" aria-atomic="true"/>
     <footer className="ri-npc-page"><span className="ri-npc-step" aria-hidden="true"/>
-     <button ref={close} type="button" className="ri-npc-exit" title="收起对话" aria-label="收起岛民对话" onClick={e=>{if(e.detail===0)closeKeeperSpeech(s);}}>×</button>
+     <button ref={close} type="button" className="ri-npc-exit" title="收起对话" aria-label="收起岛民对话" onClick={e=>{if(e.detail===0)closeKeeperSpeech(s);}}><span className="pf-npc-exit-ink" aria-hidden="true">×</span></button>
      <button ref={turn} type="button" className="ri-npc-turn" aria-label="显示本页全文" onClick={e=>{if(e.detail===0)pageOnce();}}>
      <span className="ri-npc-turn-label">读完</span>
      <svg className="ri-npc-page-pip" aria-hidden="true" focusable="false" viewBox="0 0 20 18" width="16" height="15">
