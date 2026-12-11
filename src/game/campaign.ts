@@ -2682,7 +2682,14 @@ export class CampaignGame extends MossGame {
         copy.boat.z = p.z;
       }
     }
-    if (this.transfer) {
+    if (this.transfer?.kind === "land") {
+      // This is still a sea/boat journey. The last step commits the visit;
+      // until then keep the original skiff as the safe cold checkpoint.
+      p = this.transfer.from;
+      copy.room = "连续海域";
+      copy.boat.x = p.x;
+      copy.boat.z = p.z;
+    } else if (this.transfer) {
       const t = this.transfer,
         base = ARCHIPELAGO[t.island].dock;
       copy.island = t.island;

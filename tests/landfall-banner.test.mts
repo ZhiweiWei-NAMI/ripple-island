@@ -87,7 +87,7 @@ test("all 5 outer islands and the central lighthouse resolve unique seal marks, 
   assert.equal(shapes.size, 6);
 });
 
-test("boat docking on every new island (all 5 outer islands + central lighthouse) triggers the banner once and does not repeat on land", () => {
+test("boat docking on genuinely new islands prints once; returning to the starting island never does", () => {
   const journey = freshJourney();
   const state = makeState({ journey, epoch: 1 });
   const tracker = createLandfallBannerTracker(state);
@@ -99,6 +99,7 @@ test("boat docking on every new island (all 5 outer islands + central lighthouse
     "wind-lantern",
     "lighthouse-center",
     "morning-moss",
+    "moon-shell", // visited earlier; departure is a different island
   ];
 
   for (const target of route) {
@@ -129,6 +130,10 @@ test("boat docking on every new island (all 5 outer islands + central lighthouse
     state.events = [landfallEvent(state.epoch, from, target, "boat", firstVisit)];
 
     const arrived = tracker.observe(state);
+    if (!firstVisit) {
+      assert.deepEqual(arrived, { changed: false, ticket: null });
+      continue;
+    }
     assert.equal(arrived.changed, true);
     const ticket = arrived.ticket;
     assert.ok(ticket);
@@ -189,6 +194,39 @@ test("glide landing on a new island triggers via landfall or non-boat glide-end,
   assert.equal(landed.ticket?.via, "glide");
   assert.equal(landed.ticket?.title, ARCHIPELAGO["lighthouse-center"].title);
   assert.equal(landed.ticket?.weather, ARCHIPELAGO["lighthouse-center"].weather);
+  assert.equal(landed.ticket?.firstVisit, true);
+  tracker.clear(landed.ticket!);
+
+  // A different-port arrival via a real glide-end is still a revisit.
+  journey.region = "sea";
+  journey.travel = "glide";
+  state.epoch += 1;
+  state.events = [];
+  tracker.observe(state);
+  journey.island = "wind-lantern";
+  journey.region = "land";
+  journey.travel = "foot";
+  state.epoch += 1;
+  state.events = [glideEndEvent(state.epoch)];
+  assert.deepEqual(tracker.observe(state), { changed: false, ticket: null });
+});
+
+test("first boat ticket needs agreement between the crossing, committed visits, and the actual event", () => {
+  for (const row of [
+    { knownBefore: true, recordNow: false, first: true },
+    { knownBefore: false, recordNow: false, first: true },
+    { knownBefore: false, recordNow: true, first: false },
+  ]) {
+    const j = freshJourney(), s = makeState({ journey: j });
+    if (row.knownBefore) j.visited.push("moon-shell");
+    j.region = "sea"; j.travel = "boat";
+    const tracker = createLandfallBannerTracker(s);
+    j.region = "land"; j.travel = "foot"; j.island = "moon-shell";
+    if (row.recordNow) j.visited.push("moon-shell");
+    s.epoch += 1;
+    s.events = [landfallEvent(s.epoch, "morning-moss", j.island, "boat", row.first)];
+    assert.deepEqual(tracker.observe(s), { changed: false, ticket: null });
+  }
 });
 
 test("negative guards: same-island movement, room changes, returning to departure island, pause/pack toggle, opening cover, and tab hide never falsely trigger", () => {

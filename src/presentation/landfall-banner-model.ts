@@ -117,7 +117,9 @@ export function detectIslandArrival(
     j.region !== "land" ||
     j.travel !== "foot" ||
     s.epoch !== before.epoch + 1 ||
-    j.island === before.from
+    j.island === before.from ||
+    before.visited.has(j.island) ||
+    !j.visited.includes(j.island)
   ) {
     return null;
   }
@@ -128,7 +130,7 @@ export function detectIslandArrival(
       e.kind === "landfall" &&
       e.source === "world" &&
       e.target === "hero" &&
-      a &&
+      a?.firstVisit &&
       a.from === before.from &&
       a.to === j.island &&
       a.via === before.via
@@ -159,7 +161,7 @@ export function detectIslandArrival(
         epoch: s.epoch,
         from: before.from,
         via: "glide",
-        firstVisit: !before.visited.has(j.island),
+        firstVisit: true,
         title: place.title,
         weather: place.weather,
       };
