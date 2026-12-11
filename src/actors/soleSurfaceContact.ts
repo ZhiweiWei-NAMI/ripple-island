@@ -55,8 +55,8 @@ function overlap(a:Facet,b:Facet,best:number){
  }return best;
 }
 export class SoleSurfaceContact{
- private map;private shoes;private moving;private ready:HullPose|null=null;private v=new Vector3();
- constructor(r:PaperRig,private scale:number){this.map=support??=solids();this.shoes={L:shape(r,'L'),R:shape(r,'R')};
+ private map;private shoes;private moving;private patch:Facet[];private ready:HullPose|null=null;private v=new Vector3();
+ constructor(r:PaperRig,private scale:number,extra?:Float32Array){this.patch=extra?paperFaces(extra):[];this.map=support??=solids();this.shoes={L:shape(r,'L'),R:shape(r,'R')};
   this.moving=this.map.hull.map(()=>tri([0,0,0],[0,0,0],[0,0,0]));
  }
  bearing(s:'L'|'R',pivot:Vector3,local:Vector3,rot:Quaternion,boat:HullPose|null,land:boolean,minimum:number){
@@ -70,6 +70,6 @@ export class SoleSurfaceContact{
    t[0]=pivot.x+v.x;t[1]=v.y;t[2]=pivot.z+v.z;x0=Math.min(x0,t[0]);x1=Math.max(x1,t[0]);z0=Math.min(z0,t[2]);z1=Math.max(z1,t[2]);
   }for(const f of h.faces)f.sync();
   const check=(fs:Facet[])=>{for(const f of fs){if(f.x0>x1||f.x1<x0||f.z0>z1||f.z1<z0)continue;for(const shoe of h.faces)minimum=overlap(shoe,f,minimum);}};
-  if(land)check(this.map.land);if(boat)check(this.moving);return minimum;
+  if(land)check(this.map.land);if(boat)check(this.moving);check(this.patch);return minimum;
  }
 }
