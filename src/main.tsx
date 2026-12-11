@@ -14,7 +14,7 @@ import "./base.css";
 import { PaperPresentation } from "./presentation/PaperPresentation";
 import "./presentation/rounded-typography.css";
 import { CampaignGame } from "./game/campaign";
-import { cancelKeeperReading } from "./game/npc-dialogue";
+import { cancelKeeperReading, isKeeperCombatLocked } from "./game/npc-dialogue";
 
 type Tool = Machine & {
   start: () => void;
@@ -60,6 +60,7 @@ async function boot(): Promise<Tool> {
     () => a.unlock(),
     () => tool.pause(),
     () => !document.hidden && cancelKeeperReading(g.state),
+    () => isKeeperCombatLocked(g.state),
   );
   const diaryView = openedDiaryView(saved.kind, restored);
   const saves = createDiarySaveQueue({
