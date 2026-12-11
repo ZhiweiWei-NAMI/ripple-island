@@ -3,6 +3,15 @@ import {activeWindRest} from "./wind-rest.ts";
 import {WIND_REST} from "../islands/world-data/wind-rest.ts";
 import {activeMapleRest,mapleSpringStepTarget} from "./maple-spring-rest.ts";
 import {MAPLE_SPRING_REST} from "../islands/world-data/maple-spring-rest.ts";
+import {
+  LOOKOUT_REST,
+  MIST_REST,
+  benchBlocks,
+  benchStepTarget,
+  hasNearbyAggroFoe,
+  resolveStandupYaw,
+  type RoadBenchSpec,
+} from "../islands/world-data/mist-rest.ts";
 import {vaneAge,seatVane} from './wind-vane.ts';
 import {fishingBeat,fishingMark,gatherTick} from '../islands/moon-shell/fishingStone.ts';
 import { observeGroundSprint, SPRINT_CONTACT_SPEED } from "./sprint-observation.ts";
@@ -106,7 +115,7 @@ export function validDiary(v: unknown): v is Diary {
     Number.isFinite(d.hero.z) &&
     (d.version === 2
       ? Math.abs(d.hero.x) < 10000 && Math.abs(d.hero.z) < 10000
-      : floorLegal("approach", d.hero, 0.3)) &&
+      : floorLegal("approach", d.hero, 0.3) || benchBlocks(LOOKOUT_REST, d.hero, 0.34)) &&
     Number.isFinite(d.hero.hp) &&
     d.hero.hp >= 1 &&
     d.hero.hp <= 100 &&
@@ -201,6 +210,7 @@ export class MossGame implements Runtime {
   private heroEnt: Entity;
   protected bossEnt: Entity | null = null;
   protected restSeat: V2 | null = null;
+  protected restStandupLock: { bench: RoadBenchSpec; yaw: number; ticks: number } | null = null;
   tea = 2;
   private dryKettleEpoch = -1;
   private dryKettleTick = -Infinity;
@@ -276,6 +286,38 @@ export class MossGame implements Runtime {
       parryTicks: RULE.parry,
       iframeTicks: [RULE.iframeFirst, RULE.iframeLast],
     };
+  }
+  protected activeRoadBench(): RoadBenchSpec | null {
+    const s = this.state, j = s.journey;
+    if (s.mode !== "approach") return null;
+    if (!j) return LOOKOUT_REST;
+    if (j.region === "land" && j.travel === "foot" && j.island === "morning-moss") return MIST_REST;
+    return null;
+  }
+  protected standUpFromBench(moveDir: V2 | null) {
+    const s = this.state, h = s.hero;
+    const bench = this.activeRoadBench();
+    if (!bench) {
+      phase(h, "idle", 1);
+      return;
+    }
+    const yaw = resolveStandupYaw(bench, moveDir);
+    const snapped = this.body.placeHero(bench.frontPad);
+    h.x = snapped.x;
+    h.y = snapped.y;
+    h.z = snapped.z;
+    h.vx = 0;
+    h.vz = 0;
+    h.speed = 0;
+    h.grounded = true;
+    h.yaw = yaw;
+    h.attackYaw = yaw;
+    this.hxz = { x: 0, z: 0 };
+    this.edgeAT = 0;
+    this.edgeDO = 0;
+    this.restSeat = null;
+    this.restStandupLock = { bench, yaw, ticks: 10 };
+    phase(h, "idle", 1);
   }
   protected say(m: string, seconds = 2.9) {
     this.message = m;
@@ -353,6 +395,8 @@ export class MossGame implements Runtime {
     const s = this.state;
     delete s.windRest;
     delete s.mapleRest;
+    this.restStandupLock = null;
+    this.restSeat = null;
     this.body.dispose();
     s.epoch++;
     // A timed notice belongs to the world that issued it, not the next diary or layer.
@@ -433,7 +477,13 @@ export class MossGame implements Runtime {
     const s = this.state,
       h = s.hero;
     const p =
-      s.mode === "arena" ? this.ret : floorLegal("approach", h) ? h : this.safe;
+      s.mode === "arena"
+        ? this.ret
+        : h.phase === "rest"
+          ? LOOKOUT_REST.frontPad
+          : floorLegal("approach", h)
+            ? h
+            : this.safe;
     return {
       version: 1,
       island: "training-cove",
@@ -462,7 +512,11 @@ export class MossGame implements Runtime {
     this.quality = d.quality;
     this.muted = d.muted;
     this.lookout = d.lookout;
-    this.safe = { x: d.hero.x, z: d.hero.z };
+    let p: V2 = { x: d.hero.x, z: d.hero.z };
+    if (benchBlocks(LOOKOUT_REST, p, 0.32) || !floorLegal("approach", p, 0.32)) {
+      p = { ...LOOKOUT_REST.frontPad };
+    }
+    this.safe = p;
     this.ret = { ...this.safe };
     this.clearLayer("approach", this.safe);
     s.hero.hp = d.hero.hp;
@@ -496,9 +550,11 @@ export class MossGame implements Runtime {
         eq(
           "rest",
           this.lookout ? "再歇一会" : "坐下歇脚",
-          "望潮台 · 补生命与两口茶",
+          hasNearbyAggroFoe(s, WORLD.approach.lookout)
+            ? "附近有追击的敌人 · 先脱战再歇脚"
+            : "望潮台 · 补生命与两口茶",
           WORLD.approach.lookout,
-          1.38,
+          LOOKOUT_REST.reach,
         );
     } else {
       eq("return", "离开试场", "西岸双灯 · 返回原处", WORLD.arena.exit, 1.03);
@@ -517,8 +573,13 @@ export class MossGame implements Runtime {
     }
   }
   interact() {
-    this.syncCtx();
     const s = this.state;
+    if (s.hero.phase === "rest") {
+      this.standUpFromBench(null);
+      this.syncCtx();
+      return;
+    }
+    this.syncCtx();
     switch (s.context?.id) {
       case "trial":
         this.enter();
@@ -527,9 +588,15 @@ export class MossGame implements Runtime {
         this.exit();
         break;
       case "rest":
+        if (hasNearbyAggroFoe(s, WORLD.approach.lookout)) {
+          this.say("附近还有追击的敌人，先脱战再歇脚。");
+          break;
+        }
         this.lookout = true;
+        this.restStandupLock = null;
+        this.restSeat = { ...LOOKOUT_REST.frontPad };
         phase(s.hero, "rest", 80);
-        s.hero.attackYaw = 0;
+        s.hero.attackYaw = LOOKOUT_REST.benchYaw;
         this.hxz = { x: 0, z: 0 };
         s.hero.hp = s.hero.maxHp;
         s.hero.stamina = 100;
@@ -630,6 +697,10 @@ export class MossGame implements Runtime {
     const wish = Math.hypot(fr.x, fr.z) > 0.15 ? Math.atan2(fr.x, fr.z) : a.yaw;
     if (once(fr.edges, "attack")) this.edgeAT = recoveryInputLife(a,"attack");
     if (once(fr.edges, "dodge")) this.edgeDO = recoveryInputLife(a,"dodge");
+    if (a.phase === "rest" && once(fr.edges, "dodge") && this.activeRoadBench() && !activeWindRest(s) && !activeMapleRest(s) && !s.fishingApproach) {
+      this.standUpFromBench(Math.hypot(fr.x, fr.z) > 0.09 ? { x: fr.x, z: fr.z } : null);
+      return;
+    }
     if (
       once(fr.edges, "guard") &&
       (!tide || fr.heldGuard) &&
@@ -766,9 +837,6 @@ export class MossGame implements Runtime {
           s.cue?.kind==="slam"&&frames>=2 ? {action:b.actionId,frames}:undefined;
         // One bounded physical pulse per authored leap, not a sum of hit displacements.
         if(this.cutPush.get(b)?.flight?.action!==b.actionId) {
-          // A real clapper hit can recoil the hull even during a toll. A rim
-          // rejection above never arms this pulse. Keep the original phrase ID
-          // so a new strike cannot inherit a previous hit's return.
           const m=b===s.boss?s.bell:null;
           const mode=m?"bell-hull":undefined;
           this.cutPush.set(b,{x:away.x*strength,z:away.z*strength,start:s.tick,flight,mode,bellId:m?.strikeId});
@@ -807,14 +875,10 @@ export class MossGame implements Runtime {
     const q=this.cutPush.get(b),s=this.state;
     if(!q) return move(dx,dz);
     const age=s.tick-q.start,planted=b.phase==="windup"||b.phase==="active";
-    // Decide at the first movement after contact (moss contacts are post-step).
-    // A once-free hit must not turn into another kick when a later attack starts.
     q.mode??=planted&&b.y<=.10&&!q.flight&&!(s.bell&&b===s.boss)?"planted":"free";
     if(q.mode==="free") return move(dx,dz);
     const bell=q.mode==="bell-hull";
     if(bell&&s.bell&&s.bell.strikeId!==q.bellId) {
-      // Even if something physically prevented a full return, the next tell
-      // was planted on the actual body. Never drag it toward an old origin.
       this.cutPush.delete(b);return move(dx,dz);
     }
     if(!q.offset&&age>=5) return move(dx,dz);
@@ -822,32 +886,19 @@ export class MossGame implements Runtime {
     const touchdown=primary&&s.cue?.kind==="slam"&&b.phase==="active"&&
       b.phaseT>=RULE.slamImpact-1&&b.phaseT<=RULE.slamImpact;
     const weight=[.4,.78,1,.66,.30][age]??0;
-    // Wind-up, ring, recovery and stun share the same world-space phrase.
-    // Its hull can finish one bounded KCC pulse across their boundaries.
-    // A late contact may settle during the original neutral inter-phrase wait.
     const w=b.y>.10?0:(bell||planted&&!touchdown)?weight:0;
     const other=primary?s.adds?.[0]:s.boss;
     const covers=this.activeArenaCovers(),gap=isMossPractice(s)&&b.look==="moss-hopper"?.77:primary?bodyGap:1.025,
       neighbour=other&&other.hp>0?other:undefined;
-    // Leave 0.3mm of solver tolerance inside the bell's 10cm envelope.
     const bounded=w*(bell?.997:1);
     let goal=w?safeGroundFlinch(b,home,{x:q.x*bounded,z:q.z*bounded},primary,covers,s.hero,gap,neighbour):home;
     if(bell) {
-      // A previous return may really have been blocked. The immutable phrase
-      // origin bounds even the next cut; validate the trip *from the real hull*
-      // again, including a partial return. Never fall back to a snap to home.
       goal=safeGroundFlinch(b,b,{x:goal.x-b.x,z:goal.z-b.z},primary,covers,s.hero,gap,neighbour);
-      // Even a blocked return or a second cut from the other side must not
-      // snap the bell across its whole ten-centimetre footprint in one step.
       const x=goal.x-b.x,z=goal.z-b.z,n=Math.hypot(x,z);
       if(n>.05)goal={x:b.x+.05*x/n,z:b.z+.05*z/n};
     }
-    // Request exactly one real KCC move. A blocked/slid step cannot accrue a
-    // phantom offset that would pull the actor through a wall on the return.
     const p=move(goal.x-b.x,goal.z-b.z),x=goal.x-home.x,z=goal.z-home.z,l2=x*x+z*z;
     if(bell) {
-      // Only retire the return when Rapier really arrived. A one-step stall must
-      // neither accumulate another 10cm on the next cut nor pass through a body.
       const rx=p.x-home.x,rz=p.z-home.z;
       q.offset=Math.hypot(rx,rz)>.0002?{x:rx,z:rz}:undefined;
     }else{
@@ -995,8 +1046,6 @@ export class MossGame implements Runtime {
           d <= c.distance + WORLD.metrics.heroRadius &&
           Math.abs(delta(c.yaw, yaw)) <= c.halfAngle + margin &&
           Math.abs(delta(a, yaw)) < 0.28 + margin &&
-          // Keep the existing moving blade, but never hit outside the finite
-          // forecast locked at wind-up. Do not expand radius and angles separately.
           heroTouchesSweepFootprint(c,h)
         )
           this.wound(b, c);
@@ -1019,7 +1068,7 @@ export class MossGame implements Runtime {
         if (this.wait <= 0 && (d < 2.35 || (d < 3.9 && this.aiTurn % 2 === 0)))
           this.setCue(this.aiTurn % 2 === 0 ? "slam" : "sweep", b, h);
         else if (d > 1.63) {
-          let v = dir(yaw); // examine actual footprint ahead; sidestep rocky cylinders rather than walking through them
+          let v = dir(yaw);
           for (const o of this.activeArenaCovers()) {
             const ax = o.x - b.x,
               az = o.z - b.z,
@@ -1113,7 +1162,17 @@ export class MossGame implements Runtime {
       if (s.epoch !== epoch) return;
     }
     if (once(fr.edges, "tea")) this.drink();
+    const rawMoveDir = Math.hypot(fr.x, fr.z) > 0.09 ? { x: fr.x, z: fr.z } : null;
     if (
+      h.phase === "rest" &&
+      h.phaseT >= h.phaseDuration &&
+      this.activeRoadBench() &&
+      !activeWindRest(s) &&
+      !activeMapleRest(s) &&
+      !s.fishingApproach
+    ) {
+      this.standUpFromBench(rawMoveDir);
+    } else if (
       !["idle", "walk", "guard"].includes(h.phase) &&
       h.phaseT >= h.phaseDuration
     )
@@ -1125,8 +1184,6 @@ export class MossGame implements Runtime {
     h.stamina=this.staminaAfterRegen(h,this.regen);
     this.heroAction(h, fr);rememberStoryCover(s);
     if(!isMossPractice(s)&&!postPoseOrdinary(s)){
-      // Preserve the existing outgoing-action order (drive, armour, phase and interruption):
-      // display borrows this exact pre-movement pose on an active cut, hit OR miss.
       if(preMoveSkin(s)&&h.phase==='attack'&&h.actionId===this.cutAction&&h.phaseT>=RULE.activeStart&&h.phaseT<=RULE.activeEnd){recordStoryDecision(s);advanceFixedFieldCast(s);}
       this.sword(h);
     }
@@ -1143,7 +1200,6 @@ export class MossGame implements Runtime {
         const rise = h.phaseDuration - MAPLE_SPRING_REST.standTicks;
         const cancelApproach = h.phaseT < rise && this.edgeDO > 0 && maple.seatedTick === undefined;
         if (cancelApproach) {
-          // Consume early K as cancel, not as a buffered later roll or a paid sit.
           this.edgeAT=this.edgeDO=0;
           phase(h,"idle",1);
         } else {
@@ -1169,26 +1225,48 @@ export class MossGame implements Runtime {
         const wind=activeWindRest(s);
         if(wind)this.hxz.x=this.hxz.z=0;
         const stone=s.journey?.island==="moon-shell"?s.fishingApproach:undefined;
-        const mark = stone?fishingMark(stone,h.phaseT/fishingBeat):undefined,
-          bench = mark ?? this.restSeat ?? WORLD.approach.lookout,
-          d = len(bench, h),
-          u = unit(bench.x - h.x, bench.z - h.z),
-          v = Math.min(3.6, d / DT);
-        dx = u.x * v;
-        dz = u.z * v;
-        const facing = mark?.yaw ?? 0;
-        h.yaw = approachYaw(h.yaw, facing, 0.18);
-        h.attackYaw = facing;
-        const rise=h.phaseDuration-(wind?WIND_REST.standTicks:16);
-        if (mag > 0.09 && (wind?wind.seatedTick!==undefined:h.phaseT >= (stone?Math.max(30,gatherTick(stone)+14):30)) && h.phaseT < rise) {
-          h.phaseT = rise;
-          h.progress = rise/h.phaseDuration;
-        }
-        // Stand up onto both still-planted shoes before accepting a walk from
-        // the shoreline seat. Carrying two fixed ankles on a moving root drags them.
-        if (!stone && !wind && mag > 0.09 && h.phaseT >= 72) {
-          dx = (i.x * mag * walk * (h.phaseT - 72)) / 8;
-          dz = (i.z * mag * walk * (h.phaseT - 72)) / 8;
+        const roadBench = !wind && !stone ? this.activeRoadBench() : null;
+        if (roadBench) {
+          this.hxz.x = this.hxz.z = 0;
+          const rise = h.phaseDuration - 16;
+          if (mag > 0.09 && h.phaseT >= 30 && h.phaseT < rise) {
+            h.phaseT = rise;
+            h.progress = rise / h.phaseDuration;
+          }
+          const wp = benchStepTarget(roadBench, h);
+          const d = len(wp, h),
+            u = unit(wp.x - h.x, wp.z - h.z),
+            v = d < 1e-5 ? 0 : Math.min(h.phaseT >= rise ? 4.6 : 4.1, d / DT);
+          dx = u.x * v;
+          dz = u.z * v;
+          const targetYaw =
+            h.phaseT >= rise && mag > 0.09
+              ? resolveStandupYaw(roadBench, { x: fr.x, z: fr.z })
+              : d > 0.08
+                ? Math.atan2(u.x, u.z)
+                : roadBench.benchYaw;
+          h.yaw = approachYaw(h.yaw, targetYaw, h.phaseT >= rise ? 0.35 : 0.24);
+          h.attackYaw = h.phaseT >= rise ? targetYaw : roadBench.benchYaw;
+        } else {
+          const mark = stone?fishingMark(stone,h.phaseT/fishingBeat):undefined,
+            bench = mark ?? this.restSeat ?? WORLD.approach.lookout,
+            d = len(bench, h),
+            u = unit(bench.x - h.x, bench.z - h.z),
+            v = Math.min(3.6, d / DT);
+          dx = u.x * v;
+          dz = u.z * v;
+          const facing = mark?.yaw ?? 0;
+          h.yaw = approachYaw(h.yaw, facing, 0.18);
+          h.attackYaw = facing;
+          const rise=h.phaseDuration-(wind?WIND_REST.standTicks:16);
+          if (mag > 0.09 && (wind?wind.seatedTick!==undefined:h.phaseT >= (stone?Math.max(30,gatherTick(stone)+14):30)) && h.phaseT < rise) {
+            h.phaseT = rise;
+            h.progress = rise/h.phaseDuration;
+          }
+          if (!stone && !wind && mag > 0.09 && h.phaseT >= 72) {
+            dx = (i.x * mag * walk * (h.phaseT - 72)) / 8;
+            dz = (i.z * mag * walk * (h.phaseT - 72)) / 8;
+          }
         }
       }
     } else if (h.phase === "dodge") {
@@ -1196,8 +1274,34 @@ export class MossGame implements Runtime {
       dx = this.dashV.x * v;
       dz = this.dashV.z * v;
     } else {
-      const moving = mag > 0.07 && h.phase !== "hurt";
-      const follow = isMossPractice(s) && h.phase==="attack" && h.phaseDuration===RULE.heroAttack && mag>.07 && (i.x*Math.sin(h.attackYaw)+i.z*Math.cos(h.attackYaw))>.78;
+      let effX = i.x,
+        effZ = i.z,
+        effMag = mag;
+      if (this.restStandupLock) {
+        const lock = this.restStandupLock;
+        lock.ticks--;
+        if (lock.ticks <= 0) this.restStandupLock = null;
+        if (effMag > 0.07) {
+          const along = effX * lock.bench.roadNormal.x + effZ * lock.bench.roadNormal.z;
+          if (along <= -0.05) {
+            // Suppress immediate rear-wall turn-back right after rising from a bench.
+            effMag = 0;
+            effX = 0;
+            effZ = 0;
+            h.yaw = lock.yaw;
+            h.attackYaw = lock.yaw;
+          } else {
+            const clampedYaw = resolveStandupYaw(lock.bench, { x: effX, z: effZ });
+            effX = Math.sin(clampedYaw);
+            effZ = Math.cos(clampedYaw);
+          }
+        } else {
+          h.yaw = lock.yaw;
+          h.attackYaw = lock.yaw;
+        }
+      }
+      const moving = effMag > 0.07 && h.phase !== "hurt";
+      const follow = isMossPractice(s) && h.phase==="attack" && h.phaseDuration===RULE.heroAttack && effMag>.07 && (effX*Math.sin(h.attackYaw)+effZ*Math.cos(h.attackYaw))>.78;
       const speed =
         h.phase === "charge"
           ? walk * 0.18
@@ -1211,8 +1315,8 @@ export class MossGame implements Runtime {
         (this.body.terrain
           ? this.body.terrain.surface(h) === "sugar"
           : isSugar(h));
-      let wx = moving ? i.x * mag * speed : 0,
-        wz = moving ? i.z * mag * speed : 0;
+      let wx = moving ? effX * effMag * speed : 0,
+        wz = moving ? effZ * effMag * speed : 0;
       if (
         s.mode === "approach" &&
         (this.body.terrain
@@ -1223,9 +1327,6 @@ export class MossGame implements Runtime {
         wz += FIELD.wind.vz;
       }
       if (!sugar && (h.phase === "idle" || h.phase === "walk")) {
-        // The same physical stick deflection should not have 41% more traction
-        // on a diagonal. Catch an intentional counter-step sooner than a new run;
-        // still ease through zero rather than instantly reversing the rig.
         const vx = this.hxz.x,
           vz = this.hxz.z,
           v = Math.hypot(vx, vz),
@@ -1253,11 +1354,11 @@ export class MossGame implements Runtime {
       dx = this.hxz.x;
       dz = this.hxz.z;
       if (moving && h.phase === "charge") {
-        h.yaw = approachYaw(h.yaw, Math.atan2(i.x, i.z), 0.075);
+        h.yaw = approachYaw(h.yaw, Math.atan2(effX, effZ), 0.075);
         h.attackYaw = h.yaw;
       } else if (moving && !["attack", "guard"].includes(h.phase))
-        h.yaw = approachYaw(h.yaw, Math.atan2(i.x, i.z), 0.28);
-      this.setWalk(h, mag > 0.075);
+        h.yaw = approachYaw(h.yaw, Math.atan2(effX, effZ), 0.28);
+      this.setWalk(h, effMag > 0.075);
     }
     const up =
       !s.journey &&
@@ -1274,7 +1375,6 @@ export class MossGame implements Runtime {
     let hdx = dx * DT * wading,
       hdz = dz * DT * wading;
     if(vaneAge(s)>=0){
-      // Step into the lever using the real grounded KCC, then brace against the gust.
       const x=seatVane.x-h.x,z=seatVane.z-h.z,k=Math.min(1,.061/(Math.hypot(x,z)||1));
       hdx=x*k;hdz=z*k;h.yaw=approachYaw(h.yaw,seatVane.yaw,.20);this.hxz.x=this.hxz.z=0;
     }
@@ -1290,8 +1390,6 @@ export class MossGame implements Runtime {
         };
       }
       if(this.hasBellHullPulse(enemy)) {
-        // A runner cannot occupy the bit of floor the bell will settle back on.
-        // Keep both the home footprint and the actually displaced hull solid.
         const stayClear=clearDisc(h,hdx,hdz,this.cutBase(enemy),dir(enemy.attackYaw));
         hdx=stayClear.x;hdz=stayClear.z;
       }
@@ -1302,8 +1400,6 @@ export class MossGame implements Runtime {
     const mapleCoast=s.mode==="approach"&&h.grounded&&s.journey?.island==="red-maple"&&
       s.journey.region==="land"&&s.journey.travel==="foot"&&this.body.terrain?.surface(h)==="sugar";
     const pos = this.body.move("hero", hdx, hdz, this.vfall * DT - 0.002, mapleCoast);
-    // Remove only momentum still pointing into a registered sugar bank/cheek.
-    // Old thresholding left a low-speed request pressing the wall after stopping.
     if(pos.mapleNormals)for(const n of pos.mapleNormals){
       const into=this.hxz.x*n.x+this.hxz.z*n.z;
       if(into>0){this.hxz.x-=into*n.x;this.hxz.z-=into*n.z;}

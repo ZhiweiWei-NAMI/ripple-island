@@ -9,6 +9,7 @@ import {SAND_RACK} from './world-data/wind-sand-rack.ts';
 import {WIND_SIGN} from './world-data/wind-sign.ts';
 import {WIND_REST,windBenchBlocks} from './world-data/wind-rest.ts';
 import {MAPLE_SPRING_BASIN,MAPLE_SPRING_REST} from './world-data/maple-spring-rest.ts';
+import {MIST_REST,benchBlocks} from './world-data/mist-rest.ts';
 export type WorldPoint={x:number;z:number};
 export type SiteKind='skirmish'|'dock'|'boss'|'rest'|'resource'|'trade'|'puzzle'|'chest'|'updraft'|'lighthouse'|'postcard'|'ring'|'sign';
 export interface WorldSite extends WorldPoint{id:string;kind:SiteKind;label:string;reach:number;order?:number}
@@ -51,6 +52,10 @@ function build(id:IslandId):IslandSpace{
  const toe=off(reach+1.44),land=off(reach+1.21),water=off(reach+2.83);a.routes.push({id:'timber-pier',a:a.rooms[0].id,b:'dock',kind:'pier',r:.68,points:[off(Math.max(-.48,reach-1.19)),toe]});a.dock={land,water,yaw:Math.atan2(dir.x,dir.z)};a.sites.unshift({id:'dock',kind:'dock',label:'泊船木栈',...land,reach:1.04});
  // Align outlying historical sight pins onto the walkable pad edge, never letting a real site demand a swim.
  for(let s of a.sites){if(signedLand(a,s)<=-.36)continue;let best:WorldPoint|undefined,bd=Infinity;for(let r of a.routes){for(const p of r.points){let z=dist(s,p);if(z<bd){best=p;bd=z}}}for(let q of a.rooms){if(q.arena)continue;let z=dist(s,q.at);if(z<bd){best=q.at;bd=z}}if(best){let ox=s.x,oz=s.z;for(let j=1;j<=32;j++){let t=j/32;s.x=ox+(best.x-ox)*t;s.z=oz+(best.z-oz)*t;if(signedLand(a,s)<=-.38)break;}}}
+ if(id==='morning-moss'){
+  const q=a.sites.find(s=>s.kind==='rest')!;
+  q.x=MIST_REST.site.x;q.z=MIST_REST.site.z;q.reach=MIST_REST.reach;
+ }
  // Same sugar-bridge landmark and coordinates. Name the mechanism that a real hit can ignite.
  if(id==='red-maple'){
   a.sites.find(s=>s.kind==='puzzle')!.label='余烬灯盆';
@@ -77,14 +82,11 @@ const WIND_BENCH_SITE=ARCHIPELAGO['wind-lantern'].sites.find(q=>q.kind==='rest')
 export function mooringEye(id:IslandId,side:-1|1):WorldPoint{let b=ARCHIPELAGO[id].dock;return{x:b.water.x+Math.cos(b.yaw)*1.21*side,z:b.water.z-Math.sin(b.yaw)*1.21*side};}
 
 export function islandAt(p:WorldPoint):IslandId|null{for(let id of ISLAND_IDS){let a=ARCHIPELAGO[id],b=a.bounds;if(p.x>=b.minX&&p.x<=b.maxX&&p.z>=b.minZ&&p.z<=b.maxZ&&signedLand(a,p)<=0)return id;}return null;}
-// The sluice is the only entrance to this optional dead end. Coordinate source is the actual secret spur; the normal coast and boss route are separate.
 const moonSpur=ARCHIPELAGO['moon-shell'].routes.find(r=>r.id==='echo-cave--secret')!,ma=moonSpur.points[1],mb=moonSpur.points[2],mglen=dist(ma,mb),mf={x:(mb.x-ma.x)/mglen,z:(mb.z-ma.z)/mglen},ms={x:mf.z,z:-mf.x},mc={x:ma.x+(mb.x-ma.x)*.8,z:ma.z+(mb.z-ma.z)*.8};
 const mAt=(v:number,s=0):WorldPoint=>({x:mc.x+mf.x*v+ms.x*s,z:mc.z+mf.z*v+ms.z*s});
 export const MOON_TIDE_GATE={label:'回音贝洞·落潮吊桥',center:mc,forward:mf,side:ms,halfWidth:moonSpur.r+.094,halfDepth:.122,outside:mAt(-1.19),inside:mAt(.92),safeReturn:mAt(-1.22),room:'secret'} as const;
 export const moonPassOpen=(flags:readonly string[]=[])=>flags.includes('puzzle:moon-shell');
 export function moonGateBlocks(p:WorldPoint,r=.32,flags:readonly string[]=[]){if(moonPassOpen(flags))return false;const dx=p.x-mc.x,dz=p.z-mc.z,f=dx*mf.x+dz*mf.z,side=Math.abs(dx*ms.x+dz*ms.z);return f>=-MOON_TIDE_GATE.halfDepth-r&&f<=3.55+r&&side<=1.56+r;}
-// SC-W05. This dead end bends to the east; restrict only its neck and downstream land.
-// The red bridge, pavilion, free dry coast and arena do NOT depend on the lantern or map flag.
 const vIsland=ARCHIPELAGO['red-maple'],vSpur=vIsland.routes.find(r=>r.id==='pavilion--secret')!,va=vSpur.points[0],vb=vSpur.points[1],vl=dist(va,vb),vf={x:(vb.x-va.x)/vl,z:(vb.z-va.z)/vl},vs={x:vf.z,z:-vf.x},vc={x:va.x+(vb.x-va.x)*.81,z:va.z+(vb.z-va.z)*.81};
 const vAt=(n:number,side=0):WorldPoint=>({x:vc.x+vf.x*n+vs.x*side,z:vc.z+vf.z*n+vs.z*side});
 const vTail:Route={...vSpur,points:[vc,...vSpur.points.slice(1)]},vVault=vIsland.rooms.find(r=>r.id==='secret')!;
@@ -92,9 +94,6 @@ export const RED_VINE_GATE={label:'枫亭·卷叶藤岔',center:vc,forward:vf,si
 export const redVineOpen=(flags:readonly string[]=[])=>flags.includes(RED_VINE_GATE.flag);
 export function redVineBlocks(p:WorldPoint,r=.32,flags:readonly string[]=[]){if(redVineOpen(flags))return false;const x=p.x-vc.x,z=p.z-vc.z,along=x*vf.x+z*vf.z,side=Math.abs(x*vs.x+z*vs.z);if(along<-.105-r)return false;return (along<.42+r&&side<=RED_VINE_GATE.halfWidth+r)||routeDistance(p,vTail)<=vSpur.r+r+.02||dist(p,vVault.at)<=vVault.r+r+.025;}
 
-// The stairwell is a single 0.83m-radius dry spur. The sill follows its middle segment,
- // past the runway fork, before the HUD's threshold. Its downstream footprint is the
- // original stair and room, not a bounding rectangle across neighboring land.
 const ws=ARCHIPELAGO['wind-lantern'].routes.find(r=>r.id==='headwind--secret')!,wa=ws.points[1],wb=ws.points[2],wl=dist(wa,wb),wf={x:(wb.x-wa.x)/wl,z:(wb.z-wa.z)/wl},wc={x:wa.x+.14*wf.x,z:wa.z+.14*wf.z},wtail={...ws,points:[wc,...ws.points.slice(2)]},wvault=ARCHIPELAGO['wind-lantern'].rooms.find(r=>r.id==='secret')!;
 export const WIND_STAIR_GATE={center:wc,forward:wf,halfWidth:ws.r+.08,label:'千灯梯小储室',flag:'puzzle:wind-lantern',safeReturn:{x:wc.x-.80*wf.x-.47*wf.z,z:wc.z-.80*wf.z+.47*wf.x}};
 export function windStairBlocks(p:WorldPoint,r=.32,flags:readonly string[]=[]){
@@ -102,23 +101,16 @@ export function windStairBlocks(p:WorldPoint,r=.32,flags:readonly string[]=[]){
  const dx=p.x-wc.x,dz=p.z-wc.z,along=dx*wf.x+dz*wf.z;
  return along>=-.09-r&&(Math.abs(along)<=.09+r&&Math.abs(dx*wf.z-dz*wf.x)<=WIND_STAIR_GATE.halfWidth+r||routeDistance(p,wtail)<=ws.r+r+.02||dist(p,wvault.at)<=wvault.r+r+.02);
 }
-/** Closed optional land latches only. Consumers verify that the old point is legal with JUST this
- * real flag enabled before restoring a prior save. This report never mutates flags or rewards. */
 export function closedVaultAt(id:IslandId,p:WorldPoint,r=.32,flags:readonly string[]=[]):{unlockFlag:string;safeReturn:WorldPoint;label:string}|null{
  if(id==='wind-lantern'&&windStairBlocks(p,r,flags))return{unlockFlag:WIND_STAIR_GATE.flag,safeReturn:WIND_STAIR_GATE.safeReturn,label:WIND_STAIR_GATE.label};
  if(id==='moon-shell'&&moonGateBlocks(p,r,flags))return{unlockFlag:'puzzle:moon-shell',safeReturn:MOON_TIDE_GATE.safeReturn,label:MOON_TIDE_GATE.label};
  if(id==='red-maple'&&redVineBlocks(p,r,flags))return{unlockFlag:RED_VINE_GATE.flag,safeReturn:RED_VINE_GATE.safeReturn,label:RED_VINE_GATE.label};
  return null;
 }
-// The dry lead-in passed under the bell-shell stall's feet. Re-lay only
-// that approach and join at the old fifth plank seam. The suspended deck
-// and its original corridor crossing stay in the same place.
 const foldOldApron={x:39.20,z:-80.10},foldKnee={x:37.08,z:-77.41};
 const foldApronSeam={x:foldOldApron.x+(foldKnee.x-foldOldApron.x)*5/11,z:foldOldApron.z+(foldKnee.z-foldOldApron.z)*5/11};
 export const PURPLE_SHORTCUT:Route={id:'folded-resonance-crossing',a:'echo-wing',b:'resonance',kind:'break-bridge',r:.88,points:[{x:38.04,z:-80.07},foldApronSeam,foldKnee,{x:35.41,z:-74.72},{x:32.947,z:-69.538}]};
-export function walkable(id:IslandId,p:WorldPoint,radius=.32,flags:readonly string[]=[]){if(id==='wind-lantern'&&(windStairBlocks(p,radius,flags)||windBenchBlocks(WIND_BENCH_SITE,p,radius))||id==='moon-shell'&&moonGateBlocks(p,radius,flags)||id==='red-maple'&&redVineBlocks(p,radius,flags))return false;let a=ARCHIPELAGO[id],d=a?signedLand(a,p):Infinity;if(id==='purple-bell'&&flags.includes('purple-wall-open'))d=Math.min(d,routeDistance(p,PURPLE_SHORTCUT)-PURPLE_SHORTCUT.r);return !!a&&Number.isFinite(p.x+p.z)&&d<=-Math.max(0,radius)+.004&&a.colliders.every(c=>Math.hypot(p.x-c.x,p.z-c.z)>=radius+c.r);}
-/** The only migration for a diary standing in the formerly open A088 footprint.
- * Verify the entire original Red Maple load-floor test, without this one collider. */
+export function walkable(id:IslandId,p:WorldPoint,radius=.32,flags:readonly string[]=[]){if(id==='morning-moss'&&benchBlocks(MIST_REST,p,radius)||id==='wind-lantern'&&(windStairBlocks(p,radius,flags)||windBenchBlocks(WIND_BENCH_SITE,p,radius))||id==='moon-shell'&&moonGateBlocks(p,radius,flags)||id==='red-maple'&&redVineBlocks(p,radius,flags))return false;let a=ARCHIPELAGO[id],d=a?signedLand(a,p):Infinity;if(id==='purple-bell'&&flags.includes('purple-wall-open'))d=Math.min(d,routeDistance(p,PURPLE_SHORTCUT)-PURPLE_SHORTCUT.r);return !!a&&Number.isFinite(p.x+p.z)&&d<=-Math.max(0,radius)+.004&&a.colliders.every(c=>Math.hypot(p.x-c.x,p.z-c.z)>=radius+c.r);}
 export function oldMapleSpringStandingPoint(p:WorldPoint,flags:readonly string[]):boolean{
  const a=ARCHIPELAGO['red-maple'],old=.28;
  return Number.isFinite(p.x+p.z) && dist(p,MAPLE_SPRING_BASIN)<MAPLE_SPRING_BASIN.r+.32 &&
