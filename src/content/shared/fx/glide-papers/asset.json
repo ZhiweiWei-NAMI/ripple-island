@@ -1,0 +1,102 @@
+{
+  "schema": "ripple.webgl-vfx-asset.v1",
+  "id": "glide-papers",
+  "code": "A104",
+  "fxSlot": "F10",
+  "displayName": "滑翔五色碎纸与落地",
+  "island": "shared",
+  "category": "vfx",
+  "targetPath": "src/content/shared/fx/glide-papers/",
+  "coordinateSystem": {
+    "up": "+Y",
+    "forward": "+Z",
+    "right": "+X",
+    "groundY": 0,
+    "unit": "meter"
+  },
+  "anchorsSampled": {
+    "primary": [
+      "moss.hero.cape.edge.L",
+      "moss.hero.cape.edge.R"
+    ],
+    "fallback": [
+      "moss.hero.travel.glide.L",
+      "moss.hero.travel.glide.R"
+    ]
+  },
+  "eventsConsumed": [
+    "glide-start",
+    "updraft",
+    "glide-end"
+  ],
+  "stateSignalsRead": [
+    "journey.travel === 'glide'",
+    "hero.gliding === true",
+    "floorProbe(x, z) -> number | null"
+  ],
+  "fiveIslandCycleOrder": [
+    "#6FA86E",
+    "#B8DCE0",
+    "#857096",
+    "#C85A48",
+    "#E9C477"
+  ],
+  "palette": {
+    "island1MorningMoss": "#6FA86E",
+    "island2MoonShell": "#B8DCE0",
+    "island3PurpleBell": "#857096",
+    "island4RedMaple": "#C85A48",
+    "island5WindLantern": "#E9C477",
+    "wakeSeafoamCyan": "#9ED0CE",
+    "wakeDeepTeal": "#6CA8AC",
+    "paperWarmEdge": "#FAF6EE",
+    "paperCreamTrim": "#F2EAD7",
+    "landingDustSage": "#B5B99E",
+    "landingDustSand": "#D8D3BD",
+    "landingFoldShadow": "#787D68"
+  },
+  "timing": {
+    "simulatorHz": 60,
+    "trailSampleIntervalTicks": 2,
+    "trailMaxAgeTicks": 12,
+    "flakeIntervalTicksLow": 10,
+    "flakeIntervalTicksHigh": 6,
+    "updraftTicks": 18,
+    "glideEndTicks": 12,
+    "maxEventCatchupTicks": 27,
+    "confettiLifetimeSec": [
+      0.85,
+      1.15
+    ],
+    "landingScrapLifetimeSec": [
+      0.38,
+      0.56
+    ]
+  },
+  "budgets": {
+    "minStepThresholdMeters": 0.035,
+    "minWindowDispMeters": 0.115,
+    "maxTeleportResetMeters": 1.45,
+    "trailCapacityPerSide": 8,
+    "updraftHelixSegmentsLow": 12,
+    "updraftHelixSegmentsHigh": 18,
+    "groundRestY": 0.019,
+    "confettiGravityMps2": 3.8,
+    "landingGravityMps2": 9.4,
+    "airDragCoeff": 0.48,
+    "lowMaxConfetti": 28,
+    "highMaxConfetti": 56,
+    "confettiPerLandingLow": 3,
+    "confettiPerLandingHigh": 6,
+    "confettiTrianglesPerInstance": 4,
+    "inkMaxVerticesLow": 1200,
+    "inkMaxVerticesHigh": 2100,
+    "markRingCapacity": 16,
+    "materials": 2
+  },
+  "variants": {
+    "glideWakeAndConfetti": "Dual cape/hand edge paper wake ribbons (#9ED0CE/#FAF6EE) and strict 5-island color-cycling folded confetti only while journey.travel==='glide', gliding, and actually displacing (stationary hover resets segment start and emits zero exhaust).",
+    "updraft": "Short rising twin seafoam-and-cream paper helix ribbons (#9ED0CE/#FAF6EE) on real updraft event.",
+    "glideEnd": "Ground-hugging folded paper landing rim (#D8D3BD/#FAF6EE/#787D68) plus settling confetti burst strictly on real glide-end event."
+  }
+}
