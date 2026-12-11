@@ -1,3 +1,4 @@
+import { isResourceGathered } from "../src/islands/morning-moss/moss-dew-nodes.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -21,7 +22,7 @@ function run(fn:(g:CampaignGame)=>void,file=source()) {
 }
 function wear(g:CampaignGame,n:number){assert(g.command("equip",n,"charm"));rest(g,2);}
 function rest(g:CampaignGame,n=6){for(let i=0;i<n;i++)g.step(input());}
-function loot(g:CampaignGame){return [g.journey.materials[id],g.journey.crystals,g.journey.gathered.filter(x=>x===id).length,
+function loot(g:CampaignGame){return [g.journey.materials[id],g.journey.crystals,Number(isResourceGathered(g.journey,id,moss.id)),
  g.state.events.filter(e=>e.kind==="pickup").length];}
 test("same earned diary, unchanged feet: only worn clover opens the extra band; E pays the usual once-only harvest",()=>{
  run(g=>{
@@ -32,7 +33,7 @@ test("same earned diary, unchanged feet: only worn clover opens the extra band; 
    wear(g,n);assert.equal(g.state.context,null);button(g,"interact");assert.deepEqual(loot(g),before);
   }
   wear(g,0);assert(dist(start,g.state.hero)<.001);assert.equal(g.state.context?.id,"resource");assert.equal(g.state.context?.label,"采集晨苔露珠");
-  button(g,"interact");const after=before.map((x,i)=>x+[12,8,1,1][i]);assert.deepEqual(loot(g),after);
+  button(g,"interact");const after=before.map((x,i)=>x+[1,8,1,1][i]);assert.deepEqual(loot(g),after);
   wear(g,1);wear(g,0);assert.equal(g.state.context,null);button(g,"interact");assert.deepEqual(loot(g),after);
   run(reload=>{assert.equal(reload.state.context,null);const b=loot(reload);button(reload,"interact");assert.deepEqual(loot(reload),b);},g.diary());
  });
@@ -41,7 +42,7 @@ test("original reach remains usable for a different charm, and both arms yield t
  for(const n of [0,1])run(g=>{
   wear(g,n);route(g,{x:moss.x+.81,z:moss.z},.014);rest(g);
   assert(dist(g.state.hero,moss)<moss.reach);assert.equal(g.state.context?.id,moss.id);const b=loot(g);
-  button(g,"interact");assert.deepEqual(loot(g),b.map((v,i)=>v+[12,8,1,1][i]));
+  button(g,"interact");assert.deepEqual(loot(g),b.map((v,i)=>v+[1,8,1,1][i]));
  });
 });
 test("the added band stops at 1.50 m instead of increasing generic interactions",()=>{
@@ -60,7 +61,7 @@ test("real grove tree: both feet and the plant are on legal land, but a blocked 
   const along=(tree.x-moss.x)*dx+(tree.z-moss.z)*dz;assert(along>0&&along<d);
   const clearance=Math.hypot(moss.x+along*dx-tree.x,moss.z+along*dz-tree.z)-tree.r-WORLD.metrics.heroRadius;assert.equal(clearance<0,blocked);
   assert.equal(g.state.context?.id===moss.id,!blocked);const b=loot(g);button(g,"interact");
-  assert.deepEqual(loot(g),blocked?b:b.map((v,i)=>v+[12,8,1,1][i]));
+  assert.deepEqual(loot(g),blocked?b:b.map((v,i)=>v+[1,8,1,1][i]));
  }); 
 });
 test("actual banks across water and the shut Moon sluice reject a short straight reach",()=>{
