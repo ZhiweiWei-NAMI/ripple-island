@@ -2,7 +2,7 @@ import {dockBellPaper,type BellPaperDock} from './bell-parcel-paper.ts';
 import {reserveFrogPaper} from './frog-catch-paper.ts';
 import {useLayoutEffect,useRef,type PointerEvent} from 'react';
 import type {GameState} from '../game/contract';
-import {closeKeeperSpeech,keeperGlyphCount,keeperSpeech,requestKeeperPage,KEEPER_RECOVERY_TICKS} from '../game/npc-dialogue';
+import {closeKeeperSpeech,keeperGlyphCount,keeperSpeech,requestKeeperPage,resolveBubbleTapAction,KEEPER_RECOVERY_TICKS} from '../game/npc-dialogue';
 import {watchSpeaker,type ScreenSpeaker} from './npc-sight';
 import {KeeperEmote,showKeeperStamp} from './KeeperEmote';
 import {keeperStampTrack} from './keeper-emote';
@@ -114,12 +114,9 @@ export function NpcBubble({s,interact,input,onInk}:{s:GameState;interact:()=>voi
   if(!l||l.id!==p.line||l.page!==p.page||el?.dataset.phase!=='present'||el.dataset.page!==String(l.page+1)||
      regionAt(e)!==p.region||Math.hypot(e.clientX-p.x,e.clientY-p.y)>14)return;
   if(p.region==='exit'){closeKeeperSpeech(s);return;}
-  if(p.region==='paper'){
-   if(e.timeStamp-p.at>450)return;
-   // Revealing a line and turning it must always be separate gestures.
-   if(p.typing){if(keeperGlyphCount(l,s.tick+1)>=l.pages[l.page].glyphs.length)return;}
-   else if(l.page+1>=l.pages.length)return; // the final printed line is not a close button
-  }
+  if(p.region==='paper'&&e.timeStamp-p.at>450)return;
+  // Revealing a line and turning/closing it must always be separate gestures.
+  if(resolveBubbleTapAction(l,s.tick,p.typing)==='ignore')return;
   pageOnce();
  };
  useLayoutEffect(()=>{
@@ -178,7 +175,9 @@ export function NpcBubble({s,interact,input,onInk}:{s:GameState;interact:()=>voi
     if(fresh){bellDock=bellSpace=null;id=l.id;speaker={anchor:e.anchor,epoch:e.epoch};name.textContent=l.name;el.dataset.phase='present';el.hidden=false;el.style.setProperty('--speaker-ink',l.tint);el.dataset.mark=l.mark;el.dataset.speaker=l.asset;el.dataset.line=String(l.id);fadingAt=-1;}
     if(newPage){pg=l.page;glyphs=-1;ann.textContent=l.pages[pg].text;el.dataset.page=String(pg+1);el.toggleAttribute('data-next-page',pg+1<l.pages.length);
      count.textContent=l.pages.length>1?(pg+1)+' / '+l.pages.length:'';}
-    const visible=keeperGlyphCount(l,s.tick);
+    const reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if(reduced&&!l.revealed)l.revealed=true;
+    const visible=keeperGlyphCount(l,s.tick,reduced);
     if(visible!==glyphs){
      glyphs=visible;const chars=l.pages[pg].glyphs;line.textContent=chars.slice(0,visible).join('');rest.textContent=chars.slice(visible).join('');
      const next=visible<chars.length?'读完':pg<l.pages.length-1?'下一句':'收起';

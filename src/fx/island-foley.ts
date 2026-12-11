@@ -8,15 +8,85 @@ export const KEEPER_VOICE={
  frog:{voice:'ink_frog',hz:273,seconds:.061,O:.33,bend:.19},
  bell:{voice:'ink_bell',hz:412,seconds:.064,O:.40,bend:.075},
  fox:{voice:'ink_fox',hz:697,seconds:.050,O:.28,bend:.17},
- apprentice:{voice:'ink_apprentice',hz:829,seconds:.054,O:.29,bend:.093},
+ apprentice:{voice:'ink_apprentice',hz:587,seconds:.054,O:.29,bend:.093},
 } as const;
-type KeeperKey=keyof typeof KEEPER_VOICE;
+export type KeeperKey=keyof typeof KEEPER_VOICE;
 type InkVoice=(typeof KEEPER_VOICE)[KeeperKey]['voice'];
 const keys=Object.keys(KEEPER_VOICE) as KeeperKey[];
 const byVoice=Object.fromEntries(keys.map(i=>[KEEPER_VOICE[i].voice,KEEPER_VOICE[i]])) as Record<InkVoice,(typeof KEEPER_VOICE)[KeeperKey]>;
 export const FOLEY_LENGTHS={ink_ake:.058,ink_frog:.061,ink_bell:.064,ink_fox:.050,ink_apprentice:.054,quest_ping:.154,chest_rope:.216,chest_open:.366} as const;
 export type IslandFoley=keyof typeof FOLEY_LENGTHS;
-type NpcPulse=Readonly<{key:KeeperKey;voice:InkVoice;line:number;page:number;letters:number;shown:number;ordinal:number;rate:number}>;
+export type NpcPulse=Readonly<{key:KeeperKey;voice:InkVoice;line:number;page:number;letters:number;shown:number;ordinal:number;rate:number}>;
+
+export type NpcSyllableProfile=Readonly<{
+ key:KeeperKey;
+ hz:number;
+ wave:OscillatorType;
+ overtoneRatio:number;
+ overtoneGain:number;
+ duration:number;
+ bend:number;
+ bellShimmerRatio?:number;
+ bellShimmerGain?:number;
+}>;
+export const NPC_SYLLABLE_PROFILES:Record<KeeperKey,NpcSyllableProfile>={
+ ake:{key:'ake',hz:KEEPER_VOICE.ake.hz,wave:'triangle',overtoneRatio:2,overtoneGain:.16,duration:KEEPER_VOICE.ake.seconds,bend:.12},
+ frog:{key:'frog',hz:KEEPER_VOICE.frog.hz,wave:'sawtooth',overtoneRatio:2,overtoneGain:.28,duration:KEEPER_VOICE.frog.seconds,bend:-.19},
+ bell:{key:'bell',hz:KEEPER_VOICE.bell.hz,wave:'sine',overtoneRatio:2.31,overtoneGain:.26,duration:KEEPER_VOICE.bell.seconds,bend:.075,bellShimmerRatio:3.76,bellShimmerGain:.09},
+ fox:{key:'fox',hz:KEEPER_VOICE.fox.hz,wave:'triangle',overtoneRatio:2,overtoneGain:.22,duration:KEEPER_VOICE.fox.seconds,bend:.17},
+ apprentice:{key:'apprentice',hz:KEEPER_VOICE.apprentice.hz,wave:'sine',overtoneRatio:2,overtoneGain:.24,duration:KEEPER_VOICE.apprentice.seconds,bend:.093},
+};
+export type NpcSyllableOptions=Readonly<{muted?:boolean;volume?:number;rate?:number;pan?:number}>;
+type SyllableContext=Pick<AudioContext,'state'|'currentTime'|'createOscillator'|'createGain'>&Partial<Pick<AudioContext,'createStereoPanner'>>;
+
+/** Pure Web Audio Animal Crossing-style syllable synthesis.
+ * Respects mute, near-zero volume, and unlocked/running AudioContext — never creates a context or queues playback. */
+export function npc_syllable(
+ ctx:SyllableContext|null|undefined,
+ dest:AudioNode|null|undefined,
+ speaker:string,
+ options?:NpcSyllableOptions
+):boolean{
+ if(!ctx||!dest||ctx.state!=='running'||options?.muted)return false;
+ const vol=options?.volume??.48;
+ if(!(vol>=.001)||!Object.hasOwn(NPC_SYLLABLE_PROFILES,speaker))return false;
+ const p=NPC_SYLLABLE_PROFILES[speaker as KeeperKey];
+ const rate=Math.max(.8,Math.min(1.25,options?.rate??1));
+ const baseHz=p.hz*rate,at=ctx.currentTime,end=at+p.duration;
+ const bus=ctx.createGain();
+ bus.gain.setValueAtTime(.0001,at);
+ bus.gain.linearRampToValueAtTime(.22*vol,at+.004);
+ bus.gain.exponentialRampToValueAtTime(.0001,end);
+ let out:AudioNode=bus;
+ const pan=options?.pan??0;
+ if(Math.abs(pan)>.001&&typeof ctx.createStereoPanner==='function'){
+  const panner=ctx.createStereoPanner();
+  panner.pan.setValueAtTime(Math.max(-1,Math.min(1,pan)),at);
+  bus.connect(panner);panner.connect(dest);out=panner;
+ }else{
+  bus.connect(dest);
+ }
+ const nodes:AudioNode[]=[bus];
+ if(out!==bus)nodes.push(out);
+ const startOsc=(wave:OscillatorType,f0:number,f1:number,gainVal:number)=>{
+  const osc=ctx.createOscillator(),g=ctx.createGain();
+  osc.type=wave;
+  osc.frequency.setValueAtTime(f0,at);
+  osc.frequency.exponentialRampToValueAtTime(Math.max(40,f1),end);
+  g.gain.setValueAtTime(gainVal,at);
+  osc.connect(g);g.connect(bus);
+  nodes.push(osc,g);
+  osc.start(at);osc.stop(end);
+  return osc;
+ };
+ const main=startOsc(p.wave,baseHz*(1+p.bend*.6),baseHz*(1-p.bend*.25),1);
+ startOsc('sine',baseHz*p.overtoneRatio,baseHz*p.overtoneRatio*(1-p.bend*.15),p.overtoneGain);
+ if(p.bellShimmerRatio&&p.bellShimmerGain){
+  startOsc('sine',baseHz*p.bellShimmerRatio,baseHz*p.bellShimmerRatio*.995,p.bellShimmerGain);
+ }
+ main.onended=()=>{for(const n of nodes)try{n.disconnect();}catch{/* already disconnected */}};
+ return true;
+}
 
 const significant=/[\p{L}\p{N}]/u;
 /** One note for every alternately two/three newly shown non-punctuation

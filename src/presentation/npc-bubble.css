@@ -35,7 +35,6 @@
 /* Only the visible live paper, not the bounding wrapper, tail, or folded
    card, receives a reading tap. Its two labelled controls stay independent. */
 .ri-npc-talk[data-phase=present] .ri-npc-card{pointer-events:auto;touch-action:manipulation;user-select:none;-webkit-tap-highlight-color:transparent;cursor:pointer}
-.ri-npc-talk:has(.ri-npc-turn[aria-label="合上对话"]) .ri-npc-card{cursor:default}
 @media(max-height:415px){.ri-npc-talk{width:clamp(214px,30vw,260px)}.ri-npc-talk .ri-npc-card{padding:17px 38px 0 12px}.ri-npc-talk .ri-npc-page{margin-right:-34px}}
 @media(prefers-reduced-motion:no-preference){
  /* Retain the same entrance tracks and freeze their current sample until the

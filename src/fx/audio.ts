@@ -2,7 +2,8 @@ import {BellBreathGate} from '../game/bell-parcel.ts';
 import {offkeyConch} from './offkey-conch.ts';
 import type {VoyageEdge,VoyageSurface} from '../presentation/voyage-surfaces';
 import {keeperSpeech,type KeeperSpeech} from '../game/npc-dialogue';
-import {FOLEY_LENGTHS,createInkVoiceClock,chestFoley,isIslandFoley,islandVoice,type IslandFoley} from './island-foley';
+import {FOLEY_LENGTHS,NPC_SYLLABLE_PROFILES,createInkVoiceClock,chestFoley,isIslandFoley,islandVoice,npc_syllable,type IslandFoley,type NpcSyllableOptions,type NpcSyllableProfile} from './island-foley';
+export {NPC_SYLLABLE_PROFILES,npc_syllable,type NpcSyllableOptions,type NpcSyllableProfile};
 import {createBreakReadyGate,heldBreak} from './break-charge';
 import {clapperSeconds,copperLoad,strikesHangingCopper,isPlantedBellSound} from './clapper-contact';
 import {coverNib,cutTap,blades,type BladeNib} from './cover-nib';
@@ -183,9 +184,13 @@ export function createFieldAudio(){let open=false,dead=false,muted=false,epoch=-
  function playNpcInk(s:GameState,line:KeeperSpeech,visible:number){
   const pulse=inkVoice(line,visible);
   if(!pulse||!s.playing||s.paused||keeperSpeech(s)!==line||!open||dead||muted||volume<.001||document.hidden||!ctxReady())return;
-  const q=sounds[pulse.voice];if(!q||q.state()!=='loaded')return;
-  const channel=q.play();q.volume(.48,channel);q.rate(pulse.rate,channel);q.stereo(clamp((line.speaker.x-s.hero.x)*.114,-.28,.28),channel);
-  starts.push({id:-(++menuSequence),tick:s.tick,kind:'npc_talk',pulse});if(starts.length>75)starts.shift();
+  const pan=clamp((line.speaker.x-s.hero.x)*.114,-.28,.28);
+  const played=npc_syllable(Howler.ctx,Howler.masterGain,pulse.key,{muted,volume:.48,rate:pulse.rate,pan});
+  if(!played){
+   const q=sounds[pulse.voice];if(!q||q.state()!=='loaded')return;
+   const channel=q.play();q.volume(.48,channel);q.rate(pulse.rate,channel);q.stereo(pan,channel);
+  }
+  starts.push({id:-(++menuSequence),tick:s.tick,kind:'npc_syllable',pulse});if(starts.length>75)starts.shift();
  }
  function playQuestPing(s:GameState,kind:'on'|'off'|'route'){
   if(!s.playing||s.paused||!open||dead||muted||volume<.001||document.hidden||!ctxReady())return;
