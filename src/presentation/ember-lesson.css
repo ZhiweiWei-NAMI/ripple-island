@@ -12,7 +12,9 @@
 .ember-tab{margin-left:auto;text-align:center;font-size:11px;color:#6c4a3c;border-left:1px dashed #c2a683;padding-left:12px;}
 .ember-tab b{font-size:17px;color:#92503f;font-family:serif;}
 .pf-sheet .ember-use{margin:12px 0 11px;padding-top:10px;border-top:1px dashed #bd9c78;font-size:15px;line-height:1.65;}
-.ember-use kbd,.ember-touch-key{display:inline-flex;align-items:center;vertical-align:middle;gap:4px;color:#254b45;background:#e5edcf;border:1px solid #9eaf8c;border-bottom:2px solid #7e987d;padding:1px 6px;border-radius:5px;font:inherit;font-size:14px;line-height:1.45;font-weight:700;}
+.ember-use kbd,.ember-touch-key{display:inline-flex;align-items:center;vertical-align:middle;gap:4px;padding:1px 6px;border-radius:5px;font:inherit;font-size:14px;line-height:1.45;font-weight:700;}
+.ember-use kbd{color:var(--keycap-ink);background:var(--keycap-bg);border:1px solid var(--keycap-rim);box-shadow:var(--keycap-shadow);font-family:var(--font-rounded);}
+.ember-touch-key{color:#254b45;background:#e5edcf;border:1px solid #9eaf8c;border-bottom:2px solid #7e987d;}
 .pf-stage .ember-touch-key svg{width:19px;height:19px;color:#386658;}
 .ember-spread{display:grid;grid-template-columns:1.23fr 1fr;gap:10px;align-items:stretch;}
 .ember-leaf-row{padding:0;margin:0;list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;}

@@ -186,8 +186,8 @@
 .ri-npc-ready[hidden]{display:none!important}.ri-npc-ready:disabled{pointer-events:none;cursor:default}
 .ri-npc-ready span{display:inline-grid;place-items:center;position:relative;box-sizing:border-box;width:28px;height:32px;transform:rotate(-6deg);border-radius:12px 13px 11px 12px;background:radial-gradient(ellipse at 25% 22%,#fff4bb,#f8cd6e 78%);border:1.4px solid #8f703e;box-shadow:inset 0 0 0 2px #fff4c8,inset 1px -3px 0 #d29c4c;color:#5b401d;font:800 23px/1 var(--font-rounded)}
 .ri-npc-ready span:after{content:'';position:absolute;bottom:-4px;left:12px;border-left:3px solid transparent;border-right:3px solid transparent;border-top:4px solid #ad8449}
-.ri-npc-ready kbd{position:absolute;right:-1px;bottom:3px;background:#446452;border:1px solid #fff1c9;color:#fff9dd;padding:1px 3px;border-radius:4px;font:700 10px/11px var(--font-rounded);filter:none}
-.ri-npc-ready:disabled kbd,.pf-touch .ri-npc-ready kbd{display:none}
+.ri-npc-ready kbd{position:absolute;right:-1px;bottom:3px;background:var(--keycap-bg);border:1px solid var(--keycap-rim);box-shadow:var(--keycap-shadow);color:var(--keycap-ink);padding:1px 3px;border-radius:4px;font:700 10px/11px var(--font-rounded);filter:none}
+.ri-npc-ready:disabled kbd,.pf-touch .ri-npc-ready kbd,.pf-touch .ri-npc-turn-key{display:none}
 .ri-npc-ready:focus-visible{outline:2px dashed #f8d978;outline-offset:-3px;border-radius:12px}
 @media(prefers-reduced-motion:no-preference){
   .ri-npc-ready:not([hidden]) span{animation:npc-fold-bob 1.65s ease-in-out infinite}

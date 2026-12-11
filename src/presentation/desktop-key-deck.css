@@ -1,5 +1,58 @@
 /* The desktop family shares a paper shell; the live input mode still owns
    every printed glyph and the action state. Touch has a separate deck. */
+.pf-stage:is([data-input="keys"],[data-input="pad"]) :is(.pf-thumb-reach, .pf-stick, .ri-u04-stick, .pf-charge-ring, .pf-face > .pf-touch-crest) {
+  display: none !important;
+}
+
+.pf-stage :is(kbd, .keycap) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-rounded);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+  color: var(--keycap-ink);
+  background: var(--keycap-bg);
+  border: 1px solid var(--keycap-rim);
+  border-radius: 5px;
+  box-shadow: var(--keycap-shadow);
+  white-space: nowrap;
+}
+
+.pf-stage .pf-mini-keycap {
+  position: absolute;
+  top: -5px;
+  right: -4px;
+  z-index: 2;
+  pointer-events: none;
+  min-width: 18px;
+  min-height: 18px;
+  padding: 1px 4px;
+  font-size: 10.5px;
+  line-height: 1.1;
+  border-radius: 5px;
+}
+
+.pf-stage .ri-npc-turn-key {
+  min-width: 17px;
+  min-height: 17px;
+  padding: 1px 4px;
+  font-size: 10.5px;
+  line-height: 1.1;
+  border-radius: 4px;
+}
+
+.pf-stage :is(.phl-how, .pf-glide-lesson, .glide-lesson) kbd {
+  vertical-align: baseline;
+  margin-inline: 2px;
+  padding: 1px 6px;
+  min-height: 20px;
+  font-size: 12.5px;
+  line-height: 1.25;
+  border-radius: 5px;
+}
+
 .pf-stage:is([data-input="keys"],[data-input="pad"]) .q-desktop .pf-faces {
   display: flex; align-items: stretch; justify-content: end; gap: 8px;
   padding: 0; border: 0; background: none; box-shadow: none;
@@ -23,20 +76,24 @@
   width: 21px; height: 21px;
 }
 .pf-stage:is([data-input="keys"],[data-input="pad"]) .q-desktop .pf-faces > .pf-face > kbd {
-  min-width: 22px; min-height: 22px; padding: 1px 4px; white-space: nowrap;
-  background: #f9eac0; color: #453d28; border-color: #b4a57d;
-  box-shadow: 0 2px 0 #b4a57d; border-radius: 6px;
+  min-width: 22px; min-height: 22px; padding: 1px 5px; white-space: nowrap;
+  background: var(--keycap-bg); color: var(--keycap-ink); border-color: var(--keycap-rim);
+  box-shadow: var(--keycap-shadow); border-radius: 6px;
 }
 .pf-stage:is([data-input="keys"],[data-input="pad"]) .q-desktop .pf-faces > .pf-face[data-enabled="0"] {
   --key-paper: #e7e9df; --key-edge: #a2ada0; --key-shadow: 0 1px 0 #aab3a8;
   color: #4e6357;
 }
 .pf-stage:is([data-input="keys"],[data-input="pad"]) .q-desktop .pf-faces > .pf-face[data-enabled="0"] > kbd {
-  background: #dfe4d8; color: #475b4e; border-color: #a3ac9b; box-shadow: none;
+  background: var(--keycap-bg-disabled); color: var(--keycap-ink-disabled);
+  border-color: var(--keycap-rim-disabled); box-shadow: 0 1px 0 var(--keycap-rim-disabled);
 }
 @media (hover: hover) {
   .pf-stage:is([data-input="keys"],[data-input="pad"]) .q-desktop .pf-faces > .pf-face[data-enabled="1"]:hover {
     --key-paper: #fff1c5; --key-edge: #a6a178;
+  }
+  .pf-stage:is([data-input="keys"],[data-input="pad"]) .q-desktop .pf-faces > .pf-face[data-enabled="1"]:hover > kbd {
+    background: var(--keycap-bg-hover); color: var(--keycap-ink); border-color: var(--keycap-rim);
   }
 }
 .pf-stage:is([data-input="keys"],[data-input="pad"]) .q-desktop .pf-faces > .pf-face[data-enabled="1"]:is([data-held="1"],[data-pressed="1"]) {
@@ -53,7 +110,8 @@
   transition-duration: 0s;
 }
 .pf-stage:is([data-input="keys"],[data-input="pad"]) .q-desktop .pf-faces > .pf-face[data-enabled="1"]:is([data-held="1"],[data-pressed="1"]) > kbd {
-  background: #edddac; box-shadow: inset 0 1px 0 #c0aa74;
+  background: var(--keycap-bg-pressed); color: var(--keycap-ink-pressed);
+  border-color: #7C5E3A; box-shadow: var(--keycap-shadow-pressed);
 }
 .pf-stage:is([data-input="keys"],[data-input="pad"]) .q-desktop .pf-faces > .pf-face:focus-visible {
   outline: 2px solid #684c2e; outline-offset: 2px;

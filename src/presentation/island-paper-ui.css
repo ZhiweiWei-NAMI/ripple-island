@@ -206,7 +206,7 @@
   background: #dce7c2; color: #354c3e; border-color: #9eaf89;
 }
 .pf-stage .q-desktop kbd {
-  color: #3d5a4b; background: #e6ecd3; border-color: #aebaa1; box-shadow: 0 1px 0 #adb39a;
+  color: var(--keycap-ink); background: var(--keycap-bg); border-color: var(--keycap-rim); box-shadow: var(--keycap-shadow);
 }
 
 /* The map and desktop strips are separate pieces of card. On touch only

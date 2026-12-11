@@ -173,7 +173,7 @@ export function ActionFace({
           <span className="pf-commit-label">{face.commit.label}</span>
         )}
       </span>
-      {input !== "touch" && <kbd>{cap(face.id, input)}</kbd>}
+      {input !== "touch" && <kbd className="keycap">{cap(face.id, input)}</kbd>}
       {face.id === "dodge" && (
         <span
           className="pf-effort-hint"
@@ -388,10 +388,12 @@ export function Stick({
   slots,
   mode,
   unlock,
+  input = "touch",
 }: {
   slots: PointerSlots;
   mode: string;
   unlock: () => void;
+  input?: Modality;
 }) {
   const thumb = useRef<HTMLSpanElement>(null),
     ring = useRef<HTMLDivElement>(null),
@@ -419,6 +421,7 @@ export function Stick({
     rest();
   };
   useEffect(() => {
+    if (input !== "touch") return;
     const clean = () => {
       slots.clear();
       rest();
@@ -430,7 +433,8 @@ export function Stick({
       window.removeEventListener("blur", clean);
       clean();
     };
-  }, [slots]);
+  }, [slots, input]);
+  if (input !== "touch") return null;
   return (
     <div
       className="pf-thumb-reach"
@@ -568,12 +572,12 @@ export function NearAction({
         <b className="pf-trail-name"><InteractionCrest glyph={noticeTitle ? "gather" : "bell"}/>{noticeTitle ?? WIND_SIGN.title}</b>
         <span className="pf-trail-copy">{clause ? <><span>{paper.slice(0,clause)}</span><wbr/><span>{paper.slice(clause)}</span></> : paper}</span>
         {!noticeTitle && <button type="button" aria-label="收起告示" {...tap(()=>dismiss?.())}>×</button>}
-      </> : launch ? <><Icon name="glide"/><span>{cliffLaunchText(input)}</span></> : <>{input === "touch" ? (
+      </> : launch ? <>{input !== "touch" && <kbd className="keycap">{cap("dodge", input)}</kbd>}<Icon name="glide"/><span>{cliffLaunchText(input)}</span></> : <>{input === "touch" ? (
         <span className="pf-near-hand" aria-hidden="true">
           <InteractionCrest glyph={interactionGlyph(id)}/>
         </span>
       ) : (
-        <kbd>{cap("interact", input)}</kbd>
+        <kbd className="keycap">{cap("interact", input)}</kbd>
       )}
       <span>{label}</span></>}
     </div>
