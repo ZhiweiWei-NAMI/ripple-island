@@ -2479,7 +2479,7 @@ export class CampaignGame extends MossGame {
   }
   step(fr: Frame) {
     const s = this.state,
-      j = this.journey;
+      j = s.journey;
     if(!isMossPractice(s)&&!isPaperKiteField(s)&&!postPoseOrdinary(s)&&!preMoveSkin(s))releaseFieldCast(s);
     if (!j) return super.step(fr);
     if (!s.playing || s.paused) return;
