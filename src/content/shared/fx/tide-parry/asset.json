@@ -1,0 +1,98 @@
+{
+  "schema": "ripple.webgl-vfx-asset.v1",
+  "id": "tide-parry",
+  "code": "A101",
+  "fxSlot": "F07",
+  "displayName": "潮盾与弹反",
+  "island": "shared",
+  "category": "vfx",
+  "targetPath": "src/content/shared/fx/tide-parry/",
+  "coordinateSystem": {
+    "up": "+Y",
+    "forward": "+Z",
+    "right": "+X",
+    "groundY": 0,
+    "unit": "meter"
+  },
+  "anchorsConsumed": [],
+  "eventsConsumed": [
+    "block",
+    "tide-parry",
+    "reflect",
+    "reflect-contact"
+  ],
+  "stateSignalsRead": [
+    "hero.phase === 'guard'",
+    "hero.phaseT",
+    "hero.yaw",
+    "journey.skills.includes('tide')"
+  ],
+  "palette": {
+    "nacreTeal": "#9FD4CE",
+    "nacreTealDeep": "#6A9E9B",
+    "nacreLilac": "#C8C2E2",
+    "nacreLilacMid": "#ABA3CC",
+    "nacrePearlCream": "#F5ECD8",
+    "paperCutEdge": "#FAF6EE",
+    "shellRimBacking": "#E5D9C1",
+    "parryBracketCyan": "#A2E0D8",
+    "parryBracketTeal": "#5A8383",
+    "parryInkOutline": "#2D535C",
+    "parryStarWhite": "#FFFDF7",
+    "reflectArrowCyan": "#92D2D0",
+    "reflectArrowDeep": "#4C8C94",
+    "blockMatteOlive": "#8B886D",
+    "blockMatteSand": "#B5B499",
+    "blockCreasePale": "#DBD6B7",
+    "blockDarkBacking": "#625D4E",
+    "reflectCrackMint": "#B7D8C3"
+  },
+  "timing": {
+    "simulatorHz": 60,
+    "guardOpenRampTicks": 4,
+    "guardMinOpenThreshold": 0.015,
+    "blockTicks": 12,
+    "tideParryTicks": 14,
+    "parryStarTicks": 9,
+    "reflectArrowTicks": 11,
+    "reflectContactTicks": 12,
+    "maxEventCatchupTicks": 27,
+    "scrapLifetimeSecReflect": [
+      0.38,
+      0.58
+    ],
+    "scrapLifetimeSecBlock": [
+      0.24,
+      0.36
+    ]
+  },
+  "budgets": {
+    "guardRibsLow": 7,
+    "guardRibsHigh": 9,
+    "parryCameraDepthBiasMeters": 0.26,
+    "reflectContactDepthBiasMeters": 0.24,
+    "groundRestY": 0.019,
+    "gravityMps2": 10.6,
+    "airDragCoeff": 0.43,
+    "lowMaxScraps": 20,
+    "highMaxScraps": 40,
+    "scrapsPerReflectContactLow": 5,
+    "scrapsPerReflectContactHigh": 10,
+    "scrapsPerParryLow": 2,
+    "scrapsPerParryHigh": 4,
+    "scrapsPerBlockLow": 1,
+    "scrapsPerBlockHigh": 2,
+    "scrapTrianglesPerInstance": 5,
+    "inkMaxVerticesLow": 1200,
+    "inkMaxVerticesHigh": 2100,
+    "markRingCapacity": 24,
+    "materials": 2
+  },
+  "variants": {
+    "guard": "Translucent folded nacre scallop shell ribs (#9FD4CE/#C8C2E2/#FAF6EE) unfolding only when journey.skills includes 'tide' and hero.phase === 'guard'.",
+    "block": "Compressed matte olive-sand paper shield (#8B886D/#B5B499/#625D4E) clearly distinct from parry without return star or reflection cue.",
+    "tideParry": "Crisp double-folded cyan return brackets (#A2E0D8/#2D535C) and 4-point paper star (#FFFDF7) tightly anchored 0.26m outside the scallop arch.",
+    "reflect": "Directional folded return chevron (#92D2D0/#4C8C94) at reflection launch while live projectile body remains owned by journey.projectiles.",
+    "reflectContact": "Pearl fracture starburst (#B7D8C3/#C8C2E2/#FAF6EE) plus 5-facet nacre paper scraps strictly when the reflected shot hits its target."
+  }
+}
