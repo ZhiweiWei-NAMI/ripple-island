@@ -1,6 +1,7 @@
 import {SoleSurfaceContact} from './soleSurfaceContact.ts';
 import {onMoonTerrace,terraceCap} from '../islands/moon-shell/terrace.ts';
 import {groundHeight as terraceGround} from '../islands/world.ts';
+import {nearPurpleStone,purpleStoneCap} from '../islands/world-data/purple-stone-lookout.ts';
 import {bellSkirtRebound} from '../game/bell-skirt.ts';
 import {cliffHeldUnfold} from '../scene/cliffCourse.ts';
 import {bellPerformance} from "../game/bell-parcel.ts";
@@ -61,6 +62,7 @@ const center=(s:Side)=>new T.Vector3(sgn(s)*.15,.008,.045);
 type Foot={p:T.Vector3;start:T.Vector3;goal:T.Vector3;mode:'plant'|'swing'|'settle';yaw:number;lift:number;pitch:number;u0:number;age:number;initialLift:number;heel:boolean;serial:number};
 export class CourierPose{
  private terraceFoot?:SoleSurfaceContact;
+ private purpleStoneFoot?:SoleSurfaceContact;
  private ft:Record<Side,Foot>={} as Record<Side,Foot>;private epoch=-1;private tick=-1;private x=0;private z=0;private yaw=0;private phase=0;private speed=0;private walking=false;private prev='idle';private born=0;private hipBase:T.Vector3;private rollBase:T.Vector3;private lockedYaw=0;private bank=0;private heldEvent=-1;private heldYaw=0;private sitting=0;private suspension=0;private airborne=false;private airMix=0;private travel:'ground'|'helm'|'glide'='ground';private bladeRest:T.Vector3;private helm=0;private kite=0;private guardContact=-1000;private guardAction=-1;private guardEvent=-1;
  private rightShoulderRest:T.Vector3;private shoulderCast=false;
  private moonQuay:MoonQuayFeet|null=null;
@@ -379,6 +381,11 @@ export class CourierPose{
     else if(free&&S.journey?.island==='moon-shell'&&S.journey.region==='land'&&onMoonTerrace(a)){
      this.terraceFoot??=new SoleSurfaceContact(r,HERO_SCALE,terraceCap(p=>terraceGround('moon-shell',p)));
      const contact=this.terraceFoot.bearing(s,pivot,pivotLocal,fq,null,false,-Infinity);
+     if(Number.isFinite(contact))pivot.y=(f.mode==='plant'?contact:Math.max(pivot.y,contact+f.lift))+.0006;
+    }
+    else if(free&&S.journey?.island==='purple-bell'&&S.journey.region==='land'&&nearPurpleStone(a)){
+     this.purpleStoneFoot??=new SoleSurfaceContact(r,HERO_SCALE,purpleStoneCap);
+     const contact=this.purpleStoneFoot.bearing(s,pivot,pivotLocal,fq,null,false,-Infinity);
      if(Number.isFinite(contact))pivot.y=(f.mode==='plant'?contact:Math.max(pivot.y,contact+f.lift))+.0006;
     }
     const ank=pivot.add(v3(r.station['boot'+s]).sub(pivotLocal).multiplyScalar(HERO_SCALE).applyQuaternion(fq));

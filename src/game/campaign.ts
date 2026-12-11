@@ -1,3 +1,4 @@
+import {purpleStoneCap,purpleStoneY,purpleLookoutRail} from "../islands/world-data/purple-stone-lookout.ts";
 import {MOON_SLUICE_HIGH_NOTE,rejectMoonSluice} from './moon-sluice-reject.ts';
 import {MOON_SLUICE_SOURCE,MOON_SLUICE_TARGET} from './moon-sluice.ts';
 import {MOON_TERRACE,archPoint,terraceCap,terraceSupport} from '../islands/moon-shell/terrace.ts';
@@ -283,7 +284,9 @@ export class CampaignGame extends MossGame {
       return super.makeSurface(mode, at, foe);
     const id = j.island,
       a = ARCHIPELAGO[id],
+      stoneTrail=id==="purple-bell"?a.routes.find(q=>q.id==="stairs--low-sign"):undefined,
       spec: TerrainSpec = {
+        // Outdoor stone and parapets use the same measured spans as the paper scene.
         bounds: a.bounds,
         walk: (p, r) => walkable(id, p, r, j.flags),
         height: (p) => groundHeight(id, p),
@@ -295,6 +298,10 @@ export class CampaignGame extends MossGame {
           spawnHeight:(p:V2)=>terraceSupport(q=>groundHeight(id,q),p)??moonShoeStart(p.x,p.z),
           colliders:[...a.colliders,...[-1,1].map(sign=>({...archPoint(0,MOON_TERRACE.pierSide*sign),r:.165,h:1.71}))],
         }:{}),
+        ...(id==="purple-bell"?{purpleStoneCap,purpleStepHeight:purpleStoneY,purpleRail:purpleLookoutRail(p=>groundHeight(id,p)),
+          purplePath:stoneTrail?(p:V2,r:number)=>
+            routeDistance(p,stoneTrail)+r<=stoneTrail.r&&walkable(id,p,r,j.flags):undefined,
+          spawnHeight:(p:V2)=>Math.max(purpleStoneY(p),groundHeight(id,p))}:{}),
         flatDeck: id === "red-maple" ? MAPLE_DECK : undefined,
         purpleSpanBelow: id === "purple-bell" ? (p,r) =>
           j.flags.includes('purple-wall-open') && signedLand(a,p)>.20 &&

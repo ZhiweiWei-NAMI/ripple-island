@@ -1,4 +1,5 @@
 import {paintMoonTerrace} from './moonTerracePaper';
+import {purpleStoneTreads,purpleLookoutRail} from '../islands/world-data/purple-stone-lookout';
 import {quayLayout} from '../islands/harbour-planks.ts';
 import {visitCoastFacets} from '../islands/coast-facets.ts';
 import {makeFishingStone} from '../islands/moon-shell/fishingStone.ts';
@@ -65,7 +66,17 @@ export function buildIsle(id:IslandId):IslandMesh{
  for(const [r,tag,sc] of ROOM_PROPS[id]??[])around(r,tag,sc);
  if(id==='morning-moss'){anchored(lm('waterfall-front'),(x,y,z)=>mist.push([x,y+.28,z]));}
  if(id==='moon-shell'){anchored(lm('far-bronze-bell'),(x,y,z)=>bell(b,x,y,z,.84));paintMoonTerrace(b,b);}
- if(id==='purple-bell'){anchored(lm('pillar-group'),(x,y,z)=>{for(let j of [-1,1]){crag(b,x+j*.81,y,z-.38,.25,.22,1.12,321+j,['#6f6681','#90819b','#70627d'],'#bdabac');}});}
+ if(id==='purple-bell'){
+  for(const [i,r] of purpleStoneTreads.entries()){
+   const [v,w,u]=r.triangle.map(p=>[...p] as Vec);
+   b.tri(v,w,u,r.riser?'#88808d':i%8<4?'#d6c8c1':'#e5d4c9');
+  }
+  for(const p of purpleLookoutRail(q=>prop(q.x,q.z))){
+   // Stone panel and wood cap meet flush; together exactly the physical cuboid.
+   box(b,p.x,p.y-p.h/2,p.z,p.w,p.h-.056,p.d,'#76677e','#a491ad',-p.yaw);
+   box(b,p.x,p.y+p.h/2-.056,p.z,p.w,.056,p.d,'#a28269','#d5b69a',-p.yaw);
+  }
+  anchored(lm('pillar-group'),(x,y,z)=>{for(let j of [-1,1]){crag(b,x+j*.81,y,z-.38,.25,.22,1.12,321+j,['#6f6681','#90819b','#70627d'],'#bdabac');}});}
  // A088 supplies the Red Maple spring water and its local pooled mist.
  // Only these four fifth-island roadside lamps hang. Other piers/canopies retain the
  // original rigid lantern geometry and batches unchanged. The pole and fork stay in land.
