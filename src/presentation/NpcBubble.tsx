@@ -1,7 +1,7 @@
 import {bellPerformance} from '../game/bell-parcel.ts';
 import {dockBellPaper,type BellPaperDock,type BellBadge} from './bell-parcel-paper.ts';
 import {reserveFrogPaper} from './frog-catch-paper.ts';
-import {BUBBLE_SAFE_GAP,resolvePageIndicator,resolveSpeakerBadge} from './npc-bubble-model.ts';
+import {BUBBLE_SAFE_GAP,INITIAL_BUBBLE_POP_STATE,advanceBubblePopState,resolvePageIndicator,resolveSpeakerBadge} from './npc-bubble-model.ts';
 import {useLayoutEffect,useRef,type PointerEvent} from 'react';
 import type {GameState} from '../game/contract';
 import {closeKeeperSpeech,keeperGlyphCount,keeperSpeech,requestKeeperPage,resolveBubbleTapAction,KEEPER_RECOVERY_TICKS} from '../game/npc-dialogue';
@@ -137,7 +137,7 @@ export function NpcBubble({s,interact,input,onInk}:{s:GameState;interact:()=>voi
   const cue=keeperStampTrack(),stopCue=(line?:ScreenSpeaker['line'])=>{cue.stop(line);if(!stamp.hidden)stamp.hidden=true;};
   const name=el.querySelector('.ri-npc-name')!,line=el.querySelector('.ri-npc-ink')!,rest=el.querySelector('.ri-npc-veiled')!,ann=el.querySelector('.ri-npc-announcement')!,count=el.querySelector<HTMLElement>('.ri-npc-step')!,verb=el.querySelector('.ri-npc-turn-label')!;
   let id=-1,pg=-1,glyphs=-1,full:Size={w:0,h:0},compact:Size|null=null,bellRail:Size|null=null,blocks:Box[]=[],last=-99,lastW=0,lastH=0,layout='',fadingAt=-1,wasTouch=false,rewardPhase='';
-  let speaker:SpeakerToken|null=null,pose:Place|null=null;
+  let speaker:SpeakerToken|null=null,pose:Place|null=null,pop=INITIAL_BUBBLE_POP_STATE;
   let bellDock:BellPaperDock|null=null,bellSpace:{box:Box;x:number;y:number}|null=null;
   const shape=()=>{const r=el.getBoundingClientRect();return {w:r.width||el.offsetWidth,h:r.height||el.offsetHeight};};
   const stage=el.closest('.pf-stage'),overlay=el.closest('.pf-overlay');
@@ -156,7 +156,7 @@ export function NpcBubble({s,interact,input,onInk}:{s:GameState;interact:()=>voi
    const bs=print.map(read);return [{l:Math.min(...bs.map(b=>b.l)),r:Math.max(...bs.map(b=>b.r)),
     t:Math.min(...bs.map(b=>b.t)),b:Math.max(...bs.map(b=>b.b))},read(tail)];
   };
-  const hide=()=>{stopCue();el.hidden=true;el.dataset.indicator='hidden';el.removeAttribute('data-bell-work-fallback');el.removeAttribute('data-bell-award-measure');presses.current.clear();clearPressInk(exit);clearPressInk(advance);id=-1;pg=-1;glyphs=-1;fadingAt=-1;layout='';speaker=pose=null;bellDock=bellSpace=null;};
+  const hide=()=>{stopCue();el.hidden=true;delete el.dataset.phase;delete el.dataset.pop;pop=advanceBubblePopState(pop,null);el.dataset.indicator='hidden';el.removeAttribute('data-bell-work-fallback');el.removeAttribute('data-bell-award-measure');presses.current.clear();clearPressInk(exit);clearPressInk(advance);id=-1;pg=-1;glyphs=-1;fadingAt=-1;layout='';speaker=pose=null;bellDock=bellSpace=null;};
   const fade=()=>{if(el.hidden)return;if(s.paused||s.hero.hp<=0||!s.playing||s.journey?.region!=='land'){hide();return;}
    if(fadingAt<0){fadingAt=s.tick;el.dataset.phase='leaving';clearPressInk(exit);clearPressInk(advance);exit.disabled=advance.disabled=true;}
    if(s.tick-fadingAt>=KEEPER_RECOVERY_TICKS)hide();
@@ -197,7 +197,7 @@ export function NpcBubble({s,interact,input,onInk}:{s:GameState;interact:()=>voi
     if(fresh){
      const badge=resolveSpeakerBadge(l.asset,l.mark);
      bellDock=bellSpace=null;id=l.id;speaker={anchor:e.anchor,epoch:e.epoch};
-     name.textContent=l.name;el.dataset.phase='present';el.hidden=false;
+     pop=advanceBubblePopState(pop,l.id);name.textContent=l.name;el.dataset.phase='present';if(pop.cycle)el.dataset.pop=pop.cycle;el.hidden=false;
      el.style.setProperty('--speaker-ink',l.tint);
      el.style.setProperty('--badge-bg',badge.bg);
      el.style.setProperty('--badge-ink',badge.ink);
