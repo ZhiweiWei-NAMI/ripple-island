@@ -1,0 +1,99 @@
+{
+  "schema": "ripple.webgl-item-asset.v1",
+  "id": "moss-hopper-hat",
+  "assetCode": "A047",
+  "displayName": "苔跳怪伪装帽",
+  "category": "hat",
+  "slotIndex": 0,
+  "palette": {
+    "paperWhiteEdge": "#FAF6EE",
+    "mossGreenMid": "#6F9642",
+    "mossSproutLight": "#88B052",
+    "mossDeepShade": "#4E702C",
+    "cavityShadow": "#2A3B19",
+    "crownHoneyGold": "#E2B452",
+    "crownAmberShade": "#C49335",
+    "telegraphRim": "#FF8826",
+    "hitFlashTint": "#FFFDF7"
+  },
+  "bones": [
+    {
+      "name": "root_head_mount",
+      "parent": null,
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "cap_dome",
+      "parent": "root_head_mount",
+      "position": [
+        0.0,
+        0.02,
+        0.0
+      ]
+    },
+    {
+      "name": "crown_sprout",
+      "parent": "cap_dome",
+      "position": [
+        0.0,
+        0.165,
+        0.0
+      ]
+    },
+    {
+      "name": "ear_leaf_l",
+      "parent": "crown_sprout",
+      "position": [
+        -0.038,
+        0.018,
+        0.0
+      ]
+    },
+    {
+      "name": "ear_leaf_r",
+      "parent": "crown_sprout",
+      "position": [
+        0.038,
+        0.018,
+        0.0
+      ]
+    }
+  ],
+  "sockets": {
+    "headMount": {
+      "bone": "root_head_mount",
+      "offset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "purpose": "主角头顶戴入基准点"
+    },
+    "crownApex": {
+      "bone": "crown_sprout",
+      "offset": [
+        0.0,
+        0.055,
+        0.0
+      ],
+      "purpose": "蜜金小王冠顶端挂点"
+    },
+    "brimFront": {
+      "bone": "cap_dome",
+      "offset": [
+        0.0,
+        0.045,
+        0.145
+      ],
+      "purpose": "前额四齿锯齿苔藓刘海挂点"
+    }
+  },
+  "clips": [
+    "idle",
+    "hop_bounce"
+  ]
+}

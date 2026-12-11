@@ -1,0 +1,39 @@
+{
+  "schema": "ripple.asset-manifest.v1",
+  "id": "moon-nacre",
+  "assetCode": "A052",
+  "displayName": "月贝母",
+  "category": "harvest-node",
+  "owner": "gemini-task-26",
+  "license": "Apache-2.0 (100% original procedural TypeScript/Three.js geometry + clean 128x128 SVG vector icon; zero external assets)",
+  "sourceUrl": "https://github.com/ZhiweiWei-NAMI/ripple-island/tree/main/src/islands/moon-shell/assets/items/moon-nacre",
+  "designReferences": [
+    "docs/asset-assignments-65-zh.md#task-26-A052",
+    "assets/concept/08b-hats-materials-seals-postcard.png",
+    "assets/concept/11-interaction-states.png"
+  ],
+  "verificationStatus": "local-webgl2-audited-awaiting-dario-game-html-integration",
+  "iconPath": "icon.svg",
+  "triangles": 324,
+  "bones": 4,
+  "materials": 2,
+  "meshes": 9,
+  "degenerateTriangles": 0,
+  "iconBytes": 2523,
+  "runtimeBytes": 24294,
+  "totalDirectoryBytes": 24730,
+  "sockets": [
+    "ground",
+    "nacreCore",
+    "shellRim",
+    "promptAnchor"
+  ],
+  "clips": [
+    "idle",
+    "harvest_pop"
+  ],
+  "states": [
+    "intact",
+    "depleted"
+  ]
+}

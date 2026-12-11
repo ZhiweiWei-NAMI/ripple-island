@@ -1,0 +1,72 @@
+{
+  "schema": "ripple.webgl-item-asset.v1",
+  "id": "moss-seal",
+  "assetCode": "A058",
+  "displayName": "晨苔钥印",
+  "category": "island-key-seal",
+  "islandId": "morning-moss",
+  "palette": {
+    "paperWhiteEdge": "#FAF6EE",
+    "goldHighlight": "#E8C574",
+    "goldMid": "#D9B15F",
+    "goldShadow": "#B58B3D",
+    "goldBackSpine": "#C79D4B",
+    "deepMossDark": "#466D43",
+    "deepMossLight": "#5F8D58",
+    "backLeafSage": "#68975B",
+    "hillMossLight": "#8AB878",
+    "hillMossMid": "#76A567",
+    "hillMossDeep": "#639055",
+    "sproutBright": "#E5EDAE",
+    "sproutLight": "#DCE59F",
+    "sproutShade": "#B9CC78",
+    "sproutStem": "#C9D884",
+    "awakenGlow": "#DCE89E",
+    "telegraphRim": "#FF8826",
+    "hitFlashTint": "#FFFDF7"
+  },
+  "bones": [
+    {
+      "name": "root",
+      "parent": null,
+      "position": [0.0, 0.0, 0.0]
+    },
+    {
+      "name": "seal_body",
+      "parent": "root",
+      "position": [0.0, 0.0, 0.0]
+    },
+    {
+      "name": "sprout_emblem",
+      "parent": "seal_body",
+      "position": [0.0, 0.122, 0.0]
+    }
+  ],
+  "sockets": {
+    "ground": {
+      "bone": "root",
+      "offset": [0.0, 0.0, 0.0],
+      "purpose": "钥印底端钥尖稳落地面锚点（y = 0.000 m）"
+    },
+    "grip": {
+      "bone": "seal_body",
+      "offset": [0.0, 0.048, 0.0],
+      "purpose": "角色手持展示或拾取钥柄握点"
+    },
+    "pedestalMount": {
+      "bone": "seal_body",
+      "offset": [0.0, 0.010, 0.0],
+      "purpose": "中心港湾或祭坛钥匙孔插接锚点"
+    },
+    "emblemCenter": {
+      "bone": "sprout_emblem",
+      "offset": [0.0, 0.006, 0.0],
+      "purpose": "五瓣树冠中央嫩芽徽章视觉与特效中心挂点"
+    },
+    "keyBitTip": {
+      "bone": "seal_body",
+      "offset": [0.045, 0.036, 0.0],
+      "purpose": "右侧双齿 F 形钥齿外端挂点"
+    }
+  }
+}

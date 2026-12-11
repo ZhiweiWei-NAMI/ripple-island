@@ -1,0 +1,103 @@
+{
+  "schema": "ripple.webgl-item-asset.v1",
+  "id": "moon-nacre",
+  "assetCode": "A052",
+  "displayName": "月贝母",
+  "category": "harvest-node",
+  "island": "moon-shell",
+  "states": [
+    "intact",
+    "depleted"
+  ],
+  "palette": {
+    "paperWhiteEdge": "#FAF6EE",
+    "shellSandLight": "#E5CDB8",
+    "shellSandMid": "#CCA990",
+    "shellPocketShade": "#9C7A62",
+    "nacreLavender": "#DCD0EC",
+    "nacreCyan": "#C4E2E6",
+    "nacreCherry": "#F2D6E0",
+    "telegraphRim": "#FF8826",
+    "hitFlashTint": "#FFFDF7"
+  },
+  "bones": [
+    {
+      "name": "root_ground",
+      "parent": null,
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "lower_shell_bed",
+      "parent": "root_ground",
+      "position": [
+        0.0,
+        0.028,
+        0.0
+      ]
+    },
+    {
+      "name": "upper_shell_hood",
+      "parent": "lower_shell_bed",
+      "position": [
+        0.0,
+        0.036,
+        -0.095
+      ]
+    },
+    {
+      "name": "nacre_core",
+      "parent": "lower_shell_bed",
+      "position": [
+        0.0,
+        0.062,
+        0.012
+      ]
+    }
+  ],
+  "sockets": {
+    "ground": {
+      "bone": "root_ground",
+      "offset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "purpose": "浅滩地面基准点 (y=0)"
+    },
+    "nacreCore": {
+      "bone": "nacre_core",
+      "offset": [
+        0.0,
+        0.03,
+        0.0
+      ],
+      "purpose": "珠光月贝母主晶核中心"
+    },
+    "shellRim": {
+      "bone": "upper_shell_hood",
+      "offset": [
+        0.0,
+        0.11,
+        0.12
+      ],
+      "purpose": "上护壳瓣锯齿前缘"
+    },
+    "promptAnchor": {
+      "bone": "root_ground",
+      "offset": [
+        0.0,
+        0.34,
+        0.0
+      ],
+      "purpose": "采集互动提示锚点"
+    }
+  },
+  "clips": [
+    "idle",
+    "harvest_pop"
+  ]
+}

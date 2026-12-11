@@ -1,0 +1,40 @@
+{
+  "schema": "ripple.audio-asset.v1",
+  "id": "swing-miss",
+  "assetCode": "A122",
+  "audioCode": "A04",
+  "displayName": "挥空",
+  "category": "sfx",
+  "format": "audio/mpeg",
+  "sampleRate": 22050,
+  "channels": 1,
+  "bitrate": "48k",
+  "durationSec": 0.64,
+  "loop": false,
+  "gestureGated": true,
+  "eagerAudioContext": false,
+  "triggers": [
+    "events:swing",
+    "events:heavy-start"
+  ],
+  "sprites": {
+    "light_slash": [
+      0,
+      240
+    ],
+    "heavy_sweep": [
+      300,
+      320
+    ]
+  },
+  "synthesisParameters": {
+    "lightSweepHz": [
+      1380,
+      3000
+    ],
+    "heavySweepHz": [
+      740,
+      1860
+    ]
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "schema": "ripple.asset-config.v1",
+  "id": "A055",
+  "slug": "wind-lantern-sand",
+  "name": "风灯砂",
+  "nameEn": "Wind Lantern Sand",
+  "category": "gathering",
+  "island": "wind-lantern",
+  "defaultState": "intact",
+  "states": ["intact", "depleted"],
+  "dimensions": {
+    "pouchLength": 0.38,
+    "pouchWidth": 0.28,
+    "pouchHeight": 0.266,
+    "collapsedScaleY": 0.28,
+    "moundRadius": 0.165,
+    "moundHeight": 0.156,
+    "cutEdgeThickness": 0.0055
+  },
+  "palette": {
+    "pouchLight": "#EADBC8",
+    "pouchMid": "#D6C2AA",
+    "pouchShadow": "#C1A98E",
+    "pouchInterior": "#7D6046",
+    "cutEdge": "#FAF6EE",
+    "cutEdgeShade": "#ECE3D3",
+    "emblemRed": "#C86D5B",
+    "emblemRedShade": "#B25A49",
+    "sandBright": "#F5D07E",
+    "sandMid": "#EAB85C",
+    "sandDeep": "#D89E3F",
+    "sandShadow": "#B97E28",
+    "residualSand": "#A8772B",
+    "telegraph": "#FF8826",
+    "hitFlash": "#FFFDF7"
+  },
+  "material": {
+    "surfaceRoughness": 0.89,
+    "surfaceMetalness": 0.02,
+    "edgeRoughness": 0.94,
+    "edgeMetalness": 0.0
+  },
+  "animation": {
+    "pulseSpeed": 2.2,
+    "shimmerAmplitude": 0.045,
+    "breathAmplitude": 0.007
+  },
+  "bones": ["root", "pouch_body", "sand_mound", "sand_grains"],
+  "sockets": {
+    "ground": [0.0, 0.0, 0.0],
+    "grip": [-0.048, 0.142, -0.012],
+    "mouthOrigin": [0.056, 0.108, 0.036],
+    "sandApex": [0.072, 0.154, 0.044]
+  }
+}
