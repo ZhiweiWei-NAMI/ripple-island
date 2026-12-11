@@ -111,7 +111,10 @@ test("key HUD, pack, quest, dialogue, and pickup numeral selectors use bold roun
     ["Pack pocket count", extractBlock(packCss, "^\\.pack-count")],
     ["Pack detail count", extractBlock(packCss, "\\.pack-detail\\s+header\\s+\\[data-pack-count\\]")],
     ["Quest log folio badge", extractBlock(questCss, "\\.q-book\\s+li\\s+small")],
-    ["NPC dialogue step badge", extractBlock(npcCss, "\\.ri-npc-step")],
+    ["NPC dialogue step badge", [
+      extractBlock(npcCss, "^\\.ri-npc-step"),
+      extractBlock(npcCss, "^\\.ri-npc-step:not\\(:empty\\)::before"),
+    ].join(";")],
     ["Pickup receipt gain badge", extractBlock(receiptCss, "\\.pf-pocket-picture\\s+b")],
   ];
 
@@ -122,6 +125,29 @@ test("key HUD, pack, quest, dialogue, and pickup numeral selectors use bold roun
     assert.match(block, /border-radius\s*:\s*999px/, `${label} must render as a capsule badge`);
     assert.match(block, /background\s*:/, `${label} must declare an opaque capsule background`);
   }
+});
+
+test("single-page NpcBubble has no count mark, real page ink never enlarges the footer tracks", () => {
+  const npc = readRel("src/presentation/npc-bubble.css");
+  const scenery = readRel("src/presentation/island-paper-ui.css");
+  const component = readRel("src/presentation/NpcBubble.tsx");
+  assert.match(component, /<footer className="ri-npc-page"><span className="ri-npc-step" aria-hidden="true"\/>/);
+  assert.match(component, /count\.textContent\s*=\s*l\.pages\.length\s*>\s*1\s*\?[^;]+:\s*''\s*;/);
+
+  // Paint only the actual 1 / 2 text. Keep the original 146px compact page
+  // slot, baseline line-box, narrower digits and both 52px control tracks.
+  const slot = extractBlock(npc, "^\\.ri-npc-step");
+  assert.doesNotMatch(slot, /(?:padding|margin|border|width|height|display|background|box-shadow)\s*:/);
+  assert.match(slot, /font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:\.08em/);
+  const ink = extractBlock(npc, "^\\.ri-npc-step:not\\(:empty\\)::before");
+  assert.match(ink, /position:absolute;inset:-1px -3px;z-index:-1;pointer-events:none/);
+  assert.doesNotMatch(npc + scenery, /\.ri-npc-step::before\s*\{/);
+  const compact = extractBlock(npc, "\\.pf-touch \\.ri-npc-talk\\[data-overhead-fit\\] \\.ri-npc-step");
+  assert.match(compact, /position:absolute;top:2px;right:4px/);
+  assert.match(compact, /letter-spacing:0;word-spacing:-\.22em;white-space:nowrap/);
+  const compactGrid = extractBlock(npc, "\\.pf-touch \\.ri-npc-talk\\[data-overhead-fit\\] \\.ri-npc-page");
+  assert.match(compactGrid, /grid-template-columns:52px max-content;justify-content:end/);
+  assert.match(scenery, /\.ri-npc-step:not\(:empty\)::before/);
 });
 
 test("key title selectors across HUD, sheets, pack, quest, and dialogue use bold rounded typography", () => {

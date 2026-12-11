@@ -28,7 +28,15 @@
 .ri-npc-talk .ri-npc-exit,.ri-npc-talk .ri-npc-turn{min-width:44px;min-height:44px;pointer-events:auto;touch-action:manipulation}
 .ri-npc-talk .ri-npc-exit{right:0;top:0;font:500 21px/1 var(--font-rounded)}
 .ri-npc-page{display:flex;align-items:center;justify-content:space-between;min-height:44px;margin-right:-38px;gap:5px}
-.ri-npc-step{padding:1px 6px;border-radius:999px;border:1px solid var(--badge-brown-rim);background:var(--badge-cream-bg);color:var(--badge-brown-ink);font-family:var(--font-rounded);font-size:11px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:.06em;box-shadow:var(--badge-cream-shadow)}
+/* The empty folio slot stays in the negotiated action row. Ink gets a
+   print backing, never padding or a physical border that shifts its position. */
+.ri-npc-step{position:relative;color:var(--badge-brown-ink);font-family:var(--font-rounded);font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.08em}
+.ri-npc-step:not(:empty){isolation:isolate}
+.ri-npc-step:not(:empty)::before{
+  content:'';position:absolute;inset:-1px -3px;z-index:-1;pointer-events:none;
+  border-radius:999px;border:1px solid var(--badge-brown-rim);
+  background:var(--badge-cream-bg);box-shadow:var(--badge-cream-shadow);
+}
 .ri-npc-talk .ri-npc-turn{position:relative;inset:auto;display:flex;align-items:center;justify-content:center;gap:4px;width:auto;padding:0 10px 1px;font:700 13px/1.2 var(--font-rounded);white-space:nowrap;border-radius:10px;background:transparent}
 .ri-npc-talk .ri-npc-turn:hover,.ri-npc-talk .ri-npc-exit:hover{background:#dfcea654}
 .ri-npc-talk[data-phase=leaving],.ri-npc-talk[data-phase=leaving] button{pointer-events:none}
