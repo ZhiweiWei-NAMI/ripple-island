@@ -1,0 +1,53 @@
+{
+  "schema": "ripple.asset-manifest.v1",
+  "id": "leaf-tanuki",
+  "assetCode": "A008",
+  "taskNumber": "04",
+  "displayName": "旋叶狸",
+  "island": "red-maple",
+  "category": "mob",
+  "owner": "gemini-collaborator",
+  "license": "Apache-2.0 (100% original procedural TypeScript/Three.js papercraft geometry, rigging, and keyframe curves; zero external textures, meshes, or reference pixels embedded)",
+  "sourceUrl": "src/islands/red-maple/actors/leaf-tanuki",
+  "designReferences": [
+    "docs/art-review-index-zh.md",
+    "docs/visual-production-spec-v2.1-zh.md",
+    "docs/webgl-asset-production-zh.md",
+    "docs/rig-acceptance-zh.md",
+    "assets/concept/03-ten-monster-concepts.png (row 2 col 2 approved leaf-tanuki; silhouette & palette study only, not embedded)"
+  ],
+  "verificationStatus": "local-webgl2-headless-rendered-and-audited-awaiting-dario-game-html-integration",
+  "triangles": 1088,
+  "bones": 15,
+  "materials": 2,
+  "meshes": 1,
+  "drawCalls": 2,
+  "runtimeBytes": 32007,
+  "clips": [
+    "idle",
+    "move",
+    "turn",
+    "charge",
+    "attack",
+    "hit",
+    "recover",
+    "defeat"
+  ],
+  "sockets": [
+    "ground",
+    "pawFL",
+    "pawFR",
+    "pawHL",
+    "pawHR",
+    "snoutTip",
+    "chestHit",
+    "centerMass",
+    "headTop",
+    "tailTip",
+    "tailLeafEmblem"
+  ],
+  "boundaryNotes": {
+    "motion": "Articulated 15-bone papercraft tanuki rig batched into a single 2-material SkinnedMesh (y = 0 grounded four dark-espresso paws, caramel-tan barrel torso with cream belly bib, wide cheek-flared head with russet V-crest, cream brow wings, espresso bandit mask, squinting upward crescent eyes, 3D tan snout + nose, layered ears, and oversized three-tier serrated maple-red foliage tail topped with 5-lobed golden maple leaf die-cut emblems).",
+    "combatSeparation": "Zero world-space translation, zero built-in ground warning decals, and zero damage/collision triggers inside actor. uTelegraph and uHitFlash both default to 0 and are exposed via setSurfaceFeedback(), setTelegraph(), and setHitFlash()."
+  }
+}
