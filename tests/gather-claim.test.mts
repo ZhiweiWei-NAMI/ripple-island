@@ -87,6 +87,6 @@ test("two really acquired island materials get distinct single tokens separated 
     assert.ok(second);assert.notEqual(first.epoch,second.epoch);assert.notEqual(first.eventId,second.eventId);
     assert.equal(gatherClaimIsCurrent(b.s,a.e,second),false);
     assert.equal(gatherClaimIsCurrent(b.s,b.e,second),true);
-    assert.equal(g.journey.materials["morning-moss"],12);assert.equal(g.journey.materials["moon-shell"],12);
+    assert.equal(g.journey.materials["morning-moss"],1);assert.equal(g.journey.materials["moon-shell"],12);
   }finally{g.dispose()}
 });

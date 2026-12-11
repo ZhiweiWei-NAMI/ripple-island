@@ -133,8 +133,10 @@ test("one fresh input-only journey: six island berths, five distinct bosses, fin
     console.log("physical arrive", id, "tick", s.tick);
     const a = ARCHIPELAGO[id];
     assert.ok(!s.boss && s.mode === "approach");
-    goSite(g, "resource");
-    button(g, "interact");
+    for (const r of a.sites.filter((q) => q.kind === "resource")) {
+      goSite(g, "resource", r.order);
+      button(g, "interact");
+    }
     assert.equal(j.materials[id], 12);
     button(g, "interact");
     assert.equal(j.materials[id], 12);

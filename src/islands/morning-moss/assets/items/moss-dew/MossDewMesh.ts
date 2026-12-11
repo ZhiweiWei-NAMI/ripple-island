@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import assetSpecJson from './asset.json';
+import assetSpecJson from './asset.json' with { type: 'json' };
 
 export type MossDewBoneName = 'root_ground' | 'leaf_bed' | 'arch_stem' | 'arch_leaf_tip' | 'dew_cluster';
 export type MossDewSocketName = 'ground' | 'dewCore' | 'dripTip' | 'promptAnchor';
@@ -17,6 +17,10 @@ export interface ItemBudgetStats {
   bones: number;
   materials: number;
   meshes: number;
+}
+
+export interface MossDewMeshOptions {
+  low?: boolean;
 }
 
 interface SurfaceUniforms {
@@ -273,13 +277,15 @@ export class MossDewMesh {
   private readonly surfaceMaterial: THREE.MeshStandardMaterial;
   private readonly cutEdgeMaterial: THREE.MeshStandardMaterial;
   private readonly ownedGeometries: THREE.BufferGeometry[] = [];
+  private readonly ownedMeshes: THREE.Mesh[] = [];
   private readonly intactMeshes: THREE.Mesh[] = [];
   private readonly depletedMeshes: THREE.Mesh[] = [];
   private harvestState: HarvestState = 'intact';
   private activeClip: MossDewClipName = 'idle';
   private clipTime = 0;
+  private lowQuality = false;
 
-  public constructor() {
+  public constructor(opts?: MossDewMeshOptions) {
     this.root.name = 'moss-dew';
     this.uniforms = {
       uTelegraph: { value: 0 },
@@ -288,7 +294,14 @@ export class MossDewMesh {
       uHitFlashColor: { value: new THREE.Color(this.spec.palette.hitFlashTint) },
     };
     this.surfaceMaterial = createPaperMaterial(this.uniforms, 'ripple-a051-surface-v2', { roughness: 0.86 });
-    this.cutEdgeMaterial = createPaperMaterial(this.uniforms, 'ripple-a051-cutedge-v2', { roughness: 0.72 });
+    this.cutEdgeMaterial = createPaperMaterial(this.uniforms, 'ripple-a051-cutedge-v2', {
+      roughness: 0.22,
+      metalness: 0.06,
+      transparent: true,
+      opacity: 0.84,
+      emissiveHex: this.spec.palette.dewTurquoise,
+      emissiveIntensity: 0.18,
+    });
 
     const bRoot = new THREE.Bone(); bRoot.name = 'root_ground';
     const bBed = new THREE.Bone(); bBed.name = 'leaf_bed'; bBed.position.set(0, 0.075, 0);
@@ -322,6 +335,7 @@ export class MossDewMesh {
     this.sockets.promptAnchor.name = 'socket_promptAnchor'; this.sockets.promptAnchor.position.set(0, 0.36, 0); bRoot.add(this.sockets.promptAnchor);
 
     this.buildMeshes();
+    this.setLowQuality(opts?.low ?? false);
     this.setHarvestState('intact');
   }
 
@@ -329,8 +343,9 @@ export class MossDewMesh {
     this.ownedGeometries.push(geom);
     const m = new THREE.Mesh(geom, cut ? this.cutEdgeMaterial : this.surfaceMaterial);
     m.name = name;
-    m.castShadow = true;
+    m.castShadow = !this.lowQuality;
     m.receiveShadow = true;
+    this.ownedMeshes.push(m);
     parent.add(m);
     return m;
   }
@@ -409,8 +424,22 @@ export class MossDewMesh {
     }
   }
 
+  public setLowQuality(low: boolean): void {
+    if (this.lowQuality === low && this.ownedMeshes.every((m) => m.castShadow === !low)) return;
+    this.lowQuality = low;
+    for (const m of this.ownedMeshes) {
+      m.castShadow = !low;
+      m.receiveShadow = true;
+    }
+  }
+
+  public isLowQuality(): boolean {
+    return this.lowQuality;
+  }
+
   public setHarvestState(state: HarvestState): void {
     this.harvestState = state;
+    this.root.visible = true;
     const intact = state === 'intact';
     for (const m of this.intactMeshes) m.visible = intact;
     for (const m of this.depletedMeshes) m.visible = !intact;
@@ -419,6 +448,10 @@ export class MossDewMesh {
 
   public getHarvestState(): HarvestState {
     return this.harvestState;
+  }
+
+  public isDepleted(): boolean {
+    return this.harvestState === 'depleted';
   }
 
   public setDepleted(depleted: boolean): void {
@@ -433,6 +466,10 @@ export class MossDewMesh {
 
   public update(dt: number): void {
     this.clipTime += Math.max(0, dt);
+    if (this.activeClip === 'harvest_pop' && this.clipTime >= 0.42) {
+      this.activeClip = 'idle';
+      this.clipTime = 0;
+    }
     this.resetAnimatedBones();
     const t = this.clipTime;
     if (this.activeClip === 'idle') {
@@ -479,6 +516,6 @@ export class MossDewMesh {
   }
 }
 
-export function createMossDewMesh(): MossDewMesh {
-  return new MossDewMesh();
+export function createMossDewMesh(opts?: MossDewMeshOptions): MossDewMesh {
+  return new MossDewMesh(opts);
 }
