@@ -9,6 +9,7 @@ import {activeWindRest} from './wind-rest.ts';
 import {WIND_REST,windBenchBlocks} from '../islands/world-data/wind-rest.ts';
 import {MAPLE_SPRING_REST} from '../islands/world-data/maple-spring-rest.ts';
 import {activeMapleRest,canEnterMapleSpringRest,mapleRestReadyToCommit} from './maple-spring-rest.ts';
+import {MIST_REST,benchBlocks,hasNearbyAggroFoe} from '../islands/world-data/mist-rest.ts';
 import {vaneAge,startVane,VANE_LATCH} from './wind-vane.ts';
 import {MAPLE_BURN_TICKS,MAPLE_OPEN,MAPLE_WICK,mapleWickAt} from "./maple-fuse.ts";
 import {MOON_QUAY,moonShoeStart,moonStepY,moonQuayTerrain} from "../islands/moon-berth.ts";
@@ -292,6 +293,7 @@ export class CampaignGame extends MossGame {
         height: (p) => groundHeight(id, p),
         surface: (p) => surfaceAt(id, p, j.flags),
         colliders: a.colliders,
+        benches: id === "morning-moss" ? [MIST_REST] : undefined,
         ...(id==="moon-shell"?{
           quay:MOON_QUAY,localCap:moonQuayTerrain(),
           stairCap:terraceCap(p=>groundHeight(id,p)),
@@ -965,8 +967,10 @@ export class CampaignGame extends MossGame {
         break;
       case "rest":
         label = "歇脚补茶";
-        if(tag==="wind-lantern")detail=h.z<p.z-.045?"从长椅正面坐下":"守夜蟹歇脚台 · 坐下补给并存盘";
+        if(hasNearbyAggroFoe(s,p))detail="附近有追击的敌人 · 先脱战再歇脚";
+        else if(tag==="wind-lantern")detail=h.z<p.z-.045?"从长椅正面坐下":"守夜蟹歇脚台 · 坐下补给并存盘";
         else if(tag==="red-maple")detail="蒸汽枫泉 · 坐憩回满生命体力暖茶并存盘";
+        else if(tag==="morning-moss")detail="纸雾长椅 · 坐下补满生命、体力与暖茶并存盘";
         break;
       case "resource":
         label = "采集" + p.label;
@@ -1020,6 +1024,13 @@ export class CampaignGame extends MossGame {
           h.phaseT = rise;
           h.progress = rise / h.phaseDuration;
         }
+      }
+      return;
+    }
+    if (s.hero.phase === "rest") {
+      if (!activeWindRest(s) && !activeMapleRest(s) && !s.fishingApproach) {
+        this.standUpFromBench(null);
+        this.syncCtx();
       }
       return;
     }
@@ -1111,6 +1122,10 @@ export class CampaignGame extends MossGame {
         if (outer(id)) this.enterField(id);
         return;
       case "rest":
+        if(hasNearbyAggroFoe(s,p)){
+          this.say("附近还有追击的敌人，先脱战再歇脚。");
+          return;
+        }
         if(id==="wind-lantern"){
           const h=s.hero,d=len(h,p);
           if(j.travel!=="foot"||j.transition||!h.grounded||!["idle","walk"].includes(h.phase))return;
@@ -1144,9 +1159,12 @@ export class CampaignGame extends MossGame {
         if(id==="moon-shell"&&overFishingStone(s.hero.x,s.hero.z)){
           this.say("先绕到石凳外侧，再歇脚。");return;
         }
+        this.restStandupLock = null;
         s.fishingApproach = id==="moon-shell" ? fishingApproach(s.hero) : undefined;
-        this.restSeat = s.fishingApproach ?? p2(p);
+        this.restSeat = id==="morning-moss" ? p2(MIST_REST.frontPad) : (s.fishingApproach ?? p2(p));
         phase(s.hero, "rest", 80+(s.fishingApproach?Math.max(0,gatherTick(s.fishingApproach)-37):0));
+        if (id === "morning-moss") s.hero.attackYaw = MIST_REST.benchYaw;
+        this.hxz = { x: 0, z: 0 };
         s.hero.hp = s.hero.maxHp;
         s.hero.stamina = 100;
         this.tea = j.teaMax;
@@ -2767,7 +2785,7 @@ export class CampaignGame extends MossGame {
     if (!j) return super.diary();
     const copy: Journey = structuredClone(j),
       h = s.hero;
-    let p: V2 = activeMapleRest(s)?.seatedTick !== undefined ? MAPLE_SPRING_REST.standAnchor : h;
+    let p: V2 = activeMapleRest(s)?.seatedTick !== undefined ? MAPLE_SPRING_REST.standAnchor : (j.region === "land" && j.island === "morning-moss" && h.phase === "rest" ? p2(MIST_REST.frontPad) : h);
     if (j.region === "arena") {
       copy.region = "land";
       copy.travel = "foot";
@@ -2854,6 +2872,9 @@ export class CampaignGame extends MossGame {
     const j = structuredClone(d.journey);
     let p = p2(d.hero),
       recoveredFrom = "";
+    if(j.region==="land"&&j.island==="morning-moss"){
+      if(benchBlocks(MIST_REST,p,.32)&&walkable(j.island,MIST_REST.frontPad,.32,j.flags))p=p2(MIST_REST.frontPad);
+    }
     if(j.region==="land"&&j.island==="wind-lantern"){
       const front=siteOf(j.island,"rest")!;
       // A legitimate older diary could stand in the formerly unregistered
