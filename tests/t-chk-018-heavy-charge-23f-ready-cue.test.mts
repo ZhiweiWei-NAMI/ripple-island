@@ -1,447 +1,245 @@
-import test from "node:test";
-import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { Vector3 } from "three";
-import { CampaignGame } from "../src/game/campaign.ts";
-import { readyPhysics } from "../src/game/physics.ts";
-import {
-  breakFlashAge,
-  createBreakReadyGate,
-  heldBreak,
-  readyBreakAge,
-} from "../src/fx/break-charge.ts";
-import { createBreakInk } from "../src/fx/break-ink.ts";
-import type { SkillInk } from "../src/fx/frame-ink.ts";
-import type { ControlFrame, Feedback } from "../src/game/contract.ts";
-import { input } from "./route-tools.ts";
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {Vector3} from 'three';
+import {CampaignGame} from '../src/game/campaign.ts';
+import {Controls} from '../src/game/input.ts';
+import {readyPhysics} from '../src/game/physics.ts';
+import type {Feedback} from '../src/game/contract.ts';
+import {breakFlashAge,createBreakReadyGate,heldBreak} from '../src/fx/break-charge.ts';
+import {createBreakInk} from '../src/fx/break-ink.ts';
+import type {SkillInk} from '../src/fx/skill-ink.ts';
+import {PAD_BINDINGS} from '../src/presentation/bindings.ts';
 
 await readyPhysics();
+const archive=(name:string)=>JSON.parse(readFileSync(new URL('./fixtures/'+name+'.json',import.meta.url),'utf8'));
+const wind=archive('wind-fan-boundary-matrix');
+const entry=archive('earned-break-wind-gate');
+const guard=archive('guard-019-field')['wind-practice-unraised-hit'];
+const record=wind.cases.find((row:{name:string})=>row.name==='fan-inner');
+const axes={X:new Vector3(1,0,0),Y:new Vector3(0,1,0),N:new Vector3(0,0,1)};
 
-const fixtureBook = JSON.parse(
-  readFileSync(
-    new URL("./fixtures/earned-break-wind-gate.json", import.meta.url),
-    "utf8",
-  ),
-);
-
-const LATCH_FLASH_HEX = "#fff3c5";
-
-function createGame() {
-  const g = new CampaignGame("low");
-  assert.ok(g.load(fixtureBook));
-  g.start();
-  assert.ok(g.journey.skills.includes("break"));
-  g.state.hero.stamina = g.state.hero.maxStamina;
-  return g;
+class DesktopKey extends Event {
+  readonly repeat=false; readonly altKey=false; readonly metaKey=false; readonly ctrlKey=false;
+  constructor(kind:string,readonly code:string){super(kind,{cancelable:true});}
 }
 
-function sampleFlashPrimitives(
-  g: CampaignGame,
-  breakInk: ReturnType<typeof createBreakInk>,
-) {
-  const held = heldBreak(g);
-  const flashAge = breakFlashAge(g, held);
-  let latchDraws = 0;
-  let totalDraws = 0;
-  const spy: SkillInk = {
-    reset() {},
-    tri(_a, _b, _c, hex) {
-      totalDraws++;
-      if (hex === LATCH_FLASH_HEX) latchDraws++;
-    },
-    quad(_a, _b, _c, _d, hex) {
-      totalDraws++;
-      if (hex === LATCH_FLASH_HEX) latchDraws++;
-    },
-    flush() {},
-    dispose() {},
+// The actual Controls translates each DOM-shaped keyboard input with the normal binding map.
+// No Pawn, opponent, resources, phase, stamina, health, charge counter or event is edited.
+function play<T>(book:Parameters<CampaignGame['load']>[0],visit:(d:ReturnType<typeof driver>&{padAttack(held:boolean):void;resume():void})=>T,
+  encounter={gate:'boss',foe:'sea-lantern'}) {
+  const g=new CampaignGame('low'),s=g.state;
+  const page=new EventTarget(),buttons=Array.from({length:16},()=>({pressed:false}));
+  const gamepad={id:'test-controller',connected:true,axes:[0,0],buttons};
+  const globals={window:page,navigator:{getGamepads:()=>[gamepad]},HTMLInputElement:class{},HTMLTextAreaElement:class{},HTMLButtonElement:class{}};
+  const before=Object.fromEntries(Object.keys(globals).map(k=>[k,Object.getOwnPropertyDescriptor(globalThis,k)]));
+  for(const [k,value] of Object.entries(globals))Object.defineProperty(globalThis,k,{configurable:true,value});
+  // The playing panel's Escape pauses and clears keyboard/touch, while the
+  // actual gamepad state can survive this clear across the pause panel.
+  const ctl:Controls=new Controls(()=>s.playing&&!s.paused,()=>{},()=>{g.pause(true);ctl.clear();});
+  const d={...driver(g,ctl,page),padAttack:(held:boolean)=>{buttons[PAD_BINDINGS.attack].pressed=held;},
+    resume:()=>g.pause(false)};
+  try{
+    assert.ok(g.load(book));g.start();
+    assert.ok(g.journey.skills.includes('break'));
+    assert.equal(g.journey.region,'land');
+    assert.equal(s.context?.id,encounter.gate);
+    d.key('KeyE',true);d.frame();d.key('KeyE',false);
+    assert.equal(g.journey.region,'arena');
+    assert.equal(s.boss?.id,encounter.foe);
+    return visit(d);
+  }finally{
+    ctl.dispose();g.dispose();
+    for(const [k,value] of Object.entries(before)){
+      if(value)Object.defineProperty(globalThis,k,value);else Reflect.deleteProperty(globalThis,k);
+    }
+  }
+}
+
+function driver(g:CampaignGame,ctl:Controls,page:EventTarget){
+  const s=g.state,gate=createBreakReadyGate(),ink=createBreakInk();
+  const receipts:Feedback[]=[],seen=new Set<number>(),tones:number[]=[];
+  const key=(c:string,pressed:boolean)=>page.dispatchEvent(new DesktopKey(pressed?'keydown':'keyup',c));
+  let latchDraws=0;
+  const b:SkillInk={
+    reset(){},flush(){},dispose(){},
+    tri(_a,_b,_c,hex){if(hex==='#fff3c5')++latchDraws;},
+    quad(_a,_b,_c,_d,hex){if(hex==='#fff3c5')++latchDraws;},
   };
-  const h = g.state.hero;
-  breakInk.charge(
-    spy,
-    h,
-    held,
-    flashAge,
-    { X: new Vector3(1, 0, 0), Y: new Vector3(0, 1, 0), N: new Vector3(0, 0, 1) },
-    false,
-    false,
-  );
-  return { held, flashAge, latchDraws, totalDraws };
+  function frame(){
+    g.step(ctl.frame());
+    for(const e of s.events)if(!seen.has(e.id)){seen.add(e.id);receipts.push(e);}
+    const charge=heldBreak(g),a=breakFlashAge(g,charge),cue=gate(g,charge);
+    if(cue!==null)tones.push(cue);
+    latchDraws=0;ink.charge(b,s.hero,charge,a,axes,false,false);
+    return {tick:s.tick,phase:s.hero.phase,hp:s.hero.hp,stamina:s.hero.stamina,aim:s.chargeAim,
+      read:g.chargeStatus,visual:charge,flash:a,latchDraws,cue};
+  }
+  function frames(n:number){return Array.from({length:n},frame);}
+  return {g,key,frame,frames,receipts,tones,kinds:(kind:Feedback['kind'])=>receipts.filter(e=>e.kind===kind&&e.source==='hero')};
 }
 
-function stepAndSample(
-  g: CampaignGame,
-  frame: ControlFrame,
-  gate: ReturnType<typeof createBreakReadyGate>,
-  breakInk: ReturnType<typeof createBreakInk>,
-  seenEvents: Map<number, Feedback>,
-) {
-  g.step(frame);
-  for (const e of g.state.events) seenEvents.set(e.id, e);
-  const { held, flashAge, latchDraws, totalDraws } = sampleFlashPrimitives(
-    g,
-    breakInk,
-  );
-  const readyAge = readyBreakAge(g, held);
-  const audioCueTick = gate(g, held);
-  return {
-    tick: g.state.tick,
-    phase: g.state.hero.phase,
-    held,
-    readyAge,
-    flashAge,
-    latchDraws,
-    totalDraws,
-    audioCueTick,
-  };
+test('one actual J tap or lift at 22 is a normal swing; tick 23 latches and releases once',()=>{
+  for(const n of [1,22,23])play(entry,d=>{
+    d.key('KeyJ',true);const rows=d.frames(n);
+    assert.ok(rows.slice(0,22).every(f=>f.flash===-1 && f.latchDraws===0 && f.cue===null));
+    assert.equal(rows.at(-1)!.read?.heldTicks,n);
+    if(n===23){
+      const latch=rows[22];
+      assert.equal(latch.cue,latch.tick);assert.equal(latch.flash,0);assert.ok(latch.latchDraws>0);
+      assert.ok(latch.aim && latch.read?.ready);
+    }
+    d.key('KeyJ',false);const after=d.frames(28);
+    assert.equal(d.kinds('swing').length,1);assert.equal(d.tones.length,Number(n===23));
+    assert.equal(d.kinds('heavy-start').length,Number(n===23));
+    assert.equal(d.kinds('heavy-impact').length,Number(n===23));
+    if(n===23){
+      assert.equal(after[0].stamina,rows[22].stamina-18);
+      assert.equal(d.kinds('heavy-impact')[0].tick-d.kinds('heavy-start')[0].tick,13);
+      assert.deepEqual(after.slice(0,7).map(f=>f.flash),[1,2,3,4,5,6,-1]);
+    }
+  });
+});
+
+test('real K cancels a ready J without new glow, sound or shock while J stays down',()=>play(entry,d=>{
+  d.key('KeyJ',true);const r=d.frames(23).at(-1)!;assert.equal(r.flash,0);
+  d.key('KeyK',true);const k=d.frame();d.key('KeyK',false);
+  assert.equal(k.phase,'dodge');assert.equal(k.read,null);assert.equal(k.aim,null);
+  assert.ok([k,...d.frames(36)].every(f=>f.flash===-1&&f.latchDraws===0 && f.cue===null));
+  d.key('KeyJ',false);d.frames(18);assert.equal(d.tones.length,1);
+  assert.equal(d.kinds('heavy-start').length,0);assert.equal(d.kinds('heavy-impact').length,0);
+}));
+
+test('pausing a physically held pad X freezes time and neither loses nor replays the useful latch',()=>{
+  for(const n of [14,23])play(entry,d=>{
+    d.padAttack(true);const held=d.frames(n).at(-1)!;assert.equal(held.read?.heldTicks,n);
+    d.key('Escape',true);d.key('Escape',false);assert.equal(d.g.state.paused,true);
+    const sleeping=d.frames(40);
+    assert.ok(sleeping.every(f=>f.tick===held.tick&&f.read===null&&f.flash<0&&f.cue===null));
+    d.resume();assert.equal(d.g.state.paused,false);
+    if(n===14){
+      const waking=d.frames(9);
+      assert.ok(waking.slice(0,-1).every(f=>f.flash<0&&f.cue===null));
+      assert.equal(waking[8].read?.heldTicks,23);assert.equal(waking[8].flash,0);
+      assert.equal(waking[8].cue,held.tick+9);
+    }else{
+      const wake=d.frame();
+      assert.equal(wake.read?.heldTicks,24);assert.equal(wake.flash,1);assert.equal(wake.cue,null);
+    }
+    d.padAttack(false);d.frames(25);
+    assert.equal(d.tones.length,1);assert.equal(d.kinds('heavy-impact').length,1);
+  });
+});
+
+test('lifting a ready J inside pause does not release a historical charge on resume',()=>play(entry,d=>{
+  d.key('KeyJ',true);const ready=d.frames(23).at(-1)!;assert.equal(ready.flash,0);
+  d.key('Escape',true);d.key('Escape',false);assert.equal(d.g.state.paused,true);
+  d.key('KeyJ',false);d.frames(9);
+  d.resume();assert.equal(d.g.state.paused,false);
+  const next=d.frames(29);
+  assert.ok(next.every(f=>f.read===null&&f.flash<0&&f.aim===null));
+  assert.equal(d.tones.length,1);assert.equal(d.kinds('heavy-start').length,0);assert.equal(d.kinds('heavy-impact').length,0);
+}));
+
+test('rejected K and L do not cancel a hold: only the actual action can',()=>play(entry,d=>{
+  d.key('KeyJ',true);d.frames(1);
+  d.key('KeyK',true);d.frame();d.key('KeyK',false); // too early to enter the roll or reach its buffer
+  const made=d.frames(21);
+  assert.ok(made.every(f=>f.phase!=='dodge'));
+  assert.equal(d.kinds('dodge').length,0);
+  assert.equal(made.at(-1)!.read?.heldTicks,23);assert.equal(made.at(-1)!.flash,0);
+  d.key('KeyL',true);const during=d.frame();d.key('KeyL',false); // a fully held charge cannot enter guard
+  assert.equal(during.phase,'charge');assert.equal(during.read?.heldTicks,24);
+  assert.equal(during.cue,null);assert.equal(during.flash,1);
+  d.key('KeyJ',false);d.frames(24);
+  assert.equal(d.tones.length,1);assert.equal(d.kinds('heavy-impact').length,1);
+}));
+
+for(const action of ['KeyK','KeyL'])test(`genuine ${action==='KeyK'?'early roll':'early shield'} cancels a partial hold, not the next press`,()=>play(entry,d=>{
+  d.key('KeyJ',true);const prev=d.frames(15).at(-1)!;
+  assert.equal(prev.read?.heldTicks,15);
+  d.key(action,true);const entered=d.frame();
+  assert.equal(entered.phase,action==='KeyK'?'dodge':'guard');
+  const block=action==='KeyL'?d.frames(25):[];
+  d.key(action,false);
+  const after=[entered,...block,...d.frames(43)];
+  assert.ok(after.some(f=>f.phase==='idle'));
+  assert.ok(after.every(f=>f.read===null&&f.aim===null&&f.flash<0&&f.cue===null));
+  assert.equal(d.tones.length,0);
+  d.key('KeyJ',false);d.frames(16);
+  assert.equal(d.kinds('heavy-start').length,0);assert.equal(d.kinds('heavy-impact').length,0);
+  d.key('KeyJ',true);const fresh=d.frames(23);
+  assert.ok(fresh.slice(0,22).every((f,i)=>f.read?.heldTicks===i+1&&f.flash<0&&f.cue===null));
+  assert.equal(fresh[22].read?.heldTicks,23);assert.equal(fresh[22].flash,0);assert.equal(fresh[22].cue,fresh[22].tick);
+  d.key('KeyJ',false);d.frames(24);
+  assert.equal(d.kinds('heavy-start').length,1);assert.equal(d.kinds('heavy-impact').length,1);
+}));
+
+function walkDamage(d:ReturnType<typeof driver>,off:number){
+  const {at,keys}=record as {at:number;keys:[number,string][]};
+  const rows:ReturnType<typeof d.frame>[]=[];
+  let old='',ki=0;
+  const map={w:'KeyW',a:'KeyA',s:'KeyS',d:'KeyD'} as const;
+  for(let t=1;t<=at+44;t++){
+    if(keys[ki]?.[0]===t-1){
+      const next=keys[ki++][1];
+      for(const k of Object.keys(map) as (keyof typeof map)[])if(old.includes(k)!==next.includes(k))d.key(map[k],next.includes(k));
+      old=next;
+    }
+    if(t===at-off+1)d.key('KeyJ',true);
+    rows.push(d.frame());
+  }
+  const hit=d.receipts.find(e=>e.tick===rows[at-1].tick&&e.kind==='hurt'&&e.health?.owner==='hero');
+  assert.ok(hit);assert.equal(hit.source,'boss');
+  assert.deepEqual(hit.health,{owner:'hero',before:63,after:50});
+  assert.equal(hit.tick,rows[at-1].tick);
+  return {hit,rows,after:rows.slice(at-1),before:rows.slice(at-off,at-1)};
 }
 
-test("T-CHK-018 正例 1：蓄力第 1..22 帧不提前触发；恰好满 23 帧当帧单次触发蓄满闪光 + 提示音，持续按住绝不连环重播", () => {
-  const g = createGame();
-  const gate = createBreakReadyGate();
-  const breakInk = createBreakInk();
-  const events = new Map<number, Feedback>();
+for(const off of [14,25])test(`genuine Sea Lantern arena hit clears a ${off===14?'building':'ready'} hold until J is lifted`,()=>play(wind.book,d=>{
+  const z=walkDamage(d,off);
+  assert.equal(z.after[0].phase,'hurt');
+  assert.ok(z.before.some(f=>f.read?.heldTicks===Math.min(13,off-1)));
+  assert.ok(z.after.some(f=>['idle','walk'].includes(f.phase)),'recovery period must actually finish under the same held J');
+  assert.ok(z.after.every(f=>f.read===null&&f.aim===null&&f.flash<0&&f.latchDraws===0&&f.cue===null),
+    'the still held button is cancelled at the action source, even after recovery');
+  assert.equal(d.tones.length,Number(off===25));
+  d.key('KeyJ',false);d.frames(19);assert.equal(d.kinds('heavy-start').length,0);assert.equal(d.kinds('heavy-impact').length,0);
+  d.key('KeyJ',true);const fresh=d.frames(23);
+  assert.ok(fresh.slice(0,22).every((f,i)=>f.read?.heldTicks===i+1&&f.flash<0&&f.cue===null));
+  assert.equal(fresh[22].read?.heldTicks,23);assert.equal(fresh[22].flash,0);assert.equal(fresh[22].cue,fresh[22].tick);
+  assert.ok(fresh[22].latchDraws>0);
+  d.key('KeyJ',false);d.frames(24);
+  assert.equal(d.kinds('heavy-start').length,1);assert.equal(d.kinds('heavy-impact').length,1);
+}));
 
-  try {
-    const audioCueTicks: number[] = [];
-    const flashStartFrames: number[] = [];
-
-    // 第 1..22 帧：持续按住蓄力键，处于蓄力态但未满蓄
-    for (let f = 1; f <= 22; f++) {
-      const sample = stepAndSample(
-        g,
-        input({
-          heldAttack: true,
-          edges: new Set(f === 1 ? ["attack"] : []),
-        }),
-        gate,
-        breakInk,
-        events,
-      );
-      assert.deepEqual(sample.held, {
-        heldTicks: f,
-        readyTicks: 23,
-        ready: false,
-      });
-      assert.equal(sample.readyAge, -1, `第 ${f} 帧不应进入满蓄态`);
-      assert.equal(sample.flashAge, -1, `第 ${f} 帧不应提前触发蓄满闪光`);
-      assert.equal(sample.latchDraws, 0, `第 ${f} 帧不应绘制蓄满闪光星芒`);
-      assert.equal(sample.audioCueTick, null, `第 ${f} 帧不应提前播放蓄满提示音`);
-    }
-
-    // 恰好抵达第 23 帧：当帧立刻单次触发高对比蓄满闪光 + heavy-ready 提示音
-    const frame23 = stepAndSample(
-      g,
-      input({ heldAttack: true }),
-      gate,
-      breakInk,
-      events,
-    );
-    assert.deepEqual(frame23.held, {
-      heldTicks: 23,
-      readyTicks: 23,
-      ready: true,
-    });
-    assert.equal(frame23.phase, "charge");
-    assert.equal(frame23.readyAge, 0, "第 23 帧 readyAge 必须恰好为 0");
-    assert.equal(frame23.flashAge, 0, "第 23 帧 flashAge 必须恰好为 0");
-    assert.ok(
-      frame23.latchDraws >= 7,
-      `第 23 帧必须绘制高对比蓄满闪光星芒，实际=${frame23.latchDraws}`,
-    );
-    assert.equal(
-      frame23.audioCueTick,
-      frame23.tick,
-      "第 23 帧必须精准触发一次 heavy-ready 提示音",
-    );
-    audioCueTicks.push(frame23.audioCueTick);
-    flashStartFrames.push(23);
-
-    // 第 24..45 帧：继续按住维持满蓄，提示音绝不连环重播，闪光在 7 帧窗口后自然收束
-    for (let f = 24; f <= 45; f++) {
-      const sample = stepAndSample(
-        g,
-        input({ heldAttack: true }),
-        gate,
-        breakInk,
-        events,
-      );
-      assert.equal(sample.held?.ready, true);
-      assert.equal(sample.held?.heldTicks, f);
-      assert.equal(
-        sample.audioCueTick,
-        null,
-        `持续按住第 ${f} 帧绝不可重复触发蓄满提示音`,
-      );
-      if (f <= 29) {
-        assert.equal(sample.flashAge, f - 23);
-        assert.ok(sample.latchDraws >= 7, `闪光窗口第 ${f} 帧应持续可见`);
-      } else {
-        assert.equal(sample.latchDraws, 0, `第 ${f} 帧闪光窗结束后应收束归零`);
-      }
-    }
-
-    assert.equal(audioCueTicks.length, 1, "单次满蓄全程只应播放 1 次提示音");
-    assert.deepEqual(flashStartFrames, [23]);
-  } finally {
-    g.dispose();
+for(const from of [108,107])test(`genuine early guard-arena injury ${from===108?'allows the normal 23rd beat':'cancels only the missed 23rd beat'}`,()=>play(guard.book,d=>{
+  // Same original route: 91 ticks east, 16 south, then stand. Pressing J one
+  // tick earlier is the sole change. The real fan hurts at the same tick.
+  const rows:ReturnType<typeof d.frame>[]=[];
+  for(let t=1;t<=166;t++){
+    if(t===1)d.key('KeyD',true);
+    if(t===92){d.key('KeyD',false);d.key('KeyS',true);}
+    if(t===108)d.key('KeyS',false);
+    if(t===from)d.key('KeyJ',true);
+    if(t===(from===108?131:148))d.key('KeyJ',false);
+    rows.push(d.frame());
   }
-});
-
-test("T-CHK-018 正例 2：满蓄释放后再次重新蓄力，二次满 23 帧正常重新触发闪光与提示音", () => {
-  const g = createGame();
-  const gate = createBreakReadyGate();
-  const breakInk = createBreakInk();
-  const events = new Map<number, Feedback>();
-
-  try {
-    // 第一次蓄满 23 帧
-    let firstAudioTick: number | null = null;
-    for (let f = 1; f <= 23; f++) {
-      const s = stepAndSample(
-        g,
-        input({ heldAttack: true, edges: new Set(f === 1 ? ["attack"] : []) }),
-        gate,
-        breakInk,
-        events,
-      );
-      if (s.audioCueTick !== null) firstAudioTick = s.audioCueTick;
-    }
-    assert.ok(firstAudioTick !== null, "第一次满 23 帧必须触发提示音");
-
-    // 松手释放重击并等待收招、补满体力
-    for (let i = 0; i < 40; i++) {
-      stepAndSample(g, input({}), gate, breakInk, events);
-    }
-    const heavyStartsAfterFirst = [...events.values()].filter(
-      (e) => e.kind === "heavy-start",
-    );
-    assert.equal(heavyStartsAfterFirst.length, 1, "第一次满蓄松手应触发 heavy-start");
-    assert.equal(g.chargeStatus, null);
-    g.state.hero.stamina = g.state.hero.maxStamina;
-
-    // 第二次重新蓄力 23 帧
-    let secondAudioTick: number | null = null;
-    for (let f = 1; f <= 23; f++) {
-      const s = stepAndSample(
-        g,
-        input({ heldAttack: true, edges: new Set(f === 1 ? ["attack"] : []) }),
-        gate,
-        breakInk,
-        events,
-      );
-      if (f < 23) {
-        assert.equal(s.audioCueTick, null, `第二次蓄力第 ${f} 帧不应提前播音`);
-        assert.equal(s.latchDraws, 0, `第二次蓄力第 ${f} 帧不应提前闪光`);
-      } else {
-        assert.equal(s.flashAge, 0, "第二次满 23 帧必须重新触发闪光");
-        assert.ok(s.latchDraws >= 7, "第二次满 23 帧必须绘制高对比蓄满闪光");
-        assert.equal(s.audioCueTick, s.tick, "第二次满 23 帧必须重新触发提示音");
-        secondAudioTick = s.audioCueTick;
-      }
-    }
-    assert.ok(
-      secondAudioTick !== null && secondAudioTick > firstAudioTick!,
-      "二次蓄力满 23 帧必须以新 tick 再次触发提示音",
-    );
-  } finally {
-    g.dispose();
+  const hit=d.receipts.find(e=>e.tick===rows[111].tick&&e.kind==='hurt'&&e.health?.owner==='hero');
+  assert.deepEqual(hit?.health,{owner:'hero',before:100,after:81});
+  assert.equal(rows[111].phase,'hurt');
+  assert.equal(rows[127].phase,'hurt');
+  assert.equal(rows[128].phase,'idle'); // fixed beat 129 recovers after the charge eligibility check
+  if(from===108){
+    assert.equal(rows[129].read?.heldTicks,23);
+    assert.equal(rows[129].flash,0);
+    assert.deepEqual(d.tones,[rows[129].tick]);
+    assert.ok(d.receipts.some(e=>e.health?.owner==='wind-guard'&&e.health.before===37&&e.health.after===6));
+    assert.equal(d.kinds('heavy-impact').length,1);
+  }else{
+    assert.ok(rows.slice(128,147).every(f=>f.read===null&&f.aim===null&&f.flash<0&&f.latchDraws===0));
+    assert.deepEqual(d.tones,[]);
+    assert.equal(d.kinds('heavy-start').length,0);
+    assert.equal(d.kinds('heavy-impact').length,0);
   }
-});
-
-test("T-CHK-018 负例 1：蓄力不足 23 帧（第 10 帧 / 第 22 帧）提前松手，绝不触发蓄满闪光或提示音", () => {
-  for (const earlyTicks of [10, 22]) {
-    const g = createGame();
-    const gate = createBreakReadyGate();
-    const breakInk = createBreakInk();
-    const events = new Map<number, Feedback>();
-
-    try {
-      for (let f = 1; f <= earlyTicks; f++) {
-        const s = stepAndSample(
-          g,
-          input({ heldAttack: true, edges: new Set(f === 1 ? ["attack"] : []) }),
-          gate,
-          breakInk,
-          events,
-        );
-        assert.equal(s.latchDraws, 0, `按住 ${earlyTicks} 帧场景第 ${f} 帧不应闪光`);
-        assert.equal(s.audioCueTick, null, `按住 ${earlyTicks} 帧场景第 ${f} 帧不应播音`);
-      }
-      // 提前松手后继续推进 15 帧
-      for (let i = 0; i < 15; i++) {
-        const s = stepAndSample(g, input({}), gate, breakInk, events);
-        assert.equal(s.flashAge, -1);
-        assert.equal(s.latchDraws, 0);
-        assert.equal(s.audioCueTick, null);
-      }
-      const heavyStarts = [...events.values()].filter(
-        (e) => e.kind === "heavy-start",
-      );
-      assert.equal(heavyStarts.length, 0, `按住 ${earlyTicks} 帧提前松手不应触发重击`);
-    } finally {
-      g.dispose();
-    }
-  }
-});
-
-test("T-CHK-018 负例 2：蓄力第 15 帧中途翻滚/闪避打断，即使继续按住攻击键也绝不误触发闪光或提示音", () => {
-  const g = createGame();
-  const gate = createBreakReadyGate();
-  const breakInk = createBreakInk();
-  const events = new Map<number, Feedback>();
-
-  try {
-    // 先蓄力 14 帧
-    for (let f = 1; f <= 14; f++) {
-      const s = stepAndSample(
-        g,
-        input({ heldAttack: true, edges: new Set(f === 1 ? ["attack"] : []) }),
-        gate,
-        breakInk,
-        events,
-      );
-      assert.equal(s.held?.heldTicks, f);
-      assert.equal(s.audioCueTick, null);
-      assert.equal(s.latchDraws, 0);
-    }
-
-    // 第 15 帧按下翻滚/闪避，同时保持 heldAttack = true
-    const dodgeFrame = stepAndSample(
-      g,
-      input({ heldAttack: true, edges: new Set(["dodge"]) }),
-      gate,
-      breakInk,
-      events,
-    );
-    assert.equal(dodgeFrame.phase, "dodge", "第 15 帧应进入翻滚态");
-    assert.equal(dodgeFrame.held, null, "翻滚打断当帧蓄力状态必须立刻归零");
-    assert.equal(dodgeFrame.latchDraws, 0);
-    assert.equal(dodgeFrame.audioCueTick, null);
-
-    // 翻滚期间及结束后仍持续按住攻击键 35 帧：绝不能悄悄累积到 23 帧并误触发闪光或提示音
-    for (let i = 0; i < 35; i++) {
-      const s = stepAndSample(
-        g,
-        input({ heldAttack: true }),
-        gate,
-        breakInk,
-        events,
-      );
-      assert.equal(s.held, null, `打断后未松手重按第 ${i + 1} 帧不应重新累计蓄力`);
-      assert.equal(s.flashAge, -1);
-      assert.equal(s.latchDraws, 0);
-      assert.equal(s.audioCueTick, null);
-    }
-
-    // 松开攻击键 1 帧后再重新蓄满 23 帧，应恢复正常触发
-    stepAndSample(g, input({}), gate, breakInk, events);
-    g.state.hero.stamina = g.state.hero.maxStamina;
-    let recoveredCue: number | null = null;
-    for (let f = 1; f <= 23; f++) {
-      const s = stepAndSample(
-        g,
-        input({ heldAttack: true, edges: new Set(f === 1 ? ["attack"] : []) }),
-        gate,
-        breakInk,
-        events,
-      );
-      if (f === 23) {
-        assert.equal(s.flashAge, 0);
-        assert.ok(s.latchDraws >= 7);
-        recoveredCue = s.audioCueTick;
-      }
-    }
-    assert.ok(recoveredCue !== null, "松手后重新完整蓄力 23 帧应正常触发提示音");
-  } finally {
-    g.dispose();
-  }
-});
-
-test("T-CHK-018 负例 3：蓄力中途受击硬直（未满蓄第 15 帧 & 满蓄第 23 帧）均立刻清零蓄力，绝不误触发或残留重击", () => {
-  // 场景 A：第 15 帧未满蓄时受击进入 hurt，持续按住攻击键通过硬直后 30 帧仍不误触发
-  {
-    const g = createGame();
-    const gate = createBreakReadyGate();
-    const breakInk = createBreakInk();
-    const events = new Map<number, Feedback>();
-    try {
-      for (let f = 1; f <= 15; f++) {
-        stepAndSample(
-          g,
-          input({ heldAttack: true, edges: new Set(f === 1 ? ["attack"] : []) }),
-          gate,
-          breakInk,
-          events,
-        );
-      }
-      // 模拟受击进入 hurt 硬直
-      g.state.hero.phase = "hurt";
-      g.state.hero.phaseT = 0;
-      g.state.hero.phaseDuration = 12;
-
-      for (let i = 0; i < 40; i++) {
-        const s = stepAndSample(
-          g,
-          input({ heldAttack: true }),
-          gate,
-          breakInk,
-          events,
-        );
-        assert.equal(s.held, null, `受击打断后第 ${i + 1} 帧不应继续累计蓄力`);
-        assert.equal(s.flashAge, -1);
-        assert.equal(s.latchDraws, 0);
-        assert.equal(s.audioCueTick, null);
-      }
-    } finally {
-      g.dispose();
-    }
-  }
-
-  // 场景 B：满蓄第 23 帧后受击进入 hurt，立刻清空蓄满状态与 chargeAim，松手后不误发 heavy-start
-  {
-    const g = createGame();
-    const gate = createBreakReadyGate();
-    const breakInk = createBreakInk();
-    const events = new Map<number, Feedback>();
-    try {
-      for (let f = 1; f <= 23; f++) {
-        stepAndSample(
-          g,
-          input({ heldAttack: true, edges: new Set(f === 1 ? ["attack"] : []) }),
-          gate,
-          breakInk,
-          events,
-        );
-      }
-      assert.equal(g.chargeStatus?.ready, true);
-      assert.ok(g.state.chargeAim !== null);
-
-      g.state.hero.phase = "hurt";
-      g.state.hero.phaseT = 0;
-      g.state.hero.phaseDuration = 12;
-
-      const hurtSample = stepAndSample(
-        g,
-        input({ heldAttack: true }),
-        gate,
-        breakInk,
-        events,
-      );
-      assert.equal(hurtSample.held, null, "满蓄后受击当帧蓄力态必须立刻清零");
-      assert.equal(g.state.chargeAim, null, "满蓄后受击当帧 chargeAim 必须清零");
-      assert.equal(hurtSample.audioCueTick, null);
-
-      // 松手后推进 20 帧，绝不误触发 heavy-start
-      for (let i = 0; i < 20; i++) {
-        stepAndSample(g, input({}), gate, breakInk, events);
-      }
-      const heavyStarts = [...events.values()].filter(
-        (e) => e.kind === "heavy-start",
-      );
-      assert.equal(heavyStarts.length, 0, "满蓄被受击打断后松手绝不可误触发 heavy-start");
-    } finally {
-      g.dispose();
-    }
-  }
-});
+},{gate:'skirmish',foe:'paper-kite'}));
