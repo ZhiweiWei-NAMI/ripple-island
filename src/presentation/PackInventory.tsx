@@ -59,7 +59,7 @@ export function PackInventory({heading,back,input,state,j,tea,canDrink,drink,wor
      <button type="button" aria-pressed={group==="装备"} data-pack-forge="owned" {...thumbTap(()=>{if(group!=="装备")select("装备");})}>已持有装备</button>
      <button type="button" aria-pressed={group==="制作"} data-pack-forge="recipes" {...thumbTap(()=>{if(group!=="制作")select("制作");})}>制作配方</button>
    </div>}
-   {group==="制作"?<div className="pack-recipe-page"><Satchel j={j} call={submit} change={change}/></div>:<div className="pack-layout">
+   {group==="制作"?<div className="pack-recipe-page"><Satchel j={j} call={submit} change={change} onTab={()=>playMenu("ui_tab",state.tick)}/></div>:<div className="pack-layout">
      <PocketPage>
        {fitting&&<HatMirror hat={fit??j.equipment.hat} worn={j.equipment.hat} input={input}/>}
        <div className="pack-items" role="group" aria-label={PACK_GROUP_LABEL[group]+"口袋"} data-pack-columns={columns}>
