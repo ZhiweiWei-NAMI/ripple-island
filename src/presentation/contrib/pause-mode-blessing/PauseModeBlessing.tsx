@@ -1,21 +1,25 @@
 import type { Journey } from '../../../game/campaign-types';
-import { keycap } from '../../bindings';
+import { keycap, padcap, shortcut } from '../../bindings';
 import { tuneName, type PresentationMachine } from '../../models';
+import type { Modality } from '../../pointers';
 import './pause-mode-blessing.css';
 
 export interface PauseModeBlessingProps {
   machine: PresentationMachine;
   journey: Journey;
+  modality?: Modality;
   onResume?: () => void;
 }
 
 export function PauseModeBlessing({
   machine,
   journey,
+  modality = 'keys',
   onResume,
 }: PauseModeBlessingProps) {
   const toneLabel = tuneName(journey.tone);
   const blessing = Math.max(0, Math.min(3, Math.round(journey.blessing)));
+  const pauseBadge = modality === 'pad' ? padcap('pause') : keycap('pause');
   const call = (op: 'tone' | 'assist' | 'volume', val?: number) => {
     machine.game.command?.(op, val);
   };
@@ -30,12 +34,13 @@ export function PauseModeBlessing({
         <button
           type="button"
           className="ri-u10-resume"
+          aria-keyshortcuts={modality === 'touch' ? undefined : shortcut('pause')}
           onClick={() => {
             machine.game.pause(false);
             onResume?.();
           }}
         >
-          继续航行 <kbd>{keycap('pause')}</kbd>
+          继续航行 {modality !== 'touch' && <kbd className="keycap">{pauseBadge}</kbd>}
         </button>
       </header>
 

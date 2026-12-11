@@ -25,7 +25,7 @@ function measureBox(el: Element, ox: number, oy: number): ScreenBox | null {
 
 export function WorldPrompt({ id, verb, detail, input }: WorldPromptProps) {
   const ref = useRef<HTMLDivElement>(null);
-  const glyph = input === 'touch' ? '点右侧互动' : input === 'pad' ? padcap('interact') : keycap('interact');
+  const glyph = input === 'pad' ? padcap('interact') : keycap('interact');
 
   useLayoutEffect(() => {
     const el = ref.current;
@@ -86,7 +86,11 @@ export function WorldPrompt({ id, verb, detail, input }: WorldPromptProps) {
       aria-live="polite"
       style={{ visibility: 'hidden' }}
     >
-      <kbd className="ri-u07-key">{glyph}</kbd>
+      {input === 'touch' ? (
+        <span className="ri-u07-touch-hint">点右侧互动</span>
+      ) : (
+        <kbd className="keycap ri-u07-key">{glyph}</kbd>
+      )}
       <span className="ri-u07-text">
         <b>{verb}</b>
         {detail && <small>{detail}</small>}

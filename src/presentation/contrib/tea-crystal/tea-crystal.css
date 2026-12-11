@@ -22,7 +22,7 @@
   box-shadow: 0 3px 0 #b88433, 0 4px 12px rgba(96, 62, 16, 0.26);
 }
 .ri-u03-teapot.is-empty {
-  opacity: 0.64;
+  opacity: 0.72;
   cursor: default;
 }
 .ri-u03-meta {
@@ -50,11 +50,15 @@
 }
 .ri-u03-kbd {
   padding: 2px 5px;
-  border-radius: 4px;
-  background: #33403c;
-  color: #faf6ee;
+  border-radius: 5px;
+  background: var(--keycap-bg, #FFF6DE);
+  color: var(--keycap-ink, #342212);
+  border: 1px solid var(--keycap-rim, #8C6D46);
+  box-shadow: var(--keycap-shadow, inset 0 1px 0 #FFFDF5, 0 2px 0 #8C6D46);
   font-size: 10.5px;
-  font-family: inherit;
+  font-weight: 700;
+  line-height: 1.15;
+  font-family: var(--font-rounded, inherit);
 }
 .ri-u03-crystal {
   display: inline-flex;

@@ -3,12 +3,15 @@ import { NAMES, type Journey } from '../../../game/campaign-types';
 import type { V2 } from '../../../game/contract';
 import type { IslandId } from '../../../islands/contract';
 import { ARCHIPELAGO, ISLAND_ORDER, SEA_BOUNDS } from '../../../islands/world';
+import { keycap, shortcut } from '../../bindings';
 import { portBearing } from '../../Chart';
+import type { Modality } from '../../pointers';
 import './sea-chart.css';
 
 export interface SeaChartHudProps {
   journey: Journey;
   at: V2;
+  modality?: Modality;
   expanded?: boolean;
   defaultMarked?: IslandId | null;
   onMarkChange?: (marked: IslandId | null) => void;
@@ -61,6 +64,7 @@ function computeUnobstructedLabels(
 export function SeaChartHud({
   journey,
   at,
+  modality = 'keys',
   expanded: initialExpanded = false,
   defaultMarked = null,
   onMarkChange,
@@ -98,8 +102,11 @@ export function SeaChartHud({
           className="ri-u09-toggle"
           onClick={() => setExpanded((v) => !v)}
           aria-expanded={expanded}
+          aria-keyshortcuts={modality === 'keys' ? shortcut('chart') : undefined}
+          title={modality === 'keys' ? `海图 · ${keycap('chart')}` : '海图'}
         >
-          {expanded ? '收起' : '海图'}
+          <span>{expanded ? '收起' : '海图'}</span>
+          {modality === 'keys' && <kbd className="keycap ri-u09-kbd">{keycap('chart')}</kbd>}
         </button>
       </div>
 

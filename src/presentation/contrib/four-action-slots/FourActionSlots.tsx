@@ -65,8 +65,8 @@ function ActionSlotButton({
       data-enabled={item.active ? '1' : '0'}
       aria-disabled={!item.active}
       aria-label={`${item.label}：${item.description}`}
-      aria-keyshortcuts={shortcut(item.id)}
-      title={`${badge} · ${item.description}`}
+      aria-keyshortcuts={input === 'touch' ? undefined : shortcut(item.id)}
+      title={input === 'touch' ? item.description : `${badge} · ${item.description}`}
       onPointerDown={(e) => {
         if (e.button !== 0 || !item.active) return;
         e.preventDefault();
@@ -84,7 +84,7 @@ function ActionSlotButton({
         <Icon name={item.icon || item.id} />
       </span>
       <span className="ri-u05-label">{item.label}</span>
-      <kbd className="ri-u05-cap">{badge}</kbd>
+      {input !== 'touch' && <kbd className="keycap ri-u05-cap">{badge}</kbd>}
       {item.note && <small className="ri-u05-note">{item.note}</small>}
     </button>
   );
@@ -101,7 +101,12 @@ export function FourActionSlots({
   );
 
   return (
-    <div className="ri-u05-diamond" role="group" aria-label="动作四操作键" data-avoid="hud-actions">
+    <div
+      className={`ri-u05-diamond is-${input}`}
+      role="group"
+      aria-label="动作四操作键"
+      data-avoid="hud-actions"
+    >
       {ordered.map((item) => (
         <ActionSlotButton key={item.id} item={item} input={input} slots={slots} />
       ))}

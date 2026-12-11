@@ -3,18 +3,18 @@ import {
   keycap,
   moveCaps,
   padcap,
-  type BindName,
+  type KeycapBindName,
 } from '../../bindings';
 import type { Modality } from '../../pointers';
 import './input-glyphs.css';
 
 export interface GlyphChipProps {
-  bind: BindName | 'move';
+  bind: KeycapBindName | 'move';
   modality?: Modality;
   label?: string;
 }
 
-function resolveGlyphText(bind: BindName | 'move', modality: Modality): string {
+function resolveGlyphText(bind: KeycapBindName | 'move', modality: Modality): string {
   if (modality === 'touch') {
     return bind === 'move' ? '左摇杆' : '触控键';
   }
@@ -24,6 +24,9 @@ function resolveGlyphText(bind: BindName | 'move', modality: Modality): string {
     }
     if (bind in PAD_BINDINGS) {
       return padcap(bind as keyof typeof PAD_BINDINGS);
+    }
+    if (bind === 'pack' || bind === 'chart') {
+      return padcap('pause');
     }
   }
   if (bind === 'move') return moveCaps();
@@ -35,7 +38,11 @@ export function InputGlyphChip({ bind, modality = 'keys', label }: GlyphChipProp
   return (
     <span className={`ri-u06-chip is-${modality}`}>
       {label && <span className="ri-u06-verb">{label}</span>}
-      <kbd className="ri-u06-kbd">{text}</kbd>
+      {modality === 'touch' ? (
+        <span className="ri-u06-touch-pill">{text}</span>
+      ) : (
+        <kbd className="keycap ri-u06-kbd">{text}</kbd>
+      )}
     </span>
   );
 }
@@ -45,7 +52,7 @@ export interface InputGlyphsStripProps {
   compact?: boolean;
 }
 
-const GUIDE_ITEMS: ReadonlyArray<{ bind: BindName | 'move'; title: string }> = [
+const GUIDE_ITEMS: ReadonlyArray<{ bind: KeycapBindName | 'move'; title: string }> = [
   { bind: 'move', title: '移动' },
   { bind: 'run', title: '快跑' },
   { bind: 'attack', title: '挥击' },
@@ -53,6 +60,8 @@ const GUIDE_ITEMS: ReadonlyArray<{ bind: BindName | 'move'; title: string }> = [
   { bind: 'guard', title: '潮盾' },
   { bind: 'interact', title: '互动' },
   { bind: 'tea', title: '饮茶' },
+  { bind: 'pack', title: '行囊' },
+  { bind: 'chart', title: '海图' },
   { bind: 'pause', title: '暂停' },
 ];
 

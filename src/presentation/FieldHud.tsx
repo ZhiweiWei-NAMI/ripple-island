@@ -22,7 +22,7 @@ function Meter({ title, value, max, kind, floor = 0 }: {
   );
 }
 export function FieldMeters({ feed }: { feed: LiveHud }) {
-  const v = useSyncExternalStore(feed.subscribe, feed.vitals);
+  const v = useSyncExternalStore(feed.subscribe, feed.vitals, feed.vitals);
   return <>
     <Meter title="生命" value={v.hp} max={v.maxHp} kind="hp"/>
     <Meter title="体力" value={v.sp} max={v.maxSp} kind="sp" floor={v.floor}/>
@@ -42,14 +42,15 @@ function TeaCup({ full }: { full:boolean }) {
 }
 
 export function FieldTea({ feed, input, machine }: { feed: LiveHud; input: Modality; machine: PresentationMachine }) {
-  const v = useSyncExternalStore(feed.subscribe, feed.provisions);
+  const v = useSyncExternalStore(feed.subscribe, feed.provisions, feed.provisions);
   const thumb = useThumbTap(input);
   const dry = v.tea === 0 && machine.game.state.hero.hp > 0;
   const text = v.reason || "喝一口海盐柠檬茶";
+  const teaCap = input === "pad" ? padcap("tea") : keycap("tea");
   return <button type="button" className="pf-tea" data-avoid={input === "touch" ? "" : undefined} data-tea={v.tea}
     aria-keyshortcuts={input==="touch"?undefined:shortcut("tea")}
     aria-label={"海盐柠檬茶 " + v.tea + " / " + v.teaMax + "，" + text}
-    aria-disabled={!!v.reason && !dry} title={text} {...thumb(() => {
+    aria-disabled={!!v.reason && !dry} title={input === "touch" ? text : teaCap + " · " + text} {...thumb(() => {
       // The HUD may wait for a browser commit. Real field input still asks
       // the current simulation, never the last painted number.
       const h = machine.game.state.hero;
@@ -60,7 +61,7 @@ export function FieldTea({ feed, input, machine }: { feed: LiveHud; input: Modal
     })}>
     <span className="pf-tea-readout" aria-hidden="true">
       <small>暖茶</small><b className="pf-tea-count">{v.tea}/{v.teaMax}</b>
-      {input!=="touch"&&<kbd>{input === "pad" ? padcap("tea") : keycap("tea")}</kbd>}
+      {input!=="touch"&&<kbd className="keycap">{teaCap}</kbd>}
     </span>
     <span className="pf-tea-cups" aria-hidden="true">
       {Array.from({length:v.teaMax},(_,i)=><TeaCup key={i} full={i<v.tea}/>)}
@@ -69,7 +70,7 @@ export function FieldTea({ feed, input, machine }: { feed: LiveHud; input: Modal
 }
 
 export function FieldCoins({ feed, input }: { feed:LiveHud; input:Modality }) {
-  const money = useSyncExternalStore(feed.subscribe, () => feed.provisions().money);
+  const money = useSyncExternalStore(feed.subscribe, () => feed.provisions().money, () => feed.provisions().money);
   return money !== null && <span className="pf-money" data-avoid={input === "touch" ? "" : undefined} aria-label={"晶石 " + money}>
     <Icon name="crystal" /><b>{money}</b>
   </span>;

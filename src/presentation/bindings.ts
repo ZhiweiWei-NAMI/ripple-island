@@ -12,7 +12,15 @@ export const PAPER_BINDINGS = Object.freeze({
   tea: Object.freeze(["KeyH"]),
   pause: Object.freeze(["Escape"]),
 });
+/** Shell-level desktop panel shortcuts share the exact same keycap & uniqueness table
+ * without intercepting Controls.frame() edge queues. */
+export const SHELL_BINDINGS = Object.freeze({
+  pack: Object.freeze(["KeyB", "KeyI"]),
+  chart: Object.freeze(["KeyM"]),
+});
 export type BindName = keyof typeof PAPER_BINDINGS;
+export type ShellBindName = keyof typeof SHELL_BINDINGS;
+export type KeycapBindName = BindName | ShellBindName;
 export type FaceName = "attack" | "dodge" | "guard" | "interact";
 export type ActionName = FaceName | "tea" | "pause";
 export const FACE_SLOTS: readonly FaceName[] = Object.freeze([
@@ -47,13 +55,25 @@ for (const [k, list] of Object.entries(PAPER_BINDINGS))
     codes[c] = k as BindName;
   }
 Object.freeze(codes);
+const shellCodes: Record<string, ShellBindName> = Object.create(null);
+for (const [k, list] of Object.entries(SHELL_BINDINGS))
+  for (const c of list) {
+    if (codes[c] || shellCodes[c]) throw Error("Duplicate physical key: " + c);
+    shellCodes[c] = k as ShellBindName;
+  }
+Object.freeze(shellCodes);
+const ALL_BINDINGS: Readonly<Record<KeycapBindName, readonly string[]>> = Object.freeze({
+  ...PAPER_BINDINGS,
+  ...SHELL_BINDINGS,
+});
 export const bindOf = (code: string): BindName | undefined => codes[code];
+export const shellBindOf = (code: string): ShellBindName | undefined => shellCodes[code];
 export const heldBind = (set: ReadonlySet<string>, name: BindName) =>
   PAPER_BINDINGS[name].some((code) => set.has(code));
 export const displayCode = (code: string) =>
   symbols[code] || (code.startsWith("Key") ? code.slice(3) : code);
-export const keycap = (id: BindName) =>
-  [...new Set(PAPER_BINDINGS[id].map(displayCode))].join(" / ");
+export const keycap = (id: KeycapBindName) =>
+  [...new Set(ALL_BINDINGS[id].map(displayCode))].join(" / ");
 export const moveCaps = () =>
   [0, 1]
     .map((i) =>
@@ -62,10 +82,10 @@ export const moveCaps = () =>
         .join(""),
     )
     .join(" / ");
-export const shortcut = (id: BindName) =>
+export const shortcut = (id: KeycapBindName) =>
   [
     ...new Set(
-      PAPER_BINDINGS[id].map((k) =>
+      ALL_BINDINGS[id].map((k) =>
         k.startsWith("Key") ? k.slice(3) : k.startsWith("Shift") ? "Shift" : k,
       ),
     ),

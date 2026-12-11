@@ -1,15 +1,17 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
-import type { PointerSlots } from '../../pointers';
+import type { Modality, PointerSlots } from '../../pointers';
 import './stick.css';
 
 export interface PaperStickProps {
   slots: PointerSlots;
+  input?: Modality;
   travelMode?: 'foot' | 'boat' | 'glide';
   onUnlockAudio?: () => void;
 }
 
 export function PaperStick({
   slots,
+  input = 'touch',
   travelMode = 'foot',
   onUnlockAudio,
 }: PaperStickProps) {
@@ -22,6 +24,26 @@ export function PaperStick({
     setSprinting(false);
     if (thumbRef.current) thumbRef.current.style.transform = '';
   };
+
+  useEffect(() => {
+    if (input !== 'touch') {
+      resetVisual();
+      return;
+    }
+    const clearAll = () => {
+      slots.clear();
+      resetVisual();
+    };
+    window.addEventListener('resize', clearAll);
+    window.addEventListener('blur', clearAll);
+    return () => {
+      window.removeEventListener('resize', clearAll);
+      window.removeEventListener('blur', clearAll);
+      clearAll();
+    };
+  }, [slots, input]);
+
+  if (input !== 'touch') return null;
 
   const updatePointer = (e: PointerEvent<HTMLDivElement>) => {
     if (!slots.wasStick(e.pointerId)) return;
@@ -45,20 +67,6 @@ export function PaperStick({
     slots.end(e.pointerId);
     resetVisual();
   };
-
-  useEffect(() => {
-    const clearAll = () => {
-      slots.clear();
-      resetVisual();
-    };
-    window.addEventListener('resize', clearAll);
-    window.addEventListener('blur', clearAll);
-    return () => {
-      window.removeEventListener('resize', clearAll);
-      window.removeEventListener('blur', clearAll);
-      clearAll();
-    };
-  }, [slots]);
 
   const caption =
     travelMode === 'boat'

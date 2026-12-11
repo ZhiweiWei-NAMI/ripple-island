@@ -40,8 +40,12 @@ export function TeaCrystalHud({
         className={'ri-u03-teapot' + (charges === 0 ? ' is-empty' : '')}
         disabled={charges <= 0}
         aria-label={`海盐柠檬茶：剩余 ${charges} / ${capMax} 盏`}
-        aria-keyshortcuts={shortcut('tea')}
-        title={`${bindingLabel} · 饮用海盐柠檬茶（${charges}/${capMax}）`}
+        aria-keyshortcuts={modality === 'touch' ? undefined : shortcut('tea')}
+        title={
+          modality === 'touch'
+            ? `饮用海盐柠檬茶（${charges}/${capMax}）`
+            : `${bindingLabel} · 饮用海盐柠檬茶（${charges}/${capMax}）`
+        }
         onClick={triggerDrink}
       >
         <svg className="ri-u03-pot-svg" viewBox="0 0 44 40" width="36" height="33" aria-hidden="true">
@@ -51,7 +55,6 @@ export function TeaCrystalHud({
               <path d="M24 9 C22 6 26 3 24 0.8" />
             </g>
           )}
-          {/* Origami teapot silhouette + dynamic amber-lemon liquid fill */}
           <polygon points="10,16 31,16 34,29 28,36 13,36 7,28" fill="#FAF6EE" />
           <polygon points="11,17 30,17 32,28 27,34 14,34 9,27" fill={awakened ? '#783B28' : '#5F4E42'} />
           {charges > 0 && (
@@ -74,7 +77,7 @@ export function TeaCrystalHud({
             茶 <b>{charges}</b>/{capMax}
           </small>
         </span>
-        {modality !== 'touch' && <kbd className="ri-u03-kbd">{bindingLabel}</kbd>}
+        {modality !== 'touch' && <kbd className="keycap ri-u03-kbd">{bindingLabel}</kbd>}
       </button>
 
       <div className="ri-u03-crystal" role="status" aria-label={`涟漪晶 ${Math.max(0, Math.round(crystals))}`}>

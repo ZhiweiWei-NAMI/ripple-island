@@ -54,6 +54,7 @@ import {
   keycap,
   moveCaps,
   padcap,
+  shellBindOf,
   shortcut,
 } from "./bindings";
 import { Chart, VoyageScroll, portBearing, CourseCaption } from "./Chart";
@@ -127,6 +128,8 @@ function Guide({ j, input }: { j?: Journey; input: Modality }) {
       "只对身边出现名称的对象生效。没有对象时不会喝茶。",
     ],
     ["海盐柠檬茶", keycap("tea"), "受伤时按键或点右上茶杯。休息处可补给。"],
+    ["行囊与配装", keycap("pack"), "随时查看特产材料、打造装备或试戴纸帽。"],
+    ["群岛海图", keycap("chart"), "展开六岛海图查看泊位方位，不会直接传送。"],
     ["暂停", keycap("pause"), "可查看海图、换装、调整护佑，或备份游记。"],
   ];
   return (
@@ -138,7 +141,7 @@ function Guide({ j, input }: { j?: Journey; input: Modality }) {
         {rows.map(([a, b, c]) => (
           <div key={a}>
             <dt>
-              {a} <kbd>{b}</kbd>
+              {a} <kbd className="keycap">{b}</kbd>
             </dt>
             <dd>{c}</dd>
           </div>
@@ -249,10 +252,15 @@ export function PaperPresentation({
     slots?.clear();
     m?.keys.clear();
   },[m,slots]);
-  const {input,lastInput,contactGeneration}=useDeviceInput(v.input,playing,cancelLayoutContacts);
+  const resetDesktopModality=useCallback(()=>{
+    if(m && m.keys.modality !== "keys") m.keys.modality = "keys";
+    if(hud.getState().input !== "keys") hud.setState({ input: "keys" });
+  },[m]);
+  const {input,lastInput,contactGeneration}=useDeviceInput(v.input,playing,cancelLayoutContacts,resetDesktopModality);
   const panel = (p: Panel) => hud.setState({ panel: p, feedback: "" }),
     feedback = (t: string) => hud.setState({ feedback: t });
   const packFromField=useRef(false);
+  const chartFromField=useRef(false);
   const packEntry=useRef<HTMLButtonElement>(null);
   const pickupInbox=useMemo(createPickupInbox,[s]);
   const readSealLesson=useMemo(()=>s?createSealLessonReader(s):null,[s]);
@@ -283,6 +291,7 @@ export function PaperPresentation({
     }
     if (v.panel === "pause") {
       if(page==="gear" && packFromField.current){packFromField.current=false;start();return;}
+      if(page==="chart" && chartFromField.current){chartFromField.current=false;start();return;}
       if(page==="postcard"||page==="ember"||page==="glide"){start();return;}
       if (page !== "home") {
         setPage("home");
@@ -301,6 +310,7 @@ export function PaperPresentation({
     m?.pause();
   };
   const openPack=()=>{packFromField.current=true;pausePage("gear");};
+  const openChart=()=>{chartFromField.current=true;pausePage("chart");};
   const illustratedOpening = v.panel === "title" && !art.unlocked;
   const dialog = useDeckFocus(!playing, [v.panel, page].join("/"));
   const travelSurface=voyageSurface(v.panel,page);
@@ -342,7 +352,7 @@ export function PaperPresentation({
   const liveHud = useMemo(() => createLiveHud(m?.game, listenSimulationBatch, () => performance.now()), [m]);
   const subscribeShell = useCallback((notify: () => void) =>
     playing ? liveHud.subscribe(notify) : nothing, [playing, liveHud]);
-  useSyncExternalStore(subscribeShell, liveHud.shell);
+  useSyncExternalStore(subscribeShell, liveHud.shell, liveHud.shell);
   // Native pointer captures and retained actions are both dropped when the surface disappears.
   useEffect(() => {
     if (!playing) slots?.clear();
@@ -350,9 +360,17 @@ export function PaperPresentation({
   }, [playing, slots]);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if((e.code==="KeyB"||e.code==="KeyI")&&!e.repeat&&!e.isComposing&&!e.altKey&&!e.metaKey&&!e.ctrlKey&&!e.defaultPrevented&&!((e.target as HTMLElement|null)?.closest?.("input,textarea,select,[contenteditable]:not([contenteditable=false])"))){
-        if(hud.getState().panel==="playing"){e.preventDefault();openPack();return;}
-        if(hud.getState().panel==="pause"&&page==="gear"){e.preventDefault();start();return;}
+      const shell = shellBindOf(e.code);
+      if(shell&&!e.repeat&&!e.isComposing&&!e.altKey&&!e.metaKey&&!e.ctrlKey&&!e.defaultPrevented&&!((e.target as HTMLElement|null)?.closest?.("input,textarea,select,[contenteditable]:not([contenteditable=false])"))){
+        const cur = hud.getState().panel;
+        if(shell==="pack"&&j){
+          if(cur==="playing"){e.preventDefault();openPack();return;}
+          if(cur==="pause"&&page==="gear"){e.preventDefault();packFromField.current=false;start();return;}
+        }
+        if(shell==="chart"&&j){
+          if(cur==="playing"){e.preventDefault();openChart();return;}
+          if(cur==="pause"&&page==="chart"){e.preventDefault();chartFromField.current=false;start();return;}
+        }
       }
       if (bindOf(e.code) && !e.metaKey && !e.ctrlKey && playing)
         lastInput.current = "keys";
@@ -473,6 +491,7 @@ export function PaperPresentation({
   };
   const menuDetail = (q: Leaf) => {
     if(q==="gear")packFromField.current=false;
+    if(q==="chart")chartFromField.current=false;
     setPage(q);
     feedback("");
   };
@@ -659,16 +678,16 @@ vitals={<>
 tools={<>
           <div className="pf-tools" data-avoid={input === "touch" ? undefined : ""}>
             {input!=="touch"&&<FieldCoins feed={liveHud} input={input}/>}
-            {j && <button type="button" className="pf-pack-shortcut" ref={packEntry} data-avoid={input==="touch"?"":undefined} data-pack-entry aria-label="打开行囊" aria-keyshortcuts={input==="keys"?"B I":undefined} title={input==="keys"?"打开行囊 · B / I":"打开行囊"} {...thumbTap(openPack)}><PackPickupMark inbox={pickupInbox}/><b>行囊</b>{input==="keys"&&<kbd>B / I</kbd>}</button>}
+            {j && <button type="button" className="pf-pack-shortcut" ref={packEntry} data-avoid={input==="touch"?"":undefined} data-pack-entry aria-label="打开行囊" aria-keyshortcuts={input==="keys"?shortcut("pack"):undefined} title={input==="keys"?"打开行囊 · "+keycap("pack"):"打开行囊"} {...thumbTap(openPack)}><PackPickupMark inbox={pickupInbox}/><b>行囊</b>{input==="keys"&&<kbd className="keycap">{keycap("pack")}</kbd>}</button>}
             <button
               className="pf-pause" data-avoid={input === "touch" ? "" : undefined}
               aria-label="暂停并打开手记"
-              title="暂停 · 操作说明"
+              title={input === "touch" ? "暂停 · 操作说明" : "暂停 · " + (input === "pad" ? padcap("pause") : keycap("pause"))}
               aria-keyshortcuts={input==="touch"?undefined:shortcut("pause")}
               {...thumbTap(() => pausePage("home"))}
             >
               <Icon name="pause" />
-              {input!=="touch"&&<kbd>{input === "pad" ? padcap("pause") : keycap("pause")}</kbd>}
+              {input!=="touch"&&<kbd className="keycap">{input === "pad" ? padcap("pause") : keycap("pause")}</kbd>}
             </button>
           </div>
         </>}
@@ -683,8 +702,9 @@ chart={<>
                   ? "pf-marked-berth"
                   : undefined
               }
-              title="海图"
-              {...thumbTap(() => pausePage("chart"))}
+              aria-keyshortcuts={input === "keys" ? shortcut("chart") : undefined}
+              title={input === "keys" ? "海图 · " + keycap("chart") : "海图"}
+              {...thumbTap(openChart)}
             >
               <Chart
                 journey={j}
@@ -692,6 +712,7 @@ chart={<>
                 marked={port}
                 at={j.region === "arena" ? ARCHIPELAGO[j.island].center : h}
               />
+              {input === "keys" && <kbd className="keycap pf-mini-keycap" aria-hidden="true">{keycap("chart")}</kbd>}
               {port && j.region === "sea" && !j.transition && (
                 <CourseCaption port={port} at={h} />
               )}
@@ -721,6 +742,7 @@ movement={<>
             {input === "touch" ? (
               <Stick
                 slots={slots}
+                input={input}
                 mode={j?.travel || "foot"}
                 unlock={() => {
                   m.audio.unlock();
@@ -729,12 +751,12 @@ movement={<>
             ) : (
               <div className="pf-walk">
                 <span>
-                  <kbd>{input === "pad" ? "左摇杆" : moveCaps()}</kbd>{" "}
+                  <kbd className="keycap">{input === "pad" ? "左摇杆" : moveCaps()}</kbd>{" "}
                   {sea ? "掌舵" : glide ? "控制滑翔" : "移动"}
                 </span>
                 {!glide && (
                   <span>
-                    <kbd>{input === "pad" ? padcap("run") : keycap("run")}</kbd>{" "}
+                    <kbd className="keycap">{input === "pad" ? padcap("run") : keycap("run")}</kbd>{" "}
                     {sea ? "快航" : "快跑"}
                   </span>
                 )}

@@ -55,7 +55,7 @@ export function EmberLesson({input,attack,close}:{input:Modality;attack:Face;clo
       <span className="ember-tab">招式手记<br/><b>肆</b></span>
     </header>
     <p className="ember-use">{input==="touch"?<>轻点 <span className="ember-touch-key"><TouchCrest face={attack}/>{attack.label}</span></>:
-      <>轻按 <kbd>{input==="pad"?padcap("attack"):keycap("attack")}</kbd> 挥击</>}，每次挥中对手，身边就添一片枫叶。空挥不算。</p>
+      <>轻按 <kbd className="keycap">{input==="pad"?padcap("attack"):keycap("attack")}</kbd> 挥击</>}，每次挥中对手，身边就添一片枫叶。空挥不算。</p>
     <div className="ember-spread">
       <ol className="ember-leaf-row" aria-label="命中三次的枫叶变化">{["一片火种","再添一片","三片点燃"].map((name,i)=>
         <li key={name} data-leaf-step={i+1}><span>第 {i+1} 击</span><Leaves count={i+1}/><strong>{name}</strong></li>)}</ol>

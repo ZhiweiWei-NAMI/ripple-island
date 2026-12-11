@@ -10,7 +10,7 @@ import {KeeperEmote,showKeeperStamp} from './KeeperEmote';
 import {keeperStampTrack} from './keeper-emote';
 import {useThumbTap} from './two-thumb-menu';
 import type {Modality} from './pointers';
-import {keycap,padcap} from './bindings';
+import {keycap,padcap,shortcut} from './bindings';
 import './npc-bubble.css';
 import {fieldPaperRevision} from './field-capacity';
 
@@ -312,8 +312,9 @@ export function NpcBubble({s,interact,input,onInk}:{s:GameState;interact:()=>voi
   return()=>{stop();closeKeeperSpeech(s);};
  },[s,onInk]);
  const onTalk=()=>{if(ready.current&&!ready.current.hidden&&!ready.current.disabled&&s.context?.id==='trade')interact();};
+ const interactCap=input==="pad"?padcap("interact"):keycap("interact");
  return <>
-  <button ref={ready} hidden type="button" className="ri-npc-ready" aria-label="岛民可交谈" {...tap(onTalk)}><span aria-hidden="true">!</span>{input!=="touch"&&<kbd aria-hidden="true">{input==="pad"?padcap("interact"):keycap("interact")}</kbd>}</button>
+  <button ref={ready} hidden type="button" className="ri-npc-ready" aria-label="岛民可交谈" aria-keyshortcuts={input==="touch"?undefined:shortcut("interact")} {...tap(onTalk)}><span aria-hidden="true">!</span>{input!=="touch"&&<kbd className="keycap" aria-hidden="true">{interactCap}</kbd>}</button>
   <aside ref={ref} hidden className="ri-npc-talk ri-npc-cloud" aria-label="岛民对话" data-indicator="hidden">
    <div className="ri-npc-card" onPointerDown={paperDown} onPointerMove={paperMove} onPointerUp={paperUp}
     onPointerCancel={paperCancel} onLostPointerCapture={paperCancel}><span className="ri-npc-label">
@@ -326,8 +327,9 @@ export function NpcBubble({s,interact,input,onInk}:{s:GameState;interact:()=>voi
     <span className="ri-npc-line" aria-hidden="true"><span className="ri-npc-ink"/><span className="ri-npc-veiled"/></span>
     <span className="ri-npc-announcement" role="status" aria-live="polite" aria-atomic="true"/>
     <footer className="ri-npc-page"><span className="ri-npc-step" aria-hidden="true"/>
-     <button ref={close} type="button" className="ri-npc-exit" title="收起对话" aria-label="收起岛民对话" onClick={e=>{if(e.detail===0)closeKeeperSpeech(s);}}>×</button>
-     <button ref={turn} type="button" className="ri-npc-turn" aria-label="显示本页全文" onClick={e=>{if(e.detail===0)pageOnce();}}>
+     <button ref={close} type="button" className="ri-npc-exit" title={input==="touch"?"收起对话":keycap("pause")+" · 收起对话"} aria-label="收起岛民对话" aria-keyshortcuts={input==="touch"?undefined:shortcut("pause")} onClick={e=>{if(e.detail===0)closeKeeperSpeech(s);}}>×</button>
+     <button ref={turn} type="button" className="ri-npc-turn" aria-label="显示本页全文" aria-keyshortcuts={input==="touch"?undefined:shortcut("interact")} title={input==="touch"?undefined:interactCap+" · 翻页或合上"} onClick={e=>{if(e.detail===0)pageOnce();}}>
+     {input!=="touch"&&<kbd className="keycap ri-npc-turn-key" aria-hidden="true">{interactCap}</kbd>}
      <span className="ri-npc-turn-label">读完</span>
      <svg className="ri-npc-page-pip" aria-hidden="true" focusable="false" viewBox="0 0 20 18" width="16" height="15">
       <g className="ri-pip-next">

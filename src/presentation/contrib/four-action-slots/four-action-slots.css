@@ -48,7 +48,7 @@
   background: #e8efe2;
 }
 .ri-u05-btn[data-enabled="0"] {
-  opacity: 0.48;
+  opacity: 0.76;
   cursor: default;
 }
 .ri-u05-btn[data-pressed="1"] {
@@ -67,14 +67,25 @@
 }
 .ri-u05-cap {
   position: absolute;
-  top: -5px;
-  right: -5px;
-  padding: 1px 4px;
-  border-radius: 4px;
-  background: #2d3c38;
-  color: #faf6ee;
-  font-size: 9.5px;
-  font-family: inherit;
+  top: -6px;
+  right: -6px;
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: var(--keycap-bg, #FFF6DE);
+  color: var(--keycap-ink, #342212);
+  border: 1px solid var(--keycap-rim, #8C6D46);
+  box-shadow: var(--keycap-shadow, inset 0 1px 0 #FFFDF5, 0 2px 0 #8C6D46);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.15;
+  font-family: var(--font-rounded, inherit);
+  white-space: nowrap;
+}
+.ri-u05-btn[data-enabled="0"] .ri-u05-cap {
+  background: var(--keycap-bg-disabled, #EAE4D3);
+  color: var(--keycap-ink-disabled, #3B3328);
+  border-color: var(--keycap-rim-disabled, #9B8E78);
+  box-shadow: 0 1px 0 var(--keycap-rim-disabled, #9B8E78);
 }
 .ri-u05-note {
   font-size: 9px;

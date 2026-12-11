@@ -1,3 +1,6 @@
+.pf-stage:is([data-input="keys"],[data-input="pad"]) .ri-u04-stick {
+  display: none !important;
+}
 .ri-u04-stick {
   position: relative;
   width: 124px;

@@ -61,8 +61,8 @@ function UseMark({crab=false}:{crab?:boolean}) {
     : <g stroke="#977d63" strokeWidth="1.25"><path d="m3 19 1-12 7-3 5 3 8-2 .5 13-8.5 3-6-3z" fill="#f8ecd3"/><path d="m11 4-.8 14 6.4 3-.6-14z" fill="#e4cfa6"/><path d="m21 7-2.5 5 1 1-3 4" stroke="#aa805d"/><path d="m4 20 5.5-2" stroke="#b38f6f"/></g>}
   </svg>;
 }
-export function PurpleHeavyLesson({state,input}:{state:GameState;input:Modality}) {
-  const [receipt, setReceipt] = useState<number|null>(null);
+export function PurpleHeavyLesson({state,input,initialReceipt}:{state:GameState;input:Modality;initialReceipt?:number|null}) {
+  const [receipt, setReceipt] = useState<number|null>(initialReceipt ?? null);
   const active=useRef<number|null>(null), close=useRef<HTMLButtonElement>(null);
   const thumbTap=useThumbTap(input);
   useLayoutEffect(()=>{
@@ -91,7 +91,7 @@ export function PurpleHeavyLesson({state,input}:{state:GameState;input:Modality}
         <div className="phl-strip"><i>1 按住</i><i>2 蓄满</i><i>3 砸地</i></div>
       </div>
       <div className="phl-type">
-        <p id="phl-how" className="phl-how">按住 <strong>{bind}</strong> 蓄力<br/><b>松开，向前砸地。</b></p>
+        <p id="phl-how" className="phl-how">按住 {input==="touch"?<strong>{bind}</strong>:<kbd className="keycap">{bind}</kbd>} 蓄力<br/><b>松开，向前砸地。</b></p>
         <ul id="phl-uses" className="phl-uses"><li><UseMark/><span>就近震开<b>紫钟暖白折墙</b></span></li>
           <li><UseMark crab/><span>或回<b>月贝岛破蟹壳</b></span></li></ul>
       </div>
