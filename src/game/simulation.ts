@@ -48,6 +48,8 @@ import {
   surfaceHeight,
 } from "./physics.ts";
 export const DT = 1 / 60;
+// Learned Tide upkeep, separate from the existing cost of an actual block.
+const TIDE_HOLD_PER_TICK = 0.12;
 export type Cmd = "attack" | "dodge" | "guard" | "interact" | "tea" | "pause";
 export interface Frame {
   x: number;
@@ -621,11 +623,13 @@ export class MossGame implements Runtime {
   }
   protected heroAction(a: Pawn, fr: Frame) {
     const s = this.state;
+    const tide = s.journey?.skills.includes("tide") === true;
     const wish = Math.hypot(fr.x, fr.z) > 0.15 ? Math.atan2(fr.x, fr.z) : a.yaw;
     if (once(fr.edges, "attack")) this.edgeAT = recoveryInputLife(a,"attack");
     if (once(fr.edges, "dodge")) this.edgeDO = recoveryInputLife(a,"dodge");
     if (
       once(fr.edges, "guard") &&
+      (!tide || fr.heldGuard) &&
       this.guardCool <= 0 &&
       ["walk", "idle", "attack"].includes(a.phase) &&
       a.stamina >= MIN_STAMINA.guard
@@ -638,7 +642,8 @@ export class MossGame implements Runtime {
         this.edgeAT = 0;
       }
     }
-    if (a.phase === "guard" && !fr.heldGuard && a.phaseT > 3)
+    if (a.phase === "guard" &&
+        (tide ? !fr.heldGuard || a.stamina <= 0 : !fr.heldGuard && a.phaseT > 3))
       phase(a, "idle", 1);
     if(this.edgeDO>0&&dodgePhaseReady(a)) {
       // A low-stamina denial is consumed when the roll could have started. It
@@ -688,6 +693,12 @@ export class MossGame implements Runtime {
       const e=this.emit("swing", "hero", null, a, 1.02, dir(a.yaw), a.variant);
       e.bladeActionId=a.actionId;e.radius=ORDINARY_CUT.radius;e.halfAngle=ORDINARY_CUT.halfAngle;
       e.normalCut=a.normalCut;
+    }
+    // Spend upkeep only if guard survived this tick's action decision. A
+    // released shield or successful roll cannot spend another guard frame.
+    if (tide && fr.heldGuard && a.phase === "guard") {
+      a.stamina = Math.max(0, a.stamina - TIDE_HOLD_PER_TICK);
+      if (a.stamina === 0) phase(a, "idle", 1);
     }
   }
   protected worldGripLift(_a:Pawn):number|undefined{return undefined;}
