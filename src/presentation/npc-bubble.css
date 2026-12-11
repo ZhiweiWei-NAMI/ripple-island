@@ -218,6 +218,12 @@
   .pf-stage .ri-npc-talk.ri-npc-cloud .ri-npc-page{margin-right:-34px}
 }
 
+/* Desktop has a fixed 52px corner target independent of ink. Shift the
+   measured line as a unit; do not shrink its width or reflow while reading. */
+@media(min-height:416px){
+  .pf-stage.pf-fine .ri-npc-talk.ri-npc-cloud .ri-npc-line{inset-inline-start:-10px}
+}
+
 /* Touch layout: distinct action row with 52px targets outside body text. */
 .pf-touch .ri-npc-talk.ri-npc-cloud{width:clamp(212px,30vw,278px)}
 .pf-touch .ri-npc-talk.ri-npc-cloud .ri-npc-card{padding:24px 12px 2px}
