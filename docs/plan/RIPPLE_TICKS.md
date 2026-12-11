@@ -1,6 +1,6 @@
 # 涟漪群岛：296 项协作验收清单
 
-**172 / 296 已验收 · 2026-12-11（北京时间）**  
+**173 / 296 已验收 · 2026-12-11（北京时间）**  
 [原计划 v3（未改一字）](RIPPLE_MASTERPLAN_V3.md) · [当前开发分支](https://github.com/ZhiweiWei-NAMI/ripple-island/tree/work/masterplan-m1)
 
 - 外部协作者从本页**底部向上**挑选未打勾、无认领的独立项。先查开放/草稿 PR 是否已有人认领；开独立分支 `work/tick-<小写编号>`，将 PR 目标设为 `work/masterplan-m1`，标题写清编号。PR 暂未达到评审标准可建草稿，评审前转 Ready。不要直接改 main、此清单或原文。
@@ -246,7 +246,7 @@
 - [ ] [`T-CHK-051`](RIPPLE_MASTERPLAN_V3.md#L467) 晨苔露珠全图 12 处采集点逐一可采，采后全部留下清晰空苔叶底座
 - [ ] [`T-CHK-052`](RIPPLE_MASTERPLAN_V3.md#L468) 纸雾长椅起身瞬间角色朝向道路而非面朝墙壁或卡入椅背
 - [ ] [`T-CHK-053`](RIPPLE_MASTERPLAN_V3.md#L469) 瀑布密室纸雾吹开后，地面任务光点若指向密室可顺畅穿过原雾区
-- [ ] [`T-CHK-054`](RIPPLE_MASTERPLAN_V3.md#L470) 瀑布纸匣红绳在低画质下依然肉眼可见“紧绑”与“松散”明确差异
+- [x] [`T-CHK-054`](RIPPLE_MASTERPLAN_V3.md#L470) 瀑布纸匣红绳在低画质下依然肉眼可见“紧绑”与“松散”明确差异
 - [x] [`T-CHK-055`](RIPPLE_MASTERPLAN_V3.md#L471) 瀑布纸匣吹松红绳不发奖，走回箱前按 E 开盖才领 `+7` 晶，再按不给
 - [x] [`T-CHK-056`](RIPPLE_MASTERPLAN_V3.md#L472) 苔跳王跳砸落地微震克制，不导致手机端晕眩或 UI 错位
 - [x] [`T-CHK-057`](RIPPLE_MASTERPLAN_V3.md#L473) 苔跳王倒地后不阻挡玩家拾取第 1 印或走出斗场
