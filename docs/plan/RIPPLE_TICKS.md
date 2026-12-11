@@ -1,6 +1,6 @@
 # 涟漪群岛：296 项协作验收清单
 
-**153 / 296 已验收 · 2026-12-11（北京时间）**  
+**154 / 296 已验收 · 2026-12-11（北京时间）**  
 [原计划 v3（未改一字）](RIPPLE_MASTERPLAN_V3.md) · [当前开发分支](https://github.com/ZhiweiWei-NAMI/ripple-island/tree/work/masterplan-m1)
 
 - 外部协作者从本页**底部向上**挑选未打勾、无认领的独立项。先查开放/草稿 PR 是否已有人认领；开独立分支 `work/tick-<小写编号>`，将 PR 目标设为 `work/masterplan-m1`，标题写清编号。PR 暂未达到评审标准可建草稿，评审前转 Ready。不要直接改 main、此清单或原文。
@@ -311,7 +311,7 @@
 - [x] [`T-UIA-004`](RIPPLE_MASTERPLAN_V3.md#L643) 全套 UI 触感音效补齐（`src/fx/audio.ts`）
 
 ## T-UIB
-- [ ] [`T-UIB-001`](RIPPLE_MASTERPLAN_V3.md#L644) 逐字打字机 + 动森式“巴拉巴拉”配音
+- [x] [`T-UIB-001`](RIPPLE_MASTERPLAN_V3.md#L644) 逐字打字机 + 动森式“巴拉巴拉”配音
 - [x] [`T-UIB-002`](RIPPLE_MASTERPLAN_V3.md#L645) 经典动森双层云朵大对话框造型
 - [x] [`T-UIB-003`](RIPPLE_MASTERPLAN_V3.md#L646) 多句自然对话脚本与状态树
 - [ ] [`T-UIB-004`](RIPPLE_MASTERPLAN_V3.md#L647) 对话演出与防误关保护
