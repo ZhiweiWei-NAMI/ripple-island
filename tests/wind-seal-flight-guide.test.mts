@@ -47,7 +47,7 @@ test('four earned seals → real 170 HP keeper → one fifth-seal lesson → cli
   assert.equal(j.crystals,cash+8);assert.deepEqual(readReceipt(s)?.lines,[{item:{kind:'seal',island:'wind-lantern'},quantity:1},{item:{kind:'crystal'},quantity:8}]);
   assert.equal(q().title,WIND_GLIDE_GOAL);assert.deepEqual(q().target,WORLD.arena.exit);assert.match(q().instruction,/西侧双灯/);
   assert.match(learnedAction('glide','keys',j),/峭壁起飞台或船上.*长按.*K.*展伞起飞/);
-  const touch=learnedAction('glide','touch',j);assert.match(touch,/峭壁起飞台长按「闪 \/ 滑」.*船上长按「起飞」/);assert.doesNotMatch(touch,/\bK\b|空格/);
+  const touch=learnedAction('glide','touch',j);assert.match(touch,/峭壁气口长按「滑翔起飞」.*船上长按「起飞」/);assert.doesNotMatch(touch,/\bK\b|空格/);
   const replay=parseDiary(JSON.stringify(g.diary()));assert.ok(replay);const reload=new CampaignGame('low');
   try{
    assert.ok(reload.load(replay));reload.start();const noReplay=createSealLessonReader(reload.state);steps(reload,delay+5);
@@ -64,7 +64,7 @@ test('four earned seals → real 170 HP keeper → one fifth-seal lesson → cli
   assert.match(pocketGoalTitle(q('touch')), /起飞.*灯塔/);
   assert.notEqual(objective(s,'touch',notes,'secret')?.id,next.id,'a deliberately selected side quest remains selected');
   const groundPath=chartPath(s.hero,pad,pad.reach,spaceFor(s,next)!);assert.ok(groundPath.length>=2);assert.ok(len(groundPath.at(-1)!,pad)<=pad.reach);
-  goSite(g,'updraft');assert.equal(s.context?.id,'updraft');assert.match(q('touch').instruction,/长按「闪 \/ 滑」/);
+  goSite(g,'updraft');assert.equal(s.context?.id,'updraft');assert.match(q('touch').instruction,/长按「滑翔起飞」/);
   for(let n=0;n<11;n++)g.step(input({heldDodge:true,edges:n?new Set():new Set(['dodge'])}));assert.equal(j.travel,'foot');
   g.step(input({heldDodge:true}));assert.equal(j.travel,'glide');
   const takeoff=s.tick,nearSource=s.hero;const far=siteOf('lighthouse-center','updraft')!;let idx=0,windNudges=0;

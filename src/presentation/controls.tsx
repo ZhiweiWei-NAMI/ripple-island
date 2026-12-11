@@ -2,6 +2,7 @@ import { WIND_SIGN } from "../islands/world-data/wind-sign";
 import { useThumbTap } from "./two-thumb-menu";
 import { listenSimulationBatch } from "../game/scheduler";
 import { dodgeEffort } from "./exertion";
+import { cliffLaunchText } from "./learned-action";
 import { useEffect, useLayoutEffect, useRef, type PointerEvent } from "react";
 import {
   FACE_SLOTS,
@@ -42,6 +43,7 @@ export type Face = {
   icon?: string;
   weapon?: number;
   contextId?: string;
+  launch?: boolean;
 };
 const cap = (slot: FaceName, kind: Modality) =>
   kind === "pad" ? padcap(slot) : keycap(slot);
@@ -88,6 +90,7 @@ export function ActionFace({
       type="button"
       className={"pf-face pf-" + face.id}
       data-command={face.id}
+      data-cliff-launch={face.launch ? "" : undefined}
       data-avoid={input === "touch" ? "" : undefined}
       data-locked={face.locked ? "1" : undefined}
       data-enabled={face.active ? "1" : "0"}
@@ -489,9 +492,9 @@ function box(e: Element, ox: number, oy: number): ScreenBox | null {
     : null;
 }
 export function NearAction({
-  id, label, input, paper, dismiss,
+  id, label, input, paper, dismiss, launch,
 }: {
-  id: string; label: string; input: Modality; paper?: string; dismiss?: ()=>void;
+  id: string; label: string; input: Modality; paper?: string; dismiss?: ()=>void; launch?: boolean;
 }) {
   const tap=useThumbTap(input), clause=(paper?.indexOf("，")??-1)+1;
   const ref = useRef<HTMLDivElement>(null);
@@ -544,12 +547,13 @@ export function NearAction({
     };
     const off = listenProjection(pos);
     return off;
-  }, [id, label, input, paper]);
+  }, [id, label, input, paper, launch]);
   return (
     <div
       ref={ref}
       className={paper ? "pf-near pf-trail-sheet" : "pf-near"}
       data-context-id={id}
+      data-cliff-launch-hint={launch ? "" : undefined}
       role="status"
       aria-live="polite"
       style={{ visibility: "hidden" }}
@@ -558,7 +562,7 @@ export function NearAction({
         <b className="pf-trail-name"><InteractionCrest glyph="bell"/>{WIND_SIGN.title}</b>
         <span className="pf-trail-copy">{clause ? <><span>{paper.slice(0,clause)}</span><wbr/><span>{paper.slice(clause)}</span></> : paper}</span>
         <button type="button" aria-label="收起告示" {...tap(()=>dismiss?.())}>×</button>
-      </> : <>{input === "touch" ? (
+      </> : launch ? <><Icon name="glide"/><span>{cliffLaunchText(input)}</span></> : <>{input === "touch" ? (
         <span className="pf-near-hand" aria-hidden="true">
           <InteractionCrest glyph={interactionGlyph(id)}/>
         </span>

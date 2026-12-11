@@ -5,7 +5,7 @@ import type { IslandId } from '../islands/contract.ts';
 import type { Modality } from './pointers.ts';
 import { keycap, padcap, moveCaps, displayCode, PAPER_BINDINGS, type ActionName } from './bindings.ts';
 import { touchVerb } from './course.ts';
-import { fieldFaceLabel } from './learned-action.ts';
+import { cliffLaunchText, fieldFaceLabel } from './learned-action.ts';
 export const WIND_GLIDE_GOAL='前往峭壁起飞台滑翔至中心灯塔';
 export type Side='main'|'field'|'secret'|'trade';
 /** There is no parcel before the first exchange or after 阿壳 receives the eyemask.
@@ -106,8 +106,8 @@ export function objective(s:GameState,m:Modality,notes:WalkNotes,side:Side='main
  }
  if(firstGlide&&side==='main'){
   const pad=siteOf('wind-lantern','updraft')!;
-  const hold=m==='touch'?'长按「'+fieldFaceLabel('dodge',j.skills)+'」':'长按 '+(m==='pad'?padcap('dodge'):keycap('dodge'));
-  return target('wind-lantern:updraft',WIND_GLIDE_GOAL,c?.id===pad.id?hold+' 展伞起飞，朝中心灯塔飞。':'沿跑道走到峭壁起飞台，再'+hold+' 展伞。',pad,pad.reach,'land');
+  const hold=cliffLaunchText(m);
+  return target('wind-lantern:updraft',WIND_GLIDE_GOAL,c?.id===pad.id?hold+'，朝中心灯塔飞。':'沿跑道站入峭壁气口，再'+hold+'。',pad,pad.reach,'land');
  }
  if(here!==want){return local('dock', '回码头，去'+NAMES[want], '回到泊船木栈，上船再向下一座岛出发。');}
  if(here==='lighthouse-center'){

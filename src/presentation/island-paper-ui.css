@@ -137,6 +137,17 @@
   box-shadow: inset 0 0 0 2px #f8f3cc, 0 0 0 2px #a9c89c97;
 }
 .pf-stage .q-touch .pf-attack[data-charging] { background: #3f614f; color: #fff8df; }
+/* The existing dodge target indicates the real wind eye; never a fifth action. */
+.pf-stage .q-touch .pf-dodge[data-cliff-launch] {
+  --size:max(49px,var(--sat));
+  --cap:#edf5bd; --cap-edge:#947148; --cap-shadow:#527653;
+  color:#254f41; box-shadow:0 0 0 2px #f6d78c,0 3px 0 var(--cap-shadow);
+}
+.pf-stage .q-touch .pf-dodge[data-cliff-launch] .pf-face-name {
+  font-size:clamp(10px,2.55vh,12px);font-weight:800;
+}
+.pf-stage .pf-overlay .pf-near[data-cliff-launch-hint] { background:#fff1ce;border-color:#a98a5a; }
+.pf-stage .pf-near[data-cliff-launch-hint] > svg { width:17px;height:17px;color:#376951; }
 .pf-stage .q-touch .pf-face[data-needs-stamina] > .pf-effort-hint {
   color: #6b3727; background: #ffe2c7; border-color: #cf8a71;
 }

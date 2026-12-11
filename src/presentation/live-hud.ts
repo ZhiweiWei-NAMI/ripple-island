@@ -1,4 +1,5 @@
 import { MIN_STAMINA } from "../game/stamina.ts";
+import { cliffLaunchReady } from "./learned-action.ts";
 import type { OuterId } from "../game/campaign-types.ts";
 import type { PresentationMachine } from "./models.ts";
 
@@ -22,7 +23,7 @@ export function createLiveHud(game: Game | undefined, onBatch: (f: Notify) => No
   let vitals = full, provisions = initial, revision = 0;
   let epoch = -1, spAt = -Infinity, spTick = -Infinity, rawBefore = -1;
   let summaryAt = -Infinity, summaryTick = -Infinity, motionAt = -Infinity, motionTick = -Infinity;
-  let summary = "", xx = NaN, zz = NaN;
+  let summary = "", xx = NaN, zz = NaN, cliffReady = false;
   const listeners = new Set<Notify>();
   let stop: Notify | null = null;
 
@@ -62,7 +63,9 @@ export function createLiveHud(game: Game | undefined, onBatch: (f: Notify) => No
 
     // Positional illustration, not meter feedback. Keep the old broad lower
     // cadence for camera/location hints; exact compass/controls already subscribe.
-    let shellChanged = fresh;
+    const runway = cliffLaunchReady(state);
+    let shellChanged = fresh || runway !== cliffReady;
+    cliffReady = runway;
     if (fresh || state.tick - motionTick >= 9 || t - motionAt >= 150) {
       motionAt = t;
       motionTick = state.tick;

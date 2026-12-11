@@ -10,6 +10,14 @@ export const cliffCourse = {
   yaw: Math.atan2(dx,dz),        // Three child points forward along local +Z.
   clothAngle: Math.atan2(dz,dx), // Batched cloth is authored along local +X.
 };
+/** Which edge of the same paper spiral is sampled, in the course's +Z frame.
+ * Rise is monotone; its axis leans seaward into the nose and first real hoop. */
+export function cliffCurl(t:number,lane:number,out:{set:(x:number,y:number,z:number)=>unknown}){
+ const a=2*Math.PI*(1.18*t+.08+lane*.50),r=.54-.14*t+.045*Math.sin(Math.PI*t);
+ const co=Math.cos(a),si=Math.sin(a);
+ out.set(r*co,.10+1.49*t+lane*.13,.16+.51*t+.96*r*si);
+ return a;
+}
 export function smoothBand(value: number, inner: number, outer: number) {
   const u = Math.max(0,Math.min(1,(value-inner)/(outer-inner)));
   return u*u*(3-2*u);

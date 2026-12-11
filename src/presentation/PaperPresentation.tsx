@@ -16,7 +16,7 @@ import {
 } from "./asset-preferences";
 import { AssetBook } from "./AssetBook";
 import { OpeningCover } from "./OpeningCover";
-import { fieldFaceLabel, learnedAction } from "./learned-action";
+import { CLIFF_LAUNCH_FACE, cliffLaunchReady, cliffLaunchText, fieldFaceLabel, learnedAction } from "./learned-action";
 import {
   useCallback,
   useEffect,
@@ -473,6 +473,7 @@ export function PaperPresentation({
           : NAMES[j.island]
       : "晨苔岛",
     room = j?.room || v.room;
+  const launch = !!s&&cliffLaunchReady(s);
   const faces: Face[] = [
     {
       id: "attack",
@@ -498,8 +499,9 @@ export function PaperPresentation({
     },
     {
       id: "dodge",
-      label: fieldFaceLabel("dodge", j?.skills || [], j?.travel),
-      description: sea
+      label: launch ? CLIFF_LAUNCH_FACE : fieldFaceLabel("dodge", j?.skills || [], j?.travel),
+      launch,
+      description: launch ? cliffLaunchText(input) : sea
         ? wing
           ? "长按，从船上起飞"
           : "五枚钥印后可从船上起飞"
@@ -507,8 +509,8 @@ export function PaperPresentation({
           ? "短按收伞，陆地落脚，海上回船"
           : "短按闪避" + (wing ? "；在起飞处长按滑翔" : ""),
       active: sea ? wing : true,
-      icon: glide || (sea && wing) ? "glide" : "dodge",
-      note: sea ? (wing ? "长按起飞" : "掌舵中") : glide ? "短按" : undefined,
+      icon: launch || glide || (sea && wing) ? "glide" : "dodge",
+      note: launch ? "长按" : sea ? (wing ? "长按起飞" : "掌舵中") : glide ? "短按" : undefined,
     },
     {
       id: "guard",
@@ -682,7 +684,7 @@ encounter={j?.encounter === "field" ? (
           )}
 speaker={<NpcBubble s={m.game.state} input={input} onInk={m.audio.playNpcInk} interact={()=>{m.audio.unlock();m.keys.press("interact",input==="touch"?"touch":"keys");m.keys.release("interact");}}/>}
 notices={<>
-          {ctx && <NearAction id={ctx.id} label={ctx.label} input={input}
+          {ctx && <NearAction id={ctx.id} label={ctx.label} input={input} launch={launch}
             paper={ctx.paper==="open"||ctx.paper==="auto" ? ctx.detail : undefined}
             dismiss={()=>m.game.dismissTrailNotice?.()}/>}
           <FieldNote machine={m} ledger={ledger} input={input} />

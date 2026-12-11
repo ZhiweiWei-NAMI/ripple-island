@@ -1,6 +1,24 @@
-import { keycap, padcap, type FaceName } from "./bindings.ts";
+import { displayCode, keycap, padcap, PAPER_BINDINGS, type FaceName } from "./bindings.ts";
+import { siteOf } from "../islands/world.ts";
+import { MIN_STAMINA } from "../game/stamina.ts";
+import type { GameState } from "../game/contract.ts";
 import type { Modality } from "./pointers.ts";
 import type { Journey, SkillId } from "../game/campaign-types.ts";
+const cliffPad=siteOf("wind-lantern","updraft")!;
+export const CLIFF_LAUNCH_FACE="滑翔起飞";
+export function cliffLaunchText(mode:Modality){
+ return mode==="touch"?"长按「"+CLIFF_LAUNCH_FACE+"」"
+  :"长按 "+(mode==="pad"?padcap("dodge"):displayCode(PAPER_BINDINGS.dodge[0]))+" 起飞";
+}
+/** A read-only hint inside the real wind eye. The existing 12-step command,
+ * its stamina/edge checks and E alternative still belong to CampaignGame. */
+export function cliffLaunchReady(s:GameState){
+ const j=s.journey,h=s.hero;
+ return s.playing&&!s.paused&&s.context?.id===cliffPad.id&&j?.island==="wind-lantern"&&j.region==="land"&&
+  j.travel==="foot"&&!j.transition&&j.keys.length>=5&&j.skills.includes("glide")&&h.hp>0&&
+  h.stamina>=MIN_STAMINA.glide&&(h.phase==="idle"||h.phase==="walk"||h.phase==="rest")&&
+  Math.hypot(h.x-cliffPad.x,h.z-cliffPad.z)<=cliffPad.reach+.12;
+}
 const face: Record<SkillId, Exclude<FaceName, "interact">> = {
   wind: "attack",
   tide: "guard",
@@ -50,8 +68,8 @@ export function learnedAction(
       // A route that crosses the three actual touch states must not tell an
       // airborne player to look for the on-land caption, or vice versa.
       return mode === "touch"
-        ? "在峭壁起飞台长按" +
-            actual +
+        ? "在峭壁气口" +
+            cliffLaunchText("touch") +
             "展伞起飞，船上长按「" +
             fieldFaceLabel("dodge", j.skills, "boat") +
             "」也能起飞。飞行中点「" +

@@ -4,7 +4,7 @@ import * as T from 'three';
 import type {Runtime} from '../game/contract';
 import {OCEAN_Y,groundHeight} from '../islands/world';
 import {Paper,type Vec} from './paperGeometry';
-import {cliffCourse as course} from './cliffCourse';
+import {cliffCourse as course,cliffCurl} from './cliffCourse';
 
 const ink='#327976',jade='#6cb6a4',mint='#a9ddc9',ivory='#fff1cd',ochre='#e7bb71';
 // Cross sections are folded paper, not camera sprites. The lift curls above
@@ -31,30 +31,60 @@ function swallow(p:Paper,scale:number,x:number,y:number,z:number) {
   p.tri(l,crease,tip,mint);p.tri(l,a,crease,ink);p.tri(a,tail,crease,jade);
   p.tri(tip,crease,r,ivory);p.tri(r,crease,b,ochre);p.tri(b,crease,tail,'#b88f5e');
 }
+function riseRibbon(p:Paper,lane:number){
+  let before:Vec[]|null=null;const v=new T.Vector3();
+  for(let i=0;i<=28;i++){
+    const t=i/28,a=cliffCurl(t,lane,v),w=(lane?.061:.103)*(.48+.52*Math.sin(Math.PI*t));
+    const dx=w*Math.cos(a),dz=w*.96*Math.sin(a);
+    const now:Vec[]=[[v.x-dx,v.y-.026,v.z-dz],[v.x,v.y+.039,v.z],[v.x+dx,v.y-.026,v.z+dz]];
+    if(before){
+      p.quad(before[0],now[0],now[1],before[1],lane?mint:ivory);
+      p.quad(before[1],now[1],now[2],before[2],lane?ink:jade);
+    }
+    before=now;
+  }
+}
 function runwayWind(){
-  const p=new Paper();[-1,0,1].forEach(l=>streamer(p,l));swallow(p,.99,0,1.26,3.10);
+  const p=new Paper();
+  riseRibbon(p,0);riseRibbon(p,1);
+  [-1,0,1].forEach(l=>streamer(p,l));swallow(p,.99,0,1.26,3.10);
   return p.geom();
 }
 function foldGlint(){const p=new Paper();swallow(p,.63,0,0,0);return p.geom();}
 export function LaunchWind({runtime,material}:{runtime:Runtime;material:T.Material}){
-  const pulses=useRef<T.Group>(null),root=useRef<T.Group>(null);
-  const body=useMemo(runwayWind,[]),piece=useMemo(foldGlint,[]);
-  useEffect(()=>()=>{body.dispose();piece.dispose()},[body,piece]);
-  useFrame(()=>{const r=root.current,g=pulses.current,s=runtime.state,j=s.journey;if(!r||!g)return;
+  const pulses=useRef<T.Group>(null),root=useRef<T.Group>(null),rise=useRef<T.InstancedMesh>(null);
+  const body=useMemo(runwayWind,[]),piece=useMemo(foldGlint,[]),chip=useMemo(()=>{
+    const p=new Paper();
+    p.tri([-.080,0,.015],[.076,.015,.007],[.010,.26,-.024],ivory);
+    p.tri([.010,.26,-.024],[.076,.015,.007],[.016,-.03,.046],ochre);
+    return p.geom();
+  },[]);
+  const marker=useMemo(()=>new T.Object3D(),[]);
+  const calm=useMemo(()=>typeof matchMedia==='function'?matchMedia('(prefers-reduced-motion: reduce)'):null,[]);
+  useEffect(()=>()=>{body.dispose();piece.dispose();chip.dispose()},[body,piece,chip]);
+  useFrame(()=>{const r=root.current,g=pulses.current,lift=rise.current,s=runtime.state,j=s.journey;if(!r||!g||!lift)return;
     const h=s.hero;
     r.visible=!!j&&j.island==='wind-lantern'&&j.region!=='arena'&&Math.hypot(h.x-course.pad.x,h.z-course.pad.z)<18;
     if(!r.visible)return;
     // The printed crest stands still at every animation phase. Two small folds
     // carry the eye across the open water; fade to zero before the cycle resets.
     for(let i=0;i<g.children.length;i++){
-      const f=(s.elapsed*.34+i/2)%1, a=Math.sin(Math.PI*f), m=g.children[i];
+      const f=calm?.matches ? .22+.49*i : (s.elapsed*.34+i/2)%1, a=Math.sin(Math.PI*f), m=g.children[i];
       m.position.set(0,1.22+.22*Math.sin(f*Math.PI)-.09*f,3.92+(course.length-5.65)*f);
       m.scale.setScalar(Math.min(1,Math.max(0,a*3.3)));m.rotation.z=.09*Math.sin(2*Math.PI*f+i);
     }
+    for(let i=0;i<2;i++){
+      const f=calm?.matches ? .30+.44*i : (s.elapsed*.64+i/2)%1;
+      const a=cliffCurl(f,i,marker.position);
+      marker.position.y+=.075;marker.rotation.y=-a;marker.scale.setScalar(Math.min(1,Math.sin(Math.PI*f)*3.6));
+      marker.updateMatrix();lift.setMatrixAt(i,marker.matrix);
+    }
+    lift.instanceMatrix.needsUpdate=true;
   },-3);
   return <group ref={root} name="wind-cliff.outbound" rotation={[0,course.yaw,0]}
     position={[course.pad.x,groundHeight('wind-lantern',course.pad)+.07,course.pad.z]}>
     <mesh name="wind-cliff.folded-plume" geometry={body} material={material}/>
+    <instancedMesh ref={rise} name="wind-cliff.rising-paper" args={[chip,material,2]} frustumCulled={false}/>
     <group ref={pulses}>{[0,1].map(i=><mesh key={i} name={'wind-cliff.gust-'+i} geometry={piece} material={material}/>)}</group>
   </group>;
 }
