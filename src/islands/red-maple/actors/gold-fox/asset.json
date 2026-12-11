@@ -441,11 +441,11 @@
     "charge": {
       "durationSec": 0.72,
       "loop": false,
-      "crouchDropY": -0.098,
+      "crouchDropY": -0.032,
       "crescentCoilYawRad": 0.72,
       "spineCurlYawRad": 0.62,
-      "tailCoilRad": 0.92,
-      "napeLeafPerkRad": 0.36,
+      "tailCoilRad": 0.56,
+      "napeLeafPerkRad": 0.42,
       "tremorHz": 19.0,
       "tremorAmp": 0.0055
     },

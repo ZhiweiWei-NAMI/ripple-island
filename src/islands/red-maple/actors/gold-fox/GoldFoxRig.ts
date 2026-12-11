@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import assetSpecJson from './asset.json';
+import assetSpecJson from './asset.json' with { type: 'json' };
 import {
   COMPASS_YAW_RAD,
   createPaperMaterial,
@@ -27,7 +27,7 @@ import {
   type SurfaceFeedbackState,
   type RigBudgetStats,
   type SurfaceUniforms
-} from './GoldFoxGeometry';
+} from './GoldFoxGeometry.ts';
 export {
   type CompassDirection8,
   type GoldFoxAssetSpec,
@@ -38,7 +38,7 @@ export {
   type RigBudgetStats,
   type SurfaceFeedbackState,
   COMPASS_YAW_RAD
-} from './GoldFoxGeometry';
+} from './GoldFoxGeometry.ts';
 
 const DEFAULT_SPEC = assetSpecJson as unknown as GoldFoxAssetSpec;
 export class GoldFoxRig {
@@ -587,58 +587,64 @@ export class GoldFoxRig {
       }
 
       case 'charge': {
-        // Signature Crescent Arc Windup (圆弧蓄势, matching `18 赤枫岛·红叶擂台 Boss战`!):
-        // Entire spine & crescent tail coil laterally into a tight full-moon spring arc!
+        // Signature Sit-Back, Chest-Up & Curled-Tail Twin-Gust Windup (金狐后坐挺胸卷尾蓄风起手):
+        // Haunches sit back & settle, chest & head rear proudly upward, crescent tail curls high & forward over the spine!
         const cfg = this.spec.clips.charge;
         const u = THREE.MathUtils.clamp(timeSec / cfg.durationSec, 0, 1);
-        const ease = 1 - Math.pow(1 - u, 2.4);
+        const ease = 1 - Math.pow(1 - u, 2.2);
         const tremor = Math.sin(timeSec * cfg.tremorHz * Math.PI * 2) * cfg.tremorAmp * u;
 
         b.body_pelvis.position.set(
-          -sign * 0.068 * ease + tremor,
-          rest.body_pelvis.y + cfg.crouchDropY * 0.68 * ease,
-          rest.body_pelvis.z - 0.032 * ease
+          tremor,
+          rest.body_pelvis.y + cfg.crouchDropY * ease,
+          rest.body_pelvis.z - 0.088 * ease
         );
-        b.body_pelvis.rotation.y = -sign * cfg.crescentCoilYawRad * ease;
-        b.body_pelvis.rotation.x = 0.14 * ease;
-        b.body_pelvis.rotation.z = sign * 0.15 * ease;
+        b.body_pelvis.rotation.x = -0.28 * ease;
 
-        b.spine_chest.position.y = rest.spine_chest.y + cfg.crouchDropY * 0.36 * ease;
-        b.spine_chest.rotation.y = sign * cfg.spineCurlYawRad * ease;
-        b.spine_chest.rotation.x = 0.18 * ease;
+        b.spine_chest.position.y = rest.spine_chest.y + 0.028 * ease;
+        b.spine_chest.position.z = rest.spine_chest.z - 0.012 * ease;
+        b.spine_chest.rotation.x = -0.22 * ease;
+        b.spine_chest.scale.set(1 + 0.10 * ease, 1 + 0.05 * ease, 1 + 0.07 * ease);
 
-        b.neck.rotation.y = sign * 0.28 * ease;
-        b.head.rotation.y = sign * 0.20 * ease;
-        b.head.rotation.x = -0.18 * ease;
-        b.ear_l.rotation.x = -0.26 * ease;
-        b.ear_r.rotation.x = -0.26 * ease;
+        b.neck.rotation.x = -0.14 * ease;
+        b.head.rotation.x = 0.36 * ease;
+        b.jaw.rotation.x = 0.18 * ease;
+        b.ear_l.rotation.x = 0.10 * ease;
+        b.ear_r.rotation.x = 0.10 * ease;
+        b.ear_l.rotation.z = -0.08 * ease;
+        b.ear_r.rotation.z = 0.08 * ease;
 
-        b.nape_leaf_l.rotation.x = cfg.napeLeafPerkRad * ease + tremor * 4.5;
-        b.nape_leaf_r.rotation.x = cfg.napeLeafPerkRad * ease - tremor * 4.5;
-        b.collar_back.rotation.x = 0.16 * ease;
+        b.nape_leaf_l.rotation.x = -cfg.napeLeafPerkRad * ease + tremor * 4.5;
+        b.nape_leaf_r.rotation.x = -cfg.napeLeafPerkRad * ease - tremor * 4.5;
+        b.collar_back.rotation.x = -0.22 * ease;
 
-        // Crescent tail wraps deeply around the side in a dramatic full-moon arc!
-        b.tail_base.rotation.x = -0.46 * ease;
-        b.tail_base.rotation.y = sign * cfg.tailCoilRad * ease;
-        b.tail_mid.rotation.y = sign * cfg.tailCoilRad * 0.82 * ease;
-        b.tail_tip.rotation.y = sign * cfg.tailCoilRad * 0.62 * ease;
-        b.tail_tip.rotation.x = 0.24 * ease;
+        // Crescent tail lifts at the croup and curls dramatically upward & forward over the arched back!
+        b.tail_base.position.y = rest.tail_base.y + 0.052 * ease;
+        b.tail_base.position.z = rest.tail_base.z + 0.036 * ease;
+        b.tail_base.rotation.x = cfg.tailCoilRad * ease;
+        b.tail_base.rotation.y = sign * 0.10 * ease;
+        b.tail_mid.rotation.x = 0.46 * ease;
+        b.tail_mid.rotation.y = -sign * 0.08 * ease;
+        b.tail_tip.rotation.x = 0.34 * ease;
 
-        // Track lateral pelvis coil (-sign * 0.045 * ease) so all 4 grounded paws stay well within maxReach at y = 0!
-        const coilShiftX = -sign * 0.045 * ease;
-        targetFL.set(prop.stanceFrontX + coilShiftX + 0.012 * ease, ankleY, prop.stanceFrontZ + 0.018 * ease);
-        targetFR.set(-prop.stanceFrontX + coilShiftX - 0.012 * ease, ankleY, prop.stanceFrontZ + 0.018 * ease);
-        targetHL.set(prop.stanceHindX + coilShiftX * 0.85 + 0.015 * ease, ankleY, prop.stanceHindZ - 0.022 * ease);
-        targetHR.set(-prop.stanceHindX + coilShiftX * 0.85 - 0.015 * ease, ankleY, prop.stanceHindZ - 0.022 * ease);
-        poleFL.set(0.32 * ease + 0.10, 0.22, -1.0);
-        poleFR.set(-0.32 * ease - 0.10, 0.22, -1.0);
+        // Keep all 4 white paper paws grounded within maxReach at y = ankleY!
+        targetFL.set(prop.stanceFrontX + 0.014 * ease, ankleY, prop.stanceFrontZ - 0.068 * ease);
+        targetFR.set(-prop.stanceFrontX - 0.014 * ease, ankleY, prop.stanceFrontZ - 0.068 * ease);
+        targetHL.set(prop.stanceHindX + 0.016 * ease, ankleY, prop.stanceHindZ - 0.048 * ease);
+        targetHR.set(-prop.stanceHindX - 0.016 * ease, ankleY, prop.stanceHindZ - 0.048 * ease);
+        poleFL.set(0.14, 0.16, -1.0);
+        poleFR.set(-0.14, 0.16, -1.0);
+        poleHL.set(0.18, 0.18, -1.0);
+        poleHR.set(-0.18, 0.18, -1.0);
         break;
       }
 
       case 'attack': {
-        // Boss Move 1: 360° Crescent Whirlwind Tail Sweep (`crescentSweep`)
+        // Twin-Gust Exhale Thrust & Crescent Tail Follow-Through:
+        // Early release frame thrusts chest & muzzle forward to expel twin cyan-gold wind blades, then sweeps through!
         const cfg = this.spec.clips.attack;
         const u = THREE.MathUtils.clamp(timeSec / cfg.durationSec, 0, 1);
+        const gustBurst = u < 0.38 ? Math.sin((u / 0.38) * Math.PI) : 0;
 
         const smoothSpin = u * u * u * (u * (u * 6 - 15) + 10);
         const spinAngle = sign * smoothSpin * Math.PI * 2;
@@ -649,16 +655,19 @@ export class GoldFoxRig {
 
         b.body_pelvis.position.set(
           0,
-          rest.body_pelvis.y + (useVerticalArc ? hopEnv * cfg.spinHopApexY : 0),
-          THREE.MathUtils.lerp(rest.body_pelvis.z, -0.02, sweepEnv)
+          rest.body_pelvis.y + (useVerticalArc ? hopEnv * cfg.spinHopApexY : 0) - 0.022 * gustBurst,
+          THREE.MathUtils.lerp(rest.body_pelvis.z, -0.02, sweepEnv) + 0.068 * gustBurst
         );
+        b.body_pelvis.rotation.x = 0.18 * gustBurst;
         b.body_pelvis.rotation.y = spinAngle;
         b.body_pelvis.rotation.z = -sign * 0.16 * sweepEnv;
 
         b.spine_chest.rotation.y = sign * 0.30 * sweepEnv;
-        b.spine_chest.rotation.x = 0.10 * sweepEnv;
+        b.spine_chest.rotation.x = 0.10 * sweepEnv + 0.22 * gustBurst;
+        b.neck.rotation.x = 0.14 * gustBurst;
+        b.head.rotation.x = -0.10 * gustBurst;
         b.head.rotation.y = sign * 0.24 * sweepEnv;
-        b.jaw.rotation.x = 0.26 * sweepEnv;
+        b.jaw.rotation.x = 0.26 * sweepEnv + 0.56 * gustBurst;
 
         b.nape_leaf_l.rotation.z = 0.28 * sweepEnv;
         b.nape_leaf_r.rotation.z = -0.28 * sweepEnv;

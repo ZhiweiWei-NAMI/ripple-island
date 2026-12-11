@@ -10,8 +10,8 @@ export {
   type PlayClipOptions,
   type RigBudgetStats,
   type SurfaceFeedbackState
-} from './GoldFoxRig';
-import assetSpec from './asset.json';
-import manifest from './manifest.json';
+} from './GoldFoxRig.ts';
+import assetSpec from './asset.json' with { type: 'json' };
+import manifest from './manifest.json' with { type: 'json' };
 
 export { assetSpec, manifest };

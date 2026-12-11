@@ -9,7 +9,7 @@ import {MossStomp} from './mossStomp.ts';
 import {MoonClawLoad} from './moonClawLoad.ts';
 import {LanternSlam} from './lanternSlam.ts';
 import {HangingBell} from './hangingBell.ts';
-import {withMapleGust} from './mapleGoldGust.ts';
+import {withMapleGust,withMaplePounce} from './mapleGoldGust.ts';
 import {unzlibSync} from 'three/examples/jsm/libs/fflate.module.js';
 import {PaperRig,ve,type P,type W} from './PaperRig.ts';
 import {speciesPacks} from './speciesPacks.ts';import {chain,forceQ} from './pose.ts';import {ACTOR_ADAPTER_ABI,defineActor,type ActorAdapter} from './assetAdapter.ts';
@@ -219,7 +219,7 @@ export class NativeCreature implements ActorAdapter{
  }
 }
 const lookKnee=(look:string,part:string)=>look.startsWith('maple-')?(part.startsWith('fore')?-.07:.10):.085;
-export const actorCatalog:Readonly<Record<string,ReturnType<typeof defineActor>>>=Object.freeze(Object.fromEntries(Object.keys(sources).map(look=>[look,defineActor({schema:ACTOR_ADAPTER_ABI,look,originalSource:'assets/source/'+sources[look]+'.blend',rights:'Pre-existing, project-original editable rig',create:(id:string)=>{const a=new NativeCreature(look,id);return look==='maple-gold'&&id==='gold-fox'?withMapleGust(a):a}})])));
+export const actorCatalog:Readonly<Record<string,ReturnType<typeof defineActor>>>=Object.freeze(Object.fromEntries(Object.keys(sources).map(look=>[look,defineActor({schema:ACTOR_ADAPTER_ABI,look,originalSource:'assets/source/'+sources[look]+'.blend',rights:'Pre-existing, project-original editable rig',create:(id:string)=>{const a=new NativeCreature(look,id);return look==='maple-red'&&id==='red-fox'?withMaplePounce(a):look==='maple-gold'&&id==='gold-fox'?withMapleGust(a):a}})])));
 /** A lightweight accessory can re-use a real subsection of a project-owned donor.
  * This returns a static copy of native rest triangles; it never instantiates or hijacks another Pawn.
  * Its proportions/hinge transforms become those of the hero's wearable socket. Caller owns geometry. */

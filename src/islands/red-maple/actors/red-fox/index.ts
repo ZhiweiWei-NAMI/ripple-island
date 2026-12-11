@@ -10,8 +10,8 @@ export {
   type RedFoxSocketName,
   type RigBudgetStats,
   type SurfaceFeedbackState
-} from './RedFoxRig';
-import assetSpec from './asset.json';
-import manifest from './manifest.json';
+} from './RedFoxRig.ts';
+import assetSpec from './asset.json' with { type: 'json' };
+import manifest from './manifest.json' with { type: 'json' };
 
 export { assetSpec, manifest };
