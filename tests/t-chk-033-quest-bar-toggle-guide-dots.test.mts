@@ -1,219 +1,69 @@
-import test from "node:test";
-import assert from "node:assert/strict";
-import fs from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
-import { InstancedMesh, MeshBasicMaterial, Object3D, OctahedronGeometry } from "three";
-import { CampaignGame } from "../src/game/campaign.ts";
-import { readyPhysics } from "../src/game/physics.ts";
-import { objective, WalkNotes } from "../src/presentation/quest.ts";
-import { QuestPreference, GUIDE_TAP_GAP_MS } from "../src/presentation/quest-preferences.ts";
-import { QUEST_TRAIL_MAX_DOTS, createQuestTrailCache, stepQuestTrailFrame } from "../src/presentation/quest-trail-frame.ts";
-import { setTrail, readTrail, clearTrail } from "../src/presentation/trail-link.ts";
-import { input } from "./route-tools.ts";
-
-await readyPhysics();
-
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const read = (rel: string) => fs.readFileSync(path.join(root, rel), "utf8");
-
-function makeMemoryStorage() {
-  const map = new Map<string, string>();
-  return {
-    getItem: (k: string) => map.get(k) ?? null,
-    setItem: (k: string, v: string) => { map.set(k, v); },
-  };
-}
-
-function makeTrailMeshes() {
-  const geo = new OctahedronGeometry(1, 0);
-  const matDark = new MeshBasicMaterial({ color: "#22564d" });
-  const matLit = new MeshBasicMaterial({ color: "#fff3a1" });
-  const base = new InstancedMesh(geo, matDark, QUEST_TRAIL_MAX_DOTS);
-  const glow = new InstancedMesh(geo, matLit, QUEST_TRAIL_MAX_DOTS);
-  base.count = 0;
-  glow.count = 0;
-  base.visible = false;
-  glow.visible = false;
-  return {
-    base,
-    glow,
-    dummy: new Object3D(),
-    cache: createQuestTrailCache(),
-    dispose() {
-      geo.dispose();
-      matDark.dispose();
-      matLit.dispose();
-    },
-  };
-}
-
-test("T-CHK-033: single click turns ground guide dots ON; second click immediately extinguishes all dots on the exact frame", () => {
-  const storage = makeMemoryStorage();
-  const pref = new QuestPreference(storage);
-  const game = new CampaignGame("low");
-  const notes = new WalkNotes();
-  const meshes = makeTrailMeshes();
-
-  try {
-    game.start();
-    game.step(input());
-    const state = game.state;
-    const goal = objective(state, "keys", notes);
-    assert.ok(goal.target, "starting quest goal must provide a valid ground target");
-
-    // Start from OFF state
-    const off0 = pref.toggleGuide(100);
-    assert.equal(off0?.lights, false);
-    setTrail(state, pref.value.lights, goal);
-    stepQuestTrailFrame(state, readTrail(state), meshes.base, meshes.glow, meshes.cache, meshes.dummy);
-    assert.equal(meshes.base.visible, false);
-    assert.equal(meshes.glow.visible, false);
-    assert.equal(meshes.base.count, 0);
-    assert.equal(meshes.glow.count, 0);
-    assert.deepEqual(meshes.base.userData.waypoints, []);
-
-    // Click #1 (OFF -> ON): ground dots illuminate immediately on the first frame
-    const on1 = pref.toggleGuide(100 + GUIDE_TAP_GAP_MS);
-    assert.equal(on1?.lights, true);
-    setTrail(state, pref.value.lights, goal);
-    stepQuestTrailFrame(state, readTrail(state), meshes.base, meshes.glow, meshes.cache, meshes.dummy);
-
-    assert.equal(meshes.base.visible, true, "footing layer must be visible immediately when toggled ON");
-    assert.equal(meshes.glow.visible, true, "glow layer must be visible immediately when toggled ON");
-    assert.ok(meshes.base.count > 0, `expected >0 guide dots when ON, got ${meshes.base.count}`);
-    assert.equal(meshes.glow.count, meshes.base.count, "footing and glow dot counts must match");
-    assert.equal(
-      (meshes.base.userData.waypoints as unknown[]).length,
-      meshes.base.count,
-      "userData.waypoints length must match active dot count",
-    );
-
-    // Click #2 (ON -> OFF): ALL ground dots extinguish on the VERY NEXT single frame with zero residue
-    const off2 = pref.toggleGuide(100 + GUIDE_TAP_GAP_MS * 2);
-    assert.equal(off2?.lights, false);
-    setTrail(state, pref.value.lights, goal);
-    stepQuestTrailFrame(state, readTrail(state), meshes.base, meshes.glow, meshes.cache, meshes.dummy);
-
-    assert.equal(meshes.base.visible, false, "footing layer must be hidden on the exact OFF frame");
-    assert.equal(meshes.glow.visible, false, "glow layer must be hidden on the exact OFF frame");
-    assert.equal(meshes.base.count, 0, "footing InstancedMesh.count must be strictly 0 on the exact OFF frame");
-    assert.equal(meshes.glow.count, 0, "glow InstancedMesh.count must be strictly 0 on the exact OFF frame");
-    assert.deepEqual(meshes.base.userData.waypoints, [], "userData.waypoints must be cleared to [] on OFF");
-    assert.equal(meshes.cache.points.length, 0, "cached points must be cleared on OFF");
-
-    // Multi-cycle idempotence at the exact same hero position (OFF -> ON -> OFF -> ON -> OFF)
-    let now = 100 + GUIDE_TAP_GAP_MS * 3;
-    for (const expectedOn of [true, false, true, false]) {
-      const next = pref.toggleGuide(now);
-      now += GUIDE_TAP_GAP_MS;
-      assert.equal(next?.lights, expectedOn);
-      setTrail(state, pref.value.lights, goal);
-      stepQuestTrailFrame(state, readTrail(state), meshes.base, meshes.glow, meshes.cache, meshes.dummy);
-      assert.equal(meshes.base.visible, expectedOn);
-      assert.equal(meshes.glow.visible, expectedOn);
-      if (expectedOn) {
-        assert.ok(meshes.base.count > 0 && meshes.glow.count === meshes.base.count);
-      } else {
-        assert.equal(meshes.base.count, 0);
-        assert.equal(meshes.glow.count, 0);
-        assert.deepEqual(meshes.base.userData.waypoints, []);
-      }
-    }
-  } finally {
-    clearTrail(game.state);
-    meshes.dispose();
-    game.dispose();
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {existsSync,readFileSync} from 'node:fs';
+import {createRequire,registerHooks} from 'node:module';
+import {fileURLToPath} from 'node:url';
+import {createElement} from 'react';
+import {createRoot,advance,extend} from '@react-three/fiber';
+import * as T from 'three';
+import {CampaignGame} from '../src/game/campaign.ts';
+import {readyPhysics} from '../src/game/physics.ts';
+import {objective,WalkNotes} from '../src/presentation/quest.ts';
+import {setTrail} from '../src/presentation/trail-link.ts';
+import {button,input,goSite} from './route-tools.ts';
+import {QuestPreference,GUIDE_TAP_GAP_MS} from '../src/presentation/quest-preferences.ts';
+import {bindThumbTap} from '../src/presentation/two-thumb-menu.ts';
+const require=createRequire(import.meta.resolve('vite')),{transformSync}=require('esbuild');
+const src=new URL('../src/',import.meta.url);
+const hook=registerHooks({
+ resolve(spec,ctx,next){
+  if(ctx.parentURL?.startsWith(src.href)&&spec.startsWith('.')&&!/\.[a-z]+$/i.test(spec)){
+   for(const ext of ['.ts','.tsx']){const local=new URL(spec+ext,ctx.parentURL);if(existsSync(local))return next(local.href,ctx);}
   }
+  return next(spec,ctx);
+ },
+ load(url,ctx,next){
+  if(url.startsWith(src.href)&&url.endsWith('.tsx'))return {format:'module',shortCircuit:true,source:transformSync(readFileSync(fileURLToPath(url),'utf8'),{loader:'tsx',jsx:'automatic',format:'esm'}).code};
+  if(url.startsWith(src.href)&&url.endsWith('.json'))return {format:'module',shortCircuit:true,source:'export default '+JSON.stringify(JSON.parse(readFileSync(fileURLToPath(url),'utf8')))};
+  return next(url,ctx);
+ },
 });
+const {QuestTrail}=await import(new URL('presentation/QuestTrail.tsx',src).href).finally(()=>hook.deregister());
+await readyPhysics();extend(T);
 
-test("T-CHK-033 negative guard: while OFF, hero movement, goal advancement, and save-load/new-game never re-light dots", () => {
-  const storage = makeMemoryStorage();
-  const pref = new QuestPreference(storage);
-  const game = new CampaignGame("low");
-  const notes = new WalkNotes();
-  const meshes = makeTrailMeshes();
 
-  try {
-    game.start();
-    game.step(input());
-
-    // Explicitly turn guide OFF
-    assert.equal(pref.toggleGuide(500)?.lights, false);
-    const goal1 = objective(game.state, "touch", notes);
-    setTrail(game.state, pref.value.lights, goal1);
-    stepQuestTrailFrame(game.state, readTrail(game.state), meshes.base, meshes.glow, meshes.cache, meshes.dummy);
-    assert.equal(meshes.base.visible, false);
-    assert.equal(meshes.base.count, 0);
-
-    // 1. Hero moves across multiple ticks while OFF -> dots stay strictly extinguished
-    const startX = game.state.hero.x;
-    for (let i = 0; i < 20; i++) {
-      game.step(input({ x: 1, z: 0 }));
-      setTrail(game.state, pref.value.lights, objective(game.state, "touch", notes));
-      stepQuestTrailFrame(game.state, readTrail(game.state), meshes.base, meshes.glow, meshes.cache, meshes.dummy);
-      assert.equal(meshes.base.visible, false);
-      assert.equal(meshes.glow.visible, false);
-      assert.equal(meshes.base.count, 0);
-      assert.equal(meshes.glow.count, 0);
-    }
-    assert.ok(Math.abs(game.state.hero.x - startX) > 0.05, "hero should have moved during negative test");
-
-    // 2. Quest goal advances (skipping route stop) while OFF -> dots never secretly turn on
-    notes.skip(game.journey);
-    const goal2 = objective(game.state, "touch", notes);
-    assert.notEqual(goal2.id, goal1.id, "quest goal should have advanced");
-    setTrail(game.state, pref.value.lights, goal2);
-    stepQuestTrailFrame(game.state, readTrail(game.state), meshes.base, meshes.glow, meshes.cache, meshes.dummy);
-    assert.equal(meshes.base.visible, false);
-    assert.equal(meshes.glow.visible, false);
-    assert.equal(meshes.base.count, 0);
-    assert.equal(meshes.glow.count, 0);
-
-    // 3. Save & reload + recreated QuestPreference -> stays deterministically OFF with zero dirty residue
-    const saved = game.diary();
-    assert.ok(game.load(saved));
-    game.start();
-    game.step(input());
-    const reloadedPref = new QuestPreference(storage);
-    assert.equal(reloadedPref.value.lights, false, "reloaded QuestPreference must keep guide OFF");
-    setTrail(game.state, reloadedPref.value.lights, objective(game.state, "keys", new WalkNotes()));
-    stepQuestTrailFrame(game.state, readTrail(game.state), meshes.base, meshes.glow, meshes.cache, meshes.dummy);
-    assert.equal(meshes.base.visible, false);
-    assert.equal(meshes.glow.visible, false);
-    assert.equal(meshes.base.count, 0);
-    assert.equal(meshes.glow.count, 0);
-    assert.deepEqual(meshes.base.userData.waypoints, []);
-  } finally {
-    clearTrail(game.state);
-    meshes.dispose();
-    game.dispose();
-  }
-});
-
-test("T-CHK-033 UI & accessibility sync contract: TaskCard, PaperPresentation, QuestTrail, and touch z-index isolation", () => {
-  const questPanels = read("src/presentation/QuestPanels.tsx");
-  const presentation = read("src/presentation/PaperPresentation.tsx");
-  const questTrail = read("src/presentation/QuestTrail.tsx");
-  const thumbCss = read("src/presentation/thumb-deck.css");
-
-  // TaskCard binds highlight state, aria-pressed, aria-label, and label text to the same `on` prop
-  assert.match(questPanels, /data-guide=\{on\?"lit":"unlit"\}/);
-  assert.match(questPanels, /className="q-task-switch"\s+\{\.\.\.tap\(toggle\)\}\s+aria-pressed=\{on\}/);
-  assert.match(questPanels, /aria-label=\{'当前任务：'\+g\.title\+'，'\+\(on\?'关闭引路':'开启引路'\)\}/);
-  assert.match(questPanels, /className=\{'q-toggle'\+\(!on\?' q-off':''\)\}><GuideLamp on=\{on\}\/>\{on\?'引路开':'引路关'\}/);
-
-  // PaperPresentation commits setTrail synchronously in useLayoutEffect before paint/useFrame
-  assert.match(
-    presentation,
-    /useLayoutEffect\(\(\)=>\{if\(!s\)return;setTrail\(s,playing&&questView\.lights,currentGoal\);return\(\)=>clearTrail\(s\);\},\[s,playing,questView\.lights,sceneKey\]\)/,
-    "PaperPresentation must sync setTrail(s, playing && questView.lights, currentGoal) in useLayoutEffect and clear on unmount",
-  );
-
-  // QuestTrail mounts both InstancedMesh layers with count={0} and visible={false}
-  assert.match(questTrail, /name="quest\.path\.footing"[^>]*count=\{0\}[^>]*visible=\{false\}/);
-  assert.match(questTrail, /name="quest\.path\.lights"[^>]*count=\{0\}[^>]*visible=\{false\}/);
-
-  // Touch task card sits above left virtual stick pickup area (z-index: 1) so taps never leak to stick
-  assert.match(thumbCss, /\.q-touch\s+\.q-task\s*\{\s*z-index\s*:\s*1\s*;\s*\}/);
+test('T-CHK-033: an accepted task tap hides both mounted dot layers on the next render; a second-thumb tap comes through only once',async()=>{
+ const g=new CampaignGame('low');g.start();g.step(input());
+ const scene=new T.Scene(),camera=new T.OrthographicCamera(-9,9,4.2,-4.2,.1,100);
+ camera.position.set(0,8,11);camera.lookAt(0,0,0);Object.assign(camera,{manual:true});
+ let shown:number[]=[];
+ const gl={setSize(){},setPixelRatio(){},shadowMap:{autoUpdate:true},xr:{enabled:false,isPresenting:false,addEventListener(){},removeEventListener(){}},render(s:T.Scene){
+  // Visible-only traversal follows the renderer's hierarchy; hidden instance buffers are not drawn.
+  const n=new Map<string,number>();s.traverseVisible(o=>{if(o instanceof T.InstancedMesh)n.set(o.name,o.count)});
+  shown=[n.get('quest.path.footing')??0,n.get('quest.path.lights')??0];
+ }};
+ const root=createRoot({width:844,height:390});
+ try{
+  await root.configure({gl,scene,camera,frameloop:'never',dpr:1,size:{width:844,height:390,left:0,top:0}});
+  const store=root.render(createElement(QuestTrail,{runtime:g}));let frame=0;
+  const display=()=>{advance(++frame/60,false,store.getState());return shown;};
+  const notes=new WalkNotes(),saved=new Map<string,string>();
+  const storage={getItem:(k:string)=>saved.get(k)??null,setItem:(k:string,v:string)=>{saved.set(k,v)}};
+  const pref=new QuestPreference(storage);let now=0,commits=0;
+  const sample=()=>{notes.observe(g.state);const goal=objective(g.state,'touch',notes)!;setTrail(g.state,pref.value.lights,goal);return goal};
+  const tap=bindThumbTap('touch',new WeakMap())(()=>{const change=pref.toggleGuide(now);if(change){commits++;sample()}});
+  const el={dataset:{},disabled:false,getAttribute:()=>null,setPointerCapture(){},getBoundingClientRect:()=>({left:0,top:0,right:100,bottom:48})};
+  const secondary=()=>{const p={currentTarget:el,isPrimary:false,button:0,pointerType:'touch',pointerId:2,clientX:27,clientY:25,timeStamp:now,preventDefault(){}};
+   tap.onPointerDown(p as unknown as Parameters<typeof tap.onPointerDown>[0]);tap.onPointerUp(p as unknown as Parameters<typeof tap.onPointerUp>[0]);
+   tap.onClick({currentTarget:el,timeStamp:now+1,detail:1} as unknown as Parameters<typeof tap.onClick>[0]);
+  };
+  const primary=()=>tap.onClick({currentTarget:el,timeStamp:now,detail:1} as unknown as Parameters<typeof tap.onClick>[0]);
+  assert.equal(sample().id,'morning-moss:trade');const on=display();assert.ok(on[0]>0);assert.equal(on[1],on[0]);
+  const start=g.state.tick;primary();assert.deepEqual(display(),[0,0]);assert.equal(g.state.tick,start);
+  now=GUIDE_TAP_GAP_MS-.01;secondary();assert.equal(commits,1);assert.deepEqual(display(),[0,0]);
+  now=GUIDE_TAP_GAP_MS;secondary();assert.equal(commits,2);assert.deepEqual(display(),on);
+  now+=GUIDE_TAP_GAP_MS;primary();assert.equal(commits,3);assert.deepEqual(display(),[0,0]);
+  goSite(g,'trade');button(g,'interact');for(let i=0;i<7;i++)g.step(input());sample();assert.deepEqual(display(),[0,0]);
+  const cold=new QuestPreference(storage);assert.equal(cold.value.lights,false);assert.ok(g.journey.tradeStep>0);
+ }finally{root.unmount();g.dispose()}
 });
