@@ -9,6 +9,16 @@ const TICKS=20,THIRD=9;
 // multi-tick render gap. The damaging/ground disk still expires on schedule.
 const MAPLE_THIRD_HOLD=18,MAPLE_THIRD_END=24;
 const MAPLE_SPENT_EDGE='#291827',MAPLE_SPENT_SPINE='#fff4d2';
+export const EMBER_IDLE_DECAY_SECONDS=12;
+export const EMBER_IDLE_DECAY_TICKS=EMBER_IDLE_DECAY_SECONDS*60;
+export const EMBER_EXTINGUISH_FADE_TICKS=30;
+export type EmberDecayPhase='empty'|'active'|'extinguishing'|'extinguished';
+export interface EmberDecaySnapshot{
+ readonly phase:EmberDecayPhase;
+ readonly count:number;
+ readonly fade:number;
+ readonly idleTicks:number;
+}
 import {EMBER_LEAF as LEAF, EMBER_COLORS as C} from './ember-paper-colors.ts';
 const clamp=(x:number,a=0,b=1)=>Math.max(a,Math.min(b,x));
 const ease=(x:number)=>(x=clamp(x),x*x*(3-2*x));
@@ -21,9 +31,48 @@ const legitimate=(e:Feedback)=>e.source==='hero'&&Number.isInteger(e.originCutAc
 export function createEmberInk(){
  const disk=createPaperGroundDisk('ember-start',76),V=Array.from({length:32},()=>new Vector3());
  let last:Feedback|null=null, mapleSpentTick:number|null=null;
+ let lastCombatTick:number|null=null, trackedCount=0, extinguished=false, rebased=false;
  function mark(e:Feedback){
   if(e.kind==='ember-mark'&&e.target==='hero'&&legitimate(e)&&
-    e.emberMark!.count>=1&&e.emberMark!.count<=3)last=e;
+    e.emberMark!.count>=1&&e.emberMark!.count<=3){
+   const expired=extinguished||(lastCombatTick!==null&&e.tick-lastCombatTick>=EMBER_IDLE_DECAY_TICKS+EMBER_EXTINGUISH_FADE_TICKS);
+   last=e;
+   lastCombatTick=e.tick;
+   if(expired){
+    extinguished=false;
+    rebased=true;
+    trackedCount=1;
+   }else if(e.emberMark!.count===3){
+    trackedCount=0;
+    rebased=false;
+   }else{
+    trackedCount=rebased?Math.min(2,trackedCount+1):e.emberMark!.count;
+   }
+  }
+ }
+ function touchCombat(tick:number){
+  if(lastCombatTick!==null&&tick>=lastCombatTick&&!extinguished&&
+     tick-lastCombatTick<EMBER_IDLE_DECAY_TICKS){
+   lastCombatTick=tick;
+  }
+ }
+ function decayState(label:number,tick:number):EmberDecaySnapshot{
+  const raw=label===1||label===2?label:0;
+  if(raw===0)return {phase:'empty',count:0,fade:0,idleTicks:0};
+  if(lastCombatTick===null)return {phase:'active',count:raw,fade:.97,idleTicks:0};
+  const idleTicks=Math.max(0,tick-lastCombatTick);
+  const count=trackedCount>0?Math.min(trackedCount,raw):raw;
+  if(idleTicks<EMBER_IDLE_DECAY_TICKS){
+   return {phase:'active',count,fade:.97,idleTicks};
+  }
+  const fadeAge=idleTicks-EMBER_IDLE_DECAY_TICKS;
+  if(fadeAge<EMBER_EXTINGUISH_FADE_TICKS){
+   const fade=.97*(1-ease(fadeAge/EMBER_EXTINGUISH_FADE_TICKS));
+   return {phase:'extinguishing',count,fade,idleTicks};
+  }
+  extinguished=true;
+  trackedCount=0;
+  return {phase:'extinguished',count:0,fade:0,idleTicks};
  }
  function start(e:Feedback){
   if(e.kind!=='ember-start'||e.target!=='world'||!legitimate(e)||e.emberMark!.count!==3||
@@ -32,6 +81,9 @@ export function createEmberInk(){
      last.emberMark!.targetId!==e.emberMark!.targetId)return;
   disk.begin(e);
   mapleSpentTick=e.tick;
+  lastCombatTick=e.tick;
+  trackedCount=0;
+  extinguished=false;rebased=false;
  }
  function seed(b:SkillInk,center:Vector3,plane:Plane,angle:number,size:number,fade:number,ignite:boolean,spentMaple:boolean){
   const cos=Math.cos(angle)*size,sin=Math.sin(angle)*size,a=V[24],z=V[25],root=V[26],
@@ -62,25 +114,27 @@ export function createEmberInk(){
   const released=disk.event,spentTick=redMaple?mapleSpentTick:released?.tick;
   const age=spentTick==null?-1:tick-spentTick, end=redMaple?MAPLE_THIRD_END:THIRD;
   const spent=label===0&&age>=0&&age<end;
-  const n=spent?3:label===1||label===2?label:0;if(!n)return;
+  const decay=spent?null:decayState(label,tick);
+  const n=spent?3:decay?decay.count:0;if(!n)return;
   const spentMaple=spent&&redMaple;
   const fresh=last?tick-last.tick:-1,hold=spentMaple?MAPLE_THIRD_HOLD:5;
-  const fade=spent?1-ease((age-hold)/(end-hold)):.97;
+  const fade=spent?1-ease((age-hold)/(end-hold)):decay!.fade;
+  if(fade<=.001)return;
+  const decayScale=decay?.phase==='extinguishing'?.72+.28*(fade/.97):1;
   for(let i=0;i<n;i++){
-   // Keep the two flanks separate. Only the real third release in Red Maple
-   // lifts its central leaf in screen up; a depth orbit would flatten two
-   // of the leaves onto the same sightline, especially on phones.
+   // Keep the two flanks separate and lift the central third leaf above the
+   // hero crown across all islands so no seed ever overlaps the front face.
    const side=i===0?1:i===1?-1:0,
      phase=tick*.083+i*1.91,bob=calm?0:Math.sin(phase)*.046,
      pop=spent?(!calm?.09*ease(age/8):0):fresh>=0&&fresh<10&&i===n-1&&!calm?.085*(1-ease(fresh/10)):0;
-   V[31].set(h.x,h.y+(i===2&&!spentMaple?1.17:1.86+bob),h.z)
+   V[31].set(h.x,h.y+1.86+bob,h.z)
      .addScaledVector(axes.X,side*(.66+pop+(spentMaple?.12:0))+(calm?0:Math.sin(phase*.50)*.043))
      // This is a status readout, not hit art: lift it above the silhouette and
      // pull it toward camera only along the sightline. A passing white wing
      // must not erase one of the three earned leaves at the same screen point.
      .addScaledVector(axes.N,1.88);
-   if(spentMaple&&i===2)V[31].addScaledVector(axes.Y,.43);
-   seed(b,V[31],axes,side*.235+(calm?0:Math.sin(phase)*.098),.203+pop*.40,fade,spent,spentMaple);
+   if(i===2)V[31].addScaledVector(axes.Y,.43);
+   seed(b,V[31],axes,side*.235+(calm?0:Math.sin(phase)*.098),(.203+pop*.40)*decayScale,fade,spent,spentMaple);
   }
  }
  function at(p:Vector3,e:Feedback,a:number,r:number,y:number,sample?:FloorProbe){
@@ -141,5 +195,13 @@ export function createEmberInk(){
    b.tri(V[0],V[3],V[6],C.sparkFold,G*.92);
   }
  }
- return {mark,start,seeds,wave,reset(){last=null;mapleSpentTick=null;disk.reset();}};
+ return {
+  mark,
+  touchCombat,
+  decayState,
+  start,
+  seeds,
+  wave,
+  reset(){last=null;mapleSpentTick=null;lastCombatTick=null;trackedCount=0;extinguished=false;rebased=false;disk.reset();},
+ };
 }
