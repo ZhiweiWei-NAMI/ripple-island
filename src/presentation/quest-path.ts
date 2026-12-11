@@ -32,7 +32,7 @@ function clearWater(a:P,b:P,r:number){
 // at the protected radius plus the furthest point in each span. Uncertain thin joins are never lit.
 function clearByCover(a:P,b:P,legal:(p:P,extra:number)=>boolean){
  const length=dist(a,b);if(!Number.isFinite(length))return false;
- let budget=64;
+ let budget=Math.min(512,Math.max(64,Math.ceil(length*24)));
  const visit=(lo:number,hi:number):boolean=>{
   if(--budget<0)return false;
   const m=(lo+hi)*.5,q=between(a,b,m),half=(hi-lo)*length*.5;
@@ -66,15 +66,16 @@ class Heap{ a:{id:number,n:number}[]=[];push(id:number,n:number){let k=this.a.le
 /** All final segments (including start/end attachments) must clear exact campaign surfaces. Never replace a failed route with a straight arrow. */
 export function chartPath(start:P,target:P,reach:number,e:PlanSpace):P[]{
  if(!e.legal(start))return [];const same=(v:P)=>dist(v,target)<=reach; if(same(start)&&dist(start,target)<.24)return [start];
+ const clearSpan=(a:P,b:P)=>segmentClear(a,b,e)&&(!e.lead||e.lead(a,b));
  const goals:P[]=[target];for(const proportion of [.6,.9])for(let k=0;k<16;k++){const t=k*Math.PI/8;goals.push({x:target.x+Math.cos(t)*reach*proportion,z:target.z+Math.sin(t)*reach*proportion});}const ends=goals.filter(q=>e.legal(q)).sort((a,b)=>dist(target,a)-dist(target,b)||dist(start,a)-dist(start,b));if(!ends.length)return [];
- for(const v of ends.slice(0,3))if(segmentClear(start,v,e))return [start,v];
+ for(const v of ends.slice(0,3))if(clearSpan(start,v))return [start,v];
  const c=e.cell,x0=Math.floor(e.bounds.minX/c)*c,z0=Math.floor(e.bounds.minZ/c)*c,nx=Math.ceil((e.bounds.maxX-x0)/c)+1,nz=Math.ceil((e.bounds.maxZ-z0)/c)+1,N=nx*nz,p=(n:number):P=>({x:x0+n%nx*c,z:z0+Math.floor(n/nx)*c}),nearest=(q:P)=>Math.min(nz-1,Math.max(0,Math.round((q.z-z0)/c)))*nx+Math.min(nx-1,Math.max(0,Math.round((q.x-x0)/c))),status=new Int8Array(N),ok=(n:number)=>{if(!status[n])status[n]=e.legal(p(n))?1:-1;return status[n]===1;};
  const before=new Int32Array(N);before.fill(-2);const cost=new Float64Array(N);cost.fill(Infinity);const heap=new Heap(),done=new Uint8Array(N);const base=nearest(start),bx=base%nx,bz=Math.floor(base/nx);
- for(let zz=-3;zz<=3;zz++)for(let xx=-3;xx<=3;xx++){const x=bx+xx,z=bz+zz;if(x<0||x>=nx||z<0||z>=nz)continue;const id=z*nx+x,q=p(id);if(dist(q,start)>c*3.25||!ok(id)||!segmentClear(start,q,e))continue;cost[id]=dist(start,q);before[id]=-1;heap.push(id,cost[id]+dist(q,target));}
+ for(let zz=-3;zz<=3;zz++)for(let xx=-3;xx<=3;xx++){const x=bx+xx,z=bz+zz;if(x<0||x>=nx||z<0||z>=nz)continue;const id=z*nx+x,q=p(id);if(dist(q,start)>c*3.25||!ok(id)||!clearSpan(start,q))continue;cost[id]=dist(start,q);before[id]=-1;heap.push(id,cost[id]+dist(q,target));}
  let finish=-1,end:P|undefined,steps=0;const offsets=[[-1,0],[0,-1],[1,0],[0,1],[-1,-1],[1,-1],[-1,1],[1,1]];
- while(heap.a.length&&steps++<N*2){const id=heap.pop();if(done[id])continue;done[id]=1;const q=p(id),qx=id%nx,qz=Math.floor(id/nx);if(dist(q,target)<c*3+reach){end=ends.find(v=>dist(v,q)<=c*3.4&&segmentClear(q,v,e));if(end){finish=id;break;}}
-  for(const [dx,dz]of offsets){const x=qx+dx,z=qz+dz;if(x<0||x>=nx||z<0||z>=nz)continue;const k=z*nx+x;if(done[k]||!ok(k))continue;const w=c*(dx&&dz?Math.SQRT2:1)+cost[id];if(w>=cost[k])continue;const pt=p(k);if(!segmentClear(q,pt,e))continue;before[k]=id;cost[k]=w;heap.push(k,w+dist(pt,target));}}
- if(finish<0||!end)return [];const raw:P[]=[end];for(let k=finish;k>=0;k=before[k])raw.push(p(k));raw.push(start);raw.reverse();const result=[raw[0]];for(let i=0;i<raw.length-1;){let k=i+1;while(k+1<raw.length&&segmentClear(raw[i],raw[k+1],e))k++;result.push(raw[k]);i=k;}return result;
+ while(heap.a.length&&steps++<N*2){const id=heap.pop();if(done[id])continue;done[id]=1;const q=p(id),qx=id%nx,qz=Math.floor(id/nx);if(dist(q,target)<c*3+reach){end=ends.find(v=>dist(v,q)<=c*3.4&&clearSpan(q,v));if(end){finish=id;break;}}
+  for(const [dx,dz]of offsets){const x=qx+dx,z=qz+dz;if(x<0||x>=nx||z<0||z>=nz)continue;const k=z*nx+x;if(done[k]||!ok(k))continue;const w=c*(dx&&dz?Math.SQRT2:1)+cost[id];if(w>=cost[k])continue;const pt=p(k);if(!clearSpan(q,pt))continue;before[k]=id;cost[k]=w;heap.push(k,w+dist(pt,target));}}
+ if(finish<0||!end)return [];const raw:P[]=[end];for(let k=finish;k>=0;k=before[k])raw.push(p(k));raw.push(start);raw.reverse();const result=[raw[0]];for(let i=0;i<raw.length-1;){let k=i+1;while(k+1<raw.length&&clearSpan(raw[i],raw[k+1]))k++;result.push(raw[k]);i=k;}return result;
 }
 export function beadsFrom(path:P[],origin:P,step=.72,count=20):P[]{
  if(path.length<2)return [];
@@ -156,7 +157,7 @@ export function guideBeads(line:GuideLine,origin:P,step:number,count:number,e:Pl
   for(const v of distances)if(v>replacement+.002&&v<first-.002)taps.unshift(v);
   taps.unshift(replacement);taps.sort((a,b)=>a-b);
  }
- const out:P[]=[];let last=-1;
- for(const t of taps){if(t-last<.002)continue;last=t;out.push(at(line,t));if(out.length===count)break;}
+ const out:P[]=[];let last=-1,prev=origin;
+ for(const t of taps){if(t-last<.002)continue;const pt=at(line,t);if(!e.legal(pt)||!lead(prev,pt))return [];last=t;out.push(pt);prev=pt;if(out.length===count)break;}
  return out;
 }
