@@ -1,3 +1,5 @@
+import { carryPaperPress } from './paper-press';
+import './paper-press.css';
 import {tactilePage,tactilePageEdge} from './ui-tactile-edges';
 import {EmberLesson} from "./EmberLesson";
 import {GlideLesson} from "./GlideLesson";
@@ -762,7 +764,7 @@ task={currentGoal&&<TaskCard goal={currentGoal} input={input} on={questView.ligh
             (ctx?.id==="puzzle-1" || ctx?.id==="puzzle-2" || ctx?.id==="puzzle-3")}/>} />
       )}
       {!playing && (
-        <div className={illustratedOpening ? "pf-veil ripple-launch-veil" : "pf-veil"}>
+        <div className={illustratedOpening ? "pf-veil ripple-launch-veil" : "pf-veil"} data-paper-opening="">
           <section
             ref={dialog}
             role="dialog"
@@ -779,7 +781,7 @@ task={currentGoal&&<TaskCard goal={currentGoal} input={input} on={questView.ligh
                 : "")
             }
           >
-            {!illustratedOpening && !(v.panel==="pause"&&page==="ember") && <div className="pf-stamp">
+            {!illustratedOpening && !(v.panel==="pause"&&page==="ember") && <div className="pf-stamp" key={v.panel+":"+page}>
               <span />
               <Icon name={v.panel==="pause"&&page==="glide"?"glide":"compass"} />
               <span />
@@ -886,13 +888,13 @@ task={currentGoal&&<TaskCard goal={currentGoal} input={input} on={questView.ligh
                     </button>
                     {j && <p className="pf-current-course">{charterText(j)}</p>}
                     <div className="pf-command-grid">
-                      <button onClick={()=>menuDetail("quests")}>任务手记</button>
+                      <button onClick={e=>{carryPaperPress(e.currentTarget);menuDetail("quests");}}><span className="pf-press-label">任务手记</span></button>
                       <button onClick={guide}>操作说明</button>
-                      <button onClick={() => menuDetail("chart")}>
-                        查看海图
+                      <button onClick={e=>{carryPaperPress(e.currentTarget);menuDetail("chart");}}>
+                        <span className="pf-press-label">查看海图</span>
                       </button>
-                      <button onClick={() => menuDetail("gear")}>
-                        行囊与配装
+                      <button onClick={e=>{carryPaperPress(e.currentTarget);menuDetail("gear");}}>
+                        <span className="pf-press-label">行囊与配装</span>
                       </button>
                       <button onClick={() => panel("diary")}>管理游记</button>
                     </div>
@@ -946,9 +948,9 @@ task={currentGoal&&<TaskCard goal={currentGoal} input={input} on={questView.ligh
                     </VoyagePostcard>}
                     <button
                       className="pf-small-link"
-                      onClick={() => menuDetail("settings")}
+                      onClick={e=>{carryPaperPress(e.currentTarget);menuDetail("settings");}}
                     >
-                      声音与画面
+                      <span className="pf-press-label">声音与画面</span>
                     </button>
                     <button className="pf-small-link" onClick={openCover}>
                       返回首页
@@ -1011,7 +1013,7 @@ task={currentGoal&&<TaskCard goal={currentGoal} input={input} on={questView.ligh
                     </p>
                     </div>
                   </div>
-                  <button type="button" className="pf-back voyage-chart-return" {...thumbTap(back)}>返回手记</button>
+                  <button type="button" className="pf-back voyage-chart-return" {...thumbTap(back,carryPaperPress)}><span className="pf-press-label">返回手记</span></button>
                   </>
                 )}
                 {page==="postcard"&&j&&<VoyagePostcard pattern={j.postcard}
