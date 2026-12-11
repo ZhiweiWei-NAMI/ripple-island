@@ -6,6 +6,17 @@
 import * as T from 'three';import {gearSurfaces} from './gearSurfaces';import {SelectedWearables} from './selectedWearables';import {nativeAccessory} from './creatures';import type {ActorAdapter} from './assetAdapter';import type {Journey} from '../game/campaign-types';import type {GameState} from '../game/contract';
 const A=[['#a97433','#ffce68'],['#355145','#9bba66'],['#946f65','#f2d9ae'],['#494257','#ad91c9'],['#813a2a','#e58146'],['#37747b','#c4dfc7']],B=[['#91784d','#fff2ce'],['#287980','#b4ebe0'],['#ab8076','#ffead1'],['#635784','#deceff'],['#af4332','#ffc570'],['#4e9eab','#e2faf1']],C=['#83a55e','#d4bf9b','#a590bd','#ca7753','#78acac','#78a665'];
 const bare='#e8d4a4';
+const HAT_COUNT=4;
+const LABELLED_HAT_FIT:readonly {pos:[number,number,number];scale:[number,number,number]}[]=[
+ // 0: 苔跳怪伪装帽 — wraps the sewn hood crown cleanly.
+ {pos:[0,.10,.014],scale:[1.22,1,1.22]},
+ // 1: 反戴大贝壳帽 — lift & widen over the labelled hood so the shell rests on the crown without sinking into the forehead.
+ {pos:[.012,.135,-.010],scale:[1.20,1.12,1.20]},
+ // 2: 走音小钟帽 — lift only the small bell's flared lip over the sewn hood.
+ {pos:[0,.145,-.016],scale:[1.40,1,1.39]},
+ // 3: 枫叶茶杯帽 — seat the saucer squarely atop the hood crown with natural cup width; preserved during sip squash.
+ {pos:[-.020,.165,.005],scale:[1.18,1.08,1.18]},
+];
 function lit(g:T.BufferGeometry,tint?:string){if(!g.getAttribute('color')){const p=g.getAttribute('position'),c=new T.Color(tint||'#ffffff'),a=new Float32Array(p.count*3);for(let i=0;i<p.count;i++)a.set([c.r,c.g,c.b],i*3);g.setAttribute('color',new T.BufferAttribute(a,3))}g.computeVertexNormals();return g}
 function stack(parts:T.BufferGeometry[]){const p:number[]=[],col:number[]=[],no:number[]=[];for(const orig of parts){const g=orig.index?orig.toNonIndexed():orig;const t=lit(g);p.push(...Array.from(t.attributes.position.array));col.push(...Array.from(t.attributes.color.array));no.push(...Array.from(t.attributes.normal.array));if(g!==orig)g.dispose();orig.dispose()}
  const out=new T.BufferGeometry();out.setAttribute('position',new T.Float32BufferAttribute(p,3));out.setAttribute('color',new T.Float32BufferAttribute(col,3));out.setAttribute('normal',new T.Float32BufferAttribute(no,3));out.computeBoundingSphere();return out;}
@@ -68,18 +79,14 @@ export class CourierEquipment{
  if(collar||bone.startsWith('cape')||bone.startsWith('lapel'))kind[i]=1;
  else if(bone==='bladeLeaf'||bone==='blade'&&p.getZ(i)>.24)kind[i]=2;}}
  }
+ private hatFit(id:number){return this.mesh&&gearSurfaces(this.mesh)?.kind==='labelled'?LABELLED_HAT_FIT[id]:undefined;}
  // Preview and field use the very same cached mesh, material and head socket.
  // A catalogue selection can instantiate an invisible hat without equipping it.
- private piece(group:'hat'|'charm',id:number){const slot='moss.hero.gear.'+group,parent=this.owner.world.getObjectByName(slot);if(!parent||id<0||group==='charm'&&this.selectedGear.overridesCharm(id))return;
+ private piece(group:'hat'|'charm',id:number){const slot='moss.hero.gear.'+group,parent=this.owner.world.getObjectByName(slot);if(!parent||!Number.isInteger(id)||id<0||(group==='hat'&&id>=HAT_COUNT)||(group==='charm'&&this.selectedGear.overridesCharm(id)))return;
  const key=group+':'+id;let mesh=this.objects.get(key);if(!mesh){mesh=new T.Mesh(group==='hat'?hat(id):charm(id),this.mats);mesh.name=slot+'.'+id;mesh.castShadow=true;mesh.receiveShadow=true;mesh.visible=false;
  if(group==='charm'){mesh.position.set(.018,-.060,.061);mesh.rotation.set(-.06,0,.09)}
- if(group==='hat'&&this.mesh&&gearSurfaces(this.mesh)?.kind==='labelled'){
-  // The old moss fit is unchanged. Lift only the small bell's flared lip over
-  // the sewn hood; the bell shell and its original brass loop are not reshaped.
-  if(id===0){mesh.position.set(0,.10,.014);mesh.scale.set(1.22,1,1.22)}
-  if(id===2){mesh.position.set(0,.145,-.016);mesh.scale.set(1.40,1,1.39)}
- }parent.add(mesh);this.objects.set(key,mesh)}return mesh;}
- fittingHat(id:number){return Number.isInteger(id)&&id>=0&&id<4?this.piece('hat',id):undefined;}
+ if(group==='hat'){const fit=this.hatFit(id);if(fit){mesh.position.set(...fit.pos);mesh.scale.set(...fit.scale)}}parent.add(mesh);this.objects.set(key,mesh)}return mesh;}
+ fittingHat(id:number){return Number.isInteger(id)&&id>=0&&id<HAT_COUNT?this.piece('hat',id):undefined;}
  private mount(group:'hat'|'charm',id:number){
  if(this.selected[group]===id)return;for(const [k,w]of this.objects)if(k.startsWith(group+':'))w.visible=false;
  const mesh=this.piece(group,id);if(mesh)mesh.visible=true;}
@@ -91,6 +98,6 @@ export class CourierEquipment{
  this.selected={...eq};this.owner.world.userData.equipment={...eq};}
  action(s:GameState){this.selectedGear.step(s.tick,s.journey?.awakened===true);const h=s.hero,age=s.tick-(h.drinkTick??-10000),sip=this.owner.world.userData.motion?.sip??0,actual=age>=0&&age<24;
   if(!this.cup&&sip>.001){const palm=this.owner.world.getObjectByName('moss.hero.palm.L');if(palm){this.cup=new T.Mesh(travelKettle(),this.mats);this.cup.name='moss.hero.travel.tea';this.cup.position.set(.018,.081,.047);palm.add(this.cup)}}
-  if(this.cup){this.cup.visible=sip>.001;this.cup.rotation.x=-.30*sip}const cupHat=this.objects.get('hat:3');if(cupHat&&this.selected.hat===3){const q=actual?Math.sin(Math.PI*Math.min(1,age/23)):0;cupHat.scale.set(1+q*.11,1-q*.31,1+q*.09);}}
+  if(this.cup){this.cup.visible=sip>.001;this.cup.rotation.x=-.30*sip}const cupHat=this.objects.get('hat:3');if(cupHat&&this.selected.hat===3){const q=actual?Math.sin(Math.PI*Math.min(1,age/23)):0,base=this.hatFit(3)?.scale??[1,1,1];cupHat.scale.set(base[0]*(1+q*.11),base[1]*(1-q*.31),base[2]*(1+q*.09));}}
  dispose(){this.selectedGear.dispose();if(this.cup){this.cup.parent?.remove(this.cup);this.cup.geometry.dispose()}for(const m of this.objects.values()){m.parent?.remove(m);m.geometry.dispose()}this.objects.clear();this.mats.dispose()}
 }
