@@ -82,9 +82,9 @@ export function TaskCard({
         <span className="q-task-line">
           <span className="q-seed q-note-pin" aria-hidden="true">●</span>
           <small>{g.combat?'迎战 · 路灯暂隐':g.optional?'支线任务':'当前任务'}</small>
-          <span key={String(on)} className={'q-toggle paper-face-ink'+(!on?' q-off':'')}><GuideLamp on={on}/>{on?'引路开':'引路关'}</span>
+          <span className={'q-toggle'+(!on?' q-off':'')}><GuideLamp on={on}/>{on?'引路开':'引路关'}</span>
         </span>
-        <span key={g.id} className="q-task-title-slot paper-face-ink" aria-hidden="true">
+        <span className="q-task-title-slot" aria-hidden="true">
           <strong className="q-task-title-full">{g.title}</strong>
           <strong className="q-task-title-brief">{pocketGoalTitle(g)}</strong>
           <strong className="q-task-title-journal">在手记查看完整任务</strong>

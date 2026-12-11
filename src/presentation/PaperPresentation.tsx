@@ -1,4 +1,6 @@
-import {DeckMotion} from './DeckMotion';
+import { carryPaperPress } from './paper-press';
+import './paper-press.css';
+import {tactilePage,tactilePageEdge} from './ui-tactile-edges';
 import {EmberLesson} from "./EmberLesson";
 import {GlideLesson} from "./GlideLesson";
 import {createSealLessonReader} from "./ember-lesson-gate";
@@ -305,6 +307,13 @@ export function PaperPresentation({
   const dialog = useDeckFocus(!playing, [v.panel, page].join("/"));
   const travelSurface=voyageSurface(v.panel,page);
   const priorSurface=useRef<typeof travelSurface>(travelSurface);
+  const uiPaper=tactilePage(v.panel,page),oldUiPaper=useRef(uiPaper);
+  useLayoutEffect(()=>{
+    const edge=tactilePageEdge(oldUiPaper.current,uiPaper);
+    oldUiPaper.current=uiPaper;
+    if(edge&&m)m.audio.playUiSfx?.(edge.kind,{tick:m.game.state.tick,volume:m.game.state.journey?.volume,face:edge.face});
+  },[uiPaper,m]);
+
   useLayoutEffect(()=>{
     const edge=voyageEdge(priorSurface.current,travelSurface);
     priorSurface.current=travelSurface;
@@ -754,7 +763,8 @@ task={currentGoal&&<TaskCard goal={currentGoal} input={input} on={questView.ligh
           byPurpleChime={j?.island==="purple-bell" && j.region==="land" &&
             (ctx?.id==="puzzle-1" || ctx?.id==="puzzle-2" || ctx?.id==="puzzle-3")}/>} />
       )}
-      <DeckMotion active={!playing} face={v.panel+":"+page} kind={illustratedOpening ? "pf-veil ripple-launch-veil" : "pf-veil"}>
+      {!playing && (
+        <div className={illustratedOpening ? "pf-veil ripple-launch-veil" : "pf-veil"} data-paper-opening="">
           <section
             ref={dialog}
             role="dialog"
@@ -771,7 +781,7 @@ task={currentGoal&&<TaskCard goal={currentGoal} input={input} on={questView.ligh
                 : "")
             }
           >
-            {!illustratedOpening && !(v.panel==="pause"&&page==="ember") && <div className="pf-stamp">
+            {!illustratedOpening && !(v.panel==="pause"&&page==="ember") && <div className="pf-stamp" key={v.panel+":"+page}>
               <span />
               <Icon name={v.panel==="pause"&&page==="glide"?"glide":"compass"} />
               <span />
@@ -878,13 +888,13 @@ task={currentGoal&&<TaskCard goal={currentGoal} input={input} on={questView.ligh
                     </button>
                     {j && <p className="pf-current-course">{charterText(j)}</p>}
                     <div className="pf-command-grid">
-                      <button onClick={()=>menuDetail("quests")}>任务手记</button>
+                      <button onClick={e=>{carryPaperPress(e.currentTarget);menuDetail("quests");}}><span className="pf-press-label">任务手记</span></button>
                       <button onClick={guide}>操作说明</button>
-                      <button onClick={() => menuDetail("chart")}>
-                        查看海图
+                      <button onClick={e=>{carryPaperPress(e.currentTarget);menuDetail("chart");}}>
+                        <span className="pf-press-label">查看海图</span>
                       </button>
-                      <button onClick={() => menuDetail("gear")}>
-                        行囊与配装
+                      <button onClick={e=>{carryPaperPress(e.currentTarget);menuDetail("gear");}}>
+                        <span className="pf-press-label">行囊与配装</span>
                       </button>
                       <button onClick={() => panel("diary")}>管理游记</button>
                     </div>
@@ -903,7 +913,8 @@ task={currentGoal&&<TaskCard goal={currentGoal} input={input} on={questView.ligh
                                 key={t}
                                 aria-pressed={j.tone === t}
                                 onClick={() => {
-                                  if (j.tone !== t) command("tone");
+                                  if (j.tone !== t && command("tone"))
+                                    m?.audio.playUiSfx?.("ui_tab",{tick:s?.tick,volume:j?.volume});
                                 }}
                               >
                                 {tuneName(t)}
@@ -937,9 +948,9 @@ task={currentGoal&&<TaskCard goal={currentGoal} input={input} on={questView.ligh
                     </VoyagePostcard>}
                     <button
                       className="pf-small-link"
-                      onClick={() => menuDetail("settings")}
+                      onClick={e=>{carryPaperPress(e.currentTarget);menuDetail("settings");}}
                     >
-                      声音与画面
+                      <span className="pf-press-label">声音与画面</span>
                     </button>
                     <button className="pf-small-link" onClick={openCover}>
                       返回首页
@@ -1002,7 +1013,7 @@ task={currentGoal&&<TaskCard goal={currentGoal} input={input} on={questView.ligh
                     </p>
                     </div>
                   </div>
-                  <button type="button" className="pf-back voyage-chart-return" {...thumbTap(back)}>返回手记</button>
+                  <button type="button" className="pf-back voyage-chart-return" {...thumbTap(back,carryPaperPress)}><span className="pf-press-label">返回手记</span></button>
                   </>
                 )}
                 {page==="postcard"&&j&&<VoyagePostcard pattern={j.postcard}
@@ -1025,7 +1036,7 @@ task={currentGoal&&<TaskCard goal={currentGoal} input={input} on={questView.ligh
                     <button className="pf-back" {...thumbTap(back)}>返回手记</button>
                   </footer>
                 </>}
-                {packPage && j && s && m && <PackInventory heading={<><div className="pf-eyebrow">{title} / {room}</div><h2 id="pf-menu-title">{pausePages.gear}</h2></>} back={packFromField.current?undefined:back} state={s} j={j} input={input} tea={tea} playMenu={m.audio.playPackMenu} canDrink={supply} workbench={!packFromField.current} call={command} close={start} drink={()=>{if(!supply)return;start();m.keys.press("tea",input==="touch"?"touch":"keys");m.keys.release("tea");}}/>}
+                {packPage && j && s && m && <PackInventory heading={<><div className="pf-eyebrow">{title} / {room}</div><h2 id="pf-menu-title">{pausePages.gear}</h2></>} back={packFromField.current?undefined:back} state={s} j={j} input={input} tea={tea} playMenu={(kind,tick)=>m.audio.playPackMenu(kind,tick,j.volume)} previewHat={()=>m.audio.playUiSfx?.("ui_equip",{tick:s.tick,volume:j.volume,gain:.44,rate:.92,semantic:"hat_preview"})} canDrink={supply} workbench={!packFromField.current} call={command} close={start} drink={()=>{if(!supply)return;start();m.keys.press("tea",input==="touch"?"touch":"keys");m.keys.release("tea");}}/>}
                 {page === "settings" && settings()}
                 {page !== "home" && page!=="glide" && page!=="ember" && page!=="postcard" && page!=="chart" && !packPage && !(page==="quests" && j && currentGoal) && (
                   <button className="pf-back" onClick={back}>
@@ -1040,7 +1051,8 @@ task={currentGoal&&<TaskCard goal={currentGoal} input={input} on={questView.ligh
               </p>
             )}
           </section>
-      </DeckMotion>
+        </div>
+      )}
     </main>
   );
 }

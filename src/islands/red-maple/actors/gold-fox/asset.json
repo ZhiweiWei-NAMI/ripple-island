@@ -1,0 +1,505 @@
+{
+  "schema": "ripple.webgl-actor-asset.v1",
+  "id": "gold-fox",
+  "displayName": "枫叶双灵·金狐",
+  "island": "red-maple",
+  "category": "boss",
+  "coordinateSystem": {
+    "up": "+Y",
+    "forward": "+Z",
+    "right": "+X",
+    "groundY": 0,
+    "unit": "meter"
+  },
+  "palette": {
+    "paperWhiteEdge": "#FAF6EE",
+    "honeyGoldBright": "#EBC678",
+    "honeyGoldPrimary": "#E6AE4C",
+    "honeyGoldMid": "#D19636",
+    "amberShade": "#B07925",
+    "earAmberOuter": "#D89B38",
+    "earAmberDeep": "#B87E24",
+    "earCreamInner": "#F6EDD9",
+    "foreheadStarOliveGold": "#B6892E",
+    "foreheadStarDeep": "#946C1E",
+    "creamMuzzleCheek": "#F7EFE0",
+    "creamPetalCollar": "#F6EFE0",
+    "creamPetalShade": "#E4D4B7",
+    "napeLeafOliveBright": "#7A964D",
+    "napeLeafOlive": "#6A8442",
+    "napeLeafOliveShade": "#526A32",
+    "lowerShinAmber": "#9C6A22",
+    "whitePaperPaw": "#F6EFE0",
+    "whitePawToeCrease": "#8F6E43",
+    "tailGoldBase": "#C88B2E",
+    "tailGoldWave": "#E6B04F",
+    "tailGoldHighlight": "#EEC36D",
+    "tailCreamCrescent": "#F7F0E0",
+    "tailCreamShade": "#E6DAC0",
+    "eyeWarmGoldIvory": "#FAF4DF",
+    "eyeAmberRim": "#94611F",
+    "noseInkDark": "#2D2726",
+    "weakCoreBright": "#FFF6BA",
+    "weakCoreHoney": "#FF6D33",
+    "weakCoreDeepAmber": "#C23B22",
+    "telegraphRim": "#FF8826",
+    "hitFlashTint": "#FFFDF7"
+  },
+  "proportions": {
+    "shoulderHeight": 0.57,
+    "earTipHeight": 0.88,
+    "tailApexHeight": 1.07,
+    "bodyLength": 1.04,
+    "chestHalfWidth": 0.138,
+    "pelvisHalfWidth": 0.124,
+    "paperEdgeThickness": 0.0095,
+    "foreUpperLength": 0.204,
+    "foreLowerLength": 0.194,
+    "hindUpperLength": 0.196,
+    "hindLowerLength": 0.184,
+    "pawAnkleHeight": 0.042,
+    "pawHalfWidth": 0.048,
+    "pawLength": 0.104,
+    "stanceFrontX": 0.136,
+    "stanceFrontZ": 0.215,
+    "stanceHindX": 0.13,
+    "stanceHindZ": -0.21
+  },
+  "bones": [
+    {
+      "name": "root_ground",
+      "parent": null,
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "body_pelvis",
+      "parent": "root_ground",
+      "position": [
+        0.0,
+        0.378,
+        -0.14
+      ]
+    },
+    {
+      "name": "spine_chest",
+      "parent": "body_pelvis",
+      "position": [
+        0.0,
+        0.036,
+        0.275
+      ]
+    },
+    {
+      "name": "neck",
+      "parent": "spine_chest",
+      "position": [
+        0.0,
+        0.092,
+        0.105
+      ]
+    },
+    {
+      "name": "head",
+      "parent": "neck",
+      "position": [
+        0.0,
+        0.074,
+        0.078
+      ]
+    },
+    {
+      "name": "jaw",
+      "parent": "head",
+      "position": [
+        0.0,
+        -0.048,
+        0.062
+      ]
+    },
+    {
+      "name": "ear_l",
+      "parent": "head",
+      "position": [
+        0.082,
+        0.096,
+        -0.012
+      ]
+    },
+    {
+      "name": "ear_r",
+      "parent": "head",
+      "position": [
+        -0.082,
+        0.096,
+        -0.012
+      ]
+    },
+    {
+      "name": "nape_leaf_l",
+      "parent": "spine_chest",
+      "position": [
+        0.034,
+        0.148,
+        0.046
+      ]
+    },
+    {
+      "name": "nape_leaf_r",
+      "parent": "spine_chest",
+      "position": [
+        -0.034,
+        0.148,
+        0.046
+      ]
+    },
+    {
+      "name": "collar_back",
+      "parent": "spine_chest",
+      "position": [
+        0.0,
+        0.132,
+        -0.005
+      ]
+    },
+    {
+      "name": "weak_core",
+      "parent": "spine_chest",
+      "position": [
+        0.0,
+        0.094,
+        0.012
+      ]
+    },
+    {
+      "name": "tail_base",
+      "parent": "body_pelvis",
+      "position": [
+        0.0,
+        0.058,
+        -0.132
+      ]
+    },
+    {
+      "name": "tail_mid",
+      "parent": "tail_base",
+      "position": [
+        0.0,
+        0.172,
+        -0.17
+      ]
+    },
+    {
+      "name": "tail_tip",
+      "parent": "tail_mid",
+      "position": [
+        0.0,
+        0.218,
+        -0.01
+      ]
+    },
+    {
+      "name": "leg_fl_upper",
+      "parent": "spine_chest",
+      "position": [
+        0.104,
+        -0.026,
+        0.052
+      ]
+    },
+    {
+      "name": "leg_fl_lower",
+      "parent": "leg_fl_upper",
+      "position": [
+        0.0,
+        -0.204,
+        0.0
+      ]
+    },
+    {
+      "name": "paw_fl",
+      "parent": "leg_fl_lower",
+      "position": [
+        0.0,
+        -0.194,
+        0.0
+      ]
+    },
+    {
+      "name": "leg_fr_upper",
+      "parent": "spine_chest",
+      "position": [
+        -0.104,
+        -0.026,
+        0.052
+      ]
+    },
+    {
+      "name": "leg_fr_lower",
+      "parent": "leg_fr_upper",
+      "position": [
+        0.0,
+        -0.204,
+        0.0
+      ]
+    },
+    {
+      "name": "paw_fr",
+      "parent": "leg_fr_lower",
+      "position": [
+        0.0,
+        -0.194,
+        0.0
+      ]
+    },
+    {
+      "name": "leg_hl_upper",
+      "parent": "body_pelvis",
+      "position": [
+        0.098,
+        -0.018,
+        -0.048
+      ]
+    },
+    {
+      "name": "leg_hl_lower",
+      "parent": "leg_hl_upper",
+      "position": [
+        0.0,
+        -0.196,
+        0.0
+      ]
+    },
+    {
+      "name": "paw_hl",
+      "parent": "leg_hl_lower",
+      "position": [
+        0.0,
+        -0.184,
+        0.0
+      ]
+    },
+    {
+      "name": "leg_hr_upper",
+      "parent": "body_pelvis",
+      "position": [
+        -0.098,
+        -0.018,
+        -0.048
+      ]
+    },
+    {
+      "name": "leg_hr_lower",
+      "parent": "leg_hr_upper",
+      "position": [
+        0.0,
+        -0.196,
+        0.0
+      ]
+    },
+    {
+      "name": "paw_hr",
+      "parent": "leg_hr_lower",
+      "position": [
+        0.0,
+        -0.184,
+        0.0
+      ]
+    }
+  ],
+  "sockets": {
+    "ground": {
+      "bone": "root_ground",
+      "offset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "purpose": "Footprint ground anchor at y = 0"
+    },
+    "pawFL": {
+      "bone": "paw_fl",
+      "offset": [
+        0.0,
+        -0.042,
+        0.018
+      ],
+      "purpose": "Front-left white paper paw sole contact"
+    },
+    "pawFR": {
+      "bone": "paw_fr",
+      "offset": [
+        0.0,
+        -0.042,
+        0.018
+      ],
+      "purpose": "Front-right white paper paw sole contact"
+    },
+    "pawHL": {
+      "bone": "paw_hl",
+      "offset": [
+        0.0,
+        -0.042,
+        0.015
+      ],
+      "purpose": "Hind-left white paper paw sole contact"
+    },
+    "pawHR": {
+      "bone": "paw_hr",
+      "offset": [
+        0.0,
+        -0.042,
+        0.015
+      ],
+      "purpose": "Hind-right white paper paw sole contact"
+    },
+    "chestHit": {
+      "bone": "spine_chest",
+      "offset": [
+        0.0,
+        0.018,
+        0.148
+      ],
+      "purpose": "Primary frontal melee hit feedback anchor"
+    },
+    "centerMass": {
+      "bone": "body_pelvis",
+      "offset": [
+        0.0,
+        0.046,
+        0.145
+      ],
+      "purpose": "Torso center of mass for targeting and camera framing"
+    },
+    "headTop": {
+      "bone": "head",
+      "offset": [
+        0.0,
+        0.132,
+        -0.004
+      ],
+      "purpose": "Smooth rounded cranium apex for status icons"
+    },
+    "muzzleTip": {
+      "bone": "head",
+      "offset": [
+        0.0,
+        -0.032,
+        0.176
+      ],
+      "purpose": "Nose button apex for forward interaction checks"
+    },
+    "weakPoint": {
+      "bone": "weak_core",
+      "offset": [
+        0.0,
+        0.042,
+        0.0
+      ],
+      "purpose": "Honey-amber resonance spirit core exposed on guardBreak"
+    },
+    "tailTip": {
+      "bone": "tail_tip",
+      "offset": [
+        0.0,
+        0.175,
+        0.235
+      ],
+      "purpose": "Plump rounded crescent white tail tip for sweep arcs"
+    }
+  },
+  "clips": {
+    "idle": {
+      "durationSec": 1.8,
+      "loop": true,
+      "breathAmp": 0.014,
+      "headTiltRad": 0.088,
+      "leafFlutterRad": 0.075,
+      "tailCrescentSwayRad": 0.16
+    },
+    "move": {
+      "durationSec": 0.58,
+      "loop": true,
+      "hopHeight": 0.036,
+      "strideZ": 0.115,
+      "pawLiftY": 0.066,
+      "pitchAmpRad": 0.072,
+      "tailWaveRad": 0.2,
+      "suggestedForwardStepMeters": 0.46
+    },
+    "turn": {
+      "durationSec": 0.5,
+      "loop": false,
+      "bankRollRad": 0.2,
+      "spineArcYawRad": 0.38,
+      "pawStepLiftY": 0.052,
+      "tailArcDragRad": 0.44
+    },
+    "charge": {
+      "durationSec": 0.72,
+      "loop": false,
+      "crouchDropY": -0.098,
+      "crescentCoilYawRad": 0.72,
+      "spineCurlYawRad": 0.62,
+      "tailCoilRad": 0.92,
+      "napeLeafPerkRad": 0.36,
+      "tremorHz": 19.0,
+      "tremorAmp": 0.0055
+    },
+    "attack": {
+      "durationSec": 0.68,
+      "loop": false,
+      "spinHopApexY": 0.074,
+      "tailFlattenPitchRad": -0.78,
+      "tailArcCurveRad": 0.62,
+      "pawSwipeRadius": 0.18
+    },
+    "attackFlankPounce": {
+      "durationSec": 0.76,
+      "loop": false,
+      "leapApexY": 0.21,
+      "flankArcX": 0.11,
+      "bankRollRad": 0.26,
+      "pawClapReachZ": 0.21,
+      "landCrouchY": -0.068
+    },
+    "hit": {
+      "durationSec": 0.45,
+      "loop": false,
+      "twistYawRad": 0.34,
+      "recoilRollRad": 0.22,
+      "slideBackZ": -0.055,
+      "collarFlareRad": 0.44,
+      "earFoldRad": 0.48
+    },
+    "guardBreak": {
+      "durationSec": 0.94,
+      "loop": false,
+      "sprawlDropY": -0.125,
+      "napeLeafOpenRad": 1.2,
+      "collarPeelBackRad": -1.26,
+      "weakCoreLiftY": 0.185,
+      "weakCoreOpenScale": 1.4,
+      "dizzySwayHz": 2.2
+    },
+    "recover": {
+      "durationSec": 0.68,
+      "loop": false,
+      "springBounceY": 0.055,
+      "shakeRollHz": 5.5,
+      "shakeRollAmpRad": 0.28,
+      "dampingDecay": 4.4
+    },
+    "defeat": {
+      "durationSec": 0.88,
+      "loop": false,
+      "curlDropY": -0.195,
+      "curlSideRollRad": 0.24,
+      "pawSplayX": 0.048,
+      "tailRestDropRad": -0.88
+    }
+  }
+}

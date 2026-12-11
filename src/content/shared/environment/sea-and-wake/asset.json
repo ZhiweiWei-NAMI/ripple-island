@@ -1,0 +1,120 @@
+{
+  "schema": "ripple.webgl-environment-asset.v1",
+  "id": "sea-and-wake",
+  "assetId": "A068",
+  "code": "E04",
+  "displayName": "海面及航迹",
+  "category": "environment",
+  "coordinateSystem": {
+    "up": "+Y",
+    "forward": "+Z",
+    "right": "+X",
+    "groundY": 0,
+    "unit": "meter"
+  },
+  "defaultTheme": "lighthouse-center",
+  "defaultVariant": "sailing-wake-patch",
+  "defaultState": "cruising-wake",
+  "palette": {
+    "wakePaperWhite": "#FAF6EE",
+    "cutEdgeCore": "#EFE7D8",
+    "themes": {
+      "morning-moss": {
+        "deepSea": "#2D7A8C",
+        "midSea": "#3B92A4",
+        "shallowCrest": "#56B1C0",
+        "sunGlintCyan": "#7CCDD7",
+        "windFoldCyan": "#95DCE3"
+      },
+      "moon-shell": {
+        "deepSea": "#2E7D8F",
+        "midSea": "#3E96A8",
+        "shallowCrest": "#58B4C4",
+        "sunGlintCyan": "#7ECFD9",
+        "windFoldCyan": "#9BE0E7"
+      },
+      "purple-bell": {
+        "deepSea": "#2B7387",
+        "midSea": "#398B9F",
+        "shallowCrest": "#53A8B9",
+        "sunGlintCyan": "#79C4D1",
+        "windFoldCyan": "#94D4DF"
+      },
+      "red-maple": {
+        "deepSea": "#2E798B",
+        "midSea": "#3D91A2",
+        "shallowCrest": "#57AEBD",
+        "sunGlintCyan": "#7DCAD4",
+        "windFoldCyan": "#97D9E0"
+      },
+      "wind-lantern": {
+        "deepSea": "#2F7E90",
+        "midSea": "#3E97A9",
+        "shallowCrest": "#5AB6C6",
+        "sunGlintCyan": "#80D2DC",
+        "windFoldCyan": "#9EE2EA"
+      },
+      "lighthouse-center": {
+        "deepSea": "#2E7D8F",
+        "midSea": "#3C93A5",
+        "shallowCrest": "#58B4C4",
+        "sunGlintCyan": "#7ECFD9",
+        "windFoldCyan": "#99DFE6"
+      }
+    }
+  },
+  "dimensions": {
+    "tileWidthM": 4.0,
+    "tileDepthM": 4.0,
+    "cardstockStepThicknessRangeM": [0.014, 0.02],
+    "bowCurlMaxHeightM": 0.126,
+    "updraftWindFinMaxHeightM": 0.215
+  },
+  "variants": {
+    "sailing-wake-patch": {
+      "label": "4m×4m 层叠波浪海面＋纸船 V 字暖白卡纸航迹双翼＋船首折纸卷峰＋尾流椭圆泡沫纸片",
+      "boundingBoxM": [4.0, 0.116, 4.0],
+      "targetTrianglesRange": [360, 740]
+    },
+    "open-sea-swell": {
+      "label": "4m×4m 周期边界无缝平铺连续阶梯海面波浪块＋暖纸白波峰切边与碎沫",
+      "boundingBoxM": [4.0, 0.082, 4.0],
+      "targetTrianglesRange": [360, 740]
+    },
+    "updraft-sea-rings": {
+      "label": "跨岛滑翔海面同心折纸涟漪环＋3道贴海螺旋上升风带折纸翼",
+      "boundingBoxM": [4.0, 0.215, 4.0],
+      "targetTrianglesRange": [360, 740]
+    }
+  },
+  "states": {
+    "calm-swell": {
+      "wakeSpread": 0.84,
+      "waveHeaveAmplitudeM": 0.006,
+      "surfaceRoughness": 0.77
+    },
+    "cruising-wake": {
+      "wakeSpread": 1.0,
+      "waveHeaveAmplitudeM": 0.009,
+      "surfaceRoughness": 0.73
+    },
+    "turning-wake": {
+      "wakeSpread": 1.02,
+      "lateralTurnOffsetM": 0.26,
+      "waveHeaveAmplitudeM": 0.012,
+      "surfaceRoughness": 0.73
+    }
+  },
+  "anchors": {
+    "bowWakeApex": [0, 0.112, -1.22],
+    "portWakeTail": [-0.96, 0.072, 1.36],
+    "starboardWakeTail": [0.96, 0.072, 1.36],
+    "wakeCenter": [0, 0.055, 0.12],
+    "seaTileOrigin": [0, 0.02, 0]
+  },
+  "navCollisionProxy": {
+    "boatNavigable": true,
+    "swimmable": false,
+    "blocksFootTraffic": true
+  }
+}

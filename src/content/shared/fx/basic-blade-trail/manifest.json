@@ -1,0 +1,52 @@
+{
+  "schema": "ripple.asset-manifest.v1",
+  "id": "basic-blade-trail",
+  "code": "A095",
+  "fxSlot": "F01",
+  "displayName": "普攻刃线",
+  "island": "shared",
+  "category": "vfx",
+  "targetPath": "src/content/shared/fx/basic-blade-trail/",
+  "owner": "gemini-collaborator-task48",
+  "license": "Apache-2.0 (100% original procedural TypeScript/Three.js origami geometry; zero external textures, meshes, or reference pixels embedded)",
+  "sourceUrl": "https://github.com/ZhiweiWei-NAMI/ripple-island/tree/main/src/content/shared/fx/basic-blade-trail",
+  "designReferences": [
+    "docs/asset-assignments-65-zh.md#task-48-A095",
+    "docs/webgl-asset-production-zh.md#fx-F01",
+    "docs/visual-production-spec-v2.1-zh.md",
+    "src/fx/FieldFX.tsx",
+    "src/fx/README.md"
+  ],
+  "verificationStatus": "local-webgl2-audited-awaiting-dario-game-html-integration",
+  "triangles": 328,
+  "bones": 0,
+  "materials": 2,
+  "runtimeBytes": 20170,
+  "instancePoolLimits": {
+    "low": 12,
+    "high": 24
+  },
+  "variants": [
+    "forehandWhiff",
+    "backhandCombo"
+  ],
+  "exports": [
+    "BasicBladeTrailFX",
+    "createBasicBladeTrailFX",
+    "emitBasicBladeTrailInk",
+    "emitBladeHitCreaseInk",
+    "assetSpec",
+    "manifest"
+  ],
+  "boundaryNotes": {
+    "readOnlyContract": "Samples read-only world positions of moss.hero.knife.hilt and moss.hero.knife.tip strictly within RULE.heroAttack=24 ticks 6..11 (aligned with main repo README and configurable via BasicBladeTrailOptions); clears immediately on missing anchors, actionId change, epoch change, tick rewind, dodge/hurt/dead cancel, or stationary blade (<0.088m). Never draws a duplicate knife.",
+    "stateDistinction": "Pure swing/whiff emits ONLY the cool cyan-white 3-layer folded paper crescent (#FAF6EE + #BEE8E4/#7EC8CE + #42646A) with strictly 0 paper shreds and 0 hit-flash star; localized cut micro-crease and fine cut paper slivers emit solely on confirmed hero hit events (e.kind === 'hit' && e.source === 'hero'). Odd/even hero.variant reverses arc bevel and split swallowtail wake curls.",
+    "zeroAllocation": "Pre-allocated ring buffers, Catmull-Rom scratch registers, pre-warmed Color cache, and pooled 5-facet THREE.InstancedMesh (low<=12, high<=24) ensure 0 heap allocations per update()."
+  },
+  "budgets": {
+    "runtimeBytes": 20170,
+    "triangles": 328,
+    "materials": 2,
+    "bones": 0
+  }
+}

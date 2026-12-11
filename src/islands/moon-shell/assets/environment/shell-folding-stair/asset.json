@@ -1,0 +1,118 @@
+{
+  "schema": "ripple.environment-asset.v1",
+  "id": "shell-folding-stair",
+  "code": "A082-E18",
+  "displayName": "月贝贝壳折梯",
+  "island": "moon-shell",
+  "category": "environment",
+  "coordinateSystem": {
+    "up": "+Y",
+    "forward": "+Z",
+    "right": "+X",
+    "groundY": 0,
+    "unit": "meter"
+  },
+  "palette": {
+    "paperWhiteEdge": "#FAF6EE",
+    "sandstoneGold": "#D8B074",
+    "sandstoneHighlight": "#E9C88F",
+    "sandstoneShade": "#B58D58",
+    "sandstoneDeep": "#967042",
+    "nacreTreadLight": "#F2E4CB",
+    "nacreFluteWarm": "#E8D2B2",
+    "nacreRiserShade": "#DEC3A2",
+    "nacreCreaseTan": "#C8A984",
+    "origamiPleatWhite": "#FAF6EE",
+    "latchTimber": "#9E7647",
+    "latchPearlGlow": "#FFF1CF",
+    "telegraphRim": "#FF8826",
+    "hitFlashTint": "#FFFDF8"
+  },
+  "proportions": {
+    "terraceHeight": 0.96,
+    "terraceWidth": 1.48,
+    "terraceDepth": 0.88,
+    "shoulderPeakHeight": 1.24,
+    "stepCount": 6,
+    "stepRise": 0.16,
+    "stepRun": 0.19,
+    "totalStairRise": 0.96,
+    "totalStairRun": 1.14,
+    "stairWidth": 0.82,
+    "pleatWingWidth": 0.064,
+    "paperEdgeThickness": 0.016,
+    "passableThresholdProgress": 0.92
+  },
+  "bones": [
+    { "name": "root_ground", "parent": null, "position": [0.0, 0.0, 0.0] },
+    { "name": "terrace_base", "parent": "root_ground", "position": [0.0, 0.0, 0.0] },
+    { "name": "latch_lever", "parent": "terrace_base", "position": [0.78, 0.58, 0.02] },
+    { "name": "stair_hinge_root", "parent": "terrace_base", "position": [0.0, 0.96, 0.12] },
+    { "name": "tread_6", "parent": "stair_hinge_root", "position": [0.0, 0.0, 0.0] },
+    { "name": "riser_6", "parent": "tread_6", "position": [0.0, 0.0, 0.19] },
+    { "name": "tread_5", "parent": "riser_6", "position": [0.0, -0.16, 0.0] },
+    { "name": "riser_5", "parent": "tread_5", "position": [0.0, 0.0, 0.19] },
+    { "name": "tread_4", "parent": "riser_5", "position": [0.0, -0.16, 0.0] },
+    { "name": "riser_4", "parent": "tread_4", "position": [0.0, 0.0, 0.19] },
+    { "name": "tread_3", "parent": "riser_4", "position": [0.0, -0.16, 0.0] },
+    { "name": "riser_3", "parent": "tread_3", "position": [0.0, 0.0, 0.19] },
+    { "name": "tread_2", "parent": "riser_3", "position": [0.0, -0.16, 0.0] },
+    { "name": "riser_2", "parent": "tread_2", "position": [0.0, 0.0, 0.19] },
+    { "name": "tread_1", "parent": "riser_2", "position": [0.0, -0.16, 0.0] },
+    { "name": "riser_1", "parent": "tread_1", "position": [0.0, 0.0, 0.19] }
+  ],
+  "sockets": {
+    "ground": {
+      "bone": "root_ground",
+      "offset": [0.0, 0.0, 0.0],
+      "purpose": "贝壳折梯底座世界地面原点"
+    },
+    "bottomLanding": {
+      "bone": "terrace_base",
+      "offset": [0.0, 0.022, 1.32],
+      "purpose": "下层平台阶梯落脚入口锚点"
+    },
+    "topTerrace": {
+      "bone": "terrace_base",
+      "offset": [0.0, 0.96, -0.34],
+      "purpose": "上层蜜金砂岩高台连通锚点 (y=0.96m)"
+    },
+    "latchHandle": {
+      "bone": "latch_lever",
+      "offset": [0.04, 0.28, 0.0],
+      "purpose": "侧面贝壳插销扳手交互提示与音效挂点"
+    },
+    "midStairFold": {
+      "bone": "tread_3",
+      "offset": [0.0, 0.01, 0.095],
+      "purpose": "第3级折梯中段风琴折页特效挂点"
+    },
+    "bottomStepEdge": {
+      "bone": "riser_1",
+      "offset": [0.0, -0.16, 0.0],
+      "purpose": "首级折梯落地触地尘埃挂点"
+    }
+  },
+  "states": {
+    "folded-up": {
+      "passable": false,
+      "leverPitchRad": -0.34,
+      "baseTreadFoldPitchRad": -1.1,
+      "treadFanDeltaRad": 0.032,
+      "baseRiserFoldPitchRad": 0.32,
+      "riserFanDeltaRad": -0.012,
+      "idleBreathAmpRad": 0.012,
+      "emissiveIntensity": 0.14
+    },
+    "unfolded-down": {
+      "passable": true,
+      "leverPitchRad": 1.22,
+      "baseTreadFoldPitchRad": 0.0,
+      "treadFanDeltaRad": 0.0,
+      "baseRiserFoldPitchRad": 0.0,
+      "riserFanDeltaRad": 0.0,
+      "idleBreathAmpRad": 0.003,
+      "emissiveIntensity": 0.55
+    }
+  }
+}

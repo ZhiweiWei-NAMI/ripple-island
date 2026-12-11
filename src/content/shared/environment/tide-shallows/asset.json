@@ -1,0 +1,131 @@
+{
+  "schema": "ripple.webgl-environment-asset.v1",
+  "id": "tide-shallows",
+  "assetId": "A067",
+  "code": "E03",
+  "displayName": "浅滩及潮线",
+  "category": "environment",
+  "coordinateSystem": {
+    "up": "+Y",
+    "forward": "+Z",
+    "right": "+X",
+    "groundY": 0,
+    "unit": "meter"
+  },
+  "defaultTheme": "moon-shell",
+  "defaultVariant": "crescent-shore",
+  "defaultState": "low-tide",
+  "palette": {
+    "foamPaperWhite": "#FAF6EE",
+    "cutEdgeCore": "#EFE7D8",
+    "themes": {
+      "morning-moss": {
+        "deepSea": "#2D7A8B",
+        "midSea": "#3C93A4",
+        "shallowSea": "#56B1BF",
+        "clearRipple": "#7CCDD6",
+        "drySand": "#E4C079",
+        "wetSand": "#CEAA64",
+        "reefStone": "#8C8879"
+      },
+      "moon-shell": {
+        "deepSea": "#2E7D8F",
+        "midSea": "#3E96A8",
+        "shallowSea": "#58B4C4",
+        "clearRipple": "#7ECFD9",
+        "drySand": "#E9C477",
+        "wetSand": "#D5AE63",
+        "reefStone": "#978C96"
+      },
+      "purple-bell": {
+        "deepSea": "#2C7388",
+        "midSea": "#3B8BA0",
+        "shallowSea": "#55A8BA",
+        "clearRipple": "#7AC4D2",
+        "drySand": "#DEC089",
+        "wetSand": "#C6A672",
+        "reefStone": "#857594"
+      },
+      "red-maple": {
+        "deepSea": "#2E798A",
+        "midSea": "#3E92A2",
+        "shallowSea": "#58AEBC",
+        "clearRipple": "#7ECAD4",
+        "drySand": "#E6B974",
+        "wetSand": "#CF9F5C",
+        "reefStone": "#9D6A5B"
+      },
+      "wind-lantern": {
+        "deepSea": "#2F7E90",
+        "midSea": "#3F98AA",
+        "shallowSea": "#5AB6C6",
+        "clearRipple": "#81D2DC",
+        "drySand": "#ECD089",
+        "wetSand": "#D7B972",
+        "reefStone": "#A3967E"
+      },
+      "lighthouse-center": {
+        "deepSea": "#2E7D8F",
+        "midSea": "#3E96A8",
+        "shallowSea": "#58B4C4",
+        "clearRipple": "#7ECFD9",
+        "drySand": "#E7C57D",
+        "wetSand": "#D2AF68",
+        "reefStone": "#7E8E95"
+      }
+    }
+  },
+  "dimensions": {
+    "cardstockStepThicknessRangeM": [0.014, 0.02],
+    "foamRibbonThicknessM": 0.015,
+    "crescentFootprintM": [3.84, 3.26],
+    "sandbarFordFootprintM": [3.92, 3.3],
+    "reefPoolDiameterM": 3.72
+  },
+  "variants": {
+    "crescent-shore": {
+      "label": "半月弧形海岸浅滩＋4层扇贝边阶梯水层＋双道暖纸白潮线泡沫带＋蜜金沙床",
+      "boundingBoxM": [3.84, 0.106, 3.26],
+      "targetTrianglesRange": [380, 740]
+    },
+    "tidal-sandbar-ford": {
+      "label": "涨落潮可涉水 S 形蜜金沙洲通路＋双侧扇贝浅水阶梯＋双道夹岸潮线泡沫带",
+      "boundingBoxM": [3.92, 0.106, 3.3],
+      "targetTrianglesRange": [380, 740]
+    },
+    "reef-tide-pool": {
+      "label": "环形浅滩礁石潮池＋同心扇贝边水层阶梯＋内外双道环形泡沫花边",
+      "boundingBoxM": [3.72, 0.18, 3.72],
+      "targetTrianglesRange": [380, 740]
+    }
+  },
+  "states": {
+    "low-tide": {
+      "fordPassable": true,
+      "waterlineY": 0.052,
+      "surfaceRoughness": 0.79
+    },
+    "mid-tide": {
+      "fordPassable": true,
+      "waterlineY": 0.058,
+      "surfaceRoughness": 0.75
+    },
+    "high-tide": {
+      "fordPassable": false,
+      "waterlineY": 0.068,
+      "surfaceRoughness": 0.72
+    }
+  },
+  "anchors": {
+    "shoreEdge": [0, 0.106, -1.16],
+    "fordCenter": [0, 0.086, -0.401],
+    "foamCrest": [0, 0.083, -0.0216],
+    "seawardEdge": [0, 0.018, 1.56],
+    "rippleSpot": [0.46, 0.068, 0.274]
+  },
+  "navCollisionProxy": {
+    "lowTideSandbarWalkable": true,
+    "highTideBlocksFootTraffic": true,
+    "swimmable": false
+  }
+}

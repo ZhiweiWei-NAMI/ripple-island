@@ -1,0 +1,53 @@
+{
+  "schema": "ripple.asset-manifest.v1",
+  "id": "shell-break-slam",
+  "code": "A102",
+  "fxSlot": "F08",
+  "displayName": "破壳重击",
+  "island": "shared",
+  "category": "vfx",
+  "targetPath": "src/content/shared/fx/shell-break-slam/",
+  "owner": "gemini-collaborator-task51",
+  "license": "Apache-2.0 (100% original procedural TypeScript/Three.js origami geometry; zero external textures, meshes, or reference pixels embedded)",
+  "sourceUrl": "https://github.com/ZhiweiWei-NAMI/ripple-island/tree/main/src/content/shared/fx/shell-break-slam",
+  "designReferences": [
+    "docs/asset-assignments-65-zh.md#task-51-A102",
+    "docs/webgl-asset-production-zh.md#fx-F08",
+    "docs/visual-production-spec-v2.1-zh.md",
+    "src/fx/skill-ink.ts#shellShock",
+    "src/fx/skill-ink.ts#splitMaterial",
+    "src/fx/README.md"
+  ],
+  "verificationStatus": "local-webgl2-audited-awaiting-dario-game-html-integration",
+  "triangles": 471,
+  "bones": 0,
+  "materials": 2,
+  "runtimeBytes": 17066,
+  "instancePoolLimits": {
+    "low": 24,
+    "high": 48
+  },
+  "variants": [
+    "heavy-start",
+    "heavy-impact",
+    "break"
+  ],
+  "exports": [
+    "ShellBreakSlamFX",
+    "createShellBreakSlamFX",
+    "emitShellBreakSlamInk",
+    "assetSpec",
+    "manifest"
+  ],
+  "boundaryNotes": {
+    "readOnlyContract": "Consumes real event radius/distance on heavy-start and heavy-impact without inventing any fallback damage radius (ignores events with radius <= 0.01); hugs sloping terrain via FloorProbe and drops facets over void (null).",
+    "stateDistinction": "heavy-start draws smoky lilac lock brackets; heavy-impact draws ground-hugging purple-slate shock facets (#61556B/#F2E6D0, readable on both pale sand and #242A31 dark moss); split cleavage plates and heavy shell chunks appear strictly on confirmed break events.",
+    "zeroAllocation": "PreallocUpdateRange buffer mutators, module-level pure setBreakCleavagePt helper (0 closures), pre-allocated mark ring, and pooled watertight 6-facet outward-normal rock chunk InstancedMesh (low<=24, high<=48) guarantee 0 heap allocations per update()."
+  },
+  "budgets": {
+    "runtimeBytes": 17066,
+    "triangles": 471,
+    "materials": 2,
+    "bones": 0
+  }
+}

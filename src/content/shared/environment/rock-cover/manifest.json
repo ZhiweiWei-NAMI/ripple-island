@@ -1,0 +1,75 @@
+{
+  "schema": "ripple.asset-manifest.v1",
+  "id": "rock-cover",
+  "assetId": "A069",
+  "code": "E05",
+  "displayName": "岩块／掩体",
+  "island": "shared",
+  "category": "environment",
+  "owner": "gemini-collaborator",
+  "license": "Apache-2.0 (100% original procedural TypeScript/Three.js geometry; zero external textures, meshes, or reference pixels embedded)",
+  "sourceUrl": "https://github.com/ZhiweiWei-NAMI/ripple-island/tree/main/src/content/shared/environment/rock-cover",
+  "designReferences": [
+    "docs/asset-assignments-65-zh.md#A069",
+    "docs/visual-production-spec-v2.1-zh.md",
+    "docs/webgl-asset-production-zh.md",
+    "assets/concept/05-six-location-studies.png (visual proportion & palette study only; not embedded)",
+    "assets/concept/11-interaction-states.png (visual proportion & palette study only; not embedded)"
+  ],
+  "verificationStatus": "local-webgl2-verified-2026-12-09",
+  "triangles": 154,
+  "trianglesByVariant": {
+    "arena-cover-cluster": 154,
+    "angular-boulder": 114,
+    "cracked-pillar-rock": 176
+  },
+  "trianglesByVariantAndState": {
+    "arena-cover-cluster": {
+      "dry-intact": 154,
+      "moss-capped": 206,
+      "wet-shore": 154
+    },
+    "angular-boulder": {
+      "dry-intact": 114,
+      "moss-capped": 166,
+      "wet-shore": 114
+    },
+    "cracked-pillar-rock": {
+      "dry-intact": 176,
+      "moss-capped": 228,
+      "wet-shore": 176
+    }
+  },
+  "bones": 0,
+  "materials": 2,
+  "runtimeBytes": 21961,
+  "variants": [
+    "arena-cover-cluster",
+    "angular-boulder",
+    "cracked-pillar-rock"
+  ],
+  "themes": [
+    "morning-moss",
+    "moon-shell",
+    "purple-bell",
+    "red-maple",
+    "wind-lantern",
+    "lighthouse-center"
+  ],
+  "states": [
+    "dry-intact",
+    "moss-capped",
+    "wet-shore"
+  ],
+  "anchors": [
+    "baseCenter",
+    "rockApex",
+    "coverSafeBehind",
+    "flankLeft",
+    "flankRight"
+  ],
+  "boundaryNotes": {
+    "geometryAndMaterials": "100% procedural Three.js BufferGeometry in metres (XZ horizontal plane, +Y up, base flush at y = 0, 0 open boundary edges, 0 coplanar overlaps). Single merged THREE.Mesh with 2 material groups (vertex-colored flat-shaded cardstock faceted rock/foliage surface + localized #FAF6EE warm paper-white cut-edge trims along sunlit crests and V-fold fracture clefts), strictly THREE.FrontSide with paperAmbientFloor 0.30 and unique customProgramCacheKey values (2 Draw Calls per single rock; 2 Draw Calls total for multi-rock arena clusters via createRockCoverBatch InstancedMesh).",
+    "worldTransformSafety": "setState('dry-intact' | 'moss-capped' | 'wet-shore') and setTheme(islandId) rebuild internal child mesh geometry/roughness only and never mutate root.position or world-level gameplay state. getNavCollisionProxy() returns read-only metric obstacleBoxes, coverHeightM, and tactical coverGrade."
+  }
+}

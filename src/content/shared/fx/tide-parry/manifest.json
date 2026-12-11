@@ -1,0 +1,55 @@
+{
+  "schema": "ripple.asset-manifest.v1",
+  "id": "tide-parry",
+  "code": "A101",
+  "fxSlot": "F07",
+  "displayName": "潮盾与弹反",
+  "island": "shared",
+  "category": "vfx",
+  "targetPath": "src/content/shared/fx/tide-parry/",
+  "owner": "gemini-collaborator-task51",
+  "license": "Apache-2.0 (100% original procedural TypeScript/Three.js origami geometry; zero external textures, meshes, or reference pixels embedded)",
+  "sourceUrl": "https://github.com/ZhiweiWei-NAMI/ripple-island/tree/main/src/content/shared/fx/tide-parry",
+  "designReferences": [
+    "docs/asset-assignments-65-zh.md#task-51-A101",
+    "docs/webgl-asset-production-zh.md#fx-F07",
+    "docs/visual-production-spec-v2.1-zh.md",
+    "src/fx/skill-ink.ts#tideVeil",
+    "src/fx/README.md"
+  ],
+  "verificationStatus": "local-webgl2-audited-awaiting-dario-game-html-integration",
+  "triangles": 436,
+  "bones": 0,
+  "materials": 2,
+  "runtimeBytes": 18944,
+  "instancePoolLimits": {
+    "low": 20,
+    "high": 40
+  },
+  "variants": [
+    "guard",
+    "block",
+    "tide-parry",
+    "reflect",
+    "reflect-contact"
+  ],
+  "exports": [
+    "TideParryFX",
+    "computeTideGuardOpen",
+    "createTideParryFX",
+    "emitTideParryInk",
+    "assetSpec",
+    "manifest"
+  ],
+  "boundaryNotes": {
+    "readOnlyContract": "Unfolds nacre scallop veil strictly when journey.skills includes 'tide' and hero.phase === 'guard'; never spawns fake projectiles on reflect (live projectiles remain rendered from journey.projectiles).",
+    "stateDistinction": "block renders a compressed matte olive-sand shield without parry star; tide-parry renders double return brackets and a 0.26m-biased 4-point star hugging the scallop arch (readable on both bright sand and #242A31 dark moss); reflect-contact alone triggers pearl fracture and full nacre scrap burst.",
+    "zeroAllocation": "PreallocUpdateRange buffer mutators in TideInkStream.end() and stepScraps(), pre-allocated mark ring, pre-warmed Color cache, and pooled outward-+Y 5-facet nacre InstancedMesh (low<=20, high<=40) guarantee 0 heap allocations per update()."
+  },
+  "budgets": {
+    "runtimeBytes": 18944,
+    "triangles": 436,
+    "materials": 2,
+    "bones": 0
+  }
+}

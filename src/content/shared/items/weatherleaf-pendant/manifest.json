@@ -1,0 +1,29 @@
+{
+  "schema": "ripple.asset-manifest.v1",
+  "id": "weatherleaf-pendant",
+  "assetCode": "A041",
+  "displayName": "晴雨草挂坠·真",
+  "category": "trinket",
+  "owner": "gemini-task-21",
+  "license": "Apache-2.0 (100% original procedural TypeScript/Three.js geometry + clean SVG vector icon; zero external assets)",
+  "sourceUrl": "https://github.com/ZhiweiWei-NAMI/ripple-island/tree/main/src/content/shared/items/weatherleaf-pendant",
+  "designReferences": [
+    "docs/asset-assignments-65-zh.md#task-21-A041",
+    "assets/concept/08a-trinkets-trades-and-tea.png (visual silhouette & palette study only; not embedded)",
+    "src/game/campaign-types.ts#charm-5"
+  ],
+  "verificationStatus": "local-webgl2-audited-awaiting-dario-game-html-integration",
+  "iconPath": "icon.svg",
+  "triangles": 236,
+  "bones": 4,
+  "materials": 2,
+  "runtimeBytes": 15402,
+  "sockets": [
+    "charmMount",
+    "knotCenter",
+    "crystalTip"
+  ],
+  "boundaryNotes": {
+    "attachmentOnly": "128x128 SVG icon + 3D weatherleaf & raindrop crystal pendant supporting normal and awakened visual states via setVariantState(); shared as trade-chain step-6 reward and charm-5 without duplicating assets."
+  }
+}

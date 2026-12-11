@@ -123,11 +123,11 @@
 }
 .q-touch .pf-face > :is(svg:not(.pf-charge-ring),.pf-face-name),
 .q-touch .pf-face[data-enabled="1"]::before {
-  scale:1;transition:scale var(--spring-fast) var(--spring-pop);
+  scale:1;transition:scale .17s cubic-bezier(.24,.95,.43,1.22);
 }
-.q-touch .pf-face:is([data-pressed="1"],[data-held="1"]) > :is(svg:not(.pf-charge-ring),.pf-face-name),
-.q-touch .pf-face:is([data-pressed="1"],[data-held="1"])[data-enabled="1"]::before {
-  scale:var(--spring-press-scale);transition-duration:var(--spring-press);
+.q-touch .pf-face[data-pressed="1"] > :is(svg:not(.pf-charge-ring),.pf-face-name),
+.q-touch .pf-face[data-pressed="1"][data-enabled="1"]::before {
+  scale:.90;transition-duration:.085s;
 }
 /* The simulation sets data-charge-ready only for a genuine accepted charge.
    This is a finite color/width stamp, never a second charge timer or a loop. */
@@ -141,7 +141,7 @@
 }
 @media(prefers-reduced-motion:reduce){
  .q-touch .pf-face > :is(svg:not(.pf-charge-ring),.pf-face-name),
- .q-touch .pf-face[data-enabled="1"]::before {transition:none!important;scale:1!important;}
+ .q-touch .pf-face[data-enabled="1"]::before {transition:none!important;}
  .q-touch .pf-attack[data-charge-ready] .pf-charge-ink{animation:none;}
 }
 

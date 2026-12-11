@@ -1,0 +1,106 @@
+{
+  "schema": "ripple.webgl-prop-asset.v1",
+  "id": "fold-crack-wall",
+  "code": "A077",
+  "slot": "E13",
+  "displayName": "可碎裂假墙",
+  "island": "shared",
+  "category": "environment-mechanism",
+  "coordinateSystem": {
+    "up": "+Y",
+    "forward": "+Z",
+    "right": "+X",
+    "groundY": 0,
+    "unit": "meter"
+  },
+  "defaultState": "intact",
+  "states": ["intact", "cracked-hint", "breached"],
+  "palette": {
+    "paperWhiteEdge": "#FAF6EE",
+    "rockSmokyLight": "#8F7D8C",
+    "rockSmokyMid": "#7E6C7C",
+    "rockSmokyDark": "#746375",
+    "rockCreaseShadow": "#5E4F60",
+    "sandstoneTop": "#DFCDB4",
+    "sandstoneHighlight": "#EADBC4",
+    "sandstoneShade": "#C7B296",
+    "darkPassageDeep": "#312736",
+    "darkPassageInner": "#231B28",
+    "amberHintGlow": "#FFB84D",
+    "amberHintCore": "#FFE394",
+    "mossGrassLight": "#8DB865",
+    "mossGrassDark": "#689754",
+    "telegraphRim": "#FF8826",
+    "hitFlashTint": "#FFFDF7"
+  },
+  "proportions": {
+    "totalWidth": 2.44,
+    "wallWidth": 2.28,
+    "wallHeight": 2.06,
+    "wallDepth": 0.52,
+    "thresholdDepth": 0.98,
+    "thresholdHeight": 0.042,
+    "archHalfWidth": 0.48,
+    "archApexY": 1.36,
+    "paperEdgeThickness": 0.016
+  },
+  "bones": [
+    { "name": "root_ground", "parent": null, "position": [0.0, 0.0, 0.0] },
+    { "name": "wall_frame", "parent": "root_ground", "position": [0.0, 0.042, 0.0] },
+    { "name": "crack_glow", "parent": "wall_frame", "position": [0.0, 0.68, 0.12] },
+    { "name": "shard_ul", "parent": "wall_frame", "position": [0.0, 1.06, 0.22] },
+    { "name": "shard_ur", "parent": "wall_frame", "position": [0.36, 0.72, 0.22] },
+    { "name": "shard_ll", "parent": "wall_frame", "position": [-0.46, 0.26, 0.23] },
+    { "name": "shard_lr", "parent": "wall_frame", "position": [0.46, 0.22, 0.23] },
+    { "name": "back_flap_l", "parent": "wall_frame", "position": [-0.46, 0.52, -0.22] },
+    { "name": "back_flap_r", "parent": "wall_frame", "position": [0.46, 0.52, -0.22] },
+    { "name": "grass_tuft_l", "parent": "root_ground", "position": [-1.05, 0.042, 0.26] },
+    { "name": "grass_tuft_r", "parent": "root_ground", "position": [1.05, 0.042, 0.26] }
+  ],
+  "sockets": {
+    "ground": {
+      "bone": "root_ground",
+      "offset": [0.0, 0.0, 0.0],
+      "purpose": "假墙地面世界锚点 (Y=0)"
+    },
+    "crackCenterSocket": {
+      "bone": "crack_glow",
+      "offset": [0.0, 0.04, 0.15],
+      "purpose": "中央 Y 字折痕裂隙提示光与破壁特效挂点"
+    },
+    "passageEntrySocket": {
+      "bone": "wall_frame",
+      "offset": [0.0, 0.0, 0.42],
+      "purpose": "正门外侧交互站位与进入起点"
+    },
+    "passageCenterSocket": {
+      "bone": "wall_frame",
+      "offset": [0.0, 0.58, 0.0],
+      "purpose": "三角拱洞深紫暗道中心挂点"
+    },
+    "passageExitSocket": {
+      "bone": "wall_frame",
+      "offset": [0.0, 0.0, -0.42],
+      "purpose": "假墙后方暗道出口锚点"
+    },
+    "crestTopSocket": {
+      "bone": "wall_frame",
+      "offset": [0.0, 2.02, 0.0],
+      "purpose": "暖砂岩斜切顶脊高度参考点"
+    }
+  },
+  "navigation": {
+    "corridorWidth": 0.92,
+    "corridorDepth": 1.04,
+    "corridorHeight": 1.34,
+    "passableProgressThreshold": 0.85
+  },
+  "animation": {
+    "grassSwayHz": 0.55,
+    "grassSwayRad": 0.045,
+    "hintPulseHz": 1.15,
+    "hintCrackSpread": 0.018,
+    "hintEmissiveBase": 1.35,
+    "hintEmissiveAmp": 0.38
+  }
+}

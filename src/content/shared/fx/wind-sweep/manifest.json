@@ -1,0 +1,52 @@
+{
+  "schema": "ripple.asset-manifest.v1",
+  "id": "wind-sweep",
+  "code": "A100",
+  "fxSlot": "F06",
+  "displayName": "回风斩",
+  "island": "shared",
+  "category": "vfx",
+  "targetPath": "src/content/shared/fx/wind-sweep/",
+  "owner": "gemini-collaborator-task50",
+  "license": "Apache-2.0 (100% original procedural TypeScript/Three.js origami geometry; zero external textures, meshes, or reference pixels embedded)",
+  "sourceUrl": "https://github.com/ZhiweiWei-NAMI/ripple-island/tree/main/src/content/shared/fx/wind-sweep",
+  "designReferences": [
+    "docs/asset-assignments-65-zh.md#task-50-A100",
+    "docs/webgl-asset-production-zh.md#fx-F06",
+    "docs/visual-production-spec-v2.1-zh.md",
+    "src/fx/skill-ink.ts#windCut",
+    "src/fx/README.md"
+  ],
+  "verificationStatus": "local-webgl2-audited-awaiting-dario-game-html-integration",
+  "triangles": 472,
+  "bones": 0,
+  "materials": 2,
+  "runtimeBytes": 18342,
+  "instancePoolLimits": {
+    "low": 20,
+    "high": 40
+  },
+  "variants": [
+    "windStart",
+    "windRelease",
+    "windContact"
+  ],
+  "exports": [
+    "WindSweepFX",
+    "createWindSweepFX",
+    "emitWindSweepInk",
+    "assetSpec",
+    "manifest"
+  ],
+  "boundaryNotes": {
+    "readOnlyContract": "Reads wind-start, wind-release, and wind-contact simulation events plus read-only moss.hero.knife.hilt/tip anchors; never invents fallback damage radius or halfAngle, never draws a second knife, and leaves fog clearing to scene state.",
+    "stateDistinction": "wind-start coils wind around the blade only (0..6 ticks); wind-release draws a hollow folded cyan crescent arc even on whiff without filling the sector floor; wind-contact alone spawns hit shear creases and bursts of creased origami leaves at impact XYZ.",
+    "zeroAllocation": "Pre-allocated mark ring buffer, PreallocUpdateRange attribute mutators, pre-warmed Color cache, and pooled watertight 6-triangle creased origami leaf InstancedMesh (low<=20, high<=40) guarantee 0 heap allocations per update()."
+  },
+  "budgets": {
+    "runtimeBytes": 18342,
+    "triangles": 472,
+    "materials": 2,
+    "bones": 0
+  }
+}

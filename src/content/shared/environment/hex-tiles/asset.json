@@ -1,0 +1,191 @@
+{
+  "schema": "ripple.webgl-environment-asset.v1",
+  "id": "hex-tiles",
+  "assetId": "A065",
+  "code": "E01",
+  "displayName": "六边地砖",
+  "category": "environment",
+  "coordinateSystem": {
+    "up": "+Y",
+    "forward": "+Z",
+    "right": "+X",
+    "groundY": 0,
+    "unit": "meter"
+  },
+  "defaultTheme": "morning-moss",
+  "defaultVariant": "standard-hex",
+  "defaultState": "dry",
+  "palette": {
+    "cutEdgePaperWhite": "#FAF6EE",
+    "cutEdgePaperCore": "#EFE7D8",
+    "themes": {
+      "morning-moss": {
+        "stonePrimary": "#D6C6AA",
+        "stoneSecondary": "#C8B696",
+        "stoneHighlight": "#E5D8BF",
+        "creaseGroove": "#9B8C75",
+        "plinthMortar": "#6E6250",
+        "mossLight": "#7AB874",
+        "mossDeep": "#4E824F"
+      },
+      "moon-shell": {
+        "stonePrimary": "#EECB82",
+        "stoneSecondary": "#DFBA6D",
+        "stoneHighlight": "#F7DDA2",
+        "creaseGroove": "#B58D4A",
+        "plinthMortar": "#836131",
+        "mossLight": "#63BACB",
+        "mossDeep": "#358293"
+      },
+      "purple-bell": {
+        "stonePrimary": "#9681A8",
+        "stoneSecondary": "#846F96",
+        "stoneHighlight": "#AA96BC",
+        "creaseGroove": "#665377",
+        "plinthMortar": "#473856",
+        "mossLight": "#DFBE78",
+        "mossDeep": "#9E7C42"
+      },
+      "red-maple": {
+        "stonePrimary": "#D8846A",
+        "stoneSecondary": "#C67057",
+        "stoneHighlight": "#E69B82",
+        "creaseGroove": "#95493A",
+        "plinthMortar": "#6B3127",
+        "mossLight": "#E06048",
+        "mossDeep": "#9D3728"
+      },
+      "wind-lantern": {
+        "stonePrimary": "#EEE1C5",
+        "stoneSecondary": "#DFD0B0",
+        "stoneHighlight": "#F7EEDC",
+        "creaseGroove": "#B6A27E",
+        "plinthMortar": "#847358",
+        "mossLight": "#8FB971",
+        "mossDeep": "#5E884B"
+      },
+      "lighthouse-center": {
+        "stonePrimary": "#E5D3AF",
+        "stoneSecondary": "#D6C29C",
+        "stoneHighlight": "#F0E2C6",
+        "creaseGroove": "#568B98",
+        "plinthMortar": "#39646F",
+        "mossLight": "#77AF74",
+        "mossDeep": "#48794F"
+      }
+    }
+  },
+  "dimensions": {
+    "circumradiusM": 0.58,
+    "apothemM": 0.5023,
+    "cornerToCornerM": 1.16,
+    "flatToFlatM": 1.0046,
+    "nominalHeightM": 0.14,
+    "depressedSubmeshOffsetM": -0.006
+  },
+  "variants": {
+    "standard-hex": {
+      "label": "倒角厚卡纸六边踏石砖＋内圈压痕面＋#FAF6EE暖白切边",
+      "boundingBoxM": [
+        1.16,
+        0.142,
+        1.0046
+      ],
+      "targetTrianglesRange": [
+        84,
+        220
+      ]
+    },
+    "moss-rimmed-hex": {
+      "label": "边缘嵌折纸苔藓舌叶的生态六边砖",
+      "boundingBoxM": [
+        1.16,
+        0.1446,
+        1.0046
+      ],
+      "targetTrianglesRange": [
+        84,
+        220
+      ]
+    },
+    "cracked-flagstone": {
+      "label": "带Y形折纸裂纹缝与高低微错层的三拼古石六边砖",
+      "boundingBoxM": [
+        1.16,
+        0.144,
+        1.0046
+      ],
+      "targetTrianglesRange": [
+        84,
+        220
+      ]
+    }
+  },
+  "states": {
+    "dry": {
+      "walkable": true,
+      "submeshOffsetY": 0,
+      "surfaceRoughness": 0.85,
+      "frictionMultiplier": 1
+    },
+    "dew-wet": {
+      "walkable": true,
+      "submeshOffsetY": 0,
+      "surfaceRoughness": 0.52,
+      "frictionMultiplier": 0.86
+    },
+    "depressed": {
+      "walkable": true,
+      "submeshOffsetY": -0.006,
+      "surfaceRoughness": 0.79,
+      "frictionMultiplier": 1
+    }
+  },
+  "anchors": {
+    "centerTop": [
+      0,
+      0.14,
+      0
+    ],
+    "baseOrigin": [
+      0,
+      0,
+      0
+    ],
+    "edgeN": [
+      0,
+      0.128,
+      -0.5023
+    ],
+    "edgeNE": [
+      0.435,
+      0.128,
+      -0.2511
+    ],
+    "edgeSE": [
+      0.435,
+      0.128,
+      0.2511
+    ],
+    "edgeS": [
+      0,
+      0.128,
+      0.5023
+    ],
+    "edgeSW": [
+      -0.435,
+      0.128,
+      0.2511
+    ],
+    "edgeNW": [
+      -0.435,
+      0.128,
+      -0.2511
+    ]
+  },
+  "navCollisionProxy": {
+    "walkable": true,
+    "polygonVertexCount": 6,
+    "supportsHoneycombInstancing": true
+  }
+}

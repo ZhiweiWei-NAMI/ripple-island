@@ -1,0 +1,39 @@
+{
+  "schema": "ripple.asset-manifest.v1",
+  "id": "tone-deaf-bell",
+  "displayName": "音痴钟壳兽",
+  "island": "purple-bell",
+  "category": "npc",
+  "owner": "gemini-collaborator",
+  "license": "Apache-2.0 (100% original procedural TypeScript/Three.js geometry; zero external textures, meshes, or reference pixels embedded)",
+  "sourceUrl": "https://github.com/ZhiweiWei-NAMI/ripple-island/tree/main/src/islands/purple-bell/actors/tone-deaf-bell",
+  "designReferences": [
+    "assets/concept/09-six-npc.png (bottom-left Tone-Deaf Bellbeast NPC silhouette & palette study only; not embedded)",
+    "docs/visual-production-spec-v2.1-zh.md",
+    "docs/webgl-asset-production-zh.md"
+  ],
+  "verificationStatus": "local-webgl2-audited",
+  "triangles": 1056,
+  "bones": 14,
+  "materials": 2,
+  "runtimeBytes": 15750,
+  "clips": [
+    "idle",
+    "chime_react",
+    "sing_offkey",
+    "walk",
+    "interact",
+    "turn"
+  ],
+  "sockets": [
+    "ground",
+    "centerMass",
+    "headTop",
+    "tuningForkTip",
+    "miniBells"
+  ],
+  "boundaryNotes": {
+    "motion": "Articulated 14-bone papercraft NPC rig with lavender bell-shell hood, scalloped cream rim, 3 swinging golden mini-bells, maroon vest & cream scarf, happy face, raised golden tuning fork, and stubby lilac legs planted flush at y=0.",
+    "npcSeparation": "Upright friendly NPC silhouette clearly distinguished from enemy angular quadruped Bellbeast; zero world-space translation, collision, damage, or state machine inside actor; passive uTelegraph and uHitFlash default to 0."
+  }
+}

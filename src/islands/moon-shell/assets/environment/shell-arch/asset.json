@@ -1,0 +1,135 @@
+{
+  "schema": "ripple.environment-asset.v1",
+  "id": "shell-arch",
+  "code": "A080-E16",
+  "displayName": "月贝巨贝拱门",
+  "island": "moon-shell",
+  "category": "environment",
+  "coordinateSystem": {
+    "up": "+Y",
+    "forward": "+Z",
+    "right": "+X",
+    "groundY": 0,
+    "unit": "meter"
+  },
+  "palette": {
+    "nacreWarmWhite": "#FAF0DC",
+    "nacreHighlight": "#FFFDF7",
+    "nacrePeach": "#F4B8C8",
+    "nacreSeafoamCyan": "#9EE0E8",
+    "nacrePaleLavender": "#CBB8F0",
+    "cutPaperWhite": "#FAF6EE",
+    "sandstoneSun": "#F3CF8D",
+    "sandstoneMid": "#DFAD62",
+    "sandstoneShadow": "#BE8A48",
+    "coastalGreyRock": "#B5ABA6",
+    "coastalGreyDark": "#948A85",
+    "coralTubeWhite": "#FAF6EE",
+    "coralTubeShade": "#E8DFCF",
+    "coralMouthOchre": "#D6A87C",
+    "pearlCradleRose": "#CF7D6C",
+    "pearlCradleDeep": "#A95B4E",
+    "pearlCoreGlow": "#FFF2CC",
+    "telegraphRim": "#F28C38",
+    "hitFlashTint": "#FFFDF8"
+  },
+  "proportions": {
+    "clearArchSpan": 2.04,
+    "clearArchHeight": 2.14,
+    "radialRibCount": 11,
+    "archCenterY": 1.04,
+    "innerSoffitRadius": 1.18,
+    "outerCrownRadius": 1.84,
+    "pierCenterOffsetX": 1.44,
+    "pierHeight": 1.32,
+    "pearlRadius": 0.23,
+    "paperEdgeThickness": 0.022
+  },
+  "navigation": {
+    "passable": true,
+    "corridorClearWidth": 2.04,
+    "corridorLength": 1.7,
+    "corridorClearHeight": 2.14,
+    "pierColliderLeft": {
+      "id": "shell-arch-pier-left",
+      "center": [-1.48, 0.68, 0],
+      "size": [0.92, 1.36, 1.28]
+    },
+    "pierColliderRight": {
+      "id": "shell-arch-pier-right",
+      "center": [1.48, 0.68, 0],
+      "size": [0.92, 1.36, 1.28]
+    }
+  },
+  "bones": [
+    { "name": "root_ground", "parent": null, "position": [0, 0, 0] },
+    { "name": "pier_l", "parent": "root_ground", "position": [-1.44, 0, 0] },
+    { "name": "pier_r", "parent": "root_ground", "position": [1.44, 0, 0] },
+    { "name": "coral_cluster_l", "parent": "pier_l", "position": [-0.14, 0.56, 0.42] },
+    { "name": "coral_cluster_r", "parent": "pier_r", "position": [0.14, 0.56, 0.42] },
+    { "name": "arch_collar", "parent": "root_ground", "position": [0, 1.04, -0.28] },
+    { "name": "arch_haunch_l", "parent": "root_ground", "position": [-1.1, 1.36, -0.24] },
+    { "name": "arch_haunch_r", "parent": "root_ground", "position": [1.1, 1.36, -0.24] },
+    { "name": "canopy_l2", "parent": "root_ground", "position": [-0.86, 1.82, -0.28] },
+    { "name": "canopy_l1", "parent": "root_ground", "position": [-0.48, 2.12, -0.3] },
+    { "name": "canopy_center", "parent": "root_ground", "position": [0, 2.24, -0.32] },
+    { "name": "canopy_r1", "parent": "root_ground", "position": [0.48, 2.12, -0.3] },
+    { "name": "canopy_r2", "parent": "root_ground", "position": [0.86, 1.82, -0.28] },
+    { "name": "pearl_cradle", "parent": "root_ground", "position": [0, 2.26, -0.14] },
+    { "name": "pearl_core", "parent": "pearl_cradle", "position": [0, 0.11, 0.1] }
+  ],
+  "sockets": {
+    "ground": {
+      "bone": "root_ground",
+      "offset": [0, 0, 0],
+      "purpose": "拱洞地面中心与回音贝洞走廊锚点"
+    },
+    "archPassageCenter": {
+      "bone": "root_ground",
+      "offset": [0, 1.08, 0],
+      "purpose": "主角穿行遮挡检测触发中心（净跨 2.04m）"
+    },
+    "crownApex": {
+      "bone": "canopy_center",
+      "offset": [0, 0.62, 0.68],
+      "purpose": "11道扇贝折棱拱冠最高外缘挂点"
+    },
+    "pearlCore": {
+      "bone": "pearl_core",
+      "offset": [0, 0, 0],
+      "purpose": "拱心珍珠微光核心挂点（半径 0.23m）"
+    },
+    "pierCoralL": {
+      "bone": "coral_cluster_l",
+      "offset": [0, 0.24, 0],
+      "purpose": "左墩白色管状珊瑚簇顶挂点"
+    },
+    "pierCoralR": {
+      "bone": "coral_cluster_r",
+      "offset": [0, 0.24, 0],
+      "purpose": "右墩白色管状珊瑚簇顶挂点"
+    }
+  },
+  "states": {
+    "full-arch": {
+      "progress": 0,
+      "passable": true,
+      "canopyFoldBackPitchRad": 0,
+      "canopyFanSplayRad": 0,
+      "canopyFoldScale": 1,
+      "breathPitchAmpRad": 0.012,
+      "coralSwayAmpRad": 0.022,
+      "emissiveIntensity": 0.58
+    },
+    "cutaway-open": {
+      "progress": 1,
+      "passable": true,
+      "canopyFoldBackPitchRad": -1.32,
+      "canopyFanSplayRad": 0.13,
+      "canopyFoldScale": 0.82,
+      "breathPitchAmpRad": 0.015,
+      "coralSwayAmpRad": 0.024,
+      "emissiveIntensity": 0.78
+    }
+  }
+}

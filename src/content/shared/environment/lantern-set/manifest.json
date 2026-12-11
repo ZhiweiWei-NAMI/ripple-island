@@ -1,0 +1,45 @@
+{
+  "schema": "ripple.asset-manifest.v1",
+  "id": "lantern-set",
+  "assetCode": "A076",
+  "slotCode": "E12",
+  "displayName": "灯具群",
+  "category": "shared-environment",
+  "owner": "gemini-task-38",
+  "license": "Apache-2.0 (100% original procedural TypeScript/Three.js papercraft geometry; zero external textures, meshes, or reference pixels embedded)",
+  "sourceUrl": "https://github.com/ZhiweiWei-NAMI/ripple-island/tree/main/src/content/shared/environment/lantern-set",
+  "designReferences": [
+    "docs/asset-assignments-65-zh.md#task-38-A076",
+    "docs/webgl-asset-production-zh.md",
+    "docs/visual-production-spec-v2.1-zh.md",
+    "assets/concept/05-six-location-studies.png (visual silhouette & palette study only; not embedded)"
+  ],
+  "verificationStatus": "verified-single-skinnedmesh-webgl2-renders-proxies-and-tsc-noemit",
+  "triangles": 266,
+  "bones": 10,
+  "materials": 3,
+  "runtimeBytes": 26605,
+  "clips": [
+    "lit",
+    "unlit",
+    "breeze"
+  ],
+  "states": [
+    "lit",
+    "unlit",
+    "breeze"
+  ],
+  "sockets": [
+    "ground",
+    "tallLightCore",
+    "midLightCore",
+    "lowLightCore",
+    "tasselTip",
+    "promptAnchor"
+  ],
+  "boundaryNotes": {
+    "environmentOnly": "Single THREE.SkinnedMesh 3-tier staggered papercraft lantern cluster (tall L-arm hexagonal dock/trail hanging lantern + mid angled pentagonal hanging lantern + low stone-plinth guide lantern) with #FAF6EE warm-white paper cut edges, lit/unlit/breeze state switching, and foot-only collision + overhead-passable navigation proxies; zero hardcoded gameplay trigger or world physics side effects."
+  },
+  "meshes": 1,
+  "drawCalls": 3
+}

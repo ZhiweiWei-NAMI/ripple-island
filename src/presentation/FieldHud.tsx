@@ -59,7 +59,7 @@ export function FieldTea({ feed, input, machine }: { feed: LiveHud; input: Modal
       }
     })}>
     <span className="pf-tea-readout" aria-hidden="true">
-      <small>暖茶</small><b key={v.tea+":"+v.teaMax} className="pf-tea-count paper-face-ink">{v.tea}/{v.teaMax}</b>
+      <small>暖茶</small><b className="pf-tea-count">{v.tea}/{v.teaMax}</b>
       {input!=="touch"&&<kbd>{input === "pad" ? padcap("tea") : keycap("tea")}</kbd>}
     </span>
     <span className="pf-tea-cups" aria-hidden="true">

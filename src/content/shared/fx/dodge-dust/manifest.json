@@ -1,0 +1,51 @@
+{
+  "schema": "ripple.asset-manifest.v1",
+  "id": "dodge-dust",
+  "code": "A099",
+  "fxSlot": "F05",
+  "displayName": "翻滚尘与残影",
+  "island": "shared",
+  "category": "vfx",
+  "targetPath": "src/content/shared/fx/dodge-dust/",
+  "owner": "gemini-collaborator-task50",
+  "license": "Apache-2.0 (100% original procedural TypeScript/Three.js origami geometry; zero external textures, meshes, or reference pixels embedded)",
+  "sourceUrl": "https://github.com/ZhiweiWei-NAMI/ripple-island/tree/main/src/content/shared/fx/dodge-dust",
+  "designReferences": [
+    "docs/asset-assignments-65-zh.md#task-50-A099",
+    "docs/webgl-asset-production-zh.md#fx-F05",
+    "docs/visual-production-spec-v2.1-zh.md",
+    "src/fx/FieldFX.tsx",
+    "src/fx/README.md"
+  ],
+  "verificationStatus": "local-webgl2-audited-awaiting-dario-game-html-integration",
+  "triangles": 645,
+  "bones": 0,
+  "materials": 2,
+  "runtimeBytes": 16760,
+  "instancePoolLimits": {
+    "low": 24,
+    "high": 48
+  },
+  "variants": [
+    "takeoffAndIframe",
+    "landingSettle"
+  ],
+  "exports": [
+    "DodgeDustFX",
+    "createDodgeDustFX",
+    "emitDodgeAfterimageInk",
+    "assetSpec",
+    "manifest"
+  ],
+  "boundaryNotes": {
+    "readOnlyContract": "Reads simulation dodge/land events and hero dodge phase progress only; never alters i-frame invulnerability, stamina, velocity, or collision capsules, and never duplicates a rigged character mesh.",
+    "stateDistinction": "Takeoff kicks out symmetric backYaw +/- 0.42 rad twin heel dust lobes; paper-cut silhouette afterimages capture solely within real i-frame ticks 3..12 (frozen at historical world coordinates) and purge immediately on hurt/dead interrupt, epoch change, or tick rewind.",
+    "zeroAllocation": "Pre-allocated afterimage snapshot slots, PreallocUpdateRange buffer mutators, pre-warmed Color cache, and pooled 12-facet closed outward-normal origami puff InstancedMesh (low<=24, high<=48) guarantee 0 heap allocations per update()."
+  },
+  "budgets": {
+    "runtimeBytes": 16760,
+    "triangles": 645,
+    "materials": 2,
+    "bones": 0
+  }
+}

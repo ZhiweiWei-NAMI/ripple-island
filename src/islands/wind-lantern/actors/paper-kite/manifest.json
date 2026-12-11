@@ -1,0 +1,52 @@
+{
+  "schema": "ripple.asset-manifest.v1",
+  "id": "paper-kite",
+  "assetCode": "A010",
+  "taskNumber": "05",
+  "displayName": "顺风纸鸢",
+  "island": "wind-lantern",
+  "category": "mob",
+  "owner": "gemini-collaborator",
+  "license": "Apache-2.0 (100% original procedural TypeScript/Three.js papercraft geometry, rigging, and keyframe curves; zero external textures, meshes, or reference pixels embedded)",
+  "sourceUrl": "src/islands/wind-lantern/actors/paper-kite",
+  "designReferences": [
+    "docs/art-review-index-zh.md (03b supersedes deprecated wheeled sled in 03)",
+    "docs/visual-production-spec-v2.1-zh.md",
+    "docs/webgl-asset-production-zh.md",
+    "docs/rig-acceptance-zh.md",
+    "assets/concept/03b-two-low-hover-revisions.png (right half approved low-hover diamond paper kite; silhouette & palette study only, not embedded)"
+  ],
+  "verificationStatus": "local-webgl2-headless-rendered-and-audited-awaiting-dario-game-html-integration",
+  "triangles": 774,
+  "bones": 14,
+  "materials": 2,
+  "meshes": 7,
+  "drawCalls": 13,
+  "runtimeBytes": 39286,
+  "clips": [
+    "idle",
+    "move",
+    "turn",
+    "charge",
+    "attack",
+    "hit",
+    "recover",
+    "defeat"
+  ],
+  "sockets": [
+    "ground",
+    "shadowCenter",
+    "noseTip",
+    "chestHit",
+    "centerMass",
+    "wingTipUpper",
+    "wingTipLower",
+    "tailKnot",
+    "tailTipUpper",
+    "tailTipLower"
+  ],
+  "boundaryNotes": {
+    "motion": "Articulated 14-bone low-hovering horizontal-diamond papercraft kite (hover center y=0.50m, painted +Z face reclined -0.39 rad around X toward 2.5D camera; horizontal long bamboo spar along X from left nose x=-0.355m across center square red knot x=-0.02m to right tail vertex x=+0.45m; vertical short bamboo spar along Y to clean upper/lower apexes y=±0.255m with zero collar/ribbons; 03b asymmetric pinwheel ochre/teal quadrant borders, cream inner diamond, dual front-only vertical purple oval eyes #53425E in y>0 upper-left & upper-right quadrants, two-layer kraft back + dorsal cross spars & 3D bridle loop, right-vertex double-wrapped brick-red collar + batched 7-bone SkinnedMesh twin swallowtail S-curve ribbons verified minWorldY >= 0.0320m across all 8 clips, and fixed y=0.003m dark purple-grey ground shadow).",
+    "combatSeparation": "Zero world-space translation, zero built-in ground warning rings, and zero damage/collision triggers inside actor. uTelegraph and uHitFlash both default to 0 and are gated by per-vertex aFeedbackMask (1.0 on kite body & ribbons, 0.0 on ground shadow) via setSurfaceFeedback(), setTelegraph(), and setHitFlash()."
+  }
+}

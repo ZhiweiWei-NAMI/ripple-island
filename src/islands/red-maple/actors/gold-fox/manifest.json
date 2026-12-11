@@ -1,0 +1,51 @@
+{
+  "schema": "ripple.asset-manifest.v1",
+  "id": "gold-fox",
+  "displayName": "枫叶双灵·金狐",
+  "island": "red-maple",
+  "category": "boss",
+  "owner": "gemini-collaborator",
+  "license": "Apache-2.0 (100% original procedural TypeScript/Three.js geometry; zero external textures, meshes, or reference pixels embedded)",
+  "sourceUrl": "https://github.com/ZhiweiWei-NAMI/ripple-island/tree/main/src/islands/red-maple/actors/gold-fox",
+  "designReferences": [
+    "docs/asset-assignments-65-zh.md#task-08-A016",
+    "docs/visual-production-spec-v2.1-zh.md",
+    "docs/webgl-asset-production-zh.md",
+    "docs/rig-acceptance-zh.md",
+    "assets/concept/04-five-boss-encounters.png (visual silhouette & palette study only; not embedded)"
+  ],
+  "verificationStatus": "local-webgl2-audited-awaiting-dario-game-html-integration",
+  "triangles": 3206,
+  "bones": 27,
+  "materials": 2,
+  "runtimeBytes": 56706,
+  "clips": [
+    "idle",
+    "move",
+    "turn",
+    "charge",
+    "attack",
+    "attackFlankPounce",
+    "hit",
+    "guardBreak",
+    "recover",
+    "defeat"
+  ],
+  "sockets": [
+    "ground",
+    "pawFL",
+    "pawFR",
+    "pawHL",
+    "pawHR",
+    "chestHit",
+    "centerMass",
+    "headTop",
+    "muzzleTip",
+    "weakPoint",
+    "tailTip"
+  ],
+  "boundaryNotes": {
+    "motion": "Articulated 27-bone Boss papercraft rig with closed-form 3D two-bone limb IK, y=0 flat paw sole contact across all four cream-white paper paws (#F6EFE0), smooth rounded cranium (no crown spikes), 6-petaled rounded olive-gold forehead star emblem, twin V-folded olive-green nape leaves (#6A8442/#526A32), multi-layered white petal collar peeling open on guardBreak to expose the honey-amber resonance spirit core, and wave-layered giant crescent tail with plump rounded cream-white tail tip.",
+    "combatSeparation": "No hardcoded damage, world-space root translation, ground telegraph decals, or particle spawners inside actor; telegraph rim (#FF8826) and hit flash (#FFFDF7) default to 0 and are exposed via setSurfaceFeedback(), setTelegraph(), and setHitFlash() for game engine control."
+  }
+}

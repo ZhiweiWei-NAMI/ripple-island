@@ -1,0 +1,62 @@
+{
+  "schema": "ripple.asset-manifest.v1",
+  "id": "guard-break-open",
+  "code": "A098",
+  "fxSlot": "F04",
+  "displayName": "破防／露弱点",
+  "island": "shared",
+  "category": "vfx",
+  "targetPath": "src/content/shared/fx/guard-break-open/",
+  "owner": "gemini-collaborator-task49",
+  "license": "Apache-2.0 (100% original procedural TypeScript/Three.js origami geometry; zero external textures, meshes, or reference pixels embedded)",
+  "sourceUrl": "https://github.com/ZhiweiWei-NAMI/ripple-island/tree/main/src/content/shared/fx/guard-break-open",
+  "designReferences": [
+    "docs/asset-assignments-65-zh.md#task-49-A098",
+    "docs/webgl-asset-production-zh.md#fx-F04",
+    "docs/visual-production-spec-v2.1-zh.md",
+    "src/fx/FieldFX.tsx",
+    "src/fx/skill-ink.ts",
+    "src/fx/README.md",
+    "src/game/contract.ts",
+    "src/actors/creatures.ts"
+  ],
+  "verificationStatus": "local-webgl2-audited-awaiting-dario-game-html-integration",
+  "triangles": 354,
+  "bones": 0,
+  "materials": 2,
+  "runtimeBytes": 22291,
+  "budgets": {
+    "triangles": 354,
+    "bones": 0,
+    "materials": 2,
+    "runtimeBytes": 22291,
+    "minRuntimeBytes": 4096,
+    "maxRuntimeBytes": 35840,
+    "instancePoolLimits": {
+      "low": 24,
+      "high": 48
+    }
+  },
+  "instancePoolLimits": {
+    "low": 24,
+    "high": 48
+  },
+  "variants": [
+    "stage1StaggerSplit",
+    "stage2WeakCalyxOpen",
+    "stage3RecoverFoldShut"
+  ],
+  "exports": [
+    "emitGuardBreakInk",
+    "computeWeakPointExposureWeight",
+    "GuardBreakOpenFX",
+    "createGuardBreakOpenFX",
+    "assetSpec",
+    "manifest"
+  ],
+  "boundaryNotes": {
+    "threeStageLifecycle": "Strictly separates (1) stagger guard-break instant bilateral outward-peeling twin armor wings (#43564E/#715E79 + #FAF6EE warm-white cut edges + #ECC978 gold core) and 6-facet armor shards, (2) RULE.stun=50 sustained rotating & breathing 4-petal warm golden-amber origami calyx (#FFE394/#EFA45D + #FAF6EE rim) anchored exclusively on real moss.foe.<id>.weak (100% distinct from ground orange telegraphs), and (3) rapid 8-tick inward petal closure upon entering foe.phase='recover' or exiting hurt/stun.",
+    "strictAnchorAndUiDiscipline": "Never draws fake HP bars, stun meters, or text textures; if moss.foe.<id>.weak is absent from the scene graph, Stage 2 weak-point calyx is strictly suppressed rather than fabricating a floating mid-air point.",
+    "zeroAllocation": "Pre-allocated updateRange slots (direct updateRanges[0] mutation without addUpdateRange), cached weak-anchor bindings, reusable Vector3/carrier registers, pre-warmed Color cache, and pooled outward-CCW 6-facet THREE.InstancedMesh (low<=24, high<=48) guarantee 0 heap allocations per update()."
+  }
+}

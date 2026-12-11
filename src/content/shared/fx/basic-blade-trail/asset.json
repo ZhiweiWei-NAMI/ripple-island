@@ -1,0 +1,86 @@
+{
+  "schema": "ripple.webgl-vfx-asset.v1",
+  "id": "basic-blade-trail",
+  "code": "A095",
+  "fxSlot": "F01",
+  "displayName": "普攻刃线",
+  "island": "shared",
+  "category": "vfx",
+  "targetPath": "src/content/shared/fx/basic-blade-trail/",
+  "coordinateSystem": {
+    "up": "+Y",
+    "forward": "+Z",
+    "right": "+X",
+    "groundY": 0,
+    "unit": "meter"
+  },
+  "anchorsConsumed": [
+    "moss.hero.knife.hilt",
+    "moss.hero.knife.tip"
+  ],
+  "eventsConsumed": [
+    "hit"
+  ],
+  "palette": {
+    "leadingPaperWhite": "#FAF6EE",
+    "midSeaCyan": "#7EC8CE",
+    "innerSeafoamLight": "#BEE8E4",
+    "trailingInkShadow": "#42646A",
+    "wakeMistPaper": "#E8F4F2",
+    "backhandTealAccent": "#5CAFB8",
+    "shredCyanLight": "#C9ECE8",
+    "shredSeaTeal": "#74BEC5"
+  },
+  "timing": {
+    "simulatorHz": 60,
+    "heroAttackDurationTicks": 24,
+    "sampleWindowFirstTick": 6,
+    "sampleWindowLastTick": 11,
+    "hitCreaseTicks": 9,
+    "trailMaxAgeTicksLow": 4.2,
+    "trailMaxAgeTicksHigh": 5.6,
+    "maxEventCatchupTicks": 20,
+    "shredLifetimeSec": [
+      0.17,
+      0.29
+    ]
+  },
+  "budgets": {
+    "hitDepthBiasMeters": 0.24,
+    "groundRestY": 0.019,
+    "gravityMps2": 9.4,
+    "airDragCoeff": 0.46,
+    "minBladeSpanMeters": 0.11,
+    "maxBladeSpanMeters": 2.4,
+    "minSwingArcMeters": 0.088,
+    "maxTeleportJumpMeters": 1.2,
+    "lowMaxShreds": 12,
+    "highMaxShreds": 24,
+    "shredsPerHitLow": 2,
+    "shredsPerHitHigh": 4,
+    "shredTrianglesPerInstance": 5,
+    "hitMarkCapacity": 8,
+    "trailRingCapacity": 10,
+    "subdivisionsLow": 2,
+    "subdivisionsHigh": 3,
+    "inkMaxVerticesLow": 960,
+    "inkMaxVerticesHigh": 1680,
+    "materials": 2
+  },
+  "variants": {
+    "forehandWhiff": {
+      "role": "combo-step-even-pure-whiff-zero-shreds",
+      "silhouette": "3-layer origami crescent ribbon (#FAF6EE leading cut lip + #BEE8E4/#7EC8CE stepped sea-cyan middle facets + #42646A ink shadow) sampled across ticks 6..11 (configurable) with strictly 0 paper shreds on pure whiff; local cut micro-crease and fine cut paper slivers emit solely on genuine hero hit events",
+      "leadingEdge": "#FAF6EE",
+      "midFold": "#7EC8CE",
+      "shadowEdge": "#42646A"
+    },
+    "backhandCombo": {
+      "role": "combo-step-odd-reverse-slash",
+      "silhouette": "reverse-direction seafoam/teal origami crescent (#FAF6EE leading edge + #5CAFB8/#BEE8E4 reverse crease + #42646A ink shadow) with split swallowtail paper wake curls",
+      "leadingEdge": "#FAF6EE",
+      "midFold": "#5CAFB8",
+      "shadowEdge": "#42646A"
+    }
+  }
+}

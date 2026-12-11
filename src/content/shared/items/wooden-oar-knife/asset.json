@@ -1,0 +1,76 @@
+{
+  "schema": "ripple.webgl-item-asset.v1",
+  "id": "wooden-oar-knife",
+  "assetCode": "A024",
+  "displayName": "木桨短刃",
+  "category": "weapon",
+  "coordinateSystem": {
+    "up": "+Y",
+    "forward": "+Z",
+    "right": "+X",
+    "gripOrigin": [
+      0,
+      0,
+      0
+    ],
+    "unit": "meter"
+  },
+  "palette": {
+    "paperWhiteEdge": "#FAF6EE",
+    "woodLight": "#D6A660",
+    "woodMid": "#B88442",
+    "woodDark": "#7D5337",
+    "ropeCream": "#EAE0CA",
+    "telegraphRim": "#FF8826",
+    "hitFlashTint": "#FFFDF7"
+  },
+  "bones": [
+    {
+      "name": "root_grip",
+      "parent": null,
+      "position": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "blade_body",
+      "parent": "root_grip",
+      "position": [
+        0,
+        0.14,
+        0
+      ]
+    }
+  ],
+  "sockets": {
+    "grip": {
+      "bone": "root_grip",
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "purpose": "Hero hand grip origin"
+    },
+    "bladeTip": {
+      "bone": "blade_body",
+      "offset": [
+        0,
+        0.42,
+        0
+      ],
+      "purpose": "Blade tip / F01 slash trail"
+    },
+    "fxAnchor": {
+      "bone": "blade_body",
+      "offset": [
+        0,
+        0.24,
+        0
+      ],
+      "purpose": "Mid-blade hit / swing FX"
+    }
+  }
+}

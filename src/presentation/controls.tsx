@@ -161,7 +161,7 @@ export function ActionFace({
         </svg>
       )}
       {face.locked && (
-        <span className="pf-lock-stamp paper-face-ink" aria-hidden="true">
+        <span className="pf-lock-stamp" aria-hidden="true">
           <Icon name="lock" />
         </span>
       )}

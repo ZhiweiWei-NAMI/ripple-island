@@ -1,0 +1,53 @@
+{
+  "schema": "ripple.asset-manifest.v1",
+  "id": "glide-papers",
+  "code": "A104",
+  "fxSlot": "F10",
+  "displayName": "滑翔五色碎纸与落地",
+  "island": "shared",
+  "category": "vfx",
+  "targetPath": "src/content/shared/fx/glide-papers/",
+  "owner": "gemini-collaborator-task52",
+  "license": "Apache-2.0 (100% original procedural TypeScript/Three.js origami geometry; zero external textures, meshes, or reference pixels embedded)",
+  "sourceUrl": "https://github.com/ZhiweiWei-NAMI/ripple-island/tree/main/src/content/shared/fx/glide-papers",
+  "designReferences": [
+    "docs/asset-assignments-65-zh.md#task-52-A104",
+    "docs/webgl-asset-production-zh.md#fx-F10",
+    "docs/visual-production-spec-v2.1-zh.md",
+    "src/fx/skill-ink.ts#glideWake",
+    "src/fx/README.md"
+  ],
+  "verificationStatus": "local-webgl2-audited-awaiting-dario-game-html-integration",
+  "triangles": 520,
+  "bones": 0,
+  "materials": 2,
+  "runtimeBytes": 21327,
+  "instancePoolLimits": {
+    "low": 28,
+    "high": 56
+  },
+  "variants": [
+    "glide-wake-and-confetti",
+    "updraft",
+    "glide-end"
+  ],
+  "exports": [
+    "FIVE_ISLAND_CONFETTI_COLORS",
+    "GlidePapersFX",
+    "createGlidePapersFX",
+    "emitGlidePapersInk",
+    "assetSpec",
+    "manifest"
+  ],
+  "boundaryNotes": {
+    "readOnlyContract": "Samples read-only moss.hero.cape.edge.L/R (fallback moss.hero.travel.glide.L/R) on any THREE.Object3D scene root strictly when journey.travel === 'glide' and hero.gliding; draws zero fake wings if both anchor pairs are absent.",
+    "stateDistinction": "Cycles confetti strictly through the 5 island colors (#6FA86E -> #B8DCE0 -> #857096 -> #C85A48 -> #E9C477); mid-air hover (stepSq < 0.035^2) emits zero exhaust and resets wake segment start so resuming glide never pulls a false straight chord; updraft and glide-end render distinct rising helix and ground landing rim.",
+    "zeroAllocation": "PreallocUpdateRange buffer mutators, pre-allocated module-level _ringResult cursor struct, pre-allocated dual wake ring buffers, and pooled outward-+Y 4-facet folded confetti InstancedMesh (low<=28, high<=56) guarantee 0 heap allocations per update()."
+  },
+  "budgets": {
+    "runtimeBytes": 21327,
+    "triangles": 520,
+    "materials": 2,
+    "bones": 0
+  }
+}

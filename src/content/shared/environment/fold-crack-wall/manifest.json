@@ -1,0 +1,47 @@
+{
+  "schema": "ripple.asset-manifest.v1",
+  "id": "fold-crack-wall",
+  "code": "A077",
+  "slot": "E13",
+  "displayName": "可碎裂假墙",
+  "island": "shared",
+  "category": "environment-mechanism",
+  "owner": "shared-environment/task-39",
+  "license": "Apache-2.0 (100% original procedural TypeScript/Three.js geometry; zero external textures, meshes, or reference pixels embedded)",
+  "sourceUrl": "src/content/shared/environment/fold-crack-wall",
+  "designReferences": [
+    "docs/webgl-asset-production-zh.md#E13",
+    "docs/asset-assignments-65-zh.md#task-39-A077",
+    "assets/concept/11-interaction-states.png (bottom-left intact vs breached silhouette & palette reference only; not embedded)",
+    "assets/concept/05-six-location-studies.png (top-right purple-bell glowing crack wall reference only; not embedded)"
+  ],
+  "verificationStatus": "headless-chromium-webgl2-verified",
+  "triangles": 448,
+  "bones": 11,
+  "materials": 3,
+  "meshes": 1,
+  "runtimeBytes": 26712,
+  "gpuGeometryBytes": 80640,
+  "states": [
+    "intact",
+    "cracked-hint",
+    "breached"
+  ],
+  "clips": [
+    "intact-idle",
+    "cracked-hint-pulse",
+    "breach-transition"
+  ],
+  "sockets": [
+    "ground",
+    "crackCenterSocket",
+    "passageEntrySocket",
+    "passageCenterSocket",
+    "passageExitSocket",
+    "crestTopSocket"
+  ],
+  "boundaryNotes": {
+    "geometry": "Single THREE.SkinnedMesh with 11 articulated bones and 3 THREE.FrontSide materials (surfaceMaterial + #FAF6EE cutEdgeMaterial + amber emissiveMaterial); 0 degenerate triangles, 0 NaNs, outward CCW winding.",
+    "gameplaySeparation": "Pure visual rig + read-only getNavigationProxy() descriptor ({ state, passable, footColliders, walkableCorridor }); zero root world translation and zero embedded combat/damage logic."
+  }
+}

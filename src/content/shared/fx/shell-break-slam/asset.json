@@ -1,0 +1,85 @@
+{
+  "schema": "ripple.webgl-vfx-asset.v1",
+  "id": "shell-break-slam",
+  "code": "A102",
+  "fxSlot": "F08",
+  "displayName": "破壳重击",
+  "island": "shared",
+  "category": "vfx",
+  "targetPath": "src/content/shared/fx/shell-break-slam/",
+  "coordinateSystem": {
+    "up": "+Y",
+    "forward": "+Z",
+    "right": "+X",
+    "groundY": 0,
+    "unit": "meter"
+  },
+  "anchorsConsumed": [],
+  "eventsConsumed": [
+    "heavy-start",
+    "heavy-impact",
+    "break",
+    "interrupt"
+  ],
+  "stateSignalsRead": [
+    "hero.phase === 'attack'",
+    "floorProbe(x, z) -> number | null"
+  ],
+  "palette": {
+    "smokySlateDark": "#4A3F54",
+    "smokySlate": "#61556B",
+    "smokyViolet": "#7C688A",
+    "smokyMauve": "#9B84A8",
+    "lockBracketLilac": "#B3A5B8",
+    "paperWarmEdge": "#FAF6EE",
+    "crestCreamBorder": "#F2E6D0",
+    "crystalLavenderLight": "#E8DCF2",
+    "crystalLavenderMid": "#D2BFE2",
+    "crystalLavenderDeep": "#B29AC8",
+    "cleavageSeamPale": "#DCD0C8",
+    "rockChunkPlum": "#876E94",
+    "rockChunkAsh": "#ACA2AD"
+  },
+  "timing": {
+    "simulatorHz": 60,
+    "heavyStartTicks": 13,
+    "heavyImpactTicks": 16,
+    "wedgeCrestTicks": 13,
+    "breakCleavageTicks": 19,
+    "maxEventCatchupTicks": 27,
+    "chunkLifetimeSecImpact": [
+      0.34,
+      0.5
+    ],
+    "chunkLifetimeSecBreak": [
+      0.56,
+      0.82
+    ]
+  },
+  "budgets": {
+    "lockSegments": 8,
+    "ringSegmentsLow": 19,
+    "ringSegmentsHigh": 27,
+    "breakDepthBiasMeters": 0.2,
+    "groundHoverOffsetMeters": 0.042,
+    "groundRestY": 0.02,
+    "gravityMps2": 10.6,
+    "airDragCoeff": 0.4,
+    "lowMaxChunks": 24,
+    "highMaxChunks": 48,
+    "chunksPerImpactLow": 3,
+    "chunksPerImpactHigh": 6,
+    "chunksPerBreakLow": 10,
+    "chunksPerBreakHigh": 20,
+    "chunkTrianglesPerInstance": 6,
+    "inkMaxVerticesLow": 1350,
+    "inkMaxVerticesHigh": 2400,
+    "markRingCapacity": 24,
+    "materials": 2
+  },
+  "variants": {
+    "heavyStart": "8-segment smoky lilac target-lock brackets hugging FloorProbe terrain strictly from real event radius/distance (zero fallback radius); cancels immediately on interrupt.",
+    "heavyImpact": "Ground-hugging purple-slate faceted shockwave (#61556B + #F2E6D0/#FAF6EE warm crest border) clipping over void where FloorProbe returns null, without false armor-break cleavage.",
+    "break": "Camera-depth-biased (0.20m) crystal-lavender cleavage plates (#E8DCF2/#D2BFE2/#DCD0C8) plus heavy burst of watertight 6-facet polyhedral shell/rock chunks."
+  }
+}

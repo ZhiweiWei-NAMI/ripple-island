@@ -1,0 +1,46 @@
+{
+  "schema": "ripple.asset-manifest.v1",
+  "id": "A055",
+  "slug": "wind-lantern-sand",
+  "name": "风灯砂",
+  "displayName": "风灯砂",
+  "nameEn": "Wind Lantern Sand",
+  "category": "gathering",
+  "island": "wind-lantern",
+  "owner": "task-28",
+  "license": "Apache-2.0",
+  "sourceUrl": "https://github.com/ZhiweiWei-NAMI/ripple-island/tree/main/src/islands/wind-lantern/assets/items/wind-lantern-sand",
+  "iconPath": "./icon.svg",
+  "iconBytes": 7829,
+  "bundleMinifiedBytes": 16992,
+  "runtimeBytes": 24821,
+  "triangles": 332,
+  "trianglesByState": {
+    "intact": 332,
+    "depleted": 236
+  },
+  "bones": 4,
+  "boneNames": [
+    "root",
+    "pouch_body",
+    "sand_mound",
+    "sand_grains"
+  ],
+  "materials": 2,
+  "drawCalls": 4,
+  "clips": [
+    "idle",
+    "intact",
+    "depleted"
+  ],
+  "states": [
+    "intact",
+    "depleted"
+  ],
+  "sockets": [
+    "ground",
+    "grip",
+    "mouthOrigin",
+    "sandApex"
+  ]
+}

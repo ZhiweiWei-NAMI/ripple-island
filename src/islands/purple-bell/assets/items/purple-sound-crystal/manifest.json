@@ -1,0 +1,39 @@
+{
+  "schema": "ripple.asset-manifest.v1",
+  "id": "purple-sound-crystal",
+  "assetCode": "A053",
+  "displayName": "紫音晶",
+  "category": "harvest-node",
+  "owner": "gemini-task-27",
+  "license": "Apache-2.0 (100% original procedural TypeScript/Three.js geometry + clean 128x128 SVG vector icon; zero external assets)",
+  "sourceUrl": "https://github.com/ZhiweiWei-NAMI/ripple-island/tree/main/src/islands/purple-bell/assets/items/purple-sound-crystal",
+  "designReferences": [
+    "docs/asset-assignments-65-zh.md#task-27-A053",
+    "assets/concept/08b-hats-materials-seals-postcard.png",
+    "assets/concept/11-interaction-states.png"
+  ],
+  "verificationStatus": "local-webgl2-audited-awaiting-dario-game-html-integration",
+  "iconPath": "icon.svg",
+  "triangles": 306,
+  "bones": 5,
+  "materials": 1,
+  "meshes": 10,
+  "degenerateTriangles": 0,
+  "iconBytes": 3046,
+  "runtimeBytes": 25222,
+  "totalDirectoryBytes": 25662,
+  "sockets": [
+    "ground",
+    "crystalApex",
+    "noteAnchor",
+    "promptAnchor"
+  ],
+  "clips": [
+    "idle",
+    "resonate_pop"
+  ],
+  "states": [
+    "intact",
+    "depleted"
+  ]
+}

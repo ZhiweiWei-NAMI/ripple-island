@@ -430,14 +430,9 @@
   font-size: 10px;
   color: white;
 }
-.pf-touch .pf-stage kbd,
 .pf-touch .pf-face kbd,
 .pf-touch .pf-tools kbd {
   display: none;
-}
-.pf-touch .pf-note {
-  max-width: min(calc(100% - 340px), 460px);
-  bottom: var(--B);
 }
 .pf-veil {
   z-index: 3;
@@ -854,7 +849,6 @@
   .pf-fine .pf-face-name {
     font-size: 11px;
   }
-  .pf-touch .pf-note,
   .pf-fine .pf-note {
     bottom: calc(var(--B) + 113px);
     max-width: min(330px, 80%);
@@ -888,17 +882,9 @@
   .pf-place strong {
     font-size: 12px;
   }
-  .pf-stick {
-    width: 84px;
-    height: 84px;
-  }
   .pf-note {
     font-size: 11px;
     padding: 4px 7px;
-  }
-  .pf-touch .pf-note {
-    bottom: var(--B);
-    max-width: min(calc(100% - 308px), 410px);
   }
   .pf-mini {
     top: calc(var(--T) + 46px);
@@ -956,10 +942,6 @@
   }
   .pf-vitals {
     width: 139px;
-  }
-  .pf-stick {
-    width: 83px;
-    height: 83px;
   }
   .pf-guide {
     display: block;
@@ -1129,12 +1111,6 @@
 }
 .pf-course-caption b {
   font-size: 10px;
-}
-/* Silent action notes retain their text metrics; the thumb deck owns layout. */
-.pf-touch .pf-face small {
-  line-height: 1.15;
-  font-size: 9px;
-  justify-self: center;
 }
 @media (hover: none) {
   .pf-face:hover[data-enabled="1"]:not([data-pressed]):not([data-held]) {

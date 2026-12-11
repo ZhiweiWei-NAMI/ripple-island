@@ -1,0 +1,39 @@
+{
+  "schema": "ripple.asset-manifest.v1",
+  "id": "moss-dew",
+  "assetCode": "A051",
+  "displayName": "晨苔露珠",
+  "category": "harvest-node",
+  "owner": "gemini-task-26",
+  "license": "Apache-2.0 (100% original procedural TypeScript/Three.js geometry + clean 128x128 SVG vector icon; zero external assets)",
+  "sourceUrl": "https://github.com/ZhiweiWei-NAMI/ripple-island/tree/main/src/islands/morning-moss/assets/items/moss-dew",
+  "designReferences": [
+    "docs/asset-assignments-65-zh.md#task-26-A051",
+    "assets/concept/08b-hats-materials-seals-postcard.png",
+    "assets/concept/11-interaction-states.png"
+  ],
+  "verificationStatus": "local-webgl2-audited-awaiting-dario-game-html-integration",
+  "iconPath": "icon.svg",
+  "triangles": 300,
+  "bones": 5,
+  "materials": 2,
+  "meshes": 11,
+  "degenerateTriangles": 0,
+  "iconBytes": 2843,
+  "runtimeBytes": 25537,
+  "totalDirectoryBytes": 25977,
+  "sockets": [
+    "ground",
+    "dewCore",
+    "dripTip",
+    "promptAnchor"
+  ],
+  "clips": [
+    "idle",
+    "harvest_pop"
+  ],
+  "states": [
+    "intact",
+    "depleted"
+  ]
+}

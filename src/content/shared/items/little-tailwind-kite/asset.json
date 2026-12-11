@@ -1,0 +1,87 @@
+{
+  "schema": "ripple.webgl-item-asset.v1",
+  "id": "little-tailwind-kite",
+  "assetCode": "A040",
+  "displayName": "顺风小纸鸢",
+  "category": "trinket",
+  "slotIndex": 4,
+  "palette": {
+    "paperWhiteEdge": "#FAF6EE",
+    "kiteTealBright": "#3B878F",
+    "kiteTealDeep": "#2B6B73",
+    "kiteHoneyGold": "#E8B65F",
+    "kiteCreamSand": "#E8D3AD",
+    "sparBamboo": "#D8A64E",
+    "tailCream": "#F5EEE0",
+    "tailCoral": "#D5624B",
+    "telegraphRim": "#FF8826",
+    "hitFlashTint": "#FFFDF7"
+  },
+  "bones": [
+    {
+      "name": "root_ring",
+      "parent": null,
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "kite_frame",
+      "parent": "root_ring",
+      "position": [
+        0.0,
+        -0.015,
+        0.0
+      ]
+    },
+    {
+      "name": "tail_cream_l",
+      "parent": "kite_frame",
+      "position": [
+        -0.004,
+        -0.115,
+        0.0
+      ]
+    },
+    {
+      "name": "tail_coral_r",
+      "parent": "kite_frame",
+      "position": [
+        0.004,
+        -0.115,
+        0.0
+      ]
+    }
+  ],
+  "sockets": {
+    "charmMount": {
+      "bone": "root_ring",
+      "offset": [
+        0.0,
+        0.014,
+        0.0
+      ],
+      "purpose": "主角饰品挂环原点"
+    },
+    "kiteCenter": {
+      "bone": "kite_frame",
+      "offset": [
+        0.0,
+        -0.055,
+        0.008
+      ],
+      "purpose": "纸鸢十字竹骨中心"
+    },
+    "tailTip": {
+      "bone": "tail_coral_r",
+      "offset": [
+        -0.035,
+        -0.055,
+        0.0
+      ],
+      "purpose": "纸鸢飘带尾梢风动参考点"
+    }
+  }
+}

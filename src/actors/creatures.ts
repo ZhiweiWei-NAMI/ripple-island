@@ -1,3 +1,4 @@
+import {ECHO_DIVE,echoBatField} from '../game/echo-bat.ts';
 import {bellSkirtBodyReply} from '../game/bell-skirt.ts';
 /** Reusable actor-state driver for existing original, independently rigged Blender creatures.
  * Bind geometry is never taken from an image. Original native Action tracks are sampled by
@@ -71,18 +72,22 @@ function legs(r:PaperRig,look:string):Leg[]{const out:Leg[]=[];
  return out;
 }
 export class NativeCreature implements ActorAdapter{
- readonly rig:PaperRig;readonly world:T.Group;private source:Source;private rest:T.Vector3[];private out:Vecs;private impact:Vecs;private prev:Vecs;
+ readonly rig:PaperRig;readonly world:T.Group;private source:Source;private rest:T.Vector3[];private out:Vecs;private impact:Vecs;private prev:Vecs;private clipPose:Vecs;
+ private crabSupport:{mat:T.Matrix4[];rotation:T.Quaternion[];bodyY:number;rewind:boolean}|null=null;
  private cutTick=-10000;private forceX=0;private forceZ=0;
  private mossStomp:MossStomp|null=null;private moonClaws:MoonClawLoad|null=null;private liveBell:HangingBell|null=null;private lampLoad:LanternSlam|null=null;private feet:Leg[];private t=-1;private epoch=-1;private g=0;private p='';private clip='';private x=0;private z=0;private yaw=0;private mix=1;private event=-1;private hit=0;private brace=0;private thrust=1;
- constructor(readonly look:string,readonly id:string){this.source=unpack(look);this.rig=buildRig(look,id,this.source);this.world=this.rig.world;this.feet=legs(this.rig,look);if(look==='moss-king'&&id==='moss-king')this.mossStomp=new MossStomp(this.rig);if(look==='crab-king')this.moonClaws=new MoonClawLoad(this.rig,id);if(look==='sea-lantern')this.lampLoad=new LanternSlam();if(look==='great-bell')this.liveBell=new HangingBell(this.rig);this.rest=this.rig.nodes.map(b=>b.position.clone());
- this.out=identityFor(this.rest.length);this.prev=identityFor(this.rest.length);this.impact=identityFor(this.rest.length);this.world.userData.source=sources[look]+'.blend'}
+ constructor(readonly look:string,readonly id:string){this.source=unpack(look);this.rig=buildRig(look,id,this.source);this.world=this.rig.world;this.feet=legs(this.rig,look);if(look==='moss-king'&&id==='moss-king')this.mossStomp=new MossStomp(this.rig);if(look==='crab-king'){this.moonClaws=new MoonClawLoad(this.rig,id);this.crabSupport={mat:this.rig.nodes.map(()=>new T.Matrix4()),rotation:this.rig.nodes.map(()=>new T.Quaternion()),bodyY:0,rewind:false};}if(look==='sea-lantern')this.lampLoad=new LanternSlam();if(look==='great-bell')this.liveBell=new HangingBell(this.rig);this.rest=this.rig.nodes.map(b=>b.position.clone());
+ this.out=identityFor(this.rest.length);this.prev=identityFor(this.rest.length);this.clipPose=identityFor(this.rest.length);this.impact=identityFor(this.rest.length);this.world.userData.source=sources[look]+'.blend'}
  /** Bind-pose vertices, weights, original face indices. Read only; used by the fixed-step native practice surfaces. */
  fieldTopology(){return this.source;}
  setHitWhite(weight:number){this.rig.hitWhite.value=weight;}
  dispose(){this.liveBell?.dispose();this.rig.dispose()}
- update(s:GameState,a:Pawn){const r=this.rig,S=this.source;
-  const reset=this.epoch!==s.epoch||this.t<0;if(reset){this.epoch=s.epoch;this.t=-1;this.x=a.x;this.z=a.z;this.yaw=a.yaw;this.g=.01;this.mix=1;this.p='';this.event=-1;this.cutTick=-10000;this.hit=this.brace=0;for(const f of this.feet){f.plant=null;f.swing=true}}
-  if(s.tick===this.t)return;this.mossStomp?.rewind();this.moonClaws?.rewind();this.lampLoad?.rewind();this.liveBell?.rewind();const dt=this.t<0?1/60:clamp((s.tick-this.t)/60,0,.13);this.t=s.tick;this.world.visible=true;
+ update(s:GameState,a:Pawn){const r=this.rig,S=this.source,bell=this.look==='bell-shell';
+  const reset=this.epoch!==s.epoch||this.t<0;if(reset){this.epoch=s.epoch;this.t=-1;this.x=a.x;this.z=a.z;this.yaw=a.yaw;this.g=.01;this.mix=1;this.p='';this.event=-1;this.cutTick=-10000;this.hit=this.brace=0;for(let i=0;i<this.rest.length;i++){this.clipPose[i].pos.copy(this.rest[i]);this.clipPose[i].rot.identity();this.clipPose[i].sc.set(1,1,1)}for(const f of this.feet){f.plant=null;f.swing=true}}
+  if(s.tick===this.t)return;
+  const crab=this.crabSupport;
+  if(crab?.rewind){for(let i=0;i<r.nodes.length;i++)r.nodes[i].quaternion.copy(crab.rotation[i]);r.b.body.position.y=crab.bodyY;crab.rewind=false;}
+  this.mossStomp?.rewind();this.moonClaws?.rewind();this.lampLoad?.rewind();this.liveBell?.rewind();const rawDt=this.t<0?1/60:Math.max(0,(s.tick-this.t)/60),dt=clamp(rawDt,0,.13),stepDt=bell?rawDt:dt;this.t=s.tick;this.world.visible=true;
   const travel=Math.hypot(a.x-this.x,a.z-this.z);this.x=a.x;this.z=a.z;const fox=this.look.startsWith('maple-'),moss=this.look==='moss-king',sprout=this.look.startsWith('moss-'),sea=this.look==='sea-lantern',body=r.b.body?'body':'body.CENTER';
   this.g=(this.g+travel/(fox?.96:moss?1.05:1.14))%1;
   const fixed=a.phase==='active'||a.phase==='windup';const to=fixed?a.attackYaw:a.yaw,d=Math.atan2(Math.sin(to-this.yaw),Math.cos(to-this.yaw));this.yaw+=clamp(d,-dt*11,dt*11);
@@ -90,10 +95,15 @@ export class NativeCreature implements ActorAdapter{
   this.world.position.set(a.x,a.y,a.z);this.world.rotation.y=this.yaw;
   for(let j=s.events.length-1;j>=0;j--){const e=s.events[j];if(e.id<=this.event)break;
    const own=e.target==='boss'&&(e.targetId?e.targetId===this.id||e.targetId===a.look:a===s.boss);
-   if(!own)continue;if(e.kind==='hit'||e.kind==='interrupt'||e.kind==='wind-contact'||e.kind==='ember-contact'||e.kind==='reflect-contact'||e.kind==='heavy-impact'){
+   if(!own)continue;
+   const evAge=s.tick-e.tick;
+   if(bell&&(e.epoch!==s.epoch||evAge<0||evAge>=16))continue;
+   if(e.kind==='hit'||e.kind==='interrupt'||e.kind==='wind-contact'||e.kind==='ember-contact'||e.kind==='reflect-contact'||e.kind==='heavy-impact'){
     if(e.fieldCutDamage && e.fieldCutDamage>0 && e.epoch===s.epoch && s.tick-e.tick<17){this.cutTick=e.tick;this.forceX=-e.nx;this.forceZ=-e.nz;}
-    this.hit=1;this.thrust=e.nx*Math.cos(this.yaw)-e.nz*Math.sin(this.yaw);r.hitAt.value.set(e.x,e.y,e.z);break}
-   if(e.kind==='parry'||e.kind==='tide-parry'||e.kind==='break'){this.hit=0;this.brace=1;break}}
+    this.hit=bell?Math.exp(-Math.max(0,evAge-1)/60*13.5):1;this.thrust=e.nx*Math.cos(this.yaw)-e.nz*Math.sin(this.yaw);r.hitAt.value.set(e.x,e.y,e.z);break}
+   if(e.kind==='parry'||e.kind==='tide-parry'||e.kind==='break'){
+    const brokeWithHit=bell&&e.kind==='break'&&s.events.some(h=>h.epoch===s.epoch&&h.tick===e.tick&&h.target==='boss'&&h.targetId===this.id&&!!h.health&&h.health.after<h.health.before);
+    this.hit=brokeWithHit?Math.exp(-Math.max(0,evAge-1)/60*13.5):0;this.brace=bell?Math.exp(-Math.max(0,evAge-1)/60*5.8):1;break}}
   if(s.events.length)this.event=s.events[s.events.length-1].id;
   const ph=a.phase,u=clamp(a.progress||0),time=s.elapsed,phase=(f:string,x:string)=>S.c[f]?f:x;
   let c='',at=u;
@@ -105,15 +115,16 @@ export class NativeCreature implements ActorAdapter{
   else if(ph==='hurt'){c=phase('break',phase('weak','hit'));at=u}
   else if(ph==='dead'){c=phase('defeat',phase('break','hit'));at=S.c.defeat?u:Math.min(1,u/.55)}
   if(sprout&&['windup','recover'].includes(ph)){c='attack';at=ph==='windup'?(.00+.28*u):.64+.36*u}
-  if(this.p!==ph){for(let i=0;i<r.nodes.length;i++){this.prev[i].pos.copy(r.nodes[i].position);this.prev[i].rot.copy(r.nodes[i].quaternion);this.prev[i].sc.copy(r.nodes[i].scale)}
+  if(this.p!==ph){for(let i=0;i<r.nodes.length;i++){this.prev[i].pos.copy(bell?this.clipPose[i].pos:r.nodes[i].position);this.prev[i].rot.copy(bell?this.clipPose[i].rot:r.nodes[i].quaternion);this.prev[i].sc.copy(bell?this.clipPose[i].sc:r.nodes[i].scale)}
     this.p=ph;this.mix=reset?1:0}
-  this.mix=Math.min(1,this.mix+dt*(ph==='hurt'?29:ph==='active'?24:15));sample(S,this.rest,c,at,this.out);
+  this.mix=Math.min(1,this.mix+stepDt*(ph==='hurt'?29:ph==='active'?24:15));sample(S,this.rest,c,at,this.out);
   const hit=this.hit; if(hit>.04&&ph!=='dead'&&ph!=='hurt'&&S.c.hit){sample(S,this.rest,'hit',clamp(.16+(1-hit)*.69),this.impact);
    const wp=hit*.44,wr=hit*(fixed?.40:.72),ws=hit*.38;this.mossStomp?.captureHit(s.tick,this.out,this.impact,wp,wr,ws);
    for(let i=0;i<r.nodes.length;i++){const name=S.b[i][0];
     if(/sole|foot|paw|^root|^hind|^fore\..*upper|^leg\./.test(name))continue;
     this.out[i].pos.lerp(this.impact[i].pos,wp);this.out[i].rot.slerp(this.impact[i].rot,wr);this.out[i].sc.lerp(this.impact[i].sc,ws)}} 
   const mix=smooth(this.mix);for(let i=0;i<r.nodes.length;i++){const b=r.nodes[i],v=this.out[i];if(mix<1){b.position.lerpVectors(this.prev[i].pos,v.pos,mix);b.scale.lerpVectors(this.prev[i].sc,v.sc,mix);b.quaternion.slerpQuaternions(this.prev[i].rot,v.rot,mix)}else{b.position.copy(v.pos);b.scale.copy(v.sc);b.quaternion.copy(v.rot)}}
+  if(bell)for(let i=0;i<r.nodes.length;i++){const b=r.nodes[i];this.clipPose[i].pos.copy(b.position);this.clipPose[i].rot.copy(b.quaternion);this.clipPose[i].sc.copy(b.scale)}
   const turn=(name:string,x=0,y=0,z=0)=>{if(r.b[name])r.b[name].quaternion.multiply(Q.setFromEuler(new T.Euler(x,y,z,'YXZ')))};
   if(moss){
    // This stored file has attack/hit but no native walk/idle/defeat. Do not mislabel a
@@ -134,14 +145,22 @@ export class NativeCreature implements ActorAdapter{
    for(const [s,k] of [['L',1],['R',-1]] as const){turn('shoulder.'+s,-.47*prep+.25*guard,0,k*(.18*prep+.13*release));turn('leafCuff.'+s,0,0,k*.22*release)}}
   else if(this.look==='crab-king'||this.look==='scissor-crab'){turn('shell.hinge',-.24*prep+.24*guard+.60*fall);turn('body',-.1*prep+.18*release,0,.57*fall);
    for(const [s,k] of [['L',1],['R',-1]] as const){turn('arm.'+s,-.25*prep+.22*release,0,-k*(.22*prep+.18*release-.27*fall));turn('jaw.moving.'+s,0,k*(.21*prep+.31*release),0)}}
-  else if(this.look==='great-bell'||this.look==='bell-shell'){const march=ph==='walk'?Math.sin(cy):0;turn('body',-.16*prep+.24*release+.31*fall,.13*release*variant,.09*march+.24*guard+.34*fall);
-   turn('shell.hinge',-.52*prep+.49*release+.38*guard+.63*fall);turn('chime.bracket',.21*prep-.48*release-.42*guard,0,.11*march);
+  else if(this.look==='great-bell'||this.look==='bell-shell'){const march=ph==='walk'?Math.sin(cy):0,bellHurt=bell?-.32*guard:.38*guard;
+   turn('body',-.16*prep+.24*release+.31*fall-(bell?.12*guard:0),.13*release*variant,.09*march+.24*guard+.34*fall);
+   turn('shell.hinge',-.52*prep+.49*release+bellHurt+.63*fall);turn('chime.bracket',.21*prep-.48*release-.42*guard,0,.11*march);
     // When facing left/right the beam used to occlude the entire bell side-on. The frame now
     // leans back visibly on the live windup, then the bell swings forward *inside its own arch*.
-    if(this.look==='bell-shell'){
+    if(bell){
       const contact=bellSkirtBodyReply(s,a),recover=ph==='recover'?.14*Math.sin(Math.PI*u):0;
-      if(contact){const hinge=r.b['shell.hinge'];hinge.position.y+=.09*contact.push;hinge.position.z-=.075*contact.push;
-       turn('shell.hinge',-.42*contact.push-.07*contact.brace,0,.15*contact.side*contact.push);}
+      if(contact){
+       const hinge=r.b['shell.hinge'],core=r.b.body,{push,brace,shudder,side}=contact;
+       hinge.position.y+=.095*push-.032*brace+.009*shudder;
+       hinge.position.z-=.085*push-.052*brace-.016*shudder;
+       hinge.position.x+=.011*side*shudder;
+       core.position.z-=.042*push-.024*brace-.008*shudder;
+       turn('body',-.16*push+.085*brace+.035*shudder,0,.10*side*push-.03*side*shudder);
+       turn('shell.hinge',-.46*push+.26*brace+.065*shudder,0,.16*side*push-.045*side*brace+.032*side*shudder);
+      }
       turn('shell.hinge',recover);turn('chime.bracket',-.19*recover);
     }
     if(this.look==='great-bell'){const recoil=ph==='recover'?.24*Math.sin(3*Math.PI*u)*(1-u):0;
@@ -169,7 +188,13 @@ export class NativeCreature implements ActorAdapter{
   if(this.look==='bubble-shell'){turn('hinge.upper',.44*prep-.25*release+.30*guard);turn('hinge.lower',-.15*prep);turn('foot',-.11*release)}
   if(this.look==='echo-bat'||this.look==='paper-kite'){const flap=ph==='walk'||ph==='idle'?Math.sin(time*(this.look==='echo-bat'?11:4))*.12:0;
    for(const [s,k] of [['L',1],['R',-1]] as const){turn('wing.base.'+s,0,.18*prep,k*(.42*prep-.25*release+flap-.58*fall));turn('wing.mid.'+s,-.17*prep,0,k*.31*guard);turn('rim.'+s,0,.17*prep,k*(.36*prep-.24*release+flap));}
-   turn('nose',.24*prep-.30*release);turn('tail.mid',.39*prep-.3*release)}
+   turn('nose',.24*prep-.30*release);turn('tail.mid',.39*prep-.3*release);
+   if(echoBatField(s,a)){
+    const dive=ph==='active'&&a.phaseT>=ECHO_DIVE.first?smooth((a.phaseT-ECHO_DIVE.fire)/4)*(1-smooth((a.phaseT-14)/5)):0;
+    const dropped=ph==='hurt'&&s.events.some(e=>e.kind==='reflect-contact'&&e.targetId===a.id&&e.echoWaveId!==undefined&&s.tick-e.tick<14)?1-u:0;
+    r.b[body].position.y-=.19*dive+.12*dropped;turn(body,.42*dive+.38*dropped);
+    for(const [side,sgn] of [['L',1],['R',-1]] as const)turn('wing.base.'+side,-.23*dive,0,sgn*(.41*dive+.48*dropped));
+   }}
   if(this.look==='wind-guard'){turn('shield',-.35*prep+.42*guard,-.25*release);turn('shoulder.R',-.32*prep+.32*release);turn('tail.mid',.32*guard)}
   if(this.look==='lantern-sprite'){turn('handle',.40*prep-.27*release);turn('cap',-.23*prep+.24*guard);turn('pennant.mid',.26*prep-.27*release)}
   if(this.look==='leaf-tanuki'){turn('tail.base',-.41*prep+.28*release);turn('ear.L',.32*guard);turn('ear.R',.32*guard);turn('head',-.15*prep+.2*guard)}
@@ -189,6 +214,30 @@ export class NativeCreature implements ActorAdapter{
    turn(name,.15*a*sz,0,-.15*a*sx);
   }
   this.mossStomp?.apply(s,a,hit,this.thrust);this.moonClaws?.apply(s,a);this.lampLoad?.apply(r,s,a);this.liveBell?.apply(s,a);
+  const until=s.moonCrackedUntil,remaining=(until??0)-s.tick;
+  if(crab&&until!==undefined&&this.id==='crab-king'&&a===s.boss&&s.moonRematch&&
+     a.foeArmor?.layers===0&&(remaining>0?ph==='hurt':remaining>-14&&(ph==='idle'||ph==='walk'||ph==='hurt'))){
+   // Preserve standing source locals before adding this procedural layer. The
+   // shared clip blender must not blend an already rolled pose and roll it twice.
+   const body=r.b.body;crab.rewind=true;crab.bodyY=body.position.y;
+   for(let i=0;i<r.nodes.length;i++)crab.rotation[i].copy(r.nodes[i].quaternion);
+   // The live actor stays on his shell for the actual recovery; righting at
+   // expiry is visual only and neither delays nor restarts any attack state.
+   const fall=smooth((151-remaining)/16)*smooth((14+remaining)/14);
+   turn('body',.10*fall,0,2.39*fall);
+   for(const [side,sign] of [['L',1],['R',-1]] as const){
+    for(let i=0;i<3;i++){turn('leg.'+side+'.'+i,.16*fall,0,-sign*.67*fall);turn('foot.'+side+'.'+i,.25*fall,0,-sign*.35*fall);}
+    turn('arm.'+side,.44*fall,0,-sign*.31*fall);
+   }
+   this.world.updateMatrixWorld(true);
+   // This stock skin is rigid-weighted, one known bone per unique bound vertex.
+   // Find its actual support in world Y, not an assumed radius or a second mesh.
+   for(let i=0;i<crab.mat.length;i++)crab.mat[i].multiplyMatrices(r.nodes[i].matrixWorld,r.skin.skeleton.boneInverses[i]);
+   let bottom=Infinity;
+   for(const v of S.v){const m=crab.mat[v[3]].elements;bottom=Math.min(bottom,(m[1]*v[0]+m[5]*v[1]+m[9]*v[2])*.001+m[13]);}
+   const floor=a.y+.006-bottom;
+   body.position.y+=remaining>0?floor:floor<0?floor*fall:floor;
+  }
   // Keep visible weight on each original articulated leg, not on a scrolling foot texture.
   // A stance ends early when a tight turn exceeds its two-link reach; no stretched locked paw.
   this.world.updateMatrixWorld(true);let groundedFeet=0,slip=0;
@@ -207,7 +256,7 @@ export class NativeCreature implements ActorAdapter{
   }
   r.hit.value=hit;r.brk.value=this.brace;this.world.updateMatrixWorld(true);
   if(this.brace>.005)r.named['moss.foe.'+this.id+'.weak'].getWorldPosition(r.braceAt.value);
-  this.hit*=Math.exp(-dt*13.5);this.brace*=Math.exp(-dt*5.8);
+  this.hit*=Math.exp(-stepDt*13.5);this.brace*=Math.exp(-stepDt*5.8);
   this.world.userData.motion={look:this.look,id:this.id,phase:ph,sourceClip:S.c[c]?c:'runtime-joints',gait:this.g,progress:at,heading:this.yaw,sourceBlend:mix,impact:hit,brace:r.brk.value,supports:groundedFeet,supportDrift:slip};
  }
 }

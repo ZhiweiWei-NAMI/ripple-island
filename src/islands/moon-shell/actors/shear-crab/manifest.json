@@ -1,0 +1,59 @@
+{
+  "schema": "ripple.asset-manifest.v1",
+  "id": "shear-crab",
+  "look": "scissor-crab",
+  "actorSchema": "ripple.actor/v1",
+  "displayName": "横行剪蟹",
+  "island": "moon-shell",
+  "category": "mob",
+  "owner": "gemini-collaborator",
+  "license": "Apache-2.0 (100% original procedural TypeScript/Three.js geometry; zero external textures, meshes, or reference pixels embedded)",
+  "sourceUrl": "src/islands/moon-shell/actors/shear-crab",
+  "designReferences": [
+    "docs/asset-assignments-65-zh.md#task-03-A005",
+    "docs/monster-roster.json#shell-shear-crab",
+    "docs/visual-production-spec-v2.1-zh.md",
+    "docs/webgl-asset-production-zh.md"
+  ],
+  "verificationStatus": "webgl2-re-audited-skinned-ripple-actor-v1-verified",
+  "triangles": 986,
+  "bones": 15,
+  "materials": 2,
+  "skinnedMeshes": 1,
+  "drawCallsPerInstance": 2,
+  "runtimeBytes": 42698,
+  "runtimeGeometryBytes": 106488,
+  "clips": [
+    "idle",
+    "move",
+    "turn",
+    "charge",
+    "attack",
+    "hit",
+    "recover",
+    "defeat"
+  ],
+  "sockets": [
+    "ground",
+    "soleFL",
+    "soleBL",
+    "soleFR",
+    "soleBR",
+    "clawTipR",
+    "clawTipL",
+    "chestHit",
+    "centerMass",
+    "weakPoint",
+    "coralTop"
+  ],
+  "foeAnchors": [
+    "moss.foe.<entityId>.strike",
+    "moss.foe.<entityId>.weak",
+    "moss.foe.<entityId>.head",
+    "moss.foe.<entityId>.ground"
+  ],
+  "boundaryNotes": {
+    "motion": "Single merged 2-group THREE.SkinnedMesh bound to a 15-bone papercraft skeleton (2 draw calls/instance): wide faceted coral-red carapace with overhanging M-brow visor, recessed planar #3A2B2F V-mask cavity with coplanar +1.5mm slanted cream almond cutout eyes (0% claw/brow occlusion at 33° S/SE/SW), two chunky 6-prism 3D backward-swept coral branch horns with clean flat coral-red polygon caps, asymmetric twin shear claws (1.12x primary right giant V-scissor claw + 0.72x secondary left cutter claw with true hinged upper/lower ivory shear blades), watertight 2-tier origami rear skirt, and 4 wide chiseled walking legs with exact y=0.000m ground contact.",
+    "combatSeparation": "Exports both standalone createShearCrabRig and main-branch ripple.actor/v1 AuthoredActor (shearCrabActor / createShearCrabAdapter). ShearCrabRig.sampleClip/update never mutates root.position; world pawn x/y/z/yaw and phase/progress/hitFlash mapping live strictly inside the ActorAdapter wrapper."
+  }
+}

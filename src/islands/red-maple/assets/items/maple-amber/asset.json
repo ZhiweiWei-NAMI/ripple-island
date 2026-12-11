@@ -1,0 +1,105 @@
+{
+  "schema": "ripple.webgl-item-asset.v1",
+  "id": "maple-amber",
+  "assetCode": "A054",
+  "displayName": "赤枫琥珀",
+  "category": "harvest-node",
+  "island": "red-maple",
+  "states": [
+    "intact",
+    "depleted"
+  ],
+  "palette": {
+    "paperWhiteEdge": "#FAF6EE",
+    "barkBaseDark": "#52331C",
+    "barkBaseWarm": "#6A4428",
+    "amberDeepBase": "#B84E10",
+    "amberHoneyMid": "#E88D1A",
+    "amberCrownGold": "#F9C449",
+    "amberCrownGlow": "#FFE58F",
+    "mapleLeafCrimson": "#CC4125",
+    "mapleLeafDeep": "#AD2E1A",
+    "telegraphRim": "#FF8826",
+    "hitFlashTint": "#FFFDF7"
+  },
+  "bones": [
+    {
+      "name": "root_ground",
+      "parent": null,
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "bark_base",
+      "parent": "root_ground",
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "amber_body",
+      "parent": "bark_base",
+      "position": [
+        0.0,
+        0.046,
+        0.0
+      ]
+    },
+    {
+      "name": "maple_inclusion",
+      "parent": "amber_body",
+      "position": [
+        0.0,
+        0.165,
+        0.0
+      ]
+    }
+  ],
+  "sockets": {
+    "ground": {
+      "bone": "root_ground",
+      "offset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "purpose": "赤枫地面贴合基准点 (y=0)"
+    },
+    "amberCore": {
+      "bone": "maple_inclusion",
+      "offset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "purpose": "琥珀中心赤枫叶芯挂点"
+    },
+    "amberApex": {
+      "bone": "amber_body",
+      "offset": [
+        0.0,
+        0.348,
+        0.0
+      ],
+      "purpose": "蜜金琥珀原石冠顶挂点"
+    },
+    "promptAnchor": {
+      "bone": "root_ground",
+      "offset": [
+        0.0,
+        0.44,
+        0.0
+      ],
+      "purpose": "采集互动提示锚点"
+    }
+  },
+  "clips": [
+    "idle",
+    "harvest_pop"
+  ]
+}

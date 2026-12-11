@@ -1,0 +1,30 @@
+{
+  "schema": "ripple.asset-manifest.v1",
+  "id": "maple-lacquer-armor",
+  "assetCode": "A034",
+  "displayName": "枫漆轻甲",
+  "category": "armor",
+  "owner": "gemini-collaborator",
+  "license": "Apache-2.0 (100% original procedural TypeScript/Three.js geometry + clean SVG vector icon + shared hero cloak override params; zero external assets)",
+  "sourceUrl": "https://github.com/ZhiweiWei-NAMI/ripple-island/tree/main/src/content/shared/items/maple-lacquer-armor",
+  "designReferences": [
+    "assets/concept/08c-weapons-and-armor.png (visual silhouette & palette study only; not embedded)",
+    "docs/webgl-asset-production-zh.md"
+  ],
+  "verificationStatus": "local-webgl2-audited",
+  "iconPath": "icon.svg",
+  "triangles": 264,
+  "bones": 3,
+  "materials": 2,
+  "runtimeBytes": 8039,
+  "sockets": [
+    "neckAnchor",
+    "shoulderL",
+    "shoulderR",
+    "chestCenter",
+    "backHem"
+  ],
+  "boundaryNotes": {
+    "attachmentOnly": "Attachable 3D armor/cloak visual + 128x128 SVG icon + shared hero cloak recolor/trim parameters; zero defense stats, damage, or world-space translation logic inside asset."
+  }
+}
