@@ -1,0 +1,38 @@
+{
+  "id": "A085",
+  "code": "E21",
+  "title": "锻钟装置 (Bell Forge)",
+  "owner": "task-43",
+  "island": "purple-bell",
+  "path": "src/islands/purple-bell/assets/environment/bell-forge",
+  "license": "MIT",
+  "sourceUrl": "procedural-ts:ripple-island/A085-bell-forge",
+  "states": [
+    "dormant",
+    "resonating"
+  ],
+  "triangles": 926,
+  "bones": 0,
+  "materials": 4,
+  "drawCalls": 7,
+  "runtimeBytes": 35926,
+  "boundsMetres": {
+    "widthX": 2.81,
+    "heightY": 2.46,
+    "depthZ": 2.98,
+    "minY": 0,
+    "maxY": 2.46
+  },
+  "clips": [
+    "dormant-idle",
+    "resonating-harmonic-chimes"
+  ],
+  "sockets": [
+    "tuning-handwheel",
+    "mallet-rack",
+    "crystal-cluster",
+    "three-bells-focus",
+    "shortcut-top",
+    "shortcut-bottom"
+  ]
+}
