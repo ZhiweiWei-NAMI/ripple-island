@@ -1,7 +1,7 @@
 import type {InkPoints} from './frame-ink';
 import * as T from 'three';
-import {enemyChargePaper} from './charge-paper.ts';
-import {FIELD,type Feedback,type RollLane} from '../game/contract.ts';
+import {enemyChargePaper} from './charge-paper';
+import {FIELD,type Feedback,type RollLane} from '../game/contract';
 import type {SkillInk} from './skill-ink';
 
 /* The little moss roller has a moving body, not a cone. Neither geometry nor audio

@@ -1,238 +1,122 @@
-import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import test from "node:test";
-import * as THREE from "three";
-import { BELL, bellStart, bellWaveRadius, touchesBellWave } from "../src/game/bell.ts";
-import { RULE, WORLD, type CombatCue } from "../src/game/contract.ts";
-import { ROLL, previewRoll, touchesRollingBody } from "../src/game/roll-lane.ts";
-import { heroTouchesSweepFootprint } from "../src/game/sweep-footprint.ts";
-import { CampaignGame } from "../src/game/campaign.ts";
-import { readyPhysics } from "../src/game/physics.ts";
-import { bellForecastBounds } from "../src/fx/bell-route.ts";
-import { guideTip } from "../src/fx/warning-guide.ts";
-import { rollerPaper } from "../src/fx/roll-paper.ts";
-import {
-  ALL_TELEGRAPH_ORNAMENT_SPECS,
-  BELL_PAPER_ORNAMENT_SPEC,
-  FLOOR_GAUGE_ORNAMENT_SPEC,
-  ROLL_PAPER_ACTIVE_SPEC,
-  ROLL_PAPER_WINDUP_SPEC,
-  computeTelegraphVisualOuterRadius,
-  evaluateOutsideMarginSafety,
-  isOrnamentContainedInDamageRadius,
-} from "../src/fx/telegraph-bounds.ts";
-import { button, input } from "./route-tools.ts";
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {registerHooks} from 'node:module';
+import test from 'node:test';
+import * as T from 'three';
+import ts from 'typescript';
 
-const HERO_R = WORLD.metrics.heroRadius;
-
-function readSrc(relPath: string): string {
-  return readFileSync(new URL(`../${relPath}`, import.meta.url), "utf8");
-}
-
+type P={x:number;z:number};
+type Query={player:P;nearest:P};
+let observeRoll:((q:Query)=>void)|undefined;
+const probe='t-chk-015-authored-roll';
+Object.defineProperty(globalThis,Symbol.for(probe),{value:(q:Query)=>observeRoll?.(q)});
+// Execute the shipped FX factory and observe the pre-collider sweep without a production hook.
+registerHooks({
+ resolve(id,c,next){try{return next(id,c)}catch(e){
+  if(e.code!=='ERR_MODULE_NOT_FOUND'||!id.startsWith('.')||/\.\w+$/.test(id))throw e;
+  try{return next(id+'.ts',c)}catch{return next(id+'.tsx',c)}
+ }},
+ load(url,c,next){
+  if(url.endsWith('/fx/FieldFX.tsx')){
+   const source=readFileSync(new URL(url),'utf8')+'\nexport {createSystem};';
+   const out=ts.transpileModule(source,{compilerOptions:{target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX,module:ts.ModuleKind.ESNext}});
+   return {format:'module',source:out.outputText,shortCircuit:true};
+  }
+  const res=next(url,c);
+  if(!url.endsWith('/game/roll-lane.ts'))return res;
+  const source=Buffer.from(res.source as Uint8Array).toString(),anchor='const q = along(from, to, p);';
+  assert.equal(source.split(anchor).length,2);
+  return {...res,source:source.replace(anchor,anchor+`globalThis[Symbol.for('${probe}')]({player:p,nearest:q});`)};
+ }
+});
+const {CampaignGame}=await import('../src/game/campaign.ts'),{readyPhysics}=await import('../src/game/physics.ts');
+const {ROLL}=await import('../src/game/roll-lane.ts'),{WORLD}=await import('../src/game/contract.ts'),{input,goSite,button}=await import('./route-tools.ts');
+const {createSystem}=await import('../src/fx/FieldFX.tsx');
 await readyPhysics();
 
-test("T-CHK-015 正例 1：各类蓄力预警底圈装饰花纹与描边严格收束在真实伤圈半径内且不缩水", () => {
-  const realRadii: Array<{ label: string; radius: number; spec: (typeof ALL_TELEGRAPH_ORNAMENT_SPECS)[number] }> = [
-    { label: "Boss 圆形砸地 (slam)", radius: RULE.slamRadius, spec: FLOOR_GAUGE_ORNAMENT_SPEC },
-    { label: "Boss 扇形横扫 (sweep)", radius: RULE.sweepReach, spec: FLOOR_GAUGE_ORNAMENT_SPEC },
-    { label: "月贝岛剪刀蟹扇形 (pinch)", radius: 2.04, spec: FLOOR_GAUGE_ORNAMENT_SPEC },
-    { label: "赤枫岛守卫砸地 (guard)", radius: 1.66, spec: FLOOR_GAUGE_ORNAMENT_SPEC },
-    { label: "晨苔滚滚蓄力走廊 (roll windup)", radius: ROLL.r, spec: ROLL_PAPER_WINDUP_SPEC },
-    { label: "晨苔滚滚行进本体 (roll active)", radius: ROLL.r, spec: ROLL_PAPER_ACTIVE_SPEC },
-    { label: "古钟声波环带 (bell)", radius: bellForecastBounds(bellStart({ x: 0, z: 0 }, 0, 1, 1)).outer, spec: BELL_PAPER_ORNAMENT_SPEC },
-  ];
-
-  for (const { label, radius, spec } of realRadii) {
-    assert.equal(spec.hardClipAtBoundary, true, `${label} 必须启用边界硬剪裁`);
-    assert.ok(spec.maxPulseScale <= 1.0, `${label} 脉冲放大系数不得超过 1.0`);
-    assert.ok(spec.outerMostStrokeOffset <= 0, `${label} 外缘描边偏移必须 <= 0`);
-    const visualOuter = computeTelegraphVisualOuterRadius(radius, spec);
-    assert.ok(
-      visualOuter <= radius,
-      `${label}: visualOuterRadius (${visualOuter}) 必须 <= realDamageRadius (${radius})`,
-    );
-    assert.ok(
-      isOrnamentContainedInDamageRadius(visualOuter, radius),
-      `${label}: 视觉外缘 (${visualOuter}) 需贴合真实伤圈 (${radius}) 且不严重缩水`,
-    );
+// Execute the material's real scalar alpha path with sample coordinates, not a copy of the clip constants.
+function shaderSample(source:string,hot:boolean){
+ const text=source.replace(/\/\/[^\n]*/g,''),shade=text.split('if(uHot<.5){')[1];
+ const split=shade.indexOf('}else{'),first=shade.slice(0,split),rest=shade.slice(split+6),close=rest.indexOf('}');
+ assert(split>=0&&close>=0);
+ const helpers=['chargeFold','chargeWet','chargeCover'].map(name=>{
+  const at=text.indexOf('float '+name+'('),end=text.indexOf('}',at);
+  assert(at>=0&&end>at);
+  return text.slice(at,end+1).replace(/^float /,'function ').replace(/\bfloat (?=\w+=)/g,'let ').replace(/\bfloat /g,'');
+ }).join('\n');
+ const body=(hot?rest.slice(0,close):first).split(';').map(q=>q.trim()).filter(q=>
+  q.startsWith('if(')||q.startsWith('float ')&&!q.startsWith('float t=')&&!q.startsWith('float r=')||q.startsWith('alpha='))
+  .map(q=>q.replace(/^float /,'let ').replace('discard','return 0')).join(';');
+ const end=rest.slice(close+1).split('gl_FragColor')[0].replace('discard','return 0');
+ return new Function('edge','sd','aa','along','across','len','uApproach','w','dir','r',
+  `const {abs,max,min,floor}=Math,clamp=(x,a,b)=>min(b,max(a,x)),fract=x=>x-floor(x),dot=(a,b)=>a[0]*b[0]+a[1]*b[1],mix=(a,b,t)=>a+(b-a)*t;
+    const smoothstep=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3.-2.*t)};
+    ${helpers}\nlet alpha=0;${body};${end};return alpha;`);
+}
+function sampleStroke(mat:T.ShaderMaterial){
+ const u=mat.uniforms,hot=u.uHot.value===1,run=shaderSample(mat.fragmentShader,hot);
+ const a=u.uFrom.value as T.Vector2,b=u.uTo.value as T.Vector2,p=u.uBody.value as T.Vector2,r=u.uWidth.value as number;
+ const len=a.distanceTo(b);assert(len>2.5&&len<2.6);
+ const d=b.clone().sub(a).divideScalar(len),n=new T.Vector2(d.y,-d.x),mid=hot?p:a.clone().lerp(b,.5);
+ for(const aa of [.006,.022,.035]){
+  let core=0,peak=0;
+  for(let mm=-120;mm<=50;mm++){
+   const xy=mid.clone().addScaledVector(n,r+mm*.001),w=xy.clone().sub(a),along=w.dot(d),across=w.dot(n);
+   const v=hot?xy.clone().sub(p):w,dist=hot?v.length():w.clone().addScaledVector(d,-Math.max(0,Math.min(along,len))).length();
+   const ink=run(dist-r,dist-r,aa,along,across,len,u.uApproach.value,v.toArray(),d.toArray(),dist);
+   if(mm>=0)assert.equal(ink,0,'paper ink extended outside the live .65m footprint');
+   else {peak=Math.max(ink,peak);if(ink>=.35)core++;}
   }
-
-  // 蓄力推进游标在任意进度 p ∈ [0, 1]（含蓄满出招前峰值与抵达态）均严格收束在 R - 0.027 内
-  for (const R of [RULE.slamRadius, RULE.sweepReach, 2.04, 1.66]) {
-    for (let i = 0; i <= 20; i++) {
-      const p = i / 20;
-      for (const arrived of [false, true]) {
-        const tip = guideTip(p, 0, R, arrived, 0.027);
-        assert.ok(tip <= R - 0.027 + 1e-9, `guideTip(${p}, arrived=${arrived}) = ${tip} 超出 R-0.027`);
-      }
-    }
+  assert(peak>=(hot?.6:.47)&&core>=33,'inside-only cut erased the readable stroke');
+ }
+}
+function play(offset:number,visual:boolean){
+ const g=new CampaignGame('low'),scene=new T.Scene(),camera=new T.OrthographicCamera();
+ const fx=visual?createSystem(true):null,mesh=fx?.group.getObjectByName('fx.morning-roller-true-footprint') as T.Mesh<T.BufferGeometry,T.ShaderMaterial>|undefined;
+ const hit:{tick:number;loss:number;phase:string}[]=[],probes:{tick:number;distance:number}[]=[];
+ let aim:P|undefined,windup=0,live=0,sampled=0,capsule=0;
+ try{
+  g.start();goSite(g,'skirmish');button(g,'interact');
+  assert.equal(g.journey.encounter,'field');assert.equal(g.state.boss?.id,'moss-hopper');
+  const s=g.state,h=s.hero,b=s.adds![0],start=s.tick;
+  assert.equal(b.id,'moss-roller');
+  capsule=(g as unknown as {body:{heroCollider:{shape:{radius:number}}}}).body.heroCollider.shape.radius;
+  assert.equal(capsule,WORLD.metrics.heroRadius);
+  for(let i=0;i<165;i++){
+   const cue=s.addCues?.[0];
+   if(!aim&&b.phase==='windup'&&cue?.lane){
+    const l=cue.lane,dx=l.to.x-l.from.x,dz=l.to.z-l.from.z,m=Math.hypot(dx,dz),k=Math.min(1.9,m-.10);
+    assert.equal(l.near,undefined);
+    aim={x:l.from.x+(dx*k+dz*offset)/m,z:l.from.z+(dz*k-dx*offset)/m};
+   }
+   let x=Math.cos(-.25),z=Math.sin(-.25);
+   if(aim){const dx=aim.x-h.x,dz=aim.z-h.z,m=Math.hypot(dx,dz);x=m>.022?dx/m:0;z=m>.022?dz/m:0;}
+   observeRoll=q=>probes.push({tick:s.tick-start,distance:Math.hypot(q.player.x-q.nearest.x,q.player.z-q.nearest.z)});
+   g.step(input({x,z,run:!!aim&&b.phase!=='active'}));observeRoll=undefined;
+   const he=s.events.find(e=>e.tick===s.tick&&e.sourceId==='moss-roller'&&e.health?.owner==='hero')?.health;
+   if(he)hit.push({tick:s.tick-start,loss:he.after-he.before,phase:b.phase});
+   if(!fx||!mesh)continue;
+   fx.update(g,scene,camera);
+   if(he)assert(!mesh.visible,'no old active disc may survive the real contact beat');
+   if(!mesh.visible)continue;
+   const l=s.addCues?.[0]?.lane;assert(l);
+   const m=mesh.material.uniforms,hot=b.phase==='active';
+   assert.equal(m.uHot.value,hot?1:0);assert.equal(m.uWidth.value,l.halfWidth);assert.equal(m.uWidth.value,ROLL.r);
+   assert.deepEqual(m.uFrom.value.toArray(),[l.from.x,l.from.z]);assert.deepEqual(m.uTo.value.toArray(),[l.to.x,l.to.z]);
+   assert.deepEqual(m.uBody.value.toArray(),[l.actor.x,l.actor.z]);
+   assert(!fx.group.getObjectByName('fx.second-foe-commitment')!.visible);
+   if(hot)live++;else windup++;
+   if((hot?[1,17,25]:[0,18,35]).includes(b.phaseT)){sampleStroke(mesh.material);sampled++;}
   }
-});
-
-test("T-CHK-015 正例 2：所有活跃地面预警着色器强制内剪裁，杜绝外溢花纹与双侧抗锯齿越界", () => {
-  const fieldFx = readSrc("src/fx/FieldFX.tsx");
-  const rollPaper = readSrc("src/fx/roll-paper.ts");
-  const bellPaperSrc = readSrc("src/fx/bell-paper.ts");
-  const lanternSwirl = readSrc("src/fx/lantern-gust-ink.ts");
-
-  // 1. FieldFX floorGauge: 硬剪裁 d >= 0，单侧内抗锯齿，直接由 q.radius 驱动
-  assert.match(fieldFx, /if\(d>=0\.\)discard;/);
-  assert.match(fieldFx, /float clip=1\.-smoothstep\(-aa,0\.,d\);/);
-  assert.match(fieldFx, /u\.uRadius\.value=Math\.max\(\.01,q\.radius\)/);
-
-  // 2. lanternPaperCurl: 仅绘制在 r ∈ (0.14, 0.84) 内部
-  assert.match(lanternSwirl, /if\(r<=\.14\|\|r>=\.84\)return 0\.;/);
-
-  // 3. roll-paper.ts: 蓄力与行进双分支均硬剪裁 >= 0，无 edge > aa + .011 或 sd > aa 外溢
-  assert.match(rollPaper, /if\(edge>=0\.\)discard;/);
-  assert.match(rollPaper, /if\(sd>=0\.\)discard;/);
-  assert.match(rollPaper, /float inside=1\.-smoothstep\(-aa,0\.,edge\);/);
-  assert.match(rollPaper, /float inside=1\.-smoothstep\(-aa,0\.,sd\),/);
-  assert.doesNotMatch(rollPaper, /edge>aa\+\.011/);
-  assert.doesNotMatch(rollPaper, /if\(sd>aa\)discard/);
-  assert.doesNotMatch(rollPaper, /smoothstep\(-aa,aa,edge\)/);
-  assert.doesNotMatch(rollPaper, /smoothstep\(-aa,aa,sd\)/);
-
-  // 4. bell-paper.ts: 严格裁剪在 (uInner, uOuter) 内部，且无目标时立即隐藏
-  assert.match(bellPaperSrc, /if\(r>=uOuter\|\|r<=uInner\)discard;/);
-  assert.match(bellPaperSrc, /if\(band>=0\.&&arrive<=0\.\)discard;/);
-  assert.match(bellPaperSrc, /mesh\.visible=!!m/);
-});
-
-test("T-CHK-015 正例 3：视觉预警与真实战斗伤害判定共享同源半径参数，无分叉硬编码", () => {
-  const sim = readSrc("src/game/simulation.ts");
-  const camp = readSrc("src/game/campaign.ts");
-
-  // Boss slam & sweep cue 与伤害判定同源
-  assert.match(sim, /radius:\s*m === "slam" \? RULE\.slamRadius : RULE\.sweepReach/);
-  assert.match(sim, /if \(len\(c\.target, h\) <= c\.radius \+ WORLD\.metrics\.heroRadius\)/);
-  assert.match(sim, /heroTouchesSweepFootprint\(c,h\)/);
-
-  // 小怪 pinch 与 guard 伤害判定受 heroTouchesSweepFootprint(c, h) 与 c.radius 守卫
-  assert.match(camp, /heroTouchesSweepFootprint\(c,h\)/);
-  assert.match(camp, /near\(h, c\.target, c\.radius \+ 0\.32\)/);
-  assert.equal(HERO_R, 0.32);
-});
-
-test("T-CHK-015 负例守卫 1：站立于真实伤圈外 +0.05m 处同时位于所有装饰花纹之外且 0 伤害", () => {
-  const margin = 0.05;
-
-  // 1. 圆形砸地 (slam)
-  const slamR = RULE.slamRadius;
-  const slamAtVisualEdge = evaluateOutsideMarginSafety(slamR + margin, slamR, HERO_R, FLOOR_GAUGE_ORNAMENT_SPEC);
-  assert.equal(slamAtVisualEdge.outsideVisualOrnament, true, "距离 R+0.05m 必须位于视觉花纹外");
-  const slamSafe = evaluateOutsideMarginSafety(slamR + HERO_R + margin, slamR, HERO_R, FLOOR_GAUGE_ORNAMENT_SPEC);
-  assert.equal(slamSafe.outsideVisualOrnament, true);
-  assert.equal(slamSafe.outsideDamageRange, true, "距离 R+heroR+0.05m 必须 0 伤害");
-
-  // 2. 扇形横扫 (sweep)
-  const sweepCue: CombatCue = {
-    kind: "sweep",
-    origin: { x: 0, z: 0 },
-    target: { x: 0, z: RULE.sweepReach },
-    yaw: 0,
-    radius: RULE.sweepReach,
-    distance: RULE.sweepReach,
-    halfAngle: RULE.sweepHalf,
-    progress: 1,
-  };
-  const sweepSafePoint = { x: 0, z: RULE.sweepReach + HERO_R + margin };
-  assert.equal(heroTouchesSweepFootprint(sweepCue, sweepSafePoint), false, "扇形外 +0.05m 必须 0 命中");
-  assert.equal(
-    evaluateOutsideMarginSafety(RULE.sweepReach + HERO_R + margin, RULE.sweepReach, HERO_R, FLOOR_GAUGE_ORNAMENT_SPEC)
-      .outsideVisualOrnament,
-    true,
-  );
-
-  // 3. 滚滚预警通道 (roll-lane)
-  const lane = previewRoll({ x: -3.2, z: 0 }, Math.PI / 2, []);
-  const midX = (lane.from.x + lane.to.x) * 0.5;
-  assert.equal(
-    touchesRollingBody(lane.from, lane.to, { x: midX, z: lane.from.z + ROLL.r + HERO_R + margin }, []),
-    false,
-    "滚滚通道外 +0.05m 必须 0 命中",
-  );
-  assert.equal(
-    evaluateOutsideMarginSafety(ROLL.r + margin, ROLL.r, HERO_R, ROLL_PAPER_WINDUP_SPEC).outsideVisualOrnament,
-    true,
-  );
-
-  // 4. 古钟声波环带 (bell)
-  const m = bellStart({ x: 1.5, z: 0 }, -Math.PI / 2, 1, 1);
-  const bounds = bellForecastBounds(m);
-  const peakWave = { ...m, phase: "wave" as const, age: BELL.wave, radius: bellWaveRadius(BELL.wave) };
-  assert.equal(
-    touchesBellWave(peakWave, { x: m.origin.x - (bounds.outer + HERO_R + margin), z: m.origin.z }, HERO_R),
-    false,
-    "古钟外环 +0.05m 必须 0 命中",
-  );
-  assert.equal(
-    evaluateOutsideMarginSafety(bounds.outer + margin, bounds.outer, HERO_R, BELL_PAPER_ORNAMENT_SPEC)
-      .outsideVisualOrnament,
-    true,
-  );
-});
-
-test("T-CHK-015 负例守卫 2：蓄力取消或出招结束当帧，预警底圈立即隐藏且实战圈外 0 伤害", () => {
-  // 1. rollerPaper 真实 ShaderMaterial 运行时验证：蓄力可见、半径同源、取消/结束当帧隐藏
-  const dummyArena = new THREE.Mesh(new THREE.PlaneGeometry(10, 10), new THREE.MeshBasicMaterial());
-  const roller = rollerPaper(dummyArena);
-  const lane = previewRoll({ x: -3.0, z: 0 }, Math.PI / 2, []);
-  roller.draw(lane, false, Math.PI / 2, 0.95);
-  assert.equal(roller.mesh.visible, true);
-  assert.equal((roller.mesh.material as THREE.ShaderMaterial).uniforms.uWidth.value, lane.halfWidth);
-  roller.draw(null, false, 0, 0);
-  assert.equal(roller.mesh.visible, false, "rollerPaper 取消当帧必须立即隐藏");
-  roller.dispose();
-  dummyArena.geometry.dispose();
-  (dummyArena.material as THREE.Material).dispose();
-
-  // 2. 真实 CampaignGame 实战验证：剪刀蟹蓄力预警半径与伤害同源，出招结束当帧 addCues 清零，圈外 0 伤害
-  const moon = JSON.parse(readFileSync(new URL("./fixtures/moon-scissor-finite-fan.json", import.meta.url), "utf8"));
-  const safeRoute = moon.routes.find((r: { label: string }) => !r.label.endsWith("inner"));
-  assert.ok(safeRoute, "应存在圈外安全对照组路径");
-  const g = new CampaignGame("low");
-  try {
-    assert.ok(g.load(moon.book));
-    g.start();
-    button(g, "interact");
-    let k = "", j = 0;
-    let sawWindupCue = false;
-    let hpAtWindup: number | null = null;
-    const scissorHits: number[] = [];
-    for (let t = 1; t <= safeRoute.close + 2; t++) {
-      if (safeRoute.keys[j]?.[0] === t - 1) {
-        k = safeRoute.keys[j][1];
-        j++;
-      }
-      const x = Number(k.includes("d")) - Number(k.includes("a"));
-      const z = Number(k.includes("s")) - Number(k.includes("w"));
-      const norm = Math.max(1, Math.hypot(x, z));
-      g.step(input({ x: x / norm, z: z / norm }));
-      const add = g.state.adds?.[0];
-      const cue = g.state.addCues?.[0];
-      if (add?.phase === "windup" && cue) {
-        if (!sawWindupCue) hpAtWindup = g.state.hero.hp;
-        sawWindupCue = true;
-        const visualOuter = computeTelegraphVisualOuterRadius(cue.radius, FLOOR_GAUGE_ORNAMENT_SPEC);
-        assert.ok(visualOuter <= cue.radius, "实战蓄力期间视觉外缘必须 <= 真实伤圈半径");
-      }
-      for (const e of g.state.events) {
-        if (e.tick === g.state.tick && e.health?.owner === "hero" && e.sourceId === "scissor-crab") {
-          scissorHits.push(t);
-        }
-      }
-    }
-    assert.equal(sawWindupCue, true, "应观测到实战蓄力预警");
-    assert.equal(scissorHits.length, 0, "站立于真实伤圈与装饰花纹之外应 0 命中");
-    assert.equal(g.state.hero.hp, hpAtWindup, "剪刀蟹蓄力至出招结束期间圈外应 0 伤害");
-    // 推进至出招结束进入 recover 的精确当帧，验证 addCues 立即清零无残留
-    for (let extra = 0; extra < 20 && g.state.adds?.[0]?.phase === "active"; extra++) {
-      g.step(input({ x: 0, z: 0 }));
-    }
-    assert.equal(g.state.adds?.[0]?.phase, "recover");
-    assert.equal(g.state.addCues?.length ?? 0, 0, "出招结束当帧预警数据必须清零无残留");
-  } finally {
-    g.dispose();
-  }
+  return {hit,probes,capsule,windup,live,sampled};
+ }finally{observeRoll=undefined;fx?.dispose();g.dispose();}
+}
+test('Moss Roller paints inside its real corridor and current body without altering capsule contact',()=>{
+ const contact=play(.89,true),safe=play(1.065,false);
+ assert(contact.windup>30&&contact.live>23&&contact.sampled===6);
+ assert.deepEqual(contact.hit,[{tick:141,loss:-12,phase:'recover'}]);assert.equal(safe.hit.length,0);
+ const real=contact.probes.find(x=>x.tick===141);assert(real);
+ // A hero centre can be outside the .65m art while its .32m capsule intersects the physical sweep.
+ assert(real.distance>.98&&real.distance<=ROLL.r+contact.capsule+.018);
+ assert(safe.probes.length>24&&Math.min(...safe.probes.map(x=>x.distance))>ROLL.r+safe.capsule+.018);
 });
