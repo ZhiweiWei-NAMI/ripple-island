@@ -1,3 +1,4 @@
+import {paintMoonTerrace} from './moonTerracePaper';
 import {quayLayout} from '../islands/harbour-planks.ts';
 import {visitCoastFacets} from '../islands/coast-facets.ts';
 import {makeFishingStone} from '../islands/moon-shell/fishingStone.ts';
@@ -6,6 +7,7 @@ import {mouthWash,bellMouth} from '../islands/world-data/bell-threshold';
 import type {VillageLamp} from './villageGust';
 import {WIND_SIGN} from '../islands/world-data/wind-sign';
 import {WIND_REST} from '../islands/world-data/wind-rest.ts';
+import {MAPLE_SPRING_REST} from '../islands/world-data/maple-spring-rest.ts';
 import {lookoutRail} from './lookoutRail';
 import {paperDaybook,duskInlay,meadowLeaves,emberLeaves} from './daylight-palette';
 import {chimeRack} from './puzzleChimes';
@@ -62,9 +64,9 @@ export function buildIsle(id:IslandId):IslandMesh{
  const around=(k:string,tag:'tree'|'shell'|'temple'|'mill'|'arch',sc:number)=>{let rr=a.rooms.find(q=>q.id===k);if(!rr)return;let p=propAnchor(rr);anchored(p,(x,y,z)=>{if(tag==='tree'){tree(b,plants,x,y,z,sc,id==='red-maple',126+Math.round(x));tree(b,plants,x-.75*sc,y,z+.26*sc,sc*.67,id==='red-maple',38+Math.round(z));}else if(tag==='shell'){shell(b,x,y,z,sc);shell(b,x-.48*sc,y,z+.13*sc,sc*.43)}else if(tag==='temple')foldedSail(b,flags,x,y,z,sc);else if(tag==='mill'){drum(b,x,z,[y,y+sc*.22,y+sc*1.22,y+sc*1.43],[sc*.37,sc*.42,sc*.27,.045*sc],[wood,['#c2a987','#b39b7d'],wood],8);mill.push([x,y+1.25*sc,z+sc*.26]);}else{for(let n of [-1,1])crag(b,x+n*.62*sc,y,z,.23*sc,.28*sc,1.08*sc,62+n,['#696578','#8b7a8d','#8a7a84']);box(b,x,y+1.05*sc,z,1.64*sc,.16*sc,.30*sc,'#716777','#ad9b9e',.06);}})};
  for(const [r,tag,sc] of ROOM_PROPS[id]??[])around(r,tag,sc);
  if(id==='morning-moss'){anchored(lm('waterfall-front'),(x,y,z)=>mist.push([x,y+.28,z]));}
- if(id==='moon-shell'){anchored(lm('far-bronze-bell'),(x,y,z)=>bell(b,x,y,z,.84));}
+ if(id==='moon-shell'){anchored(lm('far-bronze-bell'),(x,y,z)=>bell(b,x,y,z,.84));paintMoonTerrace(b,b);}
  if(id==='purple-bell'){anchored(lm('pillar-group'),(x,y,z)=>{for(let j of [-1,1]){crag(b,x+j*.81,y,z-.38,.25,.22,1.12,321+j,['#6f6681','#90819b','#70627d'],'#bdabac');}});}
- if(id==='red-maple'){anchored(lm('mist'),(x,y,z)=>{mist.push([x,y+.25,z],[x-.62,y+.13,z+.31]);w.cap(ellipse(x,z,.92,.58,18,737,.17),y+.026,'#ffffff');});}
+ // A088 supplies the Red Maple spring water and its local pooled mist.
  // Only these four fifth-island roadside lamps hang. Other piers/canopies retain the
  // original rigid lantern geometry and batches unchanged. The pole and fork stay in land.
  const roadside=(x:number,y:number,z:number,size:number,station:number)=>{
@@ -110,6 +112,12 @@ export function buildIsle(id:IslandId):IslandMesh{
      }
      box(b,x,y+q.top-.058,woodZ,q.halfWidth*2,.058,q.edgeFront*2,'#aa714f','#e1ad74');
      box(b,x,y+.415,woodZ-.172,.998,.111,.052,'#a27253','#cf9c6d');
+    }else if(id==='red-maple'){
+     const c=MAPLE_SPRING_REST.curbCenter,cy=prop(c.x,c.z),bz=MAPLE_SPRING_REST.brazierAt,by=prop(bz.x,bz.z);
+     box(b,c.x,cy,c.z,.68,MAPLE_SPRING_REST.curbTop,.26,'#8e6d5e','#c79b7e',-MAPLE_SPRING_REST.standYaw);
+     drum(b,bz.x,bz.z,[by,by+.06,by+.17,by+.21],[.20,.23,.18,.14],[['#8b6d5c'],['#b88363'],['#d9b894']],8);
+     drum(g,bz.x,bz.z,[by+.17,by+.24,by+.41,by+.46],[.085,.12,.11,.05],[['#f6c57a'],['#ffe6ad'],['#f2b56b']],8);
+     drum(b,bz.x,bz.z,[by+.45,by+.50],[.13,.028],[['#8a4f3d']],8);
     }else bench(b,x,y,z-.25,1);
     break;
    }
@@ -121,7 +129,7 @@ export function buildIsle(id:IslandId):IslandMesh{
     arc(b,x,y+.015,z,.40,.32,.08,2.61,.025,'#b3aa88',9);break;}
    case'resource':if(id!=='wind-lantern'&&id!=='purple-bell')crag(b,x,y,z,.20,.18,.084,s.id.length*31,['#81837b','#8d8f82'],'#a19b85');break;
    case'puzzle':{if(id==='purple-bell'&&s.order===1)chimeRack(b);if(id==='moon-shell'){drum(b,x,z,[y,y+.11],[.32,.28],[['#899490','#94a39b']],7);w.cap(ellipse(x+.29,z+.35,1.04,.76,18,187,.22),y+.026,'#ffffff');}if(id==='red-maple'){makeMapleBridge(b);}if(id==='wind-lantern')folioCrane(b,flags,x,z,true);break;}
-   case'chest':{if(id==='red-maple')break;box(b,x,y,z,.53,.22,.34,'#78604c','#b29972');box(b,x,y+.18,z,.56,.046,.36,'#846d55','#a58d66');break;}
+   case'chest':{if(id==='red-maple'||id==='purple-bell')break;box(b,x,y,z,.53,.22,.34,'#78604c','#b29972');box(b,x,y+.18,z,.56,.046,.36,'#846d55','#a58d66');break;}
    case'updraft':{for(let j=0;j<4;j++){let t=-2+j*.62;arc(b,x,y+.018,z,.68,.58,t,t+.31,.029,'#b9bc9d',4);}const outbound=id==='wind-lantern',mast=outbound?1.02:.73;beam(b,[x-.48,y,z-.36],[x-.47,y+mast,z-.36],.042,.029,'#847760');flags.push({at:[x-.47,y+mast-.01,z-.36],length:outbound?.98:.65,drop:outbound?.22:.13,role:outbound?'red':'cream',angle:outbound?cliffCourse.clothAngle:undefined});break;}
    case'postcard':break; // Named movable bottle and card are drawn by the postcard site, not baked into land.
   }

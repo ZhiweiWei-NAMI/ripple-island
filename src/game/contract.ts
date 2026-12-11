@@ -61,6 +61,7 @@ export type Outcome =
   | "glide-end"
   | "updraft"
   | "pickup"
+  | "moon-sluice"
   | "chest-rope"
   | "sail"
   | "landfall"
@@ -152,6 +153,8 @@ export type EmberMark = Readonly<{count:1|2|3; via:"ordinary"|"brazier"; targetI
 export interface Feedback {
   /** Pre-catch world Y, only on the exhausted sea → skiff receipt; never saved. */
   skiffCatchFromY?:number;
+  /** Foot at a real closed-fold heavy commit, not the aim, current foot or persisted progress. */
+  foldWallRelease?: Readonly<{foot:Readonly<V2>;actionId:number;impactAt:number}>;
   /** Only an authored qualifying contact/discharge can provide this ledger. */
   emberMark?:EmberMark;
   health?:HealthReceipt;
@@ -165,9 +168,13 @@ export interface Feedback {
   /** Actual visible triangle on the raised Wind practice guard's intact front shield; never a body hit. */
   windShieldFace?:number;
   echoWaveId?:number;
+  /** Identity of the same physical Crab King bubble at true Tide turnaround and boss contact; presentation only. */
+  crabBubbleReturnId?:number;
   bellSkirtFace?:number;
   /** Positive ordinary damage from the pre-contact 22-base recovery/stagger branch. */
   cutOpening?:"recover"|"hurt";
+  /** Color treatment only, earned by a real ordinary contact on the trial crab. */
+  moonShellCut?:"guarded"|"exposed";
   /** Ordinary style receipt; also labels its optional wind follow-up. */
   normalCut?:NormalCutStyle;
   /** Origin attribution for skill follow-ups only; not an ordinary damage ID. */
@@ -200,7 +207,7 @@ export interface Feedback {
 }
 /** One physically committed Great Bell phrase. World XZ/+Y metres, radians, fixed 60 Hz.
  * Published only in the Purple main arena. No enemy strike exists during windup.
- * Front is an expanding band, NOT a filled disk. Quiet gap centered opposite the guard.
+ * Windup forecasts the original band; only the four live sonic packets can strike.
  * When open/stunned the whole body is reachable; otherwise only clapper contact is open. */
 export interface BellMeasure {
   phase: "windup" | "wave" | "open" | "stunned";
@@ -218,6 +225,7 @@ export interface BellMeasure {
   halfWidth: number;
   clapper: V2 & { y: number };
   weakRadius: number;
+  sonic?: Array<V2 & { yaw: number; alive: boolean }>;
 }
 export interface ChargeAim extends V2 {
   /** Actual ground top in world metres, no decorative bias. */ y: number;
@@ -229,12 +237,16 @@ export interface GameState {
   fishingApproach?: import('../islands/moon-shell/fishingStone.ts').FishingApproach;
   /** One fixed-tick rest transaction. Only its ordinary vitals are serialized. */
   windRest?: {epoch:number;actionId:number;seatedTick?:number};
+  /** Red Maple warm-spring paper-lantern brazier rest transaction; transient runtime state. */
+  mapleRest?: {epoch:number;actionId:number;startedTick:number;seatedTick?:number};
   /** Held fast helm or exhausted hold. No save field; easing to ordinary trim releases it. */
   skiffTrim?: "pull" | "spent";
   /** Voluntary approach to the original hull. Transient; mid-approach diaries use the anchored hull. */
   deckReturn?: V2 & {tick:number; y:number; yaw:number};
   /** Optional repeat of the Moon boss, not a new journey encounter or save flag. */
   moonRematch?: true;
+  /** Arena-only live recovery clock from the final real plate; never in a Diary. */
+  moonCrackedUntil?:number;
   /** Only exists while a controllable, grounded heavy is charged. The exact center and
    * radius are reused at release; never itself an event or damaging shape. */
   chargeAim?: ChargeAim | null;

@@ -5,7 +5,7 @@ import { gearEffect } from "./gear-comparison-model.ts";
 export const PACK_GROUPS=["材料","换物","装备","纸帽","钥印"] as const;
 export type PackGroup=typeof PACK_GROUPS[number];
 export const PACK_GROUP_LABEL:Record<PackGroup,string>={材料:"特产素材",换物:"换物关键件",装备:"装备打造",纸帽:"纸帽收集",钥印:"五岛印记"};
-export type PackRow={key:string;group:PackGroup;ref:ItemRef;name:string;count:number;unit:string;use:string;where:string;equipped?:boolean};
+export type PackRow={key:string;group:PackGroup;ref:ItemRef;name:string;count:number;unit:string;use:string;where:string;equipped?:boolean;recipes?:readonly string[]};
 const SLOTS=(["weapon","armor","charm","hat"] as const);
 const NAMES_SLOT:Record<ItemSlot,string>={weapon:"武器",armor:"护具",charm:"饰品",hat:"纸帽"};
 /** A read model, never a second inventory: only stacks actually held in the journey,
@@ -22,7 +22,7 @@ export function readPack(j:Journey,tea:number):PackRow[]{
   OUTER.forEach((id,i)=>{
     if(j.materials[id]>0){
       const products=SLOTS.flatMap(slot=>ITEMS[slot].filter((_,n)=>recipe(slot,n)?.island===id));
-      rows.push({key:"material:"+id,group:"材料",ref:{kind:"material",island:id},name:RESOURCES[i],count:j.materials[id],unit:"份",use:products.length?"可在制作台用于"+products.slice(0,3).join("、")+"等配方。":"用于岛上装备制作。",where:NAMES[id]+"的采集材料。未制作时不会从背包里扣除。"});
+      rows.push({key:"material:"+id,group:"材料",ref:{kind:"material",island:id},name:RESOURCES[i],count:j.materials[id],unit:"份",use:"用于岛上装备制作。",where:NAMES[id]+"的采集材料。未制作时不会从背包里扣除。",recipes:products});
     }
     if(j.keys.includes(id)) rows.push({key:"seal:"+id,group:"钥印",ref:{kind:"seal",island:id},name:NAMES[id]+"钥印",count:1,unit:"枚",use:"已取得「"+SKILL_NAMES[i]+"」，钥印会一直保留；集齐五枚可前往中心灯塔。",where:"在"+NAMES[id]+"击败守卫后拾取。"});
   });

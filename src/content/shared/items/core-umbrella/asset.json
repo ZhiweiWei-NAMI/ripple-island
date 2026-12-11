@@ -1,0 +1,65 @@
+{
+  "id": "A064",
+  "slug": "core-umbrella",
+  "name": "核心纸伞〔六阶段累计〕",
+  "titleEn": "Core Five-Color Cumulative Patchwork Umbrella & Glider",
+  "category": "core-equipment-umbrella",
+  "taskNumber": 32,
+  "version": "1.0.0",
+  "icon": "./icon.svg",
+  "entry": "./index.ts",
+  "units": "meters",
+  "axes": {
+    "up": "+Y",
+    "forward": "+Z",
+    "right": "+X"
+  },
+  "dimensions": {
+    "standingHeight": 0.9,
+    "openRadius": 0.56,
+    "glideSpan": 2.0,
+    "glideDepth": 1.04,
+    "glideGripHalfSpan": 0.29,
+    "groundY": 0.0
+  },
+  "stages": [
+    { "stage": 1, "key": "tattered-base", "label": "破伞", "accent": "#F4EBDD" },
+    { "stage": 2, "key": "moss-patch", "label": "+苔绿补丁", "accent": "#6FA86E" },
+    { "stage": 3, "key": "moon-scallop", "label": "+月白镶边", "accent": "#BFDDE0" },
+    { "stage": 4, "key": "purple-panel", "label": "+烟紫涂片", "accent": "#7C688A" },
+    { "stage": 5, "key": "maple-trim", "label": "+砖红收边与缠柄", "accent": "#C85A48" },
+    { "stage": 6, "key": "honey-glide-wing", "label": "+蜜金成翼", "accent": "#E9C477" }
+  ],
+  "postures": ["folded", "open", "glide"],
+  "clips": ["folded_idle", "open_idle", "open_unfurl", "glide_soar"],
+  "trianglesByPostureAndStage": {
+    "folded": { "1": 348, "2": 348, "3": 444, "4": 444, "5": 444, "6": 444 },
+    "open": { "1": 434, "2": 488, "3": 580, "4": 588, "5": 632, "6": 692 },
+    "glide": { "1": 698, "2": 698, "3": 698, "4": 698, "5": 698, "6": 698 }
+  },
+  "bones": [
+    { "name": "root_ground", "parent": null },
+    { "name": "shaft_core", "parent": "root_ground" },
+    { "name": "runner_collar", "parent": "shaft_core" },
+    { "name": "canopy_hub", "parent": "shaft_core" },
+    { "name": "wing_left", "parent": "canopy_hub" },
+    { "name": "wing_right", "parent": "canopy_hub" },
+    { "name": "handle_left", "parent": "shaft_core" },
+    { "name": "handle_right", "parent": "shaft_core" }
+  ],
+  "sockets": {
+    "ground": { "bone": "root_ground" },
+    "gripCenter": { "bone": "shaft_core" },
+    "gripL": { "bone": "handle_left", "glideX": -0.29 },
+    "gripR": { "bone": "handle_right", "glideX": 0.29 },
+    "canopyApex": { "bone": "canopy_hub" },
+    "ferruleTip": { "bone": "canopy_hub" },
+    "trailOrigin": { "bone": "canopy_hub" }
+  },
+  "budgets": {
+    "triangleMaxPerInstance": 880,
+    "triangleSpecLimit": 900,
+    "maxMaterials": 2,
+    "drawCalls": 2
+  }
+}

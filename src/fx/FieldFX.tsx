@@ -20,7 +20,8 @@ import {authoredWarningStrike,guideTip,warningGuideGLSL} from './warning-guide';
 import {rollerPaper,rollerContact} from './roll-paper';
 import * as T from 'three';
 import {ARCHIPELAGO,groundHeight,signedLand} from '../islands/world';
-import {createSkillInk} from './skill-ink';
+import {crabReturnContact,crabReturnOrigin,createSkillInk} from './skill-ink';
+import {createCrabReturnAfterimage} from './crab-return-afterimage';
 import {makeInkLines,makeInkPalette,makeInkPoints,writeInkRange} from './frame-ink';
 import {practiceTradeDraw} from '../game/practice-surfaces';
 import {pairedMoonEdges,ORDINARY_CUT} from '../game/ordinary-geometry';
@@ -131,7 +132,7 @@ const shardHues:Record<ScatterKind,readonly string[]>={
 };
 function createSystem(deviceLow:boolean){
  let low=deviceLow;
- const {beam,stroke}=makeInkLines(),{pluckedCut,heldGuardLip,splitMaterial,glideWake,liveShot,touchedWick}=createSkillInk(stroke);
+ const {beam,stroke}=makeInkLines(),{pluckedCut,heldGuardLip,splitMaterial,glideWake,liveShot,crabContactInk,touchedWick}=createSkillInk(stroke);
  const thermalPaper=createThermalPaper(),lanternTrails=createLanternGustTrails();
  const points=makeInkPoints(40),{set:V,copy}=points, groundNormal=new T.Vector3(0,1,0);
  const axes={X:new T.Vector3(),Y:new T.Vector3(),N:new T.Vector3()};
@@ -290,6 +291,7 @@ function contact(batch:Batch,m:Mark,now:number){const age=now-m.t;if(age<0||age>
     if(windShieldReceipt(e)||bellSkirtReceipt(e)){addMark(e,18);continue;} // Only gold paper, not generic gray shell shards.
     if(e.kind==='blade-cover'){if(coverNib(e)){addMark(e,22);if(e.targetId==='purple-fold-wall')scatter(e,low?2:3,'ground');}continue;}
     if(e.kind==='cover-crash'&&e.source==='world'&&e.targetId==='moss-roller'){addMark(e,22);continue;}
+    if(e.kind==='cover-crash'&&e.sourceId==='great-bell'&&e.target==='world'){addMark(e,14);continue;}
     if((e.kind==='hurt'&&e.target==='hero')||(e.source==='hero'&&(e.kind==='parry'||e.kind==='tide-parry'||e.kind==='dodge')))heldCatch=null;
     if(e.kind==='block'&&e.source==='hero'&&e.target==='boss'){
       // In this contract SOURCE is the defender. Never collect a foe shell as the hero's block.
@@ -306,7 +308,7 @@ function contact(batch:Batch,m:Mark,now:number){const age=now-m.t;if(age<0||age>
   const boss=s.boss,active=boss?.phase==='active',extra=s.adds?.[0];
   const bell=s.mode==='arena'&&boss?.id==='great-bell'&&boss.hp>0?s.bell:null;
   const rung=!!bell&&bell.phase==='wave'&&bell.age===1&&authoredWarningStrike(s.events,t,s.epoch,'bell-ring',bell.origin)===t;
-  bronze.draw(bell,!!calm?.matches,rung);
+  bronze.draw(bell?.phase === "wave" && bell.age >= 1 ? null : bell,!!calm?.matches,rung);
   const lane=s.addCues?.[0];const rc=extra?.id==='moss-roller'&&extra.hp>0&&s.mode==='arena'&&lane?.lane&&
     (extra.phase==='windup'||extra.phase==='active'&&extra.phaseT>=(lane.activeFirst??0)&&extra.phaseT<=(lane.activeLast??extra.phaseDuration))?lane:null;
   roller.draw(rc?.lane,extra?.phase==='active',rc?.yaw,rc?.progress);
@@ -404,6 +406,19 @@ function contact(batch:Batch,m:Mark,now:number){const age=now-m.t;if(age<0||age>
   // Put the actual heavy rim ahead of optional paper flourishes; the enemy
   // forecasts remain in their own material, with no opaque added fill.
   breaking.impact(ink,t,low,!!calm?.matches,floorProbe,'rim');
+  if(bell?.phase==='wave')for(const lane of bell.sonic??[])if(lane.alive){
+    points.rewind();
+    const dx=Math.sin(lane.yaw),dz=Math.cos(lane.yaw);
+    const apex=V(lane.x+.061*dx,.32,lane.z+.061*dz),at=V(lane.x,.32,lane.z);
+    for(const side of signs){
+      const elbow=V(at.x+side*.105*dz,.32,at.z-side*.105*dx);
+      const tail=V(at.x+side*.17*dz-.12*dx,.32,at.z-side*.17*dx-.12*dz);
+      beam(ink,tail,elbow,.055,'#4d2d66',.96,groundNormal);
+      beam(ink,elbow,apex,.055,'#4d2d66',.96,groundNormal);
+      beam(ink,tail,elbow,.022,'#f2dcff',.94,groundNormal);
+      beam(ink,elbow,apex,.022,'#f2dcff',.94,groundNormal);
+    }
+  }
   armorPaper.draw(ink,t,axes,low,!!calm?.matches);
   if(j?.skills.includes('ember')&&j.travel==='foot'&&p.hp>0)embers.seeds(ink,p,j.ember,t,axes,!!calm?.matches);
   const held=heldBreak(runtime);
@@ -440,11 +455,18 @@ function contact(batch:Batch,m:Mark,now:number){const age=now-m.t;if(age<0||age>
     beam(ink,a,b,.058,'#556961',.90,groundNormal);beam(ink,a,b,.022,'#bdccab',.95,groundNormal);}}
   for(const m of marks){points.rewind();const e=m.e!,k=e.kind,age=t-e.tick,pt=V(e.x,e.y,e.z);
 
-   if(m.robe)drawRobeWitness(ink,m.robe,age);else if(k==='blade-cover')inkCoverNib(ink,e,age,points);else if(k==='cover-crash')rollerContact(ink,e,age,s.events.some(v=>v.kind==='break'&&v.tick===e.tick&&v.targetId===e.sourceId),low,points);
+   if(m.robe)drawRobeWitness(ink,m.robe,age);else if(k==='blade-cover')inkCoverNib(ink,e,age,points);else if(k==='cover-crash'&&e.sourceId==='great-bell'&&e.target==='world'){
+     if(age<=13){const f=1-sm(age/13),n=V(e.nx,0,e.nz),lat=V(e.nz,0,-e.nx);
+       for(const side of signs){const a=copy(pt).addScaledVector(n,.026),z=copy(a).addScaledVector(lat,side*(.055+.01*age)).addScaledVector(n,.055);z.y+=.06;beam(ink,a,z,.029,'#dcb9f4',f,axes.N);}}
+    }else if(k==='cover-crash')rollerContact(ink,e,age,s.events.some(v=>v.kind==='break'&&v.tick===e.tick&&v.targetId===e.sourceId),low,points);
    else if(k==='wind-start'){if(age>=0&&age<7&&ht&&tp&&p.phase==='attack'){const h=ht.getWorldPosition(V()),tip=tp.getWorldPosition(V()),a=copy(h).lerp(tip,.41),b=copy(h).lerp(tip,.72);beam(ink,a,b,.029,'#8bb7ae',(.24+.50*age/7),axes.N);}}
    else if(k==='wind-contact'){const d=V(e.nx,0,e.nz).normalize();
     pluckedCut(ink,pt,axes.X,axes.Y,axes.N,age,d);}
    else if(k==='tide-parry'||k==='parry'&&learnedTide&&marks.some(q=>q.t===m.t&&q.e&&isTideParry(q.e)))continue;
+   else if(j&&crabReturnContact(e,j.island,j.region)){
+    const origin=crabReturnOrigin(e,s.events);
+    if(!origin)crabContactInk(ink,pt,axes.X,axes.Y,axes.N,age,!!calm?.matches,j.projectiles);
+   }
    else if(k==='reflect-contact'){if(age<=10){const f=1-sm((age-2)/8),o=copy(pt).addScaledVector(axes.N,.23);for(const sg of signs){const r=.088+.017*age,ca=copy(o).addScaledVector(axes.Y,sg*r),a=copy(ca).addScaledVector(axes.X,-.13),b=copy(ca).addScaledVector(axes.Y,sg*.06),c=copy(ca).addScaledVector(axes.X,.112);beam(ink,a,b,.037,'#b7d8c3',f,axes.N);beam(ink,b,c,.028,'#729a9b',f,axes.N);}}}
    else if(k==='heavy-start'){if(p.phase==='attack'&&!s.events.some(v=>v.epoch===epoch&&v.tick>=e.tick&&v.kind==='interrupt'&&v.target==='hero'))breaking.preview(ink,e,age,floorProbe);}
    else if(k==='break'){const d=V(e.nx,0,e.nz),forward=copy(axes.X).multiplyScalar(d.dot(axes.X)).addScaledVector(axes.Y,d.dot(axes.Y));if(forward.lengthSq()<.001)forward.copy(axes.X);forward.normalize();splitMaterial(ink,pt,forward,V().crossVectors(axes.N,forward).normalize(),axes.N,age);}
@@ -463,4 +485,4 @@ function contact(batch:Batch,m:Mark,now:number){const age=now-m.t;if(age<0||age>
  }
  return{group,update,dispose(){roller.dispose();bronze.dispose();floor.dispose();otherFloor.dispose();ink.dispose();bits.dispose();group.clear()}};
 }
-export function FieldFX({runtime}:SceneProps){const {gl,scene,camera}=useThree();const low=useMemo(()=>{const coarse=typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches;return coarse||gl.capabilities.maxTextures<12||gl.domElement.clientWidth<700},[gl]);const system=useMemo(()=>createSystem(low),[low]);useFrame(()=>system.update(runtime,scene,camera),0);useEffect(()=>()=>{system.dispose()},[system]);return <primitive object={system.group} dispose={null}/>}
+export function FieldFX({runtime}:SceneProps){const {gl,scene,camera}=useThree();const low=useMemo(()=>{const coarse=typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches;return coarse||gl.capabilities.maxTextures<12||gl.domElement.clientWidth<700},[gl]);const system=useMemo(()=>createSystem(low),[low]);const afterimage=useMemo(createCrabReturnAfterimage,[]);useFrame(()=>{system.update(runtime,scene,camera);afterimage.draw(runtime.state,camera,gl.domElement)},0);useEffect(()=>()=>{afterimage.dispose();system.dispose()},[afterimage,system]);return <primitive object={system.group} dispose={null}/>}

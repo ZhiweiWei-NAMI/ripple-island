@@ -1,0 +1,64 @@
+{
+  "id": "A063",
+  "slug": "treasure-chest",
+  "name": "通用宝箱",
+  "titleEn": "Origami Mahogany Treasure Chest",
+  "category": "shared-item-prop",
+  "taskNumber": 32,
+  "version": "1.0.0",
+  "icon": "./icon.svg",
+  "entry": "./index.ts",
+  "units": "meters",
+  "axes": {
+    "up": "+Y",
+    "forward": "+Z",
+    "right": "+X"
+  },
+  "dimensions": {
+    "width": 0.56,
+    "depth": 0.38,
+    "baseHeight": 0.22,
+    "closedHeight": 0.36,
+    "wallThickness": 0.036,
+    "maxOpenDeg": 65,
+    "groundY": 0.0
+  },
+  "palette": {
+    "woodMid": "#8C4A3E",
+    "woodLight": "#A45A4B",
+    "woodDark": "#723A30",
+    "cavityWall": "#472824",
+    "strapIron": "#68433B",
+    "strapBrass": "#B88B4A",
+    "rivetGold": "#E8C167",
+    "lockGold": "#ECC465",
+    "keyholeDark": "#3A2622",
+    "cutEdge": "#FAF6EE"
+  },
+  "states": ["closed", "opening", "open"],
+  "clips": ["closed", "open_burst", "open_idle"],
+  "trianglesByState": {
+    "closed": 302,
+    "opening": 302,
+    "open": 302,
+    "optionalPreviewLoot": 314
+  },
+  "bones": [
+    { "name": "root_ground", "parent": null, "rest": [0.0, 0.0, 0.0] },
+    { "name": "chest_base", "parent": "root_ground", "rest": [0.0, 0.0, 0.0] },
+    { "name": "lid_hinge", "parent": "chest_base", "rest": [0.0, 0.22, -0.19] },
+    { "name": "lock_plate", "parent": "chest_base", "rest": [0.0, 0.195, 0.191] }
+  ],
+  "sockets": {
+    "ground": { "bone": "root_ground", "offset": [0.0, 0.0, 0.0] },
+    "lootMount": { "bone": "chest_base", "offset": [0.0, 0.125, 0.0] },
+    "lockFront": { "bone": "lock_plate", "offset": [0.0, 0.0, 0.016] },
+    "lidTop": { "bone": "lid_hinge", "offset": [0.0, 0.14, 0.19] }
+  },
+  "budgets": {
+    "triangleTarget": [100, 340],
+    "triangleHardMax": 350,
+    "maxMaterials": 2,
+    "drawCalls": 2
+  }
+}

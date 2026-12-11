@@ -1,0 +1,43 @@
+{
+  "schema": "ripple.asset-manifest.v1",
+  "id": "A064",
+  "slug": "core-umbrella",
+  "displayName": "核心纸伞〔六阶段累计〕",
+  "owner": "task-32",
+  "license": "Apache-2.0",
+  "sourceUrl": "https://github.com/ZhiweiWei-NAMI/ripple-island",
+  "iconPath": "./icon.svg",
+  "triangles": 698,
+  "bones": 8,
+  "materials": 2,
+  "drawCalls": 2,
+  "runtimeBytes": 34324,
+  "stages": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "postures": [
+    "folded",
+    "open",
+    "glide"
+  ],
+  "clips": [
+    "folded_idle",
+    "open_idle",
+    "open_unfurl",
+    "glide_soar"
+  ],
+  "sockets": [
+    "ground",
+    "gripCenter",
+    "gripL",
+    "gripR",
+    "canopyApex",
+    "ferruleTip",
+    "trailOrigin"
+  ]
+}

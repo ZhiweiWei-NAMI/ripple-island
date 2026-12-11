@@ -1,7 +1,9 @@
 import type {RefObject} from 'react';
-import {STAMP_TICKS,type KeeperStamp} from './keeper-emote';
+import {showKeeperStamp} from './keeper-emote';
 import type {KeeperEmotion} from '../game/keeper-stories';
 import './keeper-emote.css';
+
+export {showKeeperStamp};
 
 // Die-cut silhouettes instead of system emoji. Hand-drawn highlights and the tiny
 // side strokes belong to the same single impression, never separate particles.
@@ -25,17 +27,4 @@ export function KeeperEmote({host}:{host:RefObject<HTMLSpanElement|null>}){
    </g>)}
   </svg>
  </span>;
-}
-export function showKeeperStamp(el:HTMLSpanElement,p:KeeperStamp){
- const first=el.hidden||el.dataset.line!==String(p.line);
- if(first){el.dataset.line=String(p.line);el.dataset.emotion=p.emotion;el.hidden=false;}
- el.style.transform='translate3d('+p.x+'px,'+p.y+'px,0)';
- // Sample the existing opening's elapsed game steps. Changing pages cannot
- // start another animation; no timer, detached nodes or particle queue.
- const a=p.age,open=Math.min(1,a/9),finish=Math.max(0,(a-(STAMP_TICKS-18))/18);
- const scale=open<1?.80+.20*open+.14*Math.sin(Math.PI*open):1;
- el.style.setProperty('--stamp-scale',scale.toFixed(3));
- el.style.setProperty('--stamp-lift',(2*(1-open)-2*finish).toFixed(2)+'px');
- el.style.setProperty('--stamp-angle',(-11*(1-open)-4*finish).toFixed(2)+'deg');
- el.style.setProperty('--stamp-alpha',(1-finish).toFixed(3));
 }

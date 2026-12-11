@@ -1,0 +1,50 @@
+{
+  "schema": "ripple.asset-manifest.v1",
+  "id": "three-bell-tones",
+  "assetCode": "A127",
+  "audioCode": "A09",
+  "displayName": "三口钟",
+  "category": "audio",
+  "subCategory": "sfx",
+  "owner": "gemini-task-64",
+  "license": "Apache-2.0 (100% original procedural synthesis + FFmpeg libmp3lame inline MP3; zero external audio or WAV)",
+  "sourceUrl": "https://github.com/ZhiweiWei-NAMI/ripple-island/tree/main/src/content/shared/audio/three-bell-tones",
+  "designReferences": [
+    "docs/asset-assignments-65-zh.md#task-64-A127",
+    "docs/webgl-asset-production-zh.md",
+    "src/fx/audio.ts",
+    "src/fx/music-inline.ts"
+  ],
+  "verificationStatus": "strict-decoder-sample-and-spectrum-audited-inventory-only",
+  "triangles": 0,
+  "bones": 0,
+  "materials": 0,
+  "audioFormat": "audio/mpeg (inline base64 MP3 + editable TS PCM synth)",
+  "sampleRate": 22050,
+  "channels": 1,
+  "bitrate": "48k",
+  "durationSec": 1.74,
+  "loop": false,
+  "rawMp3Bytes": 11040,
+  "decodedPeak": 0.6124,
+  "decodedRms": 0.1459,
+  "sprites": [
+    "large",
+    "medium",
+    "small"
+  ],
+  "runtimeBytes": 17874,
+  "totalDirectoryBytes": 23045,
+  "strictRepairVerification": {
+    "frames": 38367,
+    "rawBytes": 11040,
+    "sha256": "888bf5d85a922f576c207b967f811465201157653563659aead0dc4a0375c06a",
+    "peak": 0.612374,
+    "rms": 0.145937,
+    "actual_peak_hz": {
+      "large": 294.0,
+      "medium": 440.0,
+      "small": 587.0
+    }
+  }
+}

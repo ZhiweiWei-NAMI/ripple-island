@@ -2,9 +2,10 @@ import {BellBreathGate} from '../game/bell-parcel.ts';
 import {offkeyConch} from './offkey-conch.ts';
 import type {VoyageEdge,VoyageSurface} from '../presentation/voyage-surfaces';
 import {keeperSpeech,type KeeperSpeech} from '../game/npc-dialogue';
-import {FOLEY_LENGTHS,createInkVoiceClock,chestFoley,isIslandFoley,islandVoice,type IslandFoley} from './island-foley';
+import {FOLEY_LENGTHS,KEEPER_VOICE,NPC_SYLLABLE_PROFILES,createInkVoiceClock,chestFoley,moonDrainFoley,isIslandFoley,islandVoice,npc_syllable,type IslandFoley,type NpcSyllableOptions,type NpcSyllableProfile} from './island-foley';
+export {NPC_SYLLABLE_PROFILES,npc_syllable,type NpcSyllableOptions,type NpcSyllableProfile};
 import {createBreakReadyGate,heldBreak} from './break-charge';
-import {clapperSeconds,copperLoad,strikesHangingCopper,isPlantedBellSound} from './clapper-contact';
+import {clapperSeconds,copperLoad,strikesHangingCopper,isPlantedBellSound,isBronzeStop} from './clapper-contact';
 import {coverNib,cutTap,blades,type BladeNib} from './cover-nib';
 import {Howl,Howler,type HowlOptions} from 'howler';
 import type {GameState,Runtime,Feedback} from '../game/contract';
@@ -55,9 +56,57 @@ export function score(mode:'approach'|'arena'){
 }
 export type PackMenuVoice='ui_open'|'ui_tab';
 export type QuestDoneSound=Readonly<{from:string;to:string;epoch:number;tick:number}>;
-type Voice='offkey-conch'|'purple-crystal-claim'|PackMenuVoice|'fox-lament'|'tea-empty'|'ui_close'|'ui_deny'|'quest_done'|'ui_equip'|IslandFoley|'clapper-load'|'swing'|'hit'|'parry'|'block'|'interrupt'|'hurt'|'slam'|'dodge'|'claim'|'warn'|'wind'|'breeze'|'tide'|'reflect'|'pearl'|'heavy-ready'|'strain'|'heavy'|'shell'|'ember'|'wick'|'unfold'|'settle'|'updraft'|'bell-lo'|'bell-hi'|'bronze-stop'|'stump-snap'|'slate-knock'|ChimeVoice|BladeNib;
-const lengths:Record<Voice,number>={'purple-crystal-claim':PURPLE_CLAIM_SECONDS,'offkey-conch':.58,'fox-lament':.538,'tea-empty':.164,ui_open:.164,ui_tab:.113,ui_close:.137,ui_deny:.199,quest_done:.337,ui_equip:.246,...FOLEY_LENGTHS,'clapper-load':clapperSeconds,swing:.183,hit:.139,parry:.285,block:.139,interrupt:.236,hurt:.150,slam:.307,dodge:.143,claim:.440,warn:.202,wind:.290,breeze:.152,tide:.35,reflect:.19,pearl:.21,'heavy-ready':.236,strain:.15,heavy:.32,shell:.27,ember:.35,wick:.19,unfold:.31,settle:.20,updraft:.31,'bell-lo':.60,'bell-hi':.51,'bronze-stop':.205,'stump-snap':.228,'slate-knock':.146,...blades,...CHIME_LENGTHS};
-export function voice(kind:Voice){if(kind==='purple-crystal-claim')return purpleCrystalClaim(SFX_FS);if(kind==='offkey-conch')return offkeyConch(SFX_FS);if(isIslandFoley(kind))return islandVoice(kind,SFX_FS);if(kind==='clapper-load')return copperLoad(SFX_FS);if(kind==='blade-wood'||kind==='blade-stone')return cutTap(kind,SFX_FS);if(isSiteChime(kind))return makeSiteChime(kind,SFX_FS);const n=Math.ceil(SFX_FS*lengths[kind]),a=new Float32Array(n),r=rng((kind.charCodeAt(0)<<14)^(kind.length*96117));let low=0,mid=0,hi=0,ph=0;const env=(t:number,d:number,atk=.0012)=>t<0?0:(1-Math.exp(-t/atk))*Math.exp(-t/d);const tone=(t:number,f:number,d:number,atk=.001)=>t<0?0:Math.sin(TAU*f*t)*env(t,d,atk);
+type Voice='offkey-conch'|'purple-crystal-claim'|PackMenuVoice|'fox-lament'|'tea-empty'|'ui_close'|'ui_deny'|'quest_done'|'ui_equip'|'npc_syllable'|IslandFoley|'clapper-load'|'swing'|'hit'|'parry'|'block'|'interrupt'|'hurt'|'slam'|'dodge'|'claim'|'warn'|'wind'|'breeze'|'tide'|'reflect'|'pearl'|'heavy-ready'|'strain'|'heavy'|'shell'|'ember'|'wick'|'unfold'|'settle'|'updraft'|'bell-lo'|'bell-hi'|'bronze-stop'|'stump-snap'|'slate-knock'|ChimeVoice|BladeNib;
+export const UI_TACTILE_VOICES=['ui_open','ui_close','ui_tab','ui_equip','ui_deny','npc_syllable','quest_done'] as const;
+export type UiTactileVoice=(typeof UI_TACTILE_VOICES)[number];
+type KeeperInkPulse=NonNullable<ReturnType<ReturnType<typeof createInkVoiceClock>>>;
+const uiOneShots=UI_TACTILE_VOICES.filter(k=>k!=='npc_syllable');
+export type NpcSyllableHint=Readonly<{speaker?:string;pitch?:number;seed?:number}>;
+export type UiSfxOptions=Readonly<{tick?:number;volume?:number;gain?:number;pan?:number;rate?:number;semantic?:"hat_preview";face?:"guide"|"diary"|"quests"|"settings";hint?:string|NpcSyllableHint}>;
+const UI_VOLUME:Readonly<Record<UiTactileVoice,number>>={ui_open:.51,ui_close:.49,ui_tab:.43,ui_equip:.67,ui_deny:.57,npc_syllable:.48,quest_done:.61};
+function hashSpeaker(name:string){let h=2166136261>>>0;for(let i=0;i<name.length;i++){h^=name.charCodeAt(i);h=Math.imul(h,16777619)>>>0;}return h>>>0;}
+function parseNpcHint(hint?:string|NpcSyllableHint){
+ if(typeof hint==='string')return {speaker:hint.trim().toLowerCase()||'default',pitch:1,seed:undefined};
+ return {speaker:(hint?.speaker??'').trim().toLowerCase()||'default',pitch:clamp(hint?.pitch??1,.65,1.55),seed:hint?.seed};
+}
+export function resolveNpcSyllableRate(hint?:string|NpcSyllableHint,random:()=>number=Math.random):{voice:Voice;rate:number;speaker:string}{
+ const {speaker,pitch,seed}=parseNpcHint(hint);
+ const next=seed===undefined?random:rng((seed^hashSpeaker(speaker)^0x9e3779b9)||1);
+ const jitter=(next()*2-1)*.07;
+ if(Object.hasOwn(KEEPER_VOICE,speaker)){
+  const k=speaker as keyof typeof KEEPER_VOICE;
+  return {voice:KEEPER_VOICE[k].voice,rate:clamp((1+jitter)*pitch,.72,1.45),speaker};
+ }
+ const h=hashSpeaker(speaker);
+ const baseRate=speaker==='default'?1:.86+((h%31)/30)*.30;
+ return {voice:'npc_syllable',rate:clamp((baseRate+jitter)*pitch,.72,1.45),speaker};
+}
+export function synthesizeNpcSyllable(hint?:string|NpcSyllableHint,sampleRate=SFX_FS){
+ const {speaker,pitch,seed}=parseNpcHint(hint);
+ const preset=Object.hasOwn(KEEPER_VOICE,speaker)?KEEPER_VOICE[speaker as keyof typeof KEEPER_VOICE]:null;
+ const h=hashSpeaker(speaker);
+ const r=rng((seed===undefined?(h^0x517cc1b7):(seed^h^0x9e3779b9))||1);
+ const jitter=seed===undefined?0:(r()*2-1)*.07;
+ const baseHz=preset?preset.hz:speaker==='default'?468:340+((h%341));
+ const seconds=preset?preset.seconds:lengths.npc_syllable;
+ const overtone=preset?preset.O:.24+((h>>>8)%13)*.01;
+ const bend=preset?preset.bend:.11+((h>>>16)%8)*.01;
+ const f0=clamp(baseHz*(1+jitter)*pitch,180,1280);
+ const n=Math.ceil(sampleRate*seconds),a=new Float32Array(n);
+ let ph=0,noise=0,soft=0;
+ const fadeOut=Math.max(1,sampleRate*.008);
+ for(let i=0;i<n;i++){
+  const t=i/sampleRate,raw=r()*2-1;
+  noise+=.46*(raw-noise);soft+=.14*(raw-soft);
+  ph+=TAU*f0*(1+bend*(Math.exp(-t/.016)-.24))/sampleRate;
+  const env=i===0?0:(1-Math.exp(-t/.0032))*Math.exp(-t/(seconds*.42));
+  const v=(.38*(.80*Math.sin(ph)+overtone*Math.sin((speaker==='bell'?2.31:2)*ph)+.065*Math.sin(3*ph))+.048*(noise-soft))*env;
+  a[i]=Math.tanh(v)*clamp((n-1-i)/fadeOut);
+ }
+ return {channels:[a] as [Float32Array],sampleRate,pitch:f0,speaker};
+}
+const lengths:Record<Voice,number>={'purple-crystal-claim':PURPLE_CLAIM_SECONDS,'offkey-conch':.58,'fox-lament':.538,'tea-empty':.164,ui_open:.164,ui_tab:.113,ui_close:.137,ui_deny:.199,npc_syllable:.062,quest_done:.337,ui_equip:.246,...FOLEY_LENGTHS,'clapper-load':clapperSeconds,swing:.183,hit:.139,parry:.285,block:.139,interrupt:.236,hurt:.150,slam:.307,dodge:.143,claim:.440,warn:.202,wind:.290,breeze:.152,tide:.35,reflect:.19,pearl:.21,'heavy-ready':.236,strain:.15,heavy:.32,shell:.27,ember:.35,wick:.19,unfold:.31,settle:.20,updraft:.31,'bell-lo':.60,'bell-hi':.51,'bronze-stop':.205,'stump-snap':.228,'slate-knock':.146,...blades,...CHIME_LENGTHS};
+export function voice(kind:Voice){if(kind==='npc_syllable'){const s=synthesizeNpcSyllable(undefined,SFX_FS);return {channels:s.channels,sampleRate:s.sampleRate};}if(kind==='purple-crystal-claim')return purpleCrystalClaim(SFX_FS);if(kind==='offkey-conch')return offkeyConch(SFX_FS);if(isIslandFoley(kind))return islandVoice(kind,SFX_FS);if(kind==='clapper-load')return copperLoad(SFX_FS);if(kind==='blade-wood'||kind==='blade-stone')return cutTap(kind,SFX_FS);if(isSiteChime(kind))return makeSiteChime(kind,SFX_FS);const n=Math.ceil(SFX_FS*lengths[kind]),a=new Float32Array(n),r=rng((kind.charCodeAt(0)<<14)^(kind.length*96117));let low=0,mid=0,hi=0,ph=0;const env=(t:number,d:number,atk=.0012)=>t<0?0:(1-Math.exp(-t/atk))*Math.exp(-t/d);const tone=(t:number,f:number,d:number,atk=.001)=>t<0?0:Math.sin(TAU*f*t)*env(t,d,atk);
  for(let i=0;i<n;i++){const t=i/SFX_FS,x=r()*2-1;low+=.10*(x-low);mid+=.37*(x-mid);hi+=.73*(x-hi);let v=0;
   switch(kind){case 'swing':{const u=clamp((t-.051)/.125),edge=Math.sin(Math.PI*u)**1.7;ph+=TAU*(1570+1880*Math.sin(Math.PI*u))/SFX_FS;v=.145*(hi-low)*edge+.026*Math.sin(ph)*edge+.033*(mid-low)*env(t,.008);break}
    case 'tea-empty':{
@@ -139,16 +188,19 @@ export function voice(kind:Voice){if(kind==='purple-crystal-claim')return purple
   }a[i]=Math.tanh(v)*clamp((n-1-i)/(SFX_FS*.006));
  }return {channels:[a],sampleRate:SFX_FS};}
 const skillVoices:Partial<Record<Feedback['kind'],Voice>>={'wind-release':'wind','wind-contact':'breeze','tide-parry':'tide',reflect:'reflect','reflect-contact':'pearl','heavy-start':'strain','heavy-impact':'heavy',break:'shell','ember-start':'ember','ember-contact':'wick','glide-start':'unfold','glide-end':'settle',updraft:'updraft',pickup:'claim',landfall:'settle',sail:'unfold',ending:'claim'};
-export function createFieldAudio(){let open=false,dead=false,muted=false,epoch=-1,cursor=-1,mode='',volume=1,cueId=-1,lastSfx=-1;const music:Partial<Record<'approach'|'arena',Howl>>={},sounds:Partial<Record<Voice,Howl>>={};let pending=0,menuSequence=0,doneEpoch=-1;const doneInScene=new Set<string>();const problems:string[]=[];const starts:{id:number,tick:number,kind:string,semantic?:'bag_open'|'equip_click',pulse?:ReturnType<ReturnType<typeof createInkVoiceClock>>,switch?:'on'|'off'|'route',paper?:VoyageSurface}[]=[];const heardTick=new Map<Voice,number>();const bellWindow=new SiteNoteWindow(),foxWindow=new SiteNoteWindow();const dryKettleWindow=new SiteNoteWindow(),noteWindow=new SiteNoteWindow(),chestWindow=new SiteNoteWindow(),inkVoice=createInkVoiceClock();
+export function createFieldAudio(){let open=false,dead=false,muted=false,epoch=-1,cursor=-1,mode='',volume=1,cueId=-1,lastSfx=-1;const music:Partial<Record<'approach'|'arena',Howl>>={},sounds:Partial<Record<Voice,Howl>>={};let pending=0,menuSequence=0,doneEpoch=-1;const doneInScene=new Set<string>();const problems:string[]=[];const starts:{id:number,tick:number,kind:string,semantic?:'bag_open'|'equip_click'|'hat_preview',face?:UiSfxOptions['face'],pulse?:KeeperInkPulse,switch?:'on'|'off'|'route',paper?:VoyageSurface}[]=[];const heardTick=new Map<Voice,number>();const bellWindow=new SiteNoteWindow(),foxWindow=new SiteNoteWindow();const dryKettleWindow=new SiteNoteWindow(),noteWindow=new SiteNoteWindow(),chestWindow=new SiteNoteWindow(),inkVoice=createInkVoiceClock();
  const conchGate=new BellBreathGate();
- let denyQuietUntil=-Infinity;
+
  const breakReady=createBreakReadyGate(),solvedChimes=createSolvedChimes();
  const ctxReady=()=>Howler.usingWebAudio&&Howler.ctx?.state==='running'&&!!Howler.masterGain;
  const usableOutput=()=>!Howler.usingWebAudio||ctxReady();
  const windBed=createHeadwindBed(err=>{if(problems.length<4)problems.push(String(err));});
  const purpleHum=createPurpleCrystalHum(err=>{if(problems.length<4)problems.push(String(err));});
  let pageAway=false;
- const leavePage=()=>{pageAway=true;windBed.silence();purpleHum.silence(true);solvedChimes.silence();},backToPage=()=>{pageAway=false;};
+ let inkOutput:{epoch:number;line:number;page:number;stop:()=>void}|null=null;
+ const stopInk=()=>{const old=inkOutput;inkOutput=null;old?.stop();};
+ const shortInk=()=>{stopInk();for(const k of [...UI_TACTILE_VOICES,...Object.values(KEEPER_VOICE).map(k=>k.voice),'quest_ping' as const])sounds[k]?.stop();};
+ const leavePage=()=>{pageAway=true;shortInk();windBed.silence();purpleHum.silence(true);solvedChimes.silence();},backToPage=()=>{pageAway=false;};
  window.addEventListener('pagehide',leavePage);window.addEventListener('pageshow',backToPage);
  let invited=false,requestedContext:AudioContext|null=null;
  function wakeContext(){
@@ -170,43 +222,65 @@ export function createFieldAudio(){let open=false,dead=false,muted=false,epoch=-
  });
 
  function make(w:{channels:Float32Array[];sampleRate:number},loop:boolean,volume:number){const opt:HowlOptions & {stereo:number}={src:[waveURL(w.channels,w.sampleRate)],format:['wav'],html5:false,preload:true,stereo:.00001,loop,volume,mute:muted,onloaderror:(_id,msg)=>{if(problems.length<4)problems.push(String(msg))},onplayerror:(_id,msg)=>{if(problems.length<4)problems.push(String(msg))}};return new Howl(opt)}
- function unlock(){if(dead||!invited||document.hidden)return;if(!open){open=true;const basic:Voice[]=['purple-crystal-claim','offkey-conch','fox-lament','tea-empty','swing','hit','parry','block','interrupt','hurt','slam','dodge','claim','warn','ui_equip','ui_open','ui_tab','ui_close','ui_deny','quest_done','heavy-ready','unfold',...CHIME_VOICES,...Object.keys(FOLEY_LENGTHS) as IslandFoley[]];for(const k of basic){const w=voice(k);solvedChimes.keep(k,w.channels[0],w.sampleRate);sounds[k]=make(w,false,.70);}
+ function unlock(){if(dead||!invited||pageAway||document.hidden)return;if(!open){open=true;const basic:Voice[]=['purple-crystal-claim','offkey-conch','fox-lament','tea-empty','swing','hit','parry','block','interrupt','hurt','slam','dodge','claim','warn',...uiOneShots,'heavy-ready','bronze-stop','unfold',...CHIME_VOICES,...Object.keys(FOLEY_LENGTHS) as IslandFoley[]];for(const k of basic){const w=voice(k);solvedChimes.keep(k,w.channels[0],w.sampleRate);sounds[k]=make(w,false,.70);}
     // Hand-authored score() is encoded off the hot path. Loading these inline bytes does not fetch.
     const track=(n:'approach'|'arena')=>new Howl({src:[MUSIC[n]],format:['mp3'],preload:true,html5:false,loop:true,volume:0,mute:muted,onload:()=>{mode=''},onloaderror:(_id,msg)=>{if(problems.length<4)problems.push(String(msg))}});
-    const jobs:(()=>void)[]=[()=>music.approach=track('approach'),()=>music.arena=track('arena'),...(Object.keys(lengths) as Voice[]).filter(k=>!basic.includes(k)).map(k=>()=>{if(!sounds[k])sounds[k]=make(voice(k),false,.70)})];let loadedJobs=0;const run=()=>{if(dead)return;const j=jobs.shift();j?.();if(++loadedJobs<=2)mode='';if(jobs.length)pending=window.setTimeout(run,25)};pending=window.setTimeout(run,0);
+    const jobs:(()=>void)[]=[()=>music.approach=track('approach'),()=>music.arena=track('arena'),...(Object.keys(lengths) as Voice[]).filter(k=>k!=='npc_syllable'&&!basic.includes(k)).map(k=>()=>{if(!sounds[k])sounds[k]=make(voice(k),false,.70)})];let loadedJobs=0;const run=()=>{if(dead)return;const j=jobs.shift();j?.();if(++loadedJobs<=2)mode='';if(jobs.length)pending=window.setTimeout(run,25)};pending=window.setTimeout(run,0);
    }
    // Howler may replace its context when choosing a device sample rate.
    if(canWakeAudio())wakeContext();
  }
- function setMuted(m:boolean){muted=!!m;if(muted){lateWarning.silence();windBed.silence();purpleHum.silence(true);solvedChimes.silence();}for(const q of [...Object.values(music),...Object.values(sounds)])q?.mute(muted)}
+ function setMuted(m:boolean){muted=!!m;if(muted){shortInk();lateWarning.silence();windBed.silence();purpleHum.silence(true);solvedChimes.silence();}for(const q of [...Object.values(music),...Object.values(sounds)])q?.mute(muted)}
  function play(k:Voice,e:Feedback,heroX:number){const q=sounds[k];if(muted||document.hidden||volume<.001||!q||q.state()!=='loaded'||!usableOutput()||(isSiteChime(k)&&!ctxReady())||(k!=='ui_equip'&&heardTick.get(k)===e.tick))return;if(k!=='ui_equip')heardTick.set(k,e.tick);if(['hit','parry','block','interrupt','hurt','shell','heavy'].includes(k)&&lastSfx>=0){sounds.swing?.fade(.60,0,11,lastSfx);lastSfx=-1}const id=q.play();q.volume(isSiteChime(k)?(e.source==='world'?.51:.84):k==='blade-wood'||k==='blade-stone'?.57:k==='chest_rope'?.66:k==='chest_open'?.72:k==='purple-crystal-claim'?.64:k==='ui_equip'?.67:k==='warn'?.59:k==='swing'?.74:.77,id);q.rate(k==='tea-empty'||isSiteChime(k)||k==='chest_rope'||k==='chest_open'||k==='claim'||k==='purple-crystal-claim'||k==='warn'||k==='ui_equip'?1:.98+(e.id%5)*.011,id);q.stereo(clamp((e.x-heroX)*.114,-.38,.38),id);if(k==='swing')lastSfx=id;starts.push({id:e.id,tick:e.tick,kind:k,semantic:k==='ui_equip'?'equip_click':undefined});if(starts.length>75)starts.shift();}
+ const outputReady=(liveVolume=volume)=>open&&!dead&&!muted&&!pageAway&&volume>=.001&&liveVolume>=.001&&!document.hidden;
+ const uiReady=(liveVolume=volume)=>outputReady(liveVolume)&&ctxReady();
+ // These taps are called by real visual/command commits, not by render or hover.
+ // They have no shared wall-clock semaphore; two different accepted sheets at
+ // the same paused simulation tick each own their own paper sound.
+ function playUiSfx(kind:UiTactileVoice,options?:UiSfxOptions,ink?:{pulse:KeeperInkPulse;epoch:number}):boolean{
+  // Only a live keeper's visible ink can provide this private receipt.
+  const pulse=ink?.pulse;
+  if((kind==='npc_syllable')!==!!pulse||
+     !(pulse?outputReady(options?.volume)&&usableOutput():uiReady(options?.volume)))return false;
+  const gain=clamp(options?.gain??UI_VOLUME[kind]),rate=clamp(pulse?.rate??options?.rate??1,.65,1.55),pan=clamp(options?.pan??0,-.38,.38);
+  // A beat owns exactly one backend. A running synth never also plays the
+  // preloaded role WAV; an unavailable graph can use those same fallback bytes.
+  if(pulse)stopInk();
+  let stop=pulse&&ctxReady()?npc_syllable(Howler.ctx,Howler.masterGain,pulse.key,{volume:gain,rate,pan})?.stop:undefined;
+  if(!stop){
+   const q=sounds[pulse?.voice??kind];if(!q||q.state()!=='loaded')return false;
+   const ch=q.play();q.volume(gain,ch);q.rate(rate,ch);q.stereo(pan,ch);
+   if(pulse)stop=()=>q.stop(ch);
+  }
+  if(ink&&stop)inkOutput={epoch:ink.epoch,line:ink.pulse.line,page:ink.pulse.page,stop};
+  const event={id:-(++menuSequence),tick:options?.tick??0,kind};
+  starts.push(pulse?{...event,pulse}:{...event,semantic:options?.semantic,face:options?.face});if(starts.length>75)starts.shift();
+  return true;
+ }
  function playNpcInk(s:GameState,line:KeeperSpeech,visible:number){
   const pulse=inkVoice(line,visible);
-  if(!pulse||!s.playing||s.paused||keeperSpeech(s)!==line||!open||dead||muted||volume<.001||document.hidden||!ctxReady())return;
-  const q=sounds[pulse.voice];if(!q||q.state()!=='loaded')return;
-  const channel=q.play();q.volume(.48,channel);q.rate(pulse.rate,channel);q.stereo(clamp((line.speaker.x-s.hero.x)*.114,-.28,.28),channel);
-  starts.push({id:-(++menuSequence),tick:s.tick,kind:'npc_talk',pulse});if(starts.length>75)starts.shift();
+  if(!pulse||!s.playing||s.paused||keeperSpeech(s)!==line)return;
+  playUiSfx('npc_syllable',{tick:s.tick,volume:s.journey?.volume,pan:clamp((line.speaker.x-s.hero.x)*.114,-.28,.28)},{pulse,epoch:s.epoch});
  }
  function playQuestPing(s:GameState,kind:'on'|'off'|'route'){
-  if(!s.playing||s.paused||!open||dead||muted||volume<.001||document.hidden||!ctxReady())return;
+  if(!s.playing||s.paused||!uiReady(s.journey?.volume))return;
   const q=sounds.quest_ping;if(!q||q.state()!=='loaded')return;
   const channel=q.play();q.volume(.62,channel);q.rate(kind==='off'?.92:kind==='on'?1.045:1,channel);q.stereo(0,channel);
   starts.push({id:-(++menuSequence),tick:s.tick,kind:'quest_ping',switch:kind});if(starts.length>75)starts.shift();
  }
  // Driven by a committed pack surface/page, not the paused simulation clock.
  // Deliberately no queue: a blocked, hidden or muted gesture never plays later.
- function playPackMenu(k:PackMenuVoice,tick:number){
-  if(!open||dead||muted||volume<.001||document.hidden||!ctxReady())return;
+ function playPackMenu(k:PackMenuVoice,tick:number,liveVolume?:number){
+  if(!uiReady(liveVolume))return;
   const q=sounds[k];if(!q||q.state()!=='loaded')return;
   const channel=q.play();q.volume(k==='ui_open'?.51:.43,channel);q.rate(1,channel);q.stereo(0,channel);
   starts.push({id:-(++menuSequence),tick,kind:k,semantic:k==='ui_open'?'bag_open':undefined});if(starts.length>75)starts.shift();
  }
  // Called only by an existing menu rejection, never from a disabled control,
- // a render, or a cancelled preview. Consume bursts even while muted; no replay.
+ // a render, or a cancelled preview. No wall-clock state is written while muted.
  function playUiDeny(s:GameState){
   if(!open||dead||!s.playing||!s.paused)return;
-  const now=performance.now(),overlaps=now<denyQuietUntil;denyQuietUntil=now+300;
-  if(overlaps||muted||volume<.001||(s.journey?.volume??1)<.001||document.hidden||!ctxReady())return;
+  if(!uiReady()||(s.journey?.volume??1)<.001)return;
   const q=sounds.ui_deny;if(!q||q.state()!=='loaded')return;
   const id=q.play();q.volume(.57,id);q.rate(1,id);q.stereo(0,id);
   starts.push({id:-(++menuSequence),tick:s.tick,kind:'ui_deny'});if(starts.length>75)starts.shift();
@@ -214,7 +288,7 @@ export function createFieldAudio(){let open=false,dead=false,muted=false,epoch=-
  // The committed visible face, never the world-post hover, determines paper audio.
  // No delayed queue on resume or unmute. The successful send keeps its unique quest_done source.
  function playVoyagePaper(edge:VoyageEdge,s:GameState){
-  if(!s.playing||!open||dead||muted||volume<.001||document.hidden||!ctxReady()||(edge.stage==='open'&&!s.paused))return;
+  if(!s.playing||!uiReady(s.journey?.volume)||(edge.stage==='open'&&!s.paused))return;
   if(edge.sheet==='postcard'&&(s.journey?.keys.length!==5||!s.journey.flags.includes('postcard-open')))return;
   const k=edge.stage==='open'?'ui_open':'ui_close',q=sounds[k];if(!q||q.state()!=='loaded')return;
   const rate=edge.sheet==='chart'?.92:edge.sheet==='postcard'?1.08:1;
@@ -234,7 +308,7 @@ export function createFieldAudio(){let open=false,dead=false,muted=false,epoch=-
   if(doneEpoch!==c.epoch){doneEpoch=c.epoch;doneInScene.clear();}
   const key=postcard?'postcard-commit':[c.tick,c.from,c.to].join('|');
   if(doneInScene.has(key))return;doneInScene.add(key);
-  if(!s.playing||(s.paused&&!postcard)||!open||dead||muted||volume<.001||document.hidden||!ctxReady())return;
+  if(!s.playing||(s.paused&&!postcard)||!uiReady(s.journey?.volume))return;
   const q=sounds.quest_done;if(!q||q.state()!=='loaded')return;
   const channel=q.play();q.volume(.61,channel);q.rate(1,channel);q.stereo(0,channel);
   starts.push({id:-(++menuSequence),tick:c.tick,kind:'quest_done'});if(starts.length>75)starts.shift();
@@ -244,6 +318,10 @@ export function createFieldAudio(){let open=false,dead=false,muted=false,epoch=-
   const s=rt.state,show=s.playing&&!s.paused;
   const requested=s.journey?.volume??1;
   if(Math.abs(volume-requested)>.001){volume=clamp(requested);Howler.volume(volume)}
+  if(inkOutput){
+   const reader=show&&outputReady(requested)&&usableOutput()?keeperSpeech(s):null;
+   if(!reader||reader.revealed||inkOutput.epoch!==s.epoch||inkOutput.line!==reader.id||inkOutput.page!==reader.page)stopInk();
+  }
   // A scene may start before decoding or after audio has been suspended.
   // Only live ambient music may start once available; never queue game receipts.
   const desired=show&&!document.hidden&&!muted&&volume>=.001&&usableOutput()?
@@ -287,7 +365,7 @@ export function createFieldAudio(){let open=false,dead=false,muted=false,epoch=-
    // frozen simulation tick, distinguishes two different accepted changes.
    if(e.kind==='equip-change'){
     const d=e.equipment;
-    if(!document.hidden&&ctxReady()&&e.source==='hero'&&e.target==='hero'&&d&&d.before!==d.after&&e.tick===s.tick)
+    if(uiReady(s.journey?.volume)&&e.source==='hero'&&e.target==='hero'&&d&&d.before!==d.after&&e.tick===s.tick)
      play('ui_equip',e,s.hero.x);
     continue;
    }
@@ -302,6 +380,8 @@ export function createFieldAudio(){let open=false,dead=false,muted=false,epoch=-
     if(e.source==='hero'&&e.target===null&&dryKettleWindow.contains(e.tick))play('tea-empty',e,s.hero.x);
     continue;
    }
+   const drain=moonDrainFoley(e,s);
+   if(drain){if(landAudio&&chestWindow.contains(e.tick)&&ctxReady())play(drain,e,s.hero.x);continue;}
    const chest=chestFoley(e,s);
    if(chest){if(landAudio&&chestWindow.contains(e.tick)&&ctxReady())play(chest,e,s.hero.x);continue;}
    // Discrete resource feedback belongs to this fixed batch, not a short
@@ -321,8 +401,8 @@ export function createFieldAudio(){let open=false,dead=false,muted=false,epoch=-
    }
    if(kind==='break'&&e.target==='world'&&e.targetId&&s.events.some(v=>v.tick===e.tick&&v.kind==='cover-crash'&&v.sourceId===e.targetId))continue;
    if((kind==='parry'&&s.events.some(q=>q.tick===e.tick&&q.kind==='tide-parry'))||(kind==='reflect'&&s.events.some(q=>q.tick===e.tick&&q.kind==='tide-parry')))continue;
-   const special:Partial<Record<Feedback['kind'],Voice>>=skillVoices;const k:Voice|undefined=jtone??(kind==='blade-cover'?coverNib(e):kind==='cover-crash'&&e.source==='world'&&e.targetId==='moss-roller'?(e.sourceId==='stump-south'?'stump-snap':e.sourceId==='slate-north'?'slate-knock':undefined):kind==='bell-ring'?(e.variant?'bell-hi':'bell-lo'):kind==='block'&&e.source==='boss'&&e.sourceId==='great-bell'?'bronze-stop':strikesHangingCopper(e,s)?'clapper-load':special[kind]??(kind in lengths?kind as Voice:undefined));if(k)play(k,e,s.hero.x);}
+   const special:Partial<Record<Feedback['kind'],Voice>>=skillVoices;const k:Voice|undefined=jtone??(kind==='blade-cover'?coverNib(e):kind==='cover-crash'&&e.source==='world'&&e.targetId==='moss-roller'?(e.sourceId==='stump-south'?'stump-snap':e.sourceId==='slate-north'?'slate-knock':undefined):kind==='bell-ring'?(e.variant?'bell-hi':'bell-lo'):isBronzeStop(e)?'bronze-stop':strikesHangingCopper(e,s)?'clapper-load':special[kind]??(kind in lengths?kind as Voice:undefined));if(k)play(k,e,s.hero.x);}
   if(s.boss?.phase==='windup'&&(s.cue||s.bell?.phase==='windup')&&s.boss.actionId!==cueId&&show){cueId=s.boss.actionId;play('warn',{id:cueId,tick:s.tick,epoch,kind:'swing',source:'boss',target:null,x:s.boss.x,y:s.boss.y,z:s.boss.z,nx:0,nz:1,variant:0},s.hero.x)}
  }
- function destroy(){dead=true;solvedChimes.silence();stopWake();lateWarning.silence();window.removeEventListener('pagehide',leavePage);window.removeEventListener('pageshow',backToPage);windBed.destroy();purpleHum.destroy();clearTimeout(pending);for(const q of [...Object.values(music),...Object.values(sounds)])q?.unload()}
- return {unlock,sync,setMuted,destroy,playPackMenu,playUiDeny,playVoyagePaper,playQuestDone,playQuestPing,playNpcInk,inspect:()=>({unlocked:open,contextState:Howler.ctx?.state??null,muted,mode,tracks:Object.fromEntries(Object.entries(music).map(([k,v])=>[k,{state:v?.state(),playing:v?.playing()}])),starts:starts.slice(),purpleHum:purpleHum.inspect(),lateWarning:lateWarning.inspect(),errors:problems.slice()})};}
+ function destroy(){dead=true;stopInk();solvedChimes.silence();stopWake();lateWarning.silence();window.removeEventListener('pagehide',leavePage);window.removeEventListener('pageshow',backToPage);windBed.destroy();purpleHum.destroy();clearTimeout(pending);for(const q of [...Object.values(music),...Object.values(sounds)])q?.unload()}
+ return {unlock,sync,setMuted,destroy,playUiSfx:(kind:UiTactileVoice,options?:UiSfxOptions)=>playUiSfx(kind,options),playPackMenu,playUiDeny,playVoyagePaper,playQuestDone,playQuestPing,playNpcInk,inspect:()=>({unlocked:open,uiVoices:[...UI_TACTILE_VOICES],contextState:Howler.ctx?.state??null,muted,mode,tracks:Object.fromEntries(Object.entries(music).map(([k,v])=>[k,{state:v?.state(),playing:v?.playing()}])),starts:starts.slice(),purpleHum:purpleHum.inspect(),lateWarning:lateWarning.inspect(),errors:problems.slice()})};}

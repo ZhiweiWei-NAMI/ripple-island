@@ -46,7 +46,7 @@ test('four stamps are chosen by the accepted story branch, not the rendered word
   }
   // 6 actual rewards. A first conversation at the stall and a payout may coincide.
   for(const [i,id] of [...OUTER,OUTER[0]].entries()){
-   reach(g,id);const a=talk(g);assert.equal(a.emotion,'thanks');assert.equal(g.message,'换到了「'+TRADES[i]+'」。');
+   reach(g,id);const a=talk(g);assert.equal(a.emotion,i===0?'hello':'thanks');assert.equal(g.message,'换到了「'+TRADES[i]+'」。');
    const owned=structuredClone(g.journey.owned);assert.equal(g.journey.tradeStep,i+1);readOut(g);
    const b=talk(g);assert.notEqual(b.id,a.id);assert.equal(b.emotion,'chat');
    assert.equal(g.journey.tradeStep,i+1);assert.deepEqual(g.journey.owned,owned);readOut(g);
@@ -62,7 +62,7 @@ test('one animated head, one impression across pages; no re-arming after loss of
  const g=new CampaignGame('low');g.start();try{
   reach(g,OUTER[0]);const l=talk(g),s=g.state,{scene,body,head}=rig(l.asset);
   const e:ScreenSpeaker={line:l,anchor:head,epoch:s.epoch,name:l.name,asset:l.asset,tint:l.tint,prompt:false,reachable:false,x:400,y:215,w:844,h:390};
-  const start=()=>{const t=keeperStampTrack();assert.equal(t.sample(s,e,[])?.emotion,'thanks');return t;};
+  const start=()=>{const t=keeperStampTrack();assert.equal(t.sample(s,e,[])?.emotion,'hello');return t;};
   const neverSeen=keeperStampTrack();neverSeen.stop(l);
   assert.equal(neverSeen.sample(s,e,[]),null,'absence on the opening frame is not a deferred surprise');
   const t=start();const slot=t.sample(s,e,[])!;button(g,'interact');button(g,'interact');

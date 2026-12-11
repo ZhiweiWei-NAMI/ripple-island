@@ -1,7 +1,13 @@
+import {MOON_SLUICE_HIGH_NOTE,rejectMoonSluice} from './moon-sluice-reject.ts';
+import {MOON_SLUICE_SOURCE,MOON_SLUICE_TARGET} from './moon-sluice.ts';
+import {MOON_TERRACE,archPoint,terraceCap,terraceSupport} from '../islands/moon-shell/terrace.ts';
 import {ECHO_BAT_ID,ECHO_DIVE,echoBatField} from './echo-bat.ts';
+import {FOX_GUST,isMapleGoldGust,mapleGoldGustBladeContact} from './maple-gold-gust.ts';
 import {FOLD_WALL_ID,foldBladeTouch} from './purple-wall-contact.ts';
 import {activeWindRest} from './wind-rest.ts';
 import {WIND_REST,windBenchBlocks} from '../islands/world-data/wind-rest.ts';
+import {MAPLE_SPRING_REST} from '../islands/world-data/maple-spring-rest.ts';
+import {activeMapleRest,canEnterMapleSpringRest,mapleRestReadyToCommit} from './maple-spring-rest.ts';
 import {vaneAge,startVane,VANE_LATCH} from './wind-vane.ts';
 import {MAPLE_BURN_TICKS,MAPLE_OPEN,MAPLE_WICK,mapleWickAt} from "./maple-fuse.ts";
 import {MOON_QUAY,moonShoeStart,moonStepY,moonQuayTerrain} from "../islands/moon-berth.ts";
@@ -15,11 +21,12 @@ import {stampPostcardOpening} from "./postcard-opening.ts";
 import {speakAtTrade,closeKeeperSpeech,keeperSpeech,consumeKeeperPage,advanceKeeperSpeech,protectKeeperInput,keeperApproach,type KeeperSpeech} from "./npc-dialogue.ts";
 import {skillRange,skillHalf,skillIntersects,intactMask,clearReach,exposed} from './player-reach.ts';
 import { WIND_VISUAL_TICKS,windStrokeContact } from "./wind-contract.ts";
-import {preMoveSkin,storyDecision} from './story-surfaces.ts';
+import {bellSkirtField,bellSkirtReceipt} from "./bell-skirt.ts";
+import {isMorningStory,preMoveSkin,storyDecision} from './story-surfaces.ts';
 import {PRACTICE_CAST,postPoseOrdinary} from './practice-surfaces.ts';
 import {advanceFieldCast,advanceFixedFieldCast,isPaperKiteField,releaseFieldCast} from '../actors/fieldContactCast.ts';
 import {isMossPractice} from "./moss-field-cut.ts";
-import {foldTouch, PURPLE_FOLD_WALL} from "../islands/world-data/purple-fold-wall.ts";
+import {foldBreakTouch, foldTouch, PURPLE_FOLD_WALL} from "../islands/world-data/purple-fold-wall.ts";
 import { chimeGripLift, sweepChime, type ChimeBladeContact } from "./chime-blade.ts";
 import {WIND_SIGN} from "../islands/world-data/wind-sign.ts";
 import { chimeContact, CHIME_BEATS, type ChimeResult } from "./chimes.ts";
@@ -41,7 +48,8 @@ import {
   BELL,
   bellStart,
   bellWaveRadius,
-  touchesBellWave,
+  BELL_SONIC,
+  bellSegmentContact,
   bellRimRejects,
 } from "./bell.ts";
 import { BERTH_RADIUS, boatCleat, grabMooring, payLine } from "./harbor.ts";
@@ -57,12 +65,15 @@ import {
   type WorldMode,
   type Pawn,
   type CombatCue,
+  type BellMeasure,
   type Outcome,
   type Feedback,
 } from "./contract.ts";
 import {
   ARCHIPELAGO,
+  PURPLE_SHORTCUT, routeDistance, signedLand,
   walkable,
+  oldMapleSpringStandingPoint,
   sailable,
   groundHeight,
   surfaceAt,
@@ -127,7 +138,6 @@ const LOOKS = [
   "sea-lantern",
 ];
 const FOX_GAP = 48;
-const FOX_GUST = { tell:46, release:4, speed:3.8, radius:.22 };
 const BossHP = [104, 120, 147, 82, 170],
   bossLabel = (id: IslandId) =>
     outer(id) ? BOSS_NAMES[OUTER.indexOf(id)] : "";
@@ -137,7 +147,7 @@ function keepOrdinaryBeat(j:Journey,beat:NormalCutStep) {
   if(beat===(j.windBeat??0))delete j.ordinaryBeat;
   else j.ordinaryBeat=beat;
 }
-type SwingHit = { at: number; x: number; z: number; yaw: number; id: number };
+type SwingHit = { at: number; x: number; z: number; yaw: number; id: number; foldFoot?: V2 };
 type TwinBrain = {
   hit: boolean;
   yaw: number;
@@ -187,7 +197,6 @@ export class CampaignGame extends MossGame {
   private projectileId = 0;
   private shieldArmor = 0;
   private moonRematchBeat?:Pick<Journey,"windBeat"|"ordinaryBeat">;
-  private moonCrackedUntil=0;
   private bellTouched = false;
   private bellPhrase = 0;
   private rollerCrash: {
@@ -280,8 +289,17 @@ export class CampaignGame extends MossGame {
         height: (p) => groundHeight(id, p),
         surface: (p) => surfaceAt(id, p, j.flags),
         colliders: a.colliders,
-        ...(id==="moon-shell"?{quay:MOON_QUAY,localCap:moonQuayTerrain(),spawnHeight:(p:V2)=>moonShoeStart(p.x,p.z)}:{}),
+        ...(id==="moon-shell"?{
+          quay:MOON_QUAY,localCap:moonQuayTerrain(),
+          stairCap:terraceCap(p=>groundHeight(id,p)),
+          spawnHeight:(p:V2)=>terraceSupport(q=>groundHeight(id,q),p)??moonShoeStart(p.x,p.z),
+          colliders:[...a.colliders,...[-1,1].map(sign=>({...archPoint(0,MOON_TERRACE.pierSide*sign),r:.165,h:1.71}))],
+        }:{}),
         flatDeck: id === "red-maple" ? MAPLE_DECK : undefined,
+        purpleSpanBelow: id === "purple-bell" ? (p,r) =>
+          j.flags.includes('purple-wall-open') && signedLand(a,p)>.20 &&
+          routeDistance(p,PURPLE_SHORTCUT)+r<=PURPLE_SHORTCUT.r && groundHeight(id,p)===0 &&
+          walkable(id,p,r,j.flags) : undefined,
       };
     return new Surface(mode, at, foe, spec);
   }
@@ -306,7 +324,7 @@ export class CampaignGame extends MossGame {
     this.shieldArmor = 0;
     delete this.state.moonRematch;
     this.moonRematchBeat=undefined;
-    this.moonCrackedUntil=0;
+    delete this.state.moonCrackedUntil;
     this.journey.projectiles.length = 0;
     this.reefStop = null;
     delete this.journey.mooring;
@@ -823,6 +841,7 @@ export class CampaignGame extends MossGame {
             (j.keys.length !== 5 || j.flags.includes("puzzle:wind-lantern"))) &&
           !(p.kind === "resource" && (j.gathered.includes(j.island) ||
             j.equipment.charm === 0 && !forageWalkway(j.island,h,p,j.flags))) &&
+          !(p.kind === "rest" && j.island === "red-maple" && !canEnterMapleSpringRest(this.state)) &&
           !(p.kind === "chest" && j.flags.includes("chest:" + j.island)),
       );
     arr.sort((a, b) => len(a, h) / a.reach - len(b, h) / b.reach);
@@ -859,13 +878,17 @@ export class CampaignGame extends MossGame {
             : "西岸双灯 · 返回石门",
           WORLD.arena.exit,
         );
+      // The first seal must not wait for the Moss King's remaining fall animation.
+      // Keep the authored grace period for every other encounter.
+      const fallenMossKing =
+        s.defeated && isMorningStory(s) && s.boss?.phase === "dead" && s.boss.hp === 0;
       if (
         !s.moonRematch &&
         j.encounter !== "field" &&
         j.clears.includes(j.island as OuterId) &&
         !j.keys.includes(j.island as OuterId) &&
         near(h, WORLD.arena.reward, 1.15) &&
-        (!s.boss || s.boss.phase !== "dead" || s.boss.phaseT > 32)
+        (!s.boss || s.boss.phase !== "dead" || s.boss.phaseT > 32 || fallenMossKing)
       )
         put(
           "reward",
@@ -936,6 +959,7 @@ export class CampaignGame extends MossGame {
       case "rest":
         label = "歇脚补茶";
         if(tag==="wind-lantern")detail=h.z<p.z-.045?"从长椅正面坐下":"守夜蟹歇脚台 · 坐下补给并存盘";
+        else if(tag==="red-maple")detail="蒸汽枫泉 · 坐憩回满生命体力暖茶并存盘";
         break;
       case "resource":
         label = "采集" + p.label;
@@ -975,6 +999,21 @@ export class CampaignGame extends MossGame {
       j = s.journey;
     if (!j) {
       super.interact();
+      return;
+    }
+    const spring = activeMapleRest(s);
+    if (spring) {
+      const h = s.hero, rise = h.phaseDuration - MAPLE_SPRING_REST.standTicks;
+      if (h.phaseT >= 1 && h.phaseT < rise) {
+        if (spring.seatedTick === undefined) {
+          // An explicit early exit leaves both feet at their real dry approach point.
+          phase(h,"idle",1);
+          this.edgeAT=this.edgeDO=0;
+        } else {
+          h.phaseT = rise;
+          h.progress = rise / h.phaseDuration;
+        }
+      }
       return;
     }
     this.syncCtx();
@@ -1082,6 +1121,16 @@ export class CampaignGame extends MossGame {
           s.windRest={epoch:s.epoch,actionId:h.actionId};
           this.syncCtx();
           return; // The refill and save belong to the physically seated tick.
+        }
+        if(id==="red-maple"){
+          if(!canEnterMapleSpringRest(s))return;
+          const h=s.hero;
+          this.hxz={x:0,z:0};
+          this.restSeat={...MAPLE_SPRING_REST.seatAnchor};
+          phase(h,"rest",MAPLE_SPRING_REST.duration);
+          s.mapleRest={epoch:s.epoch,actionId:h.actionId,startedTick:s.tick};
+          this.syncCtx();
+          return; // No refill or checkpoint until the actual grounded seat settles.
         }
         // Free exploration has no furniture KCC. Do not pull a pre-existing
         // overlapping avatar through a real slab to commit a seated reward.
@@ -1303,9 +1352,16 @@ export class CampaignGame extends MossGame {
     if (id === "moon-shell") {
       if (this.state.tick % 220 < 118) {
         j.puzzles[id] = 1;
-        if(mark(j, "puzzle:" + id))this.loosenedChest(id);
-        this.say("退潮时扳下贝闸，回音贝洞的纸匣解开了。");
-      } else this.say("潮线正高。等水纹退下再扳贝闸。");
+        if(mark(j, MOON_SLUICE_SOURCE)){
+          const e=this.emit("moon-sluice","world","world",p,groundHeight(id,p)+.20);
+          e.sourceId=MOON_SLUICE_SOURCE;e.targetId=MOON_SLUICE_TARGET;
+          this.loosenedChest(id);
+        }
+        this.say("贝闸打开了，水正排出浅滩。回音贝洞的纸匣也解开了。");
+      } else {
+        rejectMoonSluice(this.state);
+        this.say(MOON_SLUICE_HIGH_NOTE,2.7);
+      }
       return;
     }
     if (id === "wind-lantern" && j.keys.length === 5 && j.skills.includes("glide")) {
@@ -1398,6 +1454,19 @@ export class CampaignGame extends MossGame {
       return 0;
     return dealtDamage(d,j.equipment.weapon,j.tone);
   }
+  protected tagOrdinaryReceipt(e:Feedback,b:Pawn){
+    const s=this.state,j=this.journey;
+    if(j.island!=="moon-shell"||j.encounter!=="boss"||b!==s.boss||b.id!=="crab-king")return;
+    // Called by the steel path before recoil or a later pose can replace the evidence.
+    const layers=s.moonRematch?b.foeArmor?.layers??0:this.shieldArmor;
+    if(e.kind==="block"&&layers>0&&b.phase==="windup")e.moonShellCut="guarded";
+    // An ordinary non-opening debit while plates remain is armored too.
+    // A genuine pre-contact recovery opening keeps its existing gold label.
+    if(layers>0&&e.health&&e.health.after<e.health.before&&!e.cutOpening)
+      e.moonShellCut="guarded";
+    if(e.health&&e.health.after<e.health.before&&s.moonRematch&&layers===0&&
+       b.phase==="hurt"&&s.tick<(s.moonCrackedUntil??0))e.moonShellCut="exposed";
+  }
   protected received(n: number) {
     const j = this.journey;
     return receivedDamage(n,j.equipment.armor,j.tone,j.assist,j.blessing);
@@ -1422,6 +1491,7 @@ export class CampaignGame extends MossGame {
       return;
     }
     if(s.moonRematch){
+      delete s.moonCrackedUntil;
       s.defeated=true;
       j.projectiles=[];
       this.say("练习结束。不重复发印记或材料，可从西侧双灯返回。");
@@ -1453,8 +1523,8 @@ export class CampaignGame extends MossGame {
   protected stagger(b: Pawn) {
     if (b === this.state.boss) {
       super.stagger(b);
-      if(this.state.moonRematch&&this.moonCrackedUntil>this.state.tick)
-        b.phaseDuration=Math.max(b.phaseDuration,this.moonCrackedUntil-this.state.tick);
+      const remaining=(this.state.moonCrackedUntil??0)-this.state.tick;
+      if(this.state.moonRematch&&remaining>0)b.phaseDuration=Math.max(b.phaseDuration,remaining);
       const m = this.state.bell;
       if (this.greatBell(b) && m) {
         b.phaseDuration = BELL.stunned;
@@ -1482,24 +1552,8 @@ export class CampaignGame extends MossGame {
     this.bellTouched = false;
     s.bell = bellStart(b, yaw, side, b.actionId);
   }
-  private meetBell(b: Pawn, h: Pawn) {
-    const s = this.state,
-      m = s.bell!;
-    const dx = h.x - m.origin.x,
-      dz = h.z - m.origin.z,
-      u = unit(dx, dz);
-    // The closest real point on the arc to the hero. A grazing body can contact a
-    // curved endcap rather than the radial line through the silent gap.
-    const phi = angle(m.origin, h),
-      delta = diff(phi, m.quietYaw),
-      ea =
-        Math.abs(delta) < m.quietHalf
-          ? m.quietYaw + (delta >= 0 ? 1 : -1) * m.quietHalf
-          : phi;
-    const e = dir(ea),
-      project = dx * e.x + dz * e.z,
-      rr = clamp(project, m.radius - m.halfWidth, m.radius + m.halfWidth),
-      p = { x: m.origin.x + e.x * rr, z: m.origin.z + e.z * rr };
+  private meetBell(b: Pawn, h: Pawn, p: V2, u: V2) {
+    const m = this.state.bell!;
     this.bellTouched = true;
     if (
       h.phase === "dodge" &&
@@ -1558,6 +1612,47 @@ export class CampaignGame extends MossGame {
       return;
     }
     this.hurtOrb(19, p, u, b.id!, 0.32);
+  }
+  private stepBellSonic(b: Pawn, h: Pawn, m: BellMeasure) {
+    const o = m.origin, rad = BELL_SONIC.radius, covers = this.activeArenaCovers();
+    const first = m.age === 1;
+    if (first) m.sonic = BELL_SONIC.offsets.map(offset => ({ ...o, yaw: m.yaw + offset, alive: true }));
+    if (!m.sonic) return;
+    let hero: { p: V2; u: V2; within: number } | undefined;
+    for (const lane of m.sonic) {
+      if (!lane.alive) continue;
+      const u = dir(lane.yaw), next = { x: o.x + u.x*m.radius, z: o.z + u.z*m.radius };
+      const stepStart = { x: lane.x, z: lane.z };
+      const muzzle = BELL.min - (BELL.max-BELL.min)/(BELL.wave-1);
+      const from = first ? { x: o.x + u.x*muzzle, z: o.z + u.z*muzzle } : stepStart;
+      // The very first stone sweep also covers the dead space before the muzzle.
+      const skip = first ? muzzle / BELL.min : 0;
+      let stoneT = Infinity, stone: (typeof covers)[number] | undefined;
+      for (const cover of covers) {
+        const t = bellSegmentContact(stepStart, next, cover, cover.r + rad);
+        if (t !== null && t < stoneT) { stoneT = t; stone = cover; }
+      }
+      const touch = h.x >= FIELD.arenaSafeX && h.phase !== "dead"
+        ? bellSegmentContact(from, next, h, WORLD.metrics.heroRadius + rad) : null;
+      const heroT = touch === null ? Infinity : skip + (1-skip)*touch;
+      const p = (t: number) => ({ x: stepStart.x + (next.x-stepStart.x)*t, z: stepStart.z + (next.z-stepStart.z)*t });
+      if (stone && stoneT <= heroT) {
+        const center = p(stoneT);
+        const n = unit(center.x-stone.x, center.z-stone.z);
+        const pt = { x: stone.x+n.x*stone.r, z: stone.z+n.z*stone.r };
+        const ev = this.emit("cover-crash","boss","world",pt,0.32,n);
+        ev.sourceId = b.id;
+        ev.targetId = stone.id;
+        lane.alive = false;
+      } else if (touch !== null) {
+        lane.alive = false;
+        const impact = p(heroT);
+        if (!hero || heroT < hero.within) hero = { p: impact, u, within: heroT };
+      }
+      lane.x = next.x;
+      lane.z = next.z;
+    }
+    if (hero && !this.bellTouched) this.meetBell(b, h, hero.p, hero.u);
   }
   private moveBellGround(b: Pawn) {
     const moving=this.hasBellHullPulse(b);
@@ -1625,13 +1720,7 @@ export class CampaignGame extends MossGame {
         ev.sourceId = b.id;
         ev.radius = m.outerRadius;
       }
-      if (
-        !this.bellTouched &&
-        h.x >= FIELD.arenaSafeX &&
-        h.phase !== "dead" &&
-        touchesBellWave(m, h, WORLD.metrics.heroRadius)
-      )
-        this.meetBell(b, h);
+      this.stepBellSonic(b, h, m);
     }
     this.moveBellGround(b);
   }
@@ -1820,8 +1909,7 @@ export class CampaignGame extends MossGame {
         if (lamp)
           for (const a of [-0.33, 0, 0.33]) this.fire(b, "gust", a, 2.38, 0.26);
         else {
-          this.fire(b, "gust", -0.12, FOX_GUST.speed, FOX_GUST.radius);
-          this.fire(b, "gust", 0.12, FOX_GUST.speed, FOX_GUST.radius);
+          for (const a of FOX_GUST.offsets) this.fire(b, "gust", a, FOX_GUST.speed, FOX_GUST.radius);
         }
       }
       if (!roll && b.phase === "active" && t >= b.phaseDuration) {
@@ -2090,7 +2178,7 @@ export class CampaignGame extends MossGame {
         q.x < FIELD.arenaSafeX ||
         Math.abs(q.z) > 5.75 ||
         q.x > 8.2 ||
-        this.activeArenaCovers().some((o) => len(o, q) < o.r + q.radius)
+        this.activeArenaCovers().some((o) => isMapleGoldGust(q) ? !!mapleGoldGustBladeContact(q, o, o.r) : len(o, q) < o.r + q.radius)
       ) {
         q.ttl = 0;
         continue;
@@ -2123,17 +2211,18 @@ export class CampaignGame extends MossGame {
         if (f) {
           const impact=this.extraHit(f,23,q,"reflect-contact",q.y);
           if(q.source===ECHO_BAT_ID){impact.sourceId=q.source;impact.echoWaveId=q.id;}
+          if(q.kind==="bubble"&&q.source==="crab-king"&&f.id==="crab-king")impact.crabBubbleReturnId=q.id;
           if (awake(f)) this.stagger(f);
           q.ttl = 0;
         }
         continue;
       }
-      if (
-        h.x < FIELD.arenaSafeX ||
-        !near(h, q, 0.32 + q.radius) ||
-        h.phase === "dead"
-      )
+      if (h.x < FIELD.arenaSafeX || h.phase === "dead") continue;
+      const goldGust = isMapleGoldGust(q);
+      const bladeHit = goldGust ? mapleGoldGustBladeContact(q, h, WORLD.metrics.heroRadius) : null;
+      if (goldGust ? !bladeHit : !near(h, q, 0.32 + q.radius))
         continue;
+      const hitAt = bladeHit ?? q;
       const u = unit(q.vx, q.vz),
         face = Math.abs(diff(h.yaw, Math.atan2(-u.x, -u.z))) < 1.55;
       if (
@@ -2142,7 +2231,7 @@ export class CampaignGame extends MossGame {
         h.phaseT <= RULE.iframeLast
       ) {
         q.ttl = 0;
-        const evade=this.emit("whiff","boss","world",q,q.y,u);
+        const evade=this.emit("whiff","boss","world",hitAt,q.y,u);
         if(q.source===ECHO_BAT_ID){evade.sourceId=q.source;evade.echoWaveId=q.id;}
         continue;
       }
@@ -2159,6 +2248,7 @@ export class CampaignGame extends MossGame {
             h.stamina + 7 + (j.equipment.charm === 1 ? 4 : 0),
           );
           const reflected=this.emit("reflect","hero","boss",q,q.y,vel);
+          if(q.kind==="bubble"&&q.source==="crab-king"&&foe.id==="crab-king")reflected.crabBubbleReturnId=q.id;
           const parry=this.emit("tide-parry","hero","boss",q,q.y,{x:-u.x,z:-u.z});
           if(q.source===ECHO_BAT_ID){
             reflected.sourceId=parry.sourceId=q.source;
@@ -2169,12 +2259,12 @@ export class CampaignGame extends MossGame {
         }
         if (h.stamina >= 10) {
           h.stamina -= j.tone === "tide" ? 7 : 10;
-          this.emit("block", "hero", "boss", q, q.y, u);
+          this.emit("block", "hero", "boss", hitAt, q.y, u);
           q.ttl = 0;
           continue;
         }
       }
-      const hurt=this.hurtOrb(q.kind==="wave"?14:11,q,u,q.source,q.source===ECHO_BAT_ID?q.y:undefined);
+      const hurt=this.hurtOrb(q.kind==="wave"?14:goldGust?FOX_GUST.baseDamage:11,hitAt,u,q.source,q.source===ECHO_BAT_ID?q.y:undefined);
       if(hurt&&q.source===ECHO_BAT_ID)hurt.echoWaveId=q.id;
       q.ttl = 0;
     }
@@ -2215,6 +2305,11 @@ export class CampaignGame extends MossGame {
         const u=unit(a.x-b.x,a.z-b.z);
         let p:V2;
         if(kind==="wind"&&combat){
+          // This follow-through belongs to the blade that met the actual
+          // skirt, even if the beast has since lowered it. The other targets
+          // (and a separately aimed Wind without a blocked blade) still test the paper arc.
+          if(bellSkirtField(s,b)&&s.events.some(e=>e.epoch===s.epoch&&e.bladeActionId===a.id&&
+            e.sourceId===b.id&&bellSkirtReceipt(e)))continue;
           const actual=windStrokeContact(a,a.yaw,b,rad,half,mask);
           if(!actual)continue;
           p=actual;
@@ -2264,7 +2359,7 @@ export class CampaignGame extends MossGame {
           const e=this.emit("break","hero","boss",p,0.84,u);
           e.sourceId="hero";e.targetId=b.id;e.armorBreak=cracked;
           if(s.moonRematch&&b===s.boss&&cracked.after===0&&awake(b))
-            this.moonCrackedUntil=s.tick+CRACKED_CRAB_RECOVERY;
+            s.moonCrackedUntil=s.tick+CRACKED_CRAB_RECOVERY;
         }
         if (heavy && awake(b)) {
           if (j.island === "moon-shell" && this.shieldArmor > 0) {
@@ -2280,11 +2375,13 @@ export class CampaignGame extends MossGame {
       // oriented slab, not the chime's E hotspot. Other island contacts stay unchanged.
       if(p&&j.island==="purple-bell"&&!heavy&&!ember&&!j.flags.includes("purple-wall-open")){
         const face=foldTouch(p,a,rad);
-        if(face&&skillIntersects(a,a.yaw,face,0,rad,half))
+        // A nearest-face snap from inside the slab is an exit, not an incoming strike.
+        const leaving=face?.distance===0&&face.normal.x*Math.sin(a.yaw)+face.normal.z*Math.cos(a.yaw)>0;
+        if(face&&!leaving&&skillIntersects(a,a.yaw,face,0,rad,half))
           this.foldWallRebound(face,groundHeight(j.island,p)+PURPLE_FOLD_WALL.midY,face.normal).originCutActionId=a.id;
       }
-      if (p && j.island === "purple-bell" && heavy && !j.flags.includes("purple-wall-open")) {
-        const face = foldTouch(p, a, rad);
+      if (p && j.island === "purple-bell" && heavy && a.foldFoot && !j.flags.includes("purple-wall-open")) {
+        const face = foldBreakTouch(p, a.foldFoot, a, rad);
         if (face && mark(j, "purple-wall-open")) {
           const e = this.emit("break", "hero", "world", face,
             groundHeight(j.island, p) + PURPLE_FOLD_WALL.midY, face.normal);
@@ -2551,6 +2648,11 @@ export class CampaignGame extends MossGame {
     }
     if (releasing) {
       const aim = s.chargeAim ?? this.readyAim();
+      // The last visible mark owns the shock centre, not the player's feet.
+      // This pre-movement sample belongs only to this committed fold-wall attempt.
+      const foldFoot=j.island==="purple-bell"&&j.region==="land"&&j.travel==="foot"&&
+        !j.transition&&h.grounded&&!j.flags.includes("purple-wall-open")?{x:h.x,z:h.z}:undefined;
+      const impactAt=s.tick+13;
       h.attackYaw = h.yaw = aim.yaw;
       phase(h, "attack", 29);
       h.stamina -= 18;
@@ -2558,14 +2660,16 @@ export class CampaignGame extends MossGame {
       const n = dir(aim.yaw),
         p = { x: aim.x, z: aim.z };
       this.heavy = {
-        at: s.tick + 13,
+        at: impactAt,
         x: p.x,
         z: p.z,
         yaw: h.attackYaw,
         id: h.actionId,
+        foldFoot,
       };
       const e = this.emit("heavy-start", "hero", "world", p, aim.y + 0.04, n);
       e.radius = aim.radius;
+      if(foldFoot)e.foldWallRelease={foot:foldFoot,actionId:h.actionId,impactAt};
     }
     const ep = s.epoch, fromCharge=h.phase==="charge";
     const atPost = j.island === "lighthouse-center" && j.region === "land" && j.travel === "foot" &&
@@ -2594,6 +2698,16 @@ export class CampaignGame extends MossGame {
       this.saveRevision++;
     }else if(!camp&&s.windRest&&
              (s.windRest.seatedTick===undefined||s.tick-s.windRest.seatedTick>=WIND_REST.nodTicks))delete s.windRest;
+    const spring = mapleRestReadyToCommit(s);
+    if (spring) {
+      spring.seatedTick=s.tick;
+      h.hp=h.maxHp;
+      h.stamina=h.maxStamina;
+      this.tea=j.teaMax;
+      this.lookout=true;
+      this.say("暖泉纸灯盆边歇脚。蒸汽温润，生命、体力与暖茶都已回满。");
+      this.saveRevision++;
+    }else if(!activeMapleRest(s)&&s.mapleRest)delete s.mapleRest;
     // Stamina may legitimately cross the floor on the base step's regeneration
     // tick while J is still held; only an actual roll cancels this late case.
     if(fromCharge&&(h as Pawn).phase==="dodge")this.cancelChargeForDodge(fr.heldAttack);
@@ -2646,7 +2760,7 @@ export class CampaignGame extends MossGame {
     if (!j) return super.diary();
     const copy: Journey = structuredClone(j),
       h = s.hero;
-    let p: V2 = h;
+    let p: V2 = activeMapleRest(s)?.seatedTick !== undefined ? MAPLE_SPRING_REST.standAnchor : h;
     if (j.region === "arena") {
       copy.region = "land";
       copy.travel = "foot";
@@ -2682,7 +2796,14 @@ export class CampaignGame extends MossGame {
         copy.boat.z = p.z;
       }
     }
-    if (this.transfer) {
+    if (this.transfer?.kind === "land") {
+      // This is still a sea/boat journey. The last step commits the visit;
+      // until then keep the original skiff as the safe cold checkpoint.
+      p = this.transfer.from;
+      copy.room = "连续海域";
+      copy.boat.x = p.x;
+      copy.boat.z = p.z;
+    } else if (this.transfer) {
       const t = this.transfer,
         base = ARCHIPELAGO[t.island].dock;
       copy.island = t.island;
@@ -2732,6 +2853,9 @@ export class CampaignGame extends MossGame {
       // planks. Resume in front of those same planks, preserving its vitals.
       if(windBenchBlocks(front,p,.32)&&walkable(j.island,front,.32,j.flags))p=p2(front);
     }
+    if(j.region==="land"&&j.island==="red-maple"&&oldMapleSpringStandingPoint(p,j.flags)&&
+       walkable(j.island,MAPLE_SPRING_REST.standAnchor,.32,j.flags))
+      p=p2(MAPLE_SPRING_REST.standAnchor);
     if (j.region === "land" && !walkable(j.island, p, 0.28, j.flags)) {
       // Only the old physically legal vault footprint qualifies. Testing the
       // former terrain with a temporary flag does not mutate the diary or grant

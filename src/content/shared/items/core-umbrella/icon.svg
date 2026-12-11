@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" fill="none">
+  <title>A064 核心纸伞〔六阶段累计〕 · Core Five-Color Patchwork Umbrella</title>
+  <!-- Soft drop shadow -->
+  <ellipse cx="62" cy="117" rx="28" ry="6" fill="#2A2D38" fill-opacity="0.16"/>
+
+  <!-- Joyful five-color floating paper confetti accents -->
+  <polygon points="18,28 24,25 22,31 16,33" fill="#6FA86E"/>
+  <polygon points="104,21 110,24 107,29 101,26" fill="#C85A48"/>
+  <polygon points="111,48 117,51 114,56 108,53" fill="#E9C477"/>
+  <polygon points="21,76 27,73 25,79 19,81" fill="#F4D794"/>
+  <polygon points="99,88 106,85 108,92 101,95" fill="#6FA86E"/>
+
+  <!-- Warm paper-white #FAF6EE outer die-cut silhouette backing -->
+  <path d="M68,14 L72,15 L73,22 C93,25 109,39 116,58 L113,62 C108,65 102,65 98,63 L95,67 C89,69 83,68 79,65 L75,67 L64,104 C62,113 54,117 46,115 C40,113 37,107 39,100 L45,99 L44,105 C44,108 47,109 50,108 C53,107 55,104 56,100 L66,66 C59,68 52,67 47,63 C41,65 34,63 30,58 C23,58 17,54 14,48 L12,44 C24,28 45,20 65,21 L68,14 Z"
+        fill="#FAF6EE" stroke="#FAF6EE" stroke-width="2.6" stroke-linejoin="round"/>
+
+  <!-- === SHAFT & BRICK-RED WRAPPED J-HOOK HANDLE (Stage 5-6) === -->
+  <polygon points="67,29 53,52 79,54" fill="#5D3E28" fill-opacity="0.35"/>
+  <line x1="65" y1="45" x2="46" y2="49" stroke="#734B2E" stroke-width="2.0" stroke-linecap="round"/>
+  <line x1="65" y1="45" x2="83" y2="51" stroke="#734B2E" stroke-width="2.0" stroke-linecap="round"/>
+
+  <polygon points="65.8,44 70.2,45.2 60.4,95.5 56.0,94.3" fill="#8B5E3C"/>
+  <polygon points="68.2,44.6 70.2,45.2 60.4,95.5 58.4,94.9" fill="#6E472B"/>
+
+  <polygon points="54.8,93.5 61.5,95.2 58.6,107.5 51.8,114.6 43.2,113.8 38.8,107.4 40.4,99.6 46.2,100.8 45.2,105.8 47.4,108.4 51.4,108.0 53.6,104.2"
+           fill="#C85A48" stroke="#7A2D22" stroke-width="1.1" stroke-linejoin="round"/>
+  <polygon points="58.5,94.5 61.5,95.2 58.6,107.5 51.8,114.6 49.5,112.0 55.6,106.0" fill="#9E3F31"/>
+  <line x1="54.8" y1="96.5" x2="60.8" y2="98.0" stroke="#FAF6EE" stroke-width="1.3" stroke-linecap="round"/>
+  <line x1="53.5" y1="101.8" x2="59.4" y2="103.5" stroke="#FAF6EE" stroke-width="1.3" stroke-linecap="round"/>
+  <line x1="49.5" y1="108.2" x2="54.2" y2="112.4" stroke="#FAF6EE" stroke-width="1.2" stroke-linecap="round"/>
+  <line x1="40.0" y1="103.5" x2="45.6" y2="104.6" stroke="#FAF6EE" stroke-width="1.2" stroke-linecap="round"/>
+
+  <!-- === STAGE 3 MOON-WHITE & AQUA SCALLOPED WAVE TRIM (#FAF6EE / #BFDDE0) === -->
+  <path d="M16,47 Q21,55 28,51 Q34,60 43,56 Q50,66 60,61 Q68,70 77,63 Q86,70 95,62 Q104,67 112,59 L109,54 L20,43 Z"
+        fill="#BFDDE0" stroke="#7C9EA3" stroke-width="0.9"/>
+  <path d="M17,45.5 Q22,52.5 28.5,49.5 Q34.5,57.5 43.5,54 Q50.5,63.5 60,59 Q68,67.5 77,61 Q86,67.5 95,60 Q103.5,64.5 111.5,57.5"
+        fill="none" stroke="#FAF6EE" stroke-width="2.2" stroke-linecap="round"/>
+
+  <!-- === SIX-STAGE CUMULATIVE FIVE-COLOR CANOPY SECTORS === -->
+  <polygon points="69,22 39,27 14,45 30,52" fill="#F4EBDD"/>
+  <polygon points="39,27 23,38 30,52 44,39" fill="#DFCFAF"/>
+  <polygon points="25,37 33,35 35,43 27,45" fill="#CBB592"/>
+
+  <polygon points="69,22 30,52 54,60" fill="#6FA86E"/>
+  <polygon points="69,22 43,56 54,60" fill="#5B925B"/>
+
+  <polygon points="69,22 54,60 78,62" fill="#FAF6EE"/>
+  <polygon points="69,22 67,61 78,62" fill="#E3EEEE"/>
+
+  <polygon points="69,22 78,62 98,60" fill="#7C688A"/>
+  <polygon points="69,22 89,61 98,60" fill="#635072"/>
+  <polygon points="69,22 74,41 88,43" fill="#C85A48"/>
+  <polygon points="69,22 41,28 52,32" fill="#DF7A5E"/>
+  <polygon points="77,33 80,31 82,34 79,36" fill="#F4D794"/>
+
+  <polygon points="69,22 98,60 114,57 95,33" fill="#E9C477"/>
+  <polygon points="69,22 95,33 114,57" fill="#F4D794" fill-opacity="0.55"/>
+
+  <line x1="14" y1="45" x2="10.5" y2="47" stroke="#8B5E3C" stroke-width="2.4" stroke-linecap="round"/>
+  <line x1="30" y1="52" x2="27.2" y2="55.2" stroke="#8B5E3C" stroke-width="2.4" stroke-linecap="round"/>
+  <line x1="54" y1="60" x2="52.6" y2="64.0" stroke="#8B5E3C" stroke-width="2.4" stroke-linecap="round"/>
+  <line x1="78" y1="62" x2="78.4" y2="66.2" stroke="#8B5E3C" stroke-width="2.4" stroke-linecap="round"/>
+  <line x1="98" y1="60" x2="100.2" y2="63.8" stroke="#8B5E3C" stroke-width="2.4" stroke-linecap="round"/>
+  <line x1="114" y1="57" x2="117.2" y2="59.5" stroke="#8B5E3C" stroke-width="2.4" stroke-linecap="round"/>
+
+  <polyline points="30,52 69,22 54,60" stroke="#4A6B49" stroke-width="0.9" stroke-opacity="0.7"/>
+  <polyline points="78,62 69,22 98,60" stroke="#4D3D59" stroke-width="0.95" stroke-opacity="0.75"/>
+
+  <!-- === CUMULATIVE STITCHED PATCHES (Non-Overlapping!) === -->
+  <!-- Stage 2 Moss-Green Patch (#4A7A4E) fully visible on left moss sector -->
+  <polygon points="38,37 49,35 51,45 40,47" fill="#4A7A4E" stroke="#FAF6EE" stroke-width="0.9"/>
+  <line x1="36.8" y1="40.2" x2="39.8" y2="39.8" stroke="#FAF6EE" stroke-width="1.2" stroke-linecap="round"/>
+  <line x1="37.6" y1="44.2" x2="40.6" y2="43.8" stroke="#FAF6EE" stroke-width="1.2" stroke-linecap="round"/>
+  <line x1="43.5" y1="34.2" x2="43.9" y2="37.0" stroke="#FAF6EE" stroke-width="1.2" stroke-linecap="round"/>
+  <line x1="45.2" y1="44.8" x2="45.6" y2="47.6" stroke="#FAF6EE" stroke-width="1.2" stroke-linecap="round"/>
+
+  <!-- Stage 6 Honey-Gold Patch (#F4D794 / #E9C477) on adjacent front-center moon-white sector -->
+  <polygon points="57,39 70,40 69,52 56,50" fill="#F4D794" stroke="#B88736" stroke-width="1.0" stroke-linejoin="round"/>
+  <polygon points="63.5,39.5 70,40 69,52 63,51" fill="#E9C477"/>
+  <g stroke="#FAF6EE" stroke-width="1.35" stroke-linecap="round">
+    <line x1="60.5" y1="37.6" x2="60.3" y2="40.6"/>
+    <line x1="66.2" y1="38.2" x2="66.0" y2="41.2"/>
+    <line x1="68.3" y1="44.0" x2="71.3" y2="44.3"/>
+    <line x1="67.8" y1="48.5" x2="70.8" y2="48.8"/>
+    <line x1="54.8" y1="43.0" x2="57.8" y2="43.3"/>
+    <line x1="54.4" y1="47.2" x2="57.4" y2="47.5"/>
+    <line x1="59.6" y1="49.2" x2="59.3" y2="52.2"/>
+    <line x1="65.0" y1="50.0" x2="64.7" y2="53.0"/>
+  </g>
+
+  <g stroke="#FAF6EE" stroke-width="1.35" stroke-linecap="round">
+    <line x1="74.5" y1="47" x2="78.2" y2="46.5"/>
+    <line x1="75.8" y1="53" x2="79.5" y2="52.5"/>
+    <line x1="89.5" y1="46.5" x2="93.2" y2="45.2"/>
+    <line x1="92.5" y1="52.5" x2="96.2" y2="51.2"/>
+  </g>
+  <path d="M20,45 L28,49 M34,51.5 L51,56.8 M57,58 L75,59.5 M81,59.2 L95,57.8 M101,56.8 L111,54.8"
+        stroke="#7A563A" stroke-width="1.15" stroke-dasharray="2.8 2.6" stroke-linecap="round"/>
+
+  <ellipse cx="69.2" cy="22.4" rx="4.2" ry="1.8" fill="#CBB592"/>
+  <polygon points="66.8,22 69.2,14.5 72.2,15.2 71.6,22.5" fill="#8B5E3C"/>
+  <polygon points="69.5,14.7 72.2,15.2 71.6,22.5 69.4,22.3" fill="#6D462A"/>
+</svg>
