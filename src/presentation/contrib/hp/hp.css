@@ -1,0 +1,100 @@
+.ri-u01-hp {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 204px;
+  padding: 6px 11px 7px 8px;
+  background: #f4ecda;
+  border: 2px solid #faf6ee;
+  border-radius: 7px 12px 9px 7px;
+  box-shadow: 0 3px 0 #8c7a62, 0 5px 12px rgba(28, 36, 33, 0.24);
+  color: #2a3632;
+  user-select: none;
+}
+.ri-u01-hp.is-hit {
+  transform: translateX(-1px);
+  box-shadow: 0 3px 0 #b84a38, 0 0 0 2px #fffdf7;
+}
+.ri-u01-hp.is-low .ri-u01-track {
+  border-color: #c95b48;
+}
+.ri-u01-crest {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  background: #eae0c8;
+  border-radius: 6px;
+  border: 1.5px solid #faf6ee;
+}
+.ri-u01-main {
+  flex: 1 1 auto;
+  min-width: 148px;
+}
+.ri-u01-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 3px;
+  font-size: 12px;
+  line-height: 1.1;
+}
+.ri-u01-title {
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+.ri-u01-blessing {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: #dcece7;
+  color: #2e686b;
+  font-size: 10px;
+  font-weight: 600;
+}
+.ri-u01-num {
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+}
+.ri-u01-num small {
+  font-weight: 500;
+  opacity: 0.72;
+}
+.ri-u01-track {
+  position: relative;
+  height: 12px;
+  background: #3d352e;
+  border: 1.5px solid #faf6ee;
+  border-radius: 3px 8px 4px 3px;
+  overflow: hidden;
+}
+.ri-u01-chip {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: #ecc786;
+  transition: width 260ms ease-out;
+}
+.ri-u01-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: linear-gradient(90deg, #b84836 0%, #df6e57 100%);
+  border-right: 1.5px solid #faf6ee;
+  transition: width 90ms linear;
+}
+.ri-u01-fold {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: rgba(250, 246, 238, 0.36);
+}
+@media (max-height: 500px), (max-width: 760px) {
+  .ri-u01-hp {
+    min-width: 172px;
+    padding: 4px 8px 5px 6px;
+  }
+  .ri-u01-track {
+    height: 10px;
+  }
+}
