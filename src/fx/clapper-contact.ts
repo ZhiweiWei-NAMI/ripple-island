@@ -1,3 +1,4 @@
+import { bellSkirtBlock } from '../game/bell-skirt.ts';
 import type { Feedback, GameState } from '../game/contract';
 
 /** The shield's catch, the outward toll and open pose are not clapper impacts.
@@ -9,6 +10,11 @@ export function strikesHangingCopper(e: Feedback, s: GameState): boolean {
     e.source === 'hero' && e.target === 'boss' && e.targetId === 'great-bell' &&
     s.boss?.id === e.targetId && j?.island === 'purple-bell' &&
     j.region === 'arena' && j.encounter === 'boss';
+}
+
+/** Dull damped metallic stop when an ordinary blade or gust rebounds off a raised bronze bell rim or bell-shell skirt. */
+export function isBronzeStop(e: Feedback): boolean {
+  return (e.kind === 'block' && e.source === 'boss' && e.sourceId === 'great-bell') || bellSkirtBlock(e);
 }
 
 /** Only authoritative events for this one planted instrument. A wood/footstep,
