@@ -1,4 +1,4 @@
-import { bellSkirtBlock } from '../game/bell-skirt';
+import { bellSkirtBlock } from '../game/bell-skirt.ts';
 import type { Feedback, GameState } from '../game/contract';
 
 /** The shield's catch, the outward toll and open pose are not clapper impacts.
