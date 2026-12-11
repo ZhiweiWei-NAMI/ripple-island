@@ -53,17 +53,21 @@
 
 /* The left thumb may still pick up as it lands; the quiet rest ring is not an
    opaque pad. The transform used by pointer capture is additive to translate. */
-.q-touch .pf-left{left:0;bottom:0;width:50%;min-width:134px;height:50%;min-height:97px;pointer-events:none;}
+.q-touch .q-left-thumb{z-index:0;}
+.q-touch .q-field-left,.q-touch .q-pocket-head,.q-touch .q-right-thumb{z-index:2;}
+.q-touch .pf-left{left:0;top:0;bottom:0;width:50%;min-width:134px;height:100%;min-height:97px;pointer-events:none;}
 .q-touch .pf-thumb-reach{width:100%;height:100%;pointer-events:auto;}
 .q-touch .pf-stick{
   width:clamp(76px,min(24.1vh,14.8vw),119px);height:auto;aspect-ratio:1;
-  left:23.49%;bottom:37.92%;translate:-50% 50%;
+  left:23.49%;bottom:18.96%;translate:-50% 50%;
   border:1.5px solid #ffefccaa;background:#445d574a;
   box-shadow:inset 0 0 0 4px #fff1d21d,0 1px 4px #1a323642;
 }
+.q-touch .pf-stick:not([data-dragging="1"]){transition:transform .16s cubic-bezier(.22,1,.36,1);}
 .q-touch .pf-stick:before{content:"";position:absolute;inset:6%;border-radius:50%;border:1px solid #faefd460;}
 .q-touch .pf-stick[data-dragging="1"]{border-color:#fff1c6;background:#405f576a;}
 .q-touch .pf-thumb{width:41%;height:41%;left:29.5%;top:29.5%;border:1.3px solid #fff3d4c4;background:#e8dfbfbb;box-shadow:0 1px 3px #28413f8c;}
+.q-touch .pf-stick:not([data-dragging="1"]) .pf-thumb{transition:transform .14s cubic-bezier(.22,1,.36,1);}
 .q-touch .pf-stick small,.q-touch .pf-north{display:none;}
 .q-touch .pf-note{max-width:min(40%,370px);bottom:var(--B);}
 
@@ -71,8 +75,8 @@
    collapsing four targets over one another. */
 @media(max-aspect-ratio:1/1){
  .q-touch .pf-faces{--ax:43px;--ay:50px;--dx:78px;--sx:53px;--ix:10px;--sy:59px;--iy:75px;--main:66px;--sat:49px;}
- .q-touch .pf-left{width:43%;height:145px;}
- .q-touch .pf-thumb-reach>.pf-stick{left:41%;bottom:47%;width:83px;}
+ .q-touch .pf-left{width:50%;height:100%;}
+ .q-touch .pf-thumb-reach>.pf-stick{left:35.26%;bottom:68px;width:83px;}
  .q-touch .pf-note{bottom:calc(var(--B) + 149px);max-width:85%;}
 }
 /* Keep the original tea count (including 3/3) and crystals with vitals. */
@@ -102,7 +106,7 @@
 .pf-stage.pf-touch[data-panel="playing"]{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;}
 /* Task buttons precede the larger transparent pickup area in DOM order. Keep
    the actual task surfaces above it; touching the empty field still moves. */
-.q-touch .q-task{z-index:1;}
+.q-touch .q-task{z-index:2;}
 .q-touch .pf-tea-count{padding:2px 4px;border:1px solid #e5ce9475;border-radius:5px;color:#ffedbe;background:#3d5950;letter-spacing:.015em;}
 .q-touch .pf-tools .pf-tea[data-tea="0"] .pf-tea-count{color:#d6d7c3;border-color:#a5b0a16e;background:#4f6259;}
 .q-touch .pf-tools .pf-tea[data-tea="0"]>svg{color:#c4c5b0;}
@@ -142,6 +146,7 @@
 @media(prefers-reduced-motion:reduce){
  .q-touch .pf-face > :is(svg:not(.pf-charge-ring),.pf-face-name),
  .q-touch .pf-face[data-enabled="1"]::before {transition:none!important;}
+ .q-touch .pf-stick,.q-touch .pf-stick .pf-thumb{transition:none!important;}
  .q-touch .pf-attack[data-charge-ready] .pf-charge-ink{animation:none;}
 }
 
