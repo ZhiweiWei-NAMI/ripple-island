@@ -1,5 +1,4 @@
 import * as T from 'three';
-import {CHIME_FLASH_TICKS} from './chimeFinish';
 import type {ChimeBodyBox} from './chimeSight';
 
 type Pitch=0|1|2;
@@ -74,7 +73,7 @@ function numberedLens(pitch:Pitch){
  c.stroke();
  const t=new T.CanvasTexture(cv);t.colorSpace=T.SRGBColorSpace;t.name='paper.chime.lens.'+(pitch+1);return t;
 }
-type Ring={at:number;pitch:Pitch;id:string;style:Style;wrong:boolean};
+type Ring={at:number;pitch:Pitch;id:string;style:Style};
 
 /** A single, world-occluded note for the most recent actual ring. An echo is only
  * an audible-style hint, not an extra press, stage change or button tutorial.
@@ -98,7 +97,7 @@ export function makeChimeNotes(hinges:readonly Hinge[]){
   f.scale.set(.262,.24,1);mount.add(f);
   return {m,map,shade:-1};
  });
- const shades=['#d4cabc','#ffce76','#fff9c0','#decede','#ff6b6b'] as const;
+ const shades=['#d4cabc','#ffce76','#fff9c0','#decede'] as const;
  let ring:Ring|null=null,alpha=0;
  // Like a caption painted over a real object, it exists only in the live view.
  // Do not mirror the interface scrap into the sea whilst mirroring actual bronze.
@@ -106,21 +105,20 @@ export function makeChimeNotes(hinges:readonly Hinge[]){
  const endRing=()=>{ring=null;sprite.visible=false;};
  const clear=()=>{endRing();mount.visible=false;};
  return {mount,clear,
-   play(at:number,pitch:number,id:string,echo:boolean,wrong=false){
+   play(at:number,pitch:number,id:string,echo:boolean){
     if(pitch!==0&&pitch!==1&&pitch!==2)return;
-    ring={at,pitch,id,style:echo?'echo':'struck',wrong};sprite.center.x=(pitch===0?23:10)/NOTE_W;mat.map=decks[echo?1:0][pitch];sprite.name='world.purple.chime-note.'+id;},
+    ring={at,pitch,id,style:echo?'echo':'struck'};sprite.center.x=(pitch===0?23:10)/NOTE_W;mat.map=decks[echo?1:0][pitch];sprite.name='world.purple.chime-note.'+id;},
    frame(tick:number,boxes:readonly ChimeBodyBox[],stage:number){
     mount.visible=true;
-    const age=ring?tick-ring.at:-1,wrongFlash=!!ring?.wrong&&age>=0&&age<CHIME_FLASH_TICKS;
     for(let i=0;i<lamps.length;i++){
-     const lamp=lamps[i],lit=stage>i;
-     // Resting colour mirrors the original saved progress pin. A wrong strike flashes
-     // all three ordinal lamps red before extinguishing them; teaching echoes never latch.
-     const shade=wrongFlash?4:ring?.pitch===i&&age>=0&&age<14?(ring.style==='echo'?3:2):(lit?1:0);
+     const lamp=lamps[i],lit=stage>i,age=ring?tick-ring.at:-1;
+     // Resting colour mirrors the original saved progress pin. Only an actual
+     // ring can flash a number; the island’s teaching echo never latches it.
+     const shade=ring?.pitch===i&&age>=0&&age<14?(ring.style==='echo'?3:2):(lit?1:0);
      if(shade!==lamp.shade){lamp.m.color.set(shades[shade]);lamp.shade=shade;}
     }
     if(!ring)return;
-    const echo=ring.style==='echo',life=echo?22:43;
+    const echo=ring.style==='echo',age=tick-ring.at,life=echo?22:43;
     if(age<0){sprite.visible=false;return;}
     if(age>=life){endRing();return;}
     const b=boxes[ring.pitch];if(!b){endRing();return;}
