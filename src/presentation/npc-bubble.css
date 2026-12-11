@@ -177,8 +177,8 @@
 .pf-stage .ri-npc-talk.ri-npc-cloud[data-side=below] .ri-npc-card{padding-top:26px}
 
 /* Hide competing prompts while speaking. */
-.pf-stage:has(.ri-npc-talk:not([hidden])) .pf-near,
-.pf-stage:has(.ri-npc-talk:not([hidden])) .pf-note,
+.pf-stage:has(.ri-npc-talk:not([hidden]):not([inert])) .pf-near,
+.pf-stage:has(.ri-npc-talk:not([hidden]):not([inert])) .pf-note,
 .pf-stage:has(.ri-npc-ready[data-reachable=true]:not([hidden])) .pf-near{visibility:hidden!important}
 
 /* Approach exclamation badge (!). */

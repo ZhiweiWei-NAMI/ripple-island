@@ -34,7 +34,6 @@ const readFixtureBundle = (name: string) =>
 
 test("T-CHK-039 正例：五棒换物关键件逐棒展示当前持有人线索与明确下一站岛屿，且与实际换物进度完全一致", () => {
   const j = freshJourney();
-  const seenClues = new Set<string>();
 
   for (const leg of EXPECTED_ROUTE) {
     assert.ok(
@@ -64,23 +63,17 @@ test("T-CHK-039 正例：五棒换物关键件逐棒展示当前持有人线索�
     // 与任务引导 pendingTrade 的下一站岛屿严格一致
     assert.equal(pendingTrade(j)?.island, clue.nextIsland);
 
-    // 持有人/交互线索与说明文案包含来源岛民与目标岛屿/岛民，且无空字段或乱码
-    assert.ok(clue.holderClue.includes(clue.fromKeeper), clue.holderClue);
-    assert.ok(clue.holderClue.includes(clue.nextIslandName!), clue.holderClue);
-    assert.ok(clue.holderClue.includes(clue.nextKeeper!), clue.holderClue);
+    // The player holds this parcel. Its supplier and next recipient are distinct facts.
+    assert.equal(clue.holderClue, "你（行囊）");
+    assert.equal(row.name,pendingTrade(j)?.item);
     assert.ok(row.where.includes(clue.fromIslandName), row.where);
     assert.ok(row.where.includes(clue.fromKeeper), row.where);
     assert.ok(row.use.includes(clue.nextIslandName!), row.use);
     assert.ok(row.use.includes(clue.nextKeeper!), row.use);
-
-    for (const text of [row.where, row.use, clue.holderClue, clue.summary]) {
+    for (const text of [row.where, row.use, clue.holderClue]) {
       assert.ok(text.trim().length > 0);
-      assert.doesNotMatch(text, /undefined|null|NaN/i);
+      assert.doesNotMatch(text, /undefined|null|NaN|韧筋纸翼/i);
     }
-
-    // 切换不同换物件时线索各不相同，无残留复用
-    assert.ok(!seenClues.has(clue.holderClue), "每棒换物线索应独立唯一");
-    seenClues.add(clue.holderClue);
   }
 });
 
@@ -110,9 +103,10 @@ test("T-CHK-039 正例：最终步骤闭环后无悬空 undefined，也不错误
   assert.equal(finalCharm.tradeClue.nextIsland, null);
   assert.equal(finalCharm.tradeClue.nextIslandName, null);
   assert.equal(finalCharm.tradeClue.nextKeeper, null);
-  assert.ok(finalCharm.tradeClue.summary.includes("闭环"), finalCharm.tradeClue.summary);
+  assert.equal(finalCharm.tradeClue.holderClue,"你（行囊）");
+  assert.equal(finalCharm.tradeClue.step,finalCharm.tradeClue.total);
   assert.doesNotMatch(
-    finalCharm.tradeClue.holderClue + finalCharm.tradeClue.summary,
+    finalCharm.tradeClue.holderClue,
     /undefined|null|NaN|月贝岛|紫钟岛|赤枫岛|风灯岛/,
   );
 });
@@ -182,6 +176,17 @@ test("T-CHK-039 负例守卫：未开启换物时不剧透且不崩溃；普通�
     assert.ok(!row.use.includes("下一站："), `${row.key} 不应误套换物下一站模板`);
     assert.ok(!row.where.includes("换物第"), `${row.key} 不应误套换物进度文案`);
   }
+});
+
+test("T-CHK-039 不用单边存档记录捏造交付或终点回礼", () => {
+  const j = freshJourney();
+  j.owned.charm.push(5);
+  const early = readPack(j,2).find(r=>r.key==="gear:charm:5")!;
+  assert.equal(early.tradeClue,undefined);
+  assert.doesNotMatch(early.where,/阿壳|终点|启程/);
+  const bare = freshJourney(); bare.tradeStep=TRADES.length;
+  assert.doesNotMatch(packEmptyMessage("换物",bare),/已完成|已收|挂坠|闭环|开启/);
+  assert.ok(!readPack(bare,2).some(r=>r.key==="gear:charm:5"));
 });
 
 test("T-CHK-039 UI 渲染契约：PackInventory 详情区绑定换物线索与闭环区块，切换选中项时以 chosen.key 刷新", () => {

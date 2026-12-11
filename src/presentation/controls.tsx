@@ -518,7 +518,7 @@ export function NearAction({
       }
       const now = performance.now();
       const current = fieldPaperRevision(root);
-      const talking = !!dialogue && !dialogue.hidden;
+      const talking = !!dialogue && !dialogue.hidden && !dialogue.inert;
       if (now > next || !ww || revision !== current || talking !== speaker) {
         revision = current; speaker = talking; next = now + 125;
         const rr = root.getBoundingClientRect(),

@@ -3,6 +3,7 @@ import {RULE,type Feedback,type GameState,type Pawn} from '../game/contract.ts';
 import type {SkillInk} from './skill-ink.ts';
 
 export const TIDE_EDGE_LIGHT=.72;
+export const TIDE_PARRY_GOLD_HEX=Object.freeze(['#ffc251','#fff1a1','#ffca67','#fff6bd'] as const);
 const INK={deep:'#143f62',ocean:'#238cb3',fold:'#4389ad',ice:'#a3ecff',sheen:'#e5faff',
            goldShadow:'#79542c',gold:'#ffc251',goldFoam:'#fff1a1',
            brine:'#075a85',surge:'#35cdf1',foam:'#dcfcff',crash:'#ffca67',crashFoam:'#fff6bd',
@@ -62,10 +63,11 @@ export function createTideInk(){
  const map=(o:Vector3,x:number,y:number,z:number)=>o.set(ox+x*sx+z*fx,oy+y,oz+x*sz+z*fz);
 
  function shield(b:SkillInk,h:Pawn,eye:P,calm:boolean,load:Feedback|null,loadAge:number){
-  if(h.phase!=='guard'||h.hp<=0)return;
+  if(h.phase!=='guard'||h.hp<=0||h.stamina<=0)return;
   // The closed sheet is visible from the first true guard tick. A small unfolding
   // along the real facing, not a scaling flash or a full-circle floor marker.
   const open=calm?1:.88+.12*ease(h.phaseT/2.8),ready=tideReady(h,true);
+  const coldOpen=calm?0:1-ease(h.phaseT/5);
   ox=h.x;oy=h.y+.86;oz=h.z;fx=Math.sin(h.yaw);fz=Math.cos(h.yaw);sx=fz;sz=-fx;
   const lx=load?load.x-h.x:0,lz=load?load.z-h.z:0,ff=lx*fx+lz*fz,ss=lx*sx+lz*sz;
   const press=load&&ff>.06&&ff<.64&&Math.abs(ss)<.40&&Math.hypot(lx,lz)<.67
@@ -95,14 +97,15 @@ export function createTideInk(){
    const k=(i+1)%n;
    side.subVectors(silk[k],cusp);normal.subVectors(silk[i],cusp).cross(side).normalize();
    const optical=1-Math.min(1,Math.abs(normal.dot(eye)));
-   // A capped view-dependent Fresnel rim. Dark cut-edge and the thin icy
-   // reflected seam remain legible on both pale sand and dark stone.
-   const fresnel=.34+(TIDE_EDGE_LIGHT-.34)*optical*optical;
+   // Reflect cool light on a wider portion of the same paper fold.
+   // No new surface, and the gold timing/counter ink stays separate.
+   const fresnel=.45+(TIDE_EDGE_LIGHT-.45)*optical*optical;
+   const edge=Math.min(.96,fresnel+.22*coldOpen);
    b.tri(cusp,silk[i],silk[k],SHEET[i],.31,.44,.36);
    b.quad(silk[i],bevel[i],bevel[k],silk[k],INK.fold,.56);
    b.quad(bevel[i],rim[i],rim[k],bevel[k],INK.deep,.94);
-   A.lerpVectors(rim[i],bevel[i],.40);B.lerpVectors(rim[k],bevel[k],.40);
-   b.quad(bevel[i],A,B,bevel[k],INK.ice,fresnel,fresnel*.83);
+   A.lerpVectors(rim[i],bevel[i],.08);B.lerpVectors(rim[k],bevel[k],.08);
+   b.quad(bevel[i],A,B,bevel[k],INK.ice,edge,edge*.83);
    if(i===1||i===8||i===5||i===4){
     C.lerpVectors(cusp,silk[k],.70);
     b.tri(cusp,bevel[i],C,INK.sheen,.28,.62,.25);
@@ -148,20 +151,25 @@ export function createTideInk(){
    b.tri(V[4],V[5],V[6],INK.surge,.83*f,.96*f,.50*f);
    b.tri(V[4],V[6],V[7],INK.foam,.89*f,.86*f,.15*f);
 
-   // Split into thin ivory foam above the caught projectile. Reduced-motion
-   // keeps a fixed two-fold white mark and gold contact; no orbiting fragments.
-   const gold=1-ease((age-2)/6),g=.10+.10*travel;
+   // Golden splash burst anchored strictly at the parry contact point on frame 0.
+   // Reduced-motion keeps a crisp fixed golden crest without flying spray fragments.
+   const gold=1-ease((age-2)/7),g=.10+.12*travel;
    if(gold>.02){
-    map(V[8],s*.088,.018,.01);map(V[9],s*(g+.18),.082+.075*travel,.15);
-    map(V[10],s*(g+.12),.240+.10*travel,.285);map(V[11],s*(g+.023),.109,.165);
-    b.quad(V[8],V[9],V[10],V[11],INK.crash,.96*gold,.68*gold);
-    b.tri(V[8],V[10],V[11],INK.crashFoam,.98*gold,.81*gold,.67*gold);
+    map(V[8],s*.088,.018,.01);map(V[9],s*(g+.21),.092+.085*travel,.16);
+    map(V[10],s*(g+.14),.265+.115*travel,.305);map(V[11],s*(g+.023),.118,.175);
+    b.quad(V[8],V[9],V[10],V[11],INK.crash,.97*gold,.72*gold);
+    b.tri(V[8],V[10],V[11],INK.crashFoam,.99*gold,.84*gold,.70*gold);
    }
-   if(!calm&&age>=1&&age<9){
-    map(V[8],s*(.27+.056*age),hf*.74+age*.024,reach*.62);
-    map(V[9],s*(.36+.061*age),hf*.78+age*.026,reach*.68);
-    map(V[10],s*(.30+.054*age),hf*.63+age*.024,reach*.69);
-    b.tri(V[8],V[9],V[10],INK.foam,.82*f,.28*f,.66*f);
+   if(!calm&&age>=0&&age<9){
+    const spread=.22+.062*age,lift=hf*.66+age*.028,fwd=reach*.54+.035*age;
+    map(V[8],s*spread,lift,fwd);
+    map(V[9],s*(spread+.105),lift+.052,fwd+.062);
+    map(V[10],s*(spread+.045),lift-.095,fwd+.078);
+    b.tri(V[8],V[9],V[10],INK.gold,.92*gold,.58*gold,.74*gold);
+    map(V[8],s*(spread*.76),lift*.56,fwd*.78);
+    map(V[9],s*(spread*.76+.082),lift*.56+.046,fwd*.78+.054);
+    map(V[10],s*(spread*.76+.032),lift*.56-.058,fwd*.78+.064);
+    b.tri(V[8],V[9],V[10],INK.goldFoam,.94*gold,.66*gold,.78*gold);
    }
   }
  }

@@ -254,18 +254,26 @@
   .pf-touch .pack-detail .pack-detail-action {margin-top:3px;padding-top:3px;}
 }
 
-/* Trade key item clue card inside the independently scrolling detail body. */
-.pack-detail-reading > .pack-trade-clue {
-  margin:7px 0;padding:7px 9px;display:grid;gap:6px;
-  border:1px solid #d3c295;border-radius:11px 12px 10px 11px;
-  background:#f7eed2;color:#3f5749;font-size:12px;line-height:1.42;
+/* The left cue shares the existing title baseline without taking a track,
+   changing a tray size, or taking a click. The active words never ellipsize. */
+.pf-stage .pack-sheet .pack-page-title {position:relative;}
+.pf-stage .pack-sheet .pack-scroll-hint {
+  position:absolute;inset-inline:138px 0;inset-block-end:4px;
+  display:flex;align-items:baseline;pointer-events:none;
+  color:#3d5c4c;font-size:12px;font-weight:750;line-height:1.1;white-space:nowrap;
 }
-.pack-detail-reading > .pack-trade-clue-complete {
-  background:#eef2dc;border-color:#b4c49c;
+.pf-stage .pack-sheet .pack-scroll-signal {flex:none;}
+.pf-stage .pack-sheet .pack-scroll-total {min-inline-size:0;overflow:hidden;text-overflow:ellipsis;}
+.pf-stage .pack-sheet .pack-scroll-hint[data-pack-scroll-hint="none"] {visibility:hidden;}
+.pf-stage .pack-sheet .pack-items:focus-visible {outline:2px solid #705435;outline-offset:-3px;}
+/* This is the same right header label, not another row above the recipes. */
+.pf-stage .pack-sheet [data-pack-detail-scroll-hint] {white-space:nowrap;}
+@media (max-height:490px) and (orientation:landscape) {
+  .pf-stage.pf-touch .pack-sheet .pack-scroll-hint {inset-inline-start:115px;inset-block-end:3px;}
 }
-.pack-trade-clue > div { display:grid;gap:1px;min-width:0; }
-.pack-trade-clue dt {
-  font-size:11px;font-weight:800;color:#5a6e54;letter-spacing:.02em;
-}
-.pack-trade-clue dd { margin:0;overflow-wrap:anywhere; }
-.pack-trade-clue [data-trade-next-island] { font-weight:750;color:#2f5548; }
+
+/* Only the existing scrollable detail sheet changes; its header, tabs and action stay put. */
+.pack-detail-reading > .pack-trade-clue { margin:4px 0; }
+.pack-trade-clue > div { display:flex; flex-wrap:wrap; gap:0 7px; }
+.pack-trade-clue dt { font-weight:700; }
+.pack-trade-clue dd { margin:0; min-width:0; overflow-wrap:anywhere; }

@@ -1,6 +1,6 @@
 import { carryPaperPress } from './paper-press';
 import {hatPreviewEdge} from './ui-tactile-edges';
-import { Fragment, type PropsWithChildren, type ReactNode, useLayoutEffect, useRef, useState } from "react";
+import { Fragment, type PropsWithChildren, type ReactNode, type RefObject, useId, useLayoutEffect, useRef, useState } from "react";
 import { useThumbTap } from "./two-thumb-menu";
 import type { PackMenuVoice } from "../fx/audio";
 import type { Modality } from "./pointers";
@@ -16,6 +16,34 @@ import { armorFactor,weaponFactor } from "../game/equipment-stats";
 import { PACK_GROUPS,PACK_GROUP_LABEL,packEmptyMessage,readPack,type PackGroup } from "./pack-ledger";
 import "./pack-layout.css";
 import "./hat-mirror.css";
+type PackScroll="none"|"down"|"end";
+function usePackScroll(ref:RefObject<HTMLDivElement|null>,page:string):PackScroll {
+ const [cue,setCue]=useState<{page:string;mark:PackScroll}|null>(null);
+ useLayoutEffect(()=>{
+  const pane=ref.current;
+  if(!page||!pane)return;
+  let live=true;
+  const read=()=>{
+   if(!live||ref.current!==pane)return;
+   const max=pane.scrollHeight-pane.clientHeight;
+   const mark:PackScroll=pane.clientHeight<=0||max<=1?"none":pane.scrollTop>=max-1?"end":"down";
+   setCue(old=>!live||ref.current!==pane||(old?.page===page&&old.mark===mark)?old:{page,mark});
+  };
+  read();
+  const sizes=typeof ResizeObserver==="function"?new ResizeObserver(read):null;
+  sizes?.observe(pane);
+  if(sizes)for(const child of Array.from(pane.children))sizes.observe(child);
+  else window.addEventListener("resize",read);
+  pane.addEventListener("scroll",read,{passive:true});
+  return()=>{
+   live=false;
+   pane.removeEventListener("scroll",read);
+   sizes?.disconnect();
+   if(!sizes)window.removeEventListener("resize",read);
+  };
+ },[ref,page]);
+ return page&&cue?.page===page?cue.mark:"none";
+}
 const HatSpread=({children}:PropsWithChildren)=><div className="pack-hat-spread">{children}</div>;
 type PackProps={heading:ReactNode;back?:()=>void;input:Modality;state:GameState;j:Journey;playMenu:(voice:PackMenuVoice,tick:number)=>void;previewHat:()=>void;tea:number;canDrink:boolean;drink:()=>void;workbench:boolean;close:()=>void;call:(op:CampaignCommand,value?:number|string,slot?:ItemSlot)=>boolean;};
 /** Inventory is read from the currently restored journey on every React render.
@@ -42,6 +70,13 @@ export function PackInventory({heading,back,input,state,j,tea,canDrink,drink,wor
  const select=(next:PackGroup|"制作")=>{setPick("");stageHat(null);setGroup(next);};
  const shortLabel=(!chosen?"":chosen.key==="tea"?"随身补给":chosen.key==="crystal"?"打造货币":PACK_GROUP_LABEL[chosen.group]);
  const columns=group==="纸帽"?2:input==="touch"?4:5;
+ const pockets=useRef<HTMLDivElement>(null), pocketHint=useId();
+ const materialReading=useRef<HTMLDivElement>(null), materialHint=useId();
+ const heldKinds=visible.filter(row=>row.count>0).length;
+ const pocketPage=group==="制作"?"":[group,columns,...visible.map(row=>row.key)].join("|");
+ const recipePage=chosen?.ref.kind==="material"&&chosen.recipes?.length?[group,chosen.key].join("|"):"";
+ const pocketScroll=usePackScroll(pockets,pocketPage);
+ const detailScroll=usePackScroll(materialReading,recipePage);
  const vacancies=Math.max(1,Math.ceil(visible.length/columns))*columns-visible.length;
  const rule=equip?.slot==="weapon"?"每级武器增伤 +"+percent(weaponFactor(1)-weaponFactor(0))
    :equip?.slot==="armor"?"每级护具减伤 "+percent(armorFactor(0)-armorFactor(1)):null;
@@ -51,7 +86,13 @@ export function PackInventory({heading,back,input,state,j,tea,canDrink,drink,wor
  const action=chosen&&(chosen.key==="tea"||!!equip||chosen.ref.kind==="material");
  return <>
    <header className="pack-page-header">
-     <div className="pack-page-title">{heading}</div>
+     <div className="pack-page-title">{heading}
+       <small id={pocketHint} className="pack-scroll-hint" data-pack-scroll-hint={pocketScroll}
+         aria-hidden={pocketScroll==="none"}>
+         <span className="pack-scroll-signal">{pocketScroll==="end"?"已到底":"向下滚动"}</span>
+         <span className="pack-scroll-total"> · 已有 {heldKinds} 种</span>
+       </small>
+     </div>
      <div className="pack-page-actions">
        {back&&<button type="button" className="pf-back" {...thumbTap(back,carryPaperPress)}><span className="pf-press-label">返回手记</span></button>}
        <button type="button" className="pack-close" {...thumbTap(close,carryPaperPress)} aria-label="收起背包，回到游戏" title="收起背包，回到游戏"><span className="pf-press-label" aria-hidden="true">×</span> 收起背包</button>
@@ -66,7 +107,9 @@ export function PackInventory({heading,back,input,state,j,tea,canDrink,drink,wor
    {group==="制作"?<div className="pack-recipe-page"><Satchel j={j} call={submit} change={change} onTab={()=>playMenu("ui_tab",state.tick)}/></div>:<div className="pack-layout">
      <PocketPage>
        {fitting&&<HatMirror hat={fit??j.equipment.hat} worn={j.equipment.hat} input={input}/>}
-       <div className="pack-items" role="group" aria-label={PACK_GROUP_LABEL[group]+"口袋"} data-pack-columns={columns}>
+       <div className="pack-items" ref={pockets} role="group" aria-label={PACK_GROUP_LABEL[group]+"口袋"}
+         aria-describedby={pocketScroll==="none"?undefined:pocketHint} tabIndex={pocketScroll==="none"?undefined:0}
+         data-pack-columns={columns}>
        {visible.map(row=><button type="button" className="pack-tile" data-pack-item={row.key} key={row.key}
          aria-pressed={chosen?.key===row.key} aria-label={row.name+"，"+row.count+row.unit+(row.equipped?"，已装备":"")}
          onClick={()=>{setPick(row.key);if(row.ref.kind==="gear"&&row.ref.slot==="hat"&&hatPreviewEdge(row.ref.index,j.owned.hat,preview.current,j.equipment.hat)){stageHat(row.ref.index);previewHat();}}}>
@@ -83,23 +126,25 @@ export function PackInventory({heading,back,input,state,j,tea,canDrink,drink,wor
      {chosen?<article className="pack-detail" data-pack-detail={chosen.key} aria-live="polite" aria-label="所选物品详情">
        <header>
          <span className="pack-detail-art" key={chosen.key}><InventoryGlyph item={chosen.ref}/></span>
-         <div><small>{shortLabel} · 已持有</small><h3>{chosen.name}</h3><strong data-pack-count>{chosen.count} {chosen.unit}</strong>
+         <div><small id={recipePage?materialHint:undefined} data-pack-detail-scroll-hint={detailScroll==="none"?undefined:detailScroll}>
+           {detailScroll==="none"?shortLabel+" · 已持有":detailScroll==="end"?"已到底":"下滑看配方"}
+         </small><h3>{chosen.name}</h3><strong data-pack-count>{chosen.count} {chosen.unit}</strong>
            {rule&&<small className="pack-stat-rule">{rule}</small>}</div>
        </header>
        <div className="pack-detail-reading" role="region" aria-label="物品说明" tabIndex={0}
+         ref={recipePage?materialReading:undefined} aria-describedby={detailScroll==="none"?undefined:materialHint}
          key={chosen.key + (input==="touch"&&receipt ? ":" + change?.id : "")}>
          {input==="touch"&&receipt}
          <p className="pack-origin">{chosen.where}</p>
          {equip?<>
            <GearComparison j={j} slot={equip.slot} index={equip.index} compact/>
            {chosen.tradeClue?.completed&&<dl className="pack-trade-clue pack-trade-clue-complete" data-pack-trade-clue="trade:complete" aria-label="换物闭环记录">
-             <div><dt>持有人线索</dt><dd data-trade-holder>{chosen.tradeClue.fromIslandName} · {chosen.tradeClue.fromKeeper}｜{chosen.tradeClue.holderClue}</dd></div>
-             <div><dt>换物状态</dt><dd data-trade-status>已闭环 · {chosen.tradeClue.summary}</dd></div>
+             <div><dt>当前持有人</dt><dd data-trade-holder>{chosen.tradeClue.holderClue}</dd></div>
+             <div><dt>换物状态</dt><dd data-trade-status>五岛换物已完成</dd></div>
            </dl>}
          </>:chosen.tradeClue?<dl className="pack-trade-clue" data-pack-trade-clue={chosen.key} aria-label="换物线索与下一站">
-           <div><dt>当前持有人线索</dt><dd data-trade-holder>{chosen.tradeClue.holderClue}</dd></div>
+           <div><dt>当前持有人</dt><dd data-trade-holder>{chosen.tradeClue.holderClue}</dd></div>
            <div><dt>下一站岛屿</dt><dd data-trade-next-island>{chosen.tradeClue.nextIslandName} · 交给 {chosen.tradeClue.nextKeeper}</dd></div>
-           <div><dt>交付说明</dt><dd data-trade-summary>{chosen.tradeClue.summary}</dd></div>
          </dl>:chosen.recipes?.length?<>
            <p><strong>可用此特产制作</strong></p>
            <ul className="pack-material-recipes" aria-label="可打造装备">
