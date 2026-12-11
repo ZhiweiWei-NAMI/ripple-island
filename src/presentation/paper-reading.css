@@ -1,0 +1,65 @@
+/* Active reading sheets, not the play HUD, own a scroll region. Header,
+   deliberate controls and completion feedback retain their own flow slots. */
+.pf-stage .pf-sheet:has(> :is(.paper-menu-reading,.q-journal-scroll)) {
+  display:flex; flex-direction:column; min-block-size:0; overflow:hidden;
+}
+.pf-stage .pf-sheet:has(> :is(.paper-menu-reading,.q-journal-scroll)) > :not(.paper-menu-reading,.q-journal-scroll) {
+  flex:none; min-inline-size:0; overflow-wrap:anywhere;
+}
+.pf-stage .pf-sheet > :is(.paper-menu-reading,.q-journal-scroll) {
+  flex:1 1 auto; min-block-size:0; min-inline-size:0;
+  overflow:auto; overscroll-behavior:contain; touch-action:pan-y pinch-zoom;
+  overflow-wrap:anywhere; scrollbar-gutter:stable;
+}
+.pf-stage .pf-sheet > .q-journal-scroll { display:block; }
+.pf-stage .pf-sheet > .q-journal-footer {
+  display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:stretch;
+  gap:9px; margin-top:6px; padding-top:7px; border-top:1px solid #d8d4b0;
+}
+.pf-stage .pf-sheet > .paper-menu-reading:focus-visible,
+.pf-stage .pf-sheet > .q-journal-scroll:focus-visible {
+  outline:2px solid #705435; outline-offset:-2px;
+}
+.pf-stage .pf-sheet > .voyage-chart-return { align-self:flex-end; }
+.pf-stage .q-view-setting { flex-wrap:wrap; }
+.pf-stage .q-book li { display:flow-root list-item; overflow-wrap:anywhere; }
+.pf-stage .pf-sheet .pf-primary:has(> span) { display:flex; align-items:center; justify-content:center; gap:10px; }
+.pf-stage .pf-sheet .pf-primary > span { position:static; flex:none; }
+
+/* The measured backpack title and its actions share a normal row. If the
+   current place/title grows, the tray begins below it and scrolls inside. */
+.pf-stage .pack-sheet > .pack-page-header {
+  display:flex; align-items:flex-start; justify-content:space-between; flex-wrap:wrap;
+  gap:4px 14px; min-inline-size:0; margin-block-end:6px;
+}
+.pack-page-title { flex:1 1 12rem; min-inline-size:0; overflow-wrap:anywhere; }
+.pack-page-title .pf-eyebrow { text-align:left; }
+.pf-stage .pf-sheet .pack-page-title h2 { margin:1px 0 0; }
+.pack-page-actions { display:flex; flex-wrap:wrap; align-items:center; gap:3px 7px; min-inline-size:0; }
+.pf-stage .pack-sheet .pack-page-actions > :is(.pf-back,.pack-close) {
+  position:static; display:inline-flex; align-items:center; gap:4px;
+  min-width:44px; min-height:44px; max-width:100%; margin:0; padding:3px 9px;
+  overflow-wrap:anywhere;
+}
+.pf-stage .pack-sheet .pack-page-actions > .pack-close {
+  border:1px solid #abb69a; border-radius:9px; background:#e8ecd2; color:#30534a;
+  font-size:12px; font-weight:700;
+}
+.pf-stage .pack-sheet .pack-tabs {
+  grid-template-columns:repeat(5,minmax(44px,1fr)); overflow:visible;
+}
+.pf-stage .pack-sheet .pack-tabs > button,
+.pf-stage .pack-sheet .pack-forge-tabs > button { white-space:normal; overflow-wrap:anywhere; }
+.pf-stage .pack-sheet .pack-forge-tabs { flex-wrap:wrap; }
+.pf-stage .pack-sheet .pack-layout .pack-tile { grid-template-rows:auto auto; }
+.pack-sheet .pack-tile-caption { display:block; overflow:visible; overflow-wrap:anywhere; }
+.pf-stage .pack-sheet :is(.pack-detail header > div,.pack-detail .pack-detail-action) { min-inline-size:0; overflow-wrap:anywhere; }
+@media (max-width:340px) {
+  .pf-stage .pack-sheet .pack-tabs { grid-template-columns:repeat(3,minmax(44px,1fr)); }
+}
+@media (max-height:490px) and (orientation:landscape) {
+  .pf-stage.pf-touch .pack-sheet .pack-page-title h2 { font-size:21px; line-height:1.16; margin-top:2px; }
+  .pf-stage.pf-touch .pack-sheet .pack-page-header { gap:3px 9px; }
+}
+.pf-stage .ripple-launch-notes { min-inline-size:0; overflow-wrap:anywhere; }
+.pf-stage .ripple-launch-actions { flex-wrap:wrap; }

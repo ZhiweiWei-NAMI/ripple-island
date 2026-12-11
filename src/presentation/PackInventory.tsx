@@ -1,4 +1,4 @@
-import { Fragment, type PropsWithChildren, useLayoutEffect, useRef, useState } from "react";
+import { Fragment, type PropsWithChildren, type ReactNode, useLayoutEffect, useRef, useState } from "react";
 import { useThumbTap } from "./two-thumb-menu";
 import type { PackMenuVoice } from "../fx/audio";
 import type { Modality } from "./pointers";
@@ -15,10 +15,10 @@ import { PACK_GROUPS,PACK_GROUP_LABEL,readPack,type PackGroup } from "./pack-led
 import "./pack-layout.css";
 import "./hat-mirror.css";
 const HatSpread=({children}:PropsWithChildren)=><div className="pack-hat-spread">{children}</div>;
-type PackProps={input:Modality;state:GameState;j:Journey;playMenu:(voice:PackMenuVoice,tick:number)=>void;tea:number;canDrink:boolean;drink:()=>void;workbench:boolean;close:()=>void;call:(op:CampaignCommand,value?:number|string,slot?:ItemSlot)=>boolean;};
+type PackProps={heading:ReactNode;back?:()=>void;input:Modality;state:GameState;j:Journey;playMenu:(voice:PackMenuVoice,tick:number)=>void;tea:number;canDrink:boolean;drink:()=>void;workbench:boolean;close:()=>void;call:(op:CampaignCommand,value?:number|string,slot?:ItemSlot)=>boolean;};
 /** Inventory is read from the currently restored journey on every React render.
  * Equip/craft/drink use the same checked commands as the field and former satchel. */
-export function PackInventory({input,state,j,tea,canDrink,drink,workbench,close,call,playMenu}:PackProps){
+export function PackInventory({heading,back,input,state,j,tea,canDrink,drink,workbench,close,call,playMenu}:PackProps){
  const thumbTap=useThumbTap(input);
  const { change, submit }=usePackEquipOutcome(state,j,call);
  const [group,setGroup]=useState<PackGroup|"制作">(workbench?"制作":"材料"),[pick,setPick]=useState("");
@@ -45,8 +45,15 @@ export function PackInventory({input,state,j,tea,canDrink,drink,workbench,close,
  const fitting=group==="纸帽" && !!visible.length;
  const PocketPage=fitting?HatSpread:Fragment;
  const action=chosen&&(chosen.key==="tea"||!!equip||chosen.ref.kind==="material");
- return <section className="pack" aria-label="可查看和操作的行囊">
-   <button type="button" className="pack-close" {...thumbTap(close)} aria-label="收起背包，回到游戏" title="收起背包，回到游戏"><span aria-hidden="true">×</span> 收起背包</button>
+ return <>
+   <header className="pack-page-header">
+     <div className="pack-page-title">{heading}</div>
+     <div className="pack-page-actions">
+       {back&&<button type="button" className="pf-back" {...thumbTap(back)}>返回手记</button>}
+       <button type="button" className="pack-close" {...thumbTap(close)} aria-label="收起背包，回到游戏" title="收起背包，回到游戏"><span aria-hidden="true">×</span> 收起背包</button>
+     </div>
+   </header>
+   <section className="pack" aria-label="可查看和操作的行囊">
    <div className="pack-tabs" role="group" aria-label="行囊分类">{PACK_GROUPS.map(g=><button type="button" key={g} aria-pressed={g===category} data-pack-group={g} {...thumbTap(()=>{if(g!==category)select(g);})}>{PACK_GROUP_LABEL[g]}</button>)}</div>
    {category==="装备"&&<div className="pack-forge-tabs" role="group" aria-label="装备打造视图">
      <button type="button" aria-pressed={group==="装备"} data-pack-forge="owned" {...thumbTap(()=>{if(group!=="装备")select("装备");})}>已持有装备</button>
@@ -89,5 +96,5 @@ export function PackInventory({input,state,j,tea,canDrink,drink,workbench,close,
        </footer>}
      </article>:<p className="pack-empty">{group==="换物"?"现在没有待交换的物件。跟着岛民的线索继续。":group==="纸帽"?"还没有纸帽。可到「装备打造」的纸帽配方制作。":group==="钥印"?"还没有钥印。先去晨苔岛挑战苔跳王，胜利后拾取。":"这一栏目前没有物品。"}</p>}
    </div>}
- </section>
+ </section></>
 }

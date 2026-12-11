@@ -10,6 +10,7 @@ import {useThumbTap} from './two-thumb-menu';
 import type {Modality} from './pointers';
 import {keycap,padcap} from './bindings';
 import './npc-bubble.css';
+import {fieldPaperRevision} from './field-capacity';
 
 type Box={l:number;r:number;t:number;b:number};
 type Size={w:number;h:number};
@@ -130,7 +131,8 @@ export function NpcBubble({s,interact,input,onInk}:{s:GameState;interact:()=>voi
   let speaker:SpeakerToken|null=null,pose:Place|null=null;
   let bellDock:BellPaperDock|null=null,bellSpace:{box:Box;x:number;y:number}|null=null;
   const shape=()=>{const r=el.getBoundingClientRect();return {w:r.width||el.offsetWidth,h:r.height||el.offsetHeight};};
-  const stage=el.closest('.pf-stage');
+  const stage=el.closest('.pf-stage'),overlay=el.closest('.pf-overlay');
+  let footprint=-1;
   const print=[el.querySelector('.ri-npc-card')!,el.querySelector('.ri-npc-label')!,advance,exit],tail=el.querySelector('.ri-npc-tail')!;
   // The printed sheet can be partway through its entrance, not at the wrapper's
   // ideal bounds. Only the short live gesture reads these physical rectangles.
@@ -190,7 +192,9 @@ export function NpcBubble({s,interact,input,onInk}:{s:GameState;interact:()=>voi
    const reflow=newPage||e.w!==lastW||e.h!==lastH||touch!==wasTouch;
    const reward=stage?.querySelector<HTMLElement>('[data-ripple-pickup]');
    const nextReward=reward?reward.dataset.pickupId+':'+reward.dataset.pickupPhase:'';
-   if(reflow||(!l&&s.tick===fadingAt)||s.tick-last>=14||nextReward!==rewardPhase){
+   const revision=fieldPaperRevision(overlay);
+   if(reflow||(!l&&s.tick===fadingAt)||s.tick-last>=14||nextReward!==rewardPhase||footprint!==revision){
+    footprint=revision;
     if(reflow){
      const fitted=el.hasAttribute('data-overhead-fit'),railed=el.hasAttribute('data-bell-rail');
      el.removeAttribute('data-overhead-fit');el.removeAttribute('data-bell-rail');
@@ -210,9 +214,9 @@ export function NpcBubble({s,interact,input,onInk}:{s:GameState;interact:()=>voi
     else full=touch?shape():{w:el.offsetWidth,h:el.offsetHeight};
     lastW=e.w;lastH=e.h;last=s.tick;wasTouch=touch;rewardPhase=nextReward;
     const p=stage?.getBoundingClientRect();
-    const guards='[data-avoid],.pf-vitals,.pf-task,.pf-task-card,.pf-mini,.pf-pause,.pf-right,.pf-action-rail';
+    const guards='[data-avoid],.pf-vitals,.pf-task,.pf-task-card,.pf-mini,.pf-pause,.pf-right,.pf-action-rail,.lf-journal';
     blocks=Array.from(stage?.querySelectorAll<HTMLElement>(guards+(touch&&bellSpace?',.pf-face':''))||[])
-     .filter(t=>t!==el&&!t.contains(el)&&!!t.offsetWidth&&(!touch||getComputedStyle(t).visibility!=='hidden'))
+     .filter(t=>t!==el&&!t.contains(el)&&!!t.offsetWidth&&!t.hasAttribute('data-capacity-wait')&&t.getAttribute('data-pickup-phase')!=='flight'&&getComputedStyle(t).visibility!=='hidden')
      .map(t=>{const b=t.getBoundingClientRect();return{l:b.left-(p?.left??0),r:b.right-(p?.left??0),t:b.top-(p?.top??0),b:b.bottom-(p?.top??0)};});
    }
    if(!l){

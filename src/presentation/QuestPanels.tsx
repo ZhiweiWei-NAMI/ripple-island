@@ -8,6 +8,8 @@ import type {Modality} from "./pointers";
 import {useThumbTap} from "./two-thumb-menu";
 import {provenSailLanding,provenTaskCompletion,sameTaskScene,type TaskProof,type TaskCompletion} from "./task-completion";
 import "./task-note.css";
+import "./field-capacity.css";
+import {watchFieldCapacity} from "./field-capacity";
 
 function GuideLamp({on}:{on:boolean}){return <svg className="q-guide-lamp" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
  {on&&<circle className="q-guide-aura" cx="8" cy="7.4" r="6.4" fill="#f6b942"/>}
@@ -19,7 +21,10 @@ function GuideLamp({on}:{on:boolean}){return <svg className="q-guide-lamp" viewB
 type Sections={vitals:ReactNode;tools:ReactNode;chart:ReactNode;encounter:ReactNode;speaker:ReactNode;notices:ReactNode;task:ReactNode;movement:ReactNode;actions:ReactNode};
 type FieldPart={p:Sections;beforeSpeaker?:boolean};
 function DesktopField({p,beforeSpeaker}:FieldPart){
- if(beforeSpeaker)return <><header className="q-status">{p.vitals}{p.tools}</header><aside className="q-desk-log">{p.task}{p.chart}</aside>{p.encounter}</>;
+ if(beforeSpeaker)return <>
+  <div className="q-field-left"><header className="q-status">{p.vitals}</header><aside className="q-desk-log">{p.task}</aside></div>
+  <header className="q-desk-head">{p.tools}{p.chart}</header>{p.encounter}
+ </>;
  return <>{p.notices}<footer className="q-keyboard-deck" aria-label="操作快捷键">{p.movement}{p.actions}</footer></>;
 }
 function TouchField({p,beforeSpeaker}:FieldPart){
@@ -31,8 +36,10 @@ function TouchField({p,beforeSpeaker}:FieldPart){
  * Leaving the playing surface still unmounts it and ends real reading. */
 export function FieldSurface(p:Sections & {touch:boolean}){
  const Front=p.touch?TouchField:DesktopField;
- return <section className={"pf-overlay "+(p.touch?"q-touch":"q-desktop")} data-frontend={p.touch?"touch":"desktop"} aria-label={p.touch?"触屏游戏操作":"桌面游戏操作"}>
-  <Front p={p} beforeSpeaker/>{p.speaker}<Front p={p}/>
+ const surface=useRef<HTMLElement>(null);
+ useLayoutEffect(()=>surface.current?watchFieldCapacity(surface.current):undefined,[]);
+ return <section ref={surface} className={"pf-overlay "+(p.touch?"q-touch":"q-desktop")} data-frontend={p.touch?"touch":"desktop"} aria-label={p.touch?"触屏游戏操作":"桌面游戏操作"}>
+  <i className="q-field-safe" aria-hidden="true"/><Front p={p} beforeSpeaker/>{p.speaker}<Front p={p}/>
  </section>;
 }
 /** Keep one pair of actual buttons for both the full card and the narrow
@@ -71,14 +78,17 @@ export function TaskCard({
       data-chime-pocket={byPurpleChime ? "" : undefined} data-player-compact={compact ? "" : undefined}
       data-active-boss={liveBoss ? "" : undefined} data-dock-receipt={card?.landing ? "" : undefined} data-avoid>
       <button type="button" className="q-task-switch" {...tap(toggle)} aria-pressed={on}
-        aria-label={'当前任务：'+g.title+'，'+(on?'关闭引路':'开启引路')}>
+        aria-label={'当前任务：'+g.title+'，'+(on?'关闭引路':'开启引路')} aria-description={g.instruction}>
         <span className="q-task-line">
           <span className="q-seed q-note-pin" aria-hidden="true">●</span>
           <small>{g.combat?'迎战 · 路灯暂隐':g.optional?'支线任务':'当前任务'}</small>
           <span className={'q-toggle'+(!on?' q-off':'')}><GuideLamp on={on}/>{on?'引路开':'引路关'}</span>
         </span>
-        <strong>{g.title}</strong>
-        <span className="q-task-instruction">{g.instruction}</span>
+        <span className="q-task-title-slot" aria-hidden="true">
+          <strong className="q-task-title-full">{g.title}</strong>
+          <strong className="q-task-title-brief">{pocketGoalTitle(g)}</strong>
+          <strong className="q-task-title-journal">在手记查看完整任务</strong>
+        </span>
         <span className="q-task-pocket-label" aria-hidden="true"><b className="q-task-pocket-goal">{pocketGoalTitle(g)}</b><small><GuideLamp on={on}/>{on?'引路开':'引路关'}</small></span>
       </button>
       <button type="button" className="q-log-open" {...tap(open)} aria-label="打开任务手记" title="打开任务手记">

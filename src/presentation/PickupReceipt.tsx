@@ -78,15 +78,22 @@ export function PickupReceipt({state,inbox,playing,reading,entry}:{state:GameSta
  },[state,playing,reading,inbox]);
 
  useLayoutEffect(()=>{
-   const el=node.current;
-   if(!playing||!el||!gift)return;
-   const id=gift.id, quiet=prefersQuiet();
+   const card=node.current;
+   if(!playing||!card||!gift)return;
+   const el:HTMLElement=card, id=gift.id, quiet=prefersQuiet();
    let flight:Animation|null=null,size:PickupSize|null=null,position:{x:number;y:number}|null=null;
+   let started=-1,timer=0,wait=0;
    function place(moved=false){
      if(flight){if(moved)inbox.finish(id,false);return;}
-     const view=layout.current;if(!view||!el)return;
+     const view=layout.current;if(!view)return;
      position=size?pickupAt(view,size):pickupProvisional(view,gift!.lines.length);
+     el.toggleAttribute("data-capacity-wait",!position);
+     if(!position)return;
      el.style.setProperty("--pickup-x",position.x+"px");el.style.setProperty("--pickup-y",position.y+"px");
+     if(started<0){
+       started=performance.now();window.clearTimeout(wait);
+       timer=window.setTimeout(launch,PICKUP_HOLD_MS);
+     }
    }
    // The real card size is delivered after layout, not forced with getBoundingClientRect during insertion.
    const resize=new ResizeObserver(entries=>{
@@ -101,10 +108,10 @@ export function PickupReceipt({state,inbox,playing,reading,entry}:{state:GameSta
      inbox.quiet();
      if(flight)inbox.finish(id,false);
    };
+   wait=window.setTimeout(()=>{if(started<0)inbox.finish(id,false);},PICKUP_HOLD_MS);
    place();
    quiet.addEventListener("change",adapt);
-   const started=performance.now();
-   const timer=window.setTimeout(()=>{
+   function launch(){
      if(!el.isConnected||inbox.card()?.id!==id)return;
      const view=layout.current,target=view&&position&&size?pickupVector(view,position,size):null;
      if(quiet.matches||!target||!entry.current?.isConnected||document.hidden||typeof el.animate!=="function"){
@@ -119,11 +126,11 @@ export function PickupReceipt({state,inbox,playing,reading,entry}:{state:GameSta
        {transform:`translate(${dx}px,${dy}px) scale(.105)`,opacity:.22}
      ],{duration:PICKUP_FLIGHT_MS,easing:"cubic-bezier(.39,.11,.38,1)",fill:"both"});
      flight.onfinish=()=>inbox.finish(id,true);
-   },PICKUP_HOLD_MS);
+   }
    return ()=>{
      resize.disconnect();
      if(refresh.current===place)refresh.current=null;
-     window.clearTimeout(timer);
+     window.clearTimeout(timer);window.clearTimeout(wait);
      quiet.removeEventListener("change",adapt);
      if(flight){flight.onfinish=null;flight.cancel();}
    };
@@ -131,7 +138,7 @@ export function PickupReceipt({state,inbox,playing,reading,entry}:{state:GameSta
 
  if(!playing)return null;
  return <><span className="pf-pickup-gutters" aria-hidden="true" ref={gutters}/>{gift&&<aside ref={node} key={gift.epoch+":"+gift.id} className="pf-pocket-receipt" role="status" aria-live="polite"
-    data-avoid="" data-ripple-pickup={gift.verb} data-pickup-id={gift.id} data-pickup-phase="hold">
+    data-avoid="" data-capacity-wait="" data-ripple-pickup={gift.verb} data-pickup-id={gift.id} data-pickup-phase="hold">
    <div className="pf-pocket-slip">
      <div className="pf-pocket-letter"><span>{gift.verb}</span><small>收进行囊</small></div>
      <div className="pf-pocket-gains">

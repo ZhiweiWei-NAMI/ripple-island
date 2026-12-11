@@ -42,7 +42,7 @@ test("reduced motion shows the exact committed item and marks unread immediately
 
 test("short safe shelf fits between existing HUD controls with a real gap",()=>{
  const blocks=[{left:12,right:169,top:12,bottom:62},{left:420,right:552,top:12,bottom:76},{left:11,right:220,top:100,bottom:173}];
- const p=pickupLandingShelf(568,320,222,75,blocks,{left:35,right:35,top:14});
+ const p=pickupLandingShelf(568,320,222,75,blocks,{left:35,right:35,top:14})!;
  assert.ok(p.x-111>=176||p.y>=69);
  assert.ok(p.x+111<=413||p.y>=83);
  assert.ok(p.x-111>=227||p.y+75<=93||p.y>=180);
@@ -53,12 +53,24 @@ test("short safe shelf fits between existing HUD controls with a real gap",()=>{
 test("cached pickup placement keeps the narrow safe shelf and computes the actual bag flight without a geometry read",()=>{
  const f:PickupPocketLayout={area:{left:38,top:14,right:606,bottom:334,width:568,height:320},safe:{left:35,right:35,top:14},
   blocks:[{left:12,right:169,top:12,bottom:62},{left:420,right:552,top:12,bottom:76},{left:11,right:220,top:100,bottom:173}],target:{x:499,y:46}};
- const a={w:222,h:75},v=pickupAt(f,a),dx=pickupVector(f,v,a)!;
+ const a={w:222,h:75},v=pickupAt(f,a)!,dx=pickupVector(f,v,a)!;
  assert.deepEqual(v,pickupLandingShelf(568,320,222,75,f.blocks,f.safe));
  assert.deepEqual([v.x+f.area.left+dx.x,v.y+f.area.top+a.h/2+dx.y],[499,46]);
- const c=pickupProvisional(f,2);assert.ok(Number.isFinite(c.x+c.y));
+ const c=pickupProvisional(f,2)!;assert.ok(Number.isFinite(c.x+c.y));
  const moved={...f,area:{...f.area,left:0,top:0},target:{x:451,y:25}};
- const newPlace=pickupAt(moved,a),newDelta=pickupVector(moved,newPlace,a)!;
+ const newPlace=pickupAt(moved,a)!,newDelta=pickupVector(moved,newPlace,a)!;
  assert.deepEqual([newPlace.x+newDelta.x,newPlace.y+a.h/2+newDelta.y],[451,25]);
  assert.equal(pickupVector({...moved,target:null},newPlace,a),null);
+});
+
+test("when no real clear pickup slot fits, the actual inbox can mark it without a fake arrival pulse",()=>{
+ const safe={left:12,right:12,top:12,bottom:12};
+ const blocked=[{left:12,top:12,right:556,bottom:305}];
+ assert.equal(pickupLandingShelf(568,320,286,142,blocked,safe),null);
+ assert.equal(pickupLandingShelf(568,320,300,320,[],safe),null);
+ const box=createPickupInbox();
+ box.receive(receipt(8),"field",false);
+ box.finish(8,false);assert.equal(box.card(),null);
+ assert.deepEqual(box.cue(),{unread:true,pulse:0});
+ box.interrupt(true);assert.deepEqual(box.cue(),{unread:false,pulse:0});
 });

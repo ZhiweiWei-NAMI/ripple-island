@@ -5,8 +5,8 @@ import { pickupLandingShelf } from "./pickup-flow.ts";
 type Box={left:number;top:number;right:number;bottom:number};
 type Point={x:number;y:number};
 export type PickupSize={w:number;h:number};
-export type PickupPocketLayout={area:Box&{width:number;height:number};safe:{left:number;right:number;top:number};blocks:Box[];target:Point|null};
-const blockSelector=".pf-vitals,.pf-money,.pf-tools > button,[data-avoid]";
+export type PickupPocketLayout={area:Box&{width:number;height:number};safe:{left:number;right:number;top:number;bottom?:number};blocks:Box[];target:Point|null};
+const blockSelector=".pf-vitals,.pf-money,.pf-tools > button,.pf-face,.pf-walk,.lf-journal,[data-avoid]";
 const blocker=(n:Element)=>n.matches(blockSelector)&&!n.classList.contains('pf-pocket-receipt');
 
 export function pickupProvisional(layout:PickupPocketLayout,lines:number){
@@ -41,13 +41,13 @@ export function watchPickupPockets(stage:HTMLElement,gutters:HTMLElement,entry:(
   for(const n of keep)if(!watched.has(n)){watched.add(n);resize.observe(n);}
   const r=stage.getBoundingClientRect(),safeBox=gutters.getBoundingClientRect();if(!r.width||!r.height)return;
   const blocks:Box[]=[];for(const n of nodes){
-   if(n.getAttribute('aria-hidden')==='true')continue;
+   if(n.getAttribute('aria-hidden')==='true'||getComputedStyle(n).visibility==='hidden')continue;
    const b=n.getBoundingClientRect();
    if(b.width>1&&b.height>1&&b.width<r.width*.97)blocks.push({left:b.left-r.left,right:b.right-r.left,top:b.top-r.top,bottom:b.bottom-r.top});
   }
   const t=mark?.getBoundingClientRect();
   const value:PickupPocketLayout={area:{left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height},
-    safe:{left:Math.max(0,safeBox.left-r.left),right:Math.max(0,r.right-safeBox.right),top:Math.max(0,safeBox.top-r.top)},blocks,
+    safe:{left:Math.max(0,safeBox.left-r.left),right:Math.max(0,r.right-safeBox.right),top:Math.max(0,safeBox.top-r.top),bottom:Math.max(0,r.bottom-safeBox.bottom)},blocks,
     target:t?.width&&t.height?{x:(t.left+t.right)*.5,y:(t.top+t.bottom)*.5}:null};
   const key=JSON.stringify(value);if(key!==previous){previous=key;publish(value);}
  }

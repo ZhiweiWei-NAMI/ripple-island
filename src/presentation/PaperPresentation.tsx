@@ -77,6 +77,7 @@ import "./island-paper-ui.css";
 import "./contrast-floors.css";
 import "./voyage-paper.css";
 import "./desktop-key-deck.css";
+import "./paper-reading.css";
 import {QuestBook,TaskCard,FieldSurface,PostcardCompletionCard} from "./QuestPanels";
 import {taskProof,provenPostcardSend,type TaskCompletion} from "./task-completion";
 import {bellParcelSide,declineAutomaticBellGuide,leaveBellParcelRoute} from '../game/bell-parcel.ts';
@@ -606,6 +607,7 @@ export function PaperPresentation({
   const hasLivingFoe = !!s?.boss && s.boss.hp > 0 || !!s?.adds?.some(p => p.hp > 0);
   const tea = m?.game.tea ?? 2;
   const supply = !!h && h.hp > 0 && h.hp < h.maxHp && tea > 0;
+  const packPage = v.panel==="pause" && page==="gear" && !!(j&&s&&m);
   return (
     <main
       className={"pf-stage " + (input === "touch" ? "pf-touch" : "pf-fine")}
@@ -842,8 +844,8 @@ task={currentGoal&&<TaskCard goal={currentGoal} input={input} on={questView.ligh
               <>
                 <div className="pf-eyebrow">行旅便笺</div>
                 <h2 id="pf-menu-title">操作说明</h2>
-                <Guide j={j} input={input} />
-                <button className="pf-primary" onClick={back}>
+                <div className="paper-menu-reading" role="region" aria-label="操作说明正文" tabIndex={0}><Guide j={j} input={input} /></div>
+                <button className="pf-primary" {...thumbTap(back)}>
                   知道了
                 </button>
               </>
@@ -852,15 +854,15 @@ task={currentGoal&&<TaskCard goal={currentGoal} input={input} on={questView.ligh
               <>
                 <div className="pf-eyebrow">航海手记</div>
                 <h2 id="pf-menu-title">管理游记</h2>
-                <SaveJournal m={m} feedback={feedback} />
-                <button className="pf-back" onClick={back}>
+                <div className="paper-menu-reading" role="region" aria-label="游记管理内容" tabIndex={0}><SaveJournal m={m} feedback={feedback} /></div>
+                <button className="pf-back" {...thumbTap(back)}>
                   返回手记
                 </button>
               </>
             )}
             {v.panel === "pause" && m && (
               <>
-                {page==="ember"&&j ? <EmberLesson input={input} attack={faces[0]} close={start}/> : page==="glide"&&j ? <GlideLesson input={input} journey={j} close={start}/> : <>
+                {page==="ember"&&j ? <EmberLesson input={input} attack={faces[0]} close={start}/> : page==="glide"&&j ? <GlideLesson input={input} journey={j} close={start}/> : !packPage && <>
                 <div className="pf-eyebrow">
                   {title} / {room}
                 </div>
@@ -941,7 +943,8 @@ task={currentGoal&&<TaskCard goal={currentGoal} input={input} on={questView.ligh
                   </>
                 )}
                 {page === "chart" && j && h && (
-                  <div className="voyage-chart">
+                  <>
+                  <div className="voyage-chart paper-menu-reading" role="region" aria-label="海图及说明" tabIndex={0}>
                     <VoyageScroll><Chart
                       journey={j}
                       pilot={j.region === "sea" && !j.transition ? h : null}
@@ -993,9 +996,10 @@ task={currentGoal&&<TaskCard goal={currentGoal} input={input} on={questView.ligh
                         空心圆是泊位。绕岸驶入木栈外端的双浮标之间，再互动上岸。虚线只标方向，不是航道。
                       </small>
                     </p>
-                    <button type="button" className="pf-back voyage-chart-return" {...thumbTap(back)}>返回手记</button>
                     </div>
                   </div>
+                  <button type="button" className="pf-back voyage-chart-return" {...thumbTap(back)}>返回手记</button>
+                  </>
                 )}
                 {page==="postcard"&&j&&<VoyagePostcard pattern={j.postcard}
                   receipt={postcardReceipt?.epoch===s?.epoch?postcardReceipt:null} input={input} submit={sendPostcard} close={start}>
@@ -1003,7 +1007,7 @@ task={currentGoal&&<TaskCard goal={currentGoal} input={input} on={questView.ligh
                     receipt={postcardReceipt?.epoch===s?.epoch?postcardReceipt:null}/>}
                 </VoyagePostcard>}
                 {page==="quests"&&j&&currentGoal&&<>
-                  <div className="q-journal-scroll">
+                  <div className="q-journal-scroll" role="region" aria-label="任务手记正文" tabIndex={0}>
                     <div className="q-view-setting">
                       <button type="button" data-quest-fold aria-label="任务栏精简显示" aria-pressed={questView.compact} {...thumbTap(toggleQuestDetails)}>
                         {questView.compact?"展开任务栏详情":"精简任务栏"}
@@ -1017,9 +1021,9 @@ task={currentGoal&&<TaskCard goal={currentGoal} input={input} on={questView.ligh
                     <button className="pf-back" {...thumbTap(back)}>返回手记</button>
                   </footer>
                 </>}
-                {page === "gear" && j && s && m && <PackInventory state={s} j={j} input={input} tea={tea} playMenu={m.audio.playPackMenu} canDrink={supply} workbench={!packFromField.current} call={command} close={start} drink={()=>{if(!supply)return;start();m.keys.press("tea",input==="touch"?"touch":"keys");m.keys.release("tea");}}/>}
+                {packPage && j && s && m && <PackInventory heading={<><div className="pf-eyebrow">{title} / {room}</div><h2 id="pf-menu-title">{pausePages.gear}</h2></>} back={packFromField.current?undefined:back} state={s} j={j} input={input} tea={tea} playMenu={m.audio.playPackMenu} canDrink={supply} workbench={!packFromField.current} call={command} close={start} drink={()=>{if(!supply)return;start();m.keys.press("tea",input==="touch"?"touch":"keys");m.keys.release("tea");}}/>}
                 {page === "settings" && settings()}
-                {page !== "home" && page!=="glide" && page!=="ember" && page!=="postcard" && page!=="chart" && !(page==="gear" && packFromField.current) && !(page==="quests" && j && currentGoal) && (
+                {page !== "home" && page!=="glide" && page!=="ember" && page!=="postcard" && page!=="chart" && !packPage && !(page==="quests" && j && currentGoal) && (
                   <button className="pf-back" onClick={back}>
                     返回手记
                   </button>

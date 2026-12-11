@@ -1,4 +1,5 @@
 import type {Receipt} from "../game/pickup-receipt";
+import {fitPaper, papersOverlap, type PaperBox} from "./paper-capacity.ts";
 
 type Cue = Readonly<{unread:boolean;pulse:number}>;
 type Handler = () => void;
@@ -48,18 +49,27 @@ export function createPickupInbox(){
 }
 export type PickupInbox=ReturnType<typeof createPickupInbox>;
 
-type Box={left:number;top:number;right:number;bottom:number};
-/** One layout read per receipt or viewport resize; no animation-frame scans. */
-export function pickupLandingShelf(w:number,h:number,cardW:number,cardH:number,blocks:Box[],safe={left:12,right:12,top:12}){
+/** The legacy shelf's visual preference comes first, then another measured
+ * safe slot. On a genuinely full screen the real bag unread cue is enough:
+ * never place a prepared card on top of a touched control or other paper. */
+export function pickupLandingShelf(w:number,h:number,cardW:number,cardH:number,blocks:PaperBox[],
+ safe:{left:number;right:number;top:number;bottom?:number}={left:12,right:12,top:12}){
  const gap=7, mid=w/2,minX=safe.left+cardW/2,maxX=w-safe.right-cardW/2;
+ const end=Math.min(h-(safe.bottom??12),h*.77);
+ if(cardW<=0||cardH<=0||minX>maxX||safe.top+cardH>end)return null;
  const clamp=(x:number)=>Math.max(minX,Math.min(maxX,x));
  const xs=[clamp(mid),...blocks.flatMap(b=>[clamp(b.left-cardW/2-gap),clamp(b.right+cardW/2+gap)])];
  const ys=[safe.top,...blocks.map(b=>b.bottom+gap).filter(y=>y>=safe.top&&y+cardH<=h*.68)];
+ const at=(x:number,y:number):PaperBox=>({left:x-cardW/2,top:y,right:x+cardW/2,bottom:y+cardH});
  let best:{x:number;y:number}|null=null,score=Infinity;
  for(const y of ys)for(const x of xs){
-   if(blocks.some(b=>x-cardW/2<b.right+gap-.01&&x+cardW/2>b.left-gap+.01&&y<b.bottom+gap-.01&&y+cardH>b.top-gap+.01))continue;
+   const r=at(x,y);
+   if(blocks.some(b=>papersOverlap(r,b,gap)))continue;
    const weigh=y+Math.abs(x-mid)*.24;
    if(weigh<score){score=weigh;best={x,y};}
  }
- return best??{x:clamp(mid),y:Math.max(safe.top,Math.min(h-cardH-16,h*.39))};
+ if(best)return best;
+ const x=clamp(mid),y=Math.min(end-cardH,Math.max(safe.top,h*.39));
+ const spare=fitPaper(at(x,y),{left:safe.left,right:w-safe.right,top:safe.top,bottom:end},blocks,gap);
+ return spare?{x:x+spare.x,y:y+spare.y}:null;
 }

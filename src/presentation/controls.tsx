@@ -24,6 +24,7 @@ import {
   type ScreenBox,
 } from "./projection";
 import { Icon } from "./icons";
+import { fieldPaperRevision } from "./field-capacity";
 import type { ChargePresentation } from "./models";
 import { InteractionCrest,interactionGlyph } from "./interaction-crest";
 export type Face = {
@@ -503,7 +504,8 @@ export function NearAction({
     if (!el) return;
     const root = el.closest(".pf-overlay");
     if (!root) return;
-    let b: ScreenBox[] = [];
+    const stage = root.parentElement, dialogue = root.querySelector<HTMLElement>(".ri-npc-talk");
+    let b: ScreenBox[] = [], revision = -1, speaker = false;
     let next = 0,
       ww = 0,
       hh = 0,
@@ -515,15 +517,18 @@ export function NearAction({
         return;
       }
       const now = performance.now();
-      if (now > next || !ww) {
-        next = now + 125;
+      const current = fieldPaperRevision(root);
+      const talking = !!dialogue && !dialogue.hidden;
+      if (now > next || !ww || revision !== current || talking !== speaker) {
+        revision = current; speaker = talking; next = now + 125;
         const rr = root.getBoundingClientRect(),
           clip = el.getBoundingClientRect();
         ww = clip.width;
         hh = clip.height;
-        b = Array.from(root.querySelectorAll("[data-avoid]"))
-          .filter((a) => getComputedStyle(a).visibility !== "hidden")
-          .map((e) => box(e, rr.x, rr.y))
+        const nearby = stage?.querySelectorAll('.lf-journal,[data-ripple-pickup][data-pickup-phase="hold"]') ?? [];
+        b = [...root.querySelectorAll("[data-avoid]"), ...nearby, ...(talking ? [dialogue] : [])]
+          .filter(a => a!==el && !a.hasAttribute("data-capacity-wait") && getComputedStyle(a).visibility !== "hidden")
+          .map(e => box(e, rr.x, rr.y))
           .filter((a): a is ScreenBox => !!a);
       }
       const p = placeLabel(anchor, ww, hh, s, [s.hero, ...s.warnings, ...b]);

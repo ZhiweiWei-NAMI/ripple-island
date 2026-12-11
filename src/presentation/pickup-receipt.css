@@ -7,8 +7,7 @@
  pointer-events:none; user-select:none; color:#354e43;
 }
 .pf-pickup-gutters {
- position:absolute; left:var(--L); right:var(--R); top:var(--T);
- height:0; visibility:hidden; pointer-events:none;
+ position:absolute; inset:var(--T) var(--R) var(--B) var(--L); visibility:hidden; pointer-events:none;
 }
 .pf-pocket-receipt *, .pf-pack-marker {pointer-events:none;}
 .pf-pocket-slip {
@@ -53,3 +52,6 @@
 @media(prefers-reduced-motion:reduce){
  .pf-pocket-slip,.pf-pocket-picture b,.pf-pack-picture[data-pickup-animating]{animation:none}
 }
+
+.pf-pocket-receipt[data-capacity-wait] {visibility:hidden;}
+.pf-pocket-letter {flex-wrap:wrap;gap:2px 10px;overflow-wrap:anywhere;}

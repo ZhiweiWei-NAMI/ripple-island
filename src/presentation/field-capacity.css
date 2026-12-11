@@ -1,0 +1,135 @@
+/* Outer field paper never scrolls. Stable interactive rails own their real
+   heights; a room's second/third line does not consume the next card. */
+.pf-overlay .q-field-safe {
+  position:absolute; inset:var(--T) var(--R) var(--B) var(--L); visibility:hidden; pointer-events:none;
+}
+.pf-stage .q-desktop .q-field-left {
+  --q-left-rail:calc((100% - var(--L) - var(--R) - 10px) * .54);
+  position:absolute; top:var(--T); left:var(--L); max-inline-size:var(--q-left-rail);
+  display:flex; flex-direction:column; align-items:flex-start; gap:8px;
+}
+.pf-stage .q-desktop .q-status,
+.pf-stage .q-desktop .q-desk-log {
+  width:max-content; max-inline-size:100%; min-height:0; padding:0;
+}
+.pf-stage .q-desktop .q-status > .pf-vitals,
+.pf-stage .q-desktop .q-desk-log > .q-task {
+  position:relative; inset:auto; margin:0; max-inline-size:100%;
+}
+.pf-stage .q-desktop .q-desk-head {
+  position:absolute; top:var(--T); right:var(--R);
+  display:flex; flex-direction:column; align-items:flex-end; gap:5px;
+  max-inline-size:calc((100% - var(--L) - var(--R) - 10px) * .46);
+}
+.pf-stage .q-desktop .q-desk-head > :is(.pf-tools,.pf-mini) {
+  position:relative; inset:auto; max-inline-size:100%;
+}
+.pf-stage .q-desktop .q-desk-head .pf-tools { flex-wrap:wrap; justify-content:flex-end; }
+.pf-stage .q-desktop .q-desk-head .pf-pack-shortcut { min-inline-size:44px; }
+
+/* Keep the signed touch special regions (bells, narrow live-boss, and the
+   Moon Shell side-slot). The phone chart/pause centres and touch deck stay put. */
+.pf-stage .q-touch .q-field-left { max-inline-size:calc(100% - var(--L) - var(--R) - 176px); }
+.pf-stage .q-touch .q-field-left > :is(.pf-vitals,.q-pocket-task),
+.pf-stage .q-touch .q-pocket-task > .q-task { max-inline-size:100%; }
+.pf-stage .pf-vitals .pf-place :is(strong,span),
+.pf-stage .q-task :is(.q-task-title-slot strong,.q-landfall-stamp b) { overflow-wrap:anywhere; }
+.pf-stage .pf-vitals .pf-place svg { align-self:flex-start; }
+
+/* Field titles have one line when it fits, two when useful. When a future
+   title exceeds both rows, only a real short goal is substituted; the same
+   button's full accessible title and the actual journal retain every word. */
+.pf-stage .q-task .q-task-title-slot { display:block; min-width:0; position:relative; }
+.pf-stage .q-task .q-task-title-slot strong { display:block; line-height:1.35; }
+.q-task-title-slot:not([data-title-capacity="full"]) .q-task-title-full,
+.q-task-title-slot:not([data-title-capacity="brief"]) .q-task-title-brief {
+  position:absolute; inset:0 0 auto; visibility:hidden; pointer-events:none;
+}
+.pf-stage .q-task .q-task-title-slot:not([data-title-capacity="journal"]) .q-task-title-journal { display:none; }
+/* Pre-measurement has a real compact line, never a flash of overlapping text. */
+.q-task-title-slot:not([data-title-capacity]) .q-task-title-brief { position:static; visibility:visible; }
+/* Preserve the alternate title's intrinsic line count without growing the body. */
+.q-task-title-slot[data-title-capacity="brief"] .q-task-title-brief { position:static; visibility:visible; }
+.pf-stage .q-task .q-task-line { flex-wrap:wrap; white-space:normal; }
+.pf-stage .q-task .q-toggle { flex:none; }
+.pf-stage .q-task .q-task-pocket-goal { white-space:normal; overflow:visible; text-overflow:clip; }
+.pf-stage .q-task .q-task-pocket-label { white-space:normal; }
+.pf-stage .q-task .q-task-pocket-label small { flex:none; white-space:nowrap; }
+/* These flags already depend on the verified interaction and screen mode.
+   The title slot is the new equivalent of the previously hidden direct title. */
+.pf-stage .q-task[data-player-compact] .q-task-title-slot { display:none; }
+@media (max-width:700px) and (max-height:390px) and (orientation:landscape) {
+  .pf-stage .q-touch .q-task[data-chime-pocket] .q-task-title-slot { display:none; }
+}
+@media (max-width:700px) and (max-height:490px) and (orientation:landscape) {
+  .pf-stage .q-desktop .q-task[data-chime-pocket] .q-task-title-slot { display:none; }
+}
+@media (min-width:568px) and (max-width:640px) and (max-height:390px) and (orientation:landscape) {
+  .pf-stage .q-touch .q-task[data-active-boss] .q-task-title-slot { display:none; }
+}
+@media (min-width:691px) and (max-width:900px) and (max-height:390px) and (orientation:landscape) {
+  .pf-stage .q-touch .q-task[data-active-boss][data-task-id="boss-fight:moon-shell"] .q-task-title-slot { display:none; }
+}
+
+/* Floating paper may yield rather than conceal permanent information. Never
+   make its shadow or transparent wrapper a control or move a button. */
+.pf-stage :is(.pf-foe,.lf-journal,.pf-note) { translate:var(--q-paper-position,0px 0px); }
+.pf-stage :is(.pf-foe,.lf-journal,.pf-note)[data-paper-deferred] { visibility:hidden; }
+.pf-stage .bb-band .bb-caption { flex-wrap:wrap; }
+.pf-stage .bb-band .bb-caption strong { white-space:normal; overflow:visible; overflow-wrap:anywhere; }
+.pf-stage .pf-foe:not(.bb-band) { flex-wrap:wrap; }
+.pf-stage .lf-type { white-space:normal; overflow-wrap:anywhere; }
+
+/* A genuinely exhausted boss pocket releases secondary task width but never
+   shrinks a target or hides an encounter's health and resilience. */
+.pf-stage .pf-overlay .q-task[data-capacity-pocket] {
+  display:grid; grid-template-columns:minmax(44px,1fr) 46px; width:clamp(106px,20vw,118px);
+}
+.pf-stage .q-task[data-capacity-pocket] .q-task-switch {
+  min-width:44px; min-height:44px; padding:1px 2px; align-items:center; justify-content:center;
+}
+.pf-stage .q-task[data-capacity-pocket] .q-task-switch > :not(.q-task-pocket-label) { display:none; }
+.pf-stage .q-task[data-capacity-pocket] .q-task-pocket-label { display:flex; align-items:center; gap:3px; }
+.pf-stage .q-task[data-capacity-pocket] .q-task-pocket-label small {
+  border:1px solid #a4b58d; border-radius:4px; background:#d8e6be; color:#305641; padding:3px; font-size:10px;
+}
+.pf-stage .q-task[data-capacity-pocket] .q-task-switch[aria-pressed="false"] .q-task-pocket-label small {
+  background:#f5e9cb; border-color:#bcb18f; color:#585446;
+}
+.pf-stage .pf-overlay .pf-near > span { min-width:0; overflow-wrap:anywhere; }
+/* The sign's header, prose and actual close target occupy separate cells. */
+.pf-stage .pf-overlay .pf-near.pf-trail-sheet {
+  display:grid; grid-template-columns:minmax(0,1fr) 44px; column-gap:6px; row-gap:2px;
+  padding-inline:15px 8px;
+}
+.pf-stage .pf-trail-sheet .pf-trail-name { grid-column:1; grid-row:1; justify-self:start; overflow-wrap:anywhere; }
+.pf-stage .pf-trail-sheet .pf-trail-copy { grid-column:1; grid-row:2; min-width:0; }
+.pf-stage .pf-trail-sheet button {
+  position:relative; inset:auto; grid-column:2; grid-row:1 / span 2; align-self:start; width:44px; min-height:44px;
+}
+.pf-stage .ri-npc-line { overflow-wrap:anywhere; }
+
+/* The unmarked landscape anchors are unchanged: 5px pause→chart and
+   8px chart→pack. A marked chart's larger live caption takes real space
+   so the backpack slides as its sibling, never underneath it. */
+.pf-stage .q-touch .q-pocket-head {
+  position:absolute; top:var(--T); right:var(--R); display:grid;
+  grid-template-columns:max-content max-content 44px; gap:4px 5px; align-items:start;
+}
+.pf-stage .q-touch .q-pocket-head .pf-tools { display:contents; }
+.pf-stage .q-touch .q-pocket-head :is(.pf-tools > button,.pf-mini) { position:relative; inset:auto; }
+.pf-stage .q-touch .q-pocket-head .pf-pack-shortcut { grid-column:1; grid-row:1; margin-inline-end:3px; }
+.pf-stage .q-touch .q-pocket-head .pf-mini { grid-column:2; grid-row:1; max-inline-size:min(92px,27vw); }
+.pf-stage .q-touch .q-pocket-head .pf-pause { grid-column:3; grid-row:1; }
+.pf-stage .pf-mini .pf-course-caption { min-inline-size:0; overflow-wrap:anywhere; }
+@media (orientation:landscape) {
+  .pf-stage .q-touch:has(.pf-course-caption) .q-field-left { max-inline-size:calc(100% - var(--L) - var(--R) - 211px); }
+}
+@media (orientation:portrait) {
+  .pf-stage .q-touch .q-pocket-head { grid-template-columns:max-content 44px; }
+  .pf-stage .q-touch .q-pocket-head .pf-mini { grid-column:1; }
+  .pf-stage .q-touch .q-pocket-head .pf-pause { grid-column:2; }
+  .pf-stage .q-touch .q-pocket-head .pf-pack-shortcut {
+    grid-column:1 / -1; grid-row:2; justify-self:end; margin:0;
+  }
+}
