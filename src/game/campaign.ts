@@ -93,7 +93,9 @@ import {
   type CampaignCommand,
   type ItemSlot,
   type OuterId,
+  type SeaShot,
 } from "./campaign-types.ts";
+import { LANTERN_GUST_FAN_OFFSETS } from "../fx/lantern-gust-ink.ts";
 import {
   grantSeal,
   advanceWindBeat,
@@ -151,6 +153,27 @@ const POSTCARD_SITE = siteOf("lighthouse-center", "postcard")!;
 const POSTCARD_REARM_RADIUS = 1.30;
 const HEAVY_READY_TICKS=23;
 const CRACKED_CRAB_RECOVERY=150;
+export const SEA_SHOT_POOL_CAPACITY = 32;
+const MOON_FIELD_BUBBLES = [0] as const;
+const MOON_BOSS_BUBBLES = [-0.35, 0, 0.35] as const;
+const PURPLE_FIELD_WAVES = [-0.13, 0.13] as const;
+const WIND_FIELD_GUSTS = [-0.18, 0.18] as const;
+const LAMP_SPRITE_GUSTS = [-0.33, 0, 0.33] as const;
+function makeEmptyShot(): SeaShot {
+  return {
+    id: 0,
+    kind: "gust",
+    x: 0,
+    z: 0,
+    y: 0,
+    vx: 0,
+    vz: 0,
+    radius: 0.24,
+    ttl: 0,
+    reflected: false,
+    source: "boss",
+  };
+}
 
 export class CampaignGame extends MossGame {
   private transfer: {
@@ -187,6 +210,73 @@ export class CampaignGame extends MossGame {
   private lastRing = "";
   private lastWave = -1;
   private projectileId = 0;
+  private readonly shotPool: SeaShot[] = Array.from({ length: SEA_SHOT_POOL_CAPACITY }, makeEmptyShot);
+  private readonly shotsFoeScratch: Pawn[] = [];
+  get projectilePoolStats() {
+    return {
+      free: this.shotPool.length,
+      capacity: SEA_SHOT_POOL_CAPACITY,
+      active: this.state.journey?.projectiles.length ?? 0,
+    };
+  }
+  private acquireShot(
+    id: number,
+    kind: SeaShot["kind"],
+    x: number,
+    z: number,
+    y: number,
+    vx: number,
+    vz: number,
+    radius: number,
+    ttl: number,
+    reflected: boolean,
+    source: string,
+    vy?: number,
+    resonator?: SeaShot["resonator"],
+  ): SeaShot {
+    const q = this.shotPool.pop() ?? makeEmptyShot();
+    q.id = id;
+    q.kind = kind;
+    q.x = x;
+    q.z = z;
+    q.y = y;
+    q.vx = vx;
+    q.vz = vz;
+    q.radius = radius;
+    q.ttl = ttl;
+    q.reflected = reflected;
+    q.source = source;
+    if (vy !== undefined) q.vy = vy;
+    else delete q.vy;
+    if (resonator !== undefined) q.resonator = resonator;
+    else delete q.resonator;
+    return q;
+  }
+  private releaseShot(q: SeaShot) {
+    q.ttl = 0;
+    delete q.vy;
+    delete q.resonator;
+    if (this.shotPool.length < SEA_SHOT_POOL_CAPACITY) {
+      this.shotPool.push(q);
+    }
+  }
+  private clearProjectiles(j = this.state.journey) {
+    if (!j) return;
+    const list = j.projectiles;
+    for (let i = 0; i < list.length; i++) this.releaseShot(list[i]);
+    list.length = 0;
+  }
+  private hitsArenaCover(p: V2, radius: number): boolean {
+    const covers = WORLD.arena.covers,
+      opened = this.state.openedCovers,
+      hasOpened = !!opened && opened.length > 0;
+    for (let i = 0; i < covers.length; i++) {
+      const o = covers[i];
+      if (hasOpened && opened!.includes(o.id)) continue;
+      if (len(o, p) < o.r + radius) return true;
+    }
+    return false;
+  }
   private shieldArmor = 0;
   private moonRematchBeat?:Pick<Journey,"windBeat"|"ordinaryBeat">;
   private moonCrackedUntil=0;
@@ -309,7 +399,7 @@ export class CampaignGame extends MossGame {
     delete this.state.moonRematch;
     this.moonRematchBeat=undefined;
     this.moonCrackedUntil=0;
-    this.journey.projectiles.length = 0;
+    this.clearProjectiles(this.journey);
     this.reefStop = null;
     delete this.journey.mooring;
     this.helmWasDriven = false;
@@ -1432,7 +1522,7 @@ export class CampaignGame extends MossGame {
     }
     if(s.moonRematch){
       s.defeated=true;
-      j.projectiles=[];
+      this.clearProjectiles(j);
       this.say("练习结束。不重复发印记或材料，可从西侧双灯返回。");
       return;
     }
@@ -1440,7 +1530,7 @@ export class CampaignGame extends MossGame {
     if (!outer(id)) return;
     if (j.encounter === "field") {
       s.defeated = true;
-      j.projectiles = [];
+      this.clearProjectiles(j);
       if (mark(j, "field:" + id)) {
         const before=j.crystals;
         j.crystals += 3;
@@ -1454,7 +1544,7 @@ export class CampaignGame extends MossGame {
     if (j.clears.includes(id)) return;
     s.defeated = true;
     if (!j.clears.includes(id)) j.clears.push(id);
-    j.projectiles = [];
+    this.clearProjectiles(j);
     this.emit("clear", "hero", "boss", b, 0.7);
     this.say(bossLabel(id) + "退下了。东坡的石座上落下一枚钥印。", 4);
     this.saveRevision++;
@@ -1538,21 +1628,23 @@ export class CampaignGame extends MossGame {
         z: -u.z,
       }).targetId = b.id;
       this.emit("reflect", "hero", "boss", p, 0.32, v).targetId = b.id;
-      j.projectiles.push({
-        id: ++this.projectileId,
-        kind: "wave",
-        source: b.id!,
-        x: p.x,
-        z: p.z,
-        y: 0.32,
-        vx: (rx / rd) * 5.7,
-        vz: (rz / rd) * 5.7,
-        vy: (ry / rd) * 5.7,
-        resonator: anchor,
-        radius: 0.17,
-        ttl: 90,
-        reflected: true,
-      });
+      j.projectiles.push(
+        this.acquireShot(
+          ++this.projectileId,
+          "wave",
+          p.x,
+          p.z,
+          0.32,
+          (rx / rd) * 5.7,
+          (rz / rd) * 5.7,
+          0.17,
+          90,
+          true,
+          b.id!,
+          (ry / rd) * 5.7,
+          anchor,
+        ),
+      );
       h.stamina = Math.min(100, h.stamina + 7);
       return;
     }
@@ -1687,19 +1779,21 @@ export class CampaignGame extends MossGame {
   ) {
     const j = this.journey,base=this.cutBase(b),
       u = dir(b.attackYaw + offset);
-    j.projectiles.push({
-      id: ++this.projectileId,
-      kind,
-      x: base.x + u.x * 0.72,
-      z: base.z + u.z * 0.72,
-      y: kind === "wave" ? 0.32 : 0.62,
-      vx: u.x * speed,
-      vz: u.z * speed,
-      radius,
-      ttl: 112,
-      reflected: false,
-      source: b.id || "boss",
-    });
+    j.projectiles.push(
+      this.acquireShot(
+        ++this.projectileId,
+        kind,
+        base.x + u.x * 0.72,
+        base.z + u.z * 0.72,
+        kind === "wave" ? 0.32 : 0.62,
+        u.x * speed,
+        u.z * speed,
+        radius,
+        112,
+        false,
+        b.id || "boss",
+      ),
+    );
   }
   private extra: ReturnType<Surface["addExtra"]> | null = null;
   private catchSecondary(b: Pawn, damage: number) {
@@ -1827,7 +1921,7 @@ export class CampaignGame extends MossGame {
         }
       } else if (t === (b.id==="gold-fox"?FOX_GUST.release:4)) {
         if (lamp)
-          for (const a of [-0.33, 0, 0.33]) this.fire(b, "gust", a, 2.38, 0.26);
+          for (const a of LAMP_SPRITE_GUSTS) this.fire(b, "gust", a, 2.38, 0.26);
         else {
           this.fire(b, "gust", -0.12, FOX_GUST.speed, FOX_GUST.radius);
           this.fire(b, "gust", 0.12, FOX_GUST.speed, FOX_GUST.radius);
@@ -2079,18 +2173,23 @@ export class CampaignGame extends MossGame {
     ) {
       this.lastWave = b.actionId;
       if (id === "moon-shell")
-        for (const a of j.encounter === "field" ? [0] : [-0.35, 0, 0.35])
+        for (const a of j.encounter === "field" ? MOON_FIELD_BUBBLES : MOON_BOSS_BUBBLES)
           this.fire(b, "bubble", a, 2.8, 0.28);
       if (id === "purple-bell" && j.encounter === "field")
-        for (const a of [-0.13, 0.13]) this.fire(b, "wave", a, 3.2, 0.24);
+        for (const a of PURPLE_FIELD_WAVES) this.fire(b, "wave", a, 3.2, 0.24);
       if (id === "wind-lantern")
         for (const a of j.encounter === "field"
-          ? [-0.18, 0.18]
-          : [-0.65, -0.29, 0, 0.29, 0.65])
+          ? WIND_FIELD_GUSTS
+          : LANTERN_GUST_FAN_OFFSETS)
           this.fire(b, "gust", a, 3.5, 0.24);
     }
-    const all = [b, ...(s.adds || [])];
-    for (const q of j.projectiles) {
+    const all = this.shotsFoeScratch;
+    all.length = 0;
+    all.push(b);
+    if (s.adds) for (let ai = 0; ai < s.adds.length; ai++) all.push(s.adds[ai]);
+    const list = j.projectiles;
+    for (let qi = 0; qi < list.length; qi++) {
+      const q = list[qi];
       q.x += q.vx * DT;
       q.z += q.vz * DT;
       if (q.vy) q.y += q.vy * DT;
@@ -2099,7 +2198,7 @@ export class CampaignGame extends MossGame {
         q.x < FIELD.arenaSafeX ||
         Math.abs(q.z) > 5.75 ||
         q.x > 8.2 ||
-        this.activeArenaCovers().some((o) => len(o, q) < o.r + q.radius)
+        this.hitsArenaCover(q, q.radius)
       ) {
         q.ttl = 0;
         continue;
@@ -2187,7 +2286,13 @@ export class CampaignGame extends MossGame {
       if(hurt&&q.source===ECHO_BAT_ID)hurt.echoWaveId=q.id;
       q.ttl = 0;
     }
-    j.projectiles = j.projectiles.filter((q) => q.ttl > 0);
+    let keep = 0;
+    for (let qi = 0; qi < list.length; qi++) {
+      const q = list[qi];
+      if (q.ttl > 0) list[keep++] = q;
+      else this.releaseShot(q);
+    }
+    list.length = keep;
   }
   private arc(a: SwingHit, heavy: boolean, ember = false, emberStamp?: Feedback["emberMark"]) {
     const s = this.state,
@@ -2765,6 +2870,7 @@ export class CampaignGame extends MossGame {
     // fields when re-saving. Keep its confirmed positives; silence in that
     // interval cannot certify a first meeting, even for a once-complete log.
     if (j.keeperTalk && d.keeperLogVersion !== 1) j.keeperTalk.fromStart = false;
+    this.clearProjectiles(this.state.journey);
     this.state.journey = j;
     this.extra = null;
     this.resetMoves();
