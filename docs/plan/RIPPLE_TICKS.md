@@ -1,6 +1,6 @@
 # 涟漪群岛：296 项协作验收清单
 
-**141 / 296 已验收 · 2026-12-11（北京时间）**  
+**142 / 296 已验收 · 2026-12-11（北京时间）**  
 [原计划 v3（未改一字）](RIPPLE_MASTERPLAN_V3.md) · [当前开发分支](https://github.com/ZhiweiWei-NAMI/ripple-island/tree/work/masterplan-m1)
 
 - 外部协作者从本页**底部向上**挑选未打勾、无认领的独立项。先查开放/草稿 PR 是否已有人认领；开独立分支 `work/tick-<小写编号>`，将 PR 目标设为 `work/masterplan-m1`，标题写清编号。PR 暂未达到评审标准可建草稿，评审前转 Ready。不要直接改 main、此清单或原文。
@@ -263,7 +263,7 @@
 - [ ] [`T-CHK-068`](RIPPLE_MASTERPLAN_V3.md#L484) 拿到`潮盾`后长按格挡体力消耗平滑，松手立即取消无粘滞
 - [ ] [`T-CHK-069`](RIPPLE_MASTERPLAN_V3.md#L488) 古钟石阶攀登全程无空气墙绊脚，西看台栏杆完整防坠落
 - [x] [`T-CHK-070`](RIPPLE_MASTERPLAN_V3.md#L489) 进入回音左翼第一眼同时框见大、中、小三口钟，零遮挡
-- [ ] [`T-CHK-071`](RIPPLE_MASTERPLAN_V3.md#L490) 大、中、小三口钟体量梯度一眼可辨（`大 > 中 > 小`）
+- [x] [`T-CHK-071`](RIPPLE_MASTERPLAN_V3.md#L490) 大、中、小三口钟体量梯度一眼可辨（`大 > 中 > 小`）
 - [x] [`T-CHK-072`](RIPPLE_MASTERPLAN_V3.md#L491) 三口钟挥刀敲击判定圈与钟体严密贴合，敲响干脆不漏判
 - [ ] [`T-CHK-073`](RIPPLE_MASTERPLAN_V3.md#L492) 三口钟音高差明显（低/中/高三度以上），盲听即可分辨
 - [x] [`T-CHK-074`](RIPPLE_MASTERPLAN_V3.md#L493) 故意按 `3→2→1` 或 `1→3→2` 敲钟，100% 走音红闪重置且不发奖
