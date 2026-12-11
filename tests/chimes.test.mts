@@ -40,9 +40,9 @@ test("GP08 · actual E on three standing bells: struck note, earned/corrected/fa
   assert.deepEqual(ch.map(e=>e.tick-h0),[...CHIME_BEATS]);assert.deepEqual(ch.map(e=>e.variant),[0,1,2]);assert.deepEqual(ch.map(e=>e.targetId),q.map(p=>p.id));
   assert.ok(ch.every(e=>e.source==="world"));assert.equal(g.journey.puzzles[id],0);assert.ok(!g.journey.flags.includes("puzzle:"+id));assert.equal(g.state.events.filter(e=>e.kind==="chime-strike").length,1,"no phantom held strike");
   const fault=strike(2,"reset");g.step(input());const saved=g.diary();assert.ok(g.load(saved));g.start();for(let i=0;i<100;i++)g.step(input());assert.ok(!g.state.events.some(e=>e.kind==="chime-recall"),"loading a diary must not resume a prior room echo");assert.ok(fault);
-  station(1);strike(1,"progress");strike(1,"reset");assert.equal(g.journey.puzzles[id],1,"the new low note starts the next attempt");
+  station(1);strike(1,"progress");strike(1,"reset");assert.equal(g.journey.puzzles[id],0,"repeated low bell resets sequence progress to zero");
   // Direct new strikes take priority over a periodic clue. Test at the first true playable point before beat 30.
-  for(let t=0;t<2;t++)g.step(input());strike(1,"reset");
+  for(let t=0;t<2;t++)g.step(input());strike(1,"progress");
   station(2);strike(2,"progress");station(3);strike(3,"complete");const earned=g.diary(), purse=g.journey.crystals;
   assert.deepEqual(g.journey.keys,origin.journey!.keys);assert.ok(g.journey.flags.includes("puzzle:"+id));assert.equal(g.journey.puzzles[id],3);
   strike(3,"free");station(1);strike(1,"free");assert.equal(g.journey.crystals,purse);assert.deepEqual(g.journey.flags,earned.journey!.flags);

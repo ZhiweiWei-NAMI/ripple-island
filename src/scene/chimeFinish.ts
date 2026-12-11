@@ -1,8 +1,49 @@
 import {BufferAttribute,Vector2,type BufferGeometry,type Material} from 'three';
+import {siteChime} from '../fx/puzzle-chimes.ts';
+import type {GameState} from '../game/contract.ts';
 
 /** All three casts share a response. Peak before the next echo; then bare bronze again.
  * The numbered rail, post, rope and clapper are not part of the emitting surface. */
-export function dissonantFlash(age:number){return age<0||age>=23?0:age<=11?1:(23-age)/12;}
+export const CHIME_FLASH_TICKS=23;
+export function dissonantFlash(age:number){return age<0||age>=CHIME_FLASH_TICKS?0:age<=11?1:(CHIME_FLASH_TICKS-age)/12;}
+export type ChimeHitPose={at:number;echo:boolean;dir:number};
+export type ChimeNoteCue=(tick:number,index:number,id:string,echo:boolean,wrong:boolean)=>void;
+/** Pure event-to-visual tracker shared by PurpleChimes and deterministic tests.
+ * Always advances epoch resets and solved/red-flash age even across island transitions. */
+export function createChimeStateTracker(ids:readonly string[]){
+ let epoch=-1,cursor=-1,wrongAt=-Infinity;
+ const hits:ChimeHitPose[]=ids.map(()=>({at:-1e6,echo:false,dir:1}));
+ return {
+  hits,
+  step(s:GameState,onNote?:ChimeNoteCue){
+   let epochChanged=false;
+   if(s.epoch!==epoch){
+    epoch=s.epoch;cursor=-1;wrongAt=-Infinity;epochChanged=true;
+    for(const h of hits)h.at=-1e6;
+   }
+   const solved=!!s.journey?.flags.includes('puzzle:purple-bell');
+   const onPurpleLand=s.journey?.island==='purple-bell'&&s.journey.region==='land';
+   if(onPurpleLand){
+    for(const e of s.events){
+     if(e.epoch!==epoch||e.id<=cursor)continue;
+     cursor=e.id;
+     if(e.kind!=='chime-strike'&&e.kind!=='chime-recall')continue;
+     const k=ids.indexOf(e.targetId??'');
+     if(k<0||e.variant!==k||e.tick<s.tick-35)continue;
+     const echo=e.kind==='chime-recall';
+     if(echo?e.source!=='world':e.source!=='hero')continue;
+     const tone=siteChime(e);
+     const wrong=!echo&&tone==='chime_dissonant';
+     if(wrong)wrongAt=e.tick;
+     hits[k]={at:e.tick,echo,dir:e.nx<-.12?-1:1};
+     if(tone&&(!echo||e.sourceId==='echo-chamber'))onNote?.(e.tick,k,ids[k],echo,wrong);
+    }
+   }
+   const wrongAge=s.tick-wrongAt;
+   return {onPurpleLand,epochChanged,solved,wrongAt,wrongAge,red:solved?0:dissonantFlash(wrongAge),gold:solved?1:0};
+  },
+ };
+}
 export function makeChimeFinish(geometry:BufferGeometry,ranges:readonly {copper:number;mid:number}[],base:Material){
  if(!geometry.hasAttribute('soundingBronze')){
   const mask=new Float32Array(geometry.getAttribute('position').count);
