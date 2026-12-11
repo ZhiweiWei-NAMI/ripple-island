@@ -1,6 +1,6 @@
 # 涟漪群岛：296 项协作验收清单
 
-**163 / 296 已验收 · 2026-12-11（北京时间）**  
+**164 / 296 已验收 · 2026-12-11（北京时间）**  
 [原计划 v3（未改一字）](RIPPLE_MASTERPLAN_V3.md) · [当前开发分支](https://github.com/ZhiweiWei-NAMI/ripple-island/tree/work/masterplan-m1)
 
 - 外部协作者从本页**底部向上**挑选未打勾、无认领的独立项。先查开放/草稿 PR 是否已有人认领；开独立分支 `work/tick-<小写编号>`，将 PR 目标设为 `work/masterplan-m1`，标题写清编号。PR 暂未达到评审标准可建草稿，评审前转 Ready。不要直接改 main、此清单或原文。
@@ -90,7 +90,7 @@
 - [x] [`T-ISL2-006`](RIPPLE_MASTERPLAN_V3.md#L147) 潮闸涨潮期间负向拦截
 - [x] [`T-ISL2-007`](RIPPLE_MASTERPLAN_V3.md#L148) 涨潮涉水减速与防卡死
 - [ ] [`T-ISL2-008`](RIPPLE_MASTERPLAN_V3.md#L152) 月贝母专属 3D 模型与空贝托底座
-- [ ] [`T-ISL2-009`](RIPPLE_MASTERPLAN_V3.md#L153) 巨贝拱廊与折纸梯流畅通行
+- [x] [`T-ISL2-009`](RIPPLE_MASTERPLAN_V3.md#L153) 巨贝拱廊与折纸梯流畅通行
 - [ ] [`T-ISL2-010`](RIPPLE_MASTERPLAN_V3.md#L157) 回音贝洞声光氛围切换
 - [ ] [`T-ISL2-011`](RIPPLE_MASTERPLAN_V3.md#L158) 贝背折纸梯密室纸匣交互
 - [ ] [`T-ISL2-012`](RIPPLE_MASTERPLAN_V3.md#L162) 泡泡贝（`bubble-shell`）蓄泡吐弹与弹反交互
