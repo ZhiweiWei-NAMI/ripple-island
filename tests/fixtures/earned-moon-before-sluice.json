@@ -1,0 +1,118 @@
+{
+  "version": 2,
+  "island": "archipelago",
+  "journey": {
+    "island": "moon-shell",
+    "region": "land",
+    "travel": "foot",
+    "room": "涨落潮谜阵",
+    "keys": [
+      "morning-moss"
+    ],
+    "clears": [
+      "morning-moss"
+    ],
+    "skills": [
+      "wind"
+    ],
+    "windBeat": 1,
+    "flags": [
+      "trade:0",
+      "field:morning-moss",
+      "patch:morning-moss",
+      "puzzle:morning-moss",
+      "chest:morning-moss",
+      "trade:1",
+      "field:moon-shell"
+    ],
+    "gathered": [
+      "morning-moss",
+      "moon-shell"
+    ],
+    "visited": [
+      "morning-moss",
+      "moon-shell"
+    ],
+    "keeperTalk": {
+      "fromStart": true,
+      "spokenTo": [
+        "morning-moss",
+        "moon-shell"
+      ]
+    },
+    "tradeStep": 2,
+    "gliding": false,
+    "ending": "unlit",
+    "postcard": null,
+    "crystals": 32,
+    "materials": {
+      "morning-moss": 8,
+      "moon-shell": 8,
+      "purple-bell": 0,
+      "red-maple": 0,
+      "wind-lantern": 0
+    },
+    "equipment": {
+      "weapon": 2,
+      "armor": 2,
+      "charm": 0,
+      "hat": -1
+    },
+    "owned": {
+      "weapon": [
+        0,
+        1,
+        2
+      ],
+      "armor": [
+        0,
+        1,
+        2
+      ],
+      "charm": [
+        0
+      ],
+      "hat": []
+    },
+    "awakened": false,
+    "teaMax": 2,
+    "tone": "wind",
+    "assist": false,
+    "blessing": 0,
+    "ember": 0,
+    "puzzles": {
+      "morning-moss": 1
+    },
+    "attempts": {
+      "morning-moss": 1
+    },
+    "boat": {
+      "x": -30.70887547648637,
+      "z": -44.48766238657526,
+      "yaw": -2.8251741631735827,
+      "speed": 0
+    },
+    "glideAltitude": 0,
+    "wind": {
+      "x": -0.1527713586344896,
+      "z": -0.2454459429827167
+    },
+    "projectiles": [],
+    "volume": 0.75,
+    "encounter": null
+  },
+  "keeperLogVersion": 1,
+  "hero": {
+    "x": -13.20002079547537,
+    "z": -40.76353072403414,
+    "hp": 78,
+    "stamina": 100
+  },
+  "tea": 2,
+  "claimed": false,
+  "defeated": false,
+  "attempts": 0,
+  "quality": "low",
+  "muted": false,
+  "lookout": true
+}

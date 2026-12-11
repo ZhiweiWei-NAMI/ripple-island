@@ -1,3 +1,4 @@
+import {MOON_SLUICE_SOURCE,MOON_SLUICE_TARGET} from './moon-sluice.ts';
 import {ECHO_BAT_ID,ECHO_DIVE,echoBatField} from './echo-bat.ts';
 import {FOLD_WALL_ID,foldBladeTouch} from './purple-wall-contact.ts';
 import {activeWindRest} from './wind-rest.ts';
@@ -1303,8 +1304,12 @@ export class CampaignGame extends MossGame {
     if (id === "moon-shell") {
       if (this.state.tick % 220 < 118) {
         j.puzzles[id] = 1;
-        if(mark(j, "puzzle:" + id))this.loosenedChest(id);
-        this.say("退潮时扳下贝闸，回音贝洞的纸匣解开了。");
+        if(mark(j, MOON_SLUICE_SOURCE)){
+          const e=this.emit("moon-sluice","world","world",p,groundHeight(id,p)+.20);
+          e.sourceId=MOON_SLUICE_SOURCE;e.targetId=MOON_SLUICE_TARGET;
+          this.loosenedChest(id);
+        }
+        this.say("贝闸打开了，水正排出浅滩。回音贝洞的纸匣也解开了。");
       } else this.say("潮线正高。等水纹退下再扳贝闸。");
       return;
     }

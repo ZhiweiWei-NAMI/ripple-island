@@ -2,7 +2,7 @@ import {BellBreathGate} from '../game/bell-parcel.ts';
 import {offkeyConch} from './offkey-conch.ts';
 import type {VoyageEdge,VoyageSurface} from '../presentation/voyage-surfaces';
 import {keeperSpeech,type KeeperSpeech} from '../game/npc-dialogue';
-import {FOLEY_LENGTHS,createInkVoiceClock,chestFoley,isIslandFoley,islandVoice,type IslandFoley} from './island-foley';
+import {FOLEY_LENGTHS,createInkVoiceClock,chestFoley,moonDrainFoley,isIslandFoley,islandVoice,type IslandFoley} from './island-foley';
 import {createBreakReadyGate,heldBreak} from './break-charge';
 import {clapperSeconds,copperLoad,strikesHangingCopper,isPlantedBellSound} from './clapper-contact';
 import {coverNib,cutTap,blades,type BladeNib} from './cover-nib';
@@ -302,6 +302,8 @@ export function createFieldAudio(){let open=false,dead=false,muted=false,epoch=-
     if(e.source==='hero'&&e.target===null&&dryKettleWindow.contains(e.tick))play('tea-empty',e,s.hero.x);
     continue;
    }
+   const drain=moonDrainFoley(e,s);
+   if(drain){if(landAudio&&chestWindow.contains(e.tick)&&ctxReady())play(drain,e,s.hero.x);continue;}
    const chest=chestFoley(e,s);
    if(chest){if(landAudio&&chestWindow.contains(e.tick)&&ctxReady())play(chest,e,s.hero.x);continue;}
    // Discrete resource feedback belongs to this fixed batch, not a short
