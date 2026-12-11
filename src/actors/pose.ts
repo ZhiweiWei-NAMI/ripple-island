@@ -28,6 +28,7 @@ import type {Pawn,GameState} from '../game/contract';
 import {PaperRig,type P,p3,v3} from './PaperRig.ts';
 import {CourierHandoff,type CourierBand} from './courierHandoff.ts';
 import {ChildContact} from './courierChildContact.ts';import {HERO_SCALE} from './courier.ts';import {WARDEN_SCALE} from './warden.ts';
+import {computeHeroUprightPosture} from './heroWalkPosture.ts';
 const Y=new T.Vector3(0,1,0),X=new T.Vector3(1,0,0),ONE=new T.Vector3(0,0,1),TAU=Math.PI*2,RAD=Math.PI/180;
 const cl=(x:number,l=0,h=1)=>Math.min(h,Math.max(l,x)),sm=(x:number)=>{x=cl(x);return x*x*(3-2*x)},le=(a:number,b:number,t:number)=>a+(b-a)*t;
 const mod=(p:number,n=1)=>((p%n)+n)%n,angle=(a:number,b:number)=>mod(b-a+Math.PI,TAU)-Math.PI;
@@ -314,6 +315,7 @@ export class CourierPose{
   else if(v!=='dodge'&&!inAir)this.tickFeet(a,dt,dist,walks,!!this.child&&!vehicle&&a.grounded&&sip===0&&seated<.0001&&(v==='walk'||v==='idle'),sip===0&&seated<.0001&&hasGroundSprint(S));
   // Ordinary ground travel alone. All authored guard, attack, drinking, roll, seat and vehicle poses keep their branch.
   const free=!!this.child&&!vehicle&&!inAir&&a.grounded&&sip===0&&seated<.0001&&(v==='walk'||v==='idle');
+  const uprightTravel=!!this.child&&!vehicle&&!inAir&&a.grounded&&(v==='walk'||v==='idle');
   let ph=mod(this.phase),step=Math.cos(TAU*ph),wave=Math.sin(TAU*ph),amp=vehicle?0:cl(this.speed/2.28),br=Math.sin(t*2.85);
   const attack=v==='attack',heavy=attack&&a.phaseDuration===29,charging=v==='charge',guard=v==='guard',hurt=v==='hurt',dead=v==='dead',roll=v==='dodge',u=cl(hitAge),handed=a.variant?-1:1;
   const cut=attack?kc([[0,-.22],[.23,-1],[.33,-.1],[.49,1],[.64,.86],[1,0]],u)*handed:0;
@@ -331,7 +333,7 @@ export class CourierPose{
   // A side glance (~17 degrees at full profile), physical aperture, and separate cheek keep the true E/W distinct from the back.
   const glance=-Math.sign(Math.sin(this.yaw))*Math.abs(Math.sin(this.yaw))**3*(attack?6:18);
   rot(r,'head',-5-7*amp-4*Math.abs(Math.sin(this.yaw))+10*tuck-10*recoil+8*seated-9*this.kite,glance-14*cut+5*osc+5*sip,4*turn-5*tuck+.8*br-4*sip);
-  if(this.child&&sip>0){
+  if(this.child&&sip>0&&!uprightTravel){
    // Advance the left shoulder as the hand crosses the chest, then turn the chin back to the cup. This is body-relative for every facing.
    r.b.chest.rotateY(-32*sip*RAD);r.b.head.rotateY(34*sip*RAD);r.b.head.rotateX(18*sip*RAD);
   }
@@ -342,23 +344,24 @@ export class CourierPose{
    rot(r,'elbow'+s,-13-amp*(29-g*13*step)-(guard?56+21*load:0)-59*tuck-18*recoil,3*g*amp,0);
    rot(r,'hand'+s,-3-4*amp-7*tuck,g*4*amp);
   }
-  if(free){
-   const walk=sm(this.speed/2.65),run=sm((this.speed-3.22)/1.17),rotor=step+.12*wave,
-    trough=-Math.cos(4*Math.PI*(ph-.01)),pitch=.35+3.10*run;
-   // An open child's stride: carry the pelvis over the bearing heel, not
-   // permanently below it in a sneak. The leg solver still owns sole contact.
-   // Keep a small relaxed bend at idle and a little more give in an actual run.
-   r.b.hips.position.copy(this.hipBase).add(new T.Vector3(.015*walk*wave,-.022-.016*walk-.045*run+(.010+.006*run)*walk*trough,.000));
-   rot(r,'hips',.35+1.35*run,4.8*walk*step,1.6*walk*wave);
-   rot(r,'spine',pitch,-4.6*walk*step,.85*walk*wave-1.15*turn);
-   rot(r,'chest',.30+1.7*run+.35*br,-4.2*walk*step,1.35*turn-.48*walk*wave);
-   rot(r,'head',.10-2.0*run-.50*walk*trough,-Math.sign(Math.sin(this.yaw))*Math.abs(Math.sin(this.yaw))**3*7+1.6*walk*step,.7*turn-.5*walk*wave+.35*br);
-   for(const s of sides){const g=sgn(s);
-    // Hands pass the hip, rather than both hovering in front of the coat.
-    // Heel strike and the opposite shoulder advance on the same phase.
-    rot(r,'arm'+s,14+g*(28+10*run)*rotor*walk-4*run,g*1.2*walk,g*(7.5+1.4*walk));
-    rot(r,'elbow'+s,-9-4*walk-17*run+g*(4+7*run)*walk*step,g*1.6*walk,0);
-    rot(r,'hand'+s,-2-2.2*walk,g*2*walk);
+  if(uprightTravel){
+   // T-CHK-025: Upright, naturally stretched ground travel (including walking while sipping or rising from rest).
+   const up=computeHeroUprightPosture({speed:this.speed,phase:ph,breath:br,turn,yaw:this.yaw});
+   const rise=1-seated;
+   r.b.hips.position.copy(this.hipBase).add(new T.Vector3(up.hipsOffset[0]*rise,le(-.046-.143/HERO_SCALE,up.hipsOffset[1],rise),le(.004-.266/HERO_SCALE,up.hipsOffset[2],rise)));
+   rot(r,'hips',le(-2,up.hipsRot[0],rise),up.hipsRot[1]*rise,up.hipsRot[2]*rise);
+   rot(r,'spine',le(10,up.spineRot[0],rise),up.spineRot[1]*rise,up.spineRot[2]*rise);
+   rot(r,'chest',le(-4+.35*br,up.chestRot[0],rise),up.chestRot[1]*rise,up.chestRot[2]*rise);
+   rot(r,'head',le(-4,up.headRot[0],rise),up.headRot[1]*rise+5*sip,up.headRot[2]*rise-4*sip);
+   if(sip>0){
+    // Keep torso upright while sipping on the move; turn the shoulder and chin naturally toward the cup.
+    r.b.chest.rotateY(-32*sip*RAD);r.b.head.rotateY(34*sip*RAD);r.b.head.rotateX(6*sip*RAD);
+   }
+   for(const s of sides){
+    const ap=s==='L'?up.armL:up.armR;
+    rot(r,'arm'+s,ap.arm[0],ap.arm[1],ap.arm[2]);
+    rot(r,'elbow'+s,ap.elbow[0],ap.elbow[1],ap.elbow[2]);
+    rot(r,'hand'+s,ap.hand[0],ap.hand[1],ap.hand[2]);
    }
   }
   // Tail when moving +Z lifts toward -Z. Downward rear bone rotates about +X when trailing, hence inverted relative to the leg pitch.
