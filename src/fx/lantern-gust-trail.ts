@@ -39,19 +39,39 @@ function groundRun(q:SeaShot,ux:number,uz:number,length:number,opened:readonly s
 /** A small scuff behind each orb, not a replacement bolt or future danger beam.
  * Both paper facets use FieldFX's original depth-tested ink. The mantle or
  * the rocks may hide a segment; the exposed flown track still separates the fan. */
+const TRACK_POOL_CAP=32;
 export function createLanternGustTrails(){
  const track=new Map<number,Track>();
+ const freeTracks:Track[]=Array.from({length:TRACK_POOL_CAP},()=>({x:0,z:0,vx:0,vz:0,frame:0}));
  // The hot path reuses one private clipping endpoint; no renderer or
- // projectile can retain it. Keep the existing per-shot history without a new cap.
+ // projectile can retain it. Pooled Track records avoid per-shot allocations.
  const end={x:0,z:0};
  const points=makeInkPoints(6),{set:p}=points;
  let epoch=-1,tick=-1,frame=0;
+ function releaseTrack(r:Track){
+  r.frame=0;
+  if(freeTracks.length<TRACK_POOL_CAP)freeTracks.push(r);
+ }
+ function acquireTrack():Track{
+  if(freeTracks.length>0)return freeTracks.pop()!;
+  const oldest=track.entries().next();
+  if(!oldest.done){
+   const [oldId,oldRec]=oldest.value;
+   track.delete(oldId);
+   return oldRec;
+  }
+  return {x:0,z:0,vx:0,vz:0,frame:0};
+ }
+ function reset(){
+  for(const r of track.values())releaseTrack(r);
+  track.clear();
+ }
  function draw(ink:SkillInk,s:GameState){
   const j=s.journey;
-  if(epoch!==s.epoch||s.tick<tick)track.clear();
+  if(epoch!==s.epoch||s.tick<tick)reset();
   epoch=s.epoch;tick=s.tick;
   if(s.mode!=='arena'||j?.region!=='arena'||j.island!=='wind-lantern'||j.encounter!=='boss'||
-     s.defeated||s.boss?.id!=='sea-lantern'||s.boss.hp<=0){track.clear();return}
+     s.defeated||s.boss?.id!=='sea-lantern'||s.boss.hp<=0){reset();return}
   frame++;
   for(const q of j.projectiles){
    if(!lanternGust(q))continue;
@@ -61,8 +81,12 @@ export function createLanternGustTrails(){
    let start=track.get(q.id);
    // shots() advances once before a newly emitted gust is published. Retain
    // that real first step, then grow from the first observed position only.
-   if(!start||start.vx!==q.vx||start.vz!==q.vz){
-    start={x:q.x-q.vx/RULE.hz,z:q.z-q.vz/RULE.hz,vx:q.vx,vz:q.vz,frame};track.set(q.id,start);
+   if(!start){
+    start=acquireTrack();
+    start.x=q.x-q.vx/RULE.hz;start.z=q.z-q.vz/RULE.hz;start.vx=q.vx;start.vz=q.vz;start.frame=frame;
+    track.set(q.id,start);
+   }else if(start.vx!==q.vx||start.vz!==q.vz){
+    start.x=q.x-q.vx/RULE.hz;start.z=q.z-q.vz/RULE.hz;start.vx=q.vx;start.vz=q.vz;start.frame=frame;
    }
    start.frame=frame;
    const travelled=(q.x-start.x)*ux+(q.z-start.z)*uz;
@@ -78,7 +102,7 @@ export function createLanternGustTrails(){
    ink.quad(a,b,c,d,'#274d47',.94,.73);
    ink.quad(b,e,f,c,'#bd9a61',.88,.64);
   }
-  for(const [id,r] of track)if(r.frame!==frame)track.delete(id);
+  for(const [id,r] of track)if(r.frame!==frame){track.delete(id);releaseTrack(r);}
  }
- return {draw};
+ return {draw,reset,get activeCount(){return track.size;},get capacity(){return TRACK_POOL_CAP;}};
 }

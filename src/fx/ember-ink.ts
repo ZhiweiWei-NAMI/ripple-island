@@ -141,5 +141,5 @@ export function createEmberInk(){
    b.tri(V[0],V[3],V[6],C.sparkFold,G*.92);
   }
  }
- return {mark,start,seeds,wave,reset(){last=null;mapleSpentTick=null;disk.reset();}};
+ return {mark,start,seeds,wave,reset(){last=null;mapleSpentTick=null;disk.reset();},get active(){return disk.event!==null;}};
 }

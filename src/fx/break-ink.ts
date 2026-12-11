@@ -194,5 +194,5 @@ export function createBreakInk(){
    }
   }
  }
- return {begin:clip.begin,reset:clip.reset,charge,preview,impact};
+ return {begin:clip.begin,reset:clip.reset,charge,preview,impact,get active(){return clip.event!==null;}};
 }

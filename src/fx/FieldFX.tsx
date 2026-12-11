@@ -22,7 +22,8 @@ import * as T from 'three';
 import {ARCHIPELAGO,groundHeight,signedLand} from '../islands/world';
 import {crabReturnContact,crabReturnOrigin,createSkillInk} from './skill-ink';
 import {createCrabReturnAfterimage} from './crab-return-afterimage';
-import {makeInkLines,makeInkPalette,makeInkPoints,writeInkRange} from './frame-ink';
+import {makeInkLines,makeInkPoints} from './frame-ink';
+import {createDynamicInkBatch,createMarkPool,createPooledPieces,MARK_POOL_CAP,type DynamicInkBatch,type PooledMark} from './combat-fx-pool';
 import {practiceTradeDraw} from '../game/practice-surfaces';
 import {pairedMoonEdges,ORDINARY_CUT} from '../game/ordinary-geometry';
 import {WORLD,FIELD,RULE, type CombatCue,type Feedback,type Runtime,type SceneProps} from '../game/contract';
@@ -32,7 +33,7 @@ import {WORLD,FIELD,RULE, type CombatCue,type Feedback,type Runtime,type ScenePr
    postprocess or damage tests live here. All lifetimes use the simulator's 60-Hz tick. */
 type P={x:number;y:number;z:number};
 const YF=.027,cl=(v:number,a=0,b=1)=>Math.max(a,Math.min(b,v)),sm=(v:number)=>(v=cl(v),v*v*(3-2*v));
-const rgb=makeInkPalette(), signs=[-1,1] as const;
+const signs=[-1,1] as const;
 const colorDark='#374c49',cream='#fff1d4',ivory='#f3ead2',brass='#efa45d',teal='#aad3c9';
 const VX=`varying vec2 vXZ;void main(){vec4 wp=modelMatrix*vec4(position,1.);vXZ=wp.xz; gl_Position=projectionMatrix*viewMatrix*wp;}`;
 const FK=`varying vec2 vXZ;uniform vec2 uFoot,uDir,uSideSlope,uLanternSwirl;uniform vec4 uCharge;uniform float uRadius,uDisc,uActive,uSafeX,uRay,uLaunch,uGuide,uArrived;
@@ -99,38 +100,15 @@ function floorGauge(){const outline=WORLD.arena.outline,shape=new T.Shape();outl
    if(lantern)chargeLanternSwirl(p,q.yaw,calm,u.uLanternSwirl.value);else u.uLanternSwirl.value.x=0;
  },dispose(){geo.dispose();mat.dispose()}};}
 
-function batch(max=4200){const g=new T.BufferGeometry(),po=new T.Float32BufferAttribute(new Float32Array(max*3),3),co=new T.Float32BufferAttribute(new Float32Array(max*4),4);po.setUsage(T.DynamicDrawUsage);co.setUsage(T.DynamicDrawUsage);g.setAttribute('position',po);g.setAttribute('color',co);g.setDrawRange(0,0);
- const uploadPos=writeInkRange(po),uploadColor=writeInkRange(co);
- const m=new T.MeshBasicMaterial({name:'Ink, chalk and mica strips',vertexColors:true,transparent:true,side:T.DoubleSide,depthWrite:false,depthTest:true,toneMapped:false});const mesh=new T.Mesh(g,m);mesh.frustumCulled=false;mesh.renderOrder=6;let n=0;
- function vertex(p:P,c:T.Color,a:number){po.setXYZ(n,p.x,p.y,p.z);co.setXYZW(n,c.r,c.g,c.b,a);n++}
- function tri(a:P,b:P,c:P,col:string,opacity:number,ba=opacity,ca=opacity){if(n+3>max||Math.max(opacity,ba,ca)<.007)return;const tint=rgb(col);vertex(a,tint,opacity);vertex(b,tint,ba);vertex(c,tint,ca)}
- function quad(a:P,b:P,c:P,d:P,col:string,alpha:number,end=alpha){tri(a,b,c,col,alpha,alpha,end);tri(c,d,a,col,end,end,alpha)}
- return {mesh,tri,quad,start(){n=0},end(){g.setDrawRange(0,n);mesh.visible=n>0;if(n){uploadPos(n*3);uploadColor(n*4)}},dispose(){g.dispose();m.dispose()},get count(){return n}};
-}
-type Batch=ReturnType<typeof batch>;
-function pieceGeo(){const g=new T.BufferGeometry();const A=[-.70,-.04,-.25],B=[-.16,.02,-.57],C=[.69,.04,-.17],D=[.52,-.04,.30],E=[-.38,-.07,.47],F=[-.04,.245,.015];const p:number[]=[],co:number[]=[];[[A,B,F,1],[B,C,F,1],[C,D,F,.76],[D,E,F,.67],[E,A,F,.84]].forEach(row=>{const pts=row.slice(0,3) as number[][],tone=row[3] as number;pts.forEach(v=>{p.push(...v);co.push(tone,tone,tone)})});g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('color',new T.Float32BufferAttribute(co,3));g.computeVertexNormals();return g;}
-type Bit={live:boolean,t:number,life:number,x:number,y:number,z:number,vx:number,vy:number,vz:number,size:number,thin:boolean,roll:number,pitch:number,spin:number,color:string};
-function pieces(low:boolean){const cap=low?28:56,g=pieceGeo();const mat=new T.MeshBasicMaterial({name:'Pooled folded paper',side:T.DoubleSide,vertexColors:true,toneMapped:false,depthWrite:true});const mesh=new T.InstancedMesh(g,mat,cap);mesh.name='fx.recycled-folded-shreds';mesh.frustumCulled=false;mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);mesh.count=0;mesh.renderOrder=1;// Three lazily creates the tint attribute on the first setColorAt. Warm
- // that fixed-capacity buffer outside of the first real hit frame.
- mesh.setColorAt(0,rgb('#ffffff'));
- const colors=mesh.instanceColor!,uploadMatrices=writeInkRange(mesh.instanceMatrix),uploadColors=writeInkRange(colors);
- const obj=new T.Object3D(),particles=Array.from({length:cap},():Bit=>({live:false,t:0,life:0,x:0,y:0,z:0,vx:0,vy:0,vz:0,size:0,thin:false,roll:0,pitch:0,spin:0,color:'#ffffff'}));let cursor=0,limit=cap;
- function emit(t:number,life:number,x:number,y:number,z:number,vx:number,vy:number,vz:number,size:number,thin:boolean,roll:number,pitch:number,spin:number,color:string){
-  const b=particles[cursor++%limit];b.t=t;b.life=life;b.x=x;b.y=y;b.z=z;b.vx=vx;b.vy=vy;b.vz=vz;b.size=size;b.thin=thin;b.roll=roll;b.pitch=pitch;b.spin=spin;b.color=color;b.live=true;
- }
- function frame(t:number){let count=0;for(const b of particles){if(!b.live)continue;let s=(t-b.t)/60;if(s<0)continue;if(s>b.life){b.live=false;continue}const gravity=10.6,land=(b.vy+Math.sqrt(Math.max(0,b.vy*b.vy+2*gravity*Math.max(0,b.y-.018))))/gravity,j=Math.min(s,land),rest=Math.max(0,s-land),drag=j*(1-.43*j),glide=rest>0?.018*(1-Math.exp(-rest*12)):0;
-  const alphaScale=cl((b.life-s)/.105),size=b.size*Math.sqrt(alphaScale);obj.position.set(b.x+b.vx*(drag+glide),Math.max(.019,b.y+b.vy*j-.5*gravity*j*j),b.z+b.vz*(drag+glide));obj.rotation.set(b.pitch*.6+j*b.spin*.45,b.roll+j*b.spin,b.pitch+j*b.spin*.83);if(rest>0){obj.rotation.x*=1-sm(rest/.08);obj.rotation.z*=1-sm(rest/.08)}obj.scale.set(size,b.thin?size*.27:size*.72,b.thin?size*.19:size*.75);obj.updateMatrix();mesh.setMatrixAt(count,obj.matrix);mesh.setColorAt(count,rgb(b.color));count++}
-  mesh.count=count;mesh.visible=count>0;if(count){uploadMatrices(count*16);uploadColors(count*3);}}
- return {mesh,emit,frame,setLow(yes:boolean){const next=yes?Math.min(28,cap):cap;if(next!==limit){limit=next;for(let i=limit;i<cap;i++)particles[i].live=false}},clear(){for(const b of particles)b.live=false;mesh.count=0;cursor=0},dispose(){g.dispose();mat.dispose();mesh.dispose()}};
-}
-type Trail={tick:number;h:T.Vector3;tip:T.Vector3};type Mark={e:Feedback|null,t:number,robe?:RobeWitness};
+type Batch=DynamicInkBatch;
+type Trail={tick:number;h:T.Vector3;tip:T.Vector3};type Mark=PooledMark;const purpleFoldGround=['#9c968e','#b3ada4','#c8bfb2'] as const;
 type ScatterKind='cut'|'hit'|'shell'|'fold'|'ground'|'glide'|'wind'|'shatter'|'ember';
 const ordinaryPaper=['#ddbe85','#b59868','#c4bd87','#858d69'];
 const shardHues:Record<ScatterKind,readonly string[]>={
  shell:['#9ab5af','#c1d1bf','#719696'],cut:['#d0d3b6','#b8c3ab'],glide:['#7b9e70','#b8cec3','#a097a7','#b9745f','#d6b675'],
  wind:['#92bfb5','#c6d7b8','#a4ccbd'],shatter:['#9b869e','#cbc0b7','#715c79','#a7a59a'],ember:['#b66551','#d7926a','#896758'],ground:['#8c866c','#a99e7f','#b1a48a'],hit:ordinaryPaper,fold:ordinaryPaper,
 };
-function createSystem(deviceLow:boolean){
+export function createCombatFxSystem(deviceLow=false){
  let low=deviceLow;
  const {beam,stroke}=makeInkLines(),{pluckedCut,heldGuardLip,splitMaterial,glideWake,liveShot,crabContactInk,touchedWick}=createSkillInk(stroke);
  const thermalPaper=createThermalPaper(),lanternTrails=createLanternGustTrails();
@@ -187,7 +165,7 @@ function contact(batch:Batch,m:Mark,now:number){const age=now-m.t;if(age<0||age>
   // A contact ripple at the enemy's real landing, never a replacement hitbox or a false danger ring.
   if(age>8)return;const f=(1-age/9)*.60;for(let i=0;i<3;i++){const a=.35+i*2.1,r=.1+.032*age;const p0=V(P.x+Math.cos(a)*r,.031,P.z+Math.sin(a)*r),p1=V(P.x+Math.cos(a+.36)*r,.031,P.z+Math.sin(a+.36)*r);beam(batch,p0,p1,.032,'#827b5f',f,groundNormal);}}
 }
- const calm=typeof matchMedia==='function'?matchMedia('(prefers-reduced-motion: reduce)'):null;const group=new T.Group();group.name='Moss.Typed.FieldFX';const floor=floorGauge(),otherFloor=floorGauge(), ink=batch(low?2400:4100), wind=createWindInk(),tide=createTideInk(), breaking=createBreakInk(), embers=createEmberInk(), armorPaper=createArmorPaper(), bits=pieces(low),bronze=bellPaper(floor.mesh),roller=rollerPaper(floor.mesh);otherFloor.mesh.name='fx.second-foe-commitment';group.add(floor.mesh,otherFloor.mesh,bronze.mesh,roller.mesh,bits.mesh,ink.mesh);
+ const calm=typeof matchMedia==='function'?matchMedia('(prefers-reduced-motion: reduce)'):null;const group=new T.Group();group.name='Moss.Typed.FieldFX';const floor=floorGauge(),otherFloor=floorGauge(), ink=createDynamicInkBatch(low?2400:4100), wind=createWindInk(),tide=createTideInk(), breaking=createBreakInk(), embers=createEmberInk(), armorPaper=createArmorPaper(), bits=createPooledPieces(low),bronze=bellPaper(floor.mesh),roller=rollerPaper(floor.mesh);otherFloor.mesh.name='fx.second-foe-commitment';group.add(floor.mesh,otherFloor.mesh,bronze.mesh,roller.mesh,bits.mesh,ink.mesh);
  let heldCatch:Feedback|null=null,heldAction=-1;
  const palms:(T.Object3D|null)[]=[null,null],grips:(T.Vector3|null)[]=[null,null],gripStore=[new T.Vector3(),new T.Vector3()];
  const quietGuardPoint=new T.Vector3(),creases:T.Vector3[]=new Array(8),internalCreases:T.Vector3[]=new Array(7);
@@ -200,22 +178,9 @@ function contact(batch:Batch,m:Mark,now:number){const age=now-m.t;if(age<0||age>
  const glideSamples:T.Vector3[]=[],glideRails:T.Vector3[][]=[[],[]],hem:(T.Object3D|null)[]=[null,null];
  const glideSlots=Array.from({length:3},()=>Array.from({length:6},()=>new T.Vector3())),glideWrite=[0,0,0];
  let trailWrite=0,wakeWrite=0,nextGlide=-1,nextFlake=-1,glideSequence=0;
- const marks:Mark[]=[],freeMarks=Array.from({length:23},():Mark=>({e:null,t:0}));
- function retire(m:Mark){m.e=null;m.robe=undefined;freeMarks.push(m);}
- function addMark(e:Feedback,cap:number,robe?:RobeWitness){
-  // This receipt is finalized in the simulation step before making the frame
-  // available to the view; holding it doesn't edit or extend the game queue.
-  const m=freeMarks.pop()!;m.e=e;m.t=e.tick;m.robe=robe;
-  marks.push(m);if(marks.length>cap)retire(marks.shift()!);
- }
- function pruneMarks(t:number){
-  let keep=0;
-  for(let i=0;i<marks.length;i++){
-   const m=marks[i],e=m.e!;
-   if(t-m.t<(e.fieldCutDamage?36:e.kind==='heavy-start'?14:20))marks[keep++]=m;else retire(m);
-  }
-  marks.length=keep;
- }
+ const robeScratch:RobeWitness={skin:null as unknown as T.SkinnedMesh,ids:[0,0,0],b:new T.Vector3()};
+ const markPool=createMarkPool(MARK_POOL_CAP),marks=markPool.marks;
+ const addMark=markPool.add,pruneMarks=markPool.prune;
  let floorIsland:NonNullable<Runtime['state']['journey']>['island']='morning-moss';
  const floorPoint={x:0,z:0};
  function probeLand(x:number,z:number){floorPoint.x=x;floorPoint.z=z;return signedLand(ARCHIPELAGO[floorIsland],floorPoint)<=.015?groundHeight(floorIsland,floorPoint):null;}
@@ -227,7 +192,7 @@ function contact(batch:Batch,m:Mark,now:number){const age=now-m.t;if(age<0||age>
  let random=1;
  const r=()=>{random^=random<<13;random^=random>>>17;random^=random<<5;return(random>>>0)/4294967296;};
  function scatter(e:Feedback,count:number,paper:ScatterKind){
-  random=((e.id+17)*1640531513|0)||1;const height=Math.max(.03,e.y),pal=e.targetId==='purple-fold-wall'&&paper==='ground'?['#9c968e','#b3ada4','#c8bfb2']:shardHues[paper];
+  random=((e.id+17)*1640531513|0)||1;const height=Math.max(.03,e.y),pal=e.targetId==='purple-fold-wall'&&paper==='ground'?purpleFoldGround:shardHues[paper];
   const inside=e.source==='hero'&&e.target==='boss'&&(e.kind==='hit'||e.kind==='interrupt');const base=Math.atan2(e.nx,e.nz)+((paper==='shell'||inside)?Math.PI:0);
   const shift=paper==='glide'?Math.abs(e.variant)%pal.length:0;
   for(let i=0;i<count;i++){
@@ -263,7 +228,7 @@ function contact(batch:Batch,m:Mark,now:number){const age=now-m.t;if(age<0||age>
     points.rewind();const o=mark.getWorldPosition(V()),d=V(Math.sin(cue.yaw),0,Math.cos(cue.yaw)),t=V(Math.cos(cue.yaw),0,-Math.sin(cue.yaw));const f=.39+.38*sm(cue.progress);
     for(const sg of signs){const a=copy(o).addScaledVector(t,sg*.092),u=copy(o).addScaledVector(t,sg*.130).addScaledVector(d,-.12);a.y+=.045;u.y+=.113;beam(ink,a,u,.023,'#c88b52',f,axes.N);}}
  function update(runtime:Runtime,scene:T.Scene,camera:T.Camera){const s=runtime.state,t=s.tick;low=deviceLow||runtime.quality==='low';bits.setLow(low);
-  if(epoch!==s.epoch||t<lastTick){epoch=s.epoch;lastTick=-1;lastId=-1;while(marks.length)retire(marks.pop()!);hist.length=ribbonView.length=0;prevAction=-1;bits.clear();wind.reset();breaking.reset();embers.reset();armorPaper.reset();ht=tp=wick=null;wake.length=0;bitRake=-99;glideSamples.length=glideRails[0].length=glideRails[1].length=0;hem[0]=hem[1]=null;glideSequence=trailWrite=wakeWrite=0;glideWrite[0]=glideWrite[1]=glideWrite[2]=0;nextGlide=nextFlake=-1;heldCatch=null;heldAction=-1;palms[0]=palms[1]=null}
+  if(epoch!==s.epoch||t<lastTick){epoch=s.epoch;lastTick=-1;lastId=-1;markPool.clear();hist.length=ribbonView.length=0;prevAction=-1;bits.clear();wind.reset();breaking.reset();embers.reset();armorPaper.reset();lanternTrails.reset();ht=tp=wick=null;wake.length=0;bitRake=-99;glideSamples.length=glideRails[0].length=glideRails[1].length=0;hem[0]=hem[1]=null;glideSequence=trailWrite=wakeWrite=0;glideWrite[0]=glideWrite[1]=glideWrite[2]=0;nextGlide=nextFlake=-1;heldCatch=null;heldAction=-1;palms[0]=palms[1]=null}
   group.visible=s.playing;if(!s.playing)return;armorPaper.prepare(scene,s);const newTick=t!==lastTick;
   if(newTick){for(const e of s.events){if(e.epoch!==epoch||e.id<=lastId)continue;lastId=e.id;if(e.kind==='wind-release'){wind.begin(e);continue;}const age=t-e.tick;if(age>(e.fieldCutDamage?35:27)||age<0)continue;if(e.kind==='heavy-impact'){breaking.begin(e);continue;}
     if(e.kind==='ember-mark'){embers.mark(e);continue;}
@@ -273,8 +238,9 @@ function contact(batch:Batch,m:Mark,now:number){const age=now-m.t;if(age<0||age>
     const robe=a017Skin(scene,e);if(robe){
       // Use only the actually presented pose at the hit tick. A delayed callback must not
       // turn a later pass of the blade into proof of an earlier impact.
-      const seen=t===e.tick?witness(robe,e,scene.getObjectByName('moss.hero.knife.hilt'),scene.getObjectByName('moss.hero.knife.tip')):null;
+      const seen=t===e.tick?witness(robe,e,scene.getObjectByName('moss.hero.knife.hilt'),scene.getObjectByName('moss.hero.knife.tip'),robeScratch):null;
       if(seen)addMark(e,18,seen);
+      robeScratch.skin=null as unknown as T.SkinnedMesh;
       if(age<9&&trueRobeDamage(e)){
         // The pieces start at the solver's original contact, not a made-up
         // cloth patch or screen position. A skipped paint ages the same flight.
@@ -483,6 +449,37 @@ function contact(batch:Batch,m:Mark,now:number){const age=now-m.t;if(age<0||age>
   }
   ribbon(ink,hist,t,low);if(wake.length>1){const n=axes.N;for(let k=1;k<wake.length;k++){const a=wake[k-1],b=wake[k];if(a.p.distanceTo(b.p)>.02){beam(ink,a.p,b.p,.035,'#a77841',.38*(k/wake.length),n);beam(ink,a.p,b.p,.015,'#f2c279',.79*(k/wake.length),n)}}}ink.end();lastTick=t;
  }
- return{group,update,dispose(){roller.dispose();bronze.dispose();floor.dispose();otherFloor.dispose();ink.dispose();bits.dispose();group.clear()}};
+ function poolStats(){
+  return {
+   sceneChildren:group.children.length,
+   marksActive:markPool.activeCount,
+   marksFree:markPool.freeCount,
+   marksCapacity:markPool.capacity,
+   piecesActive:bits.activeCount,
+   piecesCapacity:bits.capacity,
+   trailActive:hist.length,
+   trailCapacity:trailSlots.length,
+   wakeActive:wake.length,
+   wakeCapacity:wakeSlots.length,
+   glideActive:glideSamples.length,
+   armorActive:armorPaper.activeCount,
+   armorCapacity:armorPaper.capacity,
+   lanternTrailsActive:lanternTrails.activeCount,
+   lanternTrailsCapacity:lanternTrails.capacity,
+   windActive:wind.active,
+   breakActive:breaking.active,
+   emberActive:embers.active,
+   inkVertices:ink.count,
+  };
+ }
+ return{group,update,poolStats,dispose(){
+  markPool.clear();
+  robeScratch.skin=null as unknown as T.SkinnedMesh;
+  hist.length=ribbonView.length=0;wake.length=0;
+  glideSamples.length=glideRails[0].length=glideRails[1].length=0;
+  ht=tp=wick=null;palms[0]=palms[1]=null;hem[0]=hem[1]=null;heldCatch=null;heldAction=-1;
+  bits.clear();wind.reset();breaking.reset();embers.reset();armorPaper.reset();lanternTrails.reset();
+  roller.dispose();bronze.dispose();floor.dispose();otherFloor.dispose();ink.dispose();bits.dispose();group.clear();
+ }};
 }
-export function FieldFX({runtime}:SceneProps){const {gl,scene,camera}=useThree();const low=useMemo(()=>{const coarse=typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches;return coarse||gl.capabilities.maxTextures<12||gl.domElement.clientWidth<700},[gl]);const system=useMemo(()=>createSystem(low),[low]);const afterimage=useMemo(createCrabReturnAfterimage,[]);useFrame(()=>{system.update(runtime,scene,camera);afterimage.draw(runtime.state,camera,gl.domElement)},0);useEffect(()=>()=>{afterimage.dispose();system.dispose()},[afterimage,system]);return <primitive object={system.group} dispose={null}/>}
+export function FieldFX({runtime}:SceneProps){const {gl,scene,camera}=useThree();const low=useMemo(()=>{const coarse=typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches;return coarse||gl.capabilities.maxTextures<12||gl.domElement.clientWidth<700},[gl]);const system=useMemo(()=>createCombatFxSystem(low),[low]);const afterimage=useMemo(createCrabReturnAfterimage,[]);useFrame(()=>{system.update(runtime,scene,camera);afterimage.draw(runtime.state,camera,gl.domElement)},0);useEffect(()=>()=>{afterimage.dispose();system.dispose()},[afterimage,system]);return <primitive object={system.group} dispose={null}/>}

@@ -130,5 +130,5 @@ export function createWindInk(){
    b.tri(A,B,C,paint[5],opacity);b.tri(A,C,D,paint[6],opacity);
   }
  }
- return{begin,draw,reset(){pending=null}};
+ return{begin,draw,reset(){pending=null},get active(){return pending!==null;}};
 }

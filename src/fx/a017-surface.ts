@@ -28,7 +28,7 @@ export function a017Skin(scene:Scene,e:Feedback){
  return m?.isSkinnedMesh&&m.userData.sourceRole==='A017'?m:null;
 }
 function read(s:SkinnedMesh,i:number,out:Vector3){return s.getVertexPosition(i,out).applyMatrix4(s.matrixWorld);}
-export function witness(s:SkinnedMesh,e:Feedback,h?:Object3D,l?:Object3D):RobeWitness|null{
+export function witness(s:SkinnedMesh,e:Feedback,h?:Object3D,l?:Object3D,out?:RobeWitness):RobeWitness|null{
  if(!h||!l)return null;
  h.getWorldPosition(ht);l.getWorldPosition(tip);const length=d.subVectors(tip,ht).length();if(!(length>.11&&length<2.4))return null;
  ray.set(ht,d.multiplyScalar(1/length));e0.set(e.x,e.y,e.z);
@@ -55,7 +55,9 @@ export function witness(s:SkinnedMesh,e:Feedback,h?:Object3D,l?:Object3D):RobeWi
   if(!Triangle.getBarycoord(p,A,B,C,bary))continue;
   best=gap;face=k;fa=i;fb=j;fc=m;bu=bary.x;bv=bary.y;bw=bary.z;
  }
- return face<0?null:{skin:s,ids:[fa,fb,fc],b:xyz().set(bu,bv,bw)};
+ if(face<0)return null;
+ if(out){out.skin=s;out.ids[0]=fa;out.ids[1]=fb;out.ids[2]=fc;out.b.set(bu,bv,bw);return out;}
+ return {skin:s,ids:[fa,fb,fc],b:xyz().set(bu,bv,bw)};
 }
 export function drawRobeWitness(ink:SkillInk,w:RobeWitness,age:number){
  if(age<0||age>7||!w.skin.parent)return;
