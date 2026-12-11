@@ -1,0 +1,90 @@
+{
+  "schema": "ripple.webgl-item-asset.v1",
+  "id": "flattened-red-pinwheel",
+  "assetCode": "A045",
+  "displayName": "踩扁的砖红纸风车",
+  "category": "trade-item",
+  "tradeIndex": 3,
+  "palette": {
+    "paperWhiteEdge": "#FAF6EE",
+    "brickRedOuter": "#C95B48",
+    "coralFoldInner": "#DF7A63",
+    "crushedCrimsonShade": "#9E3B2B",
+    "honeyPinGold": "#D7A64B",
+    "woodStickTan": "#C89B64",
+    "woodStickShade": "#A87C48",
+    "telegraphRim": "#FF8826",
+    "hitFlashTint": "#FFFDF7"
+  },
+  "bones": [
+    {
+      "name": "root_grip",
+      "parent": null,
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "stick_shaft",
+      "parent": "root_grip",
+      "position": [
+        0.0,
+        0.02,
+        0.0
+      ]
+    },
+    {
+      "name": "pinwheel_hub",
+      "parent": "stick_shaft",
+      "position": [
+        0.0,
+        0.132,
+        0.0162
+      ]
+    },
+    {
+      "name": "bent_blade",
+      "parent": "pinwheel_hub",
+      "position": [
+        0.012,
+        0.012,
+        0.004
+      ]
+    }
+  ],
+  "sockets": {
+    "grip": {
+      "bone": "root_grip",
+      "offset": [
+        0.0,
+        0.03,
+        0.0
+      ],
+      "purpose": "手持换物木柄握点"
+    },
+    "hubCenter": {
+      "bone": "pinwheel_hub",
+      "offset": [
+        0.0,
+        0.0,
+        0.01
+      ],
+      "purpose": "中心圆木钉扣挂点"
+    },
+    "bladeTip": {
+      "bone": "bent_blade",
+      "offset": [
+        0.088,
+        0.056,
+        -0.012
+      ],
+      "purpose": "踩扁折弯风车叶尖挂点"
+    }
+  },
+  "clips": [
+    "idle",
+    "jammed_spin"
+  ]
+}
