@@ -1,6 +1,6 @@
 # 涟漪群岛：296 项协作验收清单
 
-**143 / 296 已验收 · 2026-12-11（北京时间）**  
+**144 / 296 已验收 · 2026-12-11（北京时间）**  
 [原计划 v3（未改一字）](RIPPLE_MASTERPLAN_V3.md) · [当前开发分支](https://github.com/ZhiweiWei-NAMI/ripple-island/tree/work/masterplan-m1)
 
 - 外部协作者从本页**底部向上**挑选未打勾、无认领的独立项。先查开放/草稿 PR 是否已有人认领；开独立分支 `work/tick-<小写编号>`，将 PR 目标设为 `work/masterplan-m1`，标题写清编号。PR 暂未达到评审标准可建草稿，评审前转 Ready。不要直接改 main、此清单或原文。
@@ -278,7 +278,7 @@
 - [ ] [`T-CHK-083`](RIPPLE_MASTERPLAN_V3.md#L502) 糖衣滑面滑行撞墙能正常停步不穿墙
 - [ ] [`T-CHK-084`](RIPPLE_MASTERPLAN_V3.md#L503) 暖泉纸灯盆歇脚蒸汽柔和不掉帧，起身不卡进泉池水体
 - [x] [`T-CHK-085`](RIPPLE_MASTERPLAN_V3.md#L504) 悬空红叶亭余烬灯盆未点燃前完全熄灭，引燃后常驻火焰且纸藤烧毁
-- [ ] [`T-CHK-086`](RIPPLE_MASTERPLAN_V3.md#L505) 纸藤燃烧动画持续 `0.8s–1.2s` 再彻底化灰，不突兀瞬移消失
+- [x] [`T-CHK-086`](RIPPLE_MASTERPLAN_V3.md#L505) 纸藤燃烧动画持续 `0.8s–1.2s` 再彻底化灰，不突兀瞬移消失
 - [x] [`T-CHK-087`](RIPPLE_MASTERPLAN_V3.md#L506) 枫叶双灵战红狐低伏扑击与金狐后坐挺胸卷尾吐风 7 帧对照极易区分
 - [ ] [`T-CHK-088`](RIPPLE_MASTERPLAN_V3.md#L507) 金狐双风弹碰撞盒与风刃贴合，不躲掉 9 血，按 K 或穿夹缝无伤
 - [ ] [`T-CHK-089`](RIPPLE_MASTERPLAN_V3.md#L508) 余烬回响攒满 3 片枫叶火种在赤枫红叶背景下依然高对比醒目
