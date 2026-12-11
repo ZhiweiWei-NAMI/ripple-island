@@ -1,9 +1,13 @@
 import type {Quay} from '../islands/harbour-planks.ts';
 import R from "@dimforge/rapier3d-compat";
+import { PURPLE_SHORTCUT, routeDistance } from "../islands/world.ts";
 import { WORLD, FIELD, type WorldMode, type V2 } from "./contract.ts";
 const EPS = 0.008,
   H = 0.43,
   HR = WORLD.metrics.heroRadius;
+const SLIDE_RADS = [
+  0.14, 0.28, 0.42, 0.56, 0.7, 0.84, 0.98, 1.12, 1.26, 1.36,
+] as const;
 let init: Promise<void> | undefined;
 export const readyPhysics = () => (init ??= R.init());
 export const len = (a: V2, b: V2) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -13,6 +17,63 @@ export const unit = (x: number, z: number) => {
 };
 export const clamp = (v: number, l: number, h: number) =>
   Math.min(h, Math.max(l, v));
+function slideWalkableStep(
+  rawCan: (x: number, z: number) => boolean,
+  bx: number,
+  bz: number,
+  dx: number,
+  dz: number,
+) {
+  const can = (x: number, z: number) =>
+    rawCan(x, z) && rawCan(Math.fround(x), Math.fround(z));
+  const L = Math.hypot(dx, dz);
+  if (L <= 1e-8) return { dx: 0, dz: 0 };
+  const ux = dx / L,
+    uz = dz / L;
+  let lo = 0,
+    hi = 1;
+  if (can(bx, bz)) {
+    for (let i = 0; i < 8; i++) {
+      const mid = (lo + hi) * 0.5;
+      if (can(bx + dx * mid, bz + dz * mid)) lo = mid;
+      else hi = mid;
+    }
+  }
+  const px = bx + dx * lo,
+    pz = bz + dz * lo,
+    rx = dx * (1 - lo),
+    rz = dz * (1 - lo),
+    rem = L * (1 - lo);
+  let bestDx = px - bx,
+    bestDz = pz - bz,
+    bestProj = L * lo;
+  if (rem > 1e-6) {
+    const trySlide = (sx: number, sz: number) => {
+      const tx = px + sx,
+        tz = pz + sz;
+      if (!can(tx, tz)) return;
+      const ndx = tx - bx,
+        ndz = tz - bz,
+        proj = ndx * ux + ndz * uz;
+      if (proj > bestProj) {
+        bestProj = proj;
+        bestDx = ndx;
+        bestDz = ndz;
+      }
+    };
+    trySlide(rx, 0);
+    trySlide(0, rz);
+    for (const th of SLIDE_RADS) {
+      const c = Math.cos(th),
+        s = Math.sin(th),
+        step = rem * c;
+      trySlide(step * (ux * c - uz * s), step * (ux * s + uz * c));
+      trySlide(step * (ux * c + uz * s), step * (-ux * s + uz * c));
+    }
+  }
+  if (!can(bx + bestDx, bz + bestDz)) return { dx: 0, dz: 0 };
+  return { dx: bestDx, dz: bestDz };
+}
 function seg(p: V2, a: readonly number[], b: readonly number[]) {
   const x = b[0] - a[0],
     z = b[1] - a[1],
@@ -83,11 +144,14 @@ export interface TerrainSpec {
   spawnHeight?:(p:V2)=>number;
   /** Optional flush, grid-aligned walkway. The dense ground does not overlap its single sole contact. */
   flatDeck?: {minX:number;maxX:number;minZ:number;maxZ:number;y:number;cheek:{x:number;z:number;w:number;h:number;d:number}};
+  /** Optional non-axis-aligned level bridge span elevation so coplanar trimesh seams never consume horizontal stride. */
+  flatSpan?: (p: V2) => number | undefined;
 }
 export class Surface {
   private pawnHandles = new Set<number>();
   private arenaCoverByHandle = new Map<number, string>();
   private flatFloor: {top:number;apron:number}|null=null;
+  private groundHandle: number | null = null;
   terrain: TerrainSpec | null;
   world: R.World;
   controller: R.KinematicCharacterController;
@@ -154,6 +218,7 @@ export class Surface {
           new Uint32Array(tri),
         ).setFriction(0.8),
       );
+      this.groundHandle = ground.handle;
       if(terrain.quay){
         // Separate oriented boards, with the same full extent and gaps as
         // the actual mesh. A capsule spans a 14mm seam; a point ray does not.
@@ -238,13 +303,20 @@ export class Surface {
       r = hero ? HR : WORLD.metrics.bossRadius,
       b = body.translation(),
       l = hero ? H + HR : 0.6 + WORLD.metrics.bossRadius;
-    const can = (x: number, z: number) =>
+    const rawCan = (x: number, z: number) =>
       (this.terrain
         ? this.terrain.walk({ x, z }, r)
         : floorLegal(this.mode, { x, z }, r)) &&
       (hero || x > FIELD.arenaSafeX + 0.8);
+    const f32Safe = hero && !!this.terrain && this.mode !== "arena";
+    const can = (x: number, z: number) =>
+      rawCan(x, z) && (!f32Safe || rawCan(Math.fround(x), Math.fround(z)));
     if (!can(b.x + dx, b.z + dz)) {
-      if (can(b.x + dx, b.z)) dz = 0;
+      if (hero && this.terrain && this.mode !== "arena") {
+        const slid = slideWalkableStep(can, b.x, b.z, dx, dz);
+        dx = slid.dx;
+        dz = slid.dz;
+      } else if (can(b.x + dx, b.z)) dz = 0;
       else if (can(b.x, b.z + dz)) dx = 0;
       else dx = dz = 0;
     }
@@ -282,6 +354,53 @@ export class Surface {
           const tangent=k.computedMovement();
           m={x:tangent.x,y:normalY,z:tangent.z};
         }
+      }
+    }
+    const flatSpanAt = (p: V2) =>
+      this.terrain?.flatSpan
+        ? this.terrain.flatSpan(p)
+        : this.terrain &&
+            routeDistance(p, PURPLE_SHORTCUT) <= PURPLE_SHORTCUT.r &&
+            this.terrain.height(p) === 0 &&
+            can(p.x, p.z)
+          ? 0
+          : undefined;
+    const spanY =
+      hero && !deck && this.groundHandle !== null ? flatSpanAt(b) : undefined;
+    if (
+      spanY !== undefined &&
+      contacts &&
+      dy <= 0 &&
+      dy > -0.035 &&
+      (dx !== 0 || dz !== 0) &&
+      Math.abs(b.y - l - EPS - spanY) < 0.025 &&
+      flatSpanAt({ x: b.x + dx, z: b.z + dz }) === spanY
+    ) {
+      let onlyTop = true;
+      for (let i = 0; i < contacts; i++) {
+        const hit = k.computedCollision(i);
+        if (
+          !hit ||
+          hit.collider?.handle !== this.groundHandle ||
+          hit.normal1.y < 0.997 ||
+          Math.abs(hit.witness1.y - spanY) > 0.003
+        ) {
+          onlyTop = false;
+          break;
+        }
+      }
+      if (onlyTop) {
+        const normalY = m.y,
+          gh = this.groundHandle!;
+        k.computeColliderMovement(
+          co,
+          { x: dx, y: 0, z: dz },
+          undefined,
+          undefined,
+          (c) => !this.pawnHandles.has(c.handle) && c.handle !== gh,
+        );
+        const tangent = k.computedMovement();
+        m = { x: tangent.x, y: normalY, z: tangent.z };
       }
     }
     const x = b.x + m.x,
