@@ -1,6 +1,6 @@
 # 涟漪群岛：296 项协作验收清单
 
-**142 / 296 已验收 · 2026-12-11（北京时间）**  
+**143 / 296 已验收 · 2026-12-11（北京时间）**  
 [原计划 v3（未改一字）](RIPPLE_MASTERPLAN_V3.md) · [当前开发分支](https://github.com/ZhiweiWei-NAMI/ripple-island/tree/work/masterplan-m1)
 
 - 外部协作者从本页**底部向上**挑选未打勾、无认领的独立项。先查开放/草稿 PR 是否已有人认领；开独立分支 `work/tick-<小写编号>`，将 PR 目标设为 `work/masterplan-m1`，标题写清编号。PR 暂未达到评审标准可建草稿，评审前转 Ready。不要直接改 main、此清单或原文。
@@ -269,7 +269,7 @@
 - [x] [`T-CHK-074`](RIPPLE_MASTERPLAN_V3.md#L493) 故意按 `3→2→1` 或 `1→3→2` 敲钟，100% 走音红闪重置且不发奖
 - [x] [`T-CHK-075`](RIPPLE_MASTERPLAN_V3.md#L494) 音痴钟壳兽在交付海螺前后，气泡台词与动作演出明显区分
 - [ ] [`T-CHK-076`](RIPPLE_MASTERPLAN_V3.md#L495) 暖白折墙未获`破壳重击`时，普攻与回风斩砸上去仅出灰尘弹刀绝不裂开
-- [ ] [`T-CHK-077`](RIPPLE_MASTERPLAN_V3.md#L496) 暖白折墙离墙 `> 0.6m` 释放破壳重击打空绝不破墙，震圈贴墙端才裂开
+- [x] [`T-CHK-077`](RIPPLE_MASTERPLAN_V3.md#L496) 暖白折墙离墙 `> 0.6m` 释放破壳重击打空绝不破墙，震圈贴墙端才裂开
 - [ ] [`T-CHK-078`](RIPPLE_MASTERPLAN_V3.md#L497) 折墙开桥后桥面双向奔跑翻滚不坠落，且桥体绝不挡住三口钟
 - [x] [`T-CHK-079`](RIPPLE_MASTERPLAN_V3.md#L498) 紫钟岛钟壳兽小怪打中推开钟裙、被挡顶住刀刃、未出刀回防三态清晰
 - [x] [`T-CHK-080`](RIPPLE_MASTERPLAN_V3.md#L499) 大音钟殿 Boss 战中，4 道音波弹撞柱即消，绝不隔柱暗伤
