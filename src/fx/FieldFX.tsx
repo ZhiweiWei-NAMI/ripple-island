@@ -5,9 +5,10 @@ import {createThermalPaper} from './thermal-paper';
 import {createWindInk} from './wind-ink';
 import {chargeLanternSwirl,lanternSlamCue,lanternSwirlGLSL} from './lantern-gust-ink';
 import {createLanternGustTrails} from './lantern-gust-trail';
-import {createTideInk,isTideDarkDungeon,isTideParry,tideReflect} from './tide-ink';
+import {createTideInk,isTideParry,tideReflect} from './tide-ink';
 import {heldBreak,breakFlashAge} from './break-charge';
 import {createBreakInk} from './break-ink';
+import {makeHeavyTreadProbe} from './heavy-tread';
 import {createEmberInk} from './ember-ink';
 import {createArmorPaper} from './armor-paper';
 import {coverNib,inkCoverNib} from './cover-nib';
@@ -219,6 +220,7 @@ function contact(batch:Batch,m:Mark,now:number){const age=now-m.t;if(age<0||age>
  let floorIsland:NonNullable<Runtime['state']['journey']>['island']='morning-moss';
  const floorPoint={x:0,z:0};
  function probeLand(x:number,z:number){floorPoint.x=x;floorPoint.z=z;return signedLand(ARCHIPELAGO[floorIsland],floorPoint)<=.015?groundHeight(floorIsland,floorPoint):null;}
+ const breakFloor=makeHeavyTreadProbe(()=>floorIsland,probeLand);
  const flyingPoint:Feedback={id:0,tick:0,epoch:0,kind:'swing',source:'hero',target:null,x:0,y:0,z:0,nx:0,nz:0,variant:0};
  function flyingPaper(id:number,tick:number,x:number,y:number,z:number,nx:number,nz:number,variant:number,paper:'cut'|'glide'){
   const q=flyingPoint;q.id=id;q.tick=tick;q.epoch=epoch;q.kind=paper==='cut'?'swing':'glide-start';
@@ -405,7 +407,7 @@ function contact(batch:Batch,m:Mark,now:number){const age=now-m.t;if(age<0||age>
   if(j)floorIsland=j.island;const floorProbe=j?.region==='land'?probeLand:undefined;
   // Put the actual heavy rim ahead of optional paper flourishes; the enemy
   // forecasts remain in their own material, with no opaque added fill.
-  breaking.impact(ink,t,low,!!calm?.matches,floorProbe,'rim');
+  breaking.impact(ink,t,low,!!calm?.matches,floorProbe&&breakFloor,'rim');
   if(bell?.phase==='wave')for(const lane of bell.sonic??[])if(lane.alive){
     points.rewind();
     const dx=Math.sin(lane.yaw),dz=Math.cos(lane.yaw);
@@ -427,17 +429,17 @@ function contact(batch:Batch,m:Mark,now:number){const age=now-m.t;if(age<0||age>
   // Real projectiles already occupy the stream. Keep the defensive sheet and
   // confirmed counter legible before optional fragments; no tide event is authored here.
   const learnedTide=!!j?.skills.includes('tide');
-  if(learnedTide&&p.phase==='guard'&&p.hp>0&&p.stamina>0){
+  if(learnedTide&&p.phase==='guard'){
    const m=heldCatch,age=m?t-m.tick:100;
    const load=m&&p.actionId===heldAction&&s.bell&&m.kind==='block'&&m.source==='hero'&&m.targetId==='great-bell'&&age>=0&&age<10&&m.y-p.y>=.14&&m.y-p.y<=.49?m:null;
-   tide.shield(ink,p,axes.N,!!calm?.matches,load,age,isTideDarkDungeon(s));
+   tide.shield(ink,p,axes.N,!!calm?.matches,load,age);
   }
   if(learnedTide)for(const m of marks){const age=t-m.t;if(m.e&&age>=0&&age<12&&isTideParry(m.e))tide.counter(ink,m.e,tideReflect(s.events,m.e),age,!!calm?.matches);}
   lanternTrails.draw(ink,s);
   // This skill's current hot ring and folds take priority over *optional*
   // drifting paper and old-contact strokes, not projectiles, wind or guard.
   embers.wave(ink,t,low,!!calm?.matches,floorProbe);
-  breaking.impact(ink,t,low,!!calm?.matches,floorProbe,'relief');
+  breaking.impact(ink,t,low,!!calm?.matches,floorProbe&&breakFloor,'relief');
   if((!learnedTide&&p.phase==='guard'||heldCatch&&(p.phase==='guard'||t-heldCatch.tick<=13&&(p.phase==='idle'||p.phase==='walk')))&&p.hp>0){
    palms[0]=palms[0]||scene.getObjectByName('moss.hero.palm.L')||null;palms[1]=palms[1]||scene.getObjectByName('moss.hero.palm.R')||null;
    const age=heldCatch&&p.actionId===heldAction&&t-heldCatch.tick<=13?t-heldCatch.tick:-1;
