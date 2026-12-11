@@ -2531,12 +2531,16 @@ export class CampaignGame extends MossGame {
       }
     }
   }
-  /** A live K before release wins over the cast. Keeping J down after a
-   * cancellation cannot start another charge or attack on that same activation. */
-  private cancelChargeForDodge(heldAttack:boolean) {
+  /** Carry a cancellation across a continued physical press, without touching
+   * a strike that was already committed by an earlier button release. */
+  private interruptCharge(heldAttack:boolean) {
     this.charged=this.chargePaused=false;
     this.heavyNeedsRelease=heldAttack;
-    this.attackHeld=0;this.edgeAT=0;this.heavy=null;this.state.chargeAim=null;
+    this.attackHeld=0;this.edgeAT=0;this.state.chargeAim=null;
+  }
+  private cancelChargeForDodge(heldAttack:boolean) {
+    this.interruptCharge(heldAttack);
+    this.heavy=null;
   }
   step(fr: Frame) {
     const s = this.state,
@@ -2678,7 +2682,7 @@ export class CampaignGame extends MossGame {
       e.radius = aim.radius;
       if(foldFoot)e.foldWallRelease={foot:foldFoot,actionId:h.actionId,impactAt};
     }
-    const ep = s.epoch, fromCharge=h.phase==="charge";
+    const ep = s.epoch, fromCharge=h.phase==="charge", preStepAction=h.actionId;
     const atPost = j.island === "lighthouse-center" && j.region === "land" && j.travel === "foot" &&
       !j.transition && j.keys.length === 5 && j.ending === "lit" && j.flags.includes("beacon-lit") &&
       !j.flags.includes("postcard-sent");
@@ -2715,9 +2719,15 @@ export class CampaignGame extends MossGame {
       this.say("暖泉纸灯盆边歇脚。蒸汽温润，生命、体力与暖茶都已回满。");
       this.saveRevision++;
     }else if(!activeMapleRest(s)&&s.mapleRest)delete s.mapleRest;
-    // Stamina may legitimately cross the floor on the base step's regeneration
-    // tick while J is still held; only an actual roll cancels this late case.
-    if(fromCharge&&(h as Pawn).phase==="dodge")this.cancelChargeForDodge(fr.heldAttack);
+    // A buffered K or L matters only if the base step committed the actual
+    // roll or shield, including while J is still below the charge threshold.
+    if(h.actionId!==preStepAction){
+      const committed=(h as Pawn).phase;
+      if(committed==="dodge"&&(fromCharge||this.attackHeld))
+        this.cancelChargeForDodge(fr.heldAttack);
+      else if(committed==="guard"&&this.attackHeld)
+        this.interruptCharge(fr.heldAttack);
+    }
     if (j.region === "land" && j.equipment.charm === 5 && h.phase === "walk")
       h.stamina = Math.min(100, h.stamina + 0.085);
     if (j.region === "land" && f.run && j.tone === "wind" && h.phase === "walk")
@@ -2749,7 +2759,16 @@ export class CampaignGame extends MossGame {
     }
     this.tickChimes();
     if(isPaperKiteField(s)||preMoveSkin(s)&&!storyDecision(s))advanceFixedFieldCast(s);
-    // A lost charge (dodge / interrupt / teleport) has no pending impact.
+    // A real hit cancels a ready strike, or a hold whose 23rd tick would
+    // occur while still hurt. Charge is checked before the base step can
+    // stand the hero up, so a recovery on tick 23 already misses the latch.
+    // An earlier hit that clears before that tick may still finish on time.
+    if(this.attackHeld&&(h.phase==="hurt"||h.phase==="dead")&&
+      (this.charged||this.attackHeld+h.phaseDuration-h.phaseT>=HEAVY_READY_TICKS)&&s.events.some(e=>
+      e.epoch===s.epoch&&e.tick===s.tick&&e.kind==="hurt"&&e.target==="hero"&&
+      e.health?.owner==="hero"&&e.health.after<e.health.before))
+      this.interruptCharge(fr.heldAttack);
+    // Expose the current hold only while its charge is still live.
     s.chargeAim =
       this.charged && h.phase === "charge" && h.grounded
         ? this.readyAim()

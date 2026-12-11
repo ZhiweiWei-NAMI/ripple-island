@@ -51,8 +51,7 @@ export function closeShellPitch(h:Pawn,b:Pawn){
 export const flatSteelTilt=(h:Pawn,age:number)=>stableTilt(age)+(h.normalCut==='flat'&&h.flatShellPitch!==undefined?h.flatShellPitch-stableTilt(ORDINARY_CUT.centerAge):0);
 export const raisedGrip=(h:Pawn,age:number)=> (h.chimeLift??0)*smooth((age-2)/4)*smooth((17-age)/6);
 export type SteelRay={x:number;y:number;z:number;dx:number;dy:number;dz:number};
-export const MELEE_OCCLUDER_MIN_HEIGHT=.95;
-export type SteelCover=V2&{id:string;r:number;h:number;baseY?:number;halfWidth?:number;halfDepth?:number;yaw?:number;solid?:boolean};
+export type SteelCover=V2&{id:string;r:number;h:number};
 export type SteelContact=V2&{y:number;nx:number;nz:number;span:number;windShieldFace?:number;bellSkirtFace?:number};
 export type CutImpact={
  hit:SteelContact;age:number;l:SteelRay;
@@ -163,77 +162,13 @@ export function steelPoint(l:SteelRay,span:number){return {x:l.x+l.dx*span,y:l.y
 export function steelImpact(l:SteelRay,span:number,c:V2):SteelContact{
  const p=steelPoint(l,span),x=p.x-c.x,z=p.z-c.z,d=Math.hypot(x,z);return {...p,span,nx:d>1e-6?x/d:-l.dx,nz:d>1e-6?z/d:-l.dz};
 }
-/** Solid rock/pillar (>= MELEE_OCCLUDER_MIN_HEIGHT) or oriented wall/false wall that blocks melee LOS.
- * Low decorative props and non-solid volumes (e.g. blown-away paper fog with solid: false) never occlude. */
-export function isMeleeSightOccluder(c:SteelCover):boolean{
- if(c.solid===false)return false;
- if(c.halfWidth!==undefined&&c.halfDepth!==undefined)return c.halfWidth>0&&c.halfDepth>0&&c.h>0;
- return c.r>0&&c.h>=MELEE_OCCLUDER_MIN_HEIGHT;
-}
-/** XZ line-of-sight occlusion check between attacker root and target root across solid rocks, pillars, and walls. */
-export function meleeSightBlocked(from:V2,to:V2,covers:readonly SteelCover[]):SteelCover|null{
- if(!covers.length)return null;
- const vx=to.x-from.x,vz=to.z-from.z,lenSq=vx*vx+vz*vz;
- if(lenSq<1e-10)return null;
- for(const c of covers){
-  if(!isMeleeSightOccluder(c))continue;
-  if(c.halfWidth!==undefined&&c.halfDepth!==undefined){
-   const yaw=c.yaw??0,cs=Math.cos(yaw),sn=Math.sin(yaw);
-   const fx=from.x-c.x,fz=from.z-c.z,ox=cs*fx-sn*fz,oz=sn*fx+cs*fz,dx=cs*vx-sn*vz,dz=sn*vx+cs*vz;
-   let lo=0,hi=1;
-   const clip=(o:number,d:number,half:number)=>{
-    if(Math.abs(d)<1e-12)return o>=-half&&o<=half;
-    const t0=(-half-o)/d,t1=(half-o)/d;
-    lo=Math.max(lo,Math.min(t0,t1));hi=Math.min(hi,Math.max(t0,t1));
-    return lo<=hi+1e-9;
-   };
-   if(clip(ox,dx,c.halfWidth)&&clip(oz,dz,c.halfDepth)&&hi>1e-6&&lo<1-1e-6)return c;
-   continue;
-  }
-  const fx=from.x-c.x,fz=from.z-c.z,b=fx*vx+fz*vz,det=b*b-lenSq*(fx*fx+fz*fz-c.r*c.r);
-  if(det<=0)continue;
-  const k=Math.sqrt(det),t0=(-b-k)/lenSq,t1=(-b+k)/lenSq;
-  if(t1>1e-6&&t0<1-1e-6)return c;
- }
- return null;
-}
-/** Intersect XZ and vertical intervals; supports cylinders (rocks/pillars) and oriented walls/false walls.
- * Does not allow a high arc to hit a low open stump, and skips non-solid volumes (solid: false). */
+/** Intersect XZ and vertical intervals; do not allow a high arc to hit a low open stump. */
 export function bladeBlock(l:SteelRay,covers:readonly SteelCover[],foil:number):({id:string;hit:SteelContact})|null{
  let best:null|{id:string;hit:SteelContact}=null,limit:number=ORDINARY_CUT.radius;
  const a=l.dx*l.dx+l.dz*l.dz;
- for(const c of covers){
-  if(c.solid===false)continue;
-  const baseY=c.baseY??0,minY=baseY-foil,maxY=baseY+c.h+foil;
-  if(c.halfWidth!==undefined&&c.halfDepth!==undefined){
-   const yaw=c.yaw??0,cs=Math.cos(yaw),sn=Math.sin(yaw);
-   const fx=l.x-c.x,fz=l.z-c.z,ox=cs*fx-sn*fz,oz=sn*fx+cs*fz,dx=cs*l.dx-sn*l.dz,dz=sn*l.dx+cs*l.dz;
-   let lo=0,hi=limit,nxL=0,nzL=0;
-   const clipAxis=(o:number,d:number,mn:number,mx:number,axis:0|1|2)=>{
-    if(Math.abs(d)<1e-12)return o>=mn&&o<=mx;
-    const t0=(mn-o)/d,t1=(mx-o)/d,enter=Math.min(t0,t1),exit=Math.max(t0,t1);
-    if(enter>lo){lo=enter;nxL=axis===0?(d>0?-1:1):0;nzL=axis===2?(d>0?-1:1):0;}
-    hi=Math.min(hi,exit);
-    return lo<=hi+1e-8;
-   };
-   if(!clipAxis(ox,dx,-c.halfWidth,c.halfWidth,0)||!clipAxis(l.y,l.dy,minY,maxY,1)||!clipAxis(oz,dz,-c.halfDepth,c.halfDepth,2))continue;
-   if(lo>hi+1e-8)continue;
-   const p=steelPoint(l,lo);
-   let nx=cs*nxL+sn*nzL,nz=-sn*nxL+cs*nzL;
-   const nl=Math.hypot(nx,nz);
-   if(nl<1e-6){const dl=Math.hypot(l.dx,l.dz)||1;nx=-l.dx/dl;nz=-l.dz/dl;}else{nx/=nl;nz/=nl;}
-   best={id:c.id,hit:{...p,span:lo,nx,nz}};limit=lo;
-   continue;
-  }
-  const x=l.x-c.x,z=l.z-c.z;
-  let lo=0,hi=limit;
-  if(a<1e-12){
-   if(x*x+z*z>c.r*c.r)continue;
-  }else{
-   const b=x*l.dx+z*l.dz,det=b*b-a*(x*x+z*z-c.r*c.r);if(det<=0)continue;
-   const k=Math.sqrt(det);lo=Math.max(0,(-b-k)/a);hi=Math.min(limit,(-b+k)/a);
-  }
-  if(Math.abs(l.dy)>.0001){const s=(minY-l.y)/l.dy,t=(maxY-l.y)/l.dy;lo=Math.max(lo,Math.min(s,t));hi=Math.min(hi,Math.max(s,t));}else if(l.y>maxY||l.y<minY)continue;
+ for(const c of covers){const x=l.x-c.x,z=l.z-c.z,b=x*l.dx+z*l.dz,det=b*b-a*(x*x+z*z-c.r*c.r);if(det<=0)continue;
+  const k=Math.sqrt(det);let lo=Math.max(0,(-b-k)/a),hi=Math.min(limit,(-b+k)/a);
+  if(Math.abs(l.dy)>.0001){const s=(-foil-l.y)/l.dy,t=(c.h+foil-l.y)/l.dy;lo=Math.max(lo,Math.min(s,t));hi=Math.min(hi,Math.max(s,t));}else if(l.y>c.h+foil||l.y<-foil)continue;
   if(lo>hi+1e-8)continue;best={id:c.id,hit:steelImpact(l,lo,c)};limit=lo;
  }
  return best;

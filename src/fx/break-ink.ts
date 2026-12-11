@@ -2,6 +2,7 @@ import {Vector3} from 'three';
 import {WORLD,type Feedback,type Pawn} from '../game/contract.ts';
 import {clearReach} from '../game/player-reach.ts';
 import type {FloorProbe,SkillInk} from './skill-ink.ts';
+import type {HeavyTreadProbe} from './heavy-tread.ts';
 import type {HeldBreak} from './break-charge.ts';
 
 const TAU=2*Math.PI,EPS=2e-6,TICKS=18;
@@ -155,7 +156,8 @@ export function createBreakInk(){
    if(!surface(V[0],e,a,cap,.036,sample)||!surface(V[1],e,z,cap,.036,sample)||
       !surface(V[2],e,z,cap-w*.79,.041,sample)||!surface(V[3],e,a,cap-w,.041,sample))continue;
    const f=occluded?.69:1;
-   b.quad(V[0],V[1],V[2],V[3],i%11<3?COLORS.seam:COLORS.rim,alive*.90*f,alive*.87*f);
+   const color=i%11<3?COLORS.seam:COLORS.rim,front=alive*.90*f,back=alive*.87*f;
+   if(!(sample as HeavyTreadProbe|undefined)?.rim?.(b,V,color,front,back))b.quad(V[0],V[1],V[2],V[3],color,front,back);
   }
   if(part==='rim')return;
   const creep=calm?.60:.43+.27*ease((age+1)/5),hump=calm?0:Math.sin(Math.PI*cl((age+.5)/14));
