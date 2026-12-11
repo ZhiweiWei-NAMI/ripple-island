@@ -8,6 +8,7 @@ import {thresholdFeet} from './world-data/bell-threshold.ts';
 import {SAND_RACK} from './world-data/wind-sand-rack.ts';
 import {WIND_SIGN} from './world-data/wind-sign.ts';
 import {WIND_REST,windBenchBlocks} from './world-data/wind-rest.ts';
+import {MAPLE_SPRING_BASIN,MAPLE_SPRING_REST} from './world-data/maple-spring-rest.ts';
 export type WorldPoint={x:number;z:number};
 export type SiteKind='skirmish'|'dock'|'boss'|'rest'|'resource'|'trade'|'puzzle'|'chest'|'updraft'|'lighthouse'|'postcard'|'ring'|'sign';
 export interface WorldSite extends WorldPoint{id:string;kind:SiteKind;label:string;reach:number;order?:number}
@@ -51,7 +52,12 @@ function build(id:IslandId):IslandSpace{
  // Align outlying historical sight pins onto the walkable pad edge, never letting a real site demand a swim.
  for(let s of a.sites){if(signedLand(a,s)<=-.36)continue;let best:WorldPoint|undefined,bd=Infinity;for(let r of a.routes){for(const p of r.points){let z=dist(s,p);if(z<bd){best=p;bd=z}}}for(let q of a.rooms){if(q.arena)continue;let z=dist(s,q.at);if(z<bd){best=q.at;bd=z}}if(best){let ox=s.x,oz=s.z;for(let j=1;j<=32;j++){let t=j/32;s.x=ox+(best.x-ox)*t;s.z=oz+(best.z-oz)*t;if(signedLand(a,s)<=-.38)break;}}}
  // Same sugar-bridge landmark and coordinates. Name the mechanism that a real hit can ignite.
- if(id==='red-maple')a.sites.find(s=>s.kind==='puzzle')!.label='余烬灯盆';
+ if(id==='red-maple'){
+  a.sites.find(s=>s.kind==='puzzle')!.label='余烬灯盆';
+  const q=a.sites.find(s=>s.kind==='rest')!;
+  q.x=MAPLE_SPRING_REST.x;q.z=MAPLE_SPRING_REST.z;q.reach=MAPLE_SPRING_REST.reach;q.label=MAPLE_SPRING_REST.label;
+  a.colliders.push(MAPLE_SPRING_BASIN);
+ }
  if(id==='purple-bell'){
   a.colliders.push(...thresholdFeet);
   const pin=a.landmarks.find(l=>l.id===WIND_SIGN.id&&l.room===WIND_SIGN.room)!;
@@ -111,6 +117,14 @@ const foldOldApron={x:39.20,z:-80.10},foldKnee={x:37.08,z:-77.41};
 const foldApronSeam={x:foldOldApron.x+(foldKnee.x-foldOldApron.x)*5/11,z:foldOldApron.z+(foldKnee.z-foldOldApron.z)*5/11};
 export const PURPLE_SHORTCUT:Route={id:'folded-resonance-crossing',a:'echo-wing',b:'resonance',kind:'break-bridge',r:.88,points:[{x:38.04,z:-80.07},foldApronSeam,foldKnee,{x:35.41,z:-74.72},{x:32.947,z:-69.538}]};
 export function walkable(id:IslandId,p:WorldPoint,radius=.32,flags:readonly string[]=[]){if(id==='wind-lantern'&&(windStairBlocks(p,radius,flags)||windBenchBlocks(WIND_BENCH_SITE,p,radius))||id==='moon-shell'&&moonGateBlocks(p,radius,flags)||id==='red-maple'&&redVineBlocks(p,radius,flags))return false;let a=ARCHIPELAGO[id],d=a?signedLand(a,p):Infinity;if(id==='purple-bell'&&flags.includes('purple-wall-open'))d=Math.min(d,routeDistance(p,PURPLE_SHORTCUT)-PURPLE_SHORTCUT.r);return !!a&&Number.isFinite(p.x+p.z)&&d<=-Math.max(0,radius)+.004&&a.colliders.every(c=>Math.hypot(p.x-c.x,p.z-c.z)>=radius+c.r);}
+/** The only migration for a diary standing in the formerly open A088 footprint.
+ * Verify the entire original Red Maple load-floor test, without this one collider. */
+export function oldMapleSpringStandingPoint(p:WorldPoint,flags:readonly string[]):boolean{
+ const a=ARCHIPELAGO['red-maple'],old=.28;
+ return Number.isFinite(p.x+p.z) && dist(p,MAPLE_SPRING_BASIN)<MAPLE_SPRING_BASIN.r+.32 &&
+  !redVineBlocks(p,old,flags) && signedLand(a,p)<=-old+.004 &&
+  a.colliders.every(c=>c===MAPLE_SPRING_BASIN || dist(p,c)>=old+c.r);
+}
 export function sailable(p:WorldPoint,radius=.45){if(!Number.isFinite(p.x+p.z)||p.x<SEA_BOUNDS.minX+radius||p.x>SEA_BOUNDS.maxX-radius||p.z<SEA_BOUNDS.minZ+radius||p.z>SEA_BOUNDS.maxZ-radius)return false;
  for(let id of ISLAND_IDS){let a=ARCHIPELAGO[id],b=a.bounds;if(p.x<b.minX-radius||p.x>b.maxX+radius||p.z<b.minZ-radius||p.z>b.maxZ+radius)continue;if(signedLand(a,p)<radius)return false;}return SEA_REEFS.every(r=>dist(p,r)>=r.r+radius);}
 export const SEA_REEFS=[{x:-18.6,z:-21.1,r:1.05},{x:42.2,z:-69.9,r:1.19},{x:52.9,z:4.6,r:.85}];

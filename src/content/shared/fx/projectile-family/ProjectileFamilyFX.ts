@@ -77,7 +77,7 @@ function buildClosedRings(
   return g;
 }
 
-/** Variant 1: Bubble ('bubble' 潮泡) — 32-tri faceted origami nacre sphere with paper highlight band (weight 1.18 -> gold/ivory crest). */
+/** Variant 1: Bubble ('bubble' 潮泡) — 32-tri faceted origami nacre sphere with paper highlight band (weight 1.18 -> #FAF6EE crest). */
 export function buildBubbleVariantGeometry(): THREE.BufferGeometry {
   const mk = (r: number, y: number): Vec3[] =>
     Array.from({ length: 8 }, (_, i) => {
@@ -160,26 +160,19 @@ function createCrestPreservingProjectileMaterial(cacheKey: string): THREE.MeshSt
   });
   mat.customProgramCacheKey = () => cacheKey;
   mat.onBeforeCompile = (shader) => {
-    // Vertex color > 1.13 marks crest rim: player-side ocean-blue reflected bubbles glow warm-gold (#FFC251) on the crest,
-    // while hostile / neutral paper shots preserve #FAF6EE paper cut edges.
+    // Vertex color > 1.13 marks #FAF6EE cut-paper leading crest so instance tint never muddies the white paper cut edge
     shader.vertexShader =
-      "varying float vCrestMask;\nvarying float vGoldCrest;\n" +
+      "varying float vCrestMask;\n" +
       shader.vertexShader.replace(
         '#include <color_vertex>',
         `#include <color_vertex>
-        vCrestMask = step(1.13, vColor.r);
-        #ifdef USE_INSTANCING_COLOR
-        vGoldCrest = step(0.18, instanceColor.b - instanceColor.r);
-        #else
-        vGoldCrest = 0.0;
-        #endif`,
+        vCrestMask = step(1.13, vColor.r);`,
       );
     shader.fragmentShader =
-      "varying float vCrestMask;\nvarying float vGoldCrest;\n" +
+      "varying float vCrestMask;\n" +
       shader.fragmentShader.replace(
         '#include <dithering_fragment>',
-        `vec3 crestTint = mix(vec3(0.980, 0.965, 0.933), vec3(1.000, 0.761, 0.318), vGoldCrest);
-        gl_FragColor.rgb = mix(gl_FragColor.rgb, crestTint, vCrestMask * 0.92);
+        `gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(0.980, 0.965, 0.933), vCrestMask * 0.88);
         #include <dithering_fragment>`,
       );
   };
@@ -210,13 +203,14 @@ export class ProjectileFamilyFX {
 
   public constructor(lowQuality = false) {
     this.root.name = 'fx.projectile-family';
-    this.projectileMat = createCrestPreservingProjectileMaterial('ripple-a106-projectile-crest-v2');
+    this.projectileMat = createCrestPreservingProjectileMaterial('ripple-a106-projectile-crest-v1');
     this.shardMat = new THREE.MeshBasicMaterial({
       color: 0xffffff,
       vertexColors: true,
       side: THREE.DoubleSide,
       toneMapped: false,
     });
+    this.shardMat.customProgramCacheKey = () => 'ripple-a106-shard-basic-v1';
 
     this.variantGeoms = {
       bubble: buildBubbleVariantGeometry(),
@@ -230,56 +224,32 @@ export class ProjectileFamilyFX {
       wave: new THREE.InstancedMesh(this.variantGeoms.wave, this.projectileMat, maxShotsPerKind),
       gust: new THREE.InstancedMesh(this.variantGeoms.gust, this.projectileMat, maxShotsPerKind),
     };
-    for (const [k, pool] of Object.entries(this.variantPools)) {
-      pool.name = `fx.projectile.${k}`;
-      pool.frustumCulled = false;
-      pool.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-      pool.count = 0;
-      pool.visible = false;
-      pool.setColorAt(0, this.tint('#ffffff'));
-      this.root.add(pool);
+    for (const [k, mesh] of Object.entries(this.variantPools) as Array<[ProjectileVariantKind, THREE.InstancedMesh]>) {
+      mesh.name = `projectile_pool_${k}`;
+      mesh.frustumCulled = false;
+      mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      mesh.count = 0;
+      mesh.visible = false;
+      this.root.add(mesh);
     }
 
-    // 5-tri folded paper burst shard
-    const sg = new THREE.BufferGeometry();
-    const pts: Vec3[] = [
-      [-0.065, -0.005, -0.025],
-      [-0.015, 0.004, -0.055],
-      [0.065, 0.006, -0.015],
-      [0.048, -0.005, 0.030],
-      [-0.038, -0.008, 0.046],
-      [-0.004, 0.024, 0.002],
-    ];
-    const sp: number[] = [];
-    const sc: number[] = [];
-    const faces: [number, number, number, number][] = [
-      [0, 1, 5, 1.0],
-      [1, 2, 5, 0.96],
-      [2, 3, 5, 0.78],
-      [3, 4, 5, 0.68],
-      [4, 0, 5, 0.85],
-    ];
-    for (const [a, b, c, t] of faces) {
-      for (const idx of [a, b, c]) {
-        sp.push(pts[idx][0], pts[idx][1], pts[idx][2]);
-        sc.push(t, t, t);
-      }
-    }
-    sg.setAttribute('position', new THREE.Float32BufferAttribute(sp, 3));
-    sg.setAttribute('color', new THREE.Float32BufferAttribute(sc, 3));
-    sg.computeVertexNormals();
-    this.shardGeom = sg;
-
+    this.shardGeom = buildClosedRings(
+      [[[0.09, 0, 0], [0, 0, 0.07], [-0.09, 0, 0], [0, 0, -0.07]]],
+      [1.0],
+      [0, -0.03, 0],
+      [0, 0.04, 0],
+      0.82,
+      1.15,
+    );
     this.shardPool = new THREE.InstancedMesh(this.shardGeom, this.shardMat, 48);
-    this.shardPool.name = 'fx.projectile.burst-shards';
+    this.shardPool.name = 'projectile_reflect_shards';
     this.shardPool.frustumCulled = false;
     this.shardPool.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     this.shardPool.count = 0;
     this.shardPool.visible = false;
-    this.shardPool.setColorAt(0, this.tint('#ffffff'));
     this.root.add(this.shardPool);
 
-    this.shards = Array.from({ length: 48 }, (): BurstShard => ({
+    this.shards = Array.from({ length: 48 }, () => ({
       live: false,
       bornTick: 0,
       lifeSec: 0.3,
@@ -306,7 +276,7 @@ export class ProjectileFamilyFX {
     return c;
   }
 
-  public setQuality(q: 'low' | 'high'): void {
+  public setQuality(q: 'high' | 'low'): void {
     this.lowQuality = q === 'low';
     const next = this.lowQuality ? 24 : 48;
     if (next !== this.shardCap) {
@@ -327,8 +297,8 @@ export class ProjectileFamilyFX {
     this.lastReflectedCount = 0;
   }
 
-  public colorForShot(shot: SeaShot): string {
-    const friendly = shot.reflected || shot.source === 'hero' || shot.tint === 'gold-blue';
+  private colorForShot(shot: SeaShot): string {
+    const friendly = shot.reflected || shot.source === 'hero';
     if (friendly) {
       return shot.kind === 'bubble'
         ? this.spec.palette.reflectedBubbleTeal
@@ -348,18 +318,8 @@ export class ProjectileFamilyFX {
       return (seed >>> 0) / 4294967296;
     };
     const pal = reflectedHit
-      ? [
-          this.spec.palette.reflectedBubbleGold,
-          this.spec.palette.reflectedBubbleTeal,
-          this.spec.palette.paperCutEdge,
-          this.spec.palette.reflectedCrestJade,
-        ]
-      : [
-          this.spec.palette.reflectedBubbleGold,
-          '#FFF1A1',
-          this.spec.palette.reflectedBubbleTeal,
-          this.spec.palette.paperCutEdge,
-        ];
+      ? [this.spec.palette.paperCutEdge, this.spec.palette.reflectedCrestJade, this.spec.palette.reflectedBubbleTeal]
+      : [this.spec.palette.paperCutEdge, this.spec.palette.hostileWaveViolet];
     const baseYaw = Math.atan2(e.nx || 0, e.nz || 1);
     for (let i = 0; i < count; i++) {
       const slot = this.shards[this.shardCursor++ % this.shardCap];
@@ -425,7 +385,7 @@ export class ProjectileFamilyFX {
       if (idx >= pool.instanceMatrix.count) continue;
       const r = Math.max(0.06, q.radius);
       const yaw = Math.atan2(q.vx, q.vz);
-      const isFriend = q.reflected || q.source === 'hero' || q.tint === 'gold-blue';
+      const isFriend = q.reflected || q.source === 'hero';
       if (isFriend) reflected++;
 
       const pulse = kind === 'bubble' ? 1 + Math.sin(tick * 0.22 + q.id) * 0.06 : 1;

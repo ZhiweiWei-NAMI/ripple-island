@@ -26,18 +26,14 @@ const isLayer=(v:number)=>v===0||v===1||v===2;
  * proposed aim, damage number or stagger can start this material-specific ink. */
 export function armorReceipt(e:Feedback,events:readonly Feedback[]){
  const a=e.armorBreak;
- if(e.kind!=='break'||e.source!=='hero'||e.target!=='boss'||!a||(a.cause!=='heavy'&&a.cause!=='reflect')||
-    (a.cause==='reflect'&&a.material!=='crab-shell')||
+ if(e.kind!=='break'||e.source!=='hero'||e.target!=='boss'||!a||a.cause!=='heavy'||
     target[a.material]!==e.targetId||!isLayer(a.before)||!isLayer(a.after)||a.before-a.after!==1||
     a.material!=='crab-shell'&&a.before!==1||!Number.isInteger(a.actionId)||a.actionId<1||
     !Number.isInteger(a.impactEventId)||a.impactEventId>=e.id||
     !Number.isFinite(e.x)||!Number.isFinite(e.y)||!Number.isFinite(e.z)||
     !Number.isFinite(e.nx)||!Number.isFinite(e.nz)||Math.hypot(e.nx,e.nz)<.8)return null;
- return a.cause==='reflect'
-  ? (events.some(i=>i.id===a.impactEventId&&i.epoch===e.epoch&&i.tick===e.tick&&
-      i.kind==='reflect-contact'&&i.source==='hero'&&i.target==='boss'&&i.targetId===e.targetId)?a:null)
-  : (events.some(i=>i.id===a.impactEventId&&i.epoch===e.epoch&&i.tick===e.tick&&
-      i.kind==='heavy-impact'&&i.source==='hero'&&i.target==='world')?a:null);
+ return events.some(i=>i.id===a.impactEventId&&i.epoch===e.epoch&&i.tick===e.tick&&
+   i.kind==='heavy-impact'&&i.source==='hero'&&i.target==='world')?a:null;
 }
 const partOf=(a:ArmorBreakReceipt):Part=>a.material==='crab-shell'?(a.before===2?'outer-shell':'crab-bib'):a.material;
 const cache=new WeakMap<SkinnedMesh,PartCache>();
@@ -101,10 +97,10 @@ export function createArmorPaper(){
   const adds=s.adds;
   for(let i=-1;i<(adds?.length??0);i++){
    const p=i<0?s.boss:adds![i];
-   if(!p?.id||(!p.foeArmor&&p.id!=='crab-king'))continue;
+   if(!p?.id||!p.foeArmor)continue;
    const body=registered(scene,p.id);
    if(!body)return;
-   const a=p.foeArmor?.material??'crab-shell';
+   const a=p.foeArmor.material;
    if(a==='crab-shell'){nativeFaces(body,'outer-shell');nativeFaces(body,'crab-bib');}
    else nativeFaces(body,a);
   }
@@ -113,7 +109,7 @@ export function createArmorPaper(){
  function take(scene:Scene,s:GameState,e:Feedback){
   const a=armorReceipt(e,s.events);
   if(!a||e.epoch!==s.epoch||!e.targetId||s.tick<e.tick||s.tick-e.tick>7)return false;
-  const key=e.epoch+':'+a.cause+':'+a.actionId+':'+e.targetId;
+  const key=e.epoch+':'+a.actionId+':'+e.targetId;
   if(used.has(key))return false;
   const skin=registered(scene,e.targetId);
   if(!skin)return false;

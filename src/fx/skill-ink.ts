@@ -1,4 +1,5 @@
 import type {Vector3} from 'three';
+import type {Feedback} from '../game/contract.ts';
 import type {SeaShot} from '../game/campaign-types';
 import {isMapleGoldGust,mapleGoldGustArc,MAPLE_GOLD_GUST_BLADE} from '../game/maple-gold-gust.ts';
 import {makeInkPoints,type InkStroke,type SkillInk} from './frame-ink.ts';
@@ -10,27 +11,21 @@ export type {SkillInk} from './frame-ink.ts';
    simulation adapter. They reuse the main triangle stream; zero extra draw calls. */
 export type FloorProbe=(x:number,z:number)=>number|null;type V=Vector3;type P=Readonly<{x:number;y:number;z:number}>;
 const signs=[-1,1] as const;
+const CRAB_RETURN_BLUE='#347cbb',CRAB_RETURN_GOLD='#ffd77d';
+// Moon's arena only emits this HP receipt for the Crab King's returned shot.
+export function crabReturnContact(e:Feedback,island:string|undefined,region:string|undefined){
+ return island==='moon-shell'&&region==='arena'&&e.kind==='reflect-contact'&&
+  e.source==='hero'&&e.target==='boss'&&e.targetId==='crab-king'&&
+  (!e.sourceId||e.sourceId==='crab-king')&&e.health?.owner==='crab-king'&&
+  e.health.before>e.health.after&&e.crabBubbleReturnId!==undefined;
+}
 
-export const HOSTILE_BUBBLE_PALETTE={
- edge:'#594f70',
- lip:'#c1bcd3',
- core:'#a09ab5',
- glint:'#e6e4d6',
-} as const;
-
-/** Player-side Gold-Blue palette for bubbles reflected by Tide Shield:
- * vivid ocean-blue inner core paired with warm-gold prism rim and dual gold-blue wake. */
-export const REFLECTED_BUBBLE_PALETTE={
- rimGold:'#ffc251',
- crestGold:'#fff1a1',
- glintGold:'#fff6bd',
- collarBlue:'#1b7ea6',
- coreBlue:'#238cb3',
- coreCyan:'#35cdf1',
- wakeBlue:'#238cb3',
- wakeGold:'#ffc251',
-} as const;
-
+/** Only adjacent recorded endpoints: a longer path is not reconstructed from a guess. */
+export function crabReturnOrigin(hit:Feedback,events:readonly Feedback[]){
+ if(hit.crabBubbleReturnId===undefined||!crabReturnContact(hit,'moon-shell','arena'))return;
+ return events.find(e=>e.epoch===hit.epoch&&e.id<hit.id&&e.tick===hit.tick-1&&
+  e.kind==='reflect'&&e.source==='hero'&&e.target==='boss'&&e.crabBubbleReturnId===hit.crabBubbleReturnId);
+}
 export function createSkillInk(stroke:InkStroke){
  // One independent bank per scene. The longest guard packet keeps fewer
  // than 24 named points; a shot rewinds at each ring segment.
@@ -131,64 +126,21 @@ function liveShot(b:SkillInk,q:SeaShot,camX:V,camY:V,camN:V,low:boolean,crowded:
  work.rewind();
  const radius=Math.max(.045,q.radius),o=v(q.x,q.y,q.z),yaw=Math.atan2(q.vx,q.vz),friend=q.reflected||q.source==='hero',n=crowded?6:low?9:MAPLE_GOLD_GUST_BLADE.facets;
  const saved=work.mark();
+ // The actual returning Crab King bubble carries its own foil on the live disk.
+ const crabReturn=q.kind==='bubble'&&q.source==='crab-king'&&q.reflected;
  if(q.kind==='bubble'){
-  const goldBlue=friend||q.tint==='gold-blue';
-  if(goldBlue){
-   const P=REFLECTED_BUBBLE_PALETTE;
-   for(let i=0;i<n;i++){
-    work.rewind(saved);
-    const a=tau*i/n,c=tau*(i+1)/n;
-    const ao=billboard(o,camX,camY,a,radius*1.03),am=billboard(o,camX,camY,a,radius*.85),ai=billboard(o,camX,camY,a,radius*.67);
-    const ci=billboard(o,camX,camY,c,radius*.67),cm=billboard(o,camX,camY,c,radius*.85),co=billboard(o,camX,camY,c,radius*1.03);
-    // Warm-gold prism outer rim + deep ocean-blue inner collar + luminous sea-blue core.
-    b.quad(ao,am,cm,co,P.rimGold,.98);
-    b.quad(am,ai,ci,cm,P.collarBlue,.93);
-    b.tri(o,ai,ci,i%2===0?P.coreBlue:P.coreCyan,.78);
-    if(!crowded&&i<n*.56){
-     b.quad(
-      billboard(o,camX,camY,a,radius*1.06),
-      billboard(o,camX,camY,a,radius*.95),
-      billboard(o,camX,camY,c,radius*.95),
-      billboard(o,camX,camY,c,radius*1.06),
-      P.crestGold,
-      .96,
-     );
-    }
-   }
+  const edge=crabReturn?CRAB_RETURN_BLUE:friend?'#659f9c':'#594f70',lip=crabReturn?CRAB_RETURN_GOLD:friend?'#ebefd6':'#c1bcd3';
+  for(let i=0;i<n;i++){
    work.rewind(saved);
-   if(!crowded){
-    const p=copy(o).addScaledVector(camX,-.25*radius).addScaledVector(camY,.27*radius),
-     d=copy(p).addScaledVector(camX,.30*radius).addScaledVector(camY,.18*radius);
-    stroke(b,p,d,Math.max(.020,radius*.115),P.glintGold,.96,camN);
-   }
-   work.rewind(saved);
-   const speed=Math.hypot(q.vx,q.vz);
-   if(speed>1e-5){
-    const d=v(q.vx/speed,0,q.vz/speed),
-     blueStart=copy(o).addScaledVector(d,-radius*.60),
-     blueEnd=copy(o).addScaledVector(d,-radius*(crowded?1.45:1.98));
-    stroke(b,blueStart,blueEnd,radius*.34,P.wakeBlue,.82,camN,.14);
-    const goldStart=copy(o).addScaledVector(d,-radius*.54),
-     goldEnd=copy(o).addScaledVector(d,-radius*(crowded?1.26:1.72));
-    stroke(b,goldStart,goldEnd,radius*.17,P.wakeGold,.95,camN,.22);
-    if(!crowded){
-     stroke(b,copy(o).addScaledVector(d,-radius*.50),copy(o).addScaledVector(d,-radius*1.14),radius*.09,P.crestGold,.92,camN,.28);
-    }
-   }
-  }else{
-   const H=HOSTILE_BUBBLE_PALETTE;
-   for(let i=0;i<n;i++){
-    work.rewind(saved);
-    const a=tau*i/n,c=tau*(i+1)/n;
-    const ao=billboard(o,camX,camY,a,radius),ai=billboard(o,camX,camY,a,radius*.77);
-    const ci=billboard(o,camX,camY,c,radius*.77),co=billboard(o,camX,camY,c,radius);
-    b.quad(ao,ai,ci,co,H.edge,.98);
-    if(!crowded){if(i<n*.51)b.quad(billboard(o,camX,camY,a,radius*.97),billboard(o,camX,camY,a,radius*.89),billboard(o,camX,camY,c,radius*.89),billboard(o,camX,camY,c,radius*.97),H.lip,.91);
-     if(i<n*.64)b.tri(o,ai,ci,H.core,.27);}
-   }
-   work.rewind(saved);
-   if(!crowded){const p=copy(o).addScaledVector(camX,-.25*radius).addScaledVector(camY,.27*radius),d=copy(p).addScaledVector(camX,.28*radius).addScaledVector(camY,.17*radius);stroke(b,p,d,Math.max(.018,radius*.105),H.glint,.9,camN);}
+   const a=tau*i/n,c=tau*(i+1)/n;
+   const ao=billboard(o,camX,camY,a,radius),ai=billboard(o,camX,camY,a,radius*.77);
+   const ci=billboard(o,camX,camY,c,radius*.77),co=billboard(o,camX,camY,c,radius);
+   b.quad(ao,ai,ci,co,crabReturn&&crowded&&i<n*.34?lip:edge,.98);
+   if(!crowded){if(i<n*.51)b.quad(billboard(o,camX,camY,a,radius*.97),billboard(o,camX,camY,a,radius*.89),billboard(o,camX,camY,c,radius*.89),billboard(o,camX,camY,c,radius*.97),lip,.91);
+    if(i<n*.64)b.tri(o,ai,ci,crabReturn?'#a1d7ff':friend?'#9ecdc0':'#a09ab5',.27);}
   }
+  work.rewind(saved);
+  if(!crowded){const p=copy(o).addScaledVector(camX,-.25*radius).addScaledVector(camY,.27*radius),d=copy(p).addScaledVector(camX,.28*radius).addScaledVector(camY,.17*radius);stroke(b,p,d,Math.max(.018,radius*.105),'#e6e4d6',.9,camN);}
  }else{
   const wave=q.kind==='wave',echo=wave&&q.source==='echo-bat',color=friend?'#99ccc3':echo?'#d7a6f6':wave?'#b198bd':'#a8c4b3',edge=friend?'#54898b':echo?'#523168':wave?'#6b5479':'#687e71';
   // Maple twin wind keeps the sage front arc; the trailing fold catches warm gold.
@@ -209,19 +161,49 @@ function liveShot(b:SkillInk,q:SeaShot,camX:V,camY:V,camN:V,low:boolean,crowded:
     a.copy(c);
    }
   }
-  work.rewind(saved);
-  if(friend&&!crowded){const d=v(q.vx,0,q.vz).normalize(),tail=copy(o).addScaledVector(d,-radius*.73);stroke(b,tail,copy(tail).addScaledVector(d,-radius*.88),radius*.19,'#b6d0bb',.68,camN);}
  }
+ work.rewind(saved);
+ if(friend&&!crowded){const d=v(q.vx,0,q.vz).normalize(),tail=copy(o).addScaledVector(d,-radius*.73);stroke(b,tail,copy(tail).addScaledVector(d,-radius*.88),radius*.19,'#b6d0bb',.68,camN);}
 }
 function shotPoint(out:V,o:V,sin:number,cos:number,r:number,wave:boolean,u:number,j:number,goldGust:boolean){
  const canonical=goldGust?mapleGoldGustArc(u,j):null;
  const side=r*(canonical?.s??2*u-1),arch=Math.sin(Math.PI*u),up=arch*r*(wave?.72:.18)+j*.018,fwd=r*(canonical?.f??arch*.54+.12-j*.30);
  return out.set(o.x+cos*side+sin*fwd,o.y+up,o.z-sin*side+cos*fwd);
 }
+function overlapsLiveInk(a:V,z:V,shot:SeaShot,width:number,cx:V,cy:V){
+  const dx=(z.x-a.x)*cx.x+(z.y-a.y)*cx.y+(z.z-a.z)*cx.z;
+  const dy=(z.x-a.x)*cy.x+(z.y-a.y)*cy.y+(z.z-a.z)*cy.z;
+  const x=(shot.x-a.x)*cx.x+(shot.y-a.y)*cx.y+(shot.z-a.z)*cx.z;
+  const y=(shot.x-a.x)*cy.x+(shot.y-a.y)*cy.y+(shot.z-a.z)*cy.z;
+  const f=sat((x*dx+y*dy)/(dx*dx+dy*dy));
+  const r=Math.max(.045,shot.radius)+width+.008;
+  return (x-f*dx)**2+(y-f*dy)**2<=r*r;
+ }
+// These four open contact stitches replace the old ones. There is no
+// filled bubble, live position, independent moving trail or collision.
+function crabContactInk(b:SkillInk,p:P,cx:V,cy:V,normal:V,age:number,calm:boolean,live:readonly SeaShot[]){
+ if(age<0||age>=20)return;
+ work.rewind();const f=peak(age,14,20),o=copy(p).addScaledVector(normal,.23);
+ const r=.121+(calm?0:.010*Math.min(age,8));
+ for(const sg of signs){
+  const ca=copy(o).addScaledVector(cy,sg*r),a=copy(ca).addScaledVector(cx,-.13),
+   q=copy(ca).addScaledVector(cy,sg*.06),c=copy(ca).addScaledVector(cx,.112);
+  // Respect more dangerous live bubbles' real billboard radius. Low-profile
+  // ink retains the entire color pair or leaves the lane clear.
+  let clear=true;
+  for(const shot of live){
+   if(shot.ttl<=0)continue;
+   if(overlapsLiveInk(a,q,shot,.026,cx,cy)||overlapsLiveInk(q,c,shot,.024,cx,cy)){clear=false;break;}
+  }
+  if(!clear)continue;
+  stroke(b,a,q,.052,CRAB_RETURN_GOLD,f,normal);
+  stroke(b,q,c,.048,CRAB_RETURN_BLUE,f,normal);
+ }
+}
 function touchedWick(b:SkillInk,p:P,cx:V,cy:V,camN:V,age:number){
  if(age>14)return;work.rewind();const f=peak(age,4,14),k=ease((age+.5)/8),o=v(p.x,p.y,p.z).addScaledVector(camN,.12),pt=(x:number,y:number)=>copy(o).addScaledVector(cx,x).addScaledVector(cy,y+.16*k);
  b.quad(pt(-.109,-.060),pt(.087,-.065),pt(.10,.066),pt(-.043,.207),'#9d5148',f);b.tri(pt(-.054,-.038),pt(.053,-.043),pt(-.029,.13),'#e0a36f',f);stroke(b,pt(.037,.12),pt(.088,.199),.019,'#d9bfa2',f*.78,camN);
 }
 
-return {pluckedCut,heldGuardLip,splitMaterial,glideWake,liveShot,touchedWick};
+return {pluckedCut,heldGuardLip,splitMaterial,glideWake,liveShot,crabContactInk,touchedWick};
 }

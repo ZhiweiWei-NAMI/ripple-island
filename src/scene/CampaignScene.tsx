@@ -3,6 +3,7 @@ import {moonSluiceRattle} from '../game/moon-sluice-reject';
 import {moonDrain,moonHandle,moonLeaf,moonSluiceProgress} from '../game/moon-sluice';
 import {FoldStallWindow} from './FoldStallWindow';
 import {MapleSugarCoat} from "./MapleSugarCoat";
+import {MapleSteamSpringView} from "./MapleSteamSpringView";
 import {vaneAge,easeVane,VANE_CANOPY_ROLL} from '../game/wind-vane';
 import {WindStairAndArm} from './WindStairAndArm';
 import {MAPLE_WICK} from "../game/maple-fuse";
@@ -30,7 +31,7 @@ import {WindVaneRay} from './WindVaneRay';
 import {MapleVineThreshold} from './MapleVineThreshold';
 import {PurpleCoffer} from './PurpleCoffer';
 import {MapleParcel} from './MapleParcel';
-import {tideGauge} from './tideGauge';
+import {moonTideFloatY,moonTideWaterLift,moonTideWetFraction,tideGauge} from './tideGauge';
 import {MoonTideBridge} from './MoonTideBridge';
 import {MoonWadeSplash} from './MoonWadeSplash';
 import {thermalLift} from './thermalLift';
@@ -119,13 +120,13 @@ function StateMechanism({id,s,runtime}:{id:IslandId;s:WorldSite;runtime:Runtime}
  const bridge=useMemo(()=>{if(id!=='purple-bell'||s.order!==1)return null;let b=new Paper(),p=PURPLE_SHORTCUT.points;for(let i=1;i<p.length;i++){let a=p[i-1],c=p[i],dx=c.x-a.x,dz=c.z-a.z,len=Math.hypot(dx,dz),yaw=-Math.atan2(dx,dz),N=Math.ceil(len/.32);for(let k=0;k<N;k++){let t=(k+.5)/N,q={x:a.x+dx*t,z:a.z+dz*t};box(b,q.x,groundHeight(id,q)-.062,q.z,1.63,.078,len/N-.018,k%3?'#867586':'#978495',k%2?'#a69a9f':'#ab9ca1',yaw);} }return b.geom();},[id,s.order]);
  useEffect(()=>()=>{bridge?.dispose()},[bridge]);
  useFrame(()=>{let j=runtime.state.journey;if(!j)return;let solved=j.flags.includes('puzzle:'+id),breach=j.flags.includes('purple-wall-open'),stage=outer(id)?j.puzzles[id]??0:0;const opened=id==='purple-bell'?breach:solved||(id==='red-maple'&&j.mapleFuse!==undefined);
- if(closed.current)closed.current.visible=!opened;if(open.current)open.current.visible=opened;if(glass.current)glass.current.visible=j.flags.includes('sugar:red-maple');if(lever.current&&sluiceLeaf.current){const p=moonSluiceProgress(runtime.state);lever.current.rotation.x=.14+moonHandle(p)+moonSluiceRattle(runtime.state);sluiceLeaf.current.rotation.x=moonLeaf(p);}if(gauge.current){let f=runtime.state.tick%220;gauge.current.position.y=(f<118?.156:.540)+.012*Math.sin(runtime.state.elapsed*1.5);}if(color.current)color.current.color.set(s.order&&stage>=s.order?'#ffd598':'#726858');
+ if(closed.current)closed.current.visible=!opened;if(open.current)open.current.visible=opened;if(glass.current)glass.current.visible=j.flags.includes('sugar:red-maple');if(lever.current&&sluiceLeaf.current){const p=moonSluiceProgress(runtime.state);lever.current.rotation.x=.14+moonHandle(p)+moonSluiceRattle(runtime.state);sluiceLeaf.current.rotation.x=moonLeaf(p);}if(gauge.current){const st=runtime.state;gauge.current.position.y=moonTideFloatY(moonTideWetFraction(st.tick,moonDrain(moonSluiceProgress(st))));}if(color.current)color.current.color.set(s.order&&stage>=s.order?'#ffd598':'#726858');
  },-3);
  const restoredOpen=id==='purple-bell'&&!!runtime.state.journey?.flags.includes('purple-wall-open');
  const h=groundHeight(id,s),bell=id==='purple-bell'?chimeBody(s,s.order as 1|2|3):null,wall=bridge?foldWallRoot(s):null;if(id==='purple-bell'&&bell)return <>{bridge&&wall&&<><group ref={open} visible={restoredOpen}><mesh ref={spanRef} name="purple.fold.bridge-deck" geometry={bridge} receiveShadow><meshLambertMaterial side={T.DoubleSide} vertexColors/></mesh></group><group ref={closed} name="purple.fold-wall" visible={!restoredOpen} position={[wall.x,h,wall.z]} rotation={[0,PURPLE_FOLD_WALL.yaw,0]}><mesh name="purple.fold.wall-slab" position={[0,PURPLE_FOLD_WALL.midY,0]}><boxGeometry args={[PURPLE_FOLD_WALL.width,PURPLE_FOLD_WALL.height,PURPLE_FOLD_WALL.depth]}/><meshLambertMaterial color="#e3d8c7"/></mesh>{restingFibre&&<mesh name="purple.fold.wall-resting-crease" geometry={restingFibre} position={[0,PURPLE_FOLD_WALL.midY,0]}><meshBasicMaterial side={T.DoubleSide} vertexColors toneMapped={false}/></mesh>}</group><RealFoldResponse runtime={runtime} site={s} baseY={h} spanRef={spanRef}/></>}
  <mesh position={[bell.x+.17,bell.crown+.075,bell.z+.055]}><octahedronGeometry args={[.039,0]}/><meshBasicMaterial ref={color} color="#726858"/></mesh></>;
  if(id==='red-maple')return <group position={[s.x,h,s.z]}><mesh ref={glass} visible={false} position={[0,.058,0]} rotation={[0,-.12,0]}><boxGeometry args={[1.50,.013,1.02]}/><meshStandardMaterial color="#ad965b" roughness={.21} metalness={.10}/></mesh><mesh position={[MAPLE_WICK.x,.17,MAPLE_WICK.z]}><cylinderGeometry args={[.17,.11,.25,7]}/><meshLambertMaterial color="#9c7663"/></mesh><group ref={closed}><mesh position={[.2,.36,-.07]} rotation={[.40,.18,.62]}><torusGeometry args={[.15,.025,4,8,.99*Math.PI*2]}/><meshLambertMaterial color="#766249"/></mesh></group></group>;
- if(id==='moon-shell'&&tide)return <group position={[s.x,h,s.z]}><mesh geometry={tide.stave}><meshLambertMaterial vertexColors side={T.DoubleSide}/></mesh><mesh ref={gauge} name="tide-float-on-banded-staff" position={[tide.x,.156,tide.z+.087]} geometry={tide.float}><meshLambertMaterial vertexColors side={T.DoubleSide}/></mesh><group ref={lever} name="moon-sluice-handle-pivot" position={[.04,.18,0]} rotation={[.14+moonHandle(moonSluiceProgress(runtime.state)),0,0]}><mesh position={[0,.18,.04]} rotation={[.46,0,0]}><boxGeometry args={[.074,.46,.088]}/><meshLambertMaterial color="#aa815d"/></mesh><mesh name="moon-sluice-shell-grip" position={[0,.388,.143]} rotation={[.46,0,0]}><boxGeometry args={[.23,.09,.11]}/><meshLambertMaterial color="#e6c99b"/></mesh></group><group position={[.32,.061,.48]} name="moon-sluice-gate-bed">
+ if(id==='moon-shell'&&tide)return <group position={[s.x,h,s.z]}><mesh geometry={tide.stave}><meshLambertMaterial vertexColors side={T.DoubleSide}/></mesh><mesh ref={gauge} name="tide-float-on-banded-staff" position={[tide.x,moonTideFloatY(moonTideWetFraction(runtime.state.tick,moonDrain(moonSluiceProgress(runtime.state)))),tide.z+.087]} geometry={tide.float}><meshLambertMaterial vertexColors side={T.DoubleSide}/></mesh><group ref={lever} name="moon-sluice-handle-pivot" position={[.04,.18,0]} rotation={[.14+moonHandle(moonSluiceProgress(runtime.state)),0,0]}><mesh position={[0,.18,.04]} rotation={[.46,0,0]}><boxGeometry args={[.074,.46,.088]}/><meshLambertMaterial color="#aa815d"/></mesh><mesh name="moon-sluice-shell-grip" position={[0,.388,.143]} rotation={[.46,0,0]}><boxGeometry args={[.23,.09,.11]}/><meshLambertMaterial color="#e6c99b"/></mesh></group><group position={[.32,.061,.48]} name="moon-sluice-gate-bed">
   {[-1,1].map(sign=><mesh key={sign} position={[sign*.32,.165,0]}><boxGeometry args={[.068,.33,.13]}/><meshLambertMaterial color="#a08362"/></mesh>)}
   <group ref={sluiceLeaf} name="moon-sluice-gate-leaf" rotation={[moonLeaf(moonSluiceProgress(runtime.state)),0,0]}>
    <mesh position={[0,.155,0]}><boxGeometry args={[.566,.31,.057]}/><meshLambertMaterial color="#9f7c5b"/></mesh>
@@ -206,7 +207,8 @@ function IslandWaters({runtime,tier,models}:{runtime:Runtime;tier:Tier;models:[I
   const site=ARCHIPELAGO['moon-shell'].sites.find(s=>s.kind==='puzzle')!,scale=1-.92*drain;
   pool.visible=drain<1;pool.scale.set(scale,1,scale);
   // World-authored basin vertices shrink into the shell valve. Its surrounding floor never moves.
-  pool.position.set((site.x+.12)*(1-scale),-.009*drain,(site.z+.18)*(1-scale));
+  const lift=moonTideWaterLift(moonTideWetFraction(st.tick,drain));
+  pool.position.set((site.x+.12)*(1-scale),lift-.009*drain,(site.z+.18)*(1-scale));
  }
  wash.update(scene,camera,st,mats.s,mats.w,drained?containsDry:contains);if(local)local.update(mats.s,mats.w,drained?dryFloors:floors,(water.current?.children[0] as T.Mesh)||null,t);
  if(lookout){mats.s.uniforms.useMirror.value=mats.w.uniforms.useMirror.value=0;return;} // Do not replay five distant shores to a reflection target during the dolly.
@@ -219,11 +221,10 @@ function IslandWaters({runtime,tier,models}:{runtime:Runtime;tier:Tier;models:[I
  const wetSite=((j.island==='moon-shell'&&!drained)||j.island==='red-maple')?ARCHIPELAGO[j.island].sites.find(s=>s.kind==='puzzle'&&dist(h,s)<4.2):undefined;
  const wetY=wetSite?groundHeight(j.island,wetSite)+.026:undefined;
  const sh=camera.top-camera.bottom,sw=camera.right-camera.left;
- // These are discrete deformations of the real terrain paper: flags raise
- // latches, open bridges/chests and light glass. A high/low tide step rather
- // than animated wave wrinkles dirties the physical pool card.
- const tide=j.island==='moon-shell'&&wetSite?Number(st.tick%220>=118):0,
-   paper=16*j.flags.length+2*(outer(j.island)?j.puzzles[j.island]??0:0)+tide,
+ // Real terrain changes (latches, flags and paper props) still invalidate
+ // this fixed reference card. Moon's receiver now moves continuously: the
+ // unchanged reference plane avoids new reflection passes or a binary flash.
+ const paper=16*j.flags.length+2*(outer(j.island)?j.puzzles[j.island]??0:0),
    store=j.gathered.length;
 
  const usable=(i:number,receiverY:number)=>{const card=u.cache[i];return card.texture===mats.rts[i].texture&&card.y===receiverY&&
@@ -293,7 +294,7 @@ export function CampaignScene({runtime,reuse}:{runtime:Runtime;reuse:Map<IslandI
  if(sun.current){sun.current.position.set(h.x-6.5,11.3,h.z+4.9);sx.current.position.set(h.x,0,h.z);sx.current.updateMatrixWorld();sun.current.target=sx.current;}
  },-6);
  return <><color attach="background" args={[openDay.sky]}/><fog attach="fog" args={[openDay.mist,23,52]}/><hemisphereLight args={[openDay.fill,openDay.bounce,openDay.fillPower]}/><directionalLight ref={sun} position={[-6,11,5]} color={openDay.sun} intensity={openDay.keyPower} castShadow={tier==='high'} shadow-mapSize-width={768} shadow-mapSize-height={768} shadow-camera-left={-9} shadow-camera-right={9} shadow-camera-top={8} shadow-camera-bottom={-8} shadow-camera-far={34} shadow-bias={-.00072} shadow-normalBias={.003}/>{tier==='high'&&<directionalLight position={[6,5,-8]} color={openDay.edge} intensity={.56}/>}
- <group dispose={null}>{models.map(([id,g])=><group key={id} name={'coast/'+id}><mesh geometry={g.solid} material={mats.base} receiveShadow castShadow={tier==='high'}/><mesh geometry={g.plants} material={mats.leaf} receiveShadow/><mesh geometry={g.emit} material={mats.amber}/><InstanceFlags runtime={runtime} data={g} tier={tier}/><IslandMist runtime={runtime} data={g} id={id} tier={tier}/>{id==='purple-bell'&&<><BellThreshold runtime={runtime} material={mats.base} emission={mats.amber}/><PurpleChimes runtime={runtime} material={mats.base}/>{g.foldStall&&<FoldStallWindow runtime={runtime} geometry={g.foldStall} base={mats.base} shadow={tier==='high'}/>}</>}{id==='moon-shell'&&<><MoonTideBridge runtime={runtime} material={mats.base}/><MoonWadeSplash runtime={runtime}/></>}{id==='red-maple'&&<><MapleVineThreshold runtime={runtime} material={mats.base} emission={mats.amber}/><MapleSugarCoat runtime={runtime}/></>}{id==='wind-lantern'?<VillageGust runtime={runtime} mills={g.mill} lamps={g.villageLamps} rotor={kit.rotor} base={mats.base} amber={mats.amber} shadow={tier==='high'}/>:g.mill.map((m,i)=><Rotor key={i} p={m} rate={i===0?.63:.87} geometry={kit.rotor} mat={mats.base} time={clock}/>)}{ARCHIPELAGO[id].sites.map(s=><ActiveSite key={s.id} s={s} id={id} runtime={runtime} geo={kit} mat={mats.base} emission={mats.amber}/>)}</group>)}
+ <group dispose={null}>{models.map(([id,g])=><group key={id} name={'coast/'+id}><mesh geometry={g.solid} material={mats.base} receiveShadow castShadow={tier==='high'}/><mesh geometry={g.plants} material={mats.leaf} receiveShadow/><mesh geometry={g.emit} material={mats.amber}/><InstanceFlags runtime={runtime} data={g} tier={tier}/><IslandMist runtime={runtime} data={g} id={id} tier={tier}/>{id==='purple-bell'&&<><BellThreshold runtime={runtime} material={mats.base} emission={mats.amber}/><PurpleChimes runtime={runtime} material={mats.base}/>{g.foldStall&&<FoldStallWindow runtime={runtime} geometry={g.foldStall} base={mats.base} shadow={tier==='high'}/>}</>}{id==='moon-shell'&&<><MoonTideBridge runtime={runtime} material={mats.base}/><MoonWadeSplash runtime={runtime}/></>}{id==='red-maple'&&<><MapleVineThreshold runtime={runtime} material={mats.base} emission={mats.amber}/><MapleSugarCoat runtime={runtime}/><MapleSteamSpringView runtime={runtime}/></>}{id==='wind-lantern'?<VillageGust runtime={runtime} mills={g.mill} lamps={g.villageLamps} rotor={kit.rotor} base={mats.base} amber={mats.amber} shadow={tier==='high'}/>:g.mill.map((m,i)=><Rotor key={i} p={m} rate={i===0?.63:.87} geometry={kit.rotor} mat={mats.base} time={clock}/>)}{ARCHIPELAGO[id].sites.map(s=><ActiveSite key={s.id} s={s} id={id} runtime={runtime} geo={kit} mat={mats.base} emission={mats.amber}/>)}</group>)}
  <LookoutCoasts runtime={runtime} near={view}/><LocalWeather runtime={runtime}/>{view.includes('lighthouse-center')&&<><LighthouseBerthGrille runtime={runtime}/><Settlement runtime={runtime} mat={mats.base}/></>}<IslandWaters runtime={runtime} tier={tier} models={models}/><TravelRig runtime={runtime} geo={kit} mat={mats.base}/><GlideShadow runtime={runtime}/><MooringLine runtime={runtime}/>
  <PassageLandscape runtime={runtime} near={view}/>
  {GLIDE_RINGS.map(s=>s.id===cliffCourse.ring.id?<FirstWindHoop key={s.id} runtime={runtime} material={mats.base}/>:<Thermal key={s.id} s={s} runtime={runtime} geo={kit.ring} mat={mats.base}/>)}

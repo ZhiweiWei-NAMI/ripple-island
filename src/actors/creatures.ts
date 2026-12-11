@@ -73,9 +73,10 @@ function legs(r:PaperRig,look:string):Leg[]{const out:Leg[]=[];
 }
 export class NativeCreature implements ActorAdapter{
  readonly rig:PaperRig;readonly world:T.Group;private source:Source;private rest:T.Vector3[];private out:Vecs;private impact:Vecs;private prev:Vecs;private clipPose:Vecs;
+ private crabSupport:{mat:T.Matrix4[];rotation:T.Quaternion[];bodyY:number;rewind:boolean}|null=null;
  private cutTick=-10000;private forceX=0;private forceZ=0;
  private mossStomp:MossStomp|null=null;private moonClaws:MoonClawLoad|null=null;private liveBell:HangingBell|null=null;private lampLoad:LanternSlam|null=null;private feet:Leg[];private t=-1;private epoch=-1;private g=0;private p='';private clip='';private x=0;private z=0;private yaw=0;private mix=1;private event=-1;private hit=0;private brace=0;private thrust=1;
- constructor(readonly look:string,readonly id:string){this.source=unpack(look);this.rig=buildRig(look,id,this.source);this.world=this.rig.world;this.feet=legs(this.rig,look);if(look==='moss-king'&&id==='moss-king')this.mossStomp=new MossStomp(this.rig);if(look==='crab-king')this.moonClaws=new MoonClawLoad(this.rig,id);if(look==='sea-lantern')this.lampLoad=new LanternSlam();if(look==='great-bell')this.liveBell=new HangingBell(this.rig);this.rest=this.rig.nodes.map(b=>b.position.clone());
+ constructor(readonly look:string,readonly id:string){this.source=unpack(look);this.rig=buildRig(look,id,this.source);this.world=this.rig.world;this.feet=legs(this.rig,look);if(look==='moss-king'&&id==='moss-king')this.mossStomp=new MossStomp(this.rig);if(look==='crab-king'){this.moonClaws=new MoonClawLoad(this.rig,id);this.crabSupport={mat:this.rig.nodes.map(()=>new T.Matrix4()),rotation:this.rig.nodes.map(()=>new T.Quaternion()),bodyY:0,rewind:false};}if(look==='sea-lantern')this.lampLoad=new LanternSlam();if(look==='great-bell')this.liveBell=new HangingBell(this.rig);this.rest=this.rig.nodes.map(b=>b.position.clone());
  this.out=identityFor(this.rest.length);this.prev=identityFor(this.rest.length);this.clipPose=identityFor(this.rest.length);this.impact=identityFor(this.rest.length);this.world.userData.source=sources[look]+'.blend'}
  /** Bind-pose vertices, weights, original face indices. Read only; used by the fixed-step native practice surfaces. */
  fieldTopology(){return this.source;}
@@ -83,7 +84,10 @@ export class NativeCreature implements ActorAdapter{
  dispose(){this.liveBell?.dispose();this.rig.dispose()}
  update(s:GameState,a:Pawn){const r=this.rig,S=this.source,bell=this.look==='bell-shell';
   const reset=this.epoch!==s.epoch||this.t<0;if(reset){this.epoch=s.epoch;this.t=-1;this.x=a.x;this.z=a.z;this.yaw=a.yaw;this.g=.01;this.mix=1;this.p='';this.event=-1;this.cutTick=-10000;this.hit=this.brace=0;for(let i=0;i<this.rest.length;i++){this.clipPose[i].pos.copy(this.rest[i]);this.clipPose[i].rot.identity();this.clipPose[i].sc.set(1,1,1)}for(const f of this.feet){f.plant=null;f.swing=true}}
-  if(s.tick===this.t)return;this.mossStomp?.rewind();this.moonClaws?.rewind();this.lampLoad?.rewind();this.liveBell?.rewind();const rawDt=this.t<0?1/60:Math.max(0,(s.tick-this.t)/60),dt=clamp(rawDt,0,.13),stepDt=bell?rawDt:dt;this.t=s.tick;this.world.visible=true;
+  if(s.tick===this.t)return;
+  const crab=this.crabSupport;
+  if(crab?.rewind){for(let i=0;i<r.nodes.length;i++)r.nodes[i].quaternion.copy(crab.rotation[i]);r.b.body.position.y=crab.bodyY;crab.rewind=false;}
+  this.mossStomp?.rewind();this.moonClaws?.rewind();this.lampLoad?.rewind();this.liveBell?.rewind();const rawDt=this.t<0?1/60:Math.max(0,(s.tick-this.t)/60),dt=clamp(rawDt,0,.13),stepDt=bell?rawDt:dt;this.t=s.tick;this.world.visible=true;
   const travel=Math.hypot(a.x-this.x,a.z-this.z);this.x=a.x;this.z=a.z;const fox=this.look.startsWith('maple-'),moss=this.look==='moss-king',sprout=this.look.startsWith('moss-'),sea=this.look==='sea-lantern',body=r.b.body?'body':'body.CENTER';
   this.g=(this.g+travel/(fox?.96:moss?1.05:1.14))%1;
   const fixed=a.phase==='active'||a.phase==='windup';const to=fixed?a.attackYaw:a.yaw,d=Math.atan2(Math.sin(to-this.yaw),Math.cos(to-this.yaw));this.yaw+=clamp(d,-dt*11,dt*11);
@@ -210,6 +214,30 @@ export class NativeCreature implements ActorAdapter{
    turn(name,.15*a*sz,0,-.15*a*sx);
   }
   this.mossStomp?.apply(s,a,hit,this.thrust);this.moonClaws?.apply(s,a);this.lampLoad?.apply(r,s,a);this.liveBell?.apply(s,a);
+  const until=s.moonCrackedUntil,remaining=(until??0)-s.tick;
+  if(crab&&until!==undefined&&this.id==='crab-king'&&a===s.boss&&s.moonRematch&&
+     a.foeArmor?.layers===0&&(remaining>0?ph==='hurt':remaining>-14&&(ph==='idle'||ph==='walk'||ph==='hurt'))){
+   // Preserve standing source locals before adding this procedural layer. The
+   // shared clip blender must not blend an already rolled pose and roll it twice.
+   const body=r.b.body;crab.rewind=true;crab.bodyY=body.position.y;
+   for(let i=0;i<r.nodes.length;i++)crab.rotation[i].copy(r.nodes[i].quaternion);
+   // The live actor stays on his shell for the actual recovery; righting at
+   // expiry is visual only and neither delays nor restarts any attack state.
+   const fall=smooth((151-remaining)/16)*smooth((14+remaining)/14);
+   turn('body',.10*fall,0,2.39*fall);
+   for(const [side,sign] of [['L',1],['R',-1]] as const){
+    for(let i=0;i<3;i++){turn('leg.'+side+'.'+i,.16*fall,0,-sign*.67*fall);turn('foot.'+side+'.'+i,.25*fall,0,-sign*.35*fall);}
+    turn('arm.'+side,.44*fall,0,-sign*.31*fall);
+   }
+   this.world.updateMatrixWorld(true);
+   // This stock skin is rigid-weighted, one known bone per unique bound vertex.
+   // Find its actual support in world Y, not an assumed radius or a second mesh.
+   for(let i=0;i<crab.mat.length;i++)crab.mat[i].multiplyMatrices(r.nodes[i].matrixWorld,r.skin.skeleton.boneInverses[i]);
+   let bottom=Infinity;
+   for(const v of S.v){const m=crab.mat[v[3]].elements;bottom=Math.min(bottom,(m[1]*v[0]+m[5]*v[1]+m[9]*v[2])*.001+m[13]);}
+   const floor=a.y+.006-bottom;
+   body.position.y+=remaining>0?floor:floor<0?floor*fall:floor;
+  }
   // Keep visible weight on each original articulated leg, not on a scrolling foot texture.
   // A stance ends early when a tight turn exceeds its two-link reach; no stretched locked paw.
   this.world.updateMatrixWorld(true);let groundedFeet=0,slip=0;

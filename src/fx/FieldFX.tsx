@@ -20,7 +20,8 @@ import {authoredWarningStrike,guideTip,warningGuideGLSL} from './warning-guide';
 import {rollerPaper,rollerContact} from './roll-paper';
 import * as T from 'three';
 import {ARCHIPELAGO,groundHeight,signedLand} from '../islands/world';
-import {createSkillInk} from './skill-ink';
+import {crabReturnContact,crabReturnOrigin,createSkillInk} from './skill-ink';
+import {createCrabReturnAfterimage} from './crab-return-afterimage';
 import {makeInkLines,makeInkPalette,makeInkPoints,writeInkRange} from './frame-ink';
 import {practiceTradeDraw} from '../game/practice-surfaces';
 import {pairedMoonEdges,ORDINARY_CUT} from '../game/ordinary-geometry';
@@ -123,15 +124,15 @@ function pieces(low:boolean){const cap=low?28:56,g=pieceGeo();const mat=new T.Me
  return {mesh,emit,frame,setLow(yes:boolean){const next=yes?Math.min(28,cap):cap;if(next!==limit){limit=next;for(let i=limit;i<cap;i++)particles[i].live=false}},clear(){for(const b of particles)b.live=false;mesh.count=0;cursor=0},dispose(){g.dispose();mat.dispose();mesh.dispose()}};
 }
 type Trail={tick:number;h:T.Vector3;tip:T.Vector3};type Mark={e:Feedback|null,t:number,robe?:RobeWitness};
-type ScatterKind='cut'|'hit'|'shell'|'fold'|'ground'|'glide'|'wind'|'shatter'|'ember'|'tide-gold';
+type ScatterKind='cut'|'hit'|'shell'|'fold'|'ground'|'glide'|'wind'|'shatter'|'ember';
 const ordinaryPaper=['#ddbe85','#b59868','#c4bd87','#858d69'];
 const shardHues:Record<ScatterKind,readonly string[]>={
  shell:['#9ab5af','#c1d1bf','#719696'],cut:['#d0d3b6','#b8c3ab'],glide:['#7b9e70','#b8cec3','#a097a7','#b9745f','#d6b675'],
- wind:['#92bfb5','#c6d7b8','#a4ccbd'],shatter:['#9b869e','#cbc0b7','#715c79','#a7a59a'],ember:['#b66551','#d7926a','#896758'],ground:['#8c866c','#a99e7f','#b1a48a'],'tide-gold':['#ffc251','#fff1a1','#35cdf1','#238cb3'],hit:ordinaryPaper,fold:ordinaryPaper,
+ wind:['#92bfb5','#c6d7b8','#a4ccbd'],shatter:['#9b869e','#cbc0b7','#715c79','#a7a59a'],ember:['#b66551','#d7926a','#896758'],ground:['#8c866c','#a99e7f','#b1a48a'],hit:ordinaryPaper,fold:ordinaryPaper,
 };
 function createSystem(deviceLow:boolean){
  let low=deviceLow;
- const {beam,stroke}=makeInkLines(),{pluckedCut,heldGuardLip,splitMaterial,glideWake,liveShot,touchedWick}=createSkillInk(stroke);
+ const {beam,stroke}=makeInkLines(),{pluckedCut,heldGuardLip,splitMaterial,glideWake,liveShot,crabContactInk,touchedWick}=createSkillInk(stroke);
  const thermalPaper=createThermalPaper(),lanternTrails=createLanternGustTrails();
  const points=makeInkPoints(40),{set:V,copy}=points, groundNormal=new T.Vector3(0,1,0);
  const axes={X:new T.Vector3(),Y:new T.Vector3(),N:new T.Vector3()};
@@ -199,7 +200,7 @@ function contact(batch:Batch,m:Mark,now:number){const age=now-m.t;if(age<0||age>
  const glideSamples:T.Vector3[]=[],glideRails:T.Vector3[][]=[[],[]],hem:(T.Object3D|null)[]=[null,null];
  const glideSlots=Array.from({length:3},()=>Array.from({length:6},()=>new T.Vector3())),glideWrite=[0,0,0];
  let trailWrite=0,wakeWrite=0,nextGlide=-1,nextFlake=-1,glideSequence=0;
- const marks:Mark[]=[],freeMarks=Array.from({length:28},():Mark=>({e:null,t:0}));
+ const marks:Mark[]=[],freeMarks=Array.from({length:23},():Mark=>({e:null,t:0}));
  function retire(m:Mark){m.e=null;m.robe=undefined;freeMarks.push(m);}
  function addMark(e:Feedback,cap:number,robe?:RobeWitness){
   // This receipt is finalized in the simulation step before making the frame
@@ -231,9 +232,9 @@ function contact(batch:Batch,m:Mark,now:number){const age=now-m.t;if(age<0||age>
   const shift=paper==='glide'?Math.abs(e.variant)%pal.length:0;
   for(let i=0;i<count;i++){
    const a=base+(r()-.5)*(paper==='ground'?5.5:paper==='fold'?2.45:1.58),v=paper==='cut'?.25+.34*r():paper==='glide'?.36+.54*r():.48+1.15*r();
-   const size=paper==='cut'?.045+.04*r():paper==='fold'?.10+.085*r():paper==='shell'?.038+.044*r():paper==='tide-gold'?.048+.054*r():paper==='ground'?.065+.08*r():.062+.064*r();
-   const life=paper==='cut'?.155+.07*r():paper==='glide'?.90+.18*r():paper==='shell'?.21+.05*r():paper==='tide-gold'?.28+.11*r():paper==='fold'?.55+.16*r():.42+.14*r();
-   const vy=paper==='cut'?.06+.24*r():paper==='glide'?.25+.64*r():paper==='shell'?.33+.5*r():paper==='tide-gold'?.55+1.15*r():.75+1.35*r();
+   const size=paper==='cut'?.045+.04*r():paper==='fold'?.10+.085*r():paper==='shell'?.038+.044*r():paper==='ground'?.065+.08*r():.062+.064*r();
+   const life=paper==='cut'?.155+.07*r():paper==='glide'?.90+.18*r():paper==='shell'?.21+.05*r():paper==='fold'?.55+.16*r():.42+.14*r();
+   const vy=paper==='cut'?.06+.24*r():paper==='glide'?.25+.64*r():paper==='shell'?.33+.5*r():.75+1.35*r();
    bits.emit(e.tick,life,e.x,height,e.z,Math.sin(a)*v,vy,Math.cos(a)*v,size,paper==='shell'||paper==='cut',r()*6,r()*3,(r()-.5)*10,pal[(i+shift)%pal.length]);
   }
  }
@@ -267,7 +268,7 @@ function contact(batch:Batch,m:Mark,now:number){const age=now-m.t;if(age<0||age>
   if(newTick){for(const e of s.events){if(e.epoch!==epoch||e.id<=lastId)continue;lastId=e.id;if(e.kind==='wind-release'){wind.begin(e);continue;}const age=t-e.tick;if(age>(e.fieldCutDamage?35:27)||age<0)continue;if(e.kind==='heavy-impact'){breaking.begin(e);continue;}
     if(e.kind==='ember-mark'){embers.mark(e);continue;}
     if(e.kind==='ember-start'){embers.start(e);continue;}
-    if(e.kind==='break'&&e.armorBreak){if(armorPaper.take(scene,s,e)&&e.armorBreak.cause!=='reflect')continue;}if(e.kind==='hurt'&&s.events.some(q=>q.kind==='interrupt'&&q.epoch===e.epoch&&q.tick===e.tick&&q.source===e.source&&q.target===e.target))continue;
+    if(e.kind==='break'&&e.armorBreak){armorPaper.take(scene,s,e);continue;}if(e.kind==='hurt'&&s.events.some(q=>q.kind==='interrupt'&&q.epoch===e.epoch&&q.tick===e.tick&&q.source===e.source&&q.target===e.target))continue;
     if(e.kind==='break'&&e.target==='world'&&e.targetId&&s.events.some(v=>v.tick===e.tick&&v.kind==='cover-crash'&&v.sourceId===e.targetId))continue;
     const robe=a017Skin(scene,e);if(robe){
       // Use only the actually presented pose at the hit tick. A delayed callback must not
@@ -298,9 +299,9 @@ function contact(batch:Batch,m:Mark,now:number){const age=now-m.t;if(age<0||age>
       heldCatch=e;heldAction=s.hero.actionId;
     }else if(e.kind==='hit'||e.kind==='hurt'||e.kind==='parry'||e.kind==='block'||e.kind==='interrupt'||e.kind==='slam'){
       addMark(e,18);const kind=e.kind==='parry'||e.kind==='block'?'shell':e.kind==='interrupt'?'fold':e.kind==='slam'?'ground':'hit';scatter(e,kind==='shell'?(low?1:2):kind==='fold'?(low?3:6):kind==='ground'?(low?4:7):low?2:4,kind)}
-    else if(e.kind==='wind-start'||e.kind==='reflect'||e.kind==='reflect-contact'||e.kind==='wind-contact'||e.kind==='tide-parry'||e.kind==='heavy-start'||e.kind==='break'||e.kind==='ember-contact'||e.kind==='glide-start'||e.kind==='glide-end'||e.kind==='updraft'){
+    else if(e.kind==='wind-start'||e.kind==='reflect-contact'||e.kind==='wind-contact'||e.kind==='tide-parry'||e.kind==='heavy-start'||e.kind==='break'||e.kind==='ember-contact'||e.kind==='glide-start'||e.kind==='glide-end'||e.kind==='updraft'){
       addMark(e,22);
-      const k=e.kind;if(k==='wind-contact')scatter(e,low?2:4,'wind');else if(k==='reflect')scatter(e,low?4:6,'tide-gold');else if(k==='reflect-contact')scatter(e,low?3:5,'tide-gold');else if(k==='break')scatter(e,low?4:6,'shatter');
+      const k=e.kind;if(k==='wind-contact')scatter(e,low?2:4,'wind');else if(k==='reflect-contact')scatter(e,low?2:3,'shell');else if(k==='break')scatter(e,low?4:6,'shatter');
       else if(k==='ember-contact')scatter(e,low?1:3,'ember');else if(k==='glide-start'||k==='glide-end')scatter(e,low?2:3,'glide');
     }
   }pruneMarks(t);}
@@ -462,8 +463,11 @@ function contact(batch:Batch,m:Mark,now:number){const age=now-m.t;if(age<0||age>
    else if(k==='wind-contact'){const d=V(e.nx,0,e.nz).normalize();
     pluckedCut(ink,pt,axes.X,axes.Y,axes.N,age,d);}
    else if(k==='tide-parry'||k==='parry'&&learnedTide&&marks.some(q=>q.t===m.t&&q.e&&isTideParry(q.e)))continue;
-   else if(k==='reflect'){if(age<=8){const f=1-sm(age/8),d=V(e.nx,0,e.nz).normalize(),lat=V(d.z,0,-d.x),o=copy(pt).addScaledVector(axes.N,.22);for(const sg of signs){const r=.095+.028*age,a=copy(o).addScaledVector(lat,sg*r).addScaledVector(d,-.06),b=copy(o).addScaledVector(lat,sg*(r*.55)).addScaledVector(d,.11+.022*age);b.y+=.045+.012*age;beam(ink,a,b,.038,'#ffc251',f*.96,axes.N);beam(ink,a,b,.017,'#fff1a1',f*.94,axes.N);}}}
-   else if(k==='reflect-contact'){if(age<=10){const f=1-sm((age-2)/8),o=copy(pt).addScaledVector(axes.N,.23);for(const sg of signs){const r=.088+.017*age,ca=copy(o).addScaledVector(axes.Y,sg*r),a=copy(ca).addScaledVector(axes.X,-.13),b=copy(ca).addScaledVector(axes.Y,sg*.06),c=copy(ca).addScaledVector(axes.X,.112);beam(ink,a,b,.040,'#ffc251',f,axes.N);beam(ink,b,c,.030,'#35cdf1',f,axes.N);}}}
+   else if(j&&crabReturnContact(e,j.island,j.region)){
+    const origin=crabReturnOrigin(e,s.events);
+    if(!origin)crabContactInk(ink,pt,axes.X,axes.Y,axes.N,age,!!calm?.matches,j.projectiles);
+   }
+   else if(k==='reflect-contact'){if(age<=10){const f=1-sm((age-2)/8),o=copy(pt).addScaledVector(axes.N,.23);for(const sg of signs){const r=.088+.017*age,ca=copy(o).addScaledVector(axes.Y,sg*r),a=copy(ca).addScaledVector(axes.X,-.13),b=copy(ca).addScaledVector(axes.Y,sg*.06),c=copy(ca).addScaledVector(axes.X,.112);beam(ink,a,b,.037,'#b7d8c3',f,axes.N);beam(ink,b,c,.028,'#729a9b',f,axes.N);}}}
    else if(k==='heavy-start'){if(p.phase==='attack'&&!s.events.some(v=>v.epoch===epoch&&v.tick>=e.tick&&v.kind==='interrupt'&&v.target==='hero'))breaking.preview(ink,e,age,floorProbe);}
    else if(k==='break'){const d=V(e.nx,0,e.nz),forward=copy(axes.X).multiplyScalar(d.dot(axes.X)).addScaledVector(axes.Y,d.dot(axes.Y));if(forward.lengthSq()<.001)forward.copy(axes.X);forward.normalize();splitMaterial(ink,pt,forward,V().crossVectors(axes.N,forward).normalize(),axes.N,age);}
    else if(k==='ember-contact'){touchedWick(ink,pt,axes.X,axes.Y,axes.N,age);}
@@ -481,4 +485,4 @@ function contact(batch:Batch,m:Mark,now:number){const age=now-m.t;if(age<0||age>
  }
  return{group,update,dispose(){roller.dispose();bronze.dispose();floor.dispose();otherFloor.dispose();ink.dispose();bits.dispose();group.clear()}};
 }
-export function FieldFX({runtime}:SceneProps){const {gl,scene,camera}=useThree();const low=useMemo(()=>{const coarse=typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches;return coarse||gl.capabilities.maxTextures<12||gl.domElement.clientWidth<700},[gl]);const system=useMemo(()=>createSystem(low),[low]);useFrame(()=>system.update(runtime,scene,camera),0);useEffect(()=>()=>{system.dispose()},[system]);return <primitive object={system.group} dispose={null}/>}
+export function FieldFX({runtime}:SceneProps){const {gl,scene,camera}=useThree();const low=useMemo(()=>{const coarse=typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches;return coarse||gl.capabilities.maxTextures<12||gl.domElement.clientWidth<700},[gl]);const system=useMemo(()=>createSystem(low),[low]);const afterimage=useMemo(createCrabReturnAfterimage,[]);useFrame(()=>{system.update(runtime,scene,camera);afterimage.draw(runtime.state,camera,gl.domElement)},0);useEffect(()=>()=>{afterimage.dispose();system.dispose()},[afterimage,system]);return <primitive object={system.group} dispose={null}/>}
