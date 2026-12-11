@@ -3,6 +3,7 @@ import {MOON_SLUICE_HIGH_NOTE,rejectMoonSluice} from './moon-sluice-reject.ts';
 import {MOON_SLUICE_SOURCE,MOON_SLUICE_TARGET} from './moon-sluice.ts';
 import {MOON_TERRACE,archPoint,terraceCap,terraceSupport} from '../islands/moon-shell/terrace.ts';
 import {ECHO_BAT_ID,ECHO_DIVE,echoBatField} from './echo-bat.ts';
+import {BUBBLE_SHELL,BUBBLE_SHELL_ID,bubbleHitsFoe,bubbleHitsHero} from './bubble-shell.ts';
 import {FOX_GUST,isMapleGoldGust,mapleGoldGustBladeContact} from './maple-gold-gust.ts';
 import {FOLD_WALL_ID,foldBladeTouch} from './purple-wall-contact.ts';
 import {activeWindRest} from './wind-rest.ts';
@@ -2166,7 +2167,7 @@ export class CampaignGame extends MossGame {
       this.lastWave = b.actionId;
       if (id === "moon-shell")
         for (const a of j.encounter === "field" ? [0] : [-0.35, 0, 0.35])
-          this.fire(b, "bubble", a, 2.8, 0.28);
+          this.fire(b, "bubble", a, BUBBLE_SHELL.speed, BUBBLE_SHELL.radius);
       if (id === "purple-bell" && j.encounter === "field")
         for (const a of [-0.13, 0.13]) this.fire(b, "wave", a, 3.2, 0.24);
       if (id === "wind-lantern")
@@ -2214,10 +2215,12 @@ export class CampaignGame extends MossGame {
         continue;
       }
       if (q.reflected) {
-        const f = all.find((v) => awake(v) && len(v, q) < 0.79 + q.radius);
+        const f = all.find((v) => awake(v) && bubbleHitsFoe(v, q));
         if (f) {
-          const impact=this.extraHit(f,23,q,"reflect-contact",q.y);
+          const reflectDamage = q.kind === "bubble" && q.source === BUBBLE_SHELL_ID ? BUBBLE_SHELL.reflectDamage : 23;
+          const impact=this.extraHit(f,reflectDamage,q,"reflect-contact",q.y);
           if(q.source===ECHO_BAT_ID){impact.sourceId=q.source;impact.echoWaveId=q.id;}
+          else if(q.source===BUBBLE_SHELL_ID){impact.sourceId=q.source;}
           if(q.kind==="bubble"&&q.source==="crab-king"&&f.id==="crab-king")impact.crabBubbleReturnId=q.id;
           if (awake(f)) this.stagger(f);
           q.ttl = 0;
@@ -2227,7 +2230,7 @@ export class CampaignGame extends MossGame {
       if (h.x < FIELD.arenaSafeX || h.phase === "dead") continue;
       const goldGust = isMapleGoldGust(q);
       const bladeHit = goldGust ? mapleGoldGustBladeContact(q, h, WORLD.metrics.heroRadius) : null;
-      if (goldGust ? !bladeHit : !near(h, q, 0.32 + q.radius))
+      if (goldGust ? !bladeHit : !bubbleHitsHero(h, q))
         continue;
       const hitAt = bladeHit ?? q;
       const u = unit(q.vx, q.vz),
@@ -2240,6 +2243,7 @@ export class CampaignGame extends MossGame {
         q.ttl = 0;
         const evade=this.emit("whiff","boss","world",hitAt,q.y,u);
         if(q.source===ECHO_BAT_ID){evade.sourceId=q.source;evade.echoWaveId=q.id;}
+        else if(q.source===BUBBLE_SHELL_ID){evade.sourceId=q.source;}
         continue;
       }
       if (h.phase === "guard" && face) {
@@ -2247,9 +2251,9 @@ export class CampaignGame extends MossGame {
           const foe = all.find((v) => v.id === q.source && awake(v)) || b,
             vel = unit(foe.x - q.x, foe.z - q.z);
           q.reflected = true;
-          q.vx = vel.x * 5.7;
-          q.vz = vel.z * 5.7;
-          q.ttl = 90;
+          q.vx = vel.x * BUBBLE_SHELL.reflectSpeed;
+          q.vz = vel.z * BUBBLE_SHELL.reflectSpeed;
+          q.ttl = BUBBLE_SHELL.reflectTtl;
           h.stamina = Math.min(
             100,
             h.stamina + 7 + (j.equipment.charm === 1 ? 4 : 0),
@@ -2261,6 +2265,9 @@ export class CampaignGame extends MossGame {
             reflected.sourceId=parry.sourceId=q.source;
             reflected.targetId=parry.targetId=foe.id;
             reflected.echoWaveId=parry.echoWaveId=q.id;
+          } else if (q.source === BUBBLE_SHELL_ID) {
+            reflected.sourceId = parry.sourceId = q.source;
+            reflected.targetId = parry.targetId = foe.id;
           }
           continue;
         }
@@ -2271,7 +2278,7 @@ export class CampaignGame extends MossGame {
           continue;
         }
       }
-      const hurt=this.hurtOrb(q.kind==="wave"?14:goldGust?FOX_GUST.baseDamage:11,hitAt,u,q.source,q.source===ECHO_BAT_ID?q.y:undefined);
+      const hurt=this.hurtOrb(q.kind==="wave"?14:goldGust?FOX_GUST.baseDamage:BUBBLE_SHELL.baseDamage,hitAt,u,q.source,q.source===ECHO_BAT_ID?q.y:undefined);
       if(hurt&&q.source===ECHO_BAT_ID)hurt.echoWaveId=q.id;
       q.ttl = 0;
     }

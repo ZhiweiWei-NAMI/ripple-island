@@ -1,4 +1,5 @@
 import {echoBatWarning,echoBatField} from '../game/echo-bat';
+import {bubbleShellWarning} from '../game/bubble-shell';
 import {bellSkirtRebound,bellSkirtReceipt,drawBellSkirtSparks} from '../game/bell-skirt';
 import {drawWindShieldSparks,windShieldReceipt,windShieldRebound} from '../game/wind-shield';
 import {createThermalPaper} from './thermal-paper';
@@ -388,6 +389,26 @@ function contact(batch:Batch,m:Mark,now:number){const age=now-m.t;if(age<0||age>
   // and ribbon decorations must not consume the vertex allocation ahead of a live shot.
   glint(scene,boss,mq);glint(scene,extra??null,eq);
   if(j)for(const shot of j.projectiles)if(shot.ttl>0)liveShot(ink,shot,axes.X,axes.Y,axes.N,low,crowded);
+  const bubbleWarn=bubbleShellWarning(s,boss);
+  if(bubbleWarn){
+   const u=quiet?.7:bubbleWarn.progress,r=bubbleWarn.radius,n=low?12:18;
+   const ox=bubbleWarn.x,oy=bubbleWarn.y,oz=bubbleWarn.z;
+   const outerR=r*(1.12+.24*(1-u)),op=.58+.38*u;
+   for(let k=0;k<n;k++){
+    const a=k*Math.PI*2/n,c=(k+1)*Math.PI*2/n;
+    const ca=Math.cos(a),sa=Math.sin(a),cc=Math.cos(c),sc=Math.sin(c);
+    points.rewind();
+    const p=points.set(ox+axes.X.x*ca*r+axes.Y.x*sa*r,oy+axes.X.y*ca*r+axes.Y.y*sa*r,oz+axes.X.z*ca*r+axes.Y.z*sa*r);
+    const q=points.set(ox+axes.X.x*cc*r+axes.Y.x*sc*r,oy+axes.X.y*cc*r+axes.Y.y*sc*r,oz+axes.X.z*cc*r+axes.Y.z*sc*r);
+    beam(ink,p,q,.042,'#4b9ea8',op,axes.N);
+    beam(ink,p,q,.018,'#e7fbff',.92*op,axes.N);
+    if(!low){
+     const p2=points.set(ox+axes.X.x*ca*outerR+axes.Y.x*sa*outerR,oy+axes.X.y*ca*outerR+axes.Y.y*sa*outerR,oz+axes.X.z*ca*outerR+axes.Y.z*sa*outerR);
+     const q2=points.set(ox+axes.X.x*cc*outerR+axes.Y.x*sc*outerR,oy+axes.X.y*cc*outerR+axes.Y.y*sc*outerR,oz+axes.X.z*cc*outerR+axes.Y.z*sc*outerR);
+     beam(ink,p2,q2,.016,'#9ee4ea',.55*u,axes.N);
+    }
+   }
+  }
   const echo=echoBatWarning(s,extra);
   if(echo){
    const ringU=quiet?.64:echo.progress,count=quiet?1:2,n=low?16:22;
