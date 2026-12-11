@@ -1,6 +1,6 @@
 # 涟漪群岛：296 项协作验收清单
 
-**129 / 296 已验收 · 2026-12-11（北京时间）**  
+**130 / 296 已验收 · 2026-12-11（北京时间）**  
 [原计划 v3（未改一字）](RIPPLE_MASTERPLAN_V3.md) · [当前开发分支](https://github.com/ZhiweiWei-NAMI/ripple-island/tree/work/masterplan-m1)
 
 - 外部协作者从本页**底部向上**挑选未打勾、无认领的独立项。先查开放/草稿 PR 是否已有人认领；开独立分支 `work/tick-<小写编号>`，将 PR 目标设为 `work/masterplan-m1`，标题写清编号。PR 暂未达到评审标准可建草稿，评审前转 Ready。不要直接改 main、此清单或原文。
@@ -274,7 +274,7 @@
 - [ ] [`T-CHK-079`](RIPPLE_MASTERPLAN_V3.md#L498) 紫钟岛钟壳兽小怪打中推开钟裙、被挡顶住刀刃、未出刀回防三态清晰
 - [ ] [`T-CHK-080`](RIPPLE_MASTERPLAN_V3.md#L499) 大音钟殿 Boss 战中，4 道音波弹撞柱即消，绝不隔柱暗伤
 - [ ] [`T-CHK-081`](RIPPLE_MASTERPLAN_V3.md#L500) 赤枫岛枫桥入口桥面碰撞连续，奔跑翻滚不卡桥缝
-- [ ] [`T-CHK-082`](RIPPLE_MASTERPLAN_V3.md#L501) 偷糖小狐狸交付糖罐后，落叶迷廊糖霜反光立刻生效且读档保留
+- [x] [`T-CHK-082`](RIPPLE_MASTERPLAN_V3.md#L501) 偷糖小狐狸交付糖罐后，落叶迷廊糖霜反光立刻生效且读档保留
 - [ ] [`T-CHK-083`](RIPPLE_MASTERPLAN_V3.md#L502) 糖衣滑面滑行撞墙能正常停步不穿墙
 - [ ] [`T-CHK-084`](RIPPLE_MASTERPLAN_V3.md#L503) 暖泉纸灯盆歇脚蒸汽柔和不掉帧，起身不卡进泉池水体
 - [ ] [`T-CHK-085`](RIPPLE_MASTERPLAN_V3.md#L504) 悬空红叶亭余烬灯盆未点燃前完全熄灭，引燃后常驻火焰且纸藤烧毁
