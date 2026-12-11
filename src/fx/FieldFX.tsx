@@ -1,3 +1,4 @@
+import {bellSkirtRebound,bellSkirtReceipt,drawBellSkirtSparks} from '../game/bell-skirt';
 import {drawWindShieldSparks,windShieldReceipt,windShieldRebound} from '../game/wind-shield';
 import {createThermalPaper} from './thermal-paper';
 import {createWindInk} from './wind-ink';
@@ -151,6 +152,7 @@ function contact(batch:Batch,m:Mark,now:number){const age=now-m.t;if(age<0||age>
  const shell=k==='parry'||k==='block';const zContact=shell?.44:k==='slam'?0:.26;
  const vec=(x:number,y:number,depth=0)=>copy(P).addScaledVector(forward,x).addScaledVector(up,y).addScaledVector(N,depth+zContact);
  if(e.windShieldFace!==undefined&&drawWindShieldSparks(e,age,(x,y,xx,yy,w,c,a)=>beam(batch,vec(x,y),vec(xx,yy),w,c,a,N)))return;
+ if(e.bellSkirtFace!==undefined&&drawBellSkirtSparks(e,age,(x,y,xx,yy,w,c,a)=>beam(batch,vec(x,y),vec(xx,yy),w,c,a,N)))return;
  if(k==='hit'||k==='hurt'){
   if(age>9)return;const f=1-sm((age-3)/6),press=.077*Math.sin(cl((age+.45)/8)*Math.PI);const shade=k==='hit'?'#554831':'#694d47',light=k==='hit'?cream:'#e2b29b';
   // A directional crumple. Dark furrow remains legible on the pale lantern tunic.
@@ -284,7 +286,7 @@ function contact(batch:Batch,m:Mark,now:number){const age=now-m.t;if(age<0||age>
         }
       }continue;
     }
-    if(windShieldReceipt(e)){addMark(e,18);continue;} // Only gold paper, not generic gray shell shards.
+    if(windShieldReceipt(e)||bellSkirtReceipt(e)){addMark(e,18);continue;} // Only gold paper, not generic gray shell shards.
     if(e.kind==='blade-cover'){if(coverNib(e)){addMark(e,22);if(e.targetId==='purple-fold-wall')scatter(e,low?2:3,'ground');}continue;}
     if(e.kind==='cover-crash'&&e.source==='world'&&e.targetId==='moss-roller'){addMark(e,22);continue;}
     if((e.kind==='hurt'&&e.target==='hero')||(e.source==='hero'&&(e.kind==='parry'||e.kind==='tide-parry'||e.kind==='dodge')))heldCatch=null;
@@ -324,7 +326,7 @@ function contact(batch:Batch,m:Mark,now:number){const age=now-m.t;if(age<0||age>
    // Only the live ordinary edge writes fresh ink; inactive frames fade the
    // submitted history in place. A heavy release keeps its separate dress.
    const ordinary=p.phaseDuration===RULE.heroAttack;
-   const bounced=ordinary?windShieldRebound(s,p):undefined;
+   const bounced=ordinary?(windShieldRebound(s,p)??bellSkirtRebound(s,p)):undefined;
    const paint=ordinary?p.phaseT>=RULE.activeStart&&p.phaseT<=RULE.activeEnd&&(!bounced||bounced.dt===0):at>=4.5&&at<=14.5;
    if(p.phase==='attack'&&paint&&ht&&tp){
     // Keep the true earlier edge of a two-body contact in the swept strip.

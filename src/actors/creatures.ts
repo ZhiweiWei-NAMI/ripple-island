@@ -1,3 +1,4 @@
+import {bellSkirtBodyReply} from '../game/bell-skirt.ts';
 /** Reusable actor-state driver for existing original, independently rigged Blender creatures.
  * Bind geometry is never taken from an image. Original native Action tracks are sampled by
  * live phase/actual locomotion distance and blended on real bones, not sequenced sprites.
@@ -137,6 +138,12 @@ export class NativeCreature implements ActorAdapter{
    turn('shell.hinge',-.52*prep+.49*release+.38*guard+.63*fall);turn('chime.bracket',.21*prep-.48*release-.42*guard,0,.11*march);
     // When facing left/right the beam used to occlude the entire bell side-on. The frame now
     // leans back visibly on the live windup, then the bell swings forward *inside its own arch*.
+    if(this.look==='bell-shell'){
+      const contact=bellSkirtBodyReply(s,a),recover=ph==='recover'?.14*Math.sin(Math.PI*u):0;
+      if(contact){const hinge=r.b['shell.hinge'];hinge.position.y+=.09*contact.push;hinge.position.z-=.075*contact.push;
+       turn('shell.hinge',-.42*contact.push-.07*contact.brace,0,.15*contact.side*contact.push);}
+      turn('shell.hinge',recover);turn('chime.bracket',-.19*recover);
+    }
     if(this.look==='great-bell'){const recoil=ph==='recover'?.24*Math.sin(3*Math.PI*u)*(1-u):0;
      turn('body',-.16*prep+.30*release,variant*(-.39*prep+.26*release),0);
      turn('frame',-.28*prep+.25*release+.14*recoil,variant*(.25*prep-.14*release));

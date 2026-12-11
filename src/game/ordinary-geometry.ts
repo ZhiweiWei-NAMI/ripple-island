@@ -52,7 +52,7 @@ export const flatSteelTilt=(h:Pawn,age:number)=>stableTilt(age)+(h.normalCut==='
 export const raisedGrip=(h:Pawn,age:number)=> (h.chimeLift??0)*smooth((age-2)/4)*smooth((17-age)/6);
 export type SteelRay={x:number;y:number;z:number;dx:number;dy:number;dz:number};
 export type SteelCover=V2&{id:string;r:number;h:number};
-export type SteelContact=V2&{y:number;nx:number;nz:number;span:number;windShieldFace?:number};
+export type SteelContact=V2&{y:number;nx:number;nz:number;span:number;windShieldFace?:number;bellSkirtFace?:number};
 export type CutImpact={
  hit:SteelContact;age:number;l:SteelRay;
 }&({type:'body';who:Pawn}|{type:'cover';id:string});

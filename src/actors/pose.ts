@@ -1,3 +1,4 @@
+import {bellSkirtRebound} from '../game/bell-skirt.ts';
 import {cliffHeldUnfold} from '../scene/cliffCourse.ts';
 import {bellPerformance} from "../game/bell-parcel.ts";
 import {activeWindRest} from '../game/wind-rest.ts';
@@ -231,7 +232,7 @@ export class CourierPose{
     this.guardContact=e.tick;this.guardAction=a.actionId;break}}this.guardEvent=last}
   const guardAge=S.tick-this.guardContact;
   const load=v==='guard'&&a.actionId===this.guardAction&&guardAge>=0&&guardAge<13?1-sm((guardAge-2)/10):0;
-  const shieldRebound=windShieldRebound(S,a);
+  const shieldRebound=windShieldRebound(S,a)??bellSkirtRebound(S,a);
   let hitAge=a.progress||0;
   const verticalSteel=a.phaseDuration===24&&(a.normalCut==='rising'||a.normalCut==='cleave');
   let contactHilt:{x:number;y:number;z:number}|undefined;

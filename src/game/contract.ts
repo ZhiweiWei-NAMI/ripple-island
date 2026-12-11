@@ -164,6 +164,7 @@ export interface Feedback {
   bladeContactAge?:number;
   /** Actual visible triangle on the raised Wind practice guard's intact front shield; never a body hit. */
   windShieldFace?:number;
+  bellSkirtFace?:number;
   /** Positive ordinary damage from the pre-contact 22-base recovery/stagger branch. */
   cutOpening?:"recover"|"hurt";
   /** Ordinary style receipt; also labels its optional wind follow-up. */

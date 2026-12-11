@@ -1,3 +1,4 @@
+import {presentsBellSkirt} from '../game/bell-skirt.ts';
 import {Box3,Vector3,Ray,Matrix4,type SkinnedMesh} from 'three';
 import type {GameState,Pawn} from '../game/contract.ts';
 import {warmStorySkin,bindBladeBounds,finiteBladeContact,storyBladeContact} from './storySkinContact.ts';
@@ -141,6 +142,7 @@ export function practiceBladeContact(s:GameState,h:Pawn,age:number,l:SteelRay,b:
  if(!u.native){
   // A replacement must identify its own submitted shield, never borrow the native plate.
   const hit=storyBladeContact(s,h,age,l,b,covers,m,temporal,true);
+  if(hit&&(hit.part==='shell.hinge'||hit.part==='bell-skirt')&&presentsBellSkirt(s,h,b))return {...hit,bellSkirtFace:hit.face};
   return hit&&(hit.part==='shield'||hit.part==='wind-shield')&&presentsWindShield(s,h,b)?{...hit,windShieldFace:hit.face}:hit;
  }
  const g=u.surface??=skinSurface(u.native),t=g.t,geom=m.geometry,position=geom.attributes.position;
@@ -151,11 +153,11 @@ export function practiceBladeContact(s:GameState,h:Pawn,age:number,l:SteelRay,b:
  if(g.boundTick!==s.tick){g.boundTick=s.tick;for(let i=0;i<t.rigid.length;i++){const v=t.rigid[i].tree,B=g.world[i],e=g.inverses[i].elements;
   B.min.fromArray(v.min);B.max.fromArray(v.max);B.applyMatrix4(g.forwards[i]).expandByScalar(1e-7);
   g.scales[i].set(Math.hypot(e[0],e[4],e[8]),Math.hypot(e[1],e[5],e[9]),Math.hypot(e[2],e[6],e[10]));}}
- const probe=(shieldOnly:boolean)=>finiteBladeContact(s,h,age,l,b,covers,temporal,(accept,v)=>{
+ const probe=(only?:"shield"|"skirt")=>finiteBladeContact(s,h,age,l,b,covers,temporal,(accept,v)=>{
   for(let i=0;i<t.rigid.length;i++){
    // This group contains only triangles whose three submitted vertices are rigidly
    // attached to the original shield joint. The plate's outline, thickness and pose are unchanged.
-   if(shieldOnly&&m.skeleton.bones[t.rigid[i].j].name.split('.').pop()!=='shield')continue;
+   if(only){const name=m.skeleton.bones[t.rigid[i].j].name;if(only==='shield'?name.split('.').pop()!=='shield':!name.endsWith('.shell.hinge'))continue;}
    if(!g.world[i].intersectsBox(v.box))continue;
    bindBladeBounds(g.inverses[i],g.scales[i],bindBox,s.journey?.equipment.weapon===3,temporal?.radius??0,l,railSlab);
    const F=g.forwards[i];function visit(box:Box){if(!overlaps(box))return;
@@ -164,11 +166,12 @@ export function practiceBladeContact(s:GameState,h:Pawn,age:number,l:SteelRay,b:
      accept(id,sA.fromBufferAttribute(position,k).applyMatrix4(F),sB.fromBufferAttribute(position,k+1).applyMatrix4(F),sC.fromBufferAttribute(position,k+2).applyMatrix4(F));}}
    visit(t.rigid[i].tree);
   }
-  if(shieldOnly)return; // Blended cloth/body must never manufacture armor.
+  if(only)return; // Blended cloth/body must never manufacture armor.
   function world(i:number){let v=g.verts[i];if(!v)g.verts[i]=v=new Vector3();if(g.stamps[i]!==s.tick){m.getVertexPosition(t.first[i],v).applyMatrix4(m.matrixWorld);g.stamps[i]=s.tick;verts++;}return v;}
   for(const id of t.mixed){if(!visible(id))continue;tris++;const f=t.idx[id];accept(id,world(f[0]),world(f[1]),world(f[2]));}
  },limit);
- const shield=presentsWindShield(s,h,b)?probe(true):null;
- const hit=shield?{...shield,windShieldFace:shield.face}:probe(false);
+ const shield=presentsWindShield(s,h,b)?probe('shield'):null;
+ const skirt=presentsBellSkirt(s,h,b)?probe('skirt'):null;
+ const hit=shield?{...shield,windShieldFace:shield.face}:skirt?{...skirt,bellSkirtFace:skirt.face}:probe();
  const stats=p.stats;stats.queries++;stats.triangles+=tris;stats.mixedVerts+=verts;stats.maxFaces=Math.max(stats.maxFaces,tris);stats.maxVerts=Math.max(stats.maxVerts,verts);return hit;
 }

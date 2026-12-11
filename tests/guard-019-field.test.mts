@@ -64,11 +64,14 @@ for(const [label,id,material,hp,damage,ordinary] of [
       }finally{g.dispose();}
     }
   });
-  test(id+" real raised front is hittable by ordinary steel, without detaching a plate",()=>{
+  test(id+" real raised front responds to the actual contacted armor, without detaching a plate",()=>{
     const r=books[label+"-front-windup-direct"],g=mount(r,"skirmish");
     try{button(g,"interact");
-      const z=replay(g,realFront[id==="bell-shell"?"purple":"wind"]),e=z.events.find(e=>e.health?.owner===id);
-      assert.ok(e?.bladeHilt&&e.bladeContactAge!==undefined);assert.deepEqual(e.health,{before:hp,after:hp-ordinary,owner:id});
+      const z=replay(g,realFront[id==="bell-shell"?"purple":"wind"]),
+        e=z.events.find(e=>id==="bell-shell"?e.bellSkirtFace!==undefined:e.health?.owner===id);
+      assert.ok(e?.bladeHilt&&e.bladeContactAge!==undefined);
+      if(id==="bell-shell"){assert.equal(e.kind,"block");assert.equal(e.sourceId,id);assert.equal(e.health,undefined);assert.equal(g.state.boss?.hp,hp);}
+      else assert.deepEqual(e.health,{before:hp,after:hp-ordinary,owner:id});
       assert.equal(e.tick,g.state.tick);assert.ok(!z.events.some(e=>e.armorBreak||e.kind==="break"));
       const b=[g.state.boss,...g.state.adds??[]].find(x=>x?.id===id)!;
       assert.ok(foeArmorRaised(b));assert.equal(b.foeArmor?.layers,1);
