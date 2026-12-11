@@ -58,7 +58,6 @@ export function bossBandStore(game: BandGame, onBatch: Pulse) {
   let previousIsland: string | null = null;
   let lastTick = -1;
   let lastLayers: number | null = null;
-  let maxLayers = 0;
   const totalInk = emptyInk(), redInk = emptyInk(), goldInk = emptyInk();
   const expires: number[] = [];
 
@@ -69,7 +68,6 @@ export function bossBandStore(game: BandGame, onBatch: Pulse) {
       previousId = null;
       previousIsland = null;
       lastLayers = null;
-      maxLayers = 0;
       expires.length = 0;
       shown = null;
       return;
@@ -85,6 +83,10 @@ export function bossBandStore(game: BandGame, onBatch: Pulse) {
     }
     const rawLayers = game.bossShellLayers;
     const layers = rawLayers === null || rawLayers === undefined ? null : Math.max(0, Math.floor(rawLayers));
+    // The HUD getter only exposes the crab shell: the rematch has its own
+    // authored max; the original story shell has two fixed mounts. A paused
+    // ribbon can remount at one surviving plate without losing its other slot.
+    const maxLayers = layers === null ? 0 : (lead.foeArmor?.max ?? 2);
     const island = j?.island ?? null;
     const t = s.tick;
     const fresh =
@@ -114,22 +116,14 @@ export function bossBandStore(game: BandGame, onBatch: Pulse) {
           ];
     }
 
-    if (fresh) {
+    // A fresh view (including resume and cold read) observes the remaining
+    // shells without replaying past motion. Only a live decrease starts it.
+    if (fresh || layers === null) {
       expires.length = 0;
-      maxLayers = layers === null ? 0 : (layers > 0 ? layers : 2);
-    } else if (layers === null) {
-      expires.length = 0;
-      maxLayers = 0;
-    } else {
-      if (layers > maxLayers) maxLayers = layers;
-      if (maxLayers === 0) maxLayers = 2;
-      if (lastLayers !== null && layers < lastLayers) {
-        if (lastLayers > maxLayers) maxLayers = lastLayers;
-        while (expires.length < maxLayers) expires.push(-1);
-        for (let slot = layers; slot < lastLayers; slot++) expires[slot] = t + SHATTER_TICKS;
-      } else if (lastLayers !== null && layers > lastLayers) {
-        for (let slot = 0; slot < layers && slot < expires.length; slot++) expires[slot] = -1;
-      }
+    } else if (lastLayers !== null && layers < lastLayers) {
+      for (let slot = layers; slot < Math.min(lastLayers, maxLayers); slot++) expires[slot] = t + SHATTER_TICKS;
+    } else if (lastLayers !== null && layers > lastLayers) {
+      for (let slot = 0; slot < layers && slot < expires.length; slot++) expires[slot] = -1;
     }
 
     previous = lead;
