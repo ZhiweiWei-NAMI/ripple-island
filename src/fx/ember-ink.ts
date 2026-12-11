@@ -107,6 +107,29 @@ export function createEmberInk(){
    }
   }
   if(part==='rim')return;
+  // Radially expanding inner fire-ring shockwave on the 3rd-hit detonation:
+  // sweeps outward from near-center to the true damage boundary without filling
+  // the interior or crossing real cover limits, skipped under reduced motion.
+  if(!calm&&age<11){
+   const sweep=ease((age+.5)/10),shock=R*(.24+.76*sweep),sf=1-ease((age-2)/9);
+   const stepShock=low?2:1;
+   for(let i=0;i<draw;i+=stepShock){
+    const j=Math.min(i+stepShock,draw),a=disk.a[i],z=disk.a[j];
+    const bound=stepShock===1?disk.bound[i]:disk.limit(a,z);
+    const sr=Math.min(shock,bound);
+    if(sr<.24||z-a<1e-7)continue;
+    const sw=Math.min(sr-.08,(.22+.08*(1-sweep))*(1-.42*sweep));
+    if(sw<.04)continue;
+    const sF=sf*(sr<shock-.004?.78:1);
+    if(!at(V[0],e,a,sr,.056,sample)||!at(V[1],e,z,sr,.056,sample)||
+       !at(V[2],e,z,sr-sw,.061,sample)||!at(V[3],e,a,sr-sw,.061,sample))continue;
+    b.quad(V[0],V[1],V[2],V[3],i%3===0?C.lick:C.verm,sF*.95,sF*.72);
+    if(at(V[4],e,a,sr-sw*.14,.064,sample)&&at(V[5],e,z,sr-sw*.14,.064,sample)&&
+       at(V[6],e,z,sr-sw*.56,.065,sample)&&at(V[7],e,a,sr-sw*.56,.065,sample)){
+     b.quad(V[4],V[5],V[6],V[7],C.tip,sF*.98,sF*.82);
+    }
+   }
+  }
   // Uneven wrapped-grain folds around the real disk. The geometry prunes a
   // whole patch if its ground samples disappear into water or behind a rock.
   const step=low?9:7,open=calm?.65:.42+.58*ease((age+1)/5),cool=1-.67*ease((age-6)/14);
@@ -130,7 +153,7 @@ export function createEmberInk(){
    V[8].lerpVectors(V[2],V[6],.26);V[9].lerpVectors(V[7],V[6],.41);
    b.tri(V[8],V[9],V[6],C.tip,f*.96);
    if(calm||age>=16)continue;
-   const lift=.23+ease((age+.4)/12)*(.42+.28*v),rr=r-.37-.12*ease(age/15),
+   const lift=.23+ease((age+.4)/12)*(.42+.28*v),rr=Math.min(cap-.06,Math.max(.22,r-.50+.38*ease((age+.4)/13))),
      sm=m-.012*age/6,L=(z-a)*.13,tail=(z-a)*.08,G=f*(1-.54*ease((age-8)/8));
    if(!at(V[0],e,sm-L,rr-.05,.060+lift,sample)||!at(V[1],e,sm+L,rr+.04,.087+lift,sample)||
       !at(V[2],e,sm+tail,rr+.058,.212+lift,sample)||!at(V[3],e,sm-tail,rr,.038+lift,sample))continue;
