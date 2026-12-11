@@ -1,11 +1,11 @@
-import test from 'node:test';
+import test, {type TestContext} from 'node:test';
 import assert from 'node:assert/strict';
 import {resolveObjectURL} from 'node:buffer';
-import {existsSync,readFileSync} from 'node:fs';
+import {readFileSync} from 'node:fs';
 import {createRequire,registerHooks} from 'node:module';
 import {createElement} from 'react';
 import * as THREE from 'three';
-import {advance,createRoot,extend} from '@react-three/fiber';
+import {_roots,advance,createRoot,unmountComponentAtNode} from '@react-three/fiber';
 import {CampaignGame} from '../src/game/campaign.ts';
 import {MossGame,blank,validDiary,type Cmd,type Frame} from '../src/game/simulation.ts';
 import {WORLD,type V2} from '../src/game/contract.ts';
@@ -31,12 +31,12 @@ import {button,fight,goSite,input,route} from './route-tools.ts';
 const require = createRequire(import.meta.resolve('vite'));
 const {transformSync} = require('esbuild');
 const claspComponentUrl = new URL('../src/scene/MossCoveClasp.tsx', import.meta.url);
-const srcRootHref = new URL('../src/', import.meta.url).href;
+const claspPaperUrl = new URL('../src/scene/mossCoveClaspPaper.ts', import.meta.url);
 const hook = registerHooks({
  resolve(spec, ctx, next) {
-  if (ctx.parentURL?.startsWith(srcRootHref) && spec.startsWith('.') && !/\.[a-z]+$/i.test(spec)) {
-   const ts = new URL(spec + '.ts', ctx.parentURL);
-   if (existsSync(ts)) return next(ts.href, ctx);
+  // Bridge only the component's one extensionless local import.
+  if (ctx.parentURL === claspComponentUrl.href && spec === './mossCoveClaspPaper') {
+   return next(claspPaperUrl.href, ctx);
   }
   return next(spec, ctx);
  },
@@ -53,7 +53,6 @@ const hook = registerHooks({
 const {MossCoveClasp} = await import(claspComponentUrl.href).finally(() => hook.deregister());
 
 await readyPhysics();
-extend(THREE);
 
 const ISLAND = 'morning-moss' as const;
 const CHEST_SITE = siteOf(ISLAND, 'chest')!;
@@ -128,8 +127,16 @@ async function mountClaspR3F(runtime: MossGame) {
    });
   },
  };
- const canvas = {width: 96, height: 64};
- const root = createRoot(canvas as unknown as HTMLCanvasElement);
+ const canvas = {width: 96, height: 64} as unknown as HTMLCanvasElement;
+ let closeTask:Promise<void>|undefined;
+ const close = () => closeTask ??= (async () => {
+  try {
+   if (_roots.has(canvas)) await new Promise<void>(done => unmountComponentAtNode(canvas, () => done()));
+   assert.ok(!_roots.has(canvas), 'owned root removed after the unmount commit');
+  } finally {material.dispose();}
+ })();
+ try {
+ const root = createRoot(canvas);
  await root.configure({
   gl: renderer as unknown as THREE.WebGLRenderer,
   scene,
@@ -146,11 +153,22 @@ async function mountClaspR3F(runtime: MossGame) {
    assert.equal(snapshots.length, n + 1);
    return snapshots[n];
   },
-  close() {
-   root.unmount();
-   material.dispose();
-  },
+  close,
  };
+ } catch (error) {
+  try {await close();}
+  catch (cleanup) {throw new AggregateError([error, cleanup], 'Clasp test mount and teardown failed');}
+  throw error;
+ }
+}
+
+function ownClaspGame(t: TestContext, game: MossGame) {
+ let view: Awaited<ReturnType<typeof mountClaspR3F>>|undefined;
+ t.after(async () => {
+  try {await view?.close();}
+  finally {game.dispose();}
+ });
+ return async () => (view = await mountClaspR3F(game));
 }
 
 async function exportDiaryJson(game: MossGame) {
@@ -186,12 +204,9 @@ async function exportDiaryJson(game: MossGame) {
 
 test('T-CHK-055 [MossGame path]: training-cove approach + arena reward claim + cold reload keep strict zero-crystal/no-cove-chest isolation and safe tied pose fallback', async (t) => {
  const g = new MossGame('low');
+ const mount = ownClaspGame(t, g);
  g.start();
- const view = await mountClaspR3F(g);
- t.after(() => {
-  view.close();
-  g.dispose();
- });
+ const view = await mount();
 
  assert.equal(g.state.journey, undefined);
  const f0 = view.frame();
@@ -281,12 +296,9 @@ test('T-CHK-055 [MossGame path]: training-cove approach + arena reward claim + c
 
 test('T-CHK-055 [CampaignGame + R3F Three-State Lifecycle]: Neg-1 tied guards -> Pos-1/Neg-2 wind unties (+0, closed, far-E rejected) -> Pos-2 near-E opens (-95°, +7, foley/receipt) -> Neg-3 idempotent & persistent', async (t) => {
  const g = new CampaignGame('low');
+ const mount = ownClaspGame(t, g);
  g.start();
- const liveView = await mountClaspR3F(g);
- t.after(() => {
-  liveView.close();
-  g.dispose();
- });
+ const liveView = await mount();
 
  const s = g.state;
  const j = g.journey;
@@ -608,13 +620,10 @@ test('T-CHK-055 [CampaignGame + R3F Three-State Lifecycle]: Neg-1 tied guards ->
  assert.ok(parsedDiary && validDiary(parsedDiary) && parsedDiary.version === 2);
 
  const cold = new CampaignGame('low');
+ const mountCold = ownClaspGame(t, cold);
  assert.equal(cold.load(parsedDiary), true);
  cold.start();
- const coldView = await mountClaspR3F(cold);
- t.after(() => {
-  coldView.close();
-  cold.dispose();
- });
+ const coldView = await mountCold();
 
  const coldSnap0 = coldView.frame();
  assert.equal(cold.journey.crystals, claimedCrystals);
@@ -652,7 +661,8 @@ test('T-CHK-055 [CampaignGame + R3F Three-State Lifecycle]: Neg-1 tied guards ->
  );
 });
 
-test('T-CHK-055 [Non-Wind Skill & 3D Hinge Raycast Guards]: tide guard / dodge / break heavy slam never untie waterfall rope, and -95° rear hinge physically exposes recessed coffer cavity above ground', () => {
+test('T-CHK-055 [synthetic model only, not route acceptance]: placed non-Wind skill guards and forced rear-hinge mesh raycasts', () => {
+ // Deliberately edited diary: no acquisition, return travel or earned position.
  // 1. 非风系技能负例：拥有 tide（潮汐架势）、break（破壳重击）、ember（余烬回响）时，架盾、翻滚、对瀑帘释放蓄力重击均不得解开红绳或发奖
  const fixture = JSON.parse(
   readFileSync(new URL('./fixtures/earned-four-seal-lantern-gate.json', import.meta.url), 'utf8'),
@@ -727,6 +737,7 @@ test('T-CHK-055 [Non-Wind Skill & 3D Hinge Raycast Guards]: tide guard / dodge /
   g.dispose();
  }
 
+ // Direct local rotation exercises mesh geometry, not live animation.
  // 2. 三维几何与射线核验：后铰链固定不漂移，闭合态遮盖内腔，-95° 开盖态完整露出内凹底衬且全顶点高于地面
  const mat = new THREE.MeshBasicMaterial({side: THREE.DoubleSide, vertexColors: true});
  const art = mossCoveClaspPaper(mat);

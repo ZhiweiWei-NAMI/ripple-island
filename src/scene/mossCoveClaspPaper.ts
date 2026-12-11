@@ -156,7 +156,7 @@ export function buildMossCoveClaspGeometry() {
  };
 }
 
-export function mossCoveClaspPaper(material: T.Material) {
+export function mossCoveClaspPaper(material: T.Material, motion = {epoch: -1, angle: 0}) {
  const body = buildMossCoveClaspGeometry();
  const root = new T.Group();
  root.name = MOSS_COVE_NODES.root;
@@ -200,7 +200,16 @@ export function mossCoveClaspPaper(material: T.Material) {
  root.add(coffer, hinge, tied, seal, slack);
 
  const present = (s: GameState, calm = false) => {
-  const f = mossCoveClaspFrame(s, calm);
+  const desired = mossCoveClaspFrame(s, calm);
+  // The current opening may accelerate for reduced motion, but a preference
+  // change must never close a lid that's already lifted in this encounter.
+  if (motion.epoch !== s.epoch || !desired.opened) {
+   motion.epoch = s.epoch;
+   motion.angle = 0;
+  }
+  motion.angle = Math.min(motion.angle, desired.angle);
+  const f = motion.angle === desired.angle ? desired :
+   {...desired, angle: motion.angle, raised: motion.angle / MOSS_COVE_OPEN_RAD};
   tied.visible = f.tiedVisible;
   seal.visible = f.sealVisible;
   slack.visible = f.slackVisible;

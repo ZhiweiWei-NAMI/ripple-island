@@ -1,0 +1,68 @@
+/* These nodes are only ink. The clickable button and scrolling box never scale. */
+.pf-press-carry { display:none; }
+@media (prefers-reduced-motion: no-preference) {
+  .pf-press-label {display:inline-block;}
+  .pf-press-label,
+  .pf-stage :is(.pf-mini,.pf-pause,.pf-pack-shortcut,.pf-provision-shelf .pf-tea) > :is(svg,span,b,kbd,strong) {
+    scale:1;
+    transition:scale 160ms var(--spring-pop);
+  }
+  button:not(:disabled):not([aria-disabled="true"]):is(:active,[data-paper-held]) > .pf-press-label {scale:.92;transition-duration:90ms;}
+  .pf-stage :is(.pf-mini,.pf-pause,.pf-pack-shortcut,.pf-provision-shelf .pf-tea):is(:active,[data-paper-held]):not(:disabled):not([aria-disabled="true"]) > :is(svg,span,b,kbd,strong) {
+    scale:.92;
+    transition-duration:90ms;
+  }
+  .pf-press-carry {
+    display:block;
+    position:fixed;
+    z-index:110;
+    pointer-events:none;
+    border:2px solid #9b6117;
+    border-radius:12px;
+    box-shadow:inset 0 0 0 1px #fff6d6;
+    animation:pf-press-release 160ms var(--spring-pop) both;
+  }
+  @keyframes pf-press-release {
+    from { scale:.92; opacity:.72; }
+    65% { opacity:.26; }
+    to { scale:1; opacity:0; }
+  }
+}
+
+/* Independent paper/ink only: no scale of any sheet, panel, scrollport or
+   dialog subtree; the registered touch/focus boxes stay at their old bounds. */
+@media (prefers-reduced-motion: no-preference) {
+  .pf-veil[data-paper-opening] { animation:pf-paper-reveal 160ms ease-out both; }
+  .pf-veil[data-paper-opening] .pf-stamp > svg,
+  .pf-veil[data-paper-opening] .pack-detail-art > * {
+    animation:pf-paper-ink 220ms var(--spring-pop) both;
+  }
+  @keyframes pf-paper-reveal {
+    from { opacity:.96; }
+    to { opacity:1; }
+  }
+  @keyframes pf-paper-ink {
+    from { scale:.92; opacity:.76; }
+    to { scale:1; opacity:1; }
+  }
+}
+
+/* The NPC card tail, name and folio keep their original solver and ink.
+   Only existing glyphs inside accepted button regions rebound. */
+@media (prefers-reduced-motion: no-preference) {
+  .pf-npc-exit-ink {display:inline-block;}
+  .pf-stage :is(.ri-npc-ready,.q-log-open) > :is(span,svg),
+  .pf-stage .ri-npc-exit > .pf-npc-exit-ink,
+  .pf-stage .ri-npc-turn > :is(.ri-npc-turn-label,.ri-npc-page-pip),
+  .pf-stage .q-task-switch :is(.q-seed,.q-toggle > svg,.q-task-pocket-label small > svg) {
+    scale:1;
+    transition:scale 160ms var(--spring-pop),opacity .12s ease-out;
+  }
+  .pf-stage :is(.ri-npc-ready,.q-log-open):is(:active,[data-paper-held]):not(:disabled) > :is(span,svg),
+  .pf-stage .ri-npc-exit:is(:active,[data-paper-held]):not(:disabled) > .pf-npc-exit-ink,
+  .pf-stage .ri-npc-turn:is(:active,[data-paper-held]):not(:disabled) > :is(.ri-npc-turn-label,.ri-npc-page-pip),
+  .pf-stage .q-task-switch:is(:active,[data-paper-held]):not(:disabled) :is(.q-seed,.q-toggle > svg,.q-task-pocket-label small > svg) {
+    scale:.92;
+    transition-duration:90ms,.12s;
+  }
+}

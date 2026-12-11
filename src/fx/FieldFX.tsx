@@ -420,7 +420,7 @@ function contact(batch:Batch,m:Mark,now:number){const age=now-m.t;if(age<0||age>
     }
   }
   armorPaper.draw(ink,t,axes,low,!!calm?.matches);
-  if(j?.skills.includes('ember')&&j.travel==='foot'&&p.hp>0)embers.seeds(ink,p,j.ember,t,axes,!!calm?.matches);
+  if(j?.skills.includes('ember')&&j.travel==='foot'&&p.hp>0)embers.seeds(ink,p,j.ember,t,axes,!!calm?.matches,j.island==='red-maple');
   const held=heldBreak(runtime);
   breaking.charge(ink,p,held,breakFlashAge(runtime,held),axes,low,!!calm?.matches);
   wind.draw(ink,t,low,!!calm?.matches);
