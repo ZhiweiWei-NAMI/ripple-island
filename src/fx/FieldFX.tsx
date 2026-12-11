@@ -11,6 +11,7 @@ import {createBreakInk} from './break-ink';
 import {makeHeavyTreadProbe} from './heavy-tread';
 import {createEmberInk} from './ember-ink';
 import {createArmorPaper} from './armor-paper';
+import {CRAB_ARMOR_SPARK_PALETTE,drawCrabShellSparks,isCrabArmorGuarded} from './crab-shell-feedback';
 import {coverNib,inkCoverNib} from './cover-nib';
 import {a017Skin,witness,drawRobeWitness,trueRobeDamage,type RobeWitness} from './a017-surface';
 import {useEffect,useMemo} from 'react';
@@ -125,10 +126,10 @@ function pieces(low:boolean){const cap=low?28:56,g=pieceGeo();const mat=new T.Me
  return {mesh,emit,frame,setLow(yes:boolean){const next=yes?Math.min(28,cap):cap;if(next!==limit){limit=next;for(let i=limit;i<cap;i++)particles[i].live=false}},clear(){for(const b of particles)b.live=false;mesh.count=0;cursor=0},dispose(){g.dispose();mat.dispose();mesh.dispose()}};
 }
 type Trail={tick:number;h:T.Vector3;tip:T.Vector3};type Mark={e:Feedback|null,t:number,robe?:RobeWitness};
-type ScatterKind='cut'|'hit'|'shell'|'fold'|'ground'|'glide'|'wind'|'shatter'|'ember';
+type ScatterKind='cut'|'hit'|'shell'|'spark'|'fold'|'ground'|'glide'|'wind'|'shatter'|'ember';
 const ordinaryPaper=['#ddbe85','#b59868','#c4bd87','#858d69'];
 const shardHues:Record<ScatterKind,readonly string[]>={
- shell:['#9ab5af','#c1d1bf','#719696'],cut:['#d0d3b6','#b8c3ab'],glide:['#7b9e70','#b8cec3','#a097a7','#b9745f','#d6b675'],
+ shell:['#9ab5af','#c1d1bf','#719696'],spark:CRAB_ARMOR_SPARK_PALETTE,cut:['#d0d3b6','#b8c3ab'],glide:['#7b9e70','#b8cec3','#a097a7','#b9745f','#d6b675'],
  wind:['#92bfb5','#c6d7b8','#a4ccbd'],shatter:['#9b869e','#cbc0b7','#715c79','#a7a59a'],ember:['#b66551','#d7926a','#896758'],ground:['#8c866c','#a99e7f','#b1a48a'],hit:ordinaryPaper,fold:ordinaryPaper,
 };
 function createSystem(deviceLow:boolean){
@@ -156,6 +157,7 @@ function contact(batch:Batch,m:Mark,now:number){const age=now-m.t;if(age<0||age>
  const vec=(x:number,y:number,depth=0)=>copy(P).addScaledVector(forward,x).addScaledVector(up,y).addScaledVector(N,depth+zContact);
  if(e.windShieldFace!==undefined&&drawWindShieldSparks(e,age,(x,y,xx,yy,w,c,a)=>beam(batch,vec(x,y),vec(xx,yy),w,c,a,N)))return;
  if(e.bellSkirtFace!==undefined&&drawBellSkirtSparks(e,age,(x,y,xx,yy,w,c,a)=>beam(batch,vec(x,y),vec(xx,yy),w,c,a,N)))return;
+ if(drawCrabShellSparks(e,age,(x,y,xx,yy,w,c,a)=>beam(batch,vec(x,y),vec(xx,yy),w,c,a,N)))return;
  if(k==='hit'||k==='hurt'){
   if(age>9)return;const f=1-sm((age-3)/6),press=.077*Math.sin(cl((age+.45)/8)*Math.PI);const shade=k==='hit'?'#554831':'#694d47',light=k==='hit'?cream:'#e2b29b';
   // A directional crumple. Dark furrow remains legible on the pale lantern tunic.
@@ -230,14 +232,14 @@ function contact(batch:Batch,m:Mark,now:number){const age=now-m.t;if(age<0||age>
  const r=()=>{random^=random<<13;random^=random>>>17;random^=random<<5;return(random>>>0)/4294967296;};
  function scatter(e:Feedback,count:number,paper:ScatterKind){
   random=((e.id+17)*1640531513|0)||1;const height=Math.max(.03,e.y),pal=e.targetId==='purple-fold-wall'&&paper==='ground'?['#9c968e','#b3ada4','#c8bfb2']:shardHues[paper];
-  const inside=e.source==='hero'&&e.target==='boss'&&(e.kind==='hit'||e.kind==='interrupt');const base=Math.atan2(e.nx,e.nz)+((paper==='shell'||inside)?Math.PI:0);
+  const inside=e.source==='hero'&&e.target==='boss'&&(e.kind==='hit'||e.kind==='interrupt');const base=Math.atan2(e.nx,e.nz)+((paper==='shell'||paper==='spark'||inside)?Math.PI:0);
   const shift=paper==='glide'?Math.abs(e.variant)%pal.length:0;
   for(let i=0;i<count;i++){
-   const a=base+(r()-.5)*(paper==='ground'?5.5:paper==='fold'?2.45:1.58),v=paper==='cut'?.25+.34*r():paper==='glide'?.36+.54*r():.48+1.15*r();
-   const size=paper==='cut'?.045+.04*r():paper==='fold'?.10+.085*r():paper==='shell'?.038+.044*r():paper==='ground'?.065+.08*r():.062+.064*r();
-   const life=paper==='cut'?.155+.07*r():paper==='glide'?.90+.18*r():paper==='shell'?.21+.05*r():paper==='fold'?.55+.16*r():.42+.14*r();
-   const vy=paper==='cut'?.06+.24*r():paper==='glide'?.25+.64*r():paper==='shell'?.33+.5*r():.75+1.35*r();
-   bits.emit(e.tick,life,e.x,height,e.z,Math.sin(a)*v,vy,Math.cos(a)*v,size,paper==='shell'||paper==='cut',r()*6,r()*3,(r()-.5)*10,pal[(i+shift)%pal.length]);
+   const a=base+(r()-.5)*(paper==='ground'?5.5:paper==='fold'?2.45:paper==='spark'?1.9:1.58),v=paper==='cut'?.25+.34*r():paper==='glide'?.36+.54*r():paper==='spark'?1.15+1.35*r():.48+1.15*r();
+   const size=paper==='cut'?.045+.04*r():paper==='fold'?.10+.085*r():paper==='spark'?.034+.030*r():paper==='shell'?.038+.044*r():paper==='ground'?.065+.08*r():.062+.064*r();
+   const life=paper==='cut'?.155+.07*r():paper==='glide'?.90+.18*r():paper==='spark'?.19+.09*r():paper==='shell'?.21+.05*r():paper==='fold'?.55+.16*r():.42+.14*r();
+   const vy=paper==='cut'?.06+.24*r():paper==='glide'?.25+.64*r():paper==='spark'?.85+1.25*r():paper==='shell'?.33+.5*r():.75+1.35*r();
+   bits.emit(e.tick,life,e.x,height,e.z,Math.sin(a)*v,vy,Math.cos(a)*v,size,paper==='shell'||paper==='cut'||paper==='spark',r()*6,r()*3,(r()-.5)*10,pal[(i+shift)%pal.length]);
   }
  }
   function realTell(gauge:ReturnType<typeof floorGauge>,s:Runtime['state'],foe:Runtime['state']['boss'],cue:CombatCue|null,quiet:boolean){
@@ -300,7 +302,7 @@ function contact(batch:Batch,m:Mark,now:number){const age=now-m.t;if(age<0||age>
       // A cluster of intercepted rounds is one loaded sheet, not four pastel hit stars.
       heldCatch=e;heldAction=s.hero.actionId;
     }else if(e.kind==='hit'||e.kind==='hurt'||e.kind==='parry'||e.kind==='block'||e.kind==='interrupt'||e.kind==='slam'){
-      addMark(e,18);const kind=e.kind==='parry'||e.kind==='block'?'shell':e.kind==='interrupt'?'fold':e.kind==='slam'?'ground':'hit';scatter(e,kind==='shell'?(low?1:2):kind==='fold'?(low?3:6):kind==='ground'?(low?4:7):low?2:4,kind)}
+      addMark(e,18);const kind=isCrabArmorGuarded(e)?'spark':e.kind==='parry'||e.kind==='block'?'shell':e.kind==='interrupt'?'fold':e.kind==='slam'?'ground':'hit';scatter(e,kind==='spark'?(low?3:6):kind==='shell'?(low?1:2):kind==='fold'?(low?3:6):kind==='ground'?(low?4:7):low?2:4,kind)}
     else if(e.kind==='wind-start'||e.kind==='reflect-contact'||e.kind==='wind-contact'||e.kind==='tide-parry'||e.kind==='heavy-start'||e.kind==='break'||e.kind==='ember-contact'||e.kind==='glide-start'||e.kind==='glide-end'||e.kind==='updraft'){
       addMark(e,22);
       const k=e.kind;if(k==='wind-contact')scatter(e,low?2:4,'wind');else if(k==='reflect-contact')scatter(e,low?2:3,'shell');else if(k==='break')scatter(e,low?4:6,'shatter');
