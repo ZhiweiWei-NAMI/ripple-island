@@ -14,6 +14,18 @@ export const BELL = {
   quietHalf: 0.91,
   weakRadius: 0.64,
 } as const;
+// Four outgoing voices stay local to the published Great Bell phrase.
+export const BELL_SONIC = { offsets: [-0.54, -0.18, 0.18, 0.54], radius: 0.17 } as const;
+export function bellSegmentContact(from: V2, to: V2, center: V2, radius: number) {
+  const x = from.x - center.x, z = from.z - center.z;
+  const dx = to.x - from.x, dz = to.z - from.z;
+  const c = x*x + z*z - radius*radius;
+  if (c <= 0) return 0;
+  const b = x*dx + z*dz, a = dx*dx + dz*dz, d = b*b - a*c;
+  if (a < 1e-12 || b >= 0 || d < 0) return null;
+  const t = (-b - Math.sqrt(d)) / a;
+  return t >= 0 && t <= 1 ? t : null;
+}
 const da = (v: number) => Math.atan2(Math.sin(v), Math.cos(v));
 export function bellStart(
   origin: V2,
