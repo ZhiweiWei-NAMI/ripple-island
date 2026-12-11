@@ -15,10 +15,10 @@
 .ri-u04-rose {
   width: 100%;
   height: 100%;
-  filter: drop-shadow(0 4px 0 rgba(92, 68, 42, 0.28));
+  filter: drop-shadow(0 4px 10px rgba(24, 34, 32, 0.24));
 }
 .ri-u04-stick.is-sprint .ri-u04-rose polygon:first-child {
-  stroke: var(--paper-border-caramel, #8c6d46);
+  stroke: #e2b452;
 }
 .ri-u04-thumb {
   position: absolute;
@@ -26,9 +26,9 @@
   height: 44px;
   border-radius: 12px;
   transform: rotate(0deg);
-  background: var(--pill-apricot-bg, #fce1a6);
-  border: 2px solid var(--paper-border-caramel, #8c6d46);
-  box-shadow: var(--paper-board-shadow-sm, 0 3px 0 rgba(92, 68, 42, 0.28));
+  background: #477f7c;
+  border: 2.5px solid #faf6ee;
+  box-shadow: 0 3px 0 #294c4a, 0 4px 10px rgba(18, 30, 28, 0.32);
   display: grid;
   place-items: center;
   pointer-events: none;
@@ -36,7 +36,7 @@
 .ri-u04-thumb i {
   width: 14px;
   height: 14px;
-  background: var(--pill-apricot-ink, #473016);
+  background: #faf6ee;
   transform: rotate(45deg);
   border-radius: 2px;
 }
@@ -45,10 +45,8 @@
   bottom: -18px;
   padding: 2px 7px;
   border-radius: 6px;
-  background: var(--paper-cream, #fff8e7);
-  border: 1px solid var(--paper-border-caramel, #8c6d46);
-  box-shadow: var(--paper-board-shadow-sm, 0 3px 0 rgba(92, 68, 42, 0.28));
-  color: var(--paper-ink, #3b2b1e);
+  background: rgba(38, 52, 48, 0.85);
+  color: #faf6ee;
   font-size: 10.5px;
   white-space: nowrap;
   pointer-events: none;

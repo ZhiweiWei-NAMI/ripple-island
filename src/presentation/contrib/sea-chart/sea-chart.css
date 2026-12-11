@@ -1,9 +1,9 @@
 .ri-u09-chart {
-  background: var(--paper-cream, #fff8e7);
-  border: 2px solid var(--paper-border-caramel, #8c6d46);
+  background: #f4ecda;
+  border: 2px solid #faf6ee;
   border-radius: 10px;
-  box-shadow: var(--paper-board-shadow, 0 4px 0 rgba(92, 68, 42, 0.28));
-  color: var(--paper-ink, #3b2b1e);
+  box-shadow: 0 3px 0 #5b7876, 0 6px 14px rgba(18, 32, 32, 0.24);
+  color: #243634;
   padding: 6px 8px;
   user-select: none;
 }
@@ -42,9 +42,9 @@
 .ri-u09-toggle {
   padding: 2px 7px;
   border-radius: 5px;
-  border: 1.5px solid var(--paper-border-caramel, #8c6d46);
-  background: var(--pill-lime-bg, #dcecc2);
-  color: var(--pill-lime-ink, #2e441e);
+  border: 1.5px solid #456866;
+  background: #faf6ee;
+  color: #244442;
   font: inherit;
   font-size: 10.5px;
   font-weight: 700;
@@ -67,20 +67,20 @@
 .ri-u09-ports button {
   padding: 2px 6px;
   border-radius: 5px;
-  border: 1px solid var(--paper-border-caramel, #8c6d46);
-  background: var(--paper-cream-warm, #f8ecd1);
-  color: var(--paper-ink, #3b2b1e);
+  border: 1px solid #6b8580;
+  background: #faf6ee;
+  color: #263b39;
   font: inherit;
   font-size: 10.5px;
   cursor: pointer;
 }
 .ri-u09-ports button[aria-pressed="true"] {
-  background: var(--pill-apricot-bg, #fce1a6);
-  border-color: var(--paper-border-caramel, #8c6d46);
-  color: var(--pill-apricot-ink, #473016);
+  background: #2e686b;
+  border-color: #20494b;
+  color: #ffe8a6;
 }
 .ri-u09-bearing {
   margin: 5px 0 0;
   font-size: 11px;
-  color: var(--paper-ink-muted, #5c4732);
+  color: #38524f;
 }

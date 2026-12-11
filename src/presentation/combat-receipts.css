@@ -4,26 +4,9 @@
 .ri-combat-hero{color:#ff8585;-webkit-text-stroke-color:#581b2b;text-shadow:0 2px #541e2d}
 .ri-combat-hero:before{content:"";display:inline-block;width:.28em;height:.26em;margin-right:.07em;vertical-align:.15em;background:#ff8585;clip-path:polygon(0 0,100% 0,50% 100%)}
 .ri-combat-opening{color:#ffd775;-webkit-text-stroke-color:#3e281e;text-shadow:0 2px #543a25;text-align:center}
-.ri-combat-opening-tag{
-  display:block;width:max-content;margin:0 auto 2px;
-  border:1px solid var(--paper-border-caramel, #8c6d46);border-radius:5px;padding:2px 4px;
-  background:var(--pill-apricot-bg, #fce1a6);color:var(--pill-apricot-ink, #473016);
-  box-shadow:var(--paper-board-shadow-sm, 0 3px 0 rgba(92, 68, 42, 0.28));
-  font:800 11px/1.1 system-ui,"Noto Sans CJK SC",sans-serif;letter-spacing:.02em;-webkit-text-stroke:0;text-shadow:none;
-}
-.ri-combat-heal{color:#c9ffd8;-webkit-text-stroke-color:#2e441e}
-.ri-combat-block,.ri-combat-parry,.ri-combat-break{
-  border:1px solid var(--pill-lime-border, #5f773c);border-radius:6px;
-  background:var(--pill-lime-bg, #dcecc2);color:var(--pill-lime-ink, #2e441e);
-  box-shadow:var(--paper-board-shadow-sm, 0 3px 0 rgba(92, 68, 42, 0.28));
-  font-size:14px;line-height:1.22;padding:2px 5px;letter-spacing:.03em;-webkit-text-stroke:0;text-shadow:none;
-}
-.ri-combat-parry{
-  background:var(--pill-apricot-bg, #fce1a6);color:var(--pill-apricot-ink, #473016);
-  border-color:var(--paper-border-caramel, #8c6d46);
-}
-.ri-combat-break{
-  background:var(--pill-coral-bg, #fad4c8);color:var(--pill-coral-ink, #5a241a);
-  border-color:var(--pill-coral-border, #9e5947);
-}
+.ri-combat-opening-tag{display:block;width:max-content;margin:0 auto 2px;border:1px solid #b08b51;border-radius:5px;padding:2px 4px;background:#442f20;color:#ffe8b3;font:800 11px/1.1 system-ui,"Noto Sans CJK SC",sans-serif;letter-spacing:.02em;-webkit-text-stroke:0;text-shadow:none}
+.ri-combat-heal{color:#c9ffd8;-webkit-text-stroke-color:#1d544a}
+.ri-combat-block,.ri-combat-parry,.ri-combat-break{border:1px solid #adc4be;border-radius:6px;background:#233e42;color:#f2f9ee;font-size:14px;line-height:1.22;padding:2px 5px;letter-spacing:.03em;-webkit-text-stroke:0;text-shadow:none}
+.ri-combat-parry{background:#225061;color:#cff8ff;border-color:#8fdaed}
+.ri-combat-break{background:#462d51;color:#ffebff;border-color:#d4aed9}
 @media (max-height:500px){.ri-combat-note{font-size:26px}.ri-combat-block,.ri-combat-parry,.ri-combat-break{font-size:13px}}

@@ -91,11 +91,10 @@
 .pf-stage .q-task[data-capacity-pocket] .q-task-switch > :not(.q-task-pocket-label) { display:none; }
 .pf-stage .q-task[data-capacity-pocket] .q-task-pocket-label { display:flex; align-items:center; gap:3px; }
 .pf-stage .q-task[data-capacity-pocket] .q-task-pocket-label small {
-  border:1px solid var(--pill-lime-border, #5f773c); border-radius:4px;
-  background:var(--pill-lime-bg, #dcecc2); color:var(--pill-lime-ink, #2e441e); padding:3px; font-size:10px;
+  border:1px solid #a4b58d; border-radius:4px; background:#d8e6be; color:#305641; padding:3px; font-size:10px;
 }
 .pf-stage .q-task[data-capacity-pocket] .q-task-switch[aria-pressed="false"] .q-task-pocket-label small {
-  background:var(--paper-cream-warm, #f8ecd1); border-color:var(--paper-border-caramel, #8c6d46); color:var(--paper-ink-muted, #5c4732);
+  background:#f5e9cb; border-color:#bcb18f; color:#585446;
 }
 .pf-stage .pf-overlay .pf-near > span { min-width:0; overflow-wrap:anywhere; }
 /* The sign's header, prose and actual close target occupy separate cells. */

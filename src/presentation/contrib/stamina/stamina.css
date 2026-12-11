@@ -4,11 +4,11 @@
   gap: 8px;
   min-width: 198px;
   padding: 5px 10px 6px 8px;
-  background: var(--paper-cream, #fff8e7);
-  border: 2px solid var(--paper-border-caramel, #8c6d46);
+  background: #efe7d4;
+  border: 2px solid #faf6ee;
   border-radius: 6px 11px 8px 6px;
-  box-shadow: var(--paper-board-shadow, 0 4px 0 rgba(92, 68, 42, 0.28));
-  color: var(--paper-ink, #3b2b1e);
+  box-shadow: 0 3px 0 #7a8878, 0 4px 10px rgba(25, 38, 35, 0.2);
+  color: #253834;
   user-select: none;
 }
 .ri-u02-wing {
@@ -17,8 +17,8 @@
   place-items: center;
   width: 25px;
   height: 25px;
-  background: var(--pill-lime-bg, #dcecc2);
-  border: 1.5px solid var(--pill-lime-border, #5f773c);
+  background: #e2decb;
+  border: 1.5px solid #faf6ee;
   border-radius: 5px;
 }
 .ri-u02-body {
@@ -40,16 +40,14 @@
 .ri-u02-tag {
   padding: 1px 5px;
   border-radius: 4px;
-  border: 1px solid var(--pill-lime-border, #5f773c);
-  background: var(--pill-lime-bg, #dcecc2);
-  color: var(--pill-lime-ink, #2e441e);
+  background: #d5ebe4;
+  color: #28635d;
   font-size: 10px;
   font-weight: 600;
 }
 .ri-u02-tag.is-warn {
-  border-color: var(--pill-coral-border, #9e5947);
-  background: var(--pill-coral-bg, #fad4c8);
-  color: var(--pill-coral-ink, #5a241a);
+  background: #f4dec0;
+  color: #8f4e1e;
 }
 .ri-u02-num {
   font-variant-numeric: tabular-nums;
@@ -58,16 +56,16 @@
 .ri-u02-track {
   position: relative;
   height: 9px;
-  background: var(--paper-cream-muted, #efe3c7);
-  border: 1.5px solid var(--paper-border-caramel, #8c6d46);
+  background: #2f3e3b;
+  border: 1.5px solid #faf6ee;
   border-radius: 3px 7px 3px 3px;
   overflow: hidden;
 }
 .ri-u02-fill {
   position: absolute;
   inset: 0 auto 0 0;
-  background: linear-gradient(90deg, #5c8340 0%, #86ad5c 100%);
-  border-right: 1.5px solid var(--paper-cream, #fff8e7);
+  background: linear-gradient(90deg, #4b8f88 0%, #8cd2c4 100%);
+  border-right: 1.5px solid #faf6ee;
   transition: width 75ms linear;
 }
 .ri-u02-sp.is-winded .ri-u02-fill {
@@ -78,7 +76,7 @@
   top: 0;
   bottom: 0;
   width: 1px;
-  background: rgba(140, 109, 70, 0.42);
+  background: rgba(250, 246, 238, 0.42);
 }
 @media (max-height: 500px), (max-width: 760px) {
   .ri-u02-sp {

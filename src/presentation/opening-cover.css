@@ -1,18 +1,18 @@
 /* Only the first title page uses these tokens; the world, HUD and old gallery
-   share the warm paper palette. */
+   never acquire the opening palette. */
 .pf-stage .ripple-launch-veil {
   padding: 0;
   display: block;
-  background: var(--paper-cream, #fff8e7);
+  background: #fff9e8;
 }
 
 .ripple-launch {
-  --launch-paper: var(--paper-cream, #fff8e7);
-  --launch-ink: var(--paper-ink, #3b2b1e);
-  --launch-honey: var(--pill-apricot-bg, #fce1a6);
-  --launch-mint: var(--pill-lime-bg, #dcecc2);
-  --launch-sea: var(--pill-lime-bg, #dcecc2);
-  --launch-coral: var(--pill-coral-bg, #fad4c8);
+  --launch-paper: #fff9e8;
+  --launch-ink: #344943;
+  --launch-honey: #ffde82;
+  --launch-mint: #a4d8b7;
+  --launch-sea: #94d9da;
+  --launch-coral: #d87665;
   inset: 0;
   width: 100%;
   height: 100%;
@@ -43,8 +43,8 @@
 .ripple-launch-paper {
   background:
     linear-gradient(90deg,
-      #fff8e7 0%, #fff8e7f8 10%, #fff8e7ed 20%, #fff8e7dc 27%,
-      #fff8e7a6 34%, #fff8e755 43%, #fff8e712 53%, #fff8e700 61%);
+      #fff9e8 0%, #fff9e8f8 10%, #fff9e8ed 20%, #fff9e8dc 27%,
+      #fff9e8a6 34%, #fff9e855 43%, #fff9e812 53%, #fff9e800 61%);
 }
 
 .ripple-launch-copy {
@@ -68,14 +68,14 @@
   font-size: clamp(11px, 1.12vw, 14px);
   letter-spacing: .23em;
   font-weight: 700;
-  color: var(--paper-ink-muted, #5c4732);
+  color: #4e695e;
   margin-bottom: clamp(7px, 1.4vh, 14px);
 }
 
 .pf-stage .ripple-launch-kicker svg {
   width: 28px;
   height: 28px;
-  color: var(--paper-border-caramel, #8c6d46);
+  color: #588875;
 }
 
 .ripple-launch h1 {
@@ -86,7 +86,7 @@
   letter-spacing: .055em;
   line-height: 1.14;
   margin: 0;
-  color: var(--paper-ink, #3b2b1e);
+  color: #304941;
 }
 
 .ripple-launch-english {
@@ -94,7 +94,7 @@
   font: 700 clamp(13px, 1.45vw, 20px)/1.1 Georgia, "Times New Roman", serif;
   letter-spacing: .195em;
   text-transform: uppercase;
-  color: var(--paper-ink-muted, #5c4732);
+  color: #566c5f;
 }
 
 .ripple-launch-english::after {
@@ -102,7 +102,7 @@
   display: block;
   width: clamp(37px, 5.2vw, 72px);
   height: 3px;
-  background: var(--paper-border-caramel, #8c6d46);
+  background: var(--launch-mint);
   border-radius: 61% 45% 66% 49%;
   transform: rotate(-3deg);
   margin-top: clamp(11px, 2.15vh, 19px);
@@ -113,7 +113,7 @@
   font-size: clamp(13px, 1.36vw, 17px);
   line-height: 1.58;
   font-weight: 500;
-  color: var(--paper-ink, #3b2b1e);
+  color: #3e544d;
 }
 
 .ripple-launch-notes p { margin: 0 0 2px; }
@@ -136,29 +136,29 @@
 }
 
 .pf-stage .ripple-launch-play {
-  --play-fill: var(--pill-apricot-bg, #fce1a6);
-  --play-rim: 1px solid var(--paper-border-caramel, #8c6d46);
-  --play-shadow: var(--paper-board-shadow, 0 4px 0 rgba(92, 68, 42, 0.28)), inset 0 1px 0 #fff4c5;
+  --play-fill: var(--launch-honey);
+  --play-rim: 1px solid #8c753f;
+  --play-shadow: 0 3px 0 #a683576b, inset 0 1px 0 #fff4c5;
   display: inline-flex;
   align-items: center;
   justify-content: space-between;
   gap: clamp(8px, 1.72vw, 24px);
   padding: 8px clamp(14px, 1.6vw, 22px);
-  color: var(--pill-apricot-ink, #473016);
+  color: #324641;
   background: var(--play-fill);
   border: var(--play-rim);
   border-radius: 20px 19px 22px 14px;
   box-shadow: var(--play-shadow);
 }
 .ripple-launch-play span { font-size: 1.13em; }
-.pf-stage .ripple-launch-play:hover:not(:disabled) { --play-fill: var(--pill-apricot-hover, #f8d386); }
+.pf-stage .ripple-launch-play:hover:not(:disabled) { --play-fill: #ffdf90; }
 .pf-stage .ripple-launch-play:enabled:is(:active, [data-face-pressed]) {
-  --play-shadow: 0 2px 0 rgba(92, 68, 42, 0.28), inset 0 1px 0 #fff4c5;
+  --play-shadow: 0 2px 0 #a683576b, inset 0 1px 0 #fff4c5;
 }
 .pf-stage .ripple-launch-play:disabled {
-  background: var(--paper-cream-muted, #efe3c7);
-  border-color: var(--paper-border-caramel, #8c6d46);
-  color: var(--paper-ink-muted, #5c4732);
+  background: #f8e9b0;
+  border-color: #b3a17b;
+  color: #566656;
   opacity: 1;
 }
 
@@ -196,21 +196,21 @@
   padding: 6px clamp(8px, 1vw, 13px);
   border-radius: 15px;
   border: 1px solid transparent;
-  color: var(--paper-ink, #3b2b1e);
+  color: #3d6555;
   background: transparent;
 }
 .pf-stage .ripple-launch-guide:hover {
-  background: var(--paper-cream-warm, #f8ecd1);
-  border-color: var(--paper-border-caramel, #8c6d46);
+  background: #fff7e3a8;
+  border-color: #b7b492;
 }
 
 .pf-stage .ripple-launch-actions button:focus-visible {
-  outline: 3px solid var(--paper-focus-ring, #6b4623);
+  outline: 3px solid #315c58;
   outline-offset: 3px;
 }
 
 .ripple-launch-status {
-  color: var(--paper-ink-muted, #5c4732);
+  color: #4c655b;
   font-size: 11px;
   font-weight: 650;
   margin: clamp(13px, 2.6vh, 24px) 0 0 1px;
@@ -227,8 +227,8 @@
   .ripple-launch-scene { object-position: 50% 38%; }
   .ripple-launch-paper {
     background: linear-gradient(90deg,
-      #fff8e7, #fff8e7f6 15%, #fff8e7df 28%, #fff8e7b0 34%,
-      #fff8e755 44%, transparent 59%);
+      #fff9e8, #fff9e8f6 15%, #fff9e8df 28%, #fff9e8b0 34%,
+      #fff9e855 44%, transparent 59%);
   }
 }
 
@@ -246,7 +246,7 @@
   .ripple-launch-scene { object-position: 62% 53%; }
   .ripple-launch-paper {
     background: linear-gradient(180deg,
-      #fff8e7, #fff8e7f2 9%, #fff8e7c6 24%, #fff8e746 41%, transparent 57%);
+      #fff9e8, #fff9e8f2 9%, #fff9e8c6 24%, #fff9e846 41%, transparent 57%);
   }
   .ripple-launch-copy {
     justify-content: flex-start;

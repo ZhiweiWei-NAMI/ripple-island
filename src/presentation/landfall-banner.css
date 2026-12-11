@@ -6,26 +6,23 @@
 }
 .lf-paper {
   position:relative;display:flex;align-items:center;gap:11px;isolation:isolate;
-  min-height:72px;padding:7px 20px 8px 13px;
-  border:1px solid var(--paper-border-caramel, #8c6d46);
-  border-radius:3px 10px 5px 9px;
-  background:var(--paper-cream, #fff8e7);
-  color:var(--paper-ink, #3b2b1e);
+  min-height:72px;padding:7px 20px 8px 13px;border:1px solid #bba580;
+  border-radius:3px 10px 5px 9px;background:#fdf2d6;color:#423e30;
   background-image:repeating-linear-gradient(-17deg,transparent 0 4px,#bca77e0a 4px 5px);
-  box-shadow:var(--paper-board-shadow, 0 4px 0 rgba(92, 68, 42, 0.28));
+  box-shadow:0 3px 0 -1px #b9a27b,0 5px 9px #2e3d382c;
 }
 .lf-paper[data-paper-phase="enter"]{animation:lf-arrive 240ms cubic-bezier(.18,.7,.27,1) both}
 .lf-paper[data-paper-phase="exit"]{animation:lf-depart 300ms ease-in both
 }
 .lf-paper::before {
   content:"";position:absolute;top:3px;bottom:4px;left:3px;right:3px;
-  border:1px dashed rgba(140, 109, 70, 0.55);border-radius:2px 7px 3px 6px;z-index:-1;
+  border:1px solid #cbb895;border-radius:2px 7px 3px 6px;z-index:-1;
 }
 .pf-stage .lf-seal {flex:none;width:46px;height:46px;display:block;color:var(--lf-ink);transform:rotate(-7deg);}
 .lf-type {min-width:0;display:grid;align-content:center;gap:2px;text-align:left;white-space:nowrap;line-height:1;}
-.lf-kicker {font-size:10px;letter-spacing:.15em;color:var(--paper-ink-muted, #5c4732);font-weight:600;}
+.lf-kicker {font-size:10px;letter-spacing:.15em;color:#6d624b;font-weight:600;}
 .lf-type strong {font-weight:800;font-size:22px;line-height:1.12;letter-spacing:.06em;color:var(--lf-ink);}
-.pf-stage .lf-type small {font-size:11px;line-height:1.15;color:var(--paper-ink-muted, #5c4732);letter-spacing:.035em;}
+.pf-stage .lf-type small {font-size:11px;line-height:1.15;color:#544a37;letter-spacing:.035em;}
 .lf-binding {position:absolute;top:0;right:12px;width:8px;height:21px;background:var(--lf-ink);opacity:.78;clip-path:polygon(0 0,100% 0,100% 100%,50% 76%,0 100%);}
 @keyframes lf-arrive {from{opacity:.16;transform:translateY(-12px) rotate(-1.4deg)}to{opacity:1;transform:translateY(0) rotate(0)}}
 @keyframes lf-depart {from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-5px)}}

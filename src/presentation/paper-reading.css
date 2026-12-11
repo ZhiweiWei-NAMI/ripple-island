@@ -14,11 +14,11 @@
 .pf-stage .pf-sheet > .q-journal-scroll { display:block; }
 .pf-stage .pf-sheet > .q-journal-footer {
   display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:stretch;
-  gap:9px; margin-top:6px; padding-top:7px; border-top:1px solid var(--paper-border-caramel, #8c6d46);
+  gap:9px; margin-top:6px; padding-top:7px; border-top:1px solid #d8d4b0;
 }
 .pf-stage .pf-sheet > .paper-menu-reading:focus-visible,
 .pf-stage .pf-sheet > .q-journal-scroll:focus-visible {
-  outline:2px solid var(--paper-focus-ring, #6b4623); outline-offset:-2px;
+  outline:2px solid #705435; outline-offset:-2px;
 }
 .pf-stage .pf-sheet > .voyage-chart-return { align-self:flex-end; }
 .pf-stage .q-view-setting { flex-wrap:wrap; }
@@ -42,9 +42,7 @@
   overflow-wrap:anywhere;
 }
 .pf-stage .pack-sheet .pack-page-actions > .pack-close {
-  border:1px solid var(--pill-coral-border, #9e5947); border-radius:9px;
-  background:var(--pill-coral-bg, #fad4c8); color:var(--pill-coral-ink, #5a241a);
-  box-shadow:var(--paper-board-shadow-sm, 0 3px 0 rgba(92, 68, 42, 0.28));
+  border:1px solid #abb69a; border-radius:9px; background:#e8ecd2; color:#30534a;
   font-size:12px; font-weight:700;
 }
 .pf-stage .pack-sheet .pack-tabs {

@@ -1,3 +1,4 @@
+import {MOON_WADE_NOTE,moonWadeSpeed,trackMoonWade} from './moon-wade.ts';
 import {mapleSugarAt} from "../islands/world-data/maple-sugar.ts";
 import {activeWindRest} from "./wind-rest.ts";
 import {WIND_REST} from "../islands/world-data/wind-rest.ts";
@@ -1223,8 +1224,9 @@ export class MossGame implements Runtime {
       this.zWind = Math.max(0, this.zWind - 1);
       this.vfall = Math.max(-8, this.vfall - (this.zWind ? 3.6 : 11.5) * DT);
     }
-    let hdx = dx * DT,
-      hdz = dz * DT;
+    const wading=h.grounded?moonWadeSpeed(s,h):1;
+    let hdx = dx * DT * wading,
+      hdz = dz * DT * wading;
     if(vaneAge(s)>=0){
       // Step into the lever using the real grounded KCC, then brace against the gust.
       const x=seatVane.x-h.x,z=seatVane.z-h.z,k=Math.min(1,.061/(Math.hypot(x,z)||1));
@@ -1265,6 +1267,7 @@ export class MossGame implements Runtime {
     h.z = pos.z;
     h.y = pos.y;
     h.grounded = this.body.grounded;
+    if(trackMoonWade(s,pos.dx,pos.dz))this.say(MOON_WADE_NOTE,3.25);
     if (s.mode === "approach" && h.grounded && h.phase === "walk" && fr.run &&
         mag > .76 && h.speed >= SPRINT_CONTACT_SPEED) observeGroundSprint(s);
     if (h.grounded && !up) {

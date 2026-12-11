@@ -6,15 +6,13 @@
   max-width: calc(100% - var(--L) - var(--R) - 158px);
 }
 .pf-stage:is([data-input="keys"],[data-input="pad"]) .q-desktop .pf-faces > .pf-face {
-  --key-drop: 0px;
-  --key-paper: var(--paper-cream, #fff8e7);
-  --key-edge: var(--paper-border-caramel, #8c6d46);
-  --key-shadow: var(--paper-board-shadow, 0 4px 0 rgba(92, 68, 42, 0.28));
+  --key-drop: 0px; --key-paper: var(--paper-cream); --key-edge: var(--paper-border-caramel); --key-depth: rgba(92, 68, 42, 0.28);
+  --key-shadow: 0 3px 0 var(--key-depth), 0 5px 8px #294c3c45;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-content: center; column-gap: 6px;
   min-width: 0; min-height: 44px; padding: 4px 8px;
   background: none; border: 0; box-shadow: none; border-radius: 15px;
-  color: var(--paper-ink, #3b2b1e); isolation: isolate;
+  color: #365449; isolation: isolate;
 }
 .pf-stage:is([data-input="keys"],[data-input="pad"]) .q-desktop .pf-faces > .pf-face::before {
   content: ""; position: absolute; inset: 0 0 2px; z-index: -1;
@@ -26,35 +24,25 @@
 }
 .pf-stage:is([data-input="keys"],[data-input="pad"]) .q-desktop .pf-faces > .pf-face > kbd {
   min-width: 22px; min-height: 22px; padding: 1px 4px; white-space: nowrap;
-  background: var(--pill-apricot-bg, #fce1a6);
-  color: var(--pill-apricot-ink, #473016);
-  border-color: var(--paper-border-caramel, #8c6d46);
-  box-shadow: 0 2px 0 rgba(92, 68, 42, 0.28); border-radius: 6px;
+  background: #f9eac0; color: #453d28; border-color: #b4a57d;
+  box-shadow: 0 2px 0 #b4a57d; border-radius: 6px;
 }
 .pf-stage:is([data-input="keys"],[data-input="pad"]) .q-desktop .pf-faces > .pf-face[data-enabled="0"] {
-  --key-paper: var(--paper-cream-muted, #efe3c7);
-  --key-edge: var(--paper-border-caramel, #8c6d46);
-  --key-shadow: 0 2px 0 rgba(92, 68, 42, 0.2);
-  color: var(--paper-ink-muted, #5c4732);
+  --key-paper: #e7e9df; --key-edge: #a2ada0; --key-shadow: 0 1px 0 #aab3a8;
+  color: #4e6357;
 }
 .pf-stage:is([data-input="keys"],[data-input="pad"]) .q-desktop .pf-faces > .pf-face[data-enabled="0"] > kbd {
-  background: var(--paper-cream-warm, #f8ecd1);
-  color: var(--paper-ink-muted, #5c4732);
-  border-color: var(--paper-border-caramel, #8c6d46);
-  box-shadow: none;
+  background: #dfe4d8; color: #475b4e; border-color: #a3ac9b; box-shadow: none;
 }
 @media (hover: hover) {
   .pf-stage:is([data-input="keys"],[data-input="pad"]) .q-desktop .pf-faces > .pf-face[data-enabled="1"]:hover {
-    --key-paper: var(--pill-apricot-bg, #fce1a6);
-    --key-edge: var(--paper-border-caramel, #8c6d46);
+    --key-paper: #fff1c5; --key-edge: #a6a178;
   }
 }
 .pf-stage:is([data-input="keys"],[data-input="pad"]) .q-desktop .pf-faces > .pf-face[data-enabled="1"]:is([data-held="1"],[data-pressed="1"]) {
-  --key-drop: 2px;
-  --key-paper: var(--pill-apricot-hover, #f8d386);
-  --key-edge: var(--paper-border-caramel, #8c6d46);
-  --key-shadow: 0 2px 0 rgba(92, 68, 42, 0.28), inset 0 2px 0 rgba(140, 109, 70, 0.25);
-  color: var(--pill-apricot-ink, #473016);
+  --key-drop: 2px; --key-paper: #f1e3b8; --key-edge: #95875f;
+  --key-shadow: 0 1px 0 #92865f, inset 0 2px 0 #cfbf945e;
+  color: #394c3b;
 }
 .pf-stage:is([data-input="keys"],[data-input="pad"]) .q-desktop .pf-faces > .pf-face::before,
 .pf-stage:is([data-input="keys"],[data-input="pad"]) .q-desktop .pf-faces > .pf-face > :is(kbd,svg,.pf-face-name,small,.pf-lock-stamp) {
@@ -65,10 +53,10 @@
   transition-duration: 0s;
 }
 .pf-stage:is([data-input="keys"],[data-input="pad"]) .q-desktop .pf-faces > .pf-face[data-enabled="1"]:is([data-held="1"],[data-pressed="1"]) > kbd {
-  background: var(--pill-apricot-bg, #fce1a6); box-shadow: inset 0 1px 0 rgba(140, 109, 70, 0.35);
+  background: #edddac; box-shadow: inset 0 1px 0 #c0aa74;
 }
 .pf-stage:is([data-input="keys"],[data-input="pad"]) .q-desktop .pf-faces > .pf-face:focus-visible {
-  outline: 3px solid var(--paper-focus-ring, #6b4623); outline-offset: 2px;
+  outline: 2px solid #684c2e; outline-offset: 2px;
 }
 @media (max-width: 760px) {
   .pf-stage:is([data-input="keys"],[data-input="pad"]) .q-desktop .pf-faces {
