@@ -1,8 +1,9 @@
-import type {InkPoints} from './frame-ink';
+import type {InkPoints} from './frame-ink.ts';
 import * as T from 'three';
-import {enemyChargePaper} from './charge-paper';
-import {FIELD,type Feedback,type RollLane} from '../game/contract';
-import type {SkillInk} from './skill-ink';
+import {enemyChargePaper} from './charge-paper.ts';
+import {FIELD,type Feedback,type RollLane} from '../game/contract.ts';
+import type {SkillInk} from './skill-ink.ts';
+import {resetRollerPaperUniforms} from './telegraph-lifecycle.ts';
 
 /* The little moss roller has a moving body, not a cone. Neither geometry nor audio
  * creates an attack. Ground coordinates, footprint and first solid are supplied by
@@ -52,7 +53,8 @@ void main(){
 }`;
 export function rollerPaper(sharedArena:T.Mesh){
  const mat=new T.ShaderMaterial({name:'Moss roller · stopped line and real live rim',uniforms:{uFrom:{value:new T.Vector2()},uTo:{value:new T.Vector2()},uBody:{value:new T.Vector2()},uRim:{value:new T.Vector2()},uNorm:{value:new T.Vector2()},uHeading:{value:new T.Vector2(0,1)},uSolid:{value:0},uApproach:{value:0},uWidth:{value:.65},uHot:{value:0},uSafe:{value:FIELD.arenaSafeX}},vertexShader:VS,fragmentShader:FS,transparent:true,depthWrite:false,depthTest:true,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2,toneMapped:false});const mesh=new T.Mesh(sharedArena.geometry,mat);mesh.name='fx.morning-roller-true-footprint';mesh.position.y=sharedArena.position.y+.002;mesh.renderOrder=sharedArena.renderOrder;mesh.visible=false;
- return {mesh,draw(l:RollLane|null|undefined,hot:boolean,yaw=0,progress=0){mesh.visible=!!l;if(!l)return;const u=mat.uniforms;u.uFrom.value.set(l.from.x,l.from.z);u.uTo.value.set(l.to.x,l.to.z);u.uBody.value.set(l.actor.x,l.actor.z);u.uHeading.value.set(Math.sin(yaw),Math.cos(yaw));u.uWidth.value=l.halfWidth;u.uApproach.value=Math.max(0,Math.min(1,progress));u.uHot.value=hot?1:0;u.uSolid.value=l.near?1:0;if(l.near){u.uNorm.value.set(l.near.nx,l.near.nz).normalize();u.uRim.value.set(l.near.x,l.near.z);}},dispose(){mat.dispose()}};
+ const clear=()=>{mesh.visible=false;resetRollerPaperUniforms(mat.uniforms);};
+ return {mesh,clear,draw(l:RollLane|null|undefined,hot:boolean,yaw=0,progress=0){if(!l){clear();return;}mesh.visible=true;const u=mat.uniforms;u.uFrom.value.set(l.from.x,l.from.z);u.uTo.value.set(l.to.x,l.to.z);u.uBody.value.set(l.actor.x,l.actor.z);u.uHeading.value.set(Math.sin(yaw),Math.cos(yaw));u.uWidth.value=l.halfWidth;u.uApproach.value=Math.max(0,Math.min(1,progress));u.uHot.value=hot?1:0;u.uSolid.value=l.near?1:0;if(l.near){u.uNorm.value.set(l.near.nx,l.near.nz).normalize();u.uRim.value.set(l.near.x,l.near.z);}},dispose(){mat.dispose()}};
 }
 // Actual witness on the opaque surface, directed out from the material, not through the camera.
 // split is true only if a separate authoritative `break` removed that exact stump this tick.

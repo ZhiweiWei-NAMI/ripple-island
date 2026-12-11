@@ -1,9 +1,10 @@
 import * as T from 'three';
-import {chargeInk,releaseFraction,warningInkGLSL} from './warning-rim';
-import {FIELD,type BellMeasure} from '../game/contract';
-import {BELL} from '../game/bell';
-import {guideTip,warningGuideGLSL} from './warning-guide';
-import {bellForecastBounds} from './bell-route';
+import {chargeInk,releaseFraction,warningInkGLSL} from './warning-rim.ts';
+import {FIELD,type BellMeasure} from '../game/contract.ts';
+import {BELL} from '../game/bell.ts';
+import {guideTip,warningGuideGLSL} from './warning-guide.ts';
+import {bellForecastBounds} from './bell-route.ts';
+import {resetBellPaperUniforms} from './telegraph-lifecycle.ts';
 
 /* Purple Main only. Exact moving annular sector, never a disk or a recycled generic
  * wedge. The actual pinched sector is used by the solver, including its physical ends.
@@ -67,11 +68,13 @@ export function bellPaper(arenaMesh:T.Mesh){
  const mat=new T.ShaderMaterial({name:'Purple Bell · planted bronze & empty quiet notch',uniforms:{uFoot:{value:new T.Vector2()},uQuiet:{value:new T.Vector2()},uNotchSide:{value:new T.Vector2()},uCharge:{value:new T.Vector4()},uInner:{value:.59},uOuter:{value:3.84},uCenter:{value:0},uHalf:{value:.13},uNotch:{value:.91},uAge:{value:0},uWave:{value:0},uGuide:{value:0},uArrived:{value:0},uSafe:{value:FIELD.arenaSafeX}},vertexShader:vs,fragmentShader:fs,transparent:true,depthTest:true,depthWrite:false,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2,toneMapped:false});
  const mesh=new T.Mesh(arenaMesh.geometry,mat);mesh.position.y=arenaMesh.position.y+.001;mesh.renderOrder=arenaMesh.renderOrder;mesh.visible=false;mesh.name='fx.great-bell-actual-moving-paper-band';
  const route={inner:0,outer:0};
- return {mesh,draw(m:BellMeasure|null|undefined,calm=false,rung=false){
+ const clear=()=>{mesh.visible=false;resetBellPaperUniforms(mat.uniforms);};
+ return {mesh,clear,draw(m:BellMeasure|null|undefined,calm=false,rung=false){
   const wave=!!m&&m.phase==='wave'&&m.age>=1&&m.age<=m.duration&&m.radius>0;
   const bridge=!!m&&m.phase==='wave'&&m.age===0;
-  mesh.visible=!!m&&(m.phase==='windup'||bridge||wave);
-  if(!m||!mesh.visible)return;
+  const show=!!m&&(m.phase==='windup'||bridge||wave);
+  if(!m||!show){clear();return;}
+  mesh.visible=true;
   // On the committed transition BELL.wave replaces the phase's old duration.
   // The still-silent age-zero frame is still short of the forecast boundary.
   const u=mat.uniforms,p=wave?1:bridge?releaseFraction(BELL.tell,BELL.tell+1):releaseFraction(m.age,m.duration+1);
