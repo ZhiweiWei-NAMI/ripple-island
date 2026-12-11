@@ -1,7 +1,7 @@
 import {MOON_SLUICE_HIGH_NOTE,rejectMoonSluice} from './moon-sluice-reject.ts';
 import {MOON_SLUICE_SOURCE,MOON_SLUICE_TARGET} from './moon-sluice.ts';
 import {ECHO_BAT_ID,ECHO_DIVE,echoBatField} from './echo-bat.ts';
-import {FOLD_WALL_ID,foldBladeTouch} from './purple-wall-contact.ts';
+import {FOLD_WALL_ID,FOLD_WALL_DEFLECT_HEAVY_NOTE,FOLD_WALL_DEFLECT_LOCKED_NOTE,foldBladeTouch,foldWindTouch,recordFoldWallDeflect} from './purple-wall-contact.ts';
 import {activeWindRest} from './wind-rest.ts';
 import {WIND_REST,windBenchBlocks} from '../islands/world-data/wind-rest.ts';
 import {vaneAge,startVane,VANE_LATCH} from './wind-vane.ts';
@@ -1242,14 +1242,17 @@ export class CampaignGame extends MossGame {
     if(s.events.some(e=>e.targetId===FOLD_WALL_ID&&e.kind==="blade-cover"&&e.bladeActionId===h.actionId))return false;
     const site=siteOf(j.island,"puzzle"),touch=site&&foldBladeTouch(site,h,age,j.equipment.weapon===3);
     if(touch){
-      const e=this.foldWallRebound(touch,touch.y,{x:touch.nx,z:touch.nz});
-      e.bladeActionId=h.actionId;e.bladeContactAge=touch.t;
+      const e=this.foldWallRebound(touch,touch.y,{x:touch.nx,z:touch.nz},h.variant);
+      e.bladeActionId=h.actionId;e.bladeContactAge=touch.t;e.normalCut=h.normalCut;
     }
     return false; // Preserve the three bells' own independent steel/phrase resolution.
   }
-  private foldWallRebound(p:V2,y:number,normal:V2){
-    const e=this.emit("blade-cover","hero","world",p,y,normal);
-    e.sourceId="hero";e.targetId=FOLD_WALL_ID;return e;
+  private foldWallRebound(p:V2,y:number,normal:V2,variant=0){
+    const e=this.emit("blade-cover","hero","world",p,y,normal,variant);
+    e.sourceId="hero";e.targetId=FOLD_WALL_ID;
+    recordFoldWallDeflect(this.state,normal.x,normal.z);
+    this.say(this.journey.skills.includes("break")?FOLD_WALL_DEFLECT_HEAVY_NOTE:FOLD_WALL_DEFLECT_LOCKED_NOTE,2.2);
+    return e;
   }
   private ringChime(p:WorldSite, direct:boolean,result?:ChimeResult,cut?:ChimeBladeContact){
     const n=p.order;
@@ -2288,11 +2291,11 @@ export class CampaignGame extends MossGame {
       // The fold is beside the first chime. A ground shock tests the existing
       // oriented slab, not the chime's E hotspot. Other island contacts stay unchanged.
       if(p&&j.island==="purple-bell"&&!heavy&&!ember&&!j.flags.includes("purple-wall-open")){
-        const face=foldTouch(p,a,rad);
-        if(face&&skillIntersects(a,a.yaw,face,0,rad,half))
+        const face=foldWindTouch(p,a,a.yaw,rad,half);
+        if(face)
           this.foldWallRebound(face,groundHeight(j.island,p)+PURPLE_FOLD_WALL.midY,face.normal).originCutActionId=a.id;
       }
-      if (p && j.island === "purple-bell" && heavy && !j.flags.includes("purple-wall-open")) {
+      if (p && j.island === "purple-bell" && heavy && j.skills.includes("break") && !j.flags.includes("purple-wall-open")) {
         const face = foldTouch(p, a, rad);
         if (face && mark(j, "purple-wall-open")) {
           const e = this.emit("break", "hero", "world", face,
@@ -2557,8 +2560,13 @@ export class CampaignGame extends MossGame {
         this.charged = false;
         this.attackHeld = 0;
       }
+    } else {
+      this.charged = false;
+      this.attackHeld = 0;
+      this.heavy = null;
+      s.chargeAim = null;
     }
-    if (releasing) {
+    if (releasing && j.skills.includes("break")) {
       const aim = s.chargeAim ?? this.readyAim();
       h.attackYaw = h.yaw = aim.yaw;
       phase(h, "attack", 29);
