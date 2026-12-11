@@ -1,0 +1,39 @@
+{
+  "id": "A094",
+  "code": "E30",
+  "name": "ending-paper-props",
+  "titleZh": "漂流瓶／明信片／纸烟火",
+  "island": "lighthouse-center",
+  "owner": "task-47-env-agent",
+  "license": "CC0-1.0",
+  "sourceUrl": "local:src/islands/lighthouse-center/assets/environment/ending-paper-props",
+  "states": [
+    "bottle-and-blank-boat",
+    "postcard-moss-hopper",
+    "finale-fireworks"
+  ],
+  "triangles": 910,
+  "bones": 0,
+  "materials": 4,
+  "drawCalls": 7,
+  "runtimeBytes": 47608,
+  "boundsMetres": {
+    "widthX": 3.248,
+    "heightY": 2.402,
+    "depthZ": 2.407,
+    "minY": 0,
+    "maxY": 2.402
+  },
+  "clips": [
+    "bottle-and-blank-boat-float",
+    "postcard-moss-hopper-glow",
+    "finale-fireworks-bloom"
+  ],
+  "sockets": [
+    "drift-bottle-water-pickup",
+    "lemon-teacup-rest",
+    "postcard-moss-hopper-view",
+    "postcard-blank-boat-view",
+    "finale-fireworks-sky-crown"
+  ]
+}

@@ -1,0 +1,107 @@
+{
+  "id": "A093",
+  "code": "E29",
+  "name": "harbor-and-lookout",
+  "titleZh": "港湾与观风台",
+  "island": "lighthouse-center",
+  "category": "environment",
+  "entry": "./index.ts",
+  "states": [
+    "quiet-harbor",
+    "finale-fleet"
+  ],
+  "defaultState": "quiet-harbor",
+  "triangles": 2451,
+  "drawCalls": 6,
+  "directoryBytes": 56434,
+  "boundsMetres": {
+    "widthX": 6.16,
+    "heightY": 3.071,
+    "depthZ": 5.417,
+    "minY": 0,
+    "maxY": 3.071
+  },
+  "palette": {
+    "seaDeep": "#2E7D8F",
+    "seaMid": "#58B4C4",
+    "seaShallow": "#7ECBD6",
+    "paperCutEdge": "#FAF6EE",
+    "sandstone": "#DFC9A3",
+    "coastalReef": "#7E758A",
+    "drumStone": "#8C9BA3",
+    "meadowGrass": "#6FA86E",
+    "warmTimber": "#C89B6B",
+    "darkTimber": "#7B5843",
+    "brickRedSail": "#C85A48",
+    "channelGreen": "#589A67",
+    "lanternGold": "#E9C477"
+  },
+  "navigation": {
+    "colliders": [
+      {
+        "id": "coastal-reef-left",
+        "kind": "box",
+        "center": [
+          -1.24,
+          0.62,
+          -0.45
+        ],
+        "size": [
+          1.32,
+          1.14,
+          2.24
+        ],
+        "solid": true
+      },
+      {
+        "id": "coastal-reef-right",
+        "kind": "box",
+        "center": [
+          1.14,
+          0.54,
+          -0.45
+        ],
+        "size": [
+          1.12,
+          0.96,
+          2.04
+        ],
+        "solid": true
+      },
+      {
+        "id": "lookout-sea-bench",
+        "kind": "box",
+        "center": [
+          -0.6,
+          2.08,
+          -0.58
+        ],
+        "size": [
+          0.54,
+          0.4,
+          0.26
+        ],
+        "solid": true
+      },
+      {
+        "id": "jetty-lantern-piling",
+        "kind": "cylinder",
+        "center": [
+          0.545,
+          0.64,
+          2.56
+        ],
+        "radius": 0.08,
+        "height": 1.2,
+        "solid": true
+      }
+    ],
+    "anchors": [
+      "jetty-seaward-berth",
+      "stair-foot-landing",
+      "lookout-bench-rest",
+      "paper-airplane-pickup",
+      "cantilever-glide-launch"
+    ]
+  }
+}
