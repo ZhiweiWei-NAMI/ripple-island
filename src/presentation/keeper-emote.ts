@@ -1,5 +1,5 @@
 import type {Object3D} from 'three';
-import {BELL_BREATH} from '../game/bell-parcel.ts';
+import {bellPerformance,BELL_BREATH} from '../game/bell-parcel.ts';
 import type {GameState} from '../game/contract.ts';
 import type {KeeperEmotion} from '../game/keeper-stories.ts';
 import type {OpenKeeperSpeech} from '../game/npc-dialogue.ts';
@@ -32,7 +32,7 @@ export function resolveKeeperStampVisual(
  l:Pick<OpenKeeperSpeech,'island'|'asset'|'emotion'|'bellStage'>,
  age:number,
 ):{cut:KeeperEmotion;bellCue:BellEmoteCue|null} {
- if(l.island!=='purple-bell'&&l.asset!=='bell')return {cut:l.emotion,bellCue:null};
+ if(l.island!=='purple-bell'||l.asset!=='bell')return {cut:l.emotion,bellCue:null};
  const stage=l.bellStage??(l.emotion==='thanks'?'conch-duet':l.emotion==='chat'?'tuned-after':'offkey-before');
  if(stage==='offkey-before')return {cut:'request',bellCue:'confused'};
  if(stage==='conch-duet'){
@@ -61,7 +61,7 @@ export function keeperStampTrack(){
   bound=null; // never keep a detached mesh or scene alive for a finished impression
   return null;
  };
- const sample=(s:Pick<GameState,'tick'|'epoch'|'playing'|'paused'>,e:ScreenSpeaker,blocks:readonly Box[],obstacles?:()=>[Box,Box])=>{
+ const sample=(s:GameState,e:ScreenSpeaker,blocks:readonly Box[],obstacles?:()=>[Box,Box])=>{
   const l=e.line;if(!l)return stop();
   if(l!==current){current=l;bound=e.anchor;spent=l.page!==0;shown=false;slot=-1;}
   const age=s.tick-l.openedAt;
@@ -70,7 +70,8 @@ export function keeperStampTrack(){
   const [paper,tail]=obstacles?.()??[];
   const p=fitKeeperStamp(e,blocks,slot,paper,tail);
   if(!p){if(shown)stop();return null;}
-  const {cut,bellCue}=resolveKeeperStampVisual(l,age);
+  const view=l.bellStage==='conch-duet'&&!bellPerformance(s,l.id)?{...l,bellStage:'tuned-after' as const}:l;
+   const {cut,bellCue}=resolveKeeperStampVisual(view,age);
   shown=true;slot=p.slot;return {...p,age,line:l.id,emotion:l.emotion,cut,bellCue};
  };
  return {sample,stop};

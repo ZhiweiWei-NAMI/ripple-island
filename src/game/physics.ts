@@ -82,7 +82,8 @@ export interface TerrainSpec {
   localCap?:{minX:number;maxX:number;minZ:number;maxZ:number;xyz:Float32Array};
   spawnHeight?:(p:V2)=>number;
   /** Optional flush, grid-aligned walkway. The dense ground does not overlap its single sole contact. */
-  flatDeck?: {minX:number;maxX:number;minZ:number;maxZ:number;y:number;cheek:{x:number;z:number;w:number;h:number;d:number}};
+  flatDeck?: {minX:number;maxX:number;minZ:number;maxZ:number;y:number;
+    apron?:{minX:number;maxX:number;minZ:number;maxZ:number};cheek:{x:number;z:number;w:number;h:number;d:number}};
 }
 export class Surface {
   private pawnHandles = new Set<number>();
@@ -243,7 +244,8 @@ export class Surface {
         ? this.terrain.walk({ x, z }, r)
         : floorLegal(this.mode, { x, z }, r)) &&
       (hero || x > FIELD.arenaSafeX + 0.8);
-    if (!can(b.x + dx, b.z + dz)) {
+    const requestedLegal=can(b.x + dx,b.z + dz);
+    if (!requestedLegal) {
       if (can(b.x + dx, b.z)) dz = 0;
       else if (can(b.x, b.z + dz)) dx = 0;
       else dx = dz = 0;
@@ -262,7 +264,15 @@ export class Surface {
         Math.abs(b.y-l-EPS-deck.y)<.025) {
       const inside=(x:number,z:number)=>x>=deck.minX&&x<=deck.maxX&&z>=deck.minZ&&z<=deck.maxZ;
       const next={x:b.x+dx,z:b.z+dz};
-      if ((inside(b.x,b.z)||inside(next.x,next.z)) && this.terrain!.height(b)===deck.y &&
+      const onDeck=inside(b.x,b.z)||inside(next.x,next.z), apron=deck.apron;
+      const onApron=(x:number,z:number)=>!!apron&&x>=apron.minX&&x<=apron.maxX&&z>=apron.minZ&&z<=apron.maxZ;
+      const supportedPath=(dx:number,dz:number)=>[.25,.5,.75,1].every(t=>can(b.x+dx*t,b.z+dz*t));
+      // A legal, otherwise uninterrupted step only. No auto-steer along a shore,
+      // change to a slope, or ignoring the rail's shape when a capsule touches it.
+      const snag=!onDeck&&requestedLegal&&onApron(b.x,b.z)&&onApron(next.x,next.z)&&
+        Math.hypot(m.x,m.z)<Math.hypot(dx,dz)*.85&&
+        this.terrain!.surface(b)!=='sugar'&&this.terrain!.surface(next)!=='sugar'&&supportedPath(dx,dz);
+      if ((onDeck||snag) && this.terrain!.height(b)===deck.y &&
           this.terrain!.height(next)===deck.y) {
         // Separately resolve tangential motion on the actual flat support. Mixing the
         // downward grounding bias with a near-up coplanar normal can terminate the
@@ -280,7 +290,7 @@ export class Surface {
           k.computeColliderMovement(co,{x:dx,y:0,z:dz},undefined,undefined,c=>
             !this.pawnHandles.has(c.handle)&&c.handle!==floor.top&&c.handle!==floor.apron);
           const tangent=k.computedMovement();
-          m={x:tangent.x,y:normalY,z:tangent.z};
+          if(onDeck||supportedPath(tangent.x,tangent.z))m={x:tangent.x,y:normalY,z:tangent.z};
         }
       }
     }

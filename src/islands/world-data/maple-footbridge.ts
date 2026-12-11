@@ -1,11 +1,15 @@
 import { NORMALIZED } from "./normalized.ts";
 type Point = { x:number; z:number };
 const marker = NORMALIZED["red-maple"].landmarks.find(p => p.id === "sugar-bridge")!.at;
+const approach = NORMALIZED["red-maple"].routes.find(r => r.id === "bridge--maze")!.points[2];
 // The original sugar-bridge pin, not the berth. Snap the four abutments to the
 // existing half-metre terrain lattice so the hidden ground cannot overlap the deck.
 const x = marker.x, z = Math.floor(marker.z * 2) / 2;
 export const MAPLE_DECK = {
   minX: x-.75, maxX:x+.75, minZ:z-1.5, maxZ:z+1.5, y:0,
+  // Only extend flush-floor support to the short approach and the first
+  // crossing into the maze route, not to the berth, sugar lane or vault.
+  apron: {minX:x-.95,maxX:approach.x+.60,minZ:z-3,maxZ:approach.z+.30},
   // A low solid cheek along the coastal edge. The landward side opens to the valve.
   cheek: {x:x-.80,z,w:.115,h:.52,d:1.82}
 } as const;

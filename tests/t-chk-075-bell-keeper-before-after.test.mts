@@ -6,8 +6,7 @@ import {CampaignGame} from '../src/game/campaign.ts';
 import {readyPhysics} from '../src/game/physics.ts';
 import {parseDiary} from '../src/game/save.ts';
 import {BELL_BREATH, BellBreathGate} from '../src/game/bell-parcel.ts';
-import {bellKeeperStage, closeKeeperSpeech, keeperSpeech} from '../src/game/npc-dialogue.ts';
-import {keeperStoryBeat} from '../src/game/keeper-stories.ts';
+import {resolveNpcDialogue, closeKeeperSpeech, keeperSpeech} from '../src/game/npc-dialogue.ts';
 import {STAMP_TICKS, keeperStampTrack, resolveKeeperStampVisual, showKeeperStamp} from '../src/presentation/keeper-emote.ts';
 import {readPack} from '../src/presentation/pack-ledger.ts';
 import type {ScreenSpeaker} from '../src/presentation/npc-sight.ts';
@@ -205,7 +204,6 @@ test('T-CHK-075: echo-wing Bell Keeper dialogue, emote cues, and 3D posture clea
   try {
     assert.equal(pre.g.journey.island, 'purple-bell');
     assert.equal(pre.g.journey.tradeStep, 0);
-    assert.equal(bellKeeperStage(pre.g.journey, null), 'offkey-before');
 
     beforeIdle = pre.sampleRigWindow(140);
     assert.equal(beforeIdle.motion.bellStage, 'offkey-before');
@@ -219,7 +217,7 @@ test('T-CHK-075: echo-wing Bell Keeper dialogue, emote cues, and 3D posture clea
 
     // Both first-meet and revisit before conch delivery express off-key distress & confused '?' emote.
     for (const contact of ['first', 'repeat', 'unknown'] as const) {
-      const beat = keeperStoryBeat('purple-bell', null, 0, contact);
+      const beat = resolveNpcDialogue('purple-bell', null, 0, contact);
       const joined = beat.pages.join(' ');
       assert.match(joined, /跑调/);
       assert.match(joined, /月贝岛.*青蛙.*走音的小海螺/);
@@ -267,7 +265,6 @@ test('T-CHK-075: echo-wing Bell Keeper dialogue, emote cues, and 3D posture clea
     assert.deepEqual(run.tradeBag(), ['走音的小海螺']);
     assert.equal(run.g.journey.tradeStep, 2);
     // Even while carrying the conch, before pressing interact the keeper is still in offkey-before idle.
-    assert.equal(bellKeeperStage(run.g.journey, null), 'offkey-before');
     assert.equal((run.node('moss.trader.bell').userData.motion as Record<string, unknown>).bellStage, 'offkey-before');
 
     const handR = run.node('moss.trader.bell.mount.hand.R');
@@ -287,7 +284,7 @@ test('T-CHK-075: echo-wing Bell Keeper dialogue, emote cues, and 3D posture clea
     assert.ok(tradeLine);
     assert.equal(tradeLine.emotion, 'thanks');
     assert.equal(tradeLine.bellStage, 'conch-duet');
-    assert.match(tradeLine.text, /海螺.*吹响.*(?:准音|调门)/);
+    assert.match(tradeLine.text, /海螺.*同一个调/);
     assert.match(tradeLine.text, /紫钟蜂糖罐/);
     assert.match(tradeLine.text, /赤枫岛/);
 
@@ -356,7 +353,6 @@ test('T-CHK-075: echo-wing Bell Keeper dialogue, emote cues, and 3D posture clea
 
     // Finish trade dialogue and verify post-trade idle + revisit dialogue.
     run.finishSpeech();
-    assert.equal(bellKeeperStage(run.g.journey, null), 'tuned-after');
 
     const afterIdle = run.sampleRigWindow(140);
     assert.equal(afterIdle.motion.bellStage, 'tuned-after');
@@ -441,4 +437,39 @@ test('T-CHK-075: echo-wing Bell Keeper dialogue, emote cues, and 3D posture clea
   } finally {
     run.dispose();
   }
+});
+
+test('reduced true keeper keeps contrasting readable poses without continued imaginary performance',()=>{
+ const previous=Object.getOwnPropertyDescriptor(globalThis,'matchMedia');
+ Object.defineProperty(globalThis,'matchMedia',{value:()=>({matches:true}),configurable:true});
+ const r=mountBellScene('carrying');
+ try{
+  const calm=r.sampleRigWindow(90);
+  assert.equal(calm.motion.bellStage,'offkey-before');
+  assert.ok(calm.shellRollSpan<.005 && calm.bodyYSpan<.005);
+  assert.equal(r.tradeBag()[0],'走音的小海螺');
+  assert.deepEqual(r.audio,[]);
+  r.interact();
+  const t0=r.s.tick,line=keeperSpeech(r.s)!;
+  assert.equal(line.pages.length,3);
+  assert.equal(line.bellStage,'conch-duet');
+  assert.equal(r.g.journey.tradeStep,3);
+  r.step(36);
+  assert.equal((r.node('moss.trader.bell').userData.motion as Record<string,unknown>).bellStage,'conch-duet');
+  assert.ok(r.node('bell-parcel.A043').visible);
+  assert.ok(gap(r.node('bell-parcel.conch-blowing-tip'),r.node('bell-parcel.native-lip'))<.008);
+  r.step(102);
+  assert.equal(keeperSpeech(r.s)?.id,line.id,'deliberately leave original delivery pages open');
+  assert.equal(r.node('bell-parcel.exchange').visible,false);
+  const tuned=r.sampleRigWindow(80);
+  assert.equal(tuned.motion.bellStage,'tuned-after');
+  assert.ok(tuned.shellRollSpan<.005 && tuned.bodyYSpan<.005);
+  assert.ok(calm.meanHeadPitch>tuned.meanHeadPitch+.22);
+  assert.deepEqual(r.audio,[t0+BELL_BREATH]);
+  assert.deepEqual(r.tradeBag(),['紫钟蜂糖罐']);
+ }finally{
+  r.g.dispose();r.keepers.dispose();
+  if(previous)Object.defineProperty(globalThis,'matchMedia',previous);
+  else Reflect.deleteProperty(globalThis,'matchMedia');
+ }
 });

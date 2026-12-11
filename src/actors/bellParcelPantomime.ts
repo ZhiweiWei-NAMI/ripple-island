@@ -7,16 +7,11 @@ import {chain} from './pose.ts';
 import type {PaperRig} from './PaperRig.ts';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
 const ease=(t:number,a:number,b:number)=>{const n=Math.max(0,Math.min(1,(t-a)/(b-a)));return n*n*(3-2*n);};
+const clappers=['ringer.0','ringer.1','ringer.2'] as const;
 const shellAxis=V(Math.sin(.52),Math.cos(.52),0);
 const soundQ=new T.Quaternion().setFromUnitVectors(shellAxis,V(-.916,.22,-.334).normalize());
 const pickupQ=new T.Quaternion().setFromEuler(new T.Euler(-.16,.06,-.30,'YXZ'));
 const finger=V(.071,.075,.010); // Actual side wall of the A044 body, not an invisible central item radius.
-const rotQ=new T.Quaternion(),rotE=new T.Euler();
-function addEuler(node:T.Object3D|undefined,x:number,y:number,z:number){
- if(!node)return;
- node.quaternion.multiply(rotQ.setFromEuler(rotE.set(x,y,z,'YXZ')));
-}
-
 /** The PR #15 props are mounted in metres beside the original weighted jaw and left hand.
  * No camera sprite, second jar in the bag, animation export or new trade rule. */
 export class BellParcelPantomime{
@@ -25,7 +20,12 @@ export class BellParcelPantomime{
  private bounds=new T.Box3();private childBox=new T.Box3();private live=false;private leaveAt=-1;
  private donorStart=V();private p=V();private q=V();private u=V();private temp=V();private want=V();private takeFrom=V();
  private easeQ=new T.Quaternion();
- private readonly quiet=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+ private readonly rotQ=new T.Quaternion();private readonly rotE=new T.Euler();
+ private addEuler(node:T.Object3D|undefined,x:number,y:number,z:number){
+  if(node)node.quaternion.multiply(this.rotQ.setFromEuler(this.rotE.set(x,y,z,'YXZ')));
+ }
+ private readonly reduced=typeof matchMedia==='function'?matchMedia('(prefers-reduced-motion: reduce)'):null;
+ private get quiet(){return this.reduced?.matches??false;}
  constructor(private r:PaperRig,private donor?:T.Object3D){
   this.group.name='bell-parcel.exchange';this.group.scale.setScalar(1/r.world.scale.x);r.world.add(this.group);
   this.group.add(this.conch.root,this.jar.root);
@@ -68,11 +68,11 @@ export class BellParcelPantomime{
   const resonance=ease(age,BELL_BREATH-6,BELL_BREATH+4)*(1-ease(age,124,138));
   const pulse=this.quiet?0:Math.sin((age-BELL_BREATH)*.28);
   // Joyful resonant bell-shell & clapper swing plus free left-arm beat while finding true pitch.
-  addEuler(r.b['shell.swing'],-.11*resonance,.05*resonance*pulse,.22*resonance*pulse);
-  for(const k of ['ringer.0','ringer.1','ringer.2'])addEuler(r.b[k],.06*resonance,.03*resonance*pulse,.27*resonance*pulse);
-  addEuler(r.b['lid.L'],-.08*resonance,0,0);addEuler(r.b['lid.R'],-.08*resonance,0,0);
-  addEuler(r.b['arm.upper.L'],-.34*resonance-.10*resonance*Math.abs(pulse),0,-.16*resonance*pulse);
-  addEuler(r.b['arm.lower.L'],-.22*resonance,0,.20*resonance*pulse);
+  this.addEuler(r.b['shell.swing'],-.11*resonance,.05*resonance*pulse,.22*resonance*pulse);
+  for(const k of clappers)this.addEuler(r.b[k],.06*resonance,.03*resonance*pulse,.27*resonance*pulse);
+  this.addEuler(r.b['lid.L'],-.08*resonance,0,0);this.addEuler(r.b['lid.R'],-.08*resonance,0,0);
+  this.addEuler(r.b['arm.upper.L'],-.34*resonance-.10*resonance*Math.abs(pulse),0,-.16*resonance*pulse);
+  this.addEuler(r.b['arm.lower.L'],-.22*resonance,0,.20*resonance*pulse);
 
   this.conch.root.visible=age<80;this.jar.root.visible=age>=82;
   if(this.conch.root.visible){
@@ -80,7 +80,7 @@ export class BellParcelPantomime{
    const blow=ease(age,BELL_BREATH-4,BELL_BREATH+3)*(1-ease(age,BELL_BREATH_END-6,BELL_BREATH_END));
    const chinUp=lift*(1-lower);
    // Lift the head proudly upward (negative X pitch) and sway joyfully before reading lip world position.
-   addEuler(r.b['head.look'],-(this.quiet?.08:.16)*chinUp,this.quiet?0:.03*blow*pulse,this.quiet?0:.065*blow*pulse);
+   this.addEuler(r.b['head.look'],-(this.quiet?.08:.16)*chinUp,this.quiet?0:.03*blow*pulse,this.quiet?0:.065*blow*pulse);
    r.b['jaw.yawn'].rotation.x-=(this.quiet?.018:.045)*blow;
    this.conch.root.scale.setScalar(1.90);
    this.conch.root.quaternion.copy(this.easeQ.copy(pickupQ).slerp(soundQ,chinUp));
@@ -96,7 +96,7 @@ export class BellParcelPantomime{
   }
   if(this.jar.root.visible){
    const lift=ease(age,82,98),offer=ease(age,98,112),take=this.donor?ease(age,118,132):0;
-   addEuler(r.b['head.look'],-(this.quiet?.05:.10)*(1-take*.4),0,this.quiet?0:.04*pulse);
+   this.addEuler(r.b['head.look'],-(this.quiet?.05:.10)*(1-take*.4),0,this.quiet?0:.04*pulse);
    this.jar.root.scale.setScalar(1.81-.43*take);this.jar.root.rotation.set(-.10,.12+.14*offer,-.08+.10*offer,'YXZ');
    this.p.set(.225,.371,.237).lerp(this.q.set(.299,.633,.271),lift).lerp(this.q.set(.161,.598,.358),offer);
    this.group.localToWorld(this.p);
