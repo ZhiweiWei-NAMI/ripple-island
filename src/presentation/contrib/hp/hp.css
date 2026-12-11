@@ -4,19 +4,19 @@
   gap: 8px;
   min-width: 204px;
   padding: 6px 11px 7px 8px;
-  background: #f4ecda;
-  border: 2px solid #faf6ee;
+  background: var(--paper-cream, #fff8e7);
+  border: 2px solid var(--paper-border-caramel, #8c6d46);
   border-radius: 7px 12px 9px 7px;
-  box-shadow: 0 3px 0 #8c7a62, 0 5px 12px rgba(28, 36, 33, 0.24);
-  color: #2a3632;
+  box-shadow: var(--paper-board-shadow, 0 4px 0 rgba(92, 68, 42, 0.28));
+  color: var(--paper-ink, #3b2b1e);
   user-select: none;
 }
 .ri-u01-hp.is-hit {
   transform: translateX(-1px);
-  box-shadow: 0 3px 0 #b84a38, 0 0 0 2px #fffdf7;
+  box-shadow: var(--paper-board-shadow, 0 4px 0 rgba(92, 68, 42, 0.28)), 0 0 0 2px var(--pill-coral-bg, #fad4c8);
 }
 .ri-u01-hp.is-low .ri-u01-track {
-  border-color: #c95b48;
+  border-color: var(--pill-coral-border, #9e5947);
 }
 .ri-u01-crest {
   flex: 0 0 auto;
@@ -24,9 +24,9 @@
   place-items: center;
   width: 28px;
   height: 28px;
-  background: #eae0c8;
+  background: var(--pill-coral-bg, #fad4c8);
   border-radius: 6px;
-  border: 1.5px solid #faf6ee;
+  border: 1.5px solid var(--pill-coral-border, #9e5947);
 }
 .ri-u01-main {
   flex: 1 1 auto;
@@ -48,8 +48,9 @@
 .ri-u01-blessing {
   padding: 1px 5px;
   border-radius: 4px;
-  background: #dcece7;
-  color: #2e686b;
+  border: 1px solid var(--pill-lime-border, #5f773c);
+  background: var(--pill-lime-bg, #dcecc2);
+  color: var(--pill-lime-ink, #2e441e);
   font-size: 10px;
   font-weight: 600;
 }
@@ -59,27 +60,27 @@
 }
 .ri-u01-num small {
   font-weight: 500;
-  opacity: 0.72;
+  color: var(--paper-ink-muted, #5c4732);
 }
 .ri-u01-track {
   position: relative;
   height: 12px;
-  background: #3d352e;
-  border: 1.5px solid #faf6ee;
+  background: var(--paper-cream-muted, #efe3c7);
+  border: 1.5px solid var(--paper-border-caramel, #8c6d46);
   border-radius: 3px 8px 4px 3px;
   overflow: hidden;
 }
 .ri-u01-chip {
   position: absolute;
   inset: 0 auto 0 0;
-  background: #ecc786;
+  background: var(--pill-apricot-bg, #fce1a6);
   transition: width 260ms ease-out;
 }
 .ri-u01-fill {
   position: absolute;
   inset: 0 auto 0 0;
   background: linear-gradient(90deg, #b84836 0%, #df6e57 100%);
-  border-right: 1.5px solid #faf6ee;
+  border-right: 1.5px solid var(--paper-cream, #fff8e7);
   transition: width 90ms linear;
 }
 .ri-u01-fold {
@@ -87,7 +88,7 @@
   top: 0;
   bottom: 0;
   width: 1px;
-  background: rgba(250, 246, 238, 0.36);
+  background: rgba(140, 109, 70, 0.36);
 }
 @media (max-height: 500px), (max-width: 760px) {
   .ri-u01-hp {

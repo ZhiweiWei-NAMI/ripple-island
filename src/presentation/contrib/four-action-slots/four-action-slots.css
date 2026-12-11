@@ -18,11 +18,11 @@
   align-items: center;
   justify-content: center;
   gap: 1px;
-  background: #f4ecda;
-  border: 2px solid #faf6ee;
+  background: var(--paper-cream, #fff8e7);
+  border: 2px solid var(--paper-border-caramel, #8c6d46);
   border-radius: 13px 9px 13px 9px;
-  box-shadow: 0 3px 0 #7b6c57, 0 4px 10px rgba(22, 32, 30, 0.25);
-  color: #263531;
+  box-shadow: var(--paper-board-shadow-sm, 0 3px 0 rgba(92, 68, 42, 0.28));
+  color: var(--paper-ink, #3b2b1e);
   font: inherit;
   cursor: pointer;
   touch-action: none;
@@ -30,31 +30,37 @@
 .ri-u05-btn.is-guard {
   grid-column: 2;
   grid-row: 1;
-  background: #e4f0ed;
+  background: var(--paper-cream, #fff8e7);
 }
 .ri-u05-btn.is-attack {
   grid-column: 1;
   grid-row: 2;
-  background: #f8e6dc;
+  background: var(--pill-coral-bg, #fad4c8);
+  color: var(--pill-coral-ink, #5a241a);
+  border-color: var(--pill-coral-border, #9e5947);
 }
 .ri-u05-btn.is-interact {
   grid-column: 3;
   grid-row: 2;
-  background: #f5edd4;
+  background: var(--pill-apricot-bg, #fce1a6);
+  color: var(--pill-apricot-ink, #473016);
 }
 .ri-u05-btn.is-dodge {
   grid-column: 2;
   grid-row: 3;
-  background: #e8efe2;
+  background: var(--pill-lime-bg, #dcecc2);
+  color: var(--pill-lime-ink, #2e441e);
+  border-color: var(--pill-lime-border, #5f773c);
 }
 .ri-u05-btn[data-enabled="0"] {
-  opacity: 0.48;
+  opacity: 0.56;
   cursor: default;
 }
 .ri-u05-btn[data-pressed="1"] {
   transform: translateY(2px) scale(0.97);
-  box-shadow: 0 1px 0 #5b5040;
-  background: #ffe8b3;
+  box-shadow: 0 1px 0 rgba(92, 68, 42, 0.28);
+  background: var(--pill-apricot-hover, #f8d386);
+  color: var(--pill-apricot-ink, #473016);
 }
 .ri-u05-icon svg {
   width: 20px;
@@ -71,14 +77,16 @@
   right: -5px;
   padding: 1px 4px;
   border-radius: 4px;
-  background: #2d3c38;
-  color: #faf6ee;
+  border: 1px solid var(--paper-border-caramel, #8c6d46);
+  background: var(--pill-apricot-bg, #fce1a6);
+  color: var(--pill-apricot-ink, #473016);
   font-size: 9.5px;
   font-family: inherit;
+  font-weight: 700;
 }
 .ri-u05-note {
   font-size: 9px;
-  opacity: 0.78;
+  opacity: 0.85;
 }
 @media (max-height: 500px) {
   .ri-u05-diamond {

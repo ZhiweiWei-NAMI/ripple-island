@@ -6,11 +6,11 @@
   gap: 7px;
   max-width: 248px;
   padding: 5px 11px 6px 8px;
-  background: #faf6ee;
-  border: 2px solid #48635d;
+  background: var(--paper-cream, #fff8e7);
+  border: 2px solid var(--paper-border-caramel, #8c6d46);
   border-radius: 9px 12px 9px 9px;
-  box-shadow: 0 3px 0 #344a45, 0 6px 14px rgba(18, 28, 26, 0.28);
-  color: #21302d;
+  box-shadow: var(--paper-board-shadow, 0 4px 0 rgba(92, 68, 42, 0.28));
+  color: var(--paper-ink, #3b2b1e);
   pointer-events: none;
   z-index: 18;
   white-space: nowrap;
@@ -22,16 +22,17 @@
   bottom: -6px;
   width: 9px;
   height: 9px;
-  background: #faf6ee;
-  border-right: 2px solid #48635d;
-  border-bottom: 2px solid #48635d;
+  background: var(--paper-cream, #fff8e7);
+  border-right: 2px solid var(--paper-border-caramel, #8c6d46);
+  border-bottom: 2px solid var(--paper-border-caramel, #8c6d46);
   transform: translateX(-50%) rotate(45deg);
 }
 .ri-u07-key {
   padding: 2px 6px;
   border-radius: 5px;
-  background: #315450;
-  color: #ffe9ad;
+  border: 1px solid var(--paper-border-caramel, #8c6d46);
+  background: var(--pill-apricot-bg, #fce1a6);
+  color: var(--pill-apricot-ink, #473016);
   font-family: inherit;
   font-size: 11px;
   font-weight: 700;
@@ -46,7 +47,7 @@
 }
 .ri-u07-text small {
   font-size: 10.5px;
-  color: #546661;
+  color: var(--paper-ink-muted, #5c4732);
   max-width: 176px;
   overflow: hidden;
   text-overflow: ellipsis;
