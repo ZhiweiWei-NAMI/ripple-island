@@ -256,7 +256,8 @@ export function PaperPresentation({
     feedback = (t: string) => hud.setState({ feedback: t });
   const packFromField=useRef(false);
   const packEntry=useRef<HTMLButtonElement>(null);
-  const pickupInbox=useMemo(createPickupInbox,[s]);
+  // Sailing changes the scene epoch; restoring a diary replaces the Journey itself.
+  const pickupInbox=useMemo(createPickupInbox,[s,j]);
   const readSealLesson=useMemo(()=>s?createSealLessonReader(s):null,[s]);
   const start = () => {
     setPage("home");
