@@ -2,10 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import * as T from 'three';
+import {Controls} from '../src/game/input.ts';
 import {CampaignGame} from '../src/game/campaign.ts';
 import {readyPhysics} from '../src/game/physics.ts';
 import {DT,type Cmd} from '../src/game/simulation.ts';
 import {
+  MAPLE_BURN_TICKS,
   MAPLE_FUSE_ARRIVAL,
   MAPLE_OPEN,
   MAPLE_VINE_ASH_TICKS,
@@ -14,11 +16,7 @@ import {
   mapleVisualAge,
 } from '../src/game/maple-fuse.ts';
 import {RED_VINE_GATE as gate,siteOf,walkable} from '../src/islands/world.ts';
-import {createMapleVineThreshold} from '../src/scene/mapleFusePaper.ts';
-import {
-  BRAZIER_VINE_BURN_SECONDS,
-  createBrazierAndVines,
-} from '../src/islands/red-maple/assets/environment/brazier-and-vines/BrazierAndVines.ts';
+import {createMapleVineThreshold,MAPLE_VINE_CLEAR_HALF_WIDTH} from '../src/scene/mapleFusePaper.ts';
 import {input,route} from './route-tools.ts';
 import {validateMapleDoor} from './maple-door-play.ts';
 
@@ -313,50 +311,116 @@ test('[T-CHK-086 负向 1] 普通挥刀（未满 3 层余烬火环或无余烬�
   }
 });
 
-test('[T-CHK-086 负向 2 & 资产同步] 纸藤在燃烧前中期视觉体持续存在（绝非第 1 帧瞬移消失），A087 环境资产同步遵循 1.0s 平滑渐隐',()=>{
-  const rig=makeThreshold();
-  const asset=createBrazierAndVines();
+/** Measure original curtain triangles only, never loose decorative ash. The
+ * no-span plane is wider than the actual walking capsule all through the gate. */
+function curtainBands(mesh:T.Mesh<T.BufferGeometry>) {
+ const p=mesh.geometry.getAttribute('position'), result={left:0,span:0,right:0};
+ const a=new T.Vector3(),ab=new T.Vector3(),ac=new T.Vector3();
+ for(let i=0;i<p.count;i+=3){
+  a.fromBufferAttribute(p,i);ab.fromBufferAttribute(p,i+1).sub(a);ac.fromBufferAttribute(p,i+2).sub(a);
+  const lo=Math.min(a.x,p.getX(i+1),p.getX(i+2)),hi=Math.max(a.x,p.getX(i+1),p.getX(i+2));
+  const area=ab.cross(ac).length()*.5;
+  if(area<1e-9)continue;
+  if(hi<=-MAPLE_VINE_CLEAR_HALF_WIDTH)result.left+=area;
+  else if(lo>=MAPLE_VINE_CLEAR_HALF_WIDTH)result.right+=area;
+  else result.span+=area;
+ }
+ return result;
+}
+
+test('真实 D+J：门闩当帧原藤不再跨轴，两片相同纸藤分别化灰；暂停和冷读不重播',t=>{
+ for(const calm of [false,true]){
+  const g=startGame(),rig=makeThreshold(),{threshold}=rig,s=g.state,j=g.journey;
+  const win=new EventTarget(),names=['window','HTMLInputElement','HTMLTextAreaElement','HTMLButtonElement'];
+  const restore=names.map(k=>Object.getOwnPropertyDescriptor(globalThis,k));
+  names.forEach((key,index)=>Object.defineProperty(globalThis,key,{configurable:true,writable:true,value:index===0?win:class{}}));
+  const c=new Controls(()=>s.playing&&!s.paused,()=>{},()=>assert.fail('unexpected menu'));
+  const act=(type:string,code:string)=>{
+   const e=Object.assign(new Event(type,{cancelable:true}),{code,repeat:false});
+   win.dispatchEvent(e);if(type==='keydown')assert(e.defaultPrevented);
+  };
+  const fresh=new CampaignGame('low');
+  const held=makeThreshold();
+  const shape=()=>curtainBands(threshold.vineMesh);
+  const bytes=()=>{
+   const geo=threshold.vineMesh.geometry;
+   return JSON.stringify([Array.from(geo.attributes.position.array),Array.from(geo.attributes.color.array),shape(),threshold.getSnapshot()]);
+  };
+  const report:Record<number,{t:number;l:number;r:number;middle:number;opacity:number}>={};
   try{
-    // Verify early & mid burn frames on the live threshold (p = 1/60, 0.20, 0.50, 0.75)
-    for(const [offset,minArea,minOpacity] of [
-      [1,0.95,0.98],
-      [12,0.75,0.95],
-      [30,0.35,0.55],
-      [45,0.04,0.15],
-    ] as const){
-      const age=MAPLE_FUSE_ARRIVAL+offset;
-      rig.threshold.pose(age,200+offset,false);
-      const snap=rig.threshold.getSnapshot();
-      assert.equal(snap.vineVisible,true,`燃烧第 ${offset} 帧 (p=${snap.progress.toFixed(2)}) 纸藤视觉体必须仍存在`);
-      assert.ok(snap.remainingArea>=minArea,`燃烧第 ${offset} 帧剩余面积 ${snap.remainingArea.toFixed(3)} >= ${minArea}`);
-      assert.ok(snap.vineOpacity>=minOpacity,`燃烧第 ${offset} 帧不透明度 ${snap.vineOpacity.toFixed(3)} >= ${minOpacity}`);
+   const wallet=j.crystals,seals=[...j.keys];
+   threshold.pose(-1,s.tick,calm);
+   const unlit=shape();
+   assert(unlit.span>.30);assert(threshold.vineMesh.visible);
+   assert(!threshold.fuse.flame.visible);assert(!walkable('red-maple',gate.inside,.32,j.flags));
+   let start=-1,arrival=-1,finish=-1,leftAtLatch=0,rightAtLatch=0,previous:ReturnType<typeof shape>|null=null,previousOpacity=1;
+   for(let step=1;step<=179;step++){
+    const tap=[1,30,59].includes(step);
+    if(tap){act('keydown','KeyD');act('keydown','KeyJ');}
+    g.step(c.frame());
+    if(tap){act('keyup','KeyJ');act('keyup','KeyD');}
+    const age=mapleVisualAge(s);
+    threshold.pose(age,s.tick,calm);
+    const a=shape(),snap=threshold.getSnapshot();
+    const open=walkable('red-maple',gate.inside,.32,j.flags);
+    if(age===0)start=s.tick;
+    if(age===MAPLE_FUSE_ARRIVAL){
+     arrival=s.tick;assert.deepEqual(a,unlit);assert(!open);
     }
-
-    // Verify A087 BrazierAndVines asset time-driven 1.0s burn transition
-    assert.ok(BRAZIER_VINE_BURN_SECONDS>=0.8&&BRAZIER_VINE_BURN_SECONDS<=1.2);
-    const unlitCurtain=asset.root.getObjectByName('UnlitDryVineCurtain') as T.Mesh;
-    const unlitMat=unlitCurtain.material as T.MeshStandardMaterial;
-    asset.setState('lit-cleared',0);
-    assert.equal(unlitCurtain.visible,true,'起燃帧 p=0 干藤幕帘不得瞬移消失');
-    assert.equal(unlitMat.opacity,1);
-    assert.equal(asset.getNavigationMeta().blocked,true);
-
-    let prevOpacity=1;
-    for(let f=1;f<=60;f++){
-      asset.update(DT,f*DT);
-      const dOp=Math.abs(prevOpacity-unlitMat.opacity);
-      assert.ok(unlitMat.opacity<=prevOpacity+1e-9);
-      assert.ok(dOp<=0.18);
-      if(f<=45){
-        assert.equal(unlitCurtain.visible,true,`资产燃烧第 ${f}/60 帧视觉体仍存在`);
-      }
-      prevOpacity=unlitMat.opacity;
+    if(age===MAPLE_FUSE_ARRIVAL+1){assert(a.span>unlit.span*.96);assert(threshold.vineMesh.visible);}
+    if(age>=MAPLE_FUSE_ARRIVAL)assert.equal(open,age>=MAPLE_BURN_TICKS);
+    if(age>=MAPLE_BURN_TICKS-1&&age<=MAPLE_VINE_ASH_TICKS){
+     assert.equal(a.span,0);
+     assert.equal(curtainBands(threshold.supportMesh).span,0);
     }
-    assert.equal(unlitCurtain.visible,false,'60 帧 (1.0s) 结束后彻底化灰隐藏');
-    assert.equal(unlitMat.opacity,0);
-    assert.equal(asset.getNavigationMeta().blocked,false,'60 帧化灰完成后碰撞放行');
+    if(age===MAPLE_BURN_TICKS){
+     // The collision owner is the signed fixed clock. The artwork keeps up.
+     assert.equal(s.tick-start,60);
+     assert.equal(a.span,0);assert(a.left>.045);assert(a.right>.045);
+     leftAtLatch=a.left;rightAtLatch=a.right;assert(snap.vineOpacity>.35);
+     assert.equal(s.events.filter(e=>e.kind==='chest-rope'&&e.sourceId===MAPLE_OPEN).length,1);
+     assert.equal(j.puzzles['red-maple'],1);assert.equal(j.crystals,wallet);
+    }
+    if(age>=MAPLE_BURN_TICKS&&age<=MAPLE_VINE_ASH_TICKS){
+     assert.equal(a.span,0,'No surviving actual paper triangle traverses the walkable axis');
+     assert(previous);assert(a.left<=previous.left+2e-6&&a.right<=previous.right+2e-6);
+     assert(snap.vineOpacity<=previousOpacity);
+     if(age===80){
+      assert(a.left>0&&a.left<leftAtLatch*.45);assert(a.right>0&&a.right<rightAtLatch*.45);
+      assert(threshold.vineMesh.visible);assert(snap.vineOpacity>.16);
+      // A true pause freezes the actual mesh, not just counters; resuming does not restart.
+      const before=bytes(),t0=s.tick;
+      g.pause(true);
+      for(let r=0;r<40;r++){g.step(c.frame());threshold.pose(mapleVisualAge(s),s.tick,calm);}
+      assert.equal(s.tick,t0);assert.equal(bytes(),before);g.pause(false);
+      // A real cold save during the remaining material tail stays open and does not rerun heat.
+      assert(fresh.load(g.diary()));fresh.start();
+      held.threshold.pose(mapleVisualAge(fresh.state),fresh.state.tick,calm);
+      assert.equal(mapleVisualAge(fresh.state),MAPLE_VINE_ASH_TICKS);
+      assert.equal(held.threshold.vineMesh.visible,false);
+      assert(walkable('red-maple',gate.inside,.32,fresh.journey.flags));
+      assert(held.threshold.fuse.flame.visible);assert(!held.threshold.fuse.tip.visible);
+      assert(!fresh.state.events.some(e=>e.targetId===MAPLE_OPEN||e.sourceId===MAPLE_OPEN));
+     }
+    }
+    if([38,59,60,70,80,90,97,98].includes(age)&&!report[age])report[age]={t:s.tick,l:a.left,r:a.right,middle:a.span,opacity:snap.vineOpacity};
+    if(age===MAPLE_VINE_ASH_TICKS&&finish<0){
+     assert.deepEqual(a,{left:0,span:0,right:0});assert(!threshold.vineMesh.visible);
+     assert(snap.brazierFlameVisible);assert(!snap.fuseTipVisible);finish=s.tick;
+    }
+    previous=a;previousOpacity=snap.vineOpacity;
+   }
+   assert.equal(start,67);assert.equal(arrival,105);assert.equal(finish,165);
+   assert.equal(finish-arrival,60);
+   assert.deepEqual(j.keys,seals);assert.equal(j.crystals,wallet);
+   // A fresh legal route actually traverses the original gate into the room.
+   // It takes longer than the visual tail naturally; we did not place a player there.
+   route(g,gate.outside,.055);route(g,gate.inside,.075);
+   assert(walkable('red-maple',s.hero,.32,j.flags));
+   t.diagnostic(JSON.stringify({calm,ignite:start,arrival,latch:start+60,finish,actualEnter:s.tick,corridor:report}));
   }finally{
-    asset.dispose();
-    rig.dispose();
+   c.dispose();g.dispose();fresh.dispose();held.dispose();rig.dispose();
+   names.forEach((k,i)=>{const old=restore[i];if(old)Object.defineProperty(globalThis,k,old);else Reflect.deleteProperty(globalThis,k);});
   }
+ }
 });

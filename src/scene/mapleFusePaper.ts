@@ -2,6 +2,7 @@ import * as T from 'three';
 import {ARCHIPELAGO,RED_VINE_GATE,groundHeight,siteOf} from '../islands/world.ts';
 import {
   MAPLE_FUSE_ARRIVAL as ARRIVE,
+  MAPLE_BURN_TICKS as TOTAL,
   MAPLE_VINE_BURN_TICKS as VINE_BURN,
   MAPLE_WICK,
   mapleVineBurnProgress,
@@ -94,10 +95,14 @@ export function mapleBurnPaper(material:T.Material,emission:T.Material){
  return {root,pose,cord,tip,flame,trail,length,dispose(){cord.geometry.dispose();trail.geometry.dispose();geo.dispose();}};
 }
 
-/** The original closed strands break into their own paper triangles, starting at
- * the hot central knot and burning smoothly over VINE_BURN ticks (1.0s at 60 Hz)
- * until every triangle curls, chars, drifts upward, and shrinks continuously to scale=0.
- * Side supports before `from` never move. */
+/** Clear a complete body-wide corridor on the original latch tick. This is
+ * clearance for the visual material, not a second navigation collider. */
+export const MAPLE_VINE_CLEAR_HALF_WIDTH=.46; // .32m player radius + .14m visual clearance
+const AXIS_CLEAR_AGE=TOTAL-1; // Give the original latch a fully clear preceding sample.
+
+/** The same authored triangles form the clearing: the knot chars through,
+ * while the remaining anchored strips curl clear to their own shoulder.
+ * Both remnants then continue to burn on the one real 60 Hz age. */
 export function bindVineAsh(g:T.BufferGeometry,from:number){
  const pos=g.getAttribute('position') as T.BufferAttribute,col=g.getAttribute('color') as T.BufferAttribute;
  const xyz=pos.array as Float32Array,rgb=col.array as Float32Array,begin=from*3;
@@ -105,30 +110,35 @@ export function bindVineAsh(g:T.BufferGeometry,from:number){
  const coal=new T.Color('#4d2c25').toArray(),ashGrey=new T.Color('#6e605b').toArray(),edge=new T.Color('#fa8d39').toArray();
  const chips=Array.from({length:home.length/9},(_,k)=>{
    const i=k*9,x=(home[i]+home[i+3]+home[i+6])/3,y=(home[i+1]+home[i+4]+home[i+7])/3,z=(home[i+2]+home[i+5]+home[i+8])/3;
-   const rand=(k*37%67)/67,dist=Math.hypot(x,y-.76),core=Math.max(0,dist-.09);
-   return {
-     x,y,z,
-     lag:Math.min(.45,core*.42+Math.min(1,dist/.12)*rand*.035),
-     drift:(x+.30*Math.sin(k*2.91))*.32,
-     up:.24+.25*rand,
-   };
+   const side=x<0?-1:1,rand=(k*37%67)/67,dist=Math.hypot(x,y-.76),core=Math.max(0,dist-.09);
+   return {x,y,z,side,edgeX:Math.min(side*home[i],side*home[i+3],side*home[i+6]),
+     knot:Math.abs(x)<.31,lag:Math.min(.45,core*.42+Math.min(1,dist/.12)*rand*.035),
+     drift:(x+.30*Math.sin(k*2.91))*.32,up:.24+.25*rand};
  });
- let last=-1;
+ let last=-1,lastCalm=false;
  return (age:number,calm:boolean)=>{
-   const t=sat((age-ARRIVE)/VINE_BURN);
-   if(t===last)return;
-   last=t;
+   const t=sat((age-ARRIVE)/VINE_BURN),part=smooth((age-ARRIVE)/(AXIS_CLEAR_AGE-ARRIVE));
+   if(t===last&&calm===lastCalm)return;
+   last=t;lastCalm=calm;
    if(t===0){
      xyz.set(home,begin);rgb.set(ink,begin);
    }else{
      const drift=calm?.4:1;
      for(let k=0;k<chips.length;k++){
-       const c=chips[k],f=sat((t-c.lag)/(1-c.lag)),q=f*f*(3-2*f),scale=1-q;
-       const glow=Math.sin(Math.PI*sat(f/.42))*(1-sat((f-.32)/.16));
-       const char=sat((f-.12)/.45),ashTone=sat((f-.58)/.42)*.55;
+       const c=chips[k],f=sat((t-c.lag)/(1-c.lag));
+       const fragment=c.knot?smooth(sat(part/(1+.28*c.lag))):0;
+       // Central knot becomes tiny flakes sooner, converging to zero no
+       // matter the individual's original lag. The same side strips stay.
+       const q=f*f*(3-2*f),scale=(1-q)*(c.knot?1-Math.max(fragment,part*part*part):1);
+       const curl=c.drift*q*drift,closest=c.side*(c.x+curl)+(c.edgeX-c.side*c.x)*scale;
+       // Tiny degenerate knot triangles are not moved onto an intact strip.
+       const shoulder=c.knot?0:c.side*Math.max(0,MAPLE_VINE_CLEAR_HALF_WIDTH+.008-closest)*part;
+       const burn=c.knot?Math.max(f,part*.95):f;
+       const glow=Math.sin(Math.PI*sat(burn/.42))*(1-sat((burn-.32)/.16));
+       const char=sat((burn-.12)/.45),ashTone=sat((burn-.58)/.42)*.55;
        for(let h=0;h<3;h++){
          const i=k*9+h*3,at=i+begin;
-         xyz[at]=c.x+(home[i]-c.x)*scale+c.drift*q*drift;
+         xyz[at]=c.x+(home[i]-c.x)*scale+curl+shoulder;
          xyz[at+1]=c.y+(home[i+1]-c.y)*scale+(c.up*q-.08*q*q)*drift;
          xyz[at+2]=c.z+(home[i+2]-c.z)*scale+.18*q*drift;
          for(let d=0;d<3;d++){
@@ -140,6 +150,7 @@ export function bindVineAsh(g:T.BufferGeometry,from:number){
      }
    }
    pos.needsUpdate=col.needsUpdate=true;
+   g.computeBoundingSphere();
  };
 }
 
@@ -220,14 +231,14 @@ export function createMapleVineThreshold(material:T.Material,emission:T.Material
  const vinePaper=new Paper();
  for(const sg of [-1,1]){
    const x=sg*w;
-   addStrip(vinePaper,[[x,.40,.018],[sg*.69,.57,-.02],[sg*.43,.63,-.045],[sg*.21,.87,-.102],[-sg*.10,.97,-.071],[-sg*.40,.84,-.026],[-sg*.60,.90,.03]],.078,['#c87b5a','#7e473b']);
-   addStrip(vinePaper,[[x,.73,.038],[sg*.68,.86,.021],[sg*.42,.81,.047],[sg*.19,.67,.061],[-sg*.10,.70,.098],[-sg*.37,.58,.116],[-sg*.62,.59,.068]],.065,['#c26f50','#794538']);
-   addLeaf(vinePaper,sg*.67,.57,-.04,sg*.18,.34,.47,'#df9e6e','#a86048');
-   addLeaf(vinePaper,sg*.45,.65,-.08,-sg*.23,-.29,.53,'#d68d62','#9f5a44');
-   addLeaf(vinePaper,sg*.28,.82,-.104,sg*.13,.34,.51,'#e29968','#a45742');
-   addLeaf(vinePaper,sg*.13,.91,-.085,-sg*.29,.23,.53,'#dba370','#9e5942');
-   addLeaf(vinePaper,-sg*.29,.78,.044,sg*.20,-.28,.47,'#cc7d5a','#8e4d3c');
-   addLeaf(vinePaper,sg*.74,.80,.063,-sg*.15,.21,.40,'#d29366','#8c5642');
+   addStrip(vinePaper,[[x,.40,.018],[sg*.69,.57,-.02],[sg*.43,.63,-.045],[sg*.21,.87,-.102],[-sg*.10,.97,-.071],[-sg*.40,.84,-.026],[-sg*.60,.90,.03]],.078,['#c99d76','#7e5244']);
+   addStrip(vinePaper,[[x,.73,.038],[sg*.68,.86,.021],[sg*.42,.81,.047],[sg*.19,.67,.061],[-sg*.10,.70,.098],[-sg*.37,.58,.116],[-sg*.62,.59,.068]],.065,['#c28a65','#795344']);
+   addLeaf(vinePaper,sg*.67,.57,-.04,sg*.18,.34,.47,'#e1bc83','#ab7858');
+   addLeaf(vinePaper,sg*.45,.65,-.08,-sg*.23,-.29,.53,'#d9ae7e','#a97756');
+   addLeaf(vinePaper,sg*.28,.82,-.104,sg*.13,.34,.51,'#e3b685','#a96d54');
+   addLeaf(vinePaper,sg*.13,.91,-.085,-sg*.29,.23,.53,'#dcc28d','#a57452');
+   addLeaf(vinePaper,-sg*.29,.78,.044,sg*.20,-.28,.47,'#cd9874','#915f4a');
+   addLeaf(vinePaper,sg*.74,.80,.063,-sg*.15,.21,.40,'#d4af79','#8e6950');
  }
  const vineGeom=vinePaper.geom();
  const vineXYZ=(vineGeom.getAttribute('position') as T.BufferAttribute).array as Float32Array;
