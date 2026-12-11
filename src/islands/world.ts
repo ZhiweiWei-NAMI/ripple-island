@@ -104,7 +104,12 @@ export function closedVaultAt(id:IslandId,p:WorldPoint,r=.32,flags:readonly stri
  if(id==='red-maple'&&redVineBlocks(p,r,flags))return{unlockFlag:RED_VINE_GATE.flag,safeReturn:RED_VINE_GATE.safeReturn,label:RED_VINE_GATE.label};
  return null;
 }
-export const PURPLE_SHORTCUT:Route={id:'folded-resonance-crossing',a:'echo-wing',b:'resonance',kind:'break-bridge',r:.88,points:[{x:39.20,z:-80.10},{x:37.08,z:-77.41},{x:35.41,z:-74.72},{x:32.947,z:-69.538}]};
+// The dry lead-in passed under the bell-shell stall's feet. Re-lay only
+// that approach and join at the old fifth plank seam. The suspended deck
+// and its original corridor crossing stay in the same place.
+const foldOldApron={x:39.20,z:-80.10},foldKnee={x:37.08,z:-77.41};
+const foldApronSeam={x:foldOldApron.x+(foldKnee.x-foldOldApron.x)*5/11,z:foldOldApron.z+(foldKnee.z-foldOldApron.z)*5/11};
+export const PURPLE_SHORTCUT:Route={id:'folded-resonance-crossing',a:'echo-wing',b:'resonance',kind:'break-bridge',r:.88,points:[{x:38.04,z:-80.07},foldApronSeam,foldKnee,{x:35.41,z:-74.72},{x:32.947,z:-69.538}]};
 export function walkable(id:IslandId,p:WorldPoint,radius=.32,flags:readonly string[]=[]){if(id==='wind-lantern'&&(windStairBlocks(p,radius,flags)||windBenchBlocks(WIND_BENCH_SITE,p,radius))||id==='moon-shell'&&moonGateBlocks(p,radius,flags)||id==='red-maple'&&redVineBlocks(p,radius,flags))return false;let a=ARCHIPELAGO[id],d=a?signedLand(a,p):Infinity;if(id==='purple-bell'&&flags.includes('purple-wall-open'))d=Math.min(d,routeDistance(p,PURPLE_SHORTCUT)-PURPLE_SHORTCUT.r);return !!a&&Number.isFinite(p.x+p.z)&&d<=-Math.max(0,radius)+.004&&a.colliders.every(c=>Math.hypot(p.x-c.x,p.z-c.z)>=radius+c.r);}
 export function sailable(p:WorldPoint,radius=.45){if(!Number.isFinite(p.x+p.z)||p.x<SEA_BOUNDS.minX+radius||p.x>SEA_BOUNDS.maxX-radius||p.z<SEA_BOUNDS.minZ+radius||p.z>SEA_BOUNDS.maxZ-radius)return false;
  for(let id of ISLAND_IDS){let a=ARCHIPELAGO[id],b=a.bounds;if(p.x<b.minX-radius||p.x>b.maxX+radius||p.z<b.minZ-radius||p.z>b.maxZ+radius)continue;if(signedLand(a,p)<radius)return false;}return SEA_REEFS.every(r=>dist(p,r)>=r.r+radius);}
