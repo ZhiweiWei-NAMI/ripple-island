@@ -1,0 +1,46 @@
+{
+  "schema": "ripple.asset-manifest.v1",
+  "id": "waterfall-entry",
+  "code": "A078",
+  "slot": "E14",
+  "displayName": "瀑布与水帘入口",
+  "island": "morning-moss",
+  "category": "environment-mechanism",
+  "owner": "morning-moss-environment/task-39",
+  "license": "Apache-2.0 (100% original procedural TypeScript/Three.js geometry; zero external textures, meshes, or reference pixels embedded)",
+  "sourceUrl": "src/islands/morning-moss/assets/environment/waterfall-entry",
+  "designReferences": [
+    "docs/webgl-asset-production-zh.md#E14",
+    "docs/asset-assignments-65-zh.md#task-39-A078",
+    "assets/concept/11-interaction-states.png (bottom-center curtain-closed vs parted-reveal + four-leaf clover alcove study only; not embedded)",
+    "assets/concept/05-six-location-studies.png (top-left morning-moss waterfall grotto study only; not embedded)",
+    "assets/concept/02-morning-moss-hud-approved.png (top-right golden secret chamber behind waterfall + heart-leaf cliff vines study only; not embedded)"
+  ],
+  "verificationStatus": "headless-chromium-webgl2-verified",
+  "triangles": 914,
+  "bones": 20,
+  "materials": 3,
+  "meshes": 1,
+  "runtimeBytes": 30671,
+  "gpuGeometryBytes": 164520,
+  "states": [
+    "curtain-closed",
+    "parted-reveal"
+  ],
+  "clips": [
+    "curtain-closed-flow",
+    "curtain-part-transition",
+    "parted-reveal-flow"
+  ],
+  "sockets": [
+    "ground",
+    "waterfallCrestSocket",
+    "splashPoolSocket",
+    "secretAlcoveSocket",
+    "chestSocket"
+  ],
+  "boundaryNotes": {
+    "geometry": "Single THREE.SkinnedMesh with 20 articulated bones (including 2-bone smooth-skinned dual-layer water ribbons and splash foam domes) and 3 THREE.FrontSide materials (surfaceMaterial + #FAF6EE cutEdgeMaterial + warm-gold emissiveMaterial); 0 degenerate triangles, 0 NaNs, outward CCW winding.",
+    "gameplaySeparation": "Pure visual rig + read-only getNavigationProxy() descriptor ({ state, passable, footColliders, walkableCorridor }); zero root world translation and zero embedded combat/damage logic."
+  }
+}

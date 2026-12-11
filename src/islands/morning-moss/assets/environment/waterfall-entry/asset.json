@@ -1,0 +1,118 @@
+{
+  "schema": "ripple.webgl-prop-asset.v1",
+  "id": "waterfall-entry",
+  "code": "A078",
+  "slot": "E14",
+  "displayName": "瀑布与水帘入口",
+  "island": "morning-moss",
+  "category": "environment-mechanism",
+  "coordinateSystem": {
+    "up": "+Y",
+    "forward": "+Z",
+    "right": "+X",
+    "groundY": 0,
+    "unit": "meter"
+  },
+  "defaultState": "curtain-closed",
+  "states": ["curtain-closed", "parted-reveal"],
+  "palette": {
+    "paperWhiteEdge": "#FAF6EE",
+    "cliffPurpleLight": "#7E697F",
+    "cliffPurpleMid": "#6A566C",
+    "cliffPurpleDark": "#554357",
+    "cliffCreaseShadow": "#423345",
+    "alcoveDarkDeep": "#2A1F30",
+    "alcoveDarkMid": "#392B40",
+    "mossCapBright": "#8DB865",
+    "mossCapShade": "#689754",
+    "cloverBright": "#9FD068",
+    "cloverShade": "#73A348",
+    "waterTealDeep": "#4FB5C6",
+    "waterAquaLight": "#7BD1DF",
+    "foamWhite": "#FAF6EE",
+    "alcoveGoldCore": "#FFE38E",
+    "alcoveGoldWarm": "#FFB649",
+    "sandBank": "#DFCDB4",
+    "telegraphRim": "#FF8826",
+    "hitFlashTint": "#FFFDF7"
+  },
+  "proportions": {
+    "cliffWidth": 2.48,
+    "cliffHeight": 2.02,
+    "cliffDepth": 1.24,
+    "poolRadiusX": 1.08,
+    "poolRadiusZ": 0.76,
+    "poolCenterZ": 0.22,
+    "alcoveHalfWidth": 0.49,
+    "alcoveApexY": 1.38,
+    "paperEdgeThickness": 0.016
+  },
+  "bones": [
+    { "name": "root_ground", "parent": null, "position": [0.0, 0.0, 0.0] },
+    { "name": "cliff_base", "parent": "root_ground", "position": [0.0, 0.04, -0.10] },
+    { "name": "alcove_glow", "parent": "cliff_base", "position": [0.14, 0.48, -0.22] },
+    { "name": "alcove_clover", "parent": "cliff_base", "position": [0.15, 0.08, -0.08] },
+    { "name": "fern_top", "parent": "cliff_base", "position": [0.34, 1.84, 0.06] },
+    { "name": "vine_l", "parent": "cliff_base", "position": [-0.78, 1.48, 0.26] },
+    { "name": "vine_r", "parent": "cliff_base", "position": [0.78, 1.48, 0.26] },
+    { "name": "pool_ripple", "parent": "root_ground", "position": [0.0, 0.036, 0.44] },
+    { "name": "curtain_u0", "parent": "cliff_base", "position": [-0.41, 1.64, 0.22] },
+    { "name": "curtain_l0", "parent": "curtain_u0", "position": [-0.41, 0.84, 0.27] },
+    { "name": "curtain_u1", "parent": "cliff_base", "position": [-0.14, 1.64, 0.23] },
+    { "name": "curtain_l1", "parent": "curtain_u1", "position": [-0.14, 0.84, 0.28] },
+    { "name": "curtain_u2", "parent": "cliff_base", "position": [0.13, 1.64, 0.22] },
+    { "name": "curtain_l2", "parent": "curtain_u2", "position": [0.13, 0.84, 0.27] },
+    { "name": "curtain_u3", "parent": "cliff_base", "position": [0.39, 1.64, 0.21] },
+    { "name": "curtain_l3", "parent": "curtain_u3", "position": [0.39, 0.84, 0.26] },
+    { "name": "foam_0", "parent": "root_ground", "position": [-0.44, 0.038, 0.34] },
+    { "name": "foam_1", "parent": "root_ground", "position": [-0.15, 0.038, 0.38] },
+    { "name": "foam_2", "parent": "root_ground", "position": [0.15, 0.038, 0.37] },
+    { "name": "foam_3", "parent": "root_ground", "position": [0.43, 0.038, 0.33] }
+  ],
+  "sockets": {
+    "ground": {
+      "bone": "root_ground",
+      "offset": [0.0, 0.0, 0.0],
+      "purpose": "瀑布入口世界地面锚点 (Y=0)"
+    },
+    "waterfallCrestSocket": {
+      "bone": "cliff_base",
+      "offset": [-0.02, 1.64, 0.20],
+      "purpose": "上方水帘跌水口锚点"
+    },
+    "splashPoolSocket": {
+      "bone": "pool_ripple",
+      "offset": [0.0, 0.02, 0.06],
+      "purpose": "半圆浅潭水花与涟漪中心锚点"
+    },
+    "secretAlcoveSocket": {
+      "bone": "alcove_clover",
+      "offset": [0.0, 0.34, 0.0],
+      "purpose": "水帘后方拱形密室暗龛与四叶草微光锚点"
+    },
+    "chestSocket": {
+      "bone": "cliff_base",
+      "offset": [0.15, 0.045, -0.04],
+      "purpose": "密室暗龛内宝箱/奖励交互放置锚点"
+    }
+  },
+  "navigation": {
+    "corridorCenterX": 0.16,
+    "corridorWidth": 0.68,
+    "corridorDepth": 1.12,
+    "corridorHeight": 1.32,
+    "passableProgressThreshold": 0.85
+  },
+  "animation": {
+    "waterWaveHz": 1.25,
+    "waterWaveAmpZ": 0.024,
+    "waterWaveAmpX": 0.012,
+    "foamBobHz": 1.65,
+    "foamBobAmp": 0.022,
+    "foliageSwayHz": 0.52,
+    "foliageSwayRad": 0.042,
+    "goldBreathHz": 0.85,
+    "closedGlowIntensity": 0.35,
+    "revealedGlowIntensity": 1.45
+  }
+}
