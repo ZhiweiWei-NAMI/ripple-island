@@ -27,7 +27,7 @@ export const MAPLE_GOLD_GUST_BLADE = {
 type UnitPt = Readonly<{ s: number; f: number }>;
 type UnitQuad = readonly [UnitPt, UnitPt, UnitPt, UnitPt];
 
-function unitArcPoint(u: number, fold: 0 | 1): UnitPt {
+export function mapleGoldGustArc(u: number, fold: number): UnitPt {
   const arch = Math.sin(Math.PI * u);
   return {
     s: 2 * u - 1,
@@ -66,8 +66,8 @@ function buildUnitEnvelope(): {
 
   for (const [fold, hw] of folds) {
     for (let i = 0; i < n; i++) {
-      const a = unitArcPoint(i / n, fold),
-        z = unitArcPoint((i + 1) / n, fold);
+      const a = mapleGoldGustArc(i / n, fold),
+        z = mapleGoldGustArc((i + 1) / n, fold);
       const ds = z.s - a.s,
         df = z.f - a.f,
         len = Math.hypot(ds, df) || 1;
@@ -85,15 +85,7 @@ function buildUnitEnvelope(): {
     }
   }
 
-  // Bridge the two folds into one watertight crescent body without altering outer edges.
-  for (let i = 0; i < n; i++) {
-    const a0 = unitArcPoint(i / n, 0),
-      z0 = unitArcPoint((i + 1) / n, 0);
-    const a1 = unitArcPoint(i / n, 1),
-      z1 = unitArcPoint((i + 1) / n, 1);
-    quads.push([a0, z0, z1, a1]);
-  }
-
+  // The gap between the two drawn strips is paper air, not a third strip.
   const centerBack =
     MAPLE_GOLD_GUST_BLADE.archBulge +
     MAPLE_GOLD_GUST_BLADE.frontOffset -

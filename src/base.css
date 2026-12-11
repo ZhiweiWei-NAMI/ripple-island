@@ -1,6 +1,17 @@
 :root {
-  font-family:
-    "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif;
+  --font-rounded:
+    ui-rounded, "Hiragino Maru Gothic ProN", "Yuanti SC", "PingFang SC",
+    "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif;
+  --font-display: var(--font-rounded);
+  --font-body: var(--font-rounded);
+  --font-num: var(--font-rounded);
+  --badge-cream-bg: #fff6de;
+  --badge-caramel-bg: #f6dfad;
+  --badge-brown-ink: #3c2918;
+  --badge-brown-rim: #8f6b43;
+  --badge-brown-stroke: #4a311d;
+  --badge-cream-shadow: inset 0 1px 0 #fffdf4, 0 1px 0 rgba(74, 49, 29, 0.28);
+  font-family: var(--font-rounded);
   color: #2a4139;
   background: #24434a;
   font-synthesis: none;
@@ -21,7 +32,8 @@ canvas {
 }
 button,
 select,
-input {
+input,
+textarea {
   font: inherit;
 }
 button {

@@ -202,6 +202,14 @@ test("T-CHK-088 (1): Gold Fox visual wind-blade mesh and physical crescent hitbo
     radius: FOX_GUST.radius,
     ttl: 112,
   };
+  // The narrow slit between the two live folds stays air, not a hidden bridge.
+  const air = { x: 0, z: 0.112 };
+  const paintDistances = [false,true].map(low => distanceToRenderedMeshXZ(air.x, air.z, captureGustPolys(northShot, low)));
+  assert.ok(paintDistances.every(d => d > .003), JSON.stringify(paintDistances));
+  assert.equal(mapleGoldGustBladeContact(northShot, air, .001), null);
+  assert.ok(Math.abs(paintDistances[0] - mapleGoldGustBladeDistance(northShot, air)) < 1e-9);
+  assert.ok(Math.abs(paintDistances[1] - paintDistances[0]) < .002);
+
   // 1) Hollow rear crescent pocket (0.45m < legacy 0.54m circle, yet in empty air behind gold fold):
   assert.equal(mapleGoldGustBladeContact(northShot, { x: 0, z: -0.45 }, heroR), null);
   assert.ok(mapleGoldGustBladeDistance(northShot, { x: 0, z: -0.45 }) > heroR + 0.12);
