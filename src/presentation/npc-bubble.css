@@ -268,3 +268,12 @@
 .pf-touch .ri-npc-talk.ri-npc-cloud[data-bell-rail] .ri-npc-step{position:absolute;top:1px;right:6px;letter-spacing:0;white-space:nowrap}
 .pf-touch .ri-npc-talk.ri-npc-cloud[data-bell-rail] button.ri-npc-turn{width:52px;padding:0;gap:0}
 .pf-touch .ri-npc-talk.ri-npc-cloud[data-bell-rail] .ri-npc-page-pip{width:12px;height:12px;flex:none}
+
+/* Use the same intrinsic name box for probing and for the Bell award.
+   Do not let a right-aligned name shrink-to-fit after its box was checked. */
+.pf-stage .ri-npc-talk.ri-npc-cloud[data-bell-award-measure] .ri-npc-label{width:max-content}
+.pf-stage .ri-npc-talk.ri-npc-cloud[data-bell-award-name]:not([hidden]) .ri-npc-label{
+  left:var(--bell-award-name-x);--tag-lift:var(--bell-award-name-lift);
+}
+.ri-npc-talk[data-bell-obstructed]{visibility:hidden}
+.ri-npc-talk .ri-npc-tail[hidden]{display:none}

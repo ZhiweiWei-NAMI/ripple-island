@@ -1,4 +1,4 @@
-import {dockBellPaper,type BellPaperDock} from './bell-parcel-paper.ts';
+import {dockBellPaper,type BellPaperDock,type BellBadge} from './bell-parcel-paper.ts';
 import {reserveFrogPaper} from './frog-catch-paper.ts';
 import {BUBBLE_SAFE_GAP,resolvePageIndicator,resolveSpeakerBadge} from './npc-bubble-model.ts';
 import {useLayoutEffect,useRef,type PointerEvent} from 'react';
@@ -14,9 +14,9 @@ import './npc-bubble.css';
 import {fieldPaperRevision} from './field-capacity';
 
 type Box={l:number;r:number;t:number;b:number};
-type Size={w:number;h:number};
+type Size={w:number;h:number;badge?:BellBadge};
 type ScreenHead={x:number;y:number;w:number;h:number};
-type Place={x:number;y:number;below:boolean;fit:boolean;bellRail?:boolean;headX:number;headY:number;rx?:number;ry?:number;catchSide?:'left'|'right';tipY?:number;insetTag?:boolean;tipX?:number};
+type Place={x:number;y:number;below:boolean;fit:boolean;bellRail?:boolean;headX:number;headY:number;rx?:number;ry?:number;catchSide?:'left'|'right';tipY?:number;insetTag?:boolean;tipX?:number;nameX?:number;nameLift?:number;noTail?:boolean};
 type SpeakerToken=Pick<ScreenSpeaker,'anchor'|'epoch'>;
 const sat=(v:number,lo:number,hi:number)=>Math.max(lo,Math.min(hi,v));
 const overlap=(l:number,t:number,r:number,b:number,q:Box,pad:number)=>
@@ -134,7 +134,9 @@ export function NpcBubble({s,interact,input,onInk}:{s:GameState;interact:()=>voi
   const shape=()=>{const r=el.getBoundingClientRect();return {w:r.width||el.offsetWidth,h:r.height||el.offsetHeight};};
   const stage=el.closest('.pf-stage'),overlay=el.closest('.pf-overlay');
   let footprint=-1;
-  const print=[el.querySelector('.ri-npc-card')!,el.querySelector('.ri-npc-label')!,advance,exit],tail=el.querySelector('.ri-npc-tail')!;
+  const label=el.querySelector<HTMLElement>('.ri-npc-label')!;
+  const print=[el.querySelector('.ri-npc-card')!,label,advance,exit],tail=el.querySelector<HTMLElement>('.ri-npc-tail')!;
+  const dockShape=(z:Size):Size=>bellSpace?{...z,badge:{w:label.offsetWidth,h:label.offsetHeight,angle:Number.parseFloat(el.style.getPropertyValue('--badge-tilt'))||0}}:z;
   // The printed sheet can be partway through its entrance, not at the wrapper's
   // ideal bounds. Only the short live gesture reads these physical rectangles.
   const stampObstacles=():[Box,Box]=>{
@@ -143,16 +145,20 @@ export function NpcBubble({s,interact,input,onInk}:{s:GameState;interact:()=>voi
    const bs=print.map(read);return [{l:Math.min(...bs.map(b=>b.l)),r:Math.max(...bs.map(b=>b.r)),
     t:Math.min(...bs.map(b=>b.t)),b:Math.max(...bs.map(b=>b.b))},read(tail)];
   };
-  const hide=()=>{stopCue();el.hidden=true;el.dataset.indicator='hidden';presses.current.clear();id=-1;pg=-1;glyphs=-1;fadingAt=-1;layout='';speaker=pose=null;bellDock=bellSpace=null;};
+  const hide=()=>{stopCue();el.hidden=true;el.dataset.indicator='hidden';el.removeAttribute('data-bell-obstructed');el.removeAttribute('data-bell-award-measure');presses.current.clear();id=-1;pg=-1;glyphs=-1;fadingAt=-1;layout='';speaker=pose=null;bellDock=bellSpace=null;};
   const fade=()=>{if(el.hidden)return;if(s.paused||s.hero.hp<=0||!s.playing||s.journey?.region!=='land'){hide();return;}
    if(fadingAt<0){fadingAt=s.tick;el.dataset.phase='leaving';exit.disabled=advance.disabled=true;}
    if(s.tick-fadingAt>=KEEPER_RECOVERY_TICKS)hide();
   };
   const place=(p:Place,w:number)=>{
-   const {x,y,below,fit}=p,tip=p.tipX??Math.round(sat(p.headX-x,15,w-19)),key=x+'/'+y+'/'+below+'/'+tip+'/'+fit+'/'+(p.catchSide??'')+'/'+(p.tipY??'')+'/'+(p.insetTag??false)+'/'+(p.bellRail??false);
+   const {x,y,below,fit}=p,tip=p.tipX??Math.round(sat(p.headX-x,15,w-19)),key=x+'/'+y+'/'+below+'/'+tip+'/'+fit+'/'+(p.catchSide??'')+'/'+(p.tipY??'')+'/'+(p.insetTag??false)+'/'+(p.bellRail??false)+'/'+(p.nameX??'')+'/'+(p.nameLift??'')+'/'+(p.noTail??false);
    pose=p;
+   el.removeAttribute('data-bell-obstructed');
    if(layout===key)return;
    layout=key;el.toggleAttribute('data-overhead-fit',fit);el.toggleAttribute('data-catch-inset',!!p.insetTag);el.toggleAttribute('data-bell-rail',!!p.bellRail);
+   el.toggleAttribute('data-bell-award-name',p.nameX!==undefined);
+   if(p.nameX!==undefined){el.style.setProperty('--bell-award-name-x',p.nameX+'px');el.style.setProperty('--bell-award-name-lift',p.nameLift+'px');}
+   tail.hidden=!!p.noTail;
    if(p.catchSide){el.dataset.catchSide=p.catchSide;el.style.setProperty('--catch-tip-y',p.tipY+'px');}
    else if(el.dataset.catchSide){delete el.dataset.catchSide;el.style.removeProperty('--catch-tip-y');}
    el.style.transform='translate3d('+x+'px,'+y+'px,0)';el.style.setProperty('--tip',tip+'px');el.dataset.side=below?'below':'above';
@@ -201,9 +207,11 @@ export function NpcBubble({s,interact,input,onInk}:{s:GameState;interact:()=>voi
      onInk?.(s,l,visible);
     }
    }
+   const stageStarted=!!e.bellStage&&!bellSpace;
    if(e.bellStage)bellSpace={box:e.bellStage,x:e.x,y:e.y};
+   el.toggleAttribute('data-bell-award-measure',!!bellSpace);
    const touch=!!stage?.classList.contains('pf-touch');
-   const reflow=newPage||e.w!==lastW||e.h!==lastH||touch!==wasTouch;
+   const reflow=stageStarted||newPage||e.w!==lastW||e.h!==lastH||touch!==wasTouch;
    const reward=stage?.querySelector<HTMLElement>('[data-ripple-pickup]');
    const nextReward=reward?reward.dataset.pickupId+':'+reward.dataset.pickupPhase:'';
    const revision=fieldPaperRevision(overlay);
@@ -212,20 +220,20 @@ export function NpcBubble({s,interact,input,onInk}:{s:GameState;interact:()=>voi
     if(reflow){
      const fitted=el.hasAttribute('data-overhead-fit'),railed=el.hasAttribute('data-bell-rail');
      el.removeAttribute('data-overhead-fit');el.removeAttribute('data-bell-rail');
-     full=touch?shape():{w:el.offsetWidth,h:el.offsetHeight};
+     full=dockShape(touch?shape():{w:el.offsetWidth,h:el.offsetHeight});
      compact=null;
      if(touch){
       el.setAttribute('data-overhead-fit','');
-      compact=shape();
+      compact=dockShape(shape());
      }
      bellRail=null;
      if(touch&&bellSpace){
-      el.removeAttribute('data-overhead-fit');el.setAttribute('data-bell-rail','');bellRail=shape();
+      el.removeAttribute('data-overhead-fit');el.setAttribute('data-bell-rail','');bellRail=dockShape(shape());
      }
      el.toggleAttribute('data-overhead-fit',fitted);el.toggleAttribute('data-bell-rail',railed);
-    }else if(el.hasAttribute('data-bell-rail')&&touch)bellRail=shape();
-    else if(el.hasAttribute('data-overhead-fit')&&touch)compact=shape();
-    else full=touch?shape():{w:el.offsetWidth,h:el.offsetHeight};
+    }else if(el.hasAttribute('data-bell-rail')&&touch)bellRail=dockShape(shape());
+    else if(el.hasAttribute('data-overhead-fit')&&touch)compact=dockShape(shape());
+    else full=dockShape(touch?shape():{w:el.offsetWidth,h:el.offsetHeight});
     lastW=e.w;lastH=e.h;last=s.tick;wasTouch=touch;rewardPhase=nextReward;
     const p=stage?.getBoundingClientRect();
     const guards='[data-avoid],.pf-vitals,.pf-task,.pf-task-card,.pf-mini,.pf-pause,.pf-right,.pf-action-rail,.lf-journal';
@@ -251,6 +259,7 @@ export function NpcBubble({s,interact,input,onInk}:{s:GameState;interact:()=>voi
      if(p)showKeeperStamp(stamp,p);else if(!stamp.hidden)stamp.hidden=true;
      return;
     }
+    el.setAttribute('data-bell-obstructed','');presses.clear();stopCue();return;
    }
    // Prefer a full above-head card, then use the more tightly packed
    // action row if it genuinely opens a clean overhead corridor. No
