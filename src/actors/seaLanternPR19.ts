@@ -2,16 +2,22 @@
  * materials and real sockets. This adapter maps existing game states; it never writes a Pawn,
  * event, projectile, hazard, save or camera. Each sample comes from the original local PR. */
 import * as T from 'three';
-import {createSeaLanternRig,type SeaLanternClipName} from '../islands/wind-lantern/actors/sea-lantern';
+import {createSeaLanternRig,type PlayClipOptions,type SeaLanternClipName} from '../islands/wind-lantern/actors/sea-lantern';
 import {ACTOR_ADAPTER_ABI,type AuthoredActor} from './assetAdapter';
 import type {GameState,Pawn} from '../game/contract';
 const SRC='815410ac8b6ac11bd16f1721f4ac9997cdb57d5d',scale=1.64,baseLift=-.205;
 const cap=(a:number)=>Math.max(0,Math.min(1,a)),ease=(a:number)=>{a=cap(a);return a*a*(3-2*a)},wrap=(t:number)=>Math.atan2(Math.sin(t),Math.cos(t));
-type Pose=ReturnType<typeof capture>;
-const capture=(list:readonly T.Bone[])=>list.map(b=>({p:b.position.clone(),q:b.quaternion.clone(),s:b.scale.clone()}));
-const mix=(list:readonly T.Bone[],from:Pose,to:Pose,t:number)=>{for(let i=0;i<list.length;i++){list[i].position.lerpVectors(from[i].p,to[i].p,t);list[i].quaternion.slerpQuaternions(from[i].q,to[i].q,t);list[i].scale.lerpVectors(from[i].s,to[i].s,t)}};
+type BonePose={p:T.Vector3;q:T.Quaternion;s:T.Vector3};
+const makePose=(count:number):BonePose[]=>Array.from({length:count},()=>({p:new T.Vector3(),q:new T.Quaternion(),s:new T.Vector3(1,1,1)}));
+const captureInto=(list:readonly T.Bone[],out:BonePose[])=>{for(let i=0;i<list.length;i++){const b=list[i],o=out[i];o.p.copy(b.position);o.q.copy(b.quaternion);o.s.copy(b.scale);}};
+const restoreFrom=(list:readonly T.Bone[],src:readonly BonePose[])=>{for(let i=0;i<list.length;i++){const b=list[i],o=src[i];b.position.copy(o.p);b.quaternion.copy(o.q);b.scale.copy(o.s);}};
+const mix=(list:readonly T.Bone[],from:readonly BonePose[],to:readonly BonePose[],t:number)=>{for(let i=0;i<list.length;i++){list[i].position.lerpVectors(from[i].p,to[i].p,t);list[i].quaternion.slerpQuaternions(from[i].q,to[i].q,t);list[i].scale.lerpVectors(from[i].s,to[i].s,t)}};
+const isHeroHitKind=(k:string)=>k==='hit'||k==='wind-contact'||k==='reflect-contact'||k==='ember-contact';
+const quietTelegraph={telegraph:0} as const;
 export const seaLanternPR19:AuthoredActor={schema:ACTOR_ADAPTER_ABI,look:'sea-lantern',rights:'Gemini contributor · Apache-2.0 · PR #19 A017 original procedural mesh/materials/animation',originalSource:'src/islands/wind-lantern/actors/sea-lantern/SeaLanternRig.ts @ '+SRC,create(id){
  const rig=createSeaLanternRig(),world=new T.Group(),bones=Object.values(rig.bones),chest=[rig.bones.spine_chest,rig.bones.neck_head],work=new T.Vector3();
+ const pose0=makePose(bones.length),pose1=makePose(bones.length),chestStruck=makePose(chest.length),chestBack=chest.map(v=>pose0[bones.indexOf(v)]);
+ const splayOpts:PlayClipOptions={applyVerticalArc:false,turnSign:1};
  world.name='moss.cast.'+id;rig.root.scale.setScalar(scale);rig.root.position.y=baseLift;world.add(rig.root);rig.skinnedMesh.name=world.name+'.folded-and-bound';
  rig.skinnedMesh.userData={...rig.skinnedMesh.userData,sourceRevision:SRC,sourceRole:'A017',author:'Gemini',triangles:rig.getBudgetStats().triangles,bones:rig.skeleton.bones.length};
  // The long strip beneath the bronze lamp is one original, rigidly skinned paper part.
@@ -28,7 +34,7 @@ export const seaLanternPR19:AuthoredActor={schema:ACTOR_ADAPTER_ABI,look:'sea-la
  const mount=(name:string,par:T.Object3D)=>{const o=new T.Object3D();o.name=name;par.add(o);return o;};const pref='moss.foe.'+id+'.';mount(pref+'strike',rig.sockets.lanternFlame);mount(pref+'weak',rig.sockets.weakCore);mount(pref+'head',rig.sockets.headTop);mount(pref+'ground',world);mount('moss.warden.lamp.wick',rig.sockets.lanternFlame);mount('moss.warden.lamp.grip',rig.sockets.handR);
  const st={source:SRC,clip:'idle' as string,u:0,angle:0,scale,baseLift,realHitAt:-999,mode:'',tasselFold:0,signedSweepYaw:null as number|null};world.userData.motion=st;
  let epoch=-1,oldTick=-1,prevX=0,prevZ=0,prevYaw=0,travel=0,clock=0,lastHit=-1000,lastEvent=-1,turnAt=-1000,turnSign:1|-1=1,sweepExitOffset=0;
- const splay=(k:SeaLanternClipName,u:number,sign:1|-1)=>rig.sampleClip(k,rig.getClipDurationSec(k)*cap(u),{applyVerticalArc:k==='defeat',turnSign:sign});
+ const splay=(k:SeaLanternClipName,u:number,sign:1|-1)=>{splayOpts.applyVerticalArc=k==='defeat';splayOpts.turnSign=sign;rig.sampleClip(k,rig.getClipDurationSec(k)*cap(u),splayOpts);};
  const relativeLampYaw=()=>{rig.setFacingYaw(0);rig.root.updateWorldMatrix(true,true);rig.sockets.lanternFlame.getWorldPosition(work);return Math.atan2(work.x-world.position.x,work.z-world.position.z)};
  return{world,update(s:GameState,a:Pawn){
   if(epoch!==s.epoch||oldTick<0){epoch=s.epoch;oldTick=s.tick-1;clock=travel=0;prevX=a.x;prevZ=a.z;prevYaw=a.yaw;lastHit=turnAt=-1000;lastEvent=-1;sweepExitOffset=0}
@@ -36,7 +42,7 @@ export const seaLanternPR19:AuthoredActor={schema:ACTOR_ADAPTER_ABI,look:'sea-la
   const moving=Math.hypot(a.x-prevX,a.z-prevZ),dy=wrap(a.yaw-prevYaw);travel+=moving;clock+=dt;
   if(Math.abs(dy)>.23&&a.phase==='walk'){turnAt=s.tick;turnSign=dy<0?-1:1}
   prevX=a.x;prevZ=a.z;prevYaw=a.yaw;world.position.set(a.x,a.y,a.z);
-  for(const e of s.events)if(e.epoch===epoch&&e.id>lastEvent){if(e.source==='hero'&&e.target==='boss'&&e.targetId===id&&['hit','wind-contact','reflect-contact','ember-contact'].includes(e.kind))lastHit=e.tick;lastEvent=e.id}
+  for(let ei=0;ei<s.events.length;ei++){const e=s.events[ei];if(e.epoch===epoch&&e.id>lastEvent){if(e.source==='hero'&&e.target==='boss'&&e.targetId===id&&isHeroHitKind(e.kind))lastHit=e.tick;lastEvent=e.id}}
   const ph=a.phase,c=s.cue,t=a.phaseT,D=Math.max(1,a.phaseDuration),part=cap(t/D),m=c?.kind??s.bossMove,slam=m==='slam',sign:1|-1=a.variant?1:-1,age=s.tick-lastHit;
   let clip:SeaLanternClipName='idle',u=0,yaw=a.yaw,arc:number|null=null,chamber=false,info=ph as string;
   if(ph==='dead'){clip='defeat';u=part}
@@ -50,14 +56,14 @@ export const seaLanternPR19:AuthoredActor={schema:ACTOR_ADAPTER_ABI,look:'sea-la
   else{clip='idle';u=(clock/rig.getClipDurationSec(clip))%1}
   splay(clip,u,sign);
   if(chamber){/* Normal sweep is a right-handed backstroke: prepare its existing cocked pose before the active window; never mirror a left lantern into existence. */
-   const a0=capture(bones);splay('attack',rig.spec.clips.attack.slashApexEnd,sign);const a1=capture(bones);mix(bones,a0,a1,ease((part-.38)/.62))}
+   captureInto(bones,pose0);splay('attack',rig.spec.clips.attack.slashApexEnd,sign);captureInto(bones,pose1);mix(bones,pose0,pose1,ease((part-.38)/.62))}
   if(ph==='windup'&&!slam){const l=relativeLampYaw(),start=a.attackYaw-sign*(c?.halfAngle??1.03);yaw=a.attackYaw+wrap(start-l-a.attackYaw)*ease(part);sweepExitOffset=0}
   if(arc!==null){yaw=arc-relativeLampYaw();sweepExitOffset=wrap(yaw-a.attackYaw)}
   else if(ph==='windup'&&slam)sweepExitOffset=0;
   if(age>=0&&age<13&&ph!=='dead'&&ph!=='hurt'){const h=ease(age<3?(age+.8)/3:(13-age)/10);
    // A real ordinary J need not cancel the announced attack. Preserve the actual aiming arm & root; let the two original coat/hood joints take its own authored hit pose.
-   if(ph==='windup'||ph==='active'){const original=capture(bones);splay('hit',cap(age/13),sign);const struck=capture(chest);const back=chest.map(v=>original[bones.indexOf(v)]);mix(bones,original,original,0);mix(chest,back,struck,.48*h);if(arc!==null)yaw=arc-relativeLampYaw()}
-   else{const original=capture(bones);splay('hit',cap(age/13),sign);const hit=capture(bones);mix(bones,original,hit,h)}info+=' + ordinary hit';}
+   if(ph==='windup'||ph==='active'){captureInto(bones,pose0);splay('hit',cap(age/13),sign);captureInto(chest,chestStruck);restoreFrom(bones,pose0);mix(chest,chestBack,chestStruck,.48*h);if(arc!==null)yaw=arc-relativeLampYaw()}
+   else{captureInto(bones,pose0);splay('hit',cap(age/13),sign);captureInto(bones,pose1);mix(bones,pose0,pose1,h)}info+=' + ordinary hit';}
   // Braking a real surge through the original shoulder/elbow, with no hit-point chasing.
   // The free outside sleeve was originally above the sword height at take-off. The bracing
   // hand is drawn in during the last half of the telegraphed coil, then released by the
@@ -78,7 +84,7 @@ export const seaLanternPR19:AuthoredActor={schema:ACTOR_ADAPTER_ABI,look:'sea-la
   // and fade out the living-stance ground offset so its original lamp/costume can rest
   // on the same physical floor. No live move, hit-window, reward or world root changes.
   if(ph==='dead'){const sunk=1-Math.pow(1-part,2.5);rig.bones.body_hover.position.y-=baseLift/scale*sunk}
-  rig.setFacingYaw(yaw);rig.setSurfaceFeedback({telegraph:0});world.updateMatrixWorld(true);st.tasselFold=slam&&a.grounded&&(ph==='active'||ph==='recover')?foldStrip(a.y):0;
+  rig.setFacingYaw(yaw);rig.setSurfaceFeedback(quietTelegraph);world.updateMatrixWorld(true);st.tasselFold=slam&&a.grounded&&(ph==='active'||ph==='recover')?foldStrip(a.y):0;
   st.clip=clip;st.u=u;st.angle=yaw;st.realHitAt=lastHit;st.mode=info;st.signedSweepYaw=arc;
  },setHitWhite(weight:number){rig.setHitFlash(weight);},dispose(){world.remove(rig.root);rig.dispose()}}
 }};

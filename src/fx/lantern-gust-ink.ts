@@ -14,6 +14,8 @@ export function lanternGust(q:SeaShot) {
  return q.ttl>0&&q.kind==='gust'&&q.source==='sea-lantern'&&!q.reflected;
 }
 export const LANTERN_GUST_EDGE='#2b504c';
+export const LANTERN_GUST_FAN_OFFSETS=[-0.65,-0.29,0,0.29,0.65] as const;
+export const LANTERN_GUST_MAX_ALPHA=0.95;
 
 /** Use the existing committed cue's progress, including flight time. Motion
  * safe mode keeps both paper cuts in place and still deposits the dark ink. */

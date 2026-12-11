@@ -16,7 +16,7 @@ import {speciesPacks} from './speciesPacks.ts';import {chain,forceQ} from './pos
 import type {GameState,Pawn} from '../game/contract';
 type Frame=number[];type Track=[number,Frame[]];type Source={b:[string,number,number,number,number][],v:number[][],p:string[],f:number[][],c:Record<string,[number,Track[]]>,e:number[][]};
 const data=new Map<string,Source>(),scale:Record<string,number>={'moss-king':.88,'crab-king':1.00,'great-bell':1.00,'maple-red':.76,'maple-gold':.83,'sea-lantern':.91,'moss-hopper':.42,'moss-roller':.48,'bubble-shell':.82,'scissor-crab':.68,'bell-shell':.82,'echo-bat':.77,'leaf-tanuki':.73,'lantern-sprite':.64,'paper-kite':.78,'wind-guard':.64};
-const q0=new T.Quaternion(),q1=new T.Quaternion(),Q=new T.Quaternion(),X=new T.Vector3(),Y=new T.Vector3(0,1,0),Z=new T.Vector3(0,0,1),I=[0,0,0,0,0,0,10000,0,0,0];
+const q0=new T.Quaternion(),q1=new T.Quaternion(),Q=new T.Quaternion(),X=new T.Vector3(),Y=new T.Vector3(0,1,0),Z=new T.Vector3(0,0,1),I=[0,0,0,0,0,0,10000,0,0,0],turnEuler=new T.Euler(0,0,0,'YXZ'),ikActual=new T.Vector3(),ikJoint=new T.Vector3(),ikA=new T.Vector3(),ikB=new T.Vector3(),ikReq=new T.Vector3(),ikPole=new T.Vector3(),ikTmp=new T.Vector3(),ikHandQ=new T.Quaternion();
 const clamp=(k:number,l=0,h=1)=>Math.max(l,Math.min(k,h)),smooth=(v:number)=>{const x=clamp(v);return x*x*(3-2*x)},blend=(a:number,b:number,k:number)=>a+(b-a)*k,rotDecay=(k:number,dt:number)=>1-Math.exp(-k*dt); 
 const identityFor=(n:number)=>Array.from({length:n},()=>({pos:new T.Vector3(),rot:new T.Quaternion(),sc:new T.Vector3(1,1,1)}));
 const sources:Record<string,string>={'moss-king':'morning-moss/moss-king','crab-king':'moon-bell/crabking','great-bell':'moon-bell/greatbell','maple-red':'maple-wind/red-fox','maple-gold':'maple-wind/gold-fox','sea-lantern':'maple-wind/sea-lantern','moss-hopper':'morning-moss/moss-hopper','moss-roller':'morning-moss/moss-roller','bubble-shell':'moon-bell/clam','scissor-crab':'moon-bell/shear','bell-shell':'moon-bell/bellbeast','echo-bat':'moon-bell/bat','leaf-tanuki':'maple-wind/leaf-tanuki','lantern-sprite':'maple-wind/lantern-spirit','paper-kite':'maple-wind/paper-kite','wind-guard':'maple-wind/wind-guard'};
@@ -115,7 +115,7 @@ export class NativeCreature implements ActorAdapter{
     if(/sole|foot|paw|^root|^hind|^fore\..*upper|^leg\./.test(name))continue;
     this.out[i].pos.lerp(this.impact[i].pos,wp);this.out[i].rot.slerp(this.impact[i].rot,wr);this.out[i].sc.lerp(this.impact[i].sc,ws)}} 
   const mix=smooth(this.mix);for(let i=0;i<r.nodes.length;i++){const b=r.nodes[i],v=this.out[i];if(mix<1){b.position.lerpVectors(this.prev[i].pos,v.pos,mix);b.scale.lerpVectors(this.prev[i].sc,v.sc,mix);b.quaternion.slerpQuaternions(this.prev[i].rot,v.rot,mix)}else{b.position.copy(v.pos);b.scale.copy(v.sc);b.quaternion.copy(v.rot)}}
-  const turn=(name:string,x=0,y=0,z=0)=>{if(r.b[name])r.b[name].quaternion.multiply(Q.setFromEuler(new T.Euler(x,y,z,'YXZ')))};
+  const turn=(name:string,x=0,y=0,z=0)=>{if(r.b[name])r.b[name].quaternion.multiply(Q.setFromEuler(turnEuler.set(x,y,z,'YXZ')))};
   if(moss){
    // This stored file has attack/hit but no native walk/idle/defeat. Do not mislabel a
    // camera-direction or old reference-fit clip: articulate the actual 33-bone rig in place.
@@ -202,13 +202,13 @@ export class NativeCreature implements ActorAdapter{
   for(const f of this.feet){const phase=(this.g+f.offset)%1,support=ph==='walk'&&a.grounded&&a.speed>.06&&phase<.37;
    if(!support){f.plant=null;f.swing=true;continue}
    const sock=r.b[f.sole]??r.named[f.sole],tip=r.b[f.end],hi=r.b[f.upper],kn=r.b[f.lower];if(!sock||!tip||!hi||!kn)continue;
-   const actual=sock.getWorldPosition(new T.Vector3()),joint=tip.getWorldPosition(new T.Vector3()),A=hi.getWorldPosition(new T.Vector3()),B=kn.getWorldPosition(new T.Vector3());
+   const actual=sock.getWorldPosition(ikActual),joint=tip.getWorldPosition(ikJoint),A=hi.getWorldPosition(ikA),B=kn.getWorldPosition(ikB);
    if(!f.plant&&!f.swing)continue;
    if(!f.plant&&this.look==='crab-king'&&actual.y-a.y>.061)continue;
    if(!f.plant){f.plant=actual.clone();f.plant.y=a.y+.004;f.swing=false}
-   const req=joint.clone().add(f.plant).sub(actual),len=A.distanceTo(B)+B.distanceTo(joint),excess=A.distanceTo(req)-len;
+   const req=ikReq.copy(joint).add(f.plant).sub(actual),len=A.distanceTo(B)+B.distanceTo(joint),excess=A.distanceTo(req)-len;
    if(excess>(this.look==='crab-king'?.018:.010)||Math.abs(actual.y-f.plant.y)>.34){f.plant=null;continue}
-   const handQ=tip.getWorldQuaternion(new T.Quaternion()),pole=B.clone().sub(A).add(new T.Vector3(0,.02,lookKnee(this.look,f.upper)).applyAxisAngle(Y,this.yaw));
+   const handQ=tip.getWorldQuaternion(ikHandQ),pole=ikPole.copy(B).sub(A).add(ikTmp.set(0,.02,lookKnee(this.look,f.upper)).applyAxisAngle(Y,this.yaw));
    chain(r,f.upper,f.lower,f.end,req,pole);if(f.end!==f.sole)forceQ(tip,handQ);
    const at=sock.getWorldPosition(X);f.gap=Math.hypot(at.x-f.plant.x,at.z-f.plant.z);slip=Math.max(slip,f.gap);groundedFeet++;
   }
@@ -224,7 +224,7 @@ export const actorCatalog:Readonly<Record<string,ReturnType<typeof defineActor>>
  * This returns a static copy of native rest triangles; it never instantiates or hijacks another Pawn.
  * Its proportions/hinge transforms become those of the hero's wearable socket. Caller owns geometry. */
 export function nativeAccessory(look:string,parts:readonly string[]){
- const s=unpack(look),ids=new Set(s.b.map((n,i)=>parts.includes(n[0])?i:-1).filter(i=>i>=0)),pos:number[]=[],cols:number[]=[],pal=s.p.map(h=>new T.Color('#'+h));
+ const s=unpack(look),ids=new Set(s.b.map((n,i)=>parts.includes(n[0])?i:-1).filter(i>=0)),pos:number[]=[],cols:number[]=[],pal=s.p.map(h=>new T.Color('#'+h));
  for(const [a,b,c,m] of s.f){if(![a,b,c].every(i=>ids.has(s.v[i][3])))continue;const color=pal[m];for(const i of [a,b,c]){const v=s.v[i];pos.push(v[0]*.001,v[1]*.001,v[2]*.001);cols.push(color.r,color.g,color.b)}}
  if(!pos.length)throw Error('Empty original wearable section '+look+': '+parts);
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(cols,3));g.computeVertexNormals();g.computeBoundingBox();const B=g.boundingBox!,w=B.max.clone().sub(B.min),c=B.getCenter(new T.Vector3());g.translate(-c.x,-B.min.y,-c.z);g.scale(1/Math.max(.001,w.x),1/Math.max(.001,w.y),1/Math.max(.001,w.z));return g;

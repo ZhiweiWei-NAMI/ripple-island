@@ -60,6 +60,24 @@ export function listenFieldFrame(fn: () => void) {
 const sinks = new Set<(s: SurfaceProjection) => void>();
 const v = new Vector3();
 let latest: SurfaceProjection | null = null;
+const pooledHeroBox: ScreenBox = { left: 0, top: 0, right: 0, bottom: 0 };
+const pooledWarnings: ScreenBox[] = [];
+const pooledWarningSlots: ScreenBox[] = [
+  { left: 0, top: 0, right: 0, bottom: 0 },
+  { left: 0, top: 0, right: 0, bottom: 0 },
+  { left: 0, top: 0, right: 0, bottom: 0 },
+  { left: 0, top: 0, right: 0, bottom: 0 },
+];
+const DISC_COS = Array.from({ length: 18 }, (_, i) => Math.cos((i * 2 * Math.PI) / 18));
+const DISC_SIN = Array.from({ length: 18 }, (_, i) => Math.sin((i * 2 * Math.PI) / 18));
+const pooledProjection: SurfaceProjection = {
+  w: 0,
+  h: 0,
+  hero: pooledHeroBox,
+  warning: null,
+  warnings: pooledWarnings,
+  target: null,
+};
 export function listenProjection(fn: (s: SurfaceProjection) => void) {
   sinks.add(fn);
   if (latest) fn(latest);
@@ -92,6 +110,47 @@ export function allowWorldLabel(s: WorldInput) {
   if (activeMotion.has(s.hero.phase || "")) rec.until = tick + 16;
   return tick > rec.until;
 }
+function resetBox(out: ScreenBox) {
+  out.left = Infinity;
+  out.right = -Infinity;
+  out.top = Infinity;
+  out.bottom = -Infinity;
+}
+function includeProjected(out: ScreenBox, camera: Camera, w: number, h: number, x: number, y: number, z: number) {
+  v.set(x, y, z).project(camera);
+  const sx = ((v.x + 1) * w) / 2,
+    sy = ((1 - v.y) * h) / 2;
+  if (sx < out.left) out.left = sx;
+  if (sx > out.right) out.right = sx;
+  if (sy < out.top) out.top = sy;
+  if (sy > out.bottom) out.bottom = sy;
+}
+function warningSlot(index: number): ScreenBox {
+  let slot = pooledWarningSlots[index];
+  if (!slot) {
+    slot = { left: 0, top: 0, right: 0, bottom: 0 };
+    pooledWarningSlots[index] = slot;
+  }
+  resetBox(slot);
+  return slot;
+}
+function projectCueBox(q: Cue, out: ScreenBox, camera: Camera, w: number, h: number) {
+  const sweep = q.kind === "sweep",
+    t = sweep ? q.origin : q.target,
+    rr = sweep ? q.distance || q.radius : q.radius;
+  // Sweeps use the true oriented sector; slams protect the full indicated ground disc.
+  if (sweep && typeof q.yaw === "number" && typeof q.halfAngle === "number") {
+    includeProjected(out, camera, w, h, t.x, 0.03, t.z);
+    for (let i = 0; i <= 12; i++) {
+      const a = q.yaw + q.halfAngle * (i / 6 - 1);
+      includeProjected(out, camera, w, h, t.x + Math.sin(a) * rr, 0.03, t.z + Math.cos(a) * rr);
+    }
+  } else {
+    for (let i = 0; i < 18; i++) {
+      includeProjected(out, camera, w, h, t.x + DISC_COS[i] * rr, 0.03, t.z + DISC_SIN[i] * rr);
+    }
+  }
+}
 /** R3F supplies its actual camera after updating projection; the HUD does not own or render another world. */
 export function publishFieldProjection(
   camera: Camera,
@@ -107,42 +166,28 @@ export function publishFieldProjection(
     v.set(x, y, z).project(camera);
     return { x: ((v.x + 1) * w) / 2, y: ((1 - v.y) * h) / 2 };
   };
-  const box = (a: ScreenPoint[]) => ({
-    left: Math.min(...a.map((p) => p.x)),
-    right: Math.max(...a.map((p) => p.x)),
-    top: Math.min(...a.map((p) => p.y)),
-    bottom: Math.max(...a.map((p) => p.y)),
-  });
   const p = s.hero,
-    base = p.y || 0,
-    body = box([
-      at(p.x - 0.5, base, p.z + 0.24),
-      at(p.x + 0.5, base, p.z + 0.24),
-      at(p.x - 0.5, base + 1.7, p.z - 0.24),
-      at(p.x + 0.5, base + 1.7, p.z - 0.24),
-    ]);
-  const warnings: ScreenBox[] = [];
-  for (const q of [...(s.cue ? [s.cue] : []), ...(s.addCues || [])]) {
-    const sweep = q.kind === "sweep",
-      t = sweep ? q.origin : q.target,
-      rr = sweep ? q.distance || q.radius : q.radius;
-    // Sweeps use the true oriented sector; slams protect the full indicated ground disc.
-    let ps: ScreenPoint[];
-    if (sweep && typeof q.yaw === "number" && typeof q.halfAngle === "number") {
-      ps = [at(t.x, 0.03, t.z)];
-      for (let i = 0; i <= 12; i++) {
-        const a = q.yaw + q.halfAngle * (i / 6 - 1);
-        ps.push(at(t.x + Math.sin(a) * rr, 0.03, t.z + Math.cos(a) * rr));
-      }
-    } else
-      ps = Array.from({ length: 18 }, (_, i) =>
-        at(
-          t.x + Math.cos((i * 2 * Math.PI) / 18) * rr,
-          0.03,
-          t.z + Math.sin((i * 2 * Math.PI) / 18) * rr,
-        ),
-      );
-    warnings.push(box(ps));
+    base = p.y || 0;
+  resetBox(pooledHeroBox);
+  includeProjected(pooledHeroBox, camera, w, h, p.x - 0.5, base, p.z + 0.24);
+  includeProjected(pooledHeroBox, camera, w, h, p.x + 0.5, base, p.z + 0.24);
+  includeProjected(pooledHeroBox, camera, w, h, p.x - 0.5, base + 1.7, p.z - 0.24);
+  includeProjected(pooledHeroBox, camera, w, h, p.x + 0.5, base + 1.7, p.z - 0.24);
+
+  pooledWarnings.length = 0;
+  let wIdx = 0;
+  if (s.cue) {
+    const slot = warningSlot(wIdx++);
+    projectCueBox(s.cue, slot, camera, w, h);
+    pooledWarnings.push(slot);
+  }
+  const addCues = s.addCues;
+  if (addCues) {
+    for (let i = 0; i < addCues.length; i++) {
+      const slot = warningSlot(wIdx++);
+      projectCueBox(addCues[i], slot, camera, w, h);
+      pooledWarnings.push(slot);
+    }
   }
   const c = s.context;
   // Use these actual copper-body extents only during a live bell interaction.
@@ -156,24 +201,30 @@ export function publishFieldProjection(
           ? readPurpleCrystalSight(s) : readChimeSight(s)
     : undefined;
   const bodies = live?.map((b) => {
-    const corners: ScreenPoint[] = [];
+    const out: ScreenBox = { left: Infinity, top: Infinity, right: -Infinity, bottom: -Infinity };
     for (const x of [b.minX, b.maxX])
       for (const y of [b.minY, b.maxY])
-        for (const z of [b.minZ, b.maxZ]) corners.push(at(x, y, z));
-    return box(corners);
+        for (const z of [b.minZ, b.maxZ]) includeProjected(out, camera, w, h, x, y, z);
+    return out;
   });
-  const vine=allowed && !c ? mapleVineNotice(s) : null;
-  const vineBody=vine ? box([-vine.halfWidth,vine.halfWidth].flatMap(k=>[vine.bottom,vine.y].map(y=>at(vine.x+k*vine.side.x,y,vine.z+k*vine.side.z)))) : null;
-  latest = {
-    w,
-    h,
-    hero: body,
-    warning: warnings[0] || null,
-    warnings,
-    target: c && allowed
-      ? { id: c.id, ...at(c.x, c.y || 0.12, c.z+(c.id===WIND_SIGN.id?WIND_SIGN.postZ:0)), ...(bodies ? { bodies } : {}) }
-      : vine && vineBody ? {id:vine.id,...at(vine.x,vine.y,vine.z),bodies:[vineBody]} : null,
-  };
+  const vine = allowed && !c ? mapleVineNotice(s) : null;
+  let vineBody: ScreenBox | null = null;
+  if (vine) {
+    vineBody = { left: Infinity, top: Infinity, right: -Infinity, bottom: -Infinity };
+    for (const k of [-vine.halfWidth, vine.halfWidth]) {
+      includeProjected(vineBody, camera, w, h, vine.x + k * vine.side.x, vine.bottom, vine.z + k * vine.side.z);
+      includeProjected(vineBody, camera, w, h, vine.x + k * vine.side.x, vine.y, vine.z + k * vine.side.z);
+    }
+  }
+  pooledProjection.w = w;
+  pooledProjection.h = h;
+  pooledProjection.hero = pooledHeroBox;
+  pooledProjection.warning = pooledWarnings[0] || null;
+  pooledProjection.warnings = pooledWarnings;
+  pooledProjection.target = c && allowed
+    ? { id: c.id, ...at(c.x, c.y || 0.12, c.z + (c.id === WIND_SIGN.id ? WIND_SIGN.postZ : 0)), ...(bodies ? { bodies } : {}) }
+    : vine && vineBody ? { id: vine.id, ...at(vine.x, vine.y, vine.z), bodies: [vineBody] } : null;
+  latest = pooledProjection;
   for (const fn of sinks) fn(latest);
 }
 export const overlap = (a: ScreenBox, b: ScreenBox, m = 3) =>
