@@ -1,3 +1,4 @@
+import {paintMoonTerrace} from './moonTerracePaper';
 import {quayLayout} from '../islands/harbour-planks.ts';
 import {visitCoastFacets} from '../islands/coast-facets.ts';
 import {makeFishingStone} from '../islands/moon-shell/fishingStone.ts';
@@ -63,7 +64,7 @@ export function buildIsle(id:IslandId):IslandMesh{
  const around=(k:string,tag:'tree'|'shell'|'temple'|'mill'|'arch',sc:number)=>{let rr=a.rooms.find(q=>q.id===k);if(!rr)return;let p=propAnchor(rr);anchored(p,(x,y,z)=>{if(tag==='tree'){tree(b,plants,x,y,z,sc,id==='red-maple',126+Math.round(x));tree(b,plants,x-.75*sc,y,z+.26*sc,sc*.67,id==='red-maple',38+Math.round(z));}else if(tag==='shell'){shell(b,x,y,z,sc);shell(b,x-.48*sc,y,z+.13*sc,sc*.43)}else if(tag==='temple')foldedSail(b,flags,x,y,z,sc);else if(tag==='mill'){drum(b,x,z,[y,y+sc*.22,y+sc*1.22,y+sc*1.43],[sc*.37,sc*.42,sc*.27,.045*sc],[wood,['#c2a987','#b39b7d'],wood],8);mill.push([x,y+1.25*sc,z+sc*.26]);}else{for(let n of [-1,1])crag(b,x+n*.62*sc,y,z,.23*sc,.28*sc,1.08*sc,62+n,['#696578','#8b7a8d','#8a7a84']);box(b,x,y+1.05*sc,z,1.64*sc,.16*sc,.30*sc,'#716777','#ad9b9e',.06);}})};
  for(const [r,tag,sc] of ROOM_PROPS[id]??[])around(r,tag,sc);
  if(id==='morning-moss'){anchored(lm('waterfall-front'),(x,y,z)=>mist.push([x,y+.28,z]));}
- if(id==='moon-shell'){anchored(lm('far-bronze-bell'),(x,y,z)=>bell(b,x,y,z,.84));}
+ if(id==='moon-shell'){anchored(lm('far-bronze-bell'),(x,y,z)=>bell(b,x,y,z,.84));paintMoonTerrace(b,b);}
  if(id==='purple-bell'){anchored(lm('pillar-group'),(x,y,z)=>{for(let j of [-1,1]){crag(b,x+j*.81,y,z-.38,.25,.22,1.12,321+j,['#6f6681','#90819b','#70627d'],'#bdabac');}});}
  // A088 supplies the Red Maple spring water and its local pooled mist.
  // Only these four fifth-island roadside lamps hang. Other piers/canopies retain the

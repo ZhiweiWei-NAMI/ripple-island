@@ -1,3 +1,4 @@
+import {moonTerraceLift} from '../islands/moon-shell/terrace';
 import {newMapleFuseView,updateMapleFuseView} from '../scene/mapleFuseCamera';
 import {vaneAge,vaneCameraWeight,VANE_CAMERA_YAW} from './wind-vane';
 import {newTowerLook,updateTowerLook,towerSurvey} from '../scene/lighthouseLookout';
@@ -88,7 +89,7 @@ function Loop({ machine: m }: { machine: Machine }) {
       focus.x += (h.x+(cliffCourse.ring.x-h.x)*(thumbDeck ? .55 : .635)-focus.x)*cv.compose;
       focus.z += (h.z+(cliffCourse.ring.z-h.z)*.60-focus.z)*cv.compose;
     }
-    focus.y += .36*cv.rise;
+    focus.y += .36*cv.rise+moonTerraceLift(s);
     const minW = near
       ? s.mode === "arena"
         ? 7.4

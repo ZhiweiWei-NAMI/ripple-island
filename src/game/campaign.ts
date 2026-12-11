@@ -1,5 +1,6 @@
 import {MOON_SLUICE_HIGH_NOTE,rejectMoonSluice} from './moon-sluice-reject.ts';
 import {MOON_SLUICE_SOURCE,MOON_SLUICE_TARGET} from './moon-sluice.ts';
+import {MOON_TERRACE,archPoint,terraceCap,terraceSupport} from '../islands/moon-shell/terrace.ts';
 import {ECHO_BAT_ID,ECHO_DIVE,echoBatField} from './echo-bat.ts';
 import {FOX_GUST,isMapleGoldGust,mapleGoldGustBladeContact} from './maple-gold-gust.ts';
 import {FOLD_WALL_ID,foldBladeTouch} from './purple-wall-contact.ts';
@@ -288,7 +289,12 @@ export class CampaignGame extends MossGame {
         height: (p) => groundHeight(id, p),
         surface: (p) => surfaceAt(id, p, j.flags),
         colliders: a.colliders,
-        ...(id==="moon-shell"?{quay:MOON_QUAY,localCap:moonQuayTerrain(),spawnHeight:(p:V2)=>moonShoeStart(p.x,p.z)}:{}),
+        ...(id==="moon-shell"?{
+          quay:MOON_QUAY,localCap:moonQuayTerrain(),
+          stairCap:terraceCap(p=>groundHeight(id,p)),
+          spawnHeight:(p:V2)=>terraceSupport(q=>groundHeight(id,q),p)??moonShoeStart(p.x,p.z),
+          colliders:[...a.colliders,...[-1,1].map(sign=>({...archPoint(0,MOON_TERRACE.pierSide*sign),r:.165,h:1.71}))],
+        }:{}),
         flatDeck: id === "red-maple" ? MAPLE_DECK : undefined,
         purpleSpanBelow: id === "purple-bell" ? (p,r) =>
           j.flags.includes('purple-wall-open') && signedLand(a,p)>.20 &&
