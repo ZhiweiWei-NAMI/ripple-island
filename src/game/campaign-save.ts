@@ -39,6 +39,8 @@ export function savedJourney(x: unknown): x is Journey {
       j.skills.every((k, i) => k === SKILLS[i]) &&
       (j.windBeat === undefined ||
         (whole(j.windBeat, 0, 2) && (j.windBeat === 0 || j.skills.includes("wind")))) &&
+      (j.ordinaryBeat === undefined ||
+        (whole(j.ordinaryBeat, 0, 2) && (j.ordinaryBeat === 0 || j.skills.includes("wind")))) &&
       strings(j.visited, ISLAND_IDS) &&
       j.visited.includes(j.island) &&
       (j.keeperTalk === undefined ||

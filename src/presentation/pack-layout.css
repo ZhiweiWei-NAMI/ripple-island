@@ -11,7 +11,21 @@
 @media(orientation:landscape){
  .q-touch .pf-tools .pf-pack-shortcut{left:auto;right:calc(var(--R) + 128px);top:var(--T);}
 }
-.pf-veil .pack-sheet{position:relative;width:min(702px,100%);padding:18px 18px 16px;}
+/* The cream book is sized by the viewport, never by the picked card or the
+   recipe/owned contents. Preserve its anchors while each page reads or scrolls. */
+.pf-stage .pf-veil .pack-sheet {
+  position:relative;display:flex;flex-direction:column;overflow:hidden;
+  width:min(944px,100%);height:min(560px,100%);padding:18px 18px 16px;
+}
+.pack-sheet > :not(.pack) { flex:none; }
+.pack-sheet > .pack { display:flex;flex-direction:column;flex:1 1 0;min-height:0; }
+.pack-sheet .pack > .pack-tabs { flex:none; }
+.pack-recipe-page { display:flex;flex:1 1 0;min-height:0;min-width:0; }
+@media (prefers-reduced-motion: no-preference) {
+  /* The stable pack root mounts once per visit, never on a card click. */
+  .pf-stage .pack-sheet > .pack { animation:pack-ink-open .18s ease-out; }
+  @keyframes pack-ink-open { from { opacity:.92; } to { opacity:1; } }
+}
 .pack-sheet>.pf-stamp{display:none;}
 .pack-sheet h2{font-size:24px;margin:1px 0 10px;text-align:left;}
 .pack-sheet .pf-eyebrow{text-align:left;padding:0;}
@@ -23,19 +37,18 @@
 .pack-tabs button[aria-pressed=true]{background:#355b4e;color:#fff2ca;border-color:#355b4e;}
 /* Pocket tray, not alternating catalogue strips. Empty recesses are paper,
    never item buttons; counts and art still come from the game ledger. */
-.pf-stage .pf-veil .pack-sheet:has(.pack-layout) { width:min(944px,100%); }
 .pack-layout {
+  flex:1 1 0;min-height:0;
   display:grid;
   grid-template-columns:minmax(0,1.68fr) minmax(216px,1fr);
+  grid-template-rows:minmax(0,1fr);
   gap:14px;
-  align-items:start;
-  --pocket-height:min(52vh,392px);
   --pocket-icon:56px;
 }
 .pack-items {
   display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
   gap:6px 8px;align-content:start;
-  max-height:var(--pocket-height);overflow:auto;overscroll-behavior:contain;
+  min-height:0;overflow:auto;overscroll-behavior:contain;
   padding:10px 8px 8px;
   background:#f0e4c3;border:1px solid #cfbd96;border-radius:19px 23px 16px 18px;
   box-shadow:inset 0 2px 0 #e5d2a5;
@@ -104,7 +117,7 @@
 /* The card is a second page in the same notebook, not a second inventory.
    Descriptions may scroll on a short phone while real actions stay reachable. */
 .pack-detail {
-  display:flex;flex-direction:column;max-height:var(--pocket-height);
+  display:flex;flex-direction:column;
   border:1px solid #c4b99a;border-radius:14px 17px 13px 15px;background:#fffae8;
   padding:9px;min-width:0;min-height:0;
 }
@@ -117,7 +130,10 @@
 }
 .pack-detail-reading {
   flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;
-  touch-action:pan-y pinch-zoom;padding-inline:1px;
+  touch-action:pan-y pinch-zoom;scrollbar-gutter:stable;padding-inline:1px;
+}
+.pack-sheet :is(.pack-detail-reading,.gear-work-reading):focus-visible {
+  outline:2px solid #705435;outline-offset:-2px;
 }
 .pack-detail-action { flex:none;padding-top:6px;margin-top:4px;border-top:1px solid #ded3b2; }
 .pf-stage .pack-sheet .pack-layout .pack-detail-action .pack-use {
@@ -134,24 +150,12 @@
 .pack .pack-use{min-height:41px;padding:5px 10px;background:#3a6654;color:#fffae4;border:1px solid #45664c;border-radius:7px;font-weight:700;font-size:12px;}
 .pack .pack-use:disabled{color:#606959;background:#ebe6d4;border-color:#cbc4a8;}
 .pack-empty{padding:18px;background:#e9ecd6;border-radius:8px;}
-@media(max-height:490px) and (orientation:landscape){.pf-veil .pack-sheet{padding:9px 14px;}.pack-sheet h2{font-size:21px;margin:0 0 5px;}.pack-sheet .pack-tabs button,.pack .pack-use{min-height:37px;}.pack .pack-close{top:6px;min-height:40px;}}
 @media (max-height:490px) and (orientation:landscape) {
-  /* Use the sheet's real remaining height, not a guessed viewport offset.
-     Header and category tabs never scroll away with the pocket contents. */
-  .pf-stage .pf-veil .pack-sheet {
-    display:flex;flex-direction:column;overflow:hidden;
-  }
-  .pack-sheet > :not(.pack) { flex:none; }
-  .pack-sheet .pack {
-    display:flex;flex-direction:column;flex:1 1 auto;min-height:0;
-  }
-  .pack-sheet .pack > .pack-tabs { flex:none; }
-  .pack-recipe-scroll {flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y pinch-zoom;}
-  .pack-layout {
-    flex:1 1 auto;min-height:0;grid-template-rows:minmax(0,1fr);
-    --pocket-height:318px;--pocket-icon:48px;gap:9px;
-  }
-  .pack-layout > :is(.pack-items,.pack-detail) { min-height:0;max-height:min(100%,var(--pocket-height)); }
+  .pf-stage .pf-veil .pack-sheet { padding:9px 14px; }
+  .pack-sheet h2 { font-size:21px;margin:0 0 5px; }
+  .pack-sheet .pack-tabs button,.pack .pack-use { min-height:37px; }
+  .pack .pack-close { top:6px;min-height:40px; }
+  .pack-layout { --pocket-icon:48px;gap:9px; }
   .pack-items { padding:8px 7px 6px; gap:5px 7px; }
   .pack-pocket { border-radius:13px 15px 12px 14px; width:min(100%,92px);justify-self:center; }
   .pack-detail header h3 { font-size:16px; }
@@ -162,8 +166,13 @@
   .pack-items { gap:4px 5px; }
 }
 @media (max-width:600px) and (orientation:portrait) {
-  .pack-layout { grid-template-columns:1fr; --pocket-height:min(42vh,330px); --pocket-icon:46px; gap:8px; }
-  .pf-veil .pack-sheet { padding:12px; }
+  .pack-layout {
+    grid-template-columns:minmax(0,1fr);
+    grid-template-rows:minmax(122px,1fr) minmax(166px,1fr);
+    --pocket-icon:46px;gap:8px;
+    overflow:auto;overscroll-behavior:contain;touch-action:pan-y pinch-zoom;
+  }
+  .pf-stage .pf-veil .pack-sheet { padding:12px; }
   .pack .pack-close { top:6px; }
 }
 
@@ -176,39 +185,32 @@
 .pf-stage .pack-sheet .pack-forge-tabs button[aria-pressed="true"]{background:#e4ebd1;border-color:#9db292;}
 .pf-stage.pf-touch .pack-sheet .pack-forge-tabs button{min-height:44px;}
 
-/* A touch receipt is a separate piece of paper; do not put it in the action
-   footer (which used to squeeze out both the current comparison and the CTA).
-   Keep it after the two pages in DOM order, with the existing live region. */
-.pf-touch .pack-layout > .pack-equip-readout {grid-column:1; margin:0;}
-/* On a short touch screen the reader and the pocket list are separate pages.
-   The equipment switch belongs above the pockets, not above both pages.
-   Size the sheet first: a percentage max-height inside an auto-height flex
-   sheet otherwise collapses the reading pane. The closing controls and the
-   existing action never overlap either native scrolling region. */
+/* Keep the two real pages side by side on a short touch screen. The receipt
+   now scrolls with the right page, so its appearance never resizes the trays. */
 @media (orientation:landscape) and (max-height:490px) {
-  .pf-stage.pf-touch .pf-veil .pack-sheet:has(.pack-layout) {
-    height:100%; padding:6px 10px 9px;
+  .pf-stage.pf-touch .pf-veil .pack-sheet {
+    padding:6px 10px 9px;
   }
-  .pf-touch .pack-sheet:has(.pack-layout) > :is(.pf-eyebrow,h2) {
+  .pf-touch .pack-sheet > :is(.pf-eyebrow,h2) {
     margin-right:clamp(178px,32%,230px);
   }
-  .pf-stage.pf-touch .pack-sheet:has(.pack-layout) > h2 {
+  .pf-stage.pf-touch .pack-sheet > h2 {
     font-size:21px;line-height:1.16;margin-top:2px;margin-bottom:6px;
   }
-  .pf-touch .pack-sheet:has(.pack-layout) .pack-close {
+  .pf-touch .pack-sheet .pack-close {
     top:5px;right:10px;min-height:44px;
   }
-  .pf-touch .pack-sheet:has(.pack-layout) > .pf-back {
+  .pf-touch .pack-sheet > .pf-back {
     position:absolute;top:5px;right:111px;margin:0;min-width:72px;min-height:44px;
   }
   .pf-touch .pack-sheet .pack:has(.pack-layout) {
     display:grid;grid-template-columns:minmax(0,1.04fr) minmax(0,1fr);
-    grid-template-rows:auto minmax(0,1fr) auto;
-    grid-template-areas:"tabs tabs" "pockets detail" "receipt detail";gap:0 8px;
+    grid-template-rows:auto minmax(0,1fr);
+    grid-template-areas:"tabs tabs" "pockets detail";gap:0 8px;
   }
   .pf-touch .pack-sheet .pack:has(.pack-forge-tabs):has(.pack-layout) {
-    grid-template-rows:auto auto minmax(0,1fr) auto;
-    grid-template-areas:"tabs tabs" "forge detail" "pockets detail" "receipt detail";
+    grid-template-rows:auto auto minmax(0,1fr);
+    grid-template-areas:"tabs tabs" "forge detail" "pockets detail";
   }
   .pf-touch .pack:has(.pack-layout) > .pack-tabs {
     grid-area:tabs;margin:0 0 5px;
@@ -223,7 +225,6 @@
   .pf-touch .pack-layout > :is(.pack-detail,.pack-empty) {
     grid-area:detail;align-self:stretch;max-height:none;
   }
-  .pf-touch .pack-layout > .pack-equip-readout {grid-area:receipt;margin:4px 0 0;}
   .pf-touch .pack-layout .pack-detail {padding:6px 8px;}
   .pf-touch .pack-detail > header {gap:6px;}
   .pf-stage.pf-touch .pack-sheet .pack-layout .pack-detail-art {flex-basis:44px;height:44px;}

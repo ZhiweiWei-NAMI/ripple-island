@@ -37,8 +37,8 @@ export function learnedAction(
   switch (skill) {
     case "wind":
       return (
-        (mode === "touch" ? "点" + actual : "按 " + actual + " 挥击") +
-        "，每三击带出一道风弧。"
+        (mode === "touch" ? "点" + actual : "按 " + actual) +
+        "：普通挥刀三次出风刃，野外和斗场空挥都算。"
       );
     case "tide":
       return "面向来招，在命中前按住 " + actual + " 可弹反。";

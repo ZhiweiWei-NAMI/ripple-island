@@ -157,6 +157,8 @@ export interface Journey {
   skills: SkillId[];
   /** Accepted ordinary cuts since the last learned wind release; absent only in older v2 diaries. */
   windBeat?: 0 | 1 | 2;
+  /** Ordinary blade timing only when it differs from the Wind skill beat. Old saves share the two. */
+  ordinaryBeat?: 0 | 1 | 2;
   flags: string[];
   gathered: string[];
   visited: IslandId[];

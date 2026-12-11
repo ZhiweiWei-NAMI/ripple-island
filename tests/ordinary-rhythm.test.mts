@@ -53,10 +53,10 @@ test("two same-step target receipts on one ordinary sweep advance exactly one le
  assert.equal(h[0].rel,h[1].rel);assert.equal(h[0].bladeActionId,h[1].bladeActionId);
  assert.equal(beat,1);assert.equal(own(got,"wind-release").length,0);
 });
-for(const name of ["rock","back","far"])test("ordinary style never advances on a real "+name+" miss",()=>{
+for(const name of ["rock","back","far"])test("a real "+name+" miss keeps the ordinary style, and only learned Wind counts it",()=>{
  const{got,beat,ember}=run(name),swings=own(got,"swing");
  assert.ok(swings.length>0&&swings.every(e=>e.normalCut==="flat"));
  assert.equal(damage(got).length,0);
  assert.ok(own(got,name==="rock"?"blade-cover":"whiff").length);
- assert.equal(own(got,"wind-release").length,0);assert.equal(beat,0);assert.equal(ember,0);
+ assert.equal(own(got,"wind-release").length,0);assert.equal(beat,name==="back"?0:swings.length);assert.equal(ember,0);
 });

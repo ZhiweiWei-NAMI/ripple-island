@@ -1,6 +1,19 @@
 /* The craft book uses one catalogue column and one parchment for the selected object.
  * No independent modal, fullscreen takeover, or input handling changes. */
 .gear-workshop{--ink:#345447;--brass:#8f6f43;--edge:#cebf98;--paper:#fff5db;--shadow:#ded3b2}
+.pack-recipe-page > .gear-workshop { display:flex;flex-direction:column;flex:1 1 0;min-height:0;min-width:0; }
+.pack-recipe-page .gear-tabs { flex:none; }
+.pack-recipe-page .gear-studio { flex:1 1 0;min-height:0;grid-template-rows:minmax(0,1fr);align-items:stretch; }
+.pack-recipe-page :is(.gear-catalog,.gear-work-reading) {
+  min-width:0;min-height:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y pinch-zoom;
+}
+.pack-recipe-page .gear-work-card { display:flex;flex-direction:column;min-width:0;min-height:0; }
+.pack-recipe-page .gear-work-reading { flex:1 1 0;scrollbar-gutter:stable; }
+.pack-recipe-page .gear-actions { flex:none; }
+@media (prefers-reduced-motion: no-preference) {
+  .pack-recipe-page .gear-option { transition:transform .18s var(--spring-pop); }
+  .pack-recipe-page .gear-option[aria-pressed="true"] { transform:translateY(-2px); }
+}
 .pf-sheet .gear-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:0 0 7px}
 .pf-sheet .gear-workshop .gear-tabs button,.pf-sheet .gear-option,.pf-sheet .gear-actions button{min-height:44px}
 .gear-studio{display:grid;grid-template-columns:minmax(140px,.85fr) minmax(0,1.4fr);gap:9px;align-items:start}
@@ -46,10 +59,16 @@
 .pf-sheet .gear-actions button.gear-secondary{background:#e8edd5;color:#435f4c;border-color:#b4c3a8}
 .gear-tea summary{min-height:44px}
 @media(max-height:440px) and (orientation:landscape){
- .gear-catalog{max-height:calc(100dvh - 154px);overflow:auto}
  .gear-work-card{padding:6px}
  .gear-pair>div{min-height:33px}
 }
-@media(max-width:580px) and (orientation:portrait){.gear-studio{grid-template-columns:1fr}.gear-catalog{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:580px) and (orientation:portrait) {
+ .gear-studio{grid-template-columns:minmax(0,1fr)}
+ .gear-catalog{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .pack-recipe-page .gear-studio {
+   grid-template-rows:minmax(104px,.65fr) minmax(168px,1fr);
+   overflow:auto;overscroll-behavior:contain;touch-action:pan-y pinch-zoom;
+ }
+}
 .pf-sheet .pack-detail .gear-equip-button{min-width:44px;min-height:44px}
 .pf-sheet .gear-tea>button{min-width:44px;min-height:44px}

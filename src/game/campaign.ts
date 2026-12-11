@@ -21,6 +21,7 @@ import { originalDeckPose, withinOriginalDeck } from "./deck-return.ts";
 import {skiffTarget,paySkiffTrim} from './skiff-drive.ts';
 import { MIN_STAMINA } from "./stamina.ts";
 import { dodgePhaseReady } from "./action-buffer.ts";
+import {nextOrdinaryStep,type NormalCutStep} from "./ordinary-rhythm.ts";
 import {
   MossGame,
   phase,
@@ -125,6 +126,11 @@ const BossHP = [104, 120, 147, 82, 170],
   bossLabel = (id: IslandId) =>
     outer(id) ? BOSS_NAMES[OUTER.indexOf(id)] : "";
 const awake = (b: Pawn) => b.hp > 0 && b.phase !== "dead";
+const ordinaryBeat=(j:Journey):NormalCutStep=>j.ordinaryBeat??j.windBeat??0;
+function keepOrdinaryBeat(j:Journey,beat:NormalCutStep) {
+  if(beat===(j.windBeat??0))delete j.ordinaryBeat;
+  else j.ordinaryBeat=beat;
+}
 type SwingHit = { at: number; x: number; z: number; yaw: number; id: number };
 type TwinBrain = {
   hit: boolean;
@@ -173,7 +179,7 @@ export class CampaignGame extends MossGame {
   private lastWave = -1;
   private projectileId = 0;
   private shieldArmor = 0;
-  private moonRematchBeat:Journey["windBeat"];
+  private moonRematchBeat?:Pick<Journey,"windBeat"|"ordinaryBeat">;
   private moonCrackedUntil=0;
   private bellTouched = false;
   private bellPhrase = 0;
@@ -726,7 +732,7 @@ export class CampaignGame extends MossGame {
     this.safe = p2(s.hero);
     this.resetMoves();
     const rematch=this.canPracticeMoon();
-    if(rematch){s.moonRematch=true;this.moonRematchBeat=j.windBeat;}
+    if(rematch){s.moonRematch=true;this.moonRematchBeat={windBeat:j.windBeat,ordinaryBeat:j.ordinaryBeat};}
     j.region = "arena";
     j.encounter = "boss";
     j.travel = "foot";
@@ -761,16 +767,21 @@ export class CampaignGame extends MossGame {
     this.saveRevision++;
     this.syncCtx();
   }
+  private restoreMoonRhythm(j:Journey) {
+    const saved=this.moonRematchBeat;
+    if(!saved)return;
+    for(const k of ["windBeat","ordinaryBeat"] as const){
+      if(saved[k]===undefined)delete j[k];
+      else j[k]=saved[k];
+    }
+  }
   protected exit(defeat = false) {
     if (!this.state.journey) return super.exit(defeat);
     const h = this.state.hero,
       j = this.journey,
       pos = p2(this.ret);
     const rematch=this.state.moonRematch;
-    if(rematch){
-      if(this.moonRematchBeat===undefined)delete j.windBeat;
-      else j.windBeat=this.moonRematchBeat;
-    }
+    if(rematch)this.restoreMoonRhythm(j);
     if (defeat) {
       h.hp = 36;
       if (j.assist&&!rematch) j.blessing = Math.min(3, j.blessing + 1);
@@ -2250,6 +2261,11 @@ export class CampaignGame extends MossGame {
       this.arc({id,at:s.tick,x:h.x,z:h.z,yaw:h.attackYaw},false,true,mark.emberMark);
     }
   }
+  private startWind(wind:{yaw:number;id:number},inArena:boolean) {
+    const h=this.state.hero,fx=this.emit("wind-start","hero","world",h,h.y+.63,dir(wind.yaw));
+    fx.radius=skillRange("wind",inArena);fx.halfAngle=skillHalf("wind",inArena);
+    fx.originCutActionId=wind.id;fx.normalCut=h.normalCut;
+  }
   private tickSkills() {
     const s = this.state,
       j = this.journey,
@@ -2260,17 +2276,25 @@ export class CampaignGame extends MossGame {
       const inArena=j.region==="arena";
       const provedCut=inArena&&(e.kind==="hit"||e.kind==="interrupt")&&e.source==="hero"&&
         e.bladeActionId!==undefined&&!!e.health&&e.health.after<e.health.before&&e.bladeActionId!==this.confirmedSwing;
-      if(provedCut)this.confirmedSwing=e.bladeActionId!;
-      // Only actual ordinary HP contact builds combat rhythm. Land retains the
-      // authored world-use rhythm so the waterfall works without spawning a foe.
-      if (provedCut||(!inArena&&e.kind==="swing"&&e.source==="hero")) {
-        if (j.skills.includes("wind")) this.saveRevision++;
-        if (advanceWindBeat(j)) {
-          const n=dir(h.attackYaw),id=e.bladeActionId??h.actionId;
-          this.windPending={id,tick:s.tick+(inArena?1:7),yaw:h.attackYaw};
-          const fx=this.emit("wind-start","hero","world",h,h.y+.63,n);
-          fx.radius=skillRange("wind",inArena);fx.halfAngle=skillHalf("wind",inArena);
-          fx.originCutActionId=id;fx.normalCut=e.normalCut;
+      if(provedCut){
+        this.confirmedSwing=e.bladeActionId!;
+        if(j.skills.includes("wind")){
+          keepOrdinaryBeat(j,nextOrdinaryStep(ordinaryBeat(j)));
+          this.saveRevision++;
+        }
+      }
+      // Wind owns each committed ordinary swing, not its damage receipts.
+      // The existing pose rhythm still counts land swings and arena hits.
+      if (e.kind==="swing"&&e.source==="hero"&&e.bladeActionId!==undefined&&j.skills.includes("wind")) {
+        const bladeStep=inArena?ordinaryBeat(j):nextOrdinaryStep(ordinaryBeat(j));
+        const release=advanceWindBeat(j);
+        keepOrdinaryBeat(j,bladeStep);
+        this.saveRevision++;
+        if (release) {
+          // Land keeps its original seven-tick windup. An arena cut first
+          // plays its true steel; -1 means the follow-through has not armed.
+          const wind=this.windPending={id:e.bladeActionId,tick:inArena?-1:e.tick+RULE.activeStart+1,yaw:h.attackYaw};
+          if(!inArena)this.startWind(wind,false);
         }
       }
       if (e.kind === "parry" && j.skills.includes("tide"))
@@ -2280,19 +2304,21 @@ export class CampaignGame extends MossGame {
         this.leaf(e,"ordinary");
       }
     }
-    if (this.windPending && s.tick >= this.windPending.tick) {
-      if (h.phase === "attack" && h.actionId === this.windPending.id)
-        this.arc(
-          {
-            at: s.tick,
-            x: h.x,
-            z: h.z,
-            yaw: this.windPending.yaw,
-            id: h.actionId,
-          },
-          false,
-        );
-      this.windPending = null;
+    const wind=this.windPending;
+    if(wind){
+      if(h.phase!=="attack"||h.actionId!==wind.id)this.windPending=null;
+      else if(wind.tick<0){
+        // Keep the original one-tick anticipation and steel-before-wind on
+        // late cuts. A miss, rock or block still arms at the active window's end.
+        if(h.phaseT>=RULE.activeEnd||s.events.some(e=>e.tick===s.tick&&
+          e.source==="hero"&&e.bladeActionId===wind.id&&(e.kind==="hit"||e.kind==="interrupt"))){
+          this.startWind(wind,true);
+          wind.tick=s.tick+1;
+        }
+      }else if(s.tick>=wind.tick){
+        this.arc({at:s.tick,x:h.x,z:h.z,yaw:wind.yaw,id:wind.id},false);
+        this.windPending=null;
+      }
     }
     if (this.heavy && s.tick >= this.heavy.at) {
       if (h.phase === "attack" && h.actionId === this.heavy.id && h.grounded)
@@ -2575,10 +2601,7 @@ export class CampaignGame extends MossGame {
     copy.gliding = false;
     copy.glideAltitude = 0;
     copy.ember = 0;
-    if(s.moonRematch){
-      if(this.moonRematchBeat===undefined)delete copy.windBeat;
-      else copy.windBeat=this.moonRematchBeat;
-    }
+    if(s.moonRematch)this.restoreMoonRhythm(copy);
     copy.boat.speed = 0;
     return {
       version: 2,

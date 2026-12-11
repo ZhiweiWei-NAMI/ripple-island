@@ -64,7 +64,7 @@ test('True weighted torso and wing poses are used from both headings and at game
  }finally{g.dispose();}
 });
 
-test('Real same Wind-room approach: miss the old empty shell, hit a real body/edge exactly once and not the skill ledger on empty',()=>{
+test('Real same Wind-room approach: real blade paths unchanged; Wind counts the swing and Ember only the actual paper hit',()=>{
  for(const c of sampleBook.cases){
   const g=make();try{
    const s=g.state, t0=s.tick, foe=s.boss!;const relevant=[], sightings=new Set<number>();
@@ -80,7 +80,7 @@ test('Real same Wind-room approach: miss the old empty shell, hit a real body/ed
    const live=relevant.filter(e=>e.kind!=='swing');
    assert.equal(relevant.filter(e=>e.kind==='swing').length,1);
    assert.deepEqual(live.map(t=>[t.rel,t.kind,t.targetId??null,t.health?.after??null]),c.expected);
-   assert.deepEqual([g.journey.windBeat,g.journey.ember],c.mark);
+   assert.deepEqual([g.journey.windBeat,g.journey.ember],[1,c.mark[1]]);
    assert.equal(foe.hp,c.hp);
   }finally{g.dispose();}
  }

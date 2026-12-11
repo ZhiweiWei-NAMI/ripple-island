@@ -662,10 +662,10 @@ export class MossGame implements Runtime {
         a.attackYaw = ang(a, s.boss);
       if(isMossPractice(s))startMossCut(s,a,wish);else a.cutPitch=undefined;
       phase(a, "attack", RULE.heroAttack, ++this.strike % 2);
-      // Learned work already has a persisted successful-cut counter. Before
-      // unlock, use the same contact semantics but do not mutate its save.
+      // Keep the original physical cut order. Wind can build on an arena
+      // miss while the ordinary blade still advances on confirmed contacts.
       const j=s.journey;
-      a.normalCut=normalCutStyle(j?.skills.includes("wind")?(j.windBeat??0):this.localCutStep);
+      a.normalCut=normalCutStyle(j?.skills.includes("wind")?(j.ordinaryBeat??j.windBeat??0):this.localCutStep);
       // Lock only the physical height of the existing forward cut, never its yaw or length.
       const low=a.normalCut==="flat"?lowShellCandidate(s):undefined;
       a.flatShellPitch=low?closeShellPitch(a,low):a.normalCut==='flat'?closePurplePitch(s,a):undefined;

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
 import { CampaignGame } from "../src/game/campaign.ts";
-import { FIELD, WORLD, type V2, type Feedback } from "../src/game/contract.ts";
+import { FIELD, RULE, WORLD, type V2, type Feedback } from "../src/game/contract.ts";
 import { type Surface, floorLegal, readyPhysics } from "../src/game/physics.ts";
 import { button, goSite, input } from "./route-tools.ts";
 
@@ -193,3 +193,14 @@ if(process.env.RIPPLE_EARNED){
    assert.equal(b[t].hp,147);assert.equal(a[t+1].events.some(e=>e.kind==="wind-contact"),false);assert.deepEqual(a[119].m,b[119].m);}
  });
 }
+
+test("third actual cut against the real raised bell rim spends Wind without an ordinary HP or Ember receipt",()=>{
+ const a=run(line,97,122,thirdGate),events=a.flatMap(r=>r?.events??[]);
+ const sw=events.find(e=>e.kind==="swing")!,block=events.find(e=>e.kind==="block"&&e.bladeActionId===sw.bladeActionId);
+ assert.ok(block&&block.sourceId==="great-bell"&&block.health===undefined);
+ assert.equal(a[105].hp,147);
+ assert.ok(!events.some(e=>e.health&&e.bladeActionId===sw.bladeActionId||e.kind==="ember-mark"));
+ const wind=events.filter(e=>e.kind==="wind-start"||e.kind==="wind-release");
+ assert.deepEqual(wind.map(e=>[e.kind,e.tick-sw.tick,e.originCutActionId]),
+  [["wind-start",RULE.activeEnd,sw.bladeActionId],["wind-release",RULE.activeEnd+1,sw.bladeActionId]]);
+});

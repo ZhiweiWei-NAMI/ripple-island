@@ -11,7 +11,7 @@ const books=fixture("guard-019-moon.json");
 await readyPhysics();
 const ledger=(j:Journey)=>Object.fromEntries([
   "keys","clears","skills","flags","gathered","visited","tradeStep","ending","postcard",
-  "crystals","materials","equipment","owned","attempts","blessing","puzzles","windBeat",
+  "crystals","materials","equipment","owned","attempts","blessing","puzzles","windBeat","ordinaryBeat",
 ].map(k=>[k,structuredClone(j[k as keyof Journey])]));
 
 test("Moon first play still has wind only, true frontal block and awards the second seal once; two seals cannot rematch",()=>{

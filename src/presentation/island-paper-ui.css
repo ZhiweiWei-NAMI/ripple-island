@@ -456,10 +456,9 @@
   padding-inline: 9px;
 }
 
-/* Only the newly revealed ink moves, never its scrollport or action target. */
+/* The journal still reveals its own ink; backpack browsing never animates the detail page. */
 @media (prefers-reduced-motion: no-preference) {
-  .pf-stage .q-journal-scroll .q-live,
-  .pf-stage .pack-sheet .pack-detail > header {
+  .pf-stage .q-journal-scroll .q-live {
     animation: paper-copy-arrive .18s var(--spring-pop);
     transform-origin: 0 50%;
   }

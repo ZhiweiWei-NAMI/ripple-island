@@ -52,7 +52,7 @@ export function PackInventory({input,state,j,tea,canDrink,drink,workbench,close,
      <button type="button" aria-pressed={group==="装备"} data-pack-forge="owned" {...thumbTap(()=>{if(group!=="装备")select("装备");})}>已持有装备</button>
      <button type="button" aria-pressed={group==="制作"} data-pack-forge="recipes" {...thumbTap(()=>{if(group!=="制作")select("制作");})}>制作配方</button>
    </div>}
-   {group==="制作"?<div className="pack-recipe-scroll"><Satchel j={j} call={submit} change={change}/></div>:<div className="pack-layout">
+   {group==="制作"?<div className="pack-recipe-page"><Satchel j={j} call={submit} change={change}/></div>:<div className="pack-layout">
      <PocketPage>
        {fitting&&<HatMirror hat={fit??j.equipment.hat} worn={j.equipment.hat} input={input}/>}
        <div className="pack-items" role="group" aria-label={PACK_GROUP_LABEL[group]+"口袋"} data-pack-columns={columns}>
@@ -70,12 +70,14 @@ export function PackInventory({input,state,j,tea,canDrink,drink,workbench,close,
        {Array.from({length:vacancies},(_,i)=><span key={i} className="pack-vacancy" aria-hidden="true"><span className="pack-pocket"/></span>)}
      </div></PocketPage>
      {chosen?<article className="pack-detail" data-pack-detail={chosen.key} aria-live="polite" aria-label="所选物品详情">
-       <header key={`detail-ink:${chosen.key}`}>
+       <header>
          <span className="pack-detail-art"><InventoryGlyph item={chosen.ref}/></span>
          <div><small>{shortLabel} · 已持有</small><h3>{chosen.name}</h3><strong data-pack-count>{chosen.count} {chosen.unit}</strong>
            {rule&&<small className="pack-stat-rule">{rule}</small>}</div>
        </header>
-       <div className="pack-detail-reading" key={chosen.key}>
+       <div className="pack-detail-reading" role="region" aria-label="物品说明" tabIndex={0}
+         key={chosen.key + (input==="touch"&&receipt ? ":" + change?.id : "")}>
+         {input==="touch"&&receipt}
          <p className="pack-origin">{chosen.where}</p>
          {equip?<GearComparison j={j} slot={equip.slot} index={equip.index} compact/>:<p>{chosen.use}</p>}
        </div>
@@ -86,7 +88,6 @@ export function PackInventory({input,state,j,tea,canDrink,drink,workbench,close,
          {chosen.ref.kind==="material"&&<button type="button" className="pack-use" onClick={()=>select("制作")}>查看制作配方</button>}
        </footer>}
      </article>:<p className="pack-empty">{group==="换物"?"现在没有待交换的物件。跟着岛民的线索继续。":group==="纸帽"?"还没有纸帽。可到「装备打造」的纸帽配方制作。":group==="钥印"?"还没有钥印。先去晨苔岛挑战苔跳王，胜利后拾取。":"这一栏目前没有物品。"}</p>}
-     {input==="touch"&&receipt}
    </div>}
  </section>
 }

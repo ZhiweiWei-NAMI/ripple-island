@@ -129,7 +129,7 @@ function nativeTrial(seq:number[][]){
 }
 test('a real key-diagonal at 318 never clips the crab; the close eastern stroke really deals 9 to its carapace',()=>{
  const gap=nativeTrial([...crabWalk,[318,1,1,1],[319,0,0,0]]);
- assert.equal(gap.swings,1);assert.equal(gap.beat,0);assert.deepEqual(gap.hp,[28,25]);assert.equal(gap.actual.length,0);
+ assert.equal(gap.swings,1);assert.equal(gap.beat,1);assert.deepEqual(gap.hp,[28,25]);assert.equal(gap.actual.length,0);
  assert.ok(gap.slices.some(t=>t.rel===324&&t.age===6));assert.ok(gap.slices.every(t=>!t.crab.length));
  const close=nativeTrial([...crabWalk,[316,1,0,1],[317,0,0,0]]);
  assert.deepEqual(close.actual.map(e=>[e.rel,e.who,e.before,e.after]),[[323,'scissor-crab',25,16],[324,'bubble-shell',28,15]]);
