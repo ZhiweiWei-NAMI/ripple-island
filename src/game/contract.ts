@@ -158,6 +158,8 @@ export interface Feedback {
   /** Only an authored qualifying contact/discharge can provide this ledger. */
   emberMark?:EmberMark;
   health?:HealthReceipt;
+  /** Moon Shell crab-king shell state at HP deduction: "armored" (>0 layers) vs "exposed" (0 layers / 2.5s topple). */
+  crabShellState?:"armored"|"exposed";
   /** Destination, departure and visit status of a real landing, never a diary restore. */
   landfall?: Readonly<{ from:IslandId; to:IslandId; via:"boat"|"glide"; firstVisit:boolean }>;
   /** Only a real, distinct worn item changed; not a selection, craft, or no-op. */
