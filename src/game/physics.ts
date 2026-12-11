@@ -3,7 +3,14 @@ import R from "@dimforge/rapier3d-compat";
 import { WORLD, FIELD, type WorldMode, type V2 } from "./contract.ts";
 const EPS = 0.008,
   H = 0.43,
-  HR = WORLD.metrics.heroRadius;
+  HR = WORLD.metrics.heroRadius,
+  SWEEP_SAMPLE = 0.035,
+  MAX_SINGLE_STEP = 0.145,
+  SUBSTEP_LEN = 0.08,
+  SKIN = 0.0015,
+  PROBE_R = 0.016,
+  SECANT_BIAS = Math.asin(SKIN / PROBE_R),
+  HEAD_ON_COS = 0.045;
 let init: Promise<void> | undefined;
 export const readyPhysics = () => (init ??= R.init());
 export const len = (a: V2, b: V2) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -71,6 +78,188 @@ export function surfaceHeight(m: WorldMode, p: V2) {
     )
       h = Math.max(h, q.h);
   return h;
+}
+export interface MoveResult {
+  x: number;
+  y: number;
+  z: number;
+  grounded: boolean;
+  dx: number;
+  dz: number;
+  blocked?: boolean;
+  stalled?: boolean;
+  wallNormals?: V2[];
+}
+function sweptCan(
+  x0: number,
+  z0: number,
+  dx: number,
+  dz: number,
+  can: (x: number, z: number) => boolean,
+) {
+  const d = Math.hypot(dx, dz),
+    n = Math.max(1, Math.ceil(d / SWEEP_SAMPLE));
+  for (let i = 1; i <= n; i++) {
+    if (!can(x0 + (dx * i) / n, z0 + (dz * i) / n)) return false;
+  }
+  return true;
+}
+function toiFraction(
+  x0: number,
+  z0: number,
+  dx: number,
+  dz: number,
+  can: (x: number, z: number) => boolean,
+) {
+  const d = Math.hypot(dx, dz);
+  if (d < 1e-8) return 0;
+  const n = Math.max(1, Math.ceil(d / SWEEP_SAMPLE));
+  let hit = n;
+  for (let i = 1; i <= n; i++) {
+    if (!can(x0 + (dx * i) / n, z0 + (dz * i) / n)) {
+      hit = i;
+      break;
+    }
+  }
+  let lo = (hit - 1) / n,
+    hi = hit / n;
+  for (let it = 0; it < 10; it++) {
+    const mid = (lo + hi) * 0.5;
+    if (can(x0 + dx * mid, z0 + dz * mid)) lo = mid;
+    else hi = mid;
+  }
+  return Math.max(0, lo - SKIN / d);
+}
+function resolveApproachSlide(
+  x0: number,
+  z0: number,
+  dx: number,
+  dz: number,
+  can: (x: number, z: number) => boolean,
+): { dx: number; dz: number; stalled: boolean; wallNormals: V2[] } {
+  if (!can(x0, z0)) {
+    return { dx: 0, dz: 0, stalled: true, wallNormals: [unit(dx, dz)] };
+  }
+  const t = toiFraction(x0, z0, dx, dz, can),
+    p1x = x0 + dx * t,
+    p1z = z0 + dz * t,
+    rx = dx * (1 - t),
+    rz = dz * (1 - t),
+    remLen = Math.hypot(rx, rz);
+  if (remLen < 1e-7) {
+    return {
+      dx: p1x - x0,
+      dz: p1z - z0,
+      stalled: true,
+      wallNormals: [unit(dx, dz)],
+    };
+  }
+  const baseAng = Math.atan2(rz, rx),
+    probeR = PROBE_R,
+    bins = 64,
+    stepAng = (Math.PI * 2) / bins;
+  const freeAt = (ang: number) =>
+    can(p1x + Math.cos(ang) * probeR, p1z + Math.sin(ang) * probeR);
+  const findRay = (sign: 1 | -1): number | null => {
+    let prev = baseAng;
+    for (let k = 1; k <= bins / 2; k++) {
+      const cur = baseAng + sign * k * stepAng;
+      if (freeAt(cur)) {
+        let blocked = prev,
+          free = cur;
+        for (let it = 0; it < 6; it++) {
+          const mid = (blocked + free) * 0.5;
+          if (freeAt(mid)) free = mid;
+          else blocked = mid;
+        }
+        return free + sign * SECANT_BIAS;
+      }
+      prev = cur;
+    }
+    return null;
+  };
+  const angL = findRay(1),
+    angR = findRay(-1);
+  const cosL =
+      angL === null
+        ? -1
+        : (rx * Math.cos(angL) + rz * Math.sin(angL)) / remLen,
+    cosR =
+      angR === null
+        ? -1
+        : (rx * Math.cos(angR) + rz * Math.sin(angR)) / remLen;
+  const bestCos = Math.max(cosL, cosR);
+  if (bestCos <= HEAD_ON_COS) {
+    const normals: V2[] = [];
+    if (angL !== null) {
+      const ux = Math.cos(angL),
+        uz = Math.sin(angL),
+        n1 = { x: uz, z: -ux };
+      normals.push(
+        n1.x * rx + n1.z * rz >= 0 ? n1 : { x: -n1.x, z: -n1.z },
+      );
+    }
+    if (angR !== null) {
+      const ux = Math.cos(angR),
+        uz = Math.sin(angR),
+        n2 = { x: uz, z: -ux };
+      normals.push(
+        n2.x * rx + n2.z * rz >= 0 ? n2 : { x: -n2.x, z: -n2.z },
+      );
+    }
+    if (!normals.length) normals.push(unit(rx, rz));
+    return { dx: p1x - x0, dz: p1z - z0, stalled: true, wallNormals: normals };
+  }
+  const sideSign: 1 | -1 = cosL >= cosR ? 1 : -1,
+    winAng = sideSign === 1 ? angL! : angR!,
+    sTarget = remLen * bestCos;
+  let chosenAng = winAng,
+    fullSlide = sweptCan(
+      p1x,
+      p1z,
+      Math.cos(chosenAng) * sTarget,
+      Math.sin(chosenAng) * sTarget,
+      can,
+    );
+  if (!fullSlide) {
+    for (const bend of [0.02, 0.045, 0.075]) {
+      const cand = winAng + sideSign * bend;
+      if (
+        sweptCan(
+          p1x,
+          p1z,
+          Math.cos(cand) * sTarget,
+          Math.sin(cand) * sTarget,
+          can,
+        )
+      ) {
+        chosenAng = cand;
+        fullSlide = true;
+        break;
+      }
+    }
+  }
+  const ux = Math.cos(chosenAng),
+    uz = Math.sin(chosenAng);
+  let wn: V2 = { x: uz, z: -ux };
+  if (wn.x * rx + wn.z * rz < 0) wn = { x: -wn.x, z: -wn.z };
+  if (fullSlide) {
+    return {
+      dx: p1x + ux * sTarget - x0,
+      dz: p1z + uz * sTarget - z0,
+      stalled: false,
+      wallNormals: [wn],
+    };
+  }
+  const ts = toiFraction(p1x, p1z, ux * sTarget, uz * sTarget, can),
+    p2x = p1x + ux * sTarget * ts,
+    p2z = p1z + uz * sTarget * ts;
+  return {
+    dx: p2x - x0,
+    dz: p2z - z0,
+    stalled: true,
+    wallNormals: [wn, unit(ux, uz)],
+  };
 }
 export interface TerrainSpec {
   bounds: { minX: number; maxX: number; minZ: number; maxZ: number };
@@ -230,7 +419,13 @@ export class Surface {
     c.setMaxSlopeClimbAngle(Math.PI * 0.27);
     return c;
   }
-  move(id: "hero" | "boss", dx: number, dz: number, dy: number) {
+  private moveSingle(
+    id: "hero" | "boss",
+    dx: number,
+    dz: number,
+    dy: number,
+    sugarSlide: boolean,
+  ): MoveResult & { rawY: number } {
     const hero = id === "hero",
       body = hero ? this.heroBody : this.foeBody!,
       co = hero ? this.heroCollider : this.foeCollider!,
@@ -238,15 +433,43 @@ export class Surface {
       r = hero ? HR : WORLD.metrics.bossRadius,
       b = body.translation(),
       l = hero ? H + HR : 0.6 + WORLD.metrics.bossRadius;
-    const can = (x: number, z: number) =>
+    const reqDx = dx,
+      reqDz = dz;
+    const rawCan = (x: number, z: number) =>
       (this.terrain
         ? this.terrain.walk({ x, z }, r)
         : floorLegal(this.mode, { x, z }, r)) &&
       (hero || x > FIELD.arenaSafeX + 0.8);
-    if (!can(b.x + dx, b.z + dz)) {
-      if (can(b.x + dx, b.z)) dz = 0;
-      else if (can(b.x, b.z + dz)) dx = 0;
-      else dx = dz = 0;
+    const can =
+      sugarSlide && hero && this.mode === "approach"
+        ? (x: number, z: number) =>
+            rawCan(x, z) && rawCan(Math.fround(x), Math.fround(z))
+        : rawCan;
+    let blocked = false,
+      stalled = false;
+    const wallNormals: V2[] = [];
+    if (sugarSlide && hero && this.mode === "approach") {
+      if ((dx !== 0 || dz !== 0) && !sweptCan(b.x, b.z, dx, dz, can)) {
+        blocked = true;
+        const slid = resolveApproachSlide(b.x, b.z, dx, dz, can);
+        dx = slid.dx;
+        dz = slid.dz;
+        stalled = slid.stalled;
+        wallNormals.push(...slid.wallNormals);
+      }
+    } else if (!can(b.x + dx, b.z + dz)) {
+      blocked = true;
+      if (can(b.x + dx, b.z)) {
+        wallNormals.push({ x: 0, z: dz >= 0 ? 1 : -1 });
+        dz = 0;
+      } else if (can(b.x, b.z + dz)) {
+        wallNormals.push({ x: dx >= 0 ? 1 : -1, z: 0 });
+        dx = 0;
+      } else {
+        stalled = true;
+        wallNormals.push(unit(dx, dz));
+        dx = dz = 0;
+      }
     }
     k.computeColliderMovement(
       co,
@@ -284,10 +507,54 @@ export class Surface {
         }
       }
     }
+    if (sugarSlide && (reqDx !== 0 || reqDz !== 0)) {
+      const postContacts = k.numComputedCollisions();
+      for (let i = 0; i < postContacts; i++) {
+        const hit = k.computedCollision(i);
+        if (!hit) continue;
+        const hn = hit.normal1,
+          hm = Math.hypot(hn.x, hn.z);
+        if (hm > 0.55 && reqDx * hn.x + reqDz * hn.z < -1e-5) {
+          blocked = true;
+          wallNormals.push({ x: -hn.x / hm, z: -hn.z / hm });
+        }
+      }
+    }
     const x = b.x + m.x,
       z = b.z + m.z;
-    if (!can(x, z)) m = { x: 0, y: m.y, z: 0 };
-    const pos = { x: b.x + m.x, y: b.y + m.y, z: b.z + m.z };
+    if (!can(x, z)) {
+      if (
+        sugarSlide &&
+        hero &&
+        this.mode === "approach" &&
+        (dx !== 0 || dz !== 0) &&
+        can(b.x + dx, b.z + dz)
+      ) {
+        m = { x: dx, y: m.y, z: dz };
+      } else {
+        blocked = true;
+        stalled = true;
+        if (!wallNormals.length)
+          wallNormals.push(unit(reqDx || m.x, reqDz || m.z));
+        m = { x: 0, y: m.y, z: 0 };
+      }
+    }
+    if (
+      sugarSlide &&
+      blocked &&
+      Math.hypot(m.x, m.z) < 1e-5 &&
+      Math.hypot(reqDx, reqDz) > 1e-5
+    ) {
+      stalled = true;
+    }
+    const pos =
+      sugarSlide && hero && this.mode === "approach"
+        ? {
+            x: Math.fround(b.x + m.x),
+            y: b.y + m.y,
+            z: Math.fround(b.z + m.z),
+          }
+        : { x: b.x + m.x, y: b.y + m.y, z: b.z + m.z };
     body.setNextKinematicTranslation(pos);
     if (hero) {
       this.grounded =
@@ -307,9 +574,94 @@ export class Surface {
       x: pos.x,
       y: Math.max(0, pos.y - l - EPS),
       z: pos.z,
+      rawY: pos.y,
       grounded,
       dx: m.x,
       dz: m.z,
+      blocked,
+      stalled,
+      wallNormals,
+    };
+  }
+  move(
+    id: "hero" | "boss",
+    dx: number,
+    dz: number,
+    dy: number,
+    sugarSlide = false,
+  ): MoveResult {
+    if (!Number.isFinite(dx + dz + dy)) dx = dz = dy = 0;
+    const stepLen = Math.hypot(dx, dz);
+    if (stepLen <= MAX_SINGLE_STEP || id !== "hero" || this.mode !== "approach") {
+      const r = this.moveSingle(id, dx, dz, dy, sugarSlide);
+      return {
+        x: r.x,
+        y: r.y,
+        z: r.z,
+        grounded: r.grounded,
+        dx: r.dx,
+        dz: r.dz,
+        blocked: r.blocked,
+        stalled: r.stalled,
+        wallNormals: r.wallNormals,
+      };
+    }
+    const body = id === "hero" ? this.heroBody : this.foeBody!,
+      origin = body.translation(),
+      maxIters = Math.min(2048, Math.max(2, Math.ceil(stepLen / SUBSTEP_LEN))),
+      sdy = dy / maxIters,
+      subSlide = sugarSlide || (id === "hero" && this.mode === "approach");
+    let remX = dx,
+      remZ = dz,
+      cur = { x: origin.x, y: origin.y, z: origin.z },
+      outY = 0,
+      grounded = this.grounded,
+      blocked = false,
+      stalled = false;
+    const wallNormals: V2[] = [];
+    for (let i = 0; i < maxIters; i++) {
+      const remLen = Math.hypot(remX, remZ);
+      if (remLen < 1e-6) break;
+      const stepFrac = Math.min(1, SUBSTEP_LEN / remLen),
+        sdx = remX * stepFrac,
+        sdz = remZ * stepFrac;
+      remX -= sdx;
+      remZ -= sdz;
+      const r = this.moveSingle(id, sdx, sdz, sdy, subSlide);
+      cur = { x: r.x, y: r.rawY, z: r.z };
+      outY = r.y;
+      grounded = r.grounded;
+      if (r.blocked) {
+        blocked = true;
+        if (r.wallNormals?.length) {
+          wallNormals.push(...r.wallNormals);
+          for (const wn of r.wallNormals) {
+            const into = remX * wn.x + remZ * wn.z;
+            if (into > 0) {
+              remX -= into * wn.x;
+              remZ -= into * wn.z;
+            }
+          }
+        }
+      }
+      if (r.stalled || Math.hypot(remX, remZ) < 1e-5) {
+        if (r.stalled) stalled = true;
+        break;
+      }
+      if (i + 1 < maxIters) body.setTranslation(cur, false);
+    }
+    body.setTranslation(origin, false);
+    body.setNextKinematicTranslation(cur);
+    return {
+      x: cur.x,
+      y: outY,
+      z: cur.z,
+      grounded,
+      dx: cur.x - origin.x,
+      dz: cur.z - origin.z,
+      blocked,
+      stalled,
+      wallNormals,
     };
   }
   /** Only for a collider that physically registered the prior KCC collision. */
