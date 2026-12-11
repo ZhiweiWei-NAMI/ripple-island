@@ -361,6 +361,7 @@ export const RULE = {
   activeStart: 6,
   activeEnd: 11,
   dodge: 20,
+  dodgeRecoveryMax: 4,
   cutInputTail: 6,
   rollInputTail: 5,
   iframeFirst: 3,
