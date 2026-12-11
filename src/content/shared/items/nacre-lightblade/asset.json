@@ -1,0 +1,77 @@
+{
+  "schema": "ripple.webgl-item-asset.v1",
+  "id": "nacre-lightblade",
+  "assetCode": "A026",
+  "displayName": "贝母轻锋",
+  "category": "weapon",
+  "coordinateSystem": {
+    "up": "+Y",
+    "forward": "+Z",
+    "right": "+X",
+    "gripOrigin": [
+      0,
+      0,
+      0
+    ],
+    "unit": "meter"
+  },
+  "palette": {
+    "paperWhiteEdge": "#FAF6EE",
+    "nacrePearl": "#F4ECE8",
+    "nacreRose": "#E5CFD8",
+    "nacreAqua": "#D6E5E6",
+    "goldTrim": "#D8B46A",
+    "hiltPlum": "#7A586E",
+    "telegraphRim": "#FF8826",
+    "hitFlashTint": "#FFFDF7"
+  },
+  "bones": [
+    {
+      "name": "root_grip",
+      "parent": null,
+      "position": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "blade_body",
+      "parent": "root_grip",
+      "position": [
+        0,
+        0.11,
+        0
+      ]
+    }
+  ],
+  "sockets": {
+    "grip": {
+      "bone": "root_grip",
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "purpose": "Hero hand grip origin"
+    },
+    "bladeTip": {
+      "bone": "blade_body",
+      "offset": [
+        0,
+        0.48,
+        0
+      ],
+      "purpose": "Rapier tip / F01 slash trail"
+    },
+    "fxAnchor": {
+      "bone": "blade_body",
+      "offset": [
+        0,
+        0.25,
+        0
+      ],
+      "purpose": "Nacre glint FX anchor"
+    }
+  }
+}

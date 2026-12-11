@@ -1,0 +1,28 @@
+{
+  "schema": "ripple.asset-manifest.v1",
+  "id": "tide-foldblade",
+  "assetCode": "A025",
+  "displayName": "潮汐折刃",
+  "category": "weapon",
+  "owner": "gemini-collaborator",
+  "license": "Apache-2.0 (100% original procedural TypeScript/Three.js geometry + clean SVG vector icon; zero external assets)",
+  "sourceUrl": "https://github.com/ZhiweiWei-NAMI/ripple-island/tree/main/src/content/shared/items/tide-foldblade",
+  "designReferences": [
+    "assets/concept/08c-weapons-and-armor.png (visual silhouette & palette study only; not embedded)",
+    "docs/webgl-asset-production-zh.md"
+  ],
+  "verificationStatus": "local-webgl2-audited",
+  "iconPath": "icon.svg",
+  "triangles": 104,
+  "bones": 2,
+  "materials": 2,
+  "runtimeBytes": 7220,
+  "sockets": [
+    "grip",
+    "bladeTip",
+    "fxAnchor"
+  ],
+  "boundaryNotes": {
+    "attachmentOnly": "Handheld 3D weapon attachment + 128x128 SVG icon; zero combat damage, hitbox, or world-space movement logic inside asset."
+  }
+}
