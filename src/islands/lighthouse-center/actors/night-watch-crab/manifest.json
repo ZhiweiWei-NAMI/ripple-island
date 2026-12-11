@@ -1,0 +1,41 @@
+{
+  "schema": "ripple.asset-manifest.v1",
+  "id": "night-watch-crab",
+  "displayName": "摸鱼守夜蟹",
+  "island": "lighthouse-center",
+  "category": "npc",
+  "owner": "gemini-collaborator",
+  "license": "Apache-2.0 (100% original procedural TypeScript/Three.js geometry; zero external textures, meshes, or reference pixels embedded)",
+  "sourceUrl": "https://github.com/ZhiweiWei-NAMI/ripple-island/tree/main/src/islands/lighthouse-center/actors/night-watch-crab",
+  "designReferences": [
+    "assets/concept/09-six-npc.png (bottom-right Night-Watch Crab visual silhouette & palette study only; not embedded)",
+    "docs/visual-production-spec-v2.1-zh.md",
+    "docs/webgl-asset-production-zh.md"
+  ],
+  "verificationStatus": "local-webgl2-audited",
+  "triangles": 1092,
+  "bones": 14,
+  "materials": 2,
+  "runtimeBytes": 29088,
+  "clips": [
+    "idle",
+    "drowsy",
+    "yawn",
+    "startle",
+    "interact",
+    "turn"
+  ],
+  "sockets": [
+    "ground",
+    "centerMass",
+    "headTop",
+    "eyemaskFront",
+    "lanternLight",
+    "clawTipR",
+    "clawTipL"
+  ],
+  "boundaryNotes": {
+    "motion": "Articulated 14-bone papercraft NPC rig with rounded caramel shell, wave-patterned sea-breeze sleep mask on independent pivot, smoky-plum watch cloak with warm gold bow cord, blunt rounded claws, swinging warm-yellow paper lantern, and four short crab legs planted flush at y=0.",
+    "npcSeparation": "Strictly friendly NPC silhouette distinct from enemy wide-flat scissor crabs; no world-space translation, collision, damage, or state machine inside actor; passive uTelegraph and uHitFlash uniforms default to 0 via setSurfaceFeedback()."
+  }
+}
