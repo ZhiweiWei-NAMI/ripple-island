@@ -13,6 +13,7 @@ import type {Modality} from './pointers';
 import {keycap,padcap} from './bindings';
 import './npc-bubble.css';
 import {fieldPaperRevision} from './field-capacity';
+import {canHoldExitPaint,releaseNpcInk,type ExitPaint} from './npc-exit-ink.ts';
 
 type Box={l:number;r:number;t:number;b:number};
 type Size={w:number;h:number;badge?:BellBadge;folio?:{w:number;h:number}};
@@ -88,13 +89,24 @@ export function NpcBubble({s,interact,input,onInk}:{s:GameState;interact:()=>voi
  type Region='paper'|'exit'|'turn';
  type Press={region:Region;line:number;page:number;x:number;y:number;at:number;typing:boolean};
  const presses=useRef(new Map<number,Press>());
- const pageOnce=()=>{if(requestKeeperPage(s))interact();};
+ const pageOnce=()=>{if(!ref.current?.inert&&requestKeeperPage(s))interact();};
  const regionAt=(e:PointerEvent<HTMLDivElement>):Region|null=>{
   const actual=document.elementFromPoint(e.clientX,e.clientY);
   if(!actual||!e.currentTarget.contains(actual))return null;
   if(close.current?.contains(actual))return 'exit';
   return turn.current?.contains(actual)?'turn':'paper';
  };
+ // Observe accepted ink-button presses without changing the real region owner.
+ const pressButton=(region:Region)=>region==='exit'?close.current:region==='turn'?turn.current:null;
+ const clearPressInk=(button:HTMLButtonElement|null,pointerId?:number)=>{
+  if(button&&(pointerId===undefined||button.dataset.paperHeld===String(pointerId)))delete button.dataset.paperHeld;
+ };
+ const surrender=()=>{
+  const el=ref.current,card=el?.querySelector('.ri-npc-card');if(!el||!card||el.inert)return;
+  releaseNpcInk(el,card,presses.current);
+  clearPressInk(close.current);clearPressInk(turn.current);
+ };
+ const dismiss=()=>{if(!ref.current?.inert&&keeperSpeech(s)){closeKeeperSpeech(s);surrender();}};
  const paperDown=(e:PointerEvent<HTMLDivElement>)=>{
   if(e.button!==0)return;
   const region=regionAt(e),el=ref.current,l=keeperSpeech(s);
@@ -102,9 +114,14 @@ export function NpcBubble({s,interact,input,onInk}:{s:GameState;interact:()=>voi
   for(const p of presses.current.values())if(p.region===region)return; // a second thumb cannot claim the same surface
   presses.current.set(e.pointerId,{region,line:l.id,page:l.page,x:e.clientX,y:e.clientY,at:e.timeStamp,typing:el.dataset.inkComplete==='false'});
   e.currentTarget.setPointerCapture(e.pointerId);
+  const button=pressButton(region);
+  if(button&&!button.disabled)button.dataset.paperHeld=String(e.pointerId);
   if(region==='paper')e.preventDefault(); // a neighboring adjusted button must not steal focus
  };
- const paperCancel=(e:PointerEvent<HTMLDivElement>)=>{presses.current.delete(e.pointerId);};
+ const paperCancel=(e:PointerEvent<HTMLDivElement>)=>{
+  clearPressInk(close.current,e.pointerId);clearPressInk(turn.current,e.pointerId);
+  presses.current.delete(e.pointerId);
+ };
  const paperMove=(e:PointerEvent<HTMLDivElement>)=>{
   const p=presses.current.get(e.pointerId);
   if(p&&Math.hypot(e.clientX-p.x,e.clientY-p.y)>14)paperCancel(e);
@@ -115,7 +132,7 @@ export function NpcBubble({s,interact,input,onInk}:{s:GameState;interact:()=>voi
   const el=ref.current,l=keeperSpeech(s);
   if(!l||l.id!==p.line||l.page!==p.page||el?.dataset.phase!=='present'||el.dataset.page!==String(l.page+1)||
      regionAt(e)!==p.region||Math.hypot(e.clientX-p.x,e.clientY-p.y)>14)return;
-  if(p.region==='exit'){closeKeeperSpeech(s);return;}
+  if(p.region==='exit'){dismiss();return;}
   if(p.region==='paper'&&e.timeStamp-p.at>450)return;
   // Revealing a line and turning/closing it must always be separate gestures.
   if(resolveBubbleTapAction(l,s.tick,p.typing,p.region)==='ignore')return;
@@ -127,7 +144,8 @@ export function NpcBubble({s,interact,input,onInk}:{s:GameState;interact:()=>voi
   const cue=keeperStampTrack(),stopCue=(line?:ScreenSpeaker['line'])=>{cue.stop(line);if(!stamp.hidden)stamp.hidden=true;};
   const name=el.querySelector('.ri-npc-name')!,line=el.querySelector('.ri-npc-ink')!,rest=el.querySelector('.ri-npc-veiled')!,ann=el.querySelector('.ri-npc-announcement')!,count=el.querySelector<HTMLElement>('.ri-npc-step')!,verb=el.querySelector('.ri-npc-turn-label')!;
   let id=-1,pg=-1,glyphs=-1,full:Size={w:0,h:0},compact:Size|null=null,bellRail:Size|null=null,blocks:Box[]=[],last=-99,lastW=0,lastH=0,layout='',fadingAt=-1,wasTouch=false,rewardPhase='';
-  let speaker:SpeakerToken|null=null,pose:Place|null=null;
+  let speaker:SpeakerToken|null=null,pose:Place|null=null,exitPaint:ExitPaint|null=null,holdingExit=false;
+  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
   let bellDock:BellPaperDock|null=null,bellSpace:{box:Box;x:number;y:number}|null=null;
   const shape=()=>{const r=el.getBoundingClientRect();return {w:r.width||el.offsetWidth,h:r.height||el.offsetHeight};};
   const stage=el.closest('.pf-stage'),overlay=el.closest('.pf-overlay');
@@ -146,9 +164,13 @@ export function NpcBubble({s,interact,input,onInk}:{s:GameState;interact:()=>voi
    const bs=print.map(read);return [{l:Math.min(...bs.map(b=>b.l)),r:Math.max(...bs.map(b=>b.r)),
     t:Math.min(...bs.map(b=>b.t)),b:Math.max(...bs.map(b=>b.b))},read(tail)];
   };
-  const hide=()=>{stopCue();el.hidden=true;el.dataset.indicator='hidden';el.removeAttribute('data-bell-work-fallback');el.removeAttribute('data-bell-award-measure');presses.current.clear();id=-1;pg=-1;glyphs=-1;fadingAt=-1;layout='';speaker=pose=null;bellDock=bellSpace=null;};
+  const hide=()=>{stopCue();if(!el.hidden)surrender();exitPaint=null;holdingExit=false;el.hidden=true;el.dataset.indicator='hidden';el.removeAttribute('data-bell-work-fallback');el.removeAttribute('data-bell-award-measure');presses.current.clear();clearPressInk(exit);clearPressInk(advance);id=-1;pg=-1;glyphs=-1;fadingAt=-1;layout='';speaker=pose=null;bellDock=bellSpace=null;};
   const fade=()=>{if(el.hidden)return;if(s.paused||s.hero.hp<=0||!s.playing||s.journey?.region!=='land'){hide();return;}
-   if(fadingAt<0){fadingAt=s.tick;el.dataset.phase='leaving';exit.disabled=advance.disabled=true;}
+   if(reduced.matches){hide();return;}
+   if(fadingAt<0){
+    if(pose){const [sheet,tail]=stampObstacles();exitPaint={head:{x:pose.headX,y:pose.headY,w:lastW,h:lastH},sheet,tail};}
+    fadingAt=s.tick;surrender();el.dataset.phase='leaving';exit.disabled=advance.disabled=true;
+   }
    if(s.tick-fadingAt>=KEEPER_RECOVERY_TICKS)hide();
   };
   const place=(p:Place,w:number)=>{
@@ -174,7 +196,7 @@ export function NpcBubble({s,interact,input,onInk}:{s:GameState;interact:()=>voi
    if(!l){
     stopCue();
     if(matches(e.anchor,e.epoch))fade();else hide();
-    mark.hidden=!el.hidden||!e.prompt;
+    mark.hidden=!e.prompt;
     if(!mark.hidden){mark.style.transform='translate3d('+Math.round(e.x-22)+'px,'+Math.round(e.y-48)+'px,0)';
      const reachable=String(e.reachable);if(mark.dataset.speaker!==e.asset||mark.dataset.reachable!==reachable){
       mark.dataset.speaker=e.asset;mark.dataset.reachable=reachable;mark.disabled=!e.reachable;
@@ -187,7 +209,7 @@ export function NpcBubble({s,interact,input,onInk}:{s:GameState;interact:()=>voi
     if(fresh){
      const badge=resolveSpeakerBadge(l.asset,l.mark);
      bellDock=bellSpace=null;id=l.id;speaker={anchor:e.anchor,epoch:e.epoch};
-     name.textContent=l.name;el.dataset.phase='present';el.hidden=false;
+     name.textContent=l.name;exitPaint=null;holdingExit=false;el.inert=false;el.dataset.phase='present';el.hidden=false;
      el.style.setProperty('--speaker-ink',l.tint);
      el.style.setProperty('--badge-bg',badge.bg);
      el.style.setProperty('--badge-ink',badge.ink);
@@ -219,7 +241,7 @@ export function NpcBubble({s,interact,input,onInk}:{s:GameState;interact:()=>voi
    const reward=stage?.querySelector<HTMLElement>('[data-ripple-pickup]');
    const nextReward=reward?reward.dataset.pickupId+':'+reward.dataset.pickupPhase:'';
    const revision=fieldPaperRevision(overlay);
-   if(reflow||(!l&&s.tick===fadingAt)||s.tick-last>=14||nextReward!==rewardPhase||footprint!==revision){
+   if(reflow||(!l&&(s.tick===fadingAt||holdingExit))||s.tick-last>=14||nextReward!==rewardPhase||footprint!==revision){
     footprint=revision;
     if(reflow){
      const fitted=el.hasAttribute('data-overhead-fit'),railed=el.hasAttribute('data-bell-rail');
@@ -250,9 +272,15 @@ export function NpcBubble({s,interact,input,onInk}:{s:GameState;interact:()=>voi
     const size=pose?.fit?compact:full;
     // The same confirmed speaker keeps the same lateral sheet for its existing short fade.
     if((pose?.catchSide||pose?.insetTag)&&size){place({...pose,headX:e.x,headY:e.y},size.w);return;}
-    const next=pose&&size&&followExit(e,pose,size,blocks,touch?5:2);
-    if(!next||!size){hide();return;}
-    place(next,size.w);return;
+    const next=!holdingExit&&pose&&size&&followExit(e,pose,size,blocks,touch?5:2);
+    if(!next||!size){
+     // The top-clamped 844px Ake page was genuinely printed with less
+     // clearance than a brand-new exit slot requires. Fade those same
+     // pixels while clear; don't teleport the card or hold an input layer.
+     if(exitPaint&&canHoldExitPaint(exitPaint,e,blocks)){holdingExit=true;return;}
+     hide();return;
+    }
+    exitPaint=null;place(next,size.w);return;
    }
    if(bellSpace){
     const {box,x,y}=bellSpace,dx=e.x-x,dy=e.y-y,b={l:box.l+dx,r:box.r+dx,t:box.t+dy,b:box.b+dy};
@@ -326,7 +354,7 @@ export function NpcBubble({s,interact,input,onInk}:{s:GameState;interact:()=>voi
     <span className="ri-npc-line" aria-hidden="true"><span className="ri-npc-ink"/><span className="ri-npc-veiled"/></span>
     <span className="ri-npc-announcement" role="status" aria-live="polite" aria-atomic="true"/>
     <footer className="ri-npc-page"><span className="ri-npc-step" aria-hidden="true"/>
-     <button ref={close} type="button" className="ri-npc-exit" title="收起对话" aria-label="收起岛民对话" onClick={e=>{if(e.detail===0)closeKeeperSpeech(s);}}>×</button>
+     <button ref={close} type="button" className="ri-npc-exit" title="收起对话" aria-label="收起岛民对话" onClick={e=>{if(e.detail===0)dismiss();}}><span className="pf-npc-exit-ink" aria-hidden="true">×</span></button>
      <button ref={turn} type="button" className="ri-npc-turn" aria-label="显示本页全文" onClick={e=>{if(e.detail===0)pageOnce();}}>
      <span className="ri-npc-turn-label">读完</span>
      <svg className="ri-npc-page-pip" aria-hidden="true" focusable="false" viewBox="0 0 20 18" width="16" height="15">
