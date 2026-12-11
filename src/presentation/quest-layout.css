@@ -97,27 +97,7 @@
 .q-task-switch[aria-pressed="false"] .q-seed{opacity:.63;}
 .q-task-switch[aria-pressed="false"] .q-task-pocket-label small{opacity:.86;}
 @media (prefers-reduced-motion:no-preference){
-  .q-task{animation:q-card-pop var(--spring-panel) var(--spring-pop) both;}
-  .q-task-switch,.q-log-open,.q-view-setting button{
-    transition:transform var(--spring-fast) var(--spring-pop),background-color var(--spring-fast) ease-out;
-  }
-  .q-task-switch:active:not(:disabled),.q-log-open:active:not(:disabled),.q-view-setting button:active:not(:disabled){
-    transform:scale(0.92);
-    transition-duration:var(--spring-press);
-  }
-  .q-task-switch :is(.q-seed,.q-toggle,.q-task-pocket-label small){
-    transition:opacity var(--spring-fast) ease-out,transform var(--spring-fast) var(--spring-pop),background-color var(--spring-fast) ease-out;
-  }
-  .q-task-switch[aria-pressed="false"] :is(.q-seed,.q-toggle,.q-task-pocket-label small){transform:scale(0.92);}
-  .q-task-switch[aria-pressed="true"] :is(.q-seed,.q-toggle,.q-task-pocket-label small){transform:scale(1);}
-  .q-itinerary .q-sealed{animation:q-badge-pop var(--spring-fast) var(--spring-pop) both;}
-  @keyframes q-card-pop{from{opacity:0;transform:translateY(6px) scale(0.95);}to{opacity:1;transform:none;}}
-  @keyframes q-badge-pop{from{opacity:0;transform:scale(0.84);}to{opacity:1;transform:scale(1);}}
-}
-@media (prefers-reduced-motion:reduce){
-  .q-task,.q-itinerary .q-sealed{animation:none;}
-  .q-task-switch,.q-log-open,.q-view-setting button,.q-task-switch :is(.q-seed,.q-toggle,.q-task-pocket-label small){transition:none;}
-  .q-task-switch:active,.q-log-open:active,.q-view-setting button:active,.q-task-switch :is(.q-seed,.q-toggle,.q-task-pocket-label small){transform:none;}
+  .q-task-switch :is(.q-seed,.q-task-pocket-label small){transition:opacity var(--spring-fast) ease-out;}
 }
 
 /* The short landscape Wind arena shows the messenger near the left edge on
@@ -199,3 +179,5 @@
     background:#f5e9cb; border-color:#bcb18f; color:#585446;
   }
 }
+
+@media(prefers-reduced-motion:no-preference){.q-itinerary .q-sealed{animation:paper-ink-pop var(--spring-fast) var(--spring-pop) both;}}

@@ -1,0 +1,40 @@
+/* Paint and pointer geometry deliberately live on different elements.
+   Zero transforms on button, focus, dialog or [data-avoid] boxes. */
+:where(.pf-stage button:not(.pf-face,.ri-npc-ready,.pf-stick,.pack-tile)) { position:relative; }
+:where(.pf-stage button:not(.pf-face,.ri-npc-ready,.pf-stick,.pack-tile))::after {
+  content:"";position:absolute;inset:2px;border-radius:inherit;pointer-events:none;
+  background:#ac772620;box-shadow:inset 0 0 0 1px #a879366b;opacity:0;
+}
+:where(.pf-stage button:not(.pf-face,.ri-npc-ready,.pf-stick,.pack-tile)):active:not(:disabled):not([aria-disabled="true"])::after {opacity:1;}
+[data-deck-veil="leaving"],[data-deck-veil="leaving"] * {pointer-events:none!important;}
+@media(prefers-reduced-motion:no-preference){
+ :where(.pf-stage button:not(.pf-face,.ri-npc-ready,.pf-stick,.pack-tile))::after{
+   scale:1;transition:scale var(--spring-fast) var(--spring-pop),opacity var(--spring-fast) ease;
+ }
+ :where(.pf-stage button:not(.pf-face,.ri-npc-ready,.pf-stick,.pack-tile)):active:not(:disabled):not([aria-disabled="true"])::after{
+   scale:var(--spring-press-scale);transition-duration:var(--spring-press);
+ }
+ :where(.pf-stage) :is(.pf-mini,.pf-pause,.pf-provision-shelf .pf-tea,.pf-pack-shortcut,.ri-npc-card button) >
+  :is(svg,span,kbd,strong,b),
+ .ri-npc-ready > span,.pf-fine .pf-face > :is(svg,.pf-face-name){
+   scale:1;transition:scale var(--spring-fast) var(--spring-pop);
+ }
+ :where(.pf-stage) :is(.pf-mini,.pf-pause,.pf-provision-shelf .pf-tea,.pf-pack-shortcut,.ri-npc-card button):active:not(:disabled):not([aria-disabled="true"]) >
+  :is(svg,span,kbd,strong,b),
+ .ri-npc-ready:active:not(:disabled) > span,
+ .pf-fine .pf-face:is(:active,[data-pressed="1"],[data-held="1"])[data-enabled="1"] > :is(svg,.pf-face-name){
+   scale:var(--spring-press-scale);transition-duration:var(--spring-press);
+ }
+ [data-deck-veil]{opacity:1;transition:opacity var(--spring-fast) ease-out;}
+ [data-deck-veil="leaving"]{opacity:0;}
+ @starting-style{[data-deck-veil="live"]{opacity:.82;}}
+ [data-deck-veil][data-deck-pulse="0"] > :is(.pf-sheet,.ripple-launch){animation:paper-face-a var(--spring-panel) var(--spring-pop) both;}
+ [data-deck-veil][data-deck-pulse="1"] > :is(.pf-sheet,.ripple-launch){animation:paper-face-b var(--spring-panel) var(--spring-pop) both;}
+ [data-deck-pulse="0"] .pf-stamp{animation:paper-ink-pop var(--spring-panel) var(--spring-pop) both;}
+ [data-deck-pulse="1"] .pf-stamp{animation:paper-ink-pop-alt var(--spring-panel) var(--spring-pop) both;}
+ .paper-face-ink{animation:paper-ink-pop var(--spring-fast) var(--spring-pop) both;}
+ @keyframes paper-face-a{from{opacity:.78}to{opacity:1}}
+ @keyframes paper-face-b{from{opacity:.78}to{opacity:1}}
+ @keyframes paper-ink-pop-alt{from{opacity:.56;scale:.9}to{opacity:1;scale:1}}
+ @keyframes paper-ink-pop{from{opacity:.56;scale:.9}to{opacity:1;scale:1}}
+}

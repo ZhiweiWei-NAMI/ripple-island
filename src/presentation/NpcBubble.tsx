@@ -298,7 +298,7 @@ export function NpcBubble({s,interact,input,onInk}:{s:GameState;interact:()=>voi
     <span className="ri-npc-line" aria-hidden="true"><span className="ri-npc-ink"/><span className="ri-npc-veiled"/></span>
     <span className="ri-npc-announcement" role="status" aria-live="polite" aria-atomic="true"/>
     <footer className="ri-npc-page"><span className="ri-npc-step" aria-hidden="true"/>
-     <button ref={close} type="button" className="ri-npc-exit" title="收起对话" aria-label="收起岛民对话" onClick={e=>{if(e.detail===0)closeKeeperSpeech(s);}}>×</button>
+     <button ref={close} type="button" className="ri-npc-exit" title="收起对话" aria-label="收起岛民对话" onClick={e=>{if(e.detail===0)closeKeeperSpeech(s);}}><span aria-hidden="true">×</span></button>
      <button ref={turn} type="button" className="ri-npc-turn" aria-label="显示本页全文" onClick={e=>{if(e.detail===0)pageOnce();}}>
      <span className="ri-npc-turn-label">读完</span>
      <svg className="ri-npc-page-pip" aria-hidden="true" focusable="false" viewBox="0 0 16 16" width="14" height="14"><path d="M3.35 4.9h9.3c.85 0 1.22.76.72 1.43l-4.6 6c-.38.49-1.16.49-1.54 0l-4.6-6c-.5-.67-.13-1.43.72-1.43Z" fill="currentColor"/></svg>

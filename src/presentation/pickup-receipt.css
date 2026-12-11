@@ -40,7 +40,6 @@
 .pf-pack-unread {
  position:absolute; top:-3px; right:-4px; width:10px; height:10px; border-radius:50%;
  background:#bb4c43; border:1.5px solid #fff4d3; box-shadow:0 0 0 1px #763c32;
- animation:pf-unread-pop var(--spring-fast) var(--spring-pop) both;
 }
 @media(max-width:720px){.pf-pocket-receipt {max-width:min(49vw,291px);}}
 @media(max-width:520px){.pf-pocket-receipt {max-width:min(77vw,310px);}}
@@ -50,10 +49,11 @@
  0%{transform:none} 31%{transform:translateY(-3px) rotate(-9deg) scale(1.19)}
  63%{transform:translateY(1px) rotate(6deg) scale(.98)} 100%{transform:none}
 }
-@keyframes pf-unread-pop {from{opacity:0;transform:scale(0.45)}to{opacity:1;transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){
- .pf-pocket-slip,.pf-pocket-picture b,.pf-pack-picture[data-pickup-animating],.pf-pack-unread{animation:none}
+ .pf-pocket-slip,.pf-pocket-picture b,.pf-pack-picture[data-pickup-animating]{animation:none}
 }
 
 .pf-pocket-receipt[data-capacity-wait] {visibility:hidden;}
 .pf-pocket-letter {flex-wrap:wrap;gap:2px 10px;overflow-wrap:anywhere;}
+
+@media(prefers-reduced-motion:no-preference){.pf-pack-unread{animation:paper-ink-pop var(--spring-fast) var(--spring-pop) both;}}

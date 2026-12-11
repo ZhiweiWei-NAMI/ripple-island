@@ -32,13 +32,6 @@ input {
 button {
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition:
-    transform var(--spring-fast) var(--spring-pop),
-    opacity var(--spring-fast) ease-out;
-}
-button:active:not(:disabled):not([aria-disabled="true"]) {
-  transform: scale(var(--spring-press-scale, 0.92));
-  transition-duration: var(--spring-press);
 }
 button:focus-visible {
   outline: 3px solid #d6a545;
@@ -46,19 +39,4 @@ button:focus-visible {
 }
 button:disabled {
   cursor: default;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  :root {
-    --spring-fast: 0ms;
-    --spring-panel: 0ms;
-    --spring-press: 0ms;
-    --spring-press-scale: 1;
-  }
-  button {
-    transition: none;
-  }
-  button:active:not(:disabled):not([aria-disabled="true"]) {
-    transform: none;
-  }
 }

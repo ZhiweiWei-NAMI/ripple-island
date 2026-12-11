@@ -78,7 +78,7 @@ export function PackInventory({heading,back,input,state,j,tea,canDrink,drink,wor
      </div></PocketPage>
      {chosen?<article className="pack-detail" data-pack-detail={chosen.key} aria-live="polite" aria-label="所选物品详情">
        <header>
-         <span className="pack-detail-art"><InventoryGlyph item={chosen.ref}/></span>
+         <span className="pack-detail-art paper-face-ink" key={chosen.key}><InventoryGlyph item={chosen.ref}/></span>
          <div><small>{shortLabel} · 已持有</small><h3>{chosen.name}</h3><strong data-pack-count>{chosen.count} {chosen.unit}</strong>
            {rule&&<small className="pack-stat-rule">{rule}</small>}</div>
        </header>

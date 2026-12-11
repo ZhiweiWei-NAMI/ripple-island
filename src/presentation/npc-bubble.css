@@ -42,11 +42,6 @@
     paper is hidden. The parent is the sole emitter of exit opacity, even if
     someone closes before the opening pop has finished. */
  .ri-npc-talk:is([data-phase=present],[data-phase=leaving]):not([hidden]) .ri-npc-card{animation:npc-page-in var(--spring-panel) var(--spring-pop) both;transform-origin:var(--tip) 100%}
- .ri-npc-talk:is([data-phase=present],[data-phase=leaving]):not([hidden]) .ri-npc-label{animation:npc-badge-pop var(--spring-fast) var(--spring-pop) both}
- .ri-npc-talk button{transition:transform var(--spring-fast) var(--spring-pop),background-color var(--spring-fast) ease-out}
- .ri-npc-talk button:active:not(:disabled){transform:scale(0.92);transition-duration:var(--spring-press)}
- .ri-npc-ready span{transition:transform var(--spring-fast) var(--spring-pop)}
- .ri-npc-ready:active:not(:disabled) span{transform:rotate(-6deg) scale(0.92);transition-duration:var(--spring-press)}
  .ri-npc-talk:is([data-phase=present],[data-phase=leaving]):not([hidden]) .ri-npc-tail{animation:npc-tail-in .19s ease-out both}
  .ri-npc-talk[data-phase=leaving]:not([hidden]){animation:npc-page-out .12s ease-in both}
  .ri-npc-talk[data-phase=leaving]:not([hidden]) :is(.ri-npc-card,.ri-npc-tail){animation-play-state:paused}
@@ -59,14 +54,13 @@
  }
  .ri-npc-talk[data-phase=leaving][data-side=below]{--tuck-y:-18%}
  .ri-npc-talk[data-phase=leaving] .ri-npc-tail{scale:.82 1;transition:scale .12s cubic-bezier(.24,.72,.42,1)}
- @keyframes npc-page-in{from{opacity:.49;transform:translateY(3px) scale(.85)}75%{opacity:1;transform:scale(1.019)}to{opacity:1;transform:scale(1)}}
+ @keyframes npc-page-in{from{opacity:.72}to{opacity:1}}
  @keyframes npc-tail-in{from{opacity:0}to{opacity:1}}
- @keyframes npc-badge-pop{from{opacity:0;scale:0.86}to{opacity:1;scale:1}}
  @keyframes npc-page-out{from{opacity:1}to{opacity:0}}
 }
 /* The old recovery clock still owns release; hide live ink from AT as well as sight. */
-@media(prefers-reduced-motion:reduce){.ri-npc-talk[data-phase=leaving]{opacity:0;visibility:hidden}.ri-npc-ready:not([hidden]) span,.ri-npc-talk .ri-npc-card,.ri-npc-talk .ri-npc-tail,.ri-npc-talk .ri-npc-label{animation:none!important}.ri-npc-talk button,.ri-npc-ready span{transition:none}.ri-npc-talk button:active{transform:none}.ri-npc-ready:active span{transform:rotate(-6deg)}}
-/* 52 paper px stay >=44 actual px even during the opening 0.85 squash. */
+@media(prefers-reduced-motion:reduce){.ri-npc-talk[data-phase=leaving]{opacity:0;visibility:hidden}}
+/* Keep the existing full 52px paper controls during all paint samples. */
 .ri-npc-talk button.ri-npc-exit,.ri-npc-talk button.ri-npc-turn{min-width:52px;min-height:52px}
 .ri-npc-page{min-height:52px}
 .ri-npc-talk button.ri-npc-exit{width:52px;height:52px}

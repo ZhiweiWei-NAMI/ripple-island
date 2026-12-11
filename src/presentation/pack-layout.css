@@ -23,10 +23,8 @@
 .pack-recipe-page { display:flex;flex:1 1 0;min-height:0;min-width:0; }
 @media (prefers-reduced-motion: no-preference) {
   /* The stable pack root mounts once per visit, never on a card click. */
-  .pf-stage .pack-sheet > .pack { animation:pack-ink-open var(--spring-panel) var(--spring-pop) both; }
-  @keyframes pack-ink-open { from { opacity:0; transform:translateY(6px) scale(0.96); } to { opacity:1; transform:none; } }
-  .pack-worn,.pack-count { animation:pack-badge-pop var(--spring-fast) var(--spring-pop) both; }
-  @keyframes pack-badge-pop { from { opacity:0; scale:0.8; } to { opacity:1; scale:1; } }
+  .pf-stage .pack-sheet > .pack { animation:pack-ink-open .18s ease-out; }
+  @keyframes pack-ink-open { from { opacity:.92; } to { opacity:1; } }
 }
 .pack-sheet>.pf-stamp{display:none;}
 .pack-sheet h2{font-size:24px;margin:1px 0 10px;text-align:left;}
@@ -100,7 +98,7 @@
 }
 .pf-stage .pack-sheet .pack-layout .pack-tile[aria-pressed="true"],
 .pf-stage .pack-sheet .pack-layout .pack-tile:focus-visible {
-  transform:translateY(-3px) scale(1.04);z-index:2;outline:none;background:transparent;
+  z-index:2;outline:none;background:transparent;
 }
 .pf-stage .pack-sheet .pack-layout .pack-tile[aria-pressed="true"] .pack-pocket {
   background:#fff2be;border:1px solid #b69b58;box-shadow:0 0 0 2px #f6d57d,0 3px 0 #d8c688;
@@ -109,43 +107,12 @@
   outline:2px solid #705435;outline-offset:-3px;
 }
 @media (hover:hover) and (pointer:fine) {
-  .pf-stage .pack-sheet .pack-layout .pack-tile:hover { transform:translateY(-3px) scale(1.04);z-index:3; }
+  .pf-stage .pack-sheet .pack-layout .pack-tile:hover { z-index:3; }
   .pack-tile:hover .pack-pocket { border-color:#ba9c61;box-shadow:0 0 0 2px #f2d38b; }
 }
-@media (prefers-reduced-motion: no-preference) {
-  .pf-stage .pf-pack-shortcut,
-  .pack .pack-close,
-  .pack-tabs button,
-  .pack .pack-use,
-  .pf-stage .pack-sheet .pack-forge-tabs button {
-    transition:transform var(--spring-fast) var(--spring-pop),background-color var(--spring-fast) ease-out,border-color var(--spring-fast) ease-out;
-  }
-  .pf-stage .pf-pack-shortcut:active:not(:disabled),
-  .pack .pack-close:active:not(:disabled),
-  .pack-tabs button:active:not(:disabled),
-  .pack .pack-use:active:not(:disabled),
-  .pf-stage .pack-sheet .pack-forge-tabs button:active:not(:disabled),
-  .pf-stage .pack-sheet .pack-layout .pack-tile:active:not(:disabled) {
-    transform:scale(0.92);
-    transition-duration:var(--spring-press);
-  }
-}
 @media (prefers-reduced-motion: reduce) {
-  .pf-stage .pack-sheet > .pack,
-  .pack-worn,
-  .pack-count { animation:none; }
-  .pf-stage .pack-sheet .pack-layout .pack-tile,
-  .pf-stage .pf-pack-shortcut,
-  .pack .pack-close,
-  .pack-tabs button,
-  .pack .pack-use,
-  .pf-stage .pack-sheet .pack-forge-tabs button { transition:none; }
-  .pf-stage .pack-sheet .pack-layout .pack-tile:is([aria-pressed="true"],:focus-visible,:hover,:active),
-  .pf-stage .pf-pack-shortcut:active,
-  .pack .pack-close:active,
-  .pack-tabs button:active,
-  .pack .pack-use:active,
-  .pf-stage .pack-sheet .pack-forge-tabs button:active { transform:none; }
+  .pf-stage .pack-sheet .pack-layout .pack-tile { transition:none; }
+  .pf-stage .pack-sheet .pack-layout .pack-tile:is([aria-pressed="true"],:focus-visible,:hover) { transform:none; }
 }
 /* The card is a second page in the same notebook, not a second inventory.
    Descriptions may scroll on a short phone while real actions stay reachable. */
@@ -271,4 +238,16 @@
   .pf-touch .pack-detail .pack-stat-rule {grid-column:1 / -1;grid-row:3;margin-top:0;}
   .pf-touch .pack-detail .pack-detail-reading {margin-block-start:4px;}
   .pf-touch .pack-detail .pack-detail-action {margin-top:3px;padding-top:3px;}
+}
+
+/* Focus or selection can lift the printed pocket, never the real tile. */
+@media(prefers-reduced-motion:no-preference){
+ .pack-tile > :is(.pack-pocket,.pack-tile-caption){
+  scale:1;transition:scale var(--spring-fast) var(--spring-pop),opacity var(--spring-fast) ease-out;
+ }
+ .pack-tile:is([aria-pressed="true"],:focus-visible) > .pack-pocket{scale:1.04;}
+ .pack-tile:active:not(:disabled) > :is(.pack-pocket,.pack-tile-caption){
+  scale:var(--spring-press-scale);transition-duration:var(--spring-press);
+ }
+ .pack-worn{animation:paper-ink-pop var(--spring-fast) var(--spring-pop) both;}
 }

@@ -1,3 +1,4 @@
+import {DeckMotion} from './DeckMotion';
 import {EmberLesson} from "./EmberLesson";
 import {GlideLesson} from "./GlideLesson";
 import {createSealLessonReader} from "./ember-lesson-gate";
@@ -753,8 +754,7 @@ task={currentGoal&&<TaskCard goal={currentGoal} input={input} on={questView.ligh
           byPurpleChime={j?.island==="purple-bell" && j.region==="land" &&
             (ctx?.id==="puzzle-1" || ctx?.id==="puzzle-2" || ctx?.id==="puzzle-3")}/>} />
       )}
-      {!playing && (
-        <div className={illustratedOpening ? "pf-veil ripple-launch-veil" : "pf-veil"}>
+      <DeckMotion active={!playing} face={v.panel+":"+page} kind={illustratedOpening ? "pf-veil ripple-launch-veil" : "pf-veil"}>
           <section
             ref={dialog}
             role="dialog"
@@ -1040,8 +1040,7 @@ task={currentGoal&&<TaskCard goal={currentGoal} input={input} on={questView.ligh
               </p>
             )}
           </section>
-        </div>
-      )}
+      </DeckMotion>
     </main>
   );
 }
