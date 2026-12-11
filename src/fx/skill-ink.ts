@@ -123,7 +123,7 @@ function liveShot(b:SkillInk,q:SeaShot,camX:V,camY:V,camN:V,low:boolean,crowded:
   work.rewind(saved);
   if(!crowded){const p=copy(o).addScaledVector(camX,-.25*radius).addScaledVector(camY,.27*radius),d=copy(p).addScaledVector(camX,.28*radius).addScaledVector(camY,.17*radius);stroke(b,p,d,Math.max(.018,radius*.105),'#e6e4d6',.9,camN);}
  }else{
-  const wave=q.kind==='wave',color=friend?'#99ccc3':wave?'#b198bd':'#a8c4b3',edge=friend?'#54898b':wave?'#6b5479':'#687e71';
+  const wave=q.kind==='wave',echo=wave&&q.source==='echo-bat',color=friend?'#99ccc3':echo?'#d7a6f6':wave?'#b198bd':'#a8c4b3',edge=friend?'#54898b':echo?'#523168':wave?'#6b5479':'#687e71';
   // Maple twin wind keeps the sage front arc; the trailing fold catches warm gold.
   const goldGust=q.kind==='gust'&&q.source==='gold-fox'&&!q.reflected;
   // Keep the gaps and both existing folds. Only the leading thin rim goes

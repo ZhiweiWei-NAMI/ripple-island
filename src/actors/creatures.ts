@@ -1,3 +1,4 @@
+import {ECHO_DIVE,echoBatField} from '../game/echo-bat.ts';
 import {bellSkirtBodyReply} from '../game/bell-skirt.ts';
 /** Reusable actor-state driver for existing original, independently rigged Blender creatures.
  * Bind geometry is never taken from an image. Original native Action tracks are sampled by
@@ -169,7 +170,13 @@ export class NativeCreature implements ActorAdapter{
   if(this.look==='bubble-shell'){turn('hinge.upper',.44*prep-.25*release+.30*guard);turn('hinge.lower',-.15*prep);turn('foot',-.11*release)}
   if(this.look==='echo-bat'||this.look==='paper-kite'){const flap=ph==='walk'||ph==='idle'?Math.sin(time*(this.look==='echo-bat'?11:4))*.12:0;
    for(const [s,k] of [['L',1],['R',-1]] as const){turn('wing.base.'+s,0,.18*prep,k*(.42*prep-.25*release+flap-.58*fall));turn('wing.mid.'+s,-.17*prep,0,k*.31*guard);turn('rim.'+s,0,.17*prep,k*(.36*prep-.24*release+flap));}
-   turn('nose',.24*prep-.30*release);turn('tail.mid',.39*prep-.3*release)}
+   turn('nose',.24*prep-.30*release);turn('tail.mid',.39*prep-.3*release);
+   if(echoBatField(s,a)){
+    const dive=ph==='active'&&a.phaseT>=ECHO_DIVE.first?smooth((a.phaseT-ECHO_DIVE.fire)/4)*(1-smooth((a.phaseT-14)/5)):0;
+    const dropped=ph==='hurt'&&s.events.some(e=>e.kind==='reflect-contact'&&e.targetId===a.id&&e.echoWaveId!==undefined&&s.tick-e.tick<14)?1-u:0;
+    r.b[body].position.y-=.19*dive+.12*dropped;turn(body,.42*dive+.38*dropped);
+    for(const [side,sgn] of [['L',1],['R',-1]] as const)turn('wing.base.'+side,-.23*dive,0,sgn*(.41*dive+.48*dropped));
+   }}
   if(this.look==='wind-guard'){turn('shield',-.35*prep+.42*guard,-.25*release);turn('shoulder.R',-.32*prep+.32*release);turn('tail.mid',.32*guard)}
   if(this.look==='lantern-sprite'){turn('handle',.40*prep-.27*release);turn('cap',-.23*prep+.24*guard);turn('pennant.mid',.26*prep-.27*release)}
   if(this.look==='leaf-tanuki'){turn('tail.base',-.41*prep+.28*release);turn('ear.L',.32*guard);turn('ear.R',.32*guard);turn('head',-.15*prep+.2*guard)}

@@ -1,3 +1,4 @@
+import {ECHO_BAT_ID,ECHO_DIVE,echoBatField} from './echo-bat.ts';
 import {FOLD_WALL_ID,foldBladeTouch} from './purple-wall-contact.ts';
 import {activeWindRest} from './wind-rest.ts';
 import {WIND_REST,windBenchBlocks} from '../islands/world-data/wind-rest.ts';
@@ -1734,7 +1735,7 @@ export class CampaignGame extends MossGame {
     const role = b.look || "",
       roll = role === "moss-roller",
       pinch = role === "scissor-crab",
-      pulse = role === "echo-bat",
+      pulse = echoBatField(s,b),
       lamp = role === "lantern-sprite",
       guard = role === "wind-guard";
     let vx = 0,
@@ -1787,6 +1788,13 @@ export class CampaignGame extends MossGame {
         const step = Math.min(ROLL.speed * DT, left + (lane.near ? 0.04 : 0));
         vx = u.x * step;
         vz = u.z * step;
+      } else if(pulse){
+        if(t===ECHO_DIVE.fire)this.fire(b,"wave",0,4.15,.21);
+        if(t>=ECHO_DIVE.first&&t<=ECHO_DIVE.last&&c?.lane){
+          const u=dir(c.yaw),left=(c.lane.to.x-base.x)*u.x+(c.lane.to.z-base.z)*u.z;
+          const stride=Math.min(Math.max(0,left),ECHO_DIVE.speed*DT);
+          vx=u.x*stride;vz=u.z*stride;
+        }
       } else if (pinch) {
         if (
           !br.hit &&
@@ -1809,8 +1817,7 @@ export class CampaignGame extends MossGame {
           if (near(h, c.target, c.radius + 0.32)) this.catchSecondary(b, 16);
         }
       } else if (t === (b.id==="gold-fox"?FOX_GUST.release:4)) {
-        if (pulse) this.fire(b, "wave", 0, 4.15, 0.21);
-        else if (lamp)
+        if (lamp)
           for (const a of [-0.33, 0, 0.33]) this.fire(b, "gust", a, 2.38, 0.26);
         else {
           this.fire(b, "gust", -0.12, FOX_GUST.speed, FOX_GUST.radius);
@@ -1888,6 +1895,7 @@ export class CampaignGame extends MossGame {
                   : 0.2,
           progress: 0,
         };
+        if(pulse)c.lane=previewRoll(base,yaw,this.activeArenaCovers());
         if (roll) {
           c.lane = previewRoll(b, yaw, this.activeArenaCovers());
           c.target = { ...c.lane.to };
@@ -1931,6 +1939,7 @@ export class CampaignGame extends MossGame {
       h.phase === "dodge" &&
       h.phaseT >= RULE.iframeFirst &&
       h.phaseT <= RULE.iframeLast;
+    const diving=pulse&&b.phase==="active"&&b.phaseT>=ECHO_DIVE.first&&b.phaseT<=ECHO_DIVE.last;
     let next = { ...wanted };
     for (const [other, r] of [
       [h, 1.025],
@@ -1939,6 +1948,9 @@ export class CampaignGame extends MossGame {
       if (other && awake(other) && !(other === h && ghost)) {
         const dd = len(next, other);
         if (dd < r) {
+          // A committed straight flight may stop at a solid body, not slide down
+          // its side or push the player along a new course.
+          if(diving){next={...from};break;}
           const n = unit(next.x - other.x || 0.01, next.z - other.z);
           next = { x: other.x + n.x * r, z: other.z + n.z * r };
         }
@@ -2029,6 +2041,7 @@ export class CampaignGame extends MossGame {
     stampHealth(e,healthBefore,h.hp,"hero");
     e.sourceId = src;
     this.saveRevision++;
+    return e;
   }
   private extraHit(b: Pawn, n: number, p: V2, kind: Outcome, y = 0.85) {
     const normal = unit(p.x - b.x, p.z - b.z),
@@ -2040,6 +2053,7 @@ export class CampaignGame extends MossGame {
     b.hitFlash = 0.105;
     b.poseHold = 2;
     if (!b.hp) this.defeat(b);
+    return e;
   }
   private shots() {
     const s = this.state,
@@ -2107,7 +2121,8 @@ export class CampaignGame extends MossGame {
       if (q.reflected) {
         const f = all.find((v) => awake(v) && len(v, q) < 0.79 + q.radius);
         if (f) {
-          this.extraHit(f, 23, q, "reflect-contact", q.y);
+          const impact=this.extraHit(f,23,q,"reflect-contact",q.y);
+          if(q.source===ECHO_BAT_ID){impact.sourceId=q.source;impact.echoWaveId=q.id;}
           if (awake(f)) this.stagger(f);
           q.ttl = 0;
         }
@@ -2127,7 +2142,8 @@ export class CampaignGame extends MossGame {
         h.phaseT <= RULE.iframeLast
       ) {
         q.ttl = 0;
-        this.emit("whiff", "boss", "world", q, q.y, u);
+        const evade=this.emit("whiff","boss","world",q,q.y,u);
+        if(q.source===ECHO_BAT_ID){evade.sourceId=q.source;evade.echoWaveId=q.id;}
         continue;
       }
       if (h.phase === "guard" && face) {
@@ -2142,8 +2158,13 @@ export class CampaignGame extends MossGame {
             100,
             h.stamina + 7 + (j.equipment.charm === 1 ? 4 : 0),
           );
-          this.emit("reflect", "hero", "boss", q, q.y, vel);
-          this.emit("tide-parry", "hero", "boss", q, q.y, { x: -u.x, z: -u.z });
+          const reflected=this.emit("reflect","hero","boss",q,q.y,vel);
+          const parry=this.emit("tide-parry","hero","boss",q,q.y,{x:-u.x,z:-u.z});
+          if(q.source===ECHO_BAT_ID){
+            reflected.sourceId=parry.sourceId=q.source;
+            reflected.targetId=parry.targetId=foe.id;
+            reflected.echoWaveId=parry.echoWaveId=q.id;
+          }
           continue;
         }
         if (h.stamina >= 10) {
@@ -2153,7 +2174,8 @@ export class CampaignGame extends MossGame {
           continue;
         }
       }
-      this.hurtOrb(q.kind === "wave" ? 14 : 11, q, u, q.source);
+      const hurt=this.hurtOrb(q.kind==="wave"?14:11,q,u,q.source,q.source===ECHO_BAT_ID?q.y:undefined);
+      if(hurt&&q.source===ECHO_BAT_ID)hurt.echoWaveId=q.id;
       q.ttl = 0;
     }
     j.projectiles = j.projectiles.filter((q) => q.ttl > 0);

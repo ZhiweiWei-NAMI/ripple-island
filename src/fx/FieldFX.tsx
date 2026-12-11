@@ -1,3 +1,4 @@
+import {echoBatWarning,echoBatField} from '../game/echo-bat';
 import {bellSkirtRebound,bellSkirtReceipt,drawBellSkirtSparks} from '../game/bell-skirt';
 import {drawWindShieldSparks,windShieldReceipt,windShieldRebound} from '../game/wind-shield';
 import {createThermalPaper} from './thermal-paper';
@@ -309,7 +310,7 @@ function contact(batch:Batch,m:Mark,now:number){const age=now-m.t;if(age<0||age>
   const lane=s.addCues?.[0];const rc=extra?.id==='moss-roller'&&extra.hp>0&&s.mode==='arena'&&lane?.lane&&
     (extra.phase==='windup'||extra.phase==='active'&&extra.phaseT>=(lane.activeFirst??0)&&extra.phaseT<=(lane.activeLast??extra.phaseDuration))?lane:null;
   roller.draw(rc?.lane,extra?.phase==='active',rc?.yaw,rc?.progress);
-  const quiet=!!calm?.matches,mq=realTell(floor,s,boss,s.cue,quiet),eq=realTell(otherFloor,s,extra??null,s.addCues?.[0]??null,quiet);
+  const quiet=!!calm?.matches,mq=realTell(floor,s,boss,s.cue,quiet),eq=realTell(otherFloor,s,extra??null,echoBatField(s,extra)?null:s.addCues?.[0]??null,quiet);
   const p=practiceTradeDraw(s);if(!ht||!tp){ht=scene.getObjectByName('moss.hero.knife.hilt')||null;tp=scene.getObjectByName('moss.hero.knife.tip')||null}
   if(newTick){
    if(boss&&active&&mq?.kind==='sweep'&&mq.sweepDirection!==undefined&&boss.phaseT>=(mq.activeFirst??RULE.sweepFirst)&&boss.phaseT<=(mq.activeLast??RULE.sweepLast)){
@@ -383,6 +384,22 @@ function contact(batch:Batch,m:Mark,now:number){const age=now-m.t;if(age<0||age>
   // and ribbon decorations must not consume the vertex allocation ahead of a live shot.
   glint(scene,boss,mq);glint(scene,extra??null,eq);
   if(j)for(const shot of j.projectiles)if(shot.ttl>0)liveShot(ink,shot,axes.X,axes.Y,axes.N,low,crowded);
+  const echo=echoBatWarning(s,extra);
+  if(echo){
+   const ringU=quiet?.64:echo.progress,count=quiet?1:2,n=low?16:22;
+   for(let i=0;i<count;i++){
+    const u=ringU-i*.23;if(u<0)continue;
+    const r=.24+1.47*u,opacity=.92*(1-.38*u);
+    for(let k=0;k<n;k++){
+     const a=k*Math.PI*2/n,z=(k+1)*Math.PI*2/n;
+     points.rewind();
+     const p=points.set(echo.x+Math.cos(a)*r,.108,echo.z+Math.sin(a)*r),q=points.set(echo.x+Math.cos(z)*r,.108,echo.z+Math.sin(z)*r);
+     beam(ink,p,q,.083,'#563465',opacity,groundNormal);
+     beam(ink,p,q,.036,'#e6aaf5',opacity,groundNormal);
+    }
+   }
+  }
+
   if(j)floorIsland=j.island;const floorProbe=j?.region==='land'?probeLand:undefined;
   // Put the actual heavy rim ahead of optional paper flourishes; the enemy
   // forecasts remain in their own material, with no opaque added fill.
