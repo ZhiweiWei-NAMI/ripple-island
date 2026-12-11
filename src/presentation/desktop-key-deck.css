@@ -6,7 +6,7 @@
   max-width: calc(100% - var(--L) - var(--R) - 158px);
 }
 .pf-stage:is([data-input="keys"],[data-input="pad"]) .q-desktop .pf-faces > .pf-face {
-  --key-drop: 0px; --key-paper: #fff5d9; --key-edge: #a9af8d; --key-depth: #a8ac8b;
+  --key-drop: 0px; --key-paper: var(--paper-cream); --key-edge: var(--paper-border-caramel); --key-depth: rgba(92, 68, 42, 0.28);
   --key-shadow: 0 3px 0 var(--key-depth), 0 5px 8px #294c3c45;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-content: center; column-gap: 6px;

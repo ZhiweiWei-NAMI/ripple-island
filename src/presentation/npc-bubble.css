@@ -211,7 +211,10 @@
  }
  .ri-npc-talk[data-phase=leaving][data-side=below]{--tuck-y:-18%}
  .ri-npc-talk[data-phase=leaving] .ri-npc-tail{scale:.82 1;transition:scale .12s cubic-bezier(.24,.72,.42,1)}
- @keyframes npc-page-in{from{opacity:.49;transform:translateY(3px) scale(.85)}75%{opacity:1;transform:scale(1.019)}to{opacity:1;transform:scale(1)}}
+ /* The foam behind the market frog is live and can be bright. Pop the
+    paper without compositing its ink and backing translucently over water. */
+ .ri-npc-talk.ri-npc-cloud[data-speaker="frog"] .ri-npc-card{--npc-page-in-opacity:1}
+ @keyframes npc-page-in{from{opacity:var(--npc-page-in-opacity,.49);transform:translateY(3px) scale(.85)}75%{opacity:1;transform:scale(1.019)}to{opacity:1;transform:scale(1)}}
  @keyframes npc-tail-in{from{opacity:0}to{opacity:1}}
  @keyframes npc-page-out{from{opacity:1}to{opacity:0}}
 }

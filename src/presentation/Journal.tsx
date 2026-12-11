@@ -7,8 +7,8 @@ import type { PresentationMachine } from "./models";
 import { GearWorkshop } from "./GearWorkshop";
 import type { PackEquipReceipt } from "./pack-success-model";
 type Command = (op: CampaignCommand,id?: string|number,slot?: ItemSlot) => boolean;
-export function Satchel({j,call,change}:{j:Journey;call:Command;change?:PackEquipReceipt|null}) {
-  return <GearWorkshop j={j} call={call} change={change}/>;
+export function Satchel({j,call,change,onTab}:{j:Journey;call:Command;change?:PackEquipReceipt|null;onTab?:()=>void}) {
+  return <GearWorkshop j={j} call={call} change={change} onTab={onTab}/>;
 }
 type Pending = { data: Diary; name: string; request: number };
 export function SaveJournal({

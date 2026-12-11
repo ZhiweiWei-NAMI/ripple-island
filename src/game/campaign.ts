@@ -193,7 +193,6 @@ export class CampaignGame extends MossGame {
   private projectileId = 0;
   private shieldArmor = 0;
   private moonRematchBeat?:Pick<Journey,"windBeat"|"ordinaryBeat">;
-  private moonCrackedUntil=0;
   private bellTouched = false;
   private bellPhrase = 0;
   private rollerCrash: {
@@ -255,7 +254,6 @@ export class CampaignGame extends MossGame {
    * contacts are cleared; an already-committed heavy still owns its impact. */
   cancelContactIntents() {
     this.cancelAttackContactIntent();
-    this.cancelGuardContactIntent();
     this.edgeDO=this.dashHeld=0;
     this.launchIntent=false;
   }
@@ -317,7 +315,7 @@ export class CampaignGame extends MossGame {
     this.shieldArmor = 0;
     delete this.state.moonRematch;
     this.moonRematchBeat=undefined;
-    this.moonCrackedUntil=0;
+    delete this.state.moonCrackedUntil;
     this.journey.projectiles.length = 0;
     this.reefStop = null;
     delete this.journey.mooring;
@@ -1416,6 +1414,19 @@ export class CampaignGame extends MossGame {
       return 0;
     return dealtDamage(d,j.equipment.weapon,j.tone);
   }
+  protected tagOrdinaryReceipt(e:Feedback,b:Pawn){
+    const s=this.state,j=this.journey;
+    if(j.island!=="moon-shell"||j.encounter!=="boss"||b!==s.boss||b.id!=="crab-king")return;
+    // Called by the steel path before recoil or a later pose can replace the evidence.
+    const layers=s.moonRematch?b.foeArmor?.layers??0:this.shieldArmor;
+    if(e.kind==="block"&&layers>0&&b.phase==="windup")e.moonShellCut="guarded";
+    // An ordinary non-opening debit while plates remain is armored too.
+    // A genuine pre-contact recovery opening keeps its existing gold label.
+    if(layers>0&&e.health&&e.health.after<e.health.before&&!e.cutOpening)
+      e.moonShellCut="guarded";
+    if(e.health&&e.health.after<e.health.before&&s.moonRematch&&layers===0&&
+       b.phase==="hurt"&&s.tick<(s.moonCrackedUntil??0))e.moonShellCut="exposed";
+  }
   protected received(n: number) {
     const j = this.journey;
     return receivedDamage(n,j.equipment.armor,j.tone,j.assist,j.blessing);
@@ -1440,6 +1451,7 @@ export class CampaignGame extends MossGame {
       return;
     }
     if(s.moonRematch){
+      delete s.moonCrackedUntil;
       s.defeated=true;
       j.projectiles=[];
       this.say("练习结束。不重复发印记或材料，可从西侧双灯返回。");
@@ -1471,8 +1483,8 @@ export class CampaignGame extends MossGame {
   protected stagger(b: Pawn) {
     if (b === this.state.boss) {
       super.stagger(b);
-      if(this.state.moonRematch&&this.moonCrackedUntil>this.state.tick)
-        b.phaseDuration=Math.max(b.phaseDuration,this.moonCrackedUntil-this.state.tick);
+      const remaining=(this.state.moonCrackedUntil??0)-this.state.tick;
+      if(this.state.moonRematch&&remaining>0)b.phaseDuration=Math.max(b.phaseDuration,remaining);
       const m = this.state.bell;
       if (this.greatBell(b) && m) {
         b.phaseDuration = BELL.stunned;
@@ -2305,7 +2317,7 @@ export class CampaignGame extends MossGame {
           const e=this.emit("break","hero","boss",p,0.84,u);
           e.sourceId="hero";e.targetId=b.id;e.armorBreak=cracked;
           if(s.moonRematch&&b===s.boss&&cracked.after===0&&awake(b))
-            this.moonCrackedUntil=s.tick+CRACKED_CRAB_RECOVERY;
+            s.moonCrackedUntil=s.tick+CRACKED_CRAB_RECOVERY;
         }
         if (heavy && awake(b)) {
           if (j.island === "moon-shell" && this.shieldArmor > 0) {
@@ -2503,7 +2515,6 @@ export class CampaignGame extends MossGame {
     if (!j.skills.includes("tide")) {
       f.edges.delete("guard");
       f.heldGuard = false;
-      if (h.phase === "guard") phase(h, "idle", 1);
     }
     const unearnedWindPad=j.region==="land"&&j.island==="wind-lantern"&&j.keys.length<5;
     if (j.region === "land" && (j.skills.includes("glide")||unearnedWindPad)) {
@@ -2568,12 +2579,7 @@ export class CampaignGame extends MossGame {
     }
     let releasing = false;
     if (j.skills.includes("break")) {
-      const guardingNow =
-        (h.phase === "guard" && f.heldGuard) ||
-        (f.edges.has("guard") && f.heldGuard && this.guardCool <= 0 && h.stamina >= MIN_STAMINA.guard);
-      if (guardingNow) {
-        this.attackHeld = 0;
-      } else if (f.heldAttack) {
+      if (f.heldAttack) {
         this.attackHeld++;
         if (
           this.attackHeld >= HEAVY_READY_TICKS &&
@@ -2653,9 +2659,9 @@ export class CampaignGame extends MossGame {
     // Stamina may legitimately cross the floor on the base step's regeneration
     // tick while J is still held; only an actual roll cancels this late case.
     if(fromCharge&&(h as Pawn).phase==="dodge")this.cancelChargeForDodge(fr.heldAttack);
-    if (j.region === "land" && j.equipment.charm === 5 && h.phase === "walk" && this.regen <= 0)
+    if (j.region === "land" && j.equipment.charm === 5 && h.phase === "walk")
       h.stamina = Math.min(100, h.stamina + 0.085);
-    if (j.region === "land" && f.run && j.tone === "wind" && h.phase === "walk" && this.regen <= 0)
+    if (j.region === "land" && f.run && j.tone === "wind" && h.phase === "walk")
       h.stamina = Math.min(100, h.stamina + 0.02);
     if (j.region === "arena") {
       this.twinStep();
