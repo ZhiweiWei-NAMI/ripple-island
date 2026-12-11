@@ -4,6 +4,8 @@ import {ECHO_BAT_ID,ECHO_DIVE,echoBatField} from './echo-bat.ts';
 import {FOLD_WALL_ID,foldBladeTouch} from './purple-wall-contact.ts';
 import {activeWindRest} from './wind-rest.ts';
 import {WIND_REST,windBenchBlocks} from '../islands/world-data/wind-rest.ts';
+import {MAPLE_SPRING_REST,mapleSpringPoolBlocks} from '../islands/world-data/maple-spring-rest.ts';
+import {activeMapleRest,canEnterMapleSpringRest,isMapleCombatLocked} from './maple-spring-rest.ts';
 import {vaneAge,startVane,VANE_LATCH} from './wind-vane.ts';
 import {MAPLE_BURN_TICKS,MAPLE_OPEN,MAPLE_WICK,mapleWickAt} from "./maple-fuse.ts";
 import {MOON_QUAY,moonShoeStart,moonStepY,moonQuayTerrain} from "../islands/moon-berth.ts";
@@ -825,6 +827,7 @@ export class CampaignGame extends MossGame {
             (j.keys.length !== 5 || j.flags.includes("puzzle:wind-lantern"))) &&
           !(p.kind === "resource" && (j.gathered.includes(j.island) ||
             j.equipment.charm === 0 && !forageWalkway(j.island,h,p,j.flags))) &&
+          !(p.kind === "rest" && j.island === "red-maple" && isMapleCombatLocked(this.state)) &&
           !(p.kind === "chest" && j.flags.includes("chest:" + j.island)),
       );
     arr.sort((a, b) => len(a, h) / a.reach - len(b, h) / b.reach);
@@ -938,6 +941,7 @@ export class CampaignGame extends MossGame {
       case "rest":
         label = "歇脚补茶";
         if(tag==="wind-lantern")detail=h.z<p.z-.045?"从长椅正面坐下":"守夜蟹歇脚台 · 坐下补给并存盘";
+        else if(tag==="red-maple")detail="蒸汽枫泉 · 坐憩回满生命体力暖茶并存盘";
         break;
       case "resource":
         label = "采集" + p.label;
@@ -977,6 +981,14 @@ export class CampaignGame extends MossGame {
       j = s.journey;
     if (!j) {
       super.interact();
+      return;
+    }
+    if (activeMapleRest(s)) {
+      const rise = s.hero.phaseDuration - MAPLE_SPRING_REST.standTicks;
+      if (s.hero.phaseT >= 1 && s.hero.phaseT < rise) {
+        s.hero.phaseT = rise;
+        s.hero.progress = rise / s.hero.phaseDuration;
+      }
       return;
     }
     this.syncCtx();
@@ -1084,6 +1096,22 @@ export class CampaignGame extends MossGame {
           s.windRest={epoch:s.epoch,actionId:h.actionId};
           this.syncCtx();
           return; // The refill and save belong to the physically seated tick.
+        }
+        if(id==="red-maple"){
+          if(!canEnterMapleSpringRest(s))return;
+          const h=s.hero;
+          this.hxz={x:0,z:0};
+          this.restSeat={...MAPLE_SPRING_REST.seatAnchor};
+          phase(h,"rest",MAPLE_SPRING_REST.duration);
+          s.mapleRest={epoch:s.epoch,actionId:h.actionId,startedTick:s.tick};
+          h.hp=h.maxHp;
+          h.stamina=h.maxStamina;
+          this.tea=j.teaMax;
+          this.lookout=true;
+          this.say("暖泉纸灯盆边歇脚。蒸汽温润，生命、体力与暖茶都已回满。");
+          this.saveRevision++;
+          this.syncCtx();
+          return;
         }
         // Free exploration has no furniture KCC. Do not pull a pre-existing
         // overlapping avatar through a real slab to commit a seated reward.
@@ -2603,6 +2631,7 @@ export class CampaignGame extends MossGame {
       this.saveRevision++;
     }else if(!camp&&s.windRest&&
              (s.windRest.seatedTick===undefined||s.tick-s.windRest.seatedTick>=WIND_REST.nodTicks))delete s.windRest;
+    if(!activeMapleRest(s)&&s.mapleRest)delete s.mapleRest;
     // Stamina may legitimately cross the floor on the base step's regeneration
     // tick while J is still held; only an actual roll cancels this late case.
     if(fromCharge&&(h as Pawn).phase==="dodge")this.cancelChargeForDodge(fr.heldAttack);
@@ -2655,7 +2684,7 @@ export class CampaignGame extends MossGame {
     if (!j) return super.diary();
     const copy: Journey = structuredClone(j),
       h = s.hero;
-    let p: V2 = h;
+    let p: V2 = activeMapleRest(s) ? MAPLE_SPRING_REST.standAnchor : h;
     if (j.region === "arena") {
       copy.region = "land";
       copy.travel = "foot";
@@ -2747,6 +2776,10 @@ export class CampaignGame extends MossGame {
       // A legitimate older diary could stand in the formerly unregistered
       // planks. Resume in front of those same planks, preserving its vitals.
       if(windBenchBlocks(front,p,.32)&&walkable(j.island,front,.32,j.flags))p=p2(front);
+    }
+    if(j.region==="land"&&j.island==="red-maple"){
+      if(mapleSpringPoolBlocks(p,.32)&&walkable(j.island,MAPLE_SPRING_REST.standAnchor,.32,j.flags))
+        p=p2(MAPLE_SPRING_REST.standAnchor);
     }
     if (j.region === "land" && !walkable(j.island, p, 0.28, j.flags)) {
       // Only the old physically legal vault footprint qualifies. Testing the

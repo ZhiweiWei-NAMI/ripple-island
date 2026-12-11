@@ -2,6 +2,8 @@ import {MOON_WADE_NOTE,moonWadeSpeed,trackMoonWade} from './moon-wade.ts';
 import {mapleSugarAt} from "../islands/world-data/maple-sugar.ts";
 import {activeWindRest} from "./wind-rest.ts";
 import {WIND_REST} from "../islands/world-data/wind-rest.ts";
+import {activeMapleRest,mapleSpringStepTarget} from "./maple-spring-rest.ts";
+import {MAPLE_SPRING_REST} from "../islands/world-data/maple-spring-rest.ts";
 import {vaneAge,seatVane} from './wind-vane.ts';
 import {fishingBeat,fishingMark,gatherTick} from '../islands/moon-shell/fishingStone.ts';
 import { observeGroundSprint, SPRINT_CONTACT_SPEED } from "./sprint-observation.ts";
@@ -349,6 +351,7 @@ export class MossGame implements Runtime {
   protected clearLayer(mode: WorldMode, at: V2) {
     const s = this.state;
     delete s.windRest;
+    delete s.mapleRest;
     this.body.dispose();
     s.epoch++;
     // A timed notice belongs to the world that issued it, not the next diary or layer.
@@ -1121,29 +1124,54 @@ export class MossGame implements Runtime {
     let dx = 0,
       dz = 0;
     if (h.phase === "rest") {
-      const wind=activeWindRest(s);
-      if(wind)this.hxz.x=this.hxz.z=0;
-      const stone=s.journey?.island==="moon-shell"?s.fishingApproach:undefined;
-      const mark = stone?fishingMark(stone,h.phaseT/fishingBeat):undefined,
-        bench = mark ?? this.restSeat ?? WORLD.approach.lookout,
-        d = len(bench, h),
-        u = unit(bench.x - h.x, bench.z - h.z),
-        v = Math.min(3.6, d / DT);
-      dx = u.x * v;
-      dz = u.z * v;
-      const facing = mark?.yaw ?? 0;
-      h.yaw = approachYaw(h.yaw, facing, 0.18);
-      h.attackYaw = facing;
-      const rise=h.phaseDuration-(wind?WIND_REST.standTicks:16);
-      if (mag > 0.09 && (wind?wind.seatedTick!==undefined:h.phaseT >= (stone?Math.max(30,gatherTick(stone)+14):30)) && h.phaseT < rise) {
-        h.phaseT = rise;
-        h.progress = rise/h.phaseDuration;
-      }
-      // Stand up onto both still-planted shoes before accepting a walk from
-      // the shoreline seat. Carrying two fixed ankles on a moving root drags them.
-      if (!stone && !wind && mag > 0.09 && h.phaseT >= 72) {
-        dx = (i.x * mag * walk * (h.phaseT - 72)) / 8;
-        dz = (i.z * mag * walk * (h.phaseT - 72)) / 8;
+      const maple = activeMapleRest(s);
+      if (maple) {
+        this.hxz.x = this.hxz.z = 0;
+        const rise = h.phaseDuration - MAPLE_SPRING_REST.standTicks;
+        if (
+          h.phaseT < rise &&
+          (this.edgeDO > 0 || (mag > 0.09 && h.phaseT >= MAPLE_SPRING_REST.minSitTicks))
+        ) {
+          this.edgeDO = 0;
+          h.phaseT = rise;
+          h.progress = rise / h.phaseDuration;
+        }
+        const rising = h.phaseT >= rise;
+        const goal = rising ? MAPLE_SPRING_REST.standAnchor : MAPLE_SPRING_REST.seatAnchor;
+        const wp = mapleSpringStepTarget(h, goal);
+        const d = len(wp, h),
+          u = unit(wp.x - h.x, wp.z - h.z),
+          v = d < 1e-5 ? 0 : Math.min(rising ? 4.5 : 3.6, d / DT);
+        dx = u.x * v;
+        dz = u.z * v;
+        const facing = MAPLE_SPRING_REST.standYaw;
+        h.yaw = approachYaw(h.yaw, facing, rising ? 0.34 : 0.20);
+        h.attackYaw = facing;
+      } else {
+        const wind=activeWindRest(s);
+        if(wind)this.hxz.x=this.hxz.z=0;
+        const stone=s.journey?.island==="moon-shell"?s.fishingApproach:undefined;
+        const mark = stone?fishingMark(stone,h.phaseT/fishingBeat):undefined,
+          bench = mark ?? this.restSeat ?? WORLD.approach.lookout,
+          d = len(bench, h),
+          u = unit(bench.x - h.x, bench.z - h.z),
+          v = Math.min(3.6, d / DT);
+        dx = u.x * v;
+        dz = u.z * v;
+        const facing = mark?.yaw ?? 0;
+        h.yaw = approachYaw(h.yaw, facing, 0.18);
+        h.attackYaw = facing;
+        const rise=h.phaseDuration-(wind?WIND_REST.standTicks:16);
+        if (mag > 0.09 && (wind?wind.seatedTick!==undefined:h.phaseT >= (stone?Math.max(30,gatherTick(stone)+14):30)) && h.phaseT < rise) {
+          h.phaseT = rise;
+          h.progress = rise/h.phaseDuration;
+        }
+        // Stand up onto both still-planted shoes before accepting a walk from
+        // the shoreline seat. Carrying two fixed ankles on a moving root drags them.
+        if (!stone && !wind && mag > 0.09 && h.phaseT >= 72) {
+          dx = (i.x * mag * walk * (h.phaseT - 72)) / 8;
+          dz = (i.z * mag * walk * (h.phaseT - 72)) / 8;
+        }
       }
     } else if (h.phase === "dodge") {
       const v = fr.rollInPlace ? 0 : 8.4 - (h.phaseT / RULE.dodge) * 3.3;
