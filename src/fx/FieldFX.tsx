@@ -6,6 +6,7 @@ import {createWindInk} from './wind-ink';
 import {chargeLanternSwirl,lanternSlamCue,lanternSwirlGLSL} from './lantern-gust-ink';
 import {createLanternGustTrails} from './lantern-gust-trail';
 import {createTideInk,isTideParry,tideReflect} from './tide-ink';
+import {createDodgeIframeInk} from './dodge-iframe-ink';
 import {heldBreak,breakFlashAge} from './break-charge';
 import {createBreakInk} from './break-ink';
 import {createEmberInk} from './ember-ink';
@@ -187,7 +188,7 @@ function contact(batch:Batch,m:Mark,now:number){const age=now-m.t;if(age<0||age>
   // A contact ripple at the enemy's real landing, never a replacement hitbox or a false danger ring.
   if(age>8)return;const f=(1-age/9)*.60;for(let i=0;i<3;i++){const a=.35+i*2.1,r=.1+.032*age;const p0=V(P.x+Math.cos(a)*r,.031,P.z+Math.sin(a)*r),p1=V(P.x+Math.cos(a+.36)*r,.031,P.z+Math.sin(a+.36)*r);beam(batch,p0,p1,.032,'#827b5f',f,groundNormal);}}
 }
- const calm=typeof matchMedia==='function'?matchMedia('(prefers-reduced-motion: reduce)'):null;const group=new T.Group();group.name='Moss.Typed.FieldFX';const floor=floorGauge(),otherFloor=floorGauge(), ink=batch(low?2400:4100), wind=createWindInk(),tide=createTideInk(), breaking=createBreakInk(), embers=createEmberInk(), armorPaper=createArmorPaper(), bits=pieces(low),bronze=bellPaper(floor.mesh),roller=rollerPaper(floor.mesh);otherFloor.mesh.name='fx.second-foe-commitment';group.add(floor.mesh,otherFloor.mesh,bronze.mesh,roller.mesh,bits.mesh,ink.mesh);
+ const calm=typeof matchMedia==='function'?matchMedia('(prefers-reduced-motion: reduce)'):null;const group=new T.Group();group.name='Moss.Typed.FieldFX';const floor=floorGauge(),otherFloor=floorGauge(), ink=batch(low?2400:4100), wind=createWindInk(),tide=createTideInk(),dodgeIframe=createDodgeIframeInk(), breaking=createBreakInk(), embers=createEmberInk(), armorPaper=createArmorPaper(), bits=pieces(low),bronze=bellPaper(floor.mesh),roller=rollerPaper(floor.mesh);otherFloor.mesh.name='fx.second-foe-commitment';group.add(floor.mesh,otherFloor.mesh,bronze.mesh,roller.mesh,bits.mesh,ink.mesh);
  let heldCatch:Feedback|null=null,heldAction=-1;
  const palms:(T.Object3D|null)[]=[null,null],grips:(T.Vector3|null)[]=[null,null],gripStore=[new T.Vector3(),new T.Vector3()];
  const quietGuardPoint=new T.Vector3(),creases:T.Vector3[]=new Array(8),internalCreases:T.Vector3[]=new Array(7);
@@ -426,6 +427,7 @@ function contact(batch:Batch,m:Mark,now:number){const age=now-m.t;if(age<0||age>
   wind.draw(ink,t,low,!!calm?.matches);
   // Real projectiles already occupy the stream. Keep the defensive sheet and
   // confirmed counter legible before optional fragments; no tide event is authored here.
+  dodgeIframe.draw(ink,p,axes.N,!!calm?.matches);
   const learnedTide=!!j?.skills.includes('tide');
   if(learnedTide&&p.phase==='guard'){
    const m=heldCatch,age=m?t-m.tick:100;

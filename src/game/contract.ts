@@ -363,7 +363,7 @@ export const RULE = {
   dodge: 20,
   cutInputTail: 6,
   rollInputTail: 5,
-  iframeFirst: 3,
+  iframeFirst: 0,
   iframeLast: 12,
   parry: 9,
   slamTell: 46,
@@ -380,3 +380,14 @@ export const RULE = {
   sweepReach: 2.45,
   sweepHalf: 1.03,
 } as const;
+
+export function heroDodgeInvulnerable(
+  h: Pick<Pawn, "phase" | "phaseT" | "hp">,
+): boolean {
+  return (
+    h.hp > 0 &&
+    h.phase === "dodge" &&
+    h.phaseT >= RULE.iframeFirst &&
+    h.phaseT <= RULE.iframeLast
+  );
+}
