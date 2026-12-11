@@ -1,7 +1,7 @@
 import {bellPerformance} from '../game/bell-parcel.ts';
 import {dockBellPaper,type BellPaperDock,type BellBadge} from './bell-parcel-paper.ts';
 import {reserveFrogPaper} from './frog-catch-paper.ts';
-import {BUBBLE_SAFE_GAP,resolvePageIndicator,resolveSpeakerBadge} from './npc-bubble-model.ts';
+import {computeBubbleTipX,isValidScreenAnchor,resolveBubbleSafeMargins,resolvePageIndicator,resolveSpeakerBadge,solveNpcBubblePlacement,type BubbleSafeInsets} from './npc-bubble-model.ts';
 import {useLayoutEffect,useRef,type PointerEvent} from 'react';
 import type {GameState} from '../game/contract';
 import {closeKeeperSpeech,keeperGlyphCount,keeperSpeech,requestKeeperPage,resolveBubbleTapAction,KEEPER_RECOVERY_TICKS} from '../game/npc-dialogue';
@@ -24,9 +24,15 @@ const overlap=(l:number,t:number,r:number,b:number,q:Box,pad:number)=>
  Math.max(0,Math.min(q.r+pad,r)-Math.max(q.l-pad,l))*Math.max(0,Math.min(q.b+pad,b)-Math.max(q.t-pad,t));
 /** A clear overhead slot includes the paper pointer, not just the white
  * rectangle. Keep that pointer aligned to the speaker even when sliding. */
-function clearAbove(e:ScreenHead,{w,h}:Size,blocks:Box[]){
- const gap=BUBBLE_SAFE_GAP,pad=5,lo=Math.ceil(Math.max(gap,e.x-w+19)),hi=Math.floor(Math.min(e.w-w-gap,e.x-15));
- const top=gap,bottom=Math.floor(Math.min(e.h-h-gap,e.y-h-11));
+function readStageInsets(stage:Element|null):BubbleSafeInsets{
+ if(!stage||typeof getComputedStyle!=='function')return {};
+ const cs=getComputedStyle(stage);
+ const px=(v:string)=>{const n=Number.parseFloat(v);return Number.isFinite(n)&&n>0?n:0;};
+ return {top:px(cs.getPropertyValue('--T')),right:px(cs.getPropertyValue('--R')),bottom:px(cs.getPropertyValue('--B')),left:px(cs.getPropertyValue('--L'))};
+}
+function clearAbove(e:ScreenHead,{w,h}:Size,blocks:Box[],insets?:BubbleSafeInsets){
+ const m=resolveBubbleSafeMargins(insets),pad=5,lo=Math.ceil(Math.max(m.minX,e.x-w+19)),hi=Math.floor(Math.min(e.w-w-m.maxRightInset,e.x-15));
+ const top=m.minY,bottom=Math.floor(Math.min(e.h-h-m.maxBottomInset,e.y-h-11));
  if(lo>hi||top>bottom)return null;
  const idealX=sat(Math.round(e.x-w*.38),lo,hi),idealY=sat(Math.round(e.y-h-12),top,bottom);
  const xs=[idealX,lo,hi],ys=[idealY,top];
@@ -48,12 +54,12 @@ function clearAbove(e:ScreenHead,{w,h}:Size,blocks:Box[]){
 }
 /** During the short exit, keep the last side and size. Move with the live
  * head, or skim the nearest safe edge without snapping across the screen. */
-function followExit(e:ScreenHead,old:Place,{w,h}:Size,blocks:Box[],pad:number):Place|null{
- const {below,fit}=old,gap=BUBBLE_SAFE_GAP,slip=14;
+function followExit(e:ScreenHead,old:Place,{w,h}:Size,blocks:Box[],pad:number,insets?:BubbleSafeInsets):Place|null{
+ const {below,fit}=old,m=resolveBubbleSafeMargins(insets),slip=14;
  const wx=old.x+e.x-old.headX+(old.rx??0),wy=old.y+e.y-old.headY+(old.ry??0);
- const loX=Math.ceil(Math.max(gap,e.x-w+19)),hiX=Math.floor(Math.min(e.w-w-gap,e.x-15));
- const loY=below?Math.max(gap,Math.ceil(e.y+6)):gap;
- const hiY=Math.floor(Math.min(e.h-h-gap,below?Infinity:e.y-h-10));
+ const loX=Math.ceil(Math.max(m.minX,e.x-w+19)),hiX=Math.floor(Math.min(e.w-w-m.maxRightInset,e.x-15));
+ const loY=below?Math.max(m.minY,Math.ceil(e.y+6)):m.minY;
+ const hiY=Math.floor(Math.min(e.h-h-m.maxBottomInset,below?Infinity:e.y-h-10));
  if(loX>hiX||loY>hiY)return null;
  const x0=sat(Math.round(wx),loX,hiX),y0=sat(Math.round(wy),loY,hiY);
  const near=(x:number,y:number)=>Math.hypot(x-wx,y-wy)<=slip;
@@ -162,7 +168,7 @@ export function NpcBubble({s,interact,input,onInk}:{s:GameState;interact:()=>voi
    if(s.tick-fadingAt>=KEEPER_RECOVERY_TICKS)hide();
   };
   const place=(p:Place,w:number)=>{
-   const {x,y,below,fit}=p,tip=p.tipX??Math.round(sat(p.headX-x,15,w-19)),key=x+'/'+y+'/'+below+'/'+tip+'/'+fit+'/'+(p.catchSide??'')+'/'+(p.tipY??'')+'/'+(p.insetTag??false)+'/'+(p.bellRail??false)+'/'+(p.nameX??'')+'/'+(p.nameLift??'')+'/'+(p.folioSlot??'')+'/'+(p.noTail??false)+'/'+(p.workFallback??false);
+   const {x,y,below,fit}=p,tip=p.tipX??computeBubbleTipX(p.headX,x,w),key=x+'/'+y+'/'+below+'/'+tip+'/'+fit+'/'+(p.catchSide??'')+'/'+(p.tipY??'')+'/'+(p.insetTag??false)+'/'+(p.bellRail??false)+'/'+(p.nameX??'')+'/'+(p.nameLift??'')+'/'+(p.folioSlot??'')+'/'+(p.noTail??false)+'/'+(p.workFallback??false);
    pose=p;
    if(layout===key)return;
    layout=key;el.toggleAttribute('data-overhead-fit',fit);el.toggleAttribute('data-catch-inset',!!p.insetTag);el.toggleAttribute('data-bell-rail',!!p.bellRail);
@@ -178,7 +184,7 @@ export function NpcBubble({s,interact,input,onInk}:{s:GameState;interact:()=>voi
   const matches=(anchor:ScreenSpeaker['anchor'],epoch:number)=>speaker!==null&&speaker.anchor===anchor&&speaker.epoch===epoch&&!el.hidden;
   const stop=watchSpeaker(s,e=>{
    // Don't freeze a ghost paper when the rig, scene or unobstructed anchor vanishes.
-   if(!e){stopCue(keeperSpeech(s));hide();mark.hidden=true;return;}
+   if(!e||!isValidScreenAnchor(e.x,e.y,e.w,e.h)){stopCue(keeperSpeech(s));hide();mark.hidden=true;return;}
    const l=e.line;
    let newPage=false;
    if(!l){
@@ -260,7 +266,7 @@ export function NpcBubble({s,interact,input,onInk}:{s:GameState;interact:()=>voi
     const size=pose?.fit?compact:full;
     // The same confirmed speaker keeps the same lateral sheet for its existing short fade.
     if((pose?.catchSide||pose?.insetTag)&&size){place({...pose,headX:e.x,headY:e.y},size.w);return;}
-    const next=pose&&size&&followExit(e,pose,size,blocks,touch?5:2);
+    const next=pose&&size&&followExit(e,pose,size,blocks,touch?5:2,readStageInsets(stage));
     if(!next||!size){hide();return;}
     place(next,size.w);return;
    }
@@ -281,38 +287,16 @@ export function NpcBubble({s,interact,input,onInk}:{s:GameState;interact:()=>voi
    // control shrinks. Reward/vitals still take priority over fake overhead.
    // Only the workshop handoff publishes physical props. Keep ink, its
    // label and the short paper pointer out of that work area in either layout.
+   const stageInsets=readStageInsets(stage);
    const work=e.work??(bellSpace?.box),avoid=work?[...blocks,{l:work.l-3,r:work.r+3,t:work.t-5,b:work.b+18}]:blocks;
-   const overhead=touch?clearAbove(e,full,avoid):null;
-   const reduced=touch&&!overhead&&compact?clearAbove(e,compact,avoid):null;
+   const overhead=touch?clearAbove(e,full,avoid,stageInsets):null;
+   const reduced=touch&&!overhead&&compact?clearAbove(e,compact,avoid,stageInsets):null;
    const fit=!!reduced,{w,h}=fit?compact!:full;
-   const gap=BUBBLE_SAFE_GAP,right=e.w-w-gap,bottom=e.h-h-gap,clearance=touch?5:2;
-   const ideal=(below:boolean)=>below?Math.max(e.y+15,work?work.b+24:-Infinity):Math.min(e.y-h-12,work?work.t-h-15:Infinity);
-   let best:{cost:number;cover:number;x:number;y:number;below:boolean}=overhead??reduced??{cost:Infinity,cover:Infinity,x:0,y:0,below:false};
-   const tryPlace=(left:number,top:number,below:boolean,offset:number)=>{
-    const lx=sat(left,gap,right),ty=sat(top,gap,bottom),x=touch?Math.round(lx):lx,y=touch?Math.round(ty):ty;
-    let cover=0;
-    for(const b of avoid)cover+=Math.max(0,Math.min(b.r+clearance,x+w)-Math.max(b.l-clearance,x))*Math.max(0,Math.min(b.b+clearance,y+h)-Math.max(b.t-clearance,y));
-    const cost=(below?100:0)+offset+Math.abs(y-ideal(below))*3+cover*(touch?32:1);
-    if(cost<best.cost)best={cost,cover,x,y,below};
-   };
-   if(!overhead&&!reduced)for(const below of [false,true])for(const shift of [.38,.57,.22,.71,.05]){
-    tryPlace(e.x-w*shift,ideal(below),below,Math.abs(shift-.38)*25);
-   }
-   // A genuine conflict can still use the original safe lower route.
-   if(touch&&!overhead&&!reduced&&best.cover>0){
-    const xs=avoid.flatMap(b=>[Math.floor(b.l-w-clearance),Math.ceil(b.r+clearance)]);
-    for(const below of [false,true])for(const x of xs){
-     tryPlace(x,ideal(below),below,Math.abs(e.x-w*.38-x)*.27);
-    }
-    // Last resort: slide out from under an obstruction and keep the tail
-    // facing the same speaker. Don't move any of the controls themselves.
-    if(best.cover>0)for(const below of [false,true])for(const b of avoid){
-      const y=below?Math.ceil(b.b+clearance):Math.floor(b.t-h-clearance);
-      if(below?y<e.y+6:y+h>e.y-4)continue;
-      for(const x of [e.x-w*.38,...xs])tryPlace(x,y,below,Math.abs(e.x-w*.38-x)*.27);
-    }
-   }
-   const normal={x:Math.round(best.x),y:Math.round(best.y),below:best.below,fit};
+   const solved=overhead??reduced??solveNpcBubblePlacement({
+    headX:e.x,headY:e.y,viewportW:e.w,viewportH:e.h,bubbleW:w,bubbleH:h,touch,blocks,work,insets:stageInsets,
+   });
+   if(!solved){hide();return;}
+   const normal={x:Math.round(solved.x),y:Math.round(solved.y),below:solved.below,fit};
    const previous=e.frogCatch&&!reflow&&pose&&(pose.catchSide||pose.below)&&Math.abs(e.x-pose.headX)<6&&Math.abs(e.y-pose.headY)<6?pose:normal;
    const picked=reserveFrogPaper(e,e.frogCatch,blocks,previous,full,compact);
    place({...picked,headX:e.x,headY:e.y,noTail:!!bellSpace,workFallback:!!bellSpace},picked.fit&&compact?compact.w:full.w);
