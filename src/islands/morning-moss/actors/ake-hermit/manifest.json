@@ -1,0 +1,47 @@
+{
+  "schema": "ripple.asset-manifest.v1",
+  "id": "ake-hermit",
+  "displayName": "修伞寄居蟹阿壳",
+  "island": "morning-moss",
+  "category": "npc",
+  "owner": "gemini-collaborator",
+  "license": "Apache-2.0 (100% original procedural TypeScript/Three.js geometry; zero external textures, meshes, or reference pixels embedded)",
+  "sourceUrl": "https://github.com/ZhiweiWei-NAMI/ripple-island/tree/main/src/islands/morning-moss/actors/ake-hermit",
+  "designReferences": [
+    "docs/asset-assignments-65-zh.md#A018",
+    "docs/visual-production-spec-v2.1-zh.md",
+    "docs/webgl-asset-production-zh.md",
+    "docs/rig-acceptance-zh.md",
+    "assets/concept/09-six-npc.png (visual silhouette & palette study only; not embedded)"
+  ],
+  "verificationStatus": "local-webgl2-round3-audited-awaiting-dario-game-html-integration",
+  "triangles": 1134,
+  "bones": 16,
+  "materials": 2,
+  "runtimeBytes": 38758,
+  "clips": [
+    "idle",
+    "stitch",
+    "peek",
+    "present",
+    "move",
+    "turn"
+  ],
+  "sockets": [
+    "ground",
+    "soleL",
+    "soleR",
+    "centerMass",
+    "headTop",
+    "clawTipL",
+    "clawTipR",
+    "needleEye",
+    "needleTip",
+    "shellApex",
+    "umbrellaWorkSpot"
+  ],
+  "boundaryNotes": {
+    "motion": "Single batched rigid-skinned THREE.SkinnedMesh (2 main Draw Calls) driven by 16 THREE.Bone joints (all 15 articulated bones active): obliquely-striped helical spiral conch shell with wide origami collar & solid beveled lateral volutes, upright movable eyestalks behind 9-gon brass spectacles (0 clipping), oatmeal-linen apron with connected plum V-lapels, right-waist kraft pouch with wooden-flanged red & gold spools (0 clipping), plump rounded mitten claws clamping a transverse needle at the outer jaw seam with dynamic taut sewing thread to the umbrella seam, and six curved sturdy y=0 grounded crab legs.",
+    "combatSeparation": "Friendly NPC has no enemy ground telegraph or combat logic; uTelegraph and uHitFlash strictly default to 0 while exposing setSurfaceFeedback(), setTelegraph(), setHitFlash(), getTelegraph(), and getHitFlash() with explicit customProgramCacheKey values for global render pipeline compatibility."
+  }
+}

@@ -1,0 +1,363 @@
+{
+  "schema": "ripple.webgl-actor-asset.v1",
+  "id": "ake-hermit",
+  "displayName": "修伞寄居蟹阿壳",
+  "island": "morning-moss",
+  "category": "npc",
+  "coordinateSystem": {
+    "up": "+Y",
+    "forward": "+Z",
+    "right": "+X",
+    "groundY": 0,
+    "unit": "meter"
+  },
+  "palette": {
+    "paperWhiteEdge": "#FAF6EE",
+    "shellIvoryLight": "#F5EDE0",
+    "shellIvoryWarm": "#EADDC7",
+    "shellSandBand": "#C9A375",
+    "shellCinnamonDeep": "#AF8659",
+    "shellInnerShade": "#8C6843",
+    "crabTerracottaBright": "#E2734A",
+    "crabTerracottaMain": "#D96A42",
+    "crabTerracottaShade": "#C35531",
+    "crabBellyApricot": "#E59C74",
+    "crabSmileInk": "#5C2618",
+    "crabSmileEdge": "#A3452A",
+    "eyeCreamWhite": "#FAF6EE",
+    "eyePupilInk": "#2A2B2E",
+    "glassesBrassFrame": "#D7A95C",
+    "glassesBrassHighlight": "#EBC882",
+    "apronOatmealLinen": "#EBE1CD",
+    "apronLinenShade": "#D8CCB4",
+    "apronPlumStrap": "#6D5365",
+    "pouchKraftBrown": "#8A5D3B",
+    "pouchKraftDark": "#6E472B",
+    "spoolWoodFlange": "#CFA26A",
+    "spoolRedThread": "#C85A48",
+    "spoolGoldThread": "#E9C477",
+    "needleBoneShaft": "#F5EFE2",
+    "needleBrassEye": "#D9AE59",
+    "sewingThreadWhite": "#FAF6EE",
+    "telegraphRim": "#FF8826",
+    "hitFlashTint": "#FFFDF7"
+  },
+  "proportions": {
+    "overallHeight": 0.565,
+    "overallWidth": 0.545,
+    "thoraxRadiusX": 0.152,
+    "thoraxRadiusY": 0.116,
+    "thoraxRadiusZ": 0.138,
+    "shellMouthRadius": 0.222,
+    "shellLength": 0.372,
+    "shellTiltPitchRad": 0.58,
+    "clawPalmLength": 0.114,
+    "clawPalmRadius": 0.044,
+    "needleLength": 0.102,
+    "needleRadius": 0.0027,
+    "paperEdgeThickness": 0.008,
+    "legSpanHalfWidth": 0.256
+  },
+  "bones": [
+    {
+      "name": "root_ground",
+      "parent": null,
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "body_core",
+      "parent": "root_ground",
+      "position": [
+        0.0,
+        0.154,
+        0.012
+      ]
+    },
+    {
+      "name": "shell_spiral",
+      "parent": "body_core",
+      "position": [
+        0.0,
+        0.076,
+        -0.042
+      ]
+    },
+    {
+      "name": "head_peek",
+      "parent": "body_core",
+      "position": [
+        0.0,
+        0.062,
+        0.094
+      ]
+    },
+    {
+      "name": "eyestalk_l",
+      "parent": "head_peek",
+      "position": [
+        -0.046,
+        0.052,
+        0.052
+      ]
+    },
+    {
+      "name": "eyestalk_r",
+      "parent": "head_peek",
+      "position": [
+        0.046,
+        0.052,
+        0.052
+      ]
+    },
+    {
+      "name": "apron_flap",
+      "parent": "body_core",
+      "position": [
+        0.0,
+        -0.004,
+        0.154
+      ]
+    },
+    {
+      "name": "arm_l",
+      "parent": "body_core",
+      "position": [
+        -0.144,
+        0.018,
+        0.082
+      ]
+    },
+    {
+      "name": "claw_l",
+      "parent": "arm_l",
+      "position": [
+        -0.052,
+        -0.008,
+        0.09
+      ]
+    },
+    {
+      "name": "pincer_l",
+      "parent": "claw_l",
+      "position": [
+        0.01,
+        0.019,
+        0.048
+      ]
+    },
+    {
+      "name": "needle_hold",
+      "parent": "claw_l",
+      "position": [
+        -0.026,
+        -0.014,
+        0.114
+      ]
+    },
+    {
+      "name": "arm_r",
+      "parent": "body_core",
+      "position": [
+        0.144,
+        0.018,
+        0.082
+      ]
+    },
+    {
+      "name": "claw_r",
+      "parent": "arm_r",
+      "position": [
+        0.052,
+        -0.01,
+        0.09
+      ]
+    },
+    {
+      "name": "pincer_r",
+      "parent": "claw_r",
+      "position": [
+        -0.01,
+        0.019,
+        0.048
+      ]
+    },
+    {
+      "name": "legs_bank_l",
+      "parent": "root_ground",
+      "position": [
+        -0.128,
+        0.112,
+        0.012
+      ]
+    },
+    {
+      "name": "legs_bank_r",
+      "parent": "root_ground",
+      "position": [
+        0.128,
+        0.112,
+        0.012
+      ]
+    }
+  ],
+  "sockets": {
+    "ground": {
+      "bone": "root_ground",
+      "offset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "purpose": "世界地面脚底原点 (y = 0)"
+    },
+    "soleL": {
+      "bone": "legs_bank_l",
+      "offset": [
+        -0.112,
+        -0.112,
+        0.004
+      ],
+      "purpose": "左侧三步足触地支撑参考点"
+    },
+    "soleR": {
+      "bone": "legs_bank_r",
+      "offset": [
+        0.112,
+        -0.112,
+        0.004
+      ],
+      "purpose": "右侧三步足触地支撑参考点"
+    },
+    "centerMass": {
+      "bone": "body_core",
+      "offset": [
+        0.0,
+        0.082,
+        -0.015
+      ],
+      "purpose": "角色交互碰撞与视线中心挂点"
+    },
+    "headTop": {
+      "bone": "head_peek",
+      "offset": [
+        0.0,
+        0.172,
+        0.036
+      ],
+      "purpose": "头顶对话气泡与交互提示挂点"
+    },
+    "clawTipL": {
+      "bone": "claw_l",
+      "offset": [
+        0.016,
+        0.0005,
+        0.109
+      ],
+      "purpose": "左外钳尖端夹针接触点"
+    },
+    "clawTipR": {
+      "bone": "claw_r",
+      "offset": [
+        -0.016,
+        0.0005,
+        0.109
+      ],
+      "purpose": "右前钳尖端扶伞工作点"
+    },
+    "needleEye": {
+      "bone": "needle_hold",
+      "offset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "purpose": "缝伞针外露黄铜针眼与引线起点"
+    },
+    "needleTip": {
+      "bone": "claw_l",
+      "offset": [
+        0.068,
+        0.018,
+        0.103
+      ],
+      "purpose": "缝伞针锋尖端挂点"
+    },
+    "shellApex": {
+      "bone": "shell_spiral",
+      "offset": [
+        0.044,
+        0.146,
+        -0.278
+      ],
+      "purpose": "背部偏置螺旋海螺壳塔尖挂点"
+    },
+    "umbrellaWorkSpot": {
+      "bone": "root_ground",
+      "offset": [
+        0.01,
+        0.135,
+        0.285
+      ],
+      "purpose": "身前修补纸伞作业基准点"
+    }
+  },
+  "clips": {
+    "idle": {
+      "durationSec": 2.0,
+      "loop": true,
+      "breathLiftY": 0.006,
+      "shellSwayRad": 0.03,
+      "eyestalkTiltRad": 0.052,
+      "clawMicroRad": 0.045
+    },
+    "stitch": {
+      "durationSec": 3.0,
+      "loop": true,
+      "prepSweepRad": 0.34,
+      "liftArmPitchRad": -0.98,
+      "liftArmRollRad": 0.36,
+      "liftClawPitchRad": -0.32,
+      "supportLiftRad": -0.36,
+      "pullTensionTremorAmp": 0.024,
+      "eyestalkTrackRad": 0.22
+    },
+    "peek": {
+      "durationSec": 2.2,
+      "loop": false,
+      "tuckDepthZ": -0.046,
+      "tuckDropY": -0.022,
+      "peekForwardZ": 0.044,
+      "peekLiftY": 0.026,
+      "lookYawRad": 0.28,
+      "greetWaveRad": 0.36
+    },
+    "present": {
+      "durationSec": 1.8,
+      "loop": false,
+      "raisePitchRad": -0.76,
+      "openYawRad": 0.38,
+      "cheerBounceY": 0.016,
+      "pincerOpenRad": 0.32
+    },
+    "move": {
+      "durationSec": 0.72,
+      "loop": true,
+      "stepLiftY": 0.026,
+      "stepRollRad": 0.11,
+      "strideSwayX": 0.016,
+      "shellBobRad": 0.052,
+      "suggestedSideStepMeters": 0.48
+    },
+    "turn": {
+      "durationSec": 0.56,
+      "loop": false,
+      "stepLiftY": 0.024,
+      "bankTiltRad": 0.082,
+      "shellLagYawRad": 0.12
+    }
+  }
+}
