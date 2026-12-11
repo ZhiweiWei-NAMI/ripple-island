@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="msGoldOuter" x1="20" y1="8" x2="106" y2="122" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#EDD083"/>
+      <stop offset="0.45" stop-color="#D9B15F"/>
+      <stop offset="1" stop-color="#B58B3D"/>
+    </linearGradient>
+    <linearGradient id="msGoldBevel" x1="64" y1="4" x2="64" y2="124" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#F5DF9E"/>
+      <stop offset="0.55" stop-color="#CFA550"/>
+      <stop offset="1" stop-color="#9A732C"/>
+    </linearGradient>
+    <linearGradient id="msCrimsonL" x1="26" y1="22" x2="64" y2="108" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#BA4A3C"/>
+      <stop offset="1" stop-color="#9A372C"/>
+    </linearGradient>
+    <linearGradient id="msCrimsonR" x1="64" y1="22" x2="102" y2="108" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#A34035"/>
+      <stop offset="1" stop-color="#842C23"/>
+    </linearGradient>
+    <linearGradient id="msFoxL" x1="26" y1="34" x2="64" y2="86" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FAF2E1"/>
+      <stop offset="0.7" stop-color="#F2E4CA"/>
+      <stop offset="1" stop-color="#E6D6BC"/>
+    </linearGradient>
+    <linearGradient id="msFoxR" x1="64" y1="34" x2="102" y2="86" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#F7ECDA"/>
+      <stop offset="0.65" stop-color="#ECDCC1"/>
+      <stop offset="1" stop-color="#DECBB0"/>
+    </linearGradient>
+  </defs>
+
+  <!-- 3D Dark Bronze Antique Gold Extrusion Side Wall -->
+  <path d="M64 7.4 L75 18 L79 34.4 L104.4 31.4 L105.8 56.2 L99.4 64.4 L109.8 74.4 Q98.8 92.8 78 97.2 L71.4 97.2 L71.4 102 L83.4 102 L83.4 107.8 L71.4 107.8 L71.4 112.8 L79.4 112.8 L79.4 118.8 L71.4 118.8 L71.4 121.8 L67.4 125.8 L56.6 125.8 L52.6 121.8 L52.6 97.2 L49 97.2 Q29.2 92.8 18.2 74.4 L28.6 64.4 L22.2 56.2 L23.6 31.4 L49 34.4 L53 18 Z" fill="#8C6726"/>
+
+  <!-- Main Antique Gold 5-Pointed Maple Key Frame + Right F Double Key Bits -->
+  <path d="M64 4.6 L74.6 15.4 L78.6 32 L103.8 29.2 L105.2 53.5 L98.5 61.8 L109 71.8 Q98.2 89.4 77.5 93.8 L70.2 93.8 L70.2 100.6 L82.4 100.6 L82.4 105 L70.2 105 L70.2 111.8 L78.4 111.8 L78.4 116 L70.2 116 L70.2 119.2 L66.8 122.6 L57.2 122.6 L53.8 119.2 L53.8 93.8 L50 93.8 Q29.8 89.4 19 71.8 L29.5 61.8 L22.8 53.5 L24.2 29.2 L49.4 32 L53.4 15.4 Z" fill="url(#msGoldOuter)" stroke="url(#msGoldBevel)" stroke-width="1.3" stroke-linejoin="round"/>
+
+  <!-- Gold Frame Top-Left Crisp Bevel Facet Highlights -->
+  <path d="M64 4.6 L53.4 15.4 L49.4 32 L24.2 29.2 L29.5 35.2 L52.4 38 L56.4 20 L64 12 Z" fill="#F3DC99" fill-opacity="0.55"/>
+  <path d="M19 71.8 L29.5 61.8 L22.8 53.5 L29.2 53.2 L35.8 61.8 L26.6 71.6 Z" fill="#F3DC99" fill-opacity="0.42"/>
+  <path d="M109 71.8 Q98.2 89.4 77.5 93.8 L70.2 93.8 L70.2 119.2 L66.8 122.6 L65 117.2 L65 88.2 L76.2 88.2 Q93.4 84.4 101.6 71.4 Z" fill="#9A732C" fill-opacity="0.42"/>
+
+  <!-- Inner Aperture Warm Paper-White Cut-Edge Liner (#FAF6EE) -->
+  <path d="M64 12.2 L71.6 20.2 L75.6 38.2 L97.8 35.6 L98.8 53.2 L91.8 61.8 L100.8 71.2 Q91.5 84.6 74.8 88.2 L65.8 88.2 L65.8 115.6 L58.2 115.6 L58.2 88.2 L52.8 88.2 Q36.5 84.6 27.2 71.2 L36.2 61.8 L29.2 53.2 L30.2 35.6 L52.4 38.2 L56.4 20.2 Z" fill="#FAF6EE"/>
+
+  <!-- Recessed Crimson-Brick Maple Basin (Left & Right Folded Halves) -->
+  <path d="M64 13.8 L64 114.2 L59.4 114.2 L59.4 86.8 L53.2 86.8 Q37.5 83.4 29 71 L38 61.8 L30.8 52.8 L31.6 37.2 L53.4 39.8 L57.4 21.2 Z" fill="url(#msCrimsonL)"/>
+  <path d="M64 13.8 L70.6 21.2 L74.6 39.8 L96.4 37.2 L97.2 52.8 L90 61.8 L99 71 Q90.5 83.4 74.8 86.8 L64.6 86.8 L64.6 114.2 L64 114.2 Z" fill="url(#msCrimsonR)"/>
+
+  <!-- Recessed Top Origami Maple Diamond Fold & Side Crease Veins -->
+  <polygon points="64,13.8 53.4,39.8 64,50.5" fill="#CF5B48"/>
+  <polygon points="64,13.8 74.6,39.8 64,50.5" fill="#AF4134"/>
+  <path d="M53.4 39.8 L64 50.5 L74.6 39.8" stroke="#6E2019" stroke-width="1.4" stroke-opacity="0.45" fill="none"/>
+  <line x1="31.8" y1="37.5" x2="52" y2="54" stroke="#C85543" stroke-width="0.9" stroke-opacity="0.45"/>
+  <line x1="96.2" y1="37.5" x2="76" y2="54" stroke="#74221B" stroke-width="0.9" stroke-opacity="0.45"/>
+
+  <!-- Soft Layered Paper Drop Shadow Under Twin Foxes -->
+  <path d="M53 84 L48 72 C42 66 34 65 27.5 61.5 L26.5 58.5 L35.5 52.5 L38.5 47 L40.5 38.5 L45 45 L50.5 34.5 L55.5 46.5 L64 67.5 L72.5 47.5 L77.5 35.5 L83 46 L87.5 39.5 L89.5 48 L93 53.5 L101.5 59.5 L100.5 62.5 C94 66 86 67 80 73 L75 84 Z" fill="#581812" fill-opacity="0.34" transform="translate(0,2.2)"/>
+
+  <!-- Left Twin Origami Fox Head (Facing Left -X) -->
+  <path d="M53.5 84.5 L48.8 71.8 C44.2 66.2 35.8 64.6 28.2 61.2 L26.4 58.2 L35.4 52.2 L38.2 46.8 L40.4 37.2 L45.2 44.6 L50.4 33.4 L55.8 46.4 L64.2 67.2 L59.5 84.5 Z" fill="url(#msFoxL)" stroke="#FAF6EE" stroke-width="0.95" stroke-linejoin="round"/>
+  <polygon points="50.4,35.8 46.8,44.8 53.6,46.2" fill="#DFC4A3"/>
+  <polygon points="40.6,39.4 39.2,46.2 43.6,45.4" fill="#E5CEB0"/>
+  <polygon points="26.8,58.4 45.2,55.5 55.8,46.4 64.2,67.2 59.5,84.5 53.5,84.5 48.8,71.8 36.2,63.6" fill="#EADAC0" fill-opacity="0.46"/>
+  <path d="M37.2 57.5 Q41.8 54.4 46.6 55.8 Q42.4 58.9 37.2 57.5 Z" fill="#9A382D"/>
+
+  <!-- Right Twin Origami Fox Head (Facing Right +X) -->
+  <path d="M74.5 84.5 L79.2 72.4 C83.8 66.8 92.2 65.2 99.8 61.8 L101.6 58.8 L92.6 52.8 L89.8 47.4 L87.6 38.2 L82.8 45.2 L77.6 34.4 L72.2 47.2 L63.8 67.2 L68.5 84.5 Z" fill="url(#msFoxR)" stroke="#FAF6EE" stroke-width="0.95" stroke-linejoin="round"/>
+  <polygon points="77.6,36.8 81.2,45.4 74.4,46.8" fill="#DABF9E"/>
+  <polygon points="87.4,40.4 88.8,46.8 84.4,46" fill="#E0C8AA"/>
+  <polygon points="101.2,59 82.8,56.2 72.2,47.2 63.8,67.2 68.5,84.5 74.5,84.5 79.2,72.4 91.8,64.2" fill="#DFCBB0" fill-opacity="0.52"/>
+  <path d="M90.8 58.1 Q86.2 55 81.4 56.4 Q85.6 59.5 90.8 58.1 Z" fill="#93342A"/>
+
+  <!-- Drop Shadow Under Foreground Small 3-Pointed Maple Emblem -->
+  <path d="M64 66 L73 79 L93.5 76.5 L85 88.5 L64 95.5 L42 87.5 L32.5 70.5 L54.5 78.5 Z" fill="#541610" fill-opacity="0.35" transform="translate(0,1.8)"/>
+
+  <!-- Foreground Bright Orange-Red 3-Pointed Small Maple Leaf Emblem -->
+  <polygon points="62.8,93.8 32.2,69.6 49.6,72.8 62.8,88.6" fill="#F0835E"/>
+  <polygon points="62.8,93.8 41.4,86.8 32.2,69.6" fill="#DF6848"/>
+  <path d="M62.8 93.8 L41.4 86.8 L32.2 69.6 L49.6 72.8 L62.8 88.6 Z" stroke="#FAF6EE" stroke-width="0.65" stroke-opacity="0.7" stroke-linejoin="round"/>
+
+  <polygon points="65.2,93.8 78.4,75.2 94.6,76.4" fill="#EB7B55"/>
+  <polygon points="65.2,93.8 94.6,76.4 85.2,88.2" fill="#C94F35"/>
+  <path d="M65.2 93.8 L78.4 75.2 L94.6 76.4 L85.2 88.2 Z" stroke="#FAF6EE" stroke-width="0.65" stroke-opacity="0.65" stroke-linejoin="round"/>
+
+  <polygon points="64,64.4 54.2,79.8 64,95.2" fill="#E36A49"/>
+  <polygon points="64,64.4 73.8,79.8 64,95.2" fill="#C44B32"/>
+  <path d="M64 64.4 L73.8 79.8 L64 95.2 L54.2 79.8 Z" stroke="#FAF6EE" stroke-width="0.7" stroke-opacity="0.75" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,38 @@
+{
+  "schema": "ripple.asset-manifest.v1",
+  "id": "sea-salt-lemon-tea",
+  "assetCode": "A057",
+  "displayName": "海盐柠檬茶",
+  "category": "consumable-flask",
+  "owner": "gemini-task-29",
+  "license": "Apache-2.0",
+  "sourceUrl": "https://github.com/ZhiweiWei-NAMI/ripple-island/tree/main/src/content/shared/items/sea-salt-lemon-tea",
+  "designReferences": [
+    "docs/asset-assignments-65-zh.md#task-29-A057",
+    "docs/visual-production-spec-v2.1-zh.md#teaMax",
+    "src/game/campaign-types.ts#teaMax"
+  ],
+  "verificationStatus": "local-webgl2-audited-awaiting-dario-game-html-integration",
+  "iconPath": "./icon.svg",
+  "triangles": 336,
+  "bones": 4,
+  "materials": 2,
+  "runtimeBytes": 27075,
+  "clips": [
+    "sips_3_awakened",
+    "sips_2_full",
+    "sips_1_half",
+    "sips_0_empty",
+    "pour_tilt"
+  ],
+  "sockets": [
+    "ground",
+    "palmGrip",
+    "handleTop",
+    "spoutTip",
+    "lidTop"
+  ],
+  "boundaryNotes": {
+    "attachmentOnly": "128x128 clean SVG icon (without baked 2/2 count text) + 3D octagonal papercraft teapot prop supporting setTeaSips(0..3, 2|3) and setPourTilt(0..1); zero HP healing or campaign state mutation embedded."
+  }
+}

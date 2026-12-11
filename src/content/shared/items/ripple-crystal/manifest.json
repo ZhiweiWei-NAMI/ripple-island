@@ -1,0 +1,36 @@
+{
+  "schema": "ripple.asset-manifest.v1",
+  "id": "A056",
+  "slug": "ripple-crystal",
+  "name": "涟漪晶",
+  "displayName": "涟漪晶",
+  "nameEn": "Ripple Crystal",
+  "category": "currency",
+  "island": "shared",
+  "owner": "task-28",
+  "license": "Apache-2.0",
+  "sourceUrl": "https://github.com/ZhiweiWei-NAMI/ripple-island/tree/main/src/content/shared/items/ripple-crystal",
+  "iconPath": "./icon.svg",
+  "iconBytes": 5721,
+  "bundleMinifiedBytes": 13340,
+  "runtimeBytes": 19061,
+  "triangles": 324,
+  "bones": 3,
+  "boneNames": [
+    "root",
+    "crystal_core",
+    "ripple_bands"
+  ],
+  "materials": 2,
+  "drawCalls": 3,
+  "clips": [
+    "idle",
+    "shimmer"
+  ],
+  "sockets": [
+    "ground",
+    "grip",
+    "coreGlow",
+    "crystalApex"
+  ]
+}

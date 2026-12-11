@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="wls-top" x1="18%" y1="12%" x2="82%" y2="88%">
+      <stop offset="0%" stop-color="#F2E5D4"/>
+      <stop offset="55%" stop-color="#EADBC8"/>
+      <stop offset="100%" stop-color="#DECBB4"/>
+    </linearGradient>
+    <linearGradient id="wls-side" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#D9C5AD"/>
+      <stop offset="100%" stop-color="#BE9F80"/>
+    </linearGradient>
+    <linearGradient id="wls-cavity" x1="15%" y1="10%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#6E523A"/>
+      <stop offset="100%" stop-color="#9A7859"/>
+    </linearGradient>
+    <linearGradient id="wls-sand-lit" x1="20%" y1="10%" x2="88%" y2="92%">
+      <stop offset="0%" stop-color="#F9DF96"/>
+      <stop offset="55%" stop-color="#F5D07E"/>
+      <stop offset="100%" stop-color="#E8B557"/>
+    </linearGradient>
+    <linearGradient id="wls-sand-mid" x1="10%" y1="15%" x2="90%" y2="90%">
+      <stop offset="0%" stop-color="#EAB85C"/>
+      <stop offset="100%" stop-color="#D49637"/>
+    </linearGradient>
+    <radialGradient id="wls-shadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#2D2116" stop-opacity="0.28"/>
+      <stop offset="70%" stop-color="#2D2116" stop-opacity="0.11"/>
+      <stop offset="100%" stop-color="#2D2116" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Soft contact ground shadows (transparent background, no solid backdrop) -->
+  <ellipse cx="66" cy="96" rx="53" ry="15" fill="url(#wls-shadow)"/>
+  <ellipse cx="81" cy="111" rx="13" ry="4.2" fill="url(#wls-shadow)"/>
+  <ellipse cx="104" cy="111.5" rx="10" ry="3.5" fill="url(#wls-shadow)"/>
+  <ellipse cx="63" cy="112" rx="8" ry="2.8" fill="url(#wls-shadow)"/>
+
+  <!-- Inner hollow kraft pouch cavity & right folded origami wing -->
+  <g id="pouch-interior">
+    <polygon points="59,60 99,33 119,58 109,83 59,107 52,93" fill="url(#wls-cavity)"/>
+    <polygon points="84,48 99,33 98,58 86,54" fill="#9E8267"/>
+    <polygon points="99,33 119,58 98,58" fill="#DFCCB6"/>
+    <polygon points="86,54 98,58 119,58 109,83 90,76" fill="#C9B196"/>
+    <polygon points="98,58 119,58 109,83" fill="#D6C2AA"/>
+    <polygon points="59,60 84,48 86,54 74,64 56,74" fill="#634832"/>
+  </g>
+
+  <!-- Multi-faceted origami golden-amber Wind Lantern Sand mound -->
+  <g id="sand-mound" stroke="#F8DF9B" stroke-width="0.45" stroke-linejoin="round">
+    <polygon points="55,94 61,65 77,60 85,65 108,87 121,96 113,101 94,104 70,105 59,103" fill="url(#wls-sand-mid)"/>
+    <polygon points="55,94 61,65 77,60 67,83" fill="#B87C28" stroke="#CA8E35"/>
+    <polygon points="67,83 77,60 85,65 74,85" fill="#CF9135" stroke="#DFAA4D"/>
+    <polygon points="55,94 67,83 70,105 59,103" fill="#C98C31" stroke="#DFAA4D"/>
+    <polygon points="67,83 74,85 83,95 70,105" fill="#E4AE4F"/>
+    <polygon points="74,85 85,65 95,75 84,88" fill="#F2C971"/>
+    <polygon points="85,65 98,77 95,75" fill="#F8DE94"/>
+    <polygon points="74,85 84,88 83,95" fill="#ECC063"/>
+    <polygon points="84,88 95,75 106,86 95,94" fill="url(#wls-sand-lit)"/>
+    <polygon points="83,95 84,88 95,94 94,104 70,105" fill="#E9B85B"/>
+    <polygon points="95,75 108,87 106,86" fill="#FAE3A0"/>
+    <polygon points="95,94 106,86 121,96 108,97" fill="#F7D686"/>
+    <polygon points="106,86 108,87 121,96" fill="#FCE6A8"/>
+    <polygon points="94,104 95,94 108,97 113,101" fill="#E5AF50"/>
+    <polygon points="108,97 121,96 113,101" fill="#DDA343"/>
+    <polygon points="80,76 86,71 91,77 84,82" fill="#F9E09A" opacity="0.65" stroke="none"/>
+    <polygon points="88,84 95,79 101,85 94,90" fill="#FBE5A7" opacity="0.6" stroke="none"/>
+    <polygon points="74,90 81,85 87,91 80,96" fill="#F5D07E" opacity="0.55" stroke="none"/>
+  </g>
+
+  <!-- Outer folded kraft-paper pouch body -->
+  <g id="pouch-body">
+    <polygon points="10,91 36,96 59,107 44,77" fill="#B99E82"/>
+    <polygon points="10,91 16,71 33,75 44,77" fill="#DECBB5"/>
+    <polygon points="10,91 44,77 36,96" fill="#C5AC90"/>
+    <polygon points="44,77 62,62 55,95 59,107 36,96" fill="url(#wls-side)"/>
+    <polygon points="55,95 68,103 59,107" fill="#EADBC8"/>
+    <polygon points="16,71 45,16 52,17 99,33 74,60 62,62 44,77 33,75" fill="url(#wls-top)"/>
+    <polygon points="16,71 45,16 52,17 23,72" fill="#F6ECDF" opacity="0.55"/>
+    <polygon points="62,62 74,60 99,33 99,36 75,64 63,66" fill="#DFCBB3"/>
+  </g>
+
+  <!-- Terracotta double-streamline wind & lantern-orb emblem (#C86D5B) -->
+  <g id="wind-emblem">
+    <path d="M36,41.5 C40.5,33.5 47.5,29.5 54,30 C59.2,30.4 62.2,34.4 61.2,38.8 C60.1,43.4 55.2,45.8 50.8,44.4 C47.3,43.3 45.8,39.8 46.8,36.8 C43.2,37.4 39.4,39.2 36,41.5 Z" fill="#FAF6EE" opacity="0.55" transform="translate(0.7,0.9)"/>
+    <path d="M36,41.5 C40.5,33.5 47.5,29.5 54,30 C59.2,30.4 62.2,34.4 61.2,38.8 C60.1,43.4 55.2,45.8 50.8,44.4 C47.3,43.3 45.8,39.8 46.8,36.8 C43.2,37.4 39.4,39.2 36,41.5 Z" fill="#C86D5B"/>
+    <path d="M25.5,65.5 C31.5,55.5 40.5,51.2 51.5,51.8 C60.5,52.3 68.2,50.2 72.2,45.5 C73.4,44.1 73.1,42.3 71.5,41.9 C70.2,45.5 64.5,47.8 55.5,47.6 C44.5,47.4 36.8,49.4 31.2,54.2 C35.8,46.2 44.2,42.6 54.8,42.2 C62.6,41.9 67.6,38.5 72.5,38.3 C77.6,38.1 80.8,41.8 79.6,46.8 C78.2,52.8 70.6,57.4 59.5,57.4 C46.8,57.4 35.5,57.8 25.5,65.5 Z" fill="#FAF6EE" opacity="0.5" transform="translate(0.7,0.9)"/>
+    <path d="M25.5,65.5 C31.5,55.5 40.5,51.2 51.5,51.8 C60.5,52.3 68.2,50.2 72.2,45.5 C73.4,44.1 73.1,42.3 71.5,41.9 C70.2,45.5 64.5,47.8 55.5,47.6 C44.5,47.4 36.8,49.4 31.2,54.2 C35.8,46.2 44.2,42.6 54.8,42.2 C62.6,41.9 67.6,38.5 72.5,38.3 C77.6,38.1 80.8,41.8 79.6,46.8 C78.2,52.8 70.6,57.4 59.5,57.4 C46.8,57.4 35.5,57.8 25.5,65.5 Z" fill="#C86D5B"/>
+  </g>
+
+  <!-- Crisp warm paper-white (#FAF6EE) cut edges along diamond mouth & origami ridges -->
+  <g id="paper-cut-edges" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="99,33 119,58 109,83" stroke="#FAF6EE" stroke-width="1.9"/>
+    <polyline points="99,33 74,60 62,62 55,95 59,107 68,103" stroke="#FAF6EE" stroke-width="2.2"/>
+    <polyline points="16,71 33,75 44,77 62,62" stroke="#FAF6EE" stroke-width="1.4" opacity="0.88"/>
+    <polyline points="10,91 44,77 59,107" stroke="#FAF6EE" stroke-width="1.25" opacity="0.78"/>
+    <line x1="86" y1="54" x2="119" y2="58" stroke="#FAF6EE" stroke-width="1.15" opacity="0.72"/>
+  </g>
+
+  <!-- 3 scattered multi-faceted golden sand crystal grains in front -->
+  <g id="sand-grains" stroke-linejoin="round">
+    <polygon points="72,107 81,99 90,107 81,112" fill="#E8B354"/>
+    <polygon points="72,107 81,99 81,106" fill="#FAE29C"/>
+    <polygon points="81,99 90,107 81,106" fill="#F4CC76"/>
+    <polygon points="72,107 81,106 81,112" fill="#E4AD4D"/>
+    <polygon points="81,106 90,107 81,112" fill="#CF9134"/>
+    <polyline points="72,107 81,99 90,107" fill="none" stroke="#FAF6EE" stroke-width="0.8" opacity="0.85"/>
+
+    <polygon points="97,108 104,101.5 111,108 104,112" fill="#E8B354"/>
+    <polygon points="97,108 104,101.5 104,107" fill="#FAE29C"/>
+    <polygon points="104,101.5 111,108 104,107" fill="#F3CA73"/>
+    <polygon points="97,108 104,107 104,112" fill="#E1A847"/>
+    <polygon points="104,107 111,108 104,112" fill="#CC8E32"/>
+    <polyline points="97,108 104,101.5 111,108" fill="none" stroke="#FAF6EE" stroke-width="0.75" opacity="0.85"/>
+
+    <polygon points="58,109 63,104 68.5,109 63,112" fill="#E8B354"/>
+    <polygon points="58,109 63,104 63,108.3" fill="#FBE5A5"/>
+    <polygon points="63,104 68.5,109 63,108.3" fill="#F2C870"/>
+    <polygon points="58,109 63,108.3 63,112" fill="#DFAA4A"/>
+    <polygon points="63,108.3 68.5,109 63,112" fill="#CA8B30"/>
+    <polyline points="58,109 63,104 68.5,109" fill="none" stroke="#FAF6EE" stroke-width="0.7" opacity="0.82"/>
+  </g>
+</svg>

@@ -1,0 +1,113 @@
+{
+  "schema": "ripple.webgl-item-asset.v1",
+  "id": "purple-sound-crystal",
+  "assetCode": "A053",
+  "displayName": "紫音晶",
+  "category": "harvest-node",
+  "island": "purple-bell",
+  "states": [
+    "intact",
+    "depleted"
+  ],
+  "palette": {
+    "paperWhiteEdge": "#FAF6EE",
+    "slateRockDark": "#42384D",
+    "slateRockMid": "#564B63",
+    "crystalBaseDeep": "#6B4E7B",
+    "crystalMidSmoky": "#9B74B0",
+    "crystalTipOrchid": "#D7AEE0",
+    "crystalCrownGlow": "#F0D8F5",
+    "stumpDull": "#5E506B",
+    "telegraphRim": "#FF8826",
+    "hitFlashTint": "#FFFDF7"
+  },
+  "bones": [
+    {
+      "name": "root_ground",
+      "parent": null,
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "rock_base",
+      "parent": "root_ground",
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "crystal_spire_main",
+      "parent": "rock_base",
+      "position": [
+        -0.01,
+        0.065,
+        0.0
+      ]
+    },
+    {
+      "name": "crystal_clusters",
+      "parent": "rock_base",
+      "position": [
+        0.02,
+        0.055,
+        0.01
+      ]
+    },
+    {
+      "name": "resonance_note",
+      "parent": "rock_base",
+      "position": [
+        0.11,
+        0.39,
+        0.02
+      ]
+    }
+  ],
+  "sockets": {
+    "ground": {
+      "bone": "root_ground",
+      "offset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "purpose": "紫钟岩地贴合基准点 (y=0)"
+    },
+    "crystalApex": {
+      "bone": "crystal_spire_main",
+      "offset": [
+        0.0,
+        0.415,
+        0.0
+      ],
+      "purpose": "主音晶柱尖端挂点"
+    },
+    "noteAnchor": {
+      "bone": "resonance_note",
+      "offset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "purpose": "共鸣音符VFX空挂点"
+    },
+    "promptAnchor": {
+      "bone": "root_ground",
+      "offset": [
+        0.0,
+        0.5,
+        0.0
+      ],
+      "purpose": "采集互动提示锚点"
+    }
+  },
+  "clips": [
+    "idle",
+    "resonate_pop"
+  ]
+}

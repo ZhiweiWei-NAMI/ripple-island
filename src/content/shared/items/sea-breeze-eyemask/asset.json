@@ -1,0 +1,89 @@
+{
+  "schema": "ripple.webgl-item-asset.v1",
+  "id": "sea-breeze-eyemask",
+  "assetCode": "A046",
+  "displayName": "海风午睡眼罩",
+  "category": "trade-item",
+  "tradeIndex": 4,
+  "palette": {
+    "paperWhiteEdge": "#FAF6EE",
+    "seaMistIndigo": "#51729C",
+    "deepIndigoPad": "#3E5B82",
+    "pipingNavy": "#2D4464",
+    "liningShadow": "#263B59",
+    "eyelashCream": "#F5ECD8",
+    "telegraphRim": "#FF8826",
+    "hitFlashTint": "#FFFDF7"
+  },
+  "bones": [
+    {
+      "name": "root_head_mount",
+      "parent": null,
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "mask_pad",
+      "parent": "root_head_mount",
+      "position": [
+        0.0,
+        0.0,
+        0.098
+      ]
+    },
+    {
+      "name": "strap_band",
+      "parent": "root_head_mount",
+      "position": [
+        0.0,
+        0.015,
+        0.0
+      ]
+    },
+    {
+      "name": "top_bow",
+      "parent": "strap_band",
+      "position": [
+        0.0,
+        0.088,
+        0.012
+      ]
+    }
+  ],
+  "sockets": {
+    "headMount": {
+      "bone": "root_head_mount",
+      "offset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "purpose": "头部佩戴基准点"
+    },
+    "noseBridge": {
+      "bone": "mask_pad",
+      "offset": [
+        0.0,
+        -0.022,
+        -0.008
+      ],
+      "purpose": "背面鼻梁软垫贴合点"
+    },
+    "bowTop": {
+      "bone": "top_bow",
+      "offset": [
+        0.0,
+        0.018,
+        0.0
+      ],
+      "purpose": "顶结蝴蝶结挂点"
+    }
+  },
+  "clips": [
+    "idle",
+    "breeze_flutter"
+  ]
+}

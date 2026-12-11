@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="A057 海盐柠檬茶">
+  <title>A057 海盐柠檬茶</title>
+  <desc>Squat octagonal papercraft teapot with warm cream upper body, dipped sea-salt teal base and faceted lid, left folded cream spout, ochre harness straps, bright 7-segment lemon slice medallion, and bamboo-rattan arch handle wrapped in brick-red cord.</desc>
+  <defs>
+    <filter id="potDrop" x="-14%" y="-12%" width="128%" height="128%">
+      <feDropShadow dx="0" dy="3.2" stdDeviation="2.4" flood-color="#1E2829" flood-opacity="0.22"/>
+    </filter>
+    <filter id="partLift" x="-12%" y="-12%" width="124%" height="126%">
+      <feDropShadow dx="0" dy="1.5" stdDeviation="1.1" flood-color="#1E2829" flood-opacity="0.18"/>
+    </filter>
+    <linearGradient id="bambooArch" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E6C78E"/>
+      <stop offset="52%" stop-color="#D7B377"/>
+      <stop offset="100%" stop-color="#B48D4F"/>
+    </linearGradient>
+    <linearGradient id="redCord" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#CA6E60"/>
+      <stop offset="55%" stop-color="#B85D50"/>
+      <stop offset="100%" stop-color="#8F3F34"/>
+    </linearGradient>
+    <linearGradient id="lemonRind" x1="15%" y1="10%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#FCE488"/>
+      <stop offset="50%" stop-color="#F4C84B"/>
+      <stop offset="100%" stop-color="#D49D2A"/>
+    </linearGradient>
+  </defs>
+
+  <g filter="url(#potDrop)">
+    <!-- Arched bamboo-rattan top handle + shoulder hinge lugs -->
+    <g stroke="#FAF6EE" stroke-width="1.5" stroke-linejoin="round">
+      <path d="M37,45 L37,31 C37,19 46,13 64,13 C82,13 91,19 91,31 L91,45 L84,45 L84,32 C84,23 78,20 64,20 C50,20 44,23 44,32 L44,45 Z" fill="url(#bambooArch)"/>
+      <path d="M40,42 L40,31 C40,21 48,16.5 64,16.5 C80,16.5 88,21 88,31 L88,42" fill="none" stroke="#ECCF99" stroke-width="1.2" opacity="0.75"/>
+      <!-- Carved bamboo shoulder lugs -->
+      <polygon points="34,40 45,39 47,47 41,50 35,46" fill="#CFA96B"/>
+      <polygon points="94,40 83,39 81,47 87,50 93,46" fill="#C19A5C"/>
+    </g>
+
+    <!-- Brick-red anti-scald wrapped cord grip on top center -->
+    <g filter="url(#partLift)" stroke="#FAF6EE" stroke-width="1.4" stroke-linejoin="round">
+      <rect x="49" y="9.5" width="30" height="12.5" rx="4.2" fill="url(#redCord)"/>
+      <line x1="56.5" y1="10.2" x2="56.5" y2="21.3" stroke="#8C3D32" stroke-width="1.3"/>
+      <line x1="64" y1="10" x2="64" y2="21.5" stroke="#8C3D32" stroke-width="1.3"/>
+      <line x1="71.5" y1="10.2" x2="71.5" y2="21.3" stroke="#8C3D32" stroke-width="1.3"/>
+    </g>
+
+    <!-- Left upward-angled multi-faceted warm cream paper spout -->
+    <g stroke="#FAF6EE" stroke-width="1.6" stroke-linejoin="round">
+      <polygon points="27,76 11,45 25,39 40,60 35,77" fill="#EAE0CC"/>
+      <polygon points="11,45 18,43 31,66 27,76" fill="#DFD1B8" stroke="none"/>
+      <polygon points="18,43 25,39 40,60 31,66" fill="#F5ECD9" stroke="none"/>
+      <ellipse cx="18" cy="42" rx="7.6" ry="4.2" transform="rotate(-23 18 42)" fill="#FAF6EE" stroke="#DFD1B8" stroke-width="1.1"/>
+      <ellipse cx="18" cy="42.2" rx="4.9" ry="2.5" transform="rotate(-23 18 42.2)" fill="#6E5A44" stroke="none"/>
+    </g>
+
+    <!-- Squat octagonal folded-paper teapot body (warm cream upper + dipped sea-salt teal base) -->
+    <g stroke="#FAF6EE" stroke-width="1.8" stroke-linejoin="round">
+      <!-- Outer silhouette cut-edge base -->
+      <polygon points="41,45 87,45 101,56 105,76 102,99 90,113 64,116 38,113 26,99 23,76 27,56" fill="#F2E8D5"/>
+      <!-- Upper shoulder cream origami facets -->
+      <polygon points="41,45 50,48 44,61 27,56" fill="#F7EFE0" stroke="none"/>
+      <polygon points="41,45 87,45 78,48 50,48" fill="#FAF3E6" stroke="none"/>
+      <polygon points="50,48 78,48 84,61 44,61" fill="#F2E8D5" stroke="none"/>
+      <polygon points="87,45 101,56 84,61 78,48" fill="#E4D6BC" stroke="none"/>
+      <!-- Mid cream belly octagonal facets -->
+      <polygon points="27,56 44,61 43,95 26,99 23,76" fill="#EAE0CC" stroke="none"/>
+      <polygon points="44,61 84,61 85,95 43,95" fill="#F2E8D5" stroke="none"/>
+      <polygon points="84,61 101,56 105,76 102,99 85,95" fill="#DFD1B8" stroke="none"/>
+      <!-- Lower dipped sea-salt grey-teal facets + bottom chamfer -->
+      <polygon points="26,99 43,93 44,106 38,113" fill="#5B9190" stroke="none"/>
+      <polygon points="43,93 85,93 84,106 44,106" fill="#538786" stroke="none"/>
+      <polygon points="85,93 102,99 90,113 84,106" fill="#447574" stroke="none"/>
+      <polygon points="38,113 44,106 84,106 90,113 64,116" fill="#3E6B6B" stroke="none"/>
+      <!-- Crisp outer paper cut-edge stroke overlay -->
+      <polygon points="41,45 87,45 101,56 105,76 102,99 90,113 64,116 38,113 26,99 23,76 27,56" fill="none"/>
+    </g>
+
+    <!-- Sea-salt teal faceted round lid + beige-wood flat disc knob -->
+    <g filter="url(#partLift)" stroke="#FAF6EE" stroke-width="1.5" stroke-linejoin="round">
+      <path d="M44,38 L84,38 L84,46 C78,49.5 50,49.5 44,46 Z" fill="#4B7E7D"/>
+      <polygon points="44,38 56,41 56,48.2 44,46" fill="#5B9190" stroke="none"/>
+      <polygon points="72,41 84,38 84,46 72,48.2" fill="#3E6B6B" stroke="none"/>
+      <ellipse cx="64" cy="38" rx="20" ry="4.6" fill="#679D9C"/>
+      <!-- Wooden lid knob -->
+      <rect x="58" y="31.5" width="12" height="5.5" rx="2" fill="#A69474"/>
+      <ellipse cx="64" cy="30.5" rx="9.5" ry="3" fill="#C8B796"/>
+    </g>
+
+    <!-- Ochre-brown cardstock/leather harness straps (horizontal belt + twin vertical straps) -->
+    <g filter="url(#partLift)" stroke="#FAF6EE" stroke-width="1.4" stroke-linejoin="round">
+      <!-- Horizontal mid-belly waist belt -->
+      <polygon points="22,72 43,75 85,75 106,72 106,82 85,85 43,85 22,82" fill="#B58543"/>
+      <polygon points="22,72 43,75 43,85 22,82" fill="#C59653" stroke="none"/>
+      <polygon points="85,75 106,72 106,82 85,85" fill="#9E7339" stroke="none"/>
+      <polygon points="22,72 43,75 85,75 106,72 106,82 85,85 43,85 22,82" fill="none"/>
+      <!-- Left & right vertical harness straps -->
+      <polygon points="39,45 47,47 51,60 51,115 43,114 43,61" fill="#C59653"/>
+      <polygon points="47,47 51,60 51,115 47,114.5 47,60.5" fill="#AA7B3B" stroke="none"/>
+      <polygon points="89,45 81,47 77,60 77,115 85,114 85,61" fill="#B88846"/>
+      <polygon points="89,45 85,61 85,114 81,114.5 81,60.5 85,46" fill="#9E7339" stroke="none"/>
+      <polygon points="39,45 47,47 51,60 51,115 43,114 43,61" fill="none"/>
+      <polygon points="89,45 81,47 77,60 77,115 85,114 85,61" fill="none"/>
+    </g>
+
+    <!-- Central bright-yellow faceted lemon slice medallion (pith + 7 citrus wedges) -->
+    <g filter="url(#partLift)">
+      <circle cx="64" cy="79" r="21.5" fill="url(#lemonRind)" stroke="#FAF6EE" stroke-width="1.6"/>
+      <circle cx="64" cy="79" r="17.8" fill="#FAF6EE"/>
+      <!-- 7 crisp faceted citrus pulp wedges -->
+      <g stroke="#E5B13A" stroke-width="0.6" stroke-linejoin="round">
+        <path d="M64,76.3 L57.5,64.2 A15.5,15.5 0 0,1 70.5,64.2 Z" fill="#FCE488"/>
+        <path d="M66.4,77.5 L72.7,65.4 A15.5,15.5 0 0,1 79.4,75.8 Z" fill="#F4C84B"/>
+        <path d="M66.7,79.8 L79.5,78.3 A15.5,15.5 0 0,1 75.5,89.9 Z" fill="#F8D86A"/>
+        <path d="M65.1,81.5 L73.5,91.5 A15.5,15.5 0 0,1 61.2,94.3 Z" fill="#F4C84B"/>
+        <path d="M62.6,81.3 L58.7,93.7 A15.5,15.5 0 0,1 49.8,85.9 Z" fill="#FCE488"/>
+        <path d="M61.3,79.2 L48.9,83.4 A15.5,15.5 0 0,1 49.4,71.4 Z" fill="#F4C84B"/>
+        <path d="M61.9,77.1 L50.8,69.2 A15.5,15.5 0 0,1 55.4,65.3 Z" fill="#F8D86A"/>
+      </g>
+      <circle cx="64" cy="79" r="2.3" fill="#FAF6EE"/>
+    </g>
+  </g>
+</svg>

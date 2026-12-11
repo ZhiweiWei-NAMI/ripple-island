@@ -1,0 +1,90 @@
+{
+  "schema": "ripple.asset.v1",
+  "id": "A060",
+  "slug": "bell-seal",
+  "displayName": "紫钟钥印",
+  "name": "紫钟钥印",
+  "nameEn": "Purple Bell Seal",
+  "task": 30,
+  "category": "seal",
+  "island": "purple-bell",
+  "version": "1.0.0",
+  "createdAt": "2026-12-09",
+  "entry": "./index.ts",
+  "meshModule": "./BellSealMesh.ts",
+  "iconPath": "./icon.svg",
+  "dimensions": {
+    "width": 0.25,
+    "height": 0.3,
+    "thickness": 0.038,
+    "minWorldY": 0.0
+  },
+  "palette": {
+    "goldLight": "#E5C16E",
+    "goldBase": "#D9B15F",
+    "goldDark": "#B58B3D",
+    "cutEdge": "#FAF6EE",
+    "duskBasin": "#4D384D",
+    "duskDeep": "#39273A",
+    "pillarLight": "#DFC08E",
+    "pillarShade": "#C49F68",
+    "plinthFront": "#7B5D79",
+    "plinthBack": "#644963",
+    "bellBronzeLight": "#C8A59E",
+    "bellBronzeShade": "#9E7A84",
+    "bellGold": "#E2B45A"
+  },
+  "bones": [
+    { "name": "root", "parent": null, "position": [0.0, 0.0, 0.0] },
+    { "name": "seal_body", "parent": "root", "position": [0.0, 0.17, 0.0] },
+    { "name": "bell_clapper_pivot", "parent": "seal_body", "position": [0.0, 0.054, 0.0122] }
+  ],
+  "sockets": {
+    "ground": { "bone": "root", "worldPosition": [0.0, 0.0, 0.0] },
+    "grip": { "bone": "seal_body", "worldPosition": [-0.024, 0.052, 0.0] },
+    "pedestalMount": { "bone": "seal_body", "worldPosition": [0.0, 0.022, 0.0] },
+    "emblemCenter": { "bone": "bell_clapper_pivot", "worldPosition": [0.0, 0.176, 0.0188] },
+    "keyBitTip": { "bone": "seal_body", "worldPosition": [0.052, 0.069, 0.0] }
+  },
+  "materials": [
+    {
+      "name": "bell-seal.surfaceMaterial",
+      "role": "surfaceMaterial",
+      "cacheKey": "ripple-task30-seal-surface-v1",
+      "uniforms": { "uTelegraph": 0, "uHitFlash": 0 }
+    },
+    {
+      "name": "bell-seal.cutEdgeMaterial",
+      "role": "cutEdgeMaterial",
+      "cacheKey": "ripple-task30-seal-cutedge-v1",
+      "uniforms": { "uTelegraph": 0, "uHitFlash": 0 }
+    }
+  ],
+  "clips": [
+    {
+      "name": "idle-bell-resonance",
+      "targetBone": "bell_clapper_pivot",
+      "type": "procedural-pendulum",
+      "frequencyHz": 1.15,
+      "amplitudeRad": 0.092,
+      "harmonicRatio": 0.22
+    }
+  ],
+  "metrics": {
+    "triangles": 332,
+    "surfaceTriangles": 220,
+    "cutEdgeTriangles": 112,
+    "bones": 3,
+    "sockets": 5,
+    "materials": 2,
+    "drawCalls": 2,
+    "degenerateTriangles": 0,
+    "nanNormals": 0,
+    "ccwOutwardManifold": true,
+    "uvAttributeRemoved": true,
+    "iconBytes": 7273,
+    "minifiedBundleBytes": 12073,
+    "runtimeBytes": 19346
+  },
+  "license": "Apache-2.0"
+}
