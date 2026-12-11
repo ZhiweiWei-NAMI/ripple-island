@@ -345,9 +345,13 @@ export function PaperPresentation({
   useSyncExternalStore(subscribeShell, liveHud.shell);
   // Native pointer captures and retained actions are both dropped when the surface disappears.
   useEffect(() => {
-    if (!playing) slots?.clear();
+    if (!playing) {
+      slots?.clear();
+      m?.game.cancelContactIntents?.();
+      m?.keys.clear();
+    }
     return () => slots?.clear();
-  }, [playing, slots]);
+  }, [playing, slots, m]);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if((e.code==="KeyB"||e.code==="KeyI")&&!e.repeat&&!e.isComposing&&!e.altKey&&!e.metaKey&&!e.ctrlKey&&!e.defaultPrevented&&!((e.target as HTMLElement|null)?.closest?.("input,textarea,select,[contenteditable]:not([contenteditable=false])"))){
@@ -622,7 +626,7 @@ export function PaperPresentation({
       className={"pf-stage " + (input === "touch" ? "pf-touch" : "pf-fine")}
       data-panel={v.panel}
       data-input={input}
-      onContextMenu={e=>{if(playing&&input==="touch")e.preventDefault();}}
+      onContextMenu={e=>{if(playing&&(input==="touch"||lastInput.current==="touch"))e.preventDefault();}}
     >
       {playing && s && <PurpleHeavyLesson state={s} input={input}/>}
       <div

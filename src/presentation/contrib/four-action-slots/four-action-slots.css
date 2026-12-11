@@ -7,11 +7,15 @@
   justify-items: center;
   touch-action: none;
   user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 .ri-u05-btn {
   position: relative;
   width: 58px;
   height: 58px;
+  min-width: 44px;
+  min-height: 44px;
   padding: 4px;
   display: flex;
   flex-direction: column;
@@ -26,6 +30,9 @@
   font: inherit;
   cursor: pointer;
   touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 .ri-u05-btn.is-guard {
   grid-column: 2;

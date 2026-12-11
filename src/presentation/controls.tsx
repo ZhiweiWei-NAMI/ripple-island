@@ -12,7 +12,8 @@ import {
   type FaceName,
 } from "./bindings";
 import { PointerSlots, type Modality, type InputPort } from "./pointers";
-import { thumbOrigin, thumbTravel, type Origin } from "./thumb";
+import { FACE_SLIDE_OUT_MARGIN_PX, isPointOutsideFaceBox, isStickStartAllowed, thumbOrigin, thumbTravel, type HitRectLike, type Origin } from "./thumb";
+export { FACE_SLIDE_OUT_MARGIN_PX, isPointOutsideFaceBox, isStickStartAllowed, type HitRectLike };
 import { TouchCrest } from "./TouchCrest";
 import { EquipmentIcon } from "./equipment";
 import type { GameState } from "../game/contract";
@@ -102,6 +103,7 @@ export function ActionFace({
       aria-label={face.label + "：" + face.description}
       aria-keyshortcuts={input === "touch" ? undefined : shortcut(face.id)}
       title={input === "touch" ? face.description : cap(face.id, input) + " · " + face.description}
+      onContextMenu={(e) => e.preventDefault()}
       onPointerDown={(e) => {
         if (e.button !== 0 || !face.active) return;
         e.preventDefault();
@@ -112,7 +114,19 @@ export function ActionFace({
         if (!slots.startButton(e.pointerId, face.id, kind)) return;
         pressed.current.add(e.pointerId);
         e.currentTarget.dataset.pressed = "1";
-        e.currentTarget.setPointerCapture(e.pointerId);
+        try {
+          e.currentTarget.setPointerCapture(e.pointerId);
+        } catch {}
+      }}
+      onPointerMove={(e) => {
+        if (!pressed.current.has(e.pointerId)) return;
+        if (isPointOutsideFaceBox(e.clientX, e.clientY, e.currentTarget.getBoundingClientRect())) {
+          try {
+            if (e.currentTarget.hasPointerCapture?.(e.pointerId))
+              e.currentTarget.releasePointerCapture(e.pointerId);
+          } catch {}
+          finish(e, true);
+        }
       }}
       onPointerUp={(e) => finish(e)}
       onPointerCancel={(e) => finish(e, true)}
@@ -439,9 +453,14 @@ export function Stick({
       aria-label={
         mode === "foot" ? "左手滑动移动，推满快跑" : "左手滑动控制航向"
       }
+      onContextMenu={(e) => e.preventDefault()}
       onPointerDown={(e) => {
         const dial = ring.current;
-        if (e.button !== 0 || !dial || !slots.startStick(e.pointerId)) return;
+        if (e.button !== 0 || !dial) return;
+        const reachRect = e.currentTarget.getBoundingClientRect();
+        const stageRect = e.currentTarget.closest(".pf-stage")?.getBoundingClientRect();
+        if (!isStickStartAllowed(e.clientX, e.clientY, reachRect, stageRect)) return;
+        if (!slots.startStick(e.pointerId)) return;
         e.preventDefault();
         unlock();
         const r = dial.getBoundingClientRect(),
@@ -459,7 +478,9 @@ export function Stick({
           y = inset(origin.y, (safe?.top??0)+margin, (safe?.bottom??window.innerHeight)-margin);
         dial.style.transform =
           "translate(" + (x - center.x) + "px," + (y - center.y) + "px)";
-        e.currentTarget.setPointerCapture(e.pointerId);
+        try {
+          e.currentTarget.setPointerCapture(e.pointerId);
+        } catch {}
         move(e);
       }}
       onPointerMove={move}

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import type { PointerSlots } from '../../pointers';
+import { isStickStartAllowed } from '../../thumb';
 import './stick.css';
 
 export interface PaperStickProps {
@@ -26,7 +27,7 @@ export function PaperStick({
   const updatePointer = (e: PointerEvent<HTMLDivElement>) => {
     if (!slots.wasStick(e.pointerId)) return;
     const rect = e.currentTarget.getBoundingClientRect();
-    const limitPx = rect.width * 0.33;
+    const limitPx = Math.max(1, rect.width * 0.33);
     const rawX = (e.clientX - rect.left - rect.width * 0.5) / limitPx;
     const rawZ = (e.clientY - rect.top - rect.height * 0.5) / limitPx;
     const mag = Math.hypot(rawX, rawZ);
@@ -43,6 +44,12 @@ export function PaperStick({
   const releasePointer = (e: PointerEvent<HTMLDivElement>) => {
     if (!slots.wasStick(e.pointerId)) return;
     slots.end(e.pointerId);
+    resetVisual();
+  };
+
+  const cancelPointer = (e: PointerEvent<HTMLDivElement>) => {
+    if (!slots.wasStick(e.pointerId)) return;
+    slots.cancel(e.pointerId);
     resetVisual();
   };
 
@@ -78,8 +85,13 @@ export function PaperStick({
       }
       role="group"
       aria-label={travelMode === 'foot' ? '移动摇杆，推满快跑' : '方向摇杆'}
+      onContextMenu={(e) => e.preventDefault()}
       onPointerDown={(e) => {
-        if (e.button !== 0 || !slots.startStick(e.pointerId)) return;
+        if (e.button !== 0) return;
+        const rect = e.currentTarget.getBoundingClientRect();
+        const stageRect = e.currentTarget.closest('.pf-stage')?.getBoundingClientRect() ?? null;
+        if (!isStickStartAllowed(e.clientX, e.clientY, rect, stageRect)) return;
+        if (!slots.startStick(e.pointerId)) return;
         e.preventDefault();
         onUnlockAudio?.();
         setEngaged(true);
@@ -88,8 +100,8 @@ export function PaperStick({
       }}
       onPointerMove={updatePointer}
       onPointerUp={releasePointer}
-      onPointerCancel={releasePointer}
-      onLostPointerCapture={releasePointer}
+      onPointerCancel={cancelPointer}
+      onLostPointerCapture={cancelPointer}
     >
       <svg className="ri-u04-rose" viewBox="0 0 120 120" aria-hidden="true">
         <polygon

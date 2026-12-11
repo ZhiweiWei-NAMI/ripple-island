@@ -1,5 +1,6 @@
 import { useEffect, useRef, type PointerEvent } from 'react';
 import { FACE_SLOTS, keycap, padcap, shortcut, type FaceName } from '../../bindings';
+import { isPointOutsideFaceBox } from '../../thumb';
 import { Icon } from '../../icons';
 import type { Modality, PointerSlots } from '../../pointers';
 import './four-action-slots.css';
@@ -40,7 +41,7 @@ function ActionSlotButton({
   const badge = input === 'pad' ? padcap(item.id) : keycap(item.id);
 
   const releaseAll = () => {
-    for (const pid of activePointers.current) slots.end(pid);
+    for (const pid of activePointers.current) slots.cancel(pid);
     activePointers.current.clear();
     btnRef.current?.removeAttribute('data-pressed');
   };
@@ -50,9 +51,10 @@ function ActionSlotButton({
     if (!item.active) releaseAll();
   }, [item.active]);
 
-  const onRelease = (e: PointerEvent<HTMLButtonElement>) => {
+  const finish = (e: PointerEvent<HTMLButtonElement>, cancelled = false) => {
     if (!activePointers.current.delete(e.pointerId)) return;
-    slots.end(e.pointerId);
+    if (cancelled) slots.cancel(e.pointerId);
+    else slots.end(e.pointerId);
     if (!activePointers.current.size) btnRef.current?.removeAttribute('data-pressed');
   };
 
@@ -67,6 +69,7 @@ function ActionSlotButton({
       aria-label={`${item.label}：${item.description}`}
       aria-keyshortcuts={shortcut(item.id)}
       title={`${badge} · ${item.description}`}
+      onContextMenu={(e) => e.preventDefault()}
       onPointerDown={(e) => {
         if (e.button !== 0 || !item.active) return;
         e.preventDefault();
@@ -76,9 +79,19 @@ function ActionSlotButton({
         e.currentTarget.dataset.pressed = '1';
         try { e.currentTarget.setPointerCapture(e.pointerId); } catch {}
       }}
-      onPointerUp={onRelease}
-      onPointerCancel={onRelease}
-      onLostPointerCapture={onRelease}
+      onPointerMove={(e) => {
+        if (!activePointers.current.has(e.pointerId)) return;
+        if (isPointOutsideFaceBox(e.clientX, e.clientY, e.currentTarget.getBoundingClientRect())) {
+          try {
+            if (e.currentTarget.hasPointerCapture?.(e.pointerId))
+              e.currentTarget.releasePointerCapture(e.pointerId);
+          } catch {}
+          finish(e, true);
+        }
+      }}
+      onPointerUp={(e) => finish(e)}
+      onPointerCancel={(e) => finish(e, true)}
+      onLostPointerCapture={(e) => finish(e, true)}
     >
       <span className="ri-u05-icon">
         <Icon name={item.icon || item.id} />
@@ -101,7 +114,7 @@ export function FourActionSlots({
   );
 
   return (
-    <div className="ri-u05-diamond" role="group" aria-label="动作四操作键" data-avoid="hud-actions">
+    <div className="ri-u05-diamond" role="group" aria-label="动作四操作键" data-avoid="hud-actions" onContextMenu={(e) => e.preventDefault()}>
       {ordered.map((item) => (
         <ActionSlotButton key={item.id} item={item} input={input} slots={slots} />
       ))}
