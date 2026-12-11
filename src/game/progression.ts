@@ -9,6 +9,15 @@ import {
   type OuterId,
   type ItemSlot,
 } from "./campaign-types.ts";
+import {
+  MOSS_DEW_CRYSTALS_PER_NODE,
+  MOSS_DEW_ISLAND,
+  MOSS_DEW_MATERIAL_PER_NODE,
+  gatheredMossDewCount,
+  isResourceGathered,
+  mossDewNodeKey,
+  mossDewSites,
+} from "../islands/morning-moss/moss-dew-nodes.ts";
 export const mark = (j: Journey, flag: string) => {
   if (j.flags.includes(flag)) return false;
   j.flags.push(flag);
@@ -31,7 +40,27 @@ export function grantSeal(j: Journey, id: OuterId) {
   mark(j, "patch:" + id);
   return true;
 }
-export function gather(j: Journey, id: OuterId) {
+export function gather(j: Journey, id: OuterId, siteId?: string) {
+  if (id === MOSS_DEW_ISLAND && siteId) {
+    if (isResourceGathered(j, id, siteId)) return null;
+    j.gathered.push(mossDewNodeKey(siteId));
+    j.materials[id] += MOSS_DEW_MATERIAL_PER_NODE;
+    j.crystals += MOSS_DEW_CRYSTALS_PER_NODE;
+    const done = gatheredMossDewCount(j),
+      total = mossDewSites().length;
+    if (done >= total && !j.gathered.includes(id)) j.gathered.push(id);
+    return (
+      RESOURCES[OUTER.indexOf(id)] +
+      " ×" +
+      MOSS_DEW_MATERIAL_PER_NODE +
+      "（" +
+      done +
+      "/" +
+      total +
+      "）· 涟漪晶 +" +
+      MOSS_DEW_CRYSTALS_PER_NODE
+    );
+  }
   if (j.gathered.includes(id)) return null;
   j.gathered.push(id);
   j.materials[id] += 12;

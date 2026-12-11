@@ -8,7 +8,7 @@ export function interactionGlyph(id:string|undefined|null):InteractionGlyph {
   case "puzzle-1":case "puzzle-2":case "puzzle-3":return "bell";
   case "chest":return "chest";
   case "dock":return "sail";
-  default:return id?.startsWith("dock-in:") ? "sail" : "hand";
+  default:return id?.startsWith("moss-dew-") ? "gather" : id?.startsWith("dock-in:") ? "sail" : "hand";
  }
 }
 /** Hand-cut silhouettes for the five actual context classes. The simultaneous
