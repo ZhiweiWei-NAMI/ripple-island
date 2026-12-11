@@ -226,11 +226,11 @@ function contact(batch:Batch,m:Mark,now:number){const age=now-m.t;if(age<0||age>
  let random=1;
  const r=()=>{random^=random<<13;random^=random>>>17;random^=random<<5;return(random>>>0)/4294967296;};
  function scatter(e:Feedback,count:number,paper:ScatterKind){
-  const foldDust=e.targetId==='purple-fold-wall'&&paper==='ground';random=((e.id+17)*1640531513|0)||1;const height=Math.max(.03,e.y),pal=foldDust?['#efe6d5','#d9d0c1','#bdb5a8','#9c968e']:shardHues[paper];
+  random=((e.id+17)*1640531513|0)||1;const height=Math.max(.03,e.y),pal=e.targetId==='purple-fold-wall'&&paper==='ground'?['#9c968e','#b3ada4','#c8bfb2']:shardHues[paper];
   const inside=e.source==='hero'&&e.target==='boss'&&(e.kind==='hit'||e.kind==='interrupt');const base=Math.atan2(e.nx,e.nz)+((paper==='shell'||inside)?Math.PI:0);
   const shift=paper==='glide'?Math.abs(e.variant)%pal.length:0;
   for(let i=0;i<count;i++){
-   const a=base+(r()-.5)*(foldDust?1.92:paper==='ground'?5.5:paper==='fold'?2.45:1.58),v=paper==='cut'?.25+.34*r():paper==='glide'?.36+.54*r():.48+1.15*r();
+   const a=base+(r()-.5)*(paper==='ground'?5.5:paper==='fold'?2.45:1.58),v=paper==='cut'?.25+.34*r():paper==='glide'?.36+.54*r():.48+1.15*r();
    const size=paper==='cut'?.045+.04*r():paper==='fold'?.10+.085*r():paper==='shell'?.038+.044*r():paper==='ground'?.065+.08*r():.062+.064*r();
    const life=paper==='cut'?.155+.07*r():paper==='glide'?.90+.18*r():paper==='shell'?.21+.05*r():paper==='fold'?.55+.16*r():.42+.14*r();
    const vy=paper==='cut'?.06+.24*r():paper==='glide'?.25+.64*r():paper==='shell'?.33+.5*r():.75+1.35*r();
@@ -288,8 +288,9 @@ function contact(batch:Batch,m:Mark,now:number){const age=now-m.t;if(age<0||age>
       }continue;
     }
     if(windShieldReceipt(e)||bellSkirtReceipt(e)){addMark(e,18);continue;} // Only gold paper, not generic gray shell shards.
-    if(e.kind==='blade-cover'){if(coverNib(e)){addMark(e,22);if(e.targetId==='purple-fold-wall')scatter(e,low?4:7,'ground');}continue;}
+    if(e.kind==='blade-cover'){if(coverNib(e)){addMark(e,22);if(e.targetId==='purple-fold-wall')scatter(e,low?2:3,'ground');}continue;}
     if(e.kind==='cover-crash'&&e.source==='world'&&e.targetId==='moss-roller'){addMark(e,22);continue;}
+    if(e.kind==='cover-crash'&&e.sourceId==='great-bell'&&e.target==='world'){addMark(e,14);continue;}
     if((e.kind==='hurt'&&e.target==='hero')||(e.source==='hero'&&(e.kind==='parry'||e.kind==='tide-parry'||e.kind==='dodge')))heldCatch=null;
     if(e.kind==='block'&&e.source==='hero'&&e.target==='boss'){
       // In this contract SOURCE is the defender. Never collect a foe shell as the hero's block.
@@ -306,7 +307,7 @@ function contact(batch:Batch,m:Mark,now:number){const age=now-m.t;if(age<0||age>
   const boss=s.boss,active=boss?.phase==='active',extra=s.adds?.[0];
   const bell=s.mode==='arena'&&boss?.id==='great-bell'&&boss.hp>0?s.bell:null;
   const rung=!!bell&&bell.phase==='wave'&&bell.age===1&&authoredWarningStrike(s.events,t,s.epoch,'bell-ring',bell.origin)===t;
-  bronze.draw(bell,!!calm?.matches,rung);
+  bronze.draw(bell?.phase === "wave" && bell.age >= 1 ? null : bell,!!calm?.matches,rung);
   const lane=s.addCues?.[0];const rc=extra?.id==='moss-roller'&&extra.hp>0&&s.mode==='arena'&&lane?.lane&&
     (extra.phase==='windup'||extra.phase==='active'&&extra.phaseT>=(lane.activeFirst??0)&&extra.phaseT<=(lane.activeLast??extra.phaseDuration))?lane:null;
   roller.draw(rc?.lane,extra?.phase==='active',rc?.yaw,rc?.progress);
@@ -404,6 +405,19 @@ function contact(batch:Batch,m:Mark,now:number){const age=now-m.t;if(age<0||age>
   // Put the actual heavy rim ahead of optional paper flourishes; the enemy
   // forecasts remain in their own material, with no opaque added fill.
   breaking.impact(ink,t,low,!!calm?.matches,floorProbe,'rim');
+  if(bell?.phase==='wave')for(const lane of bell.sonic??[])if(lane.alive){
+    points.rewind();
+    const dx=Math.sin(lane.yaw),dz=Math.cos(lane.yaw);
+    const apex=V(lane.x+.061*dx,.32,lane.z+.061*dz),at=V(lane.x,.32,lane.z);
+    for(const side of signs){
+      const elbow=V(at.x+side*.105*dz,.32,at.z-side*.105*dx);
+      const tail=V(at.x+side*.17*dz-.12*dx,.32,at.z-side*.17*dx-.12*dz);
+      beam(ink,tail,elbow,.055,'#4d2d66',.96,groundNormal);
+      beam(ink,elbow,apex,.055,'#4d2d66',.96,groundNormal);
+      beam(ink,tail,elbow,.022,'#f2dcff',.94,groundNormal);
+      beam(ink,elbow,apex,.022,'#f2dcff',.94,groundNormal);
+    }
+  }
   armorPaper.draw(ink,t,axes,low,!!calm?.matches);
   if(j?.skills.includes('ember')&&j.travel==='foot'&&p.hp>0)embers.seeds(ink,p,j.ember,t,axes,!!calm?.matches);
   const held=heldBreak(runtime);
@@ -440,7 +454,10 @@ function contact(batch:Batch,m:Mark,now:number){const age=now-m.t;if(age<0||age>
     beam(ink,a,b,.058,'#556961',.90,groundNormal);beam(ink,a,b,.022,'#bdccab',.95,groundNormal);}}
   for(const m of marks){points.rewind();const e=m.e!,k=e.kind,age=t-e.tick,pt=V(e.x,e.y,e.z);
 
-   if(m.robe)drawRobeWitness(ink,m.robe,age);else if(k==='blade-cover')inkCoverNib(ink,e,age,points);else if(k==='cover-crash')rollerContact(ink,e,age,s.events.some(v=>v.kind==='break'&&v.tick===e.tick&&v.targetId===e.sourceId),low,points);
+   if(m.robe)drawRobeWitness(ink,m.robe,age);else if(k==='blade-cover')inkCoverNib(ink,e,age,points);else if(k==='cover-crash'&&e.sourceId==='great-bell'&&e.target==='world'){
+     if(age<=13){const f=1-sm(age/13),n=V(e.nx,0,e.nz),lat=V(e.nz,0,-e.nx);
+       for(const side of signs){const a=copy(pt).addScaledVector(n,.026),z=copy(a).addScaledVector(lat,side*(.055+.01*age)).addScaledVector(n,.055);z.y+=.06;beam(ink,a,z,.029,'#dcb9f4',f,axes.N);}}
+    }else if(k==='cover-crash')rollerContact(ink,e,age,s.events.some(v=>v.kind==='break'&&v.tick===e.tick&&v.targetId===e.sourceId),low,points);
    else if(k==='wind-start'){if(age>=0&&age<7&&ht&&tp&&p.phase==='attack'){const h=ht.getWorldPosition(V()),tip=tp.getWorldPosition(V()),a=copy(h).lerp(tip,.41),b=copy(h).lerp(tip,.72);beam(ink,a,b,.029,'#8bb7ae',(.24+.50*age/7),axes.N);}}
    else if(k==='wind-contact'){const d=V(e.nx,0,e.nz).normalize();
     pluckedCut(ink,pt,axes.X,axes.Y,axes.N,age,d);}

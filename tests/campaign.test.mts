@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import { readyPhysics, len } from "../src/game/physics.ts";
 import { CampaignGame } from "../src/game/campaign.ts";
+import { foldBreakTouch, foldTouch, foldWallRoot, PURPLE_FOLD_WALL } from "../src/islands/world-data/purple-fold-wall.ts";
 import { validDiary } from "../src/game/simulation.ts";
 import {
   ARCHIPELAGO,
@@ -297,21 +298,27 @@ test("one fresh input-only journey: six island berths, five distinct bosses, fin
       );
       const trg =
         a.sites.find((p) => p.kind === "puzzle" && p.order === 1) ?? site;
-      for (let t = 0; t < 39; t++) {
-        const d = len(trg, s.hero),
-          x = d > 0.001 ? (trg.x - s.hero.x) / d : 0,
-          z = d > 0.001 ? (trg.z - s.hero.z) / d : 1;
-        g.step(
-          input({
-            x,
-            z,
-            heldAttack: true,
-            edges: t === 0 ? new Set(["attack"]) : new Set(),
-          }),
-        );
-      }
+      // The old chime-centre line released beside the wall at .682m while
+      // facing away from its face. Walk to the original paper end before the
+      // follow-up charge; the long hold/pause, timing and route remain covered.
+      const fold = foldWallRoot(trg), w = PURPLE_FOLD_WALL;
+      const dx = Math.sin(w.yaw), dz = Math.cos(w.yaw);
+      const stand = (d:number) => ({
+        x: fold.x + .18 * dz - (w.depth / 2 + d) * dx,
+        z: fold.z - .18 * dx - (w.depth / 2 + d) * dz,
+      });
+      route(g, stand(.9), .045);
+      for (let t = 0; t < 8; t++) g.step(input());
+      route(g, stand(.53), .018);
+      for (let t = 0; t < 14; t++) g.step(input());
+      for (let t = 0; t < 39; t++) g.step(input({
+        x: t===0?dx*.16:0, z:t===0?dz*.16:0, heldAttack:true,
+        edges:t===0?new Set(["attack"]):new Set(),
+      }));
       const mark = s.chargeAim;
       assert.ok(mark);
+      assert.ok(foldTouch(trg,s.hero,.6), "lawful release foot at the actual fold wall");
+      assert.ok(foldBreakTouch(trg,s.hero,mark,mark.radius), "visible ring truly meets the fold end");
       g.step(input());
       const commit = s.events.findLast((e) => e.kind === "heavy-start");
       assert.ok(commit);

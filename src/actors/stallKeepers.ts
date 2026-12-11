@@ -3,13 +3,77 @@ import {FrogFloatCatch} from './frogFloatCatch.ts';
 /** Five existing trade sites have five distinct project-owned native characters. No shop, story step,
  * collider, hitbox or NPC behavior is fabricated. Only the owner's successful trade raises a handover. */
 import {ApprenticePaper} from './apprenticePaper.ts';
-import {keeperSpeech,keeperStand} from '../game/npc-dialogue.ts';import {outer} from '../game/campaign-types.ts';
+import {keeperSpeech,keeperStand,type OpenKeeperSpeech} from '../game/npc-dialogue.ts';import {outer} from '../game/campaign-types.ts';
 import * as T from 'three';import {unzlibSync} from 'three/examples/jsm/libs/fflate.module.js';import {vendorPacks} from './vendorPacks.ts';
-import {originalSkin,idlePoseSampler,type NativeSkinSource} from './creatures.ts';import type {PaperRig} from './PaperRig.ts';import {groundHeight,siteOf} from '../islands/world.ts';import type {GameState} from '../game/contract';
+import {originalSkin,idlePoseSampler,type NativeSkinSource} from './creatures.ts';import type {PaperRig} from './PaperRig.ts';import {chain,forceQ} from './pose.ts';import {groundHeight,siteOf} from '../islands/world.ts';import type {GameState} from '../game/contract';
 const who:Record<string,string>={'morning-moss':'ake','moon-shell':'frog','purple-bell':'bell','red-maple':'fox','wind-lantern':'apprentice'}, height:Record<string,number>={ake:1.05,frog:.99,bell:1.02,fox:1.05,apprentice:1.02};
 const cache=new Map<string,NativeSkinSource>(),Y=new T.Vector3(0,1,0),Z=new T.Vector3(0,0,1),X=new T.Vector3(1,0,0);
+const clappers=['ringer.0','ringer.1','ringer.2'] as const;
+type BellStage=NonNullable<OpenKeeperSpeech['bellStage']>;
+/** Own scratch per actual Bell rig: two planted ankles; no allocation per physics sample. */
+class BellPosture {
+ private readonly q=new T.Quaternion();
+ private readonly e=new T.Euler();
+ private readonly facing=new T.Quaternion();
+ private readonly feet=['L','R'].map(side=>({
+  side, ankle:new T.Vector3(), pole:new T.Vector3(),
+  upper:'leg.upper.'+side, lower:'leg.lower.'+side, foot:'foot.'+side,
+ }));
+ private readonly quiet=typeof matchMedia==='function'?matchMedia('(prefers-reduced-motion: reduce)'):null;
+ get reduced(){return this.quiet?.matches??false;}
+ private turn(node:T.Object3D|undefined,x:number,y:number,z:number){
+  if(node)node.quaternion.multiply(this.q.setFromEuler(this.e.set(x,y,z,'YXZ')));
+ }
+ apply(r:PaperRig,stage:BellStage,cycle:number,speaking:boolean){
+ const theta=cycle*Math.PI*2,facing=r.world.getWorldQuaternion(this.facing);
+ for(const f of this.feet){
+  const st=r.station[f.foot],kn=r.station[f.lower],hi=r.station[f.upper];
+  r.world.localToWorld(f.ankle.set(st[0],st[1],st[2]));
+  f.pole.set(kn[0]-hi[0],kn[1]-hi[1],kn[2]-hi[2]).applyQuaternion(facing);
+ }
+ if(stage==='offkey-before'){
+  // Troubled head-tilt, downcast slump, dampened hesitant off-beat sway, discordant clappers.
+  const wobble=Math.sin(theta)+.42*Math.sin(theta*2+1.15);
+  const sigh=.5+.5*Math.sin(theta+0.6);
+  r.b['body.core'].position.y-=.036+.008*sigh;
+  this.turn(r.b['body.core'],.095+.025*sigh,-.025*wobble,.048*wobble);
+  this.turn(r.b['head.look'],.20+.035*sigh,speaking?.075*Math.sin(theta*2):.02*wobble,.175+.055*wobble+(speaking?.035:0));
+  this.turn(r.b['lid.L'],.13,0,.04);this.turn(r.b['lid.R'],.13,0,-.04);
+  this.turn(r.b['shell.swing'],.12+.02*sigh,-.03*wobble,-.085+.048*Math.cos(theta)+.026*Math.sin(theta*2+1.15));
+  this.turn(r.b['ringer.0'],.05,0,.09*Math.sin(theta+.3));
+  this.turn(r.b['ringer.1'],-.04,0,-.11*Math.sin(theta*2+1.4));
+  this.turn(r.b['ringer.2'],.06,0,.08*Math.cos(theta-.9));
+  this.turn(r.b['arm.upper.L'],.14,0,.12+.04*sigh);this.turn(r.b['arm.lower.L'],-.18,0,-.10);
+  this.turn(r.b['arm.upper.R'],.16,0,-.18-.04*sigh);this.turn(r.b['arm.lower.R'],-.22,0,.08);
+ }else if(stage==='tuned-after'){
+  // Steady, upbeat, in-tune rhythm: lifted chin, symmetric bounce, wide in-phase harmonic bell swing.
+  const beat=Math.sin(theta),pendulum=-Math.cos(theta),doubleBeat=Math.cos(theta*2),lift=Math.abs(beat);
+  r.b['body.core'].position.y+=-.018+.011*lift;
+  this.turn(r.b['body.core'],-.065-.018*lift,.035*beat,.082*beat);
+  this.turn(r.b['head.look'],-.12-.045*doubleBeat,speaking?.045*beat:.025*beat,.072*beat);
+  this.turn(r.b['lid.L'],-.06,0,0);this.turn(r.b['lid.R'],-.06,0,0);
+  this.turn(r.b['shell.swing'],-.085-.02*lift,.045*pendulum,.115*pendulum);
+  // Cancel native discordant ringer offsets first, then swing all three clappers in unison.
+  for(const k of clappers){
+   r.b[k]?.quaternion.identity();
+   this.turn(r.b[k],-.03,0,.20*pendulum);
+  }
+  this.turn(r.b['arm.upper.L'],-.22-.10*lift,0,-.12*beat);this.turn(r.b['arm.lower.L'],-.16,0,.14*beat);
+  this.turn(r.b['arm.upper.R'],-.20-.10*lift,0,.12*beat);this.turn(r.b['arm.lower.R'],-.14,0,-.14*beat);
+ }else{
+  // Active conch-duet exchange: proud uplifted torso bounce while BellParcelPantomime drives arms/head/shell.
+  const bounce=Math.abs(Math.sin(theta*2));
+  r.b['body.core'].position.y+=-.017+.010*bounce;
+  this.turn(r.b['body.core'],-.055,0,.05*Math.sin(theta*2));
+ }
+ for(const f of this.feet){
+  chain(r,f.upper,f.lower,f.foot,f.ankle,f.pole);
+  forceQ(r.b[f.foot],facing);
+ }
+ }
+}
 function fetchOwn(n:string){let s=cache.get(n);if(!s){s=JSON.parse(new TextDecoder().decode(unzlibSync(Uint8Array.from(atob(vendorPacks[n]),q=>q.charCodeAt(0))))) as NativeSkinSource;cache.set(n,s)}return s}
-type L={id:string,rig:PaperRig,pose:(v:number)=>void,tick:number,epoch:number,yaw:number,trade:number,given:number,cycle:number,work:ApprenticePaper|null,frog:FrogFloatCatch|null,bell:BellParcelPantomime|null};
+type L={id:string,rig:PaperRig,pose:(v:number)=>void,tick:number,epoch:number,yaw:number,trade:number,given:number,cycle:number,work:ApprenticePaper|null,frog:FrogFloatCatch|null,bell:BellParcelPantomime|null,bellPosture:BellPosture|null};
 export class StallKeepers{readonly group=new T.Group();private selected:L|null=null;
  workEnvelope(){return this.group.visible?this.selected?.work?.envelope??this.selected?.bell?.envelope??null:null;}
  speakerAnchor():T.Object3D|null {const v=this.selected;return this.group.visible&&v?v.rig.named['moss.trader.'+v.id+'.gaze']??null:null;}
@@ -24,7 +88,7 @@ export class StallKeepers{readonly group=new T.Group();private selected:L|null=n
    // Feet are kept away from the authored interactive normal and its "+Z" entry point.
    const {x,z}=keeperStand(j.island,site);
    r.world.position.set(x,groundHeight(j.island,{x,z})-s.e[1][0]*scale,z);r.world.userData.site=site.id;r.world.userData.asset=which;
-   this.group.add(r.world);v=this.selected={id:which,rig:r,pose:idlePoseSampler(s,r),epoch:g.epoch,tick:-1,yaw:-.25,trade:j.tradeStep,given:-1000,cycle:0,work:which==='apprentice'?new ApprenticePaper(r):null,frog:which==='frog'?new FrogFloatCatch(r,this.donor):null,bell:which==='bell'?new BellParcelPantomime(r,this.donor):null}}
+   this.group.add(r.world);v=this.selected={id:which,rig:r,pose:idlePoseSampler(s,r),epoch:g.epoch,tick:-1,yaw:-.25,trade:j.tradeStep,given:-1000,cycle:0,work:which==='apprentice'?new ApprenticePaper(r):null,frog:which==='frog'?new FrogFloatCatch(r,this.donor):null,bell:which==='bell'?new BellParcelPantomime(r,this.donor):null,bellPosture:which==='bell'?new BellPosture():null}}
   if(!v)return;const r=v.rig,ep=v.epoch!==g.epoch;if(ep){v.epoch=g.epoch;v.work?.reset();v.tick=-1;v.given=-1000;v.frog?.stop();v.trade=j.tradeStep}if(v.tick===g.tick)return;const dt=Math.min(.13,Math.max(1,g.tick-v.tick)/60);v.tick=g.tick;
   const before=v.trade,interacting=before!==j.tradeStep;if(interacting){v.given=g.tick;v.trade=j.tradeStep}const talk=keeperSpeech(g);
   // This is the real trade edge plus the actual speaker's accepted handoff,
@@ -34,17 +98,21 @@ export class StallKeepers{readonly group=new T.Group();private selected:L|null=n
    want=talk?(v.work?.face(g.tick,look)??v.bell?.face(g,talk.id,look)??look):dist<2.55?Math.max(-.98,Math.min(.66,look)):-.25,away=Math.atan2(Math.sin(want-v.yaw),Math.cos(want-v.yaw));
   if(v.frog&&before===1&&j.tradeStep===2&&j.flags.includes('trade:1')&&talk?.island==='moon-shell'&&talk.emotion==='thanks')v.frog.begin(talk.openedAt);
   else if(v.frog&&talk&&talk.emotion!=='thanks')v.frog.stop(); // Fast page skipping followed by a new, ordinary chat.
-  const catching=v.frog?.active(g.tick);
-  v.yaw+=away*(1-Math.exp(-dt*(talk?8:5)));r.world.rotation.y=v.yaw;v.cycle=(v.cycle+dt*(which==='frog'?.47:which==='ake'?.48:.59))%1;v.pose(v.cycle);
+  const catching=v.frog?.active(g.tick),bellPerforming=!!v.bell?.active(g,talk?.id);
+  const bellStage:BellStage|undefined=v.bellPosture?(bellPerforming?'conch-duet':j.tradeStep>=3?'tuned-after':'offkey-before'):undefined;
+  const quietBell=v.bellPosture?.reduced??false;
+  const cycleRate=which==='bell'?(bellStage==='offkey-before'?.43:bellStage==='conch-duet'?.84:.76):which==='frog'?.47:which==='ake'?.48:.59;
+  v.yaw+=away*(1-Math.exp(-dt*(talk?8:5)));r.world.rotation.y=v.yaw;v.cycle=quietBell?0:(v.cycle+dt*cycleRate)%1;v.pose(v.cycle);
+  if(bellStage)v.bellPosture?.apply(r,bellStage,v.cycle,!!talk);
   const u=Math.max(0,Math.min(1,(g.tick-v.given)/54)),give=Math.sin(Math.PI*u),t=r.b[which==='ake'?'head.PEEK':'head.look'],side=which==='ake'?'upper_claw.L':'arm.upper.L',fore=which==='ake'?'fore_claw.L':'arm.lower.L';
-  if(t&&(talk||dist<2.55))t.quaternion.multiply(new T.Quaternion().setFromAxisAngle(Y,away*.26));
+  if(t&&(talk||dist<2.55)&&!bellPerforming)t.quaternion.multiply(new T.Quaternion().setFromAxisAngle(Y,away*.26));
   // A quiet nod and an open palm acknowledge a real speech entry, even when it
   // didn't change the bag. Keep the old genuine transfer pose on priority.
   const a=talk?Math.min(1,Math.max(0,(g.tick-talk.pageAt)/37)):1;
-  const nod=(1-a)*Math.sin(4*Math.PI*a),wave=give<.01?(1-a)*Math.sin(Math.PI*a):0;
-  if(Math.abs(nod)>.001)t?.quaternion.multiply(new T.Quaternion().setFromAxisAngle(X,nod*.27));
+  const nod=bellPerforming||quietBell?0:(1-a)*Math.sin(4*Math.PI*a),wave=give<.01&&!bellPerforming&&!quietBell?(1-a)*Math.sin(Math.PI*a):0;
+  if(Math.abs(nod)>.001)t?.quaternion.multiply(new T.Quaternion().setFromAxisAngle(X,nod*(bellStage==='offkey-before'?.14:.27)));
   if(wave>.001&&!catching){r.b[side]?.quaternion.multiply(new T.Quaternion().setFromAxisAngle(X,-.68*wave));r.b[fore]?.quaternion.multiply(new T.Quaternion().setFromAxisAngle(Z,.28*wave));}
-  if(give>.001&&!catching){t?.quaternion.multiply(new T.Quaternion().setFromAxisAngle(X,.22*give));r.b[side]?.quaternion.multiply(new T.Quaternion().setFromAxisAngle(X,-.59*give));r.b[fore]?.quaternion.multiply(new T.Quaternion().setFromAxisAngle(Z,.34*give));if(which==='fox')r.b['gear.jar'].quaternion.multiply(new T.Quaternion().setFromAxisAngle(X,-.24*give));}
-  v.bell?.update(g,talk?.id);v.frog?.sample(g.tick);v.work?.update(g.tick,talk?.id??-1,j.tradeStep>=5,g.hero);r.world.updateMatrixWorld(true);r.world.userData.motion={nativeIdle:v.cycle,transfer:give,tradeStep:j.tradeStep,target:talk||dist<2.55?'hero':'stall',talk:talk?.id??null,nod,yawError:Math.atan2(Math.sin(look-v.yaw),Math.cos(look-v.yaw))};
+  if(give>.001&&!catching&&!bellPerforming){t?.quaternion.multiply(new T.Quaternion().setFromAxisAngle(X,.22*give));r.b[side]?.quaternion.multiply(new T.Quaternion().setFromAxisAngle(X,-.59*give));r.b[fore]?.quaternion.multiply(new T.Quaternion().setFromAxisAngle(Z,.34*give));if(which==='fox')r.b['gear.jar'].quaternion.multiply(new T.Quaternion().setFromAxisAngle(X,-.24*give));}
+  v.bell?.update(g,talk?.id);v.frog?.sample(g.tick);v.work?.update(g.tick,talk?.id??-1,j.tradeStep>=5,g.hero);r.world.updateMatrixWorld(true);r.world.userData.motion={nativeIdle:v.cycle,cycleRate,transfer:give,tradeStep:j.tradeStep,...(bellStage?{bellStage}:{}),target:talk||dist<2.55?'hero':'stall',talk:talk?.id??null,nod,yawError:Math.atan2(Math.sin(look-v.yaw),Math.cos(look-v.yaw))};
  }
 }
