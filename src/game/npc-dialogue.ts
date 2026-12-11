@@ -13,13 +13,14 @@ export const TALKERS = {
  'red-maple':{name:'偷糖小狐狸',asset:'fox',tint:'#a75a46',mark:'leaf'},
  'wind-lantern':{name:'修灯学徒',asset:'apprentice',tint:'#88703e',mark:'lamp'}
 } as const;
-export const KEEPER_MAX_DISTANCE=3.2;
+// Unified walk-away dismiss threshold (3.5m, aligned from prior T-GLB-028 3.2m to T-UIB-004 3.5m).
+export const KEEPER_MAX_DISTANCE=3.5;
 // 120ms minimum protection. A fixed 60Hz step cannot open the gate between samples.
 export const KEEPER_RECOVERY_TICKS=Math.ceil(.120*60);
 const TYPE_STEP=2; // Chinese grapheme approximately every 33ms, based on the gameplay clock.
 type Page={text:string;glyphs:string[]};
 export type KeeperSpeech = {
- id:number;epoch:number;island:OuterId;name:string;asset:string;tint:string;mark:string;text:string;until:number;
+ id:number;epoch:number;island:OuterId;name:string;asset:string;tint:string;mark:string;text:string;
  site:V2;speaker:V2;openedAt:number;pageAt:number;page:number;pages:Page[];revealed:boolean;
 };
 export type OpenKeeperSpeech = KeeperSpeech & {readonly emotion:KeeperEmotion};
@@ -45,12 +46,11 @@ export function keeperApproach(s:GameState,id:OuterId,site:WorldSite){
  }
  return true;
 }
-const lifetime=(text:string)=>Math.min(498,Math.max(310,120+[...text].length*8));
 export function speakAtTrade(s:GameState,id:OuterId,site:V2,item:string|null,step:number,contact:KeeperContact){
  const a=TALKERS[id],{pages:script,emotion}=keeperStoryBeat(id,item,step,contact),text=script.join(' ');
  const pages=script.map(text=>({text,glyphs:[...text]}));
  const line:OpenKeeperSpeech={emotion,id:++serial,epoch:s.epoch,island:id,name:a.name,asset:a.asset,tint:a.tint,mark:a.mark,text,
-  until:s.tick+lifetime(text),site:{x:site.x,z:site.z},speaker:keeperStand(id,site),
+  site:{x:site.x,z:site.z},speaker:keeperStand(id,site),
   openedAt:s.tick,pageAt:s.tick,page:0,pages,revealed:false};
  recordBellParcel(s,id,item,step,line);session(s,true)!.line=line;return line;
 }
@@ -59,7 +59,7 @@ export function closeKeeperSpeech(s:GameState){
 }
 export function keeperSpeech(s:GameState){
  const k=session(s),l=k?.line;if(!l)return null;
- // The estimated reading time (until) is metadata, not permission to dismiss the reader.
+ // Dialogue never auto-dismisses on a reading countdown; only explicit page finish, cancel, or walking >3.5m closes it.
  if(s.paused||!s.journey||s.journey.region!=='land'||s.journey.island!==l.island||
     s.journey.transition||s.hero.hp<=0||Math.hypot(l.speaker.x-s.hero.x,l.speaker.z-s.hero.z)>KEEPER_MAX_DISTANCE){
   closeKeeperSpeech(s);return null;
@@ -86,7 +86,7 @@ export function advanceKeeperSpeech(s:GameState){
  const l=keeperSpeech(s);if(!l)return null;
  if(keeperGlyphCount(l,s.tick)<l.pages[l.page].glyphs.length){l.revealed=true;return 'reveal' as const;}
  if(l.page+1>=l.pages.length){closeKeeperSpeech(s);return 'close' as const;}
- l.page++;l.pageAt=s.tick;l.revealed=false;l.until=s.tick+lifetime(l.pages[l.page].text);
+ l.page++;l.pageAt=s.tick;l.revealed=false;
  return 'page' as const;
 }
 const preserved=[['attack','heldAttack',1],['guard','heldGuard',2],['dodge','heldDodge',4]] as const;
