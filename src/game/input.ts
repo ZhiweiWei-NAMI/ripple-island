@@ -111,6 +111,10 @@ export class Controls {
   }
   stick(x: number, z: number) {
     this.modality = "touch";
+    if (!this.active()) {
+      this.joy = { x: 0, z: 0 };
+      return;
+    }
     this.joy = { x, z };
   }
   clear() {
@@ -149,7 +153,7 @@ export class Controls {
   pollPad(){if(this.active())this.capturePad(this.connectedPad());}
   frame(): Frame {
     const k = this.keys,
-      j = this.joy;
+      j = this.active() ? this.joy : { x: 0, z: 0 };
     let x = j.x + Number(heldBind(k, "right")) - Number(heldBind(k, "left")),
       z = j.z + Number(heldBind(k, "down")) - Number(heldBind(k, "up"));
     const p=this.connectedPad();

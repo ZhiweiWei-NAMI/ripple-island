@@ -16,6 +16,7 @@ import { thumbOrigin, thumbTravel, type Origin } from "./thumb";
 import { TouchCrest } from "./TouchCrest";
 import { EquipmentIcon } from "./equipment";
 import type { GameState } from "../game/contract";
+import { hud } from "../game/ui-store";
 import {
   listenProjection,
   listenFieldFrame,
@@ -388,16 +389,27 @@ export function Stick({
   slots,
   mode,
   unlock,
+  suspended = false,
 }: {
   slots: PointerSlots;
   mode: string;
   unlock: () => void;
+  suspended?: boolean;
 }) {
-  const thumb = useRef<HTMLSpanElement>(null),
+  const reach = useRef<HTMLDivElement>(null),
+    thumb = useRef<HTMLSpanElement>(null),
     ring = useRef<HTMLDivElement>(null),
-    active = useRef<{ origin: Origin; diameter: number } | null>(null);
+    active = useRef<{ id: number; origin: Origin; diameter: number } | null>(null);
   const rest = () => {
+    const held = active.current;
     active.current = null;
+    if (held !== null && reach.current?.hasPointerCapture?.(held.id)) {
+      try {
+        reach.current.releasePointerCapture(held.id);
+      } catch {
+        // Ignore already-released capture when a modal takes over.
+      }
+    }
     if (thumb.current) thumb.current.style.transform = "";
     if (ring.current) {
       ring.current.style.transform = "";
@@ -405,6 +417,10 @@ export function Stick({
     }
   };
   const move = (e: PointerEvent<HTMLDivElement>) => {
+    if (suspended || slots.isSuspended()) {
+      rest();
+      return;
+    }
     const p = active.current;
     if (!p || !slots.wasStick(e.pointerId)) return;
     const v = thumbTravel({ x: e.clientX, y: e.clientY }, p.origin, p.diameter);
@@ -418,14 +434,32 @@ export function Stick({
     slots.end(e.pointerId);
     rest();
   };
+  useLayoutEffect(() => {
+    const sync = (live: boolean) => {
+      const nextSuspended = suspended || !live;
+      slots.setSuspended(nextSuspended);
+      if (nextSuspended) rest();
+    };
+    sync(hud.getState().panel === "playing");
+    const offHud = hud.subscribe((state, prev) => {
+      if ((state.panel === "playing") !== (prev.panel === "playing")) {
+        sync(state.panel === "playing");
+      }
+    });
+    return () => {
+      offHud();
+    };
+  }, [suspended, slots]);
   useEffect(() => {
     const clean = () => {
       slots.clear();
       rest();
     };
+    const offSuspend = slots.onSuspend(rest);
     window.addEventListener("resize", clean);
     window.addEventListener("blur", clean);
     return () => {
+      offSuspend();
       window.removeEventListener("resize", clean);
       window.removeEventListener("blur", clean);
       clean();
@@ -433,21 +467,23 @@ export function Stick({
   }, [slots]);
   return (
     <div
+      ref={reach}
       className="pf-thumb-reach"
       data-stick-area
+      data-suspended={suspended ? "1" : undefined}
       role="group"
       aria-label={
         mode === "foot" ? "左手滑动移动，推满快跑" : "左手滑动控制航向"
       }
       onPointerDown={(e) => {
         const dial = ring.current;
-        if (e.button !== 0 || !dial || !slots.startStick(e.pointerId)) return;
+        if (suspended || slots.isSuspended() || e.button !== 0 || !dial || !slots.startStick(e.pointerId)) return;
         e.preventDefault();
         unlock();
         const r = dial.getBoundingClientRect(),
           center = { x: r.left + r.width / 2, y: r.top + r.height / 2 },
           origin = thumbOrigin({ x: e.clientX, y: e.clientY }, center, r.width);
-        active.current = { origin, diameter: r.width };
+        active.current = { id: e.pointerId, origin, diameter: r.width };
         dial.setAttribute("data-dragging", "1");
         // Visual clamp only. A touch at a screen edge still starts at zero and
         // keeps its original finger origin, rather than accidentally steering.
