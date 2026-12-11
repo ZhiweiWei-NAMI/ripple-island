@@ -2,6 +2,7 @@ import { carryPaperPress } from './paper-press';
 import './paper-press.css';
 import {tactilePage,tactilePageEdge} from './ui-tactile-edges';
 import {EmberLesson} from "./EmberLesson";
+import {TideLesson} from "./TideLesson";
 import {GlideLesson} from "./GlideLesson";
 import {createSealLessonReader} from "./ember-lesson-gate";
 import {PackPickupMark,PickupReceipt} from "./PickupReceipt";
@@ -93,8 +94,9 @@ import { PurpleHeavyLesson } from "./PurpleHeavyLesson";
 const selectShell = ({ panel, room, phase, input, loading, resumed, feedback, error }: HUD) =>
   ({ panel, room, phase, input, loading, resumed, feedback, error });
 const nothing = () => {};
-type Leaf = "glide" | "ember" | "home" | "chart" | "gear" | "settings" | "quests" | "postcard";
+type Leaf = "tide" | "glide" | "ember" | "home" | "chart" | "gear" | "settings" | "quests" | "postcard";
 const pausePages: Record<Leaf, string> = {
+  tide: "潮盾",
   glide: "滑翔",
   ember: "余烬回响",
   home: "海岸手记",
@@ -285,7 +287,7 @@ export function PaperPresentation({
     }
     if (v.panel === "pause") {
       if(page==="gear" && packFromField.current){packFromField.current=false;start();return;}
-      if(page==="postcard"||page==="ember"||page==="glide"){start();return;}
+      if(page==="postcard"||page==="tide"||page==="ember"||page==="glide"){start();return;}
       if (page !== "home") {
         setPage("home");
         feedback("");
@@ -772,6 +774,7 @@ task={currentGoal&&<TaskCard goal={currentGoal} input={input} on={questView.ligh
             aria-labelledby="pf-menu-title"
             tabIndex={-1}
             data-ember-slip={v.panel==="pause"&&page==="ember"?"":undefined}
+            data-tide-slip={v.panel==="pause"&&page==="tide"?"":undefined}
             data-voyage-sheet={travelSurface==="field"||travelSurface==="other"?undefined:travelSurface}
             className={
               illustratedOpening ? "ripple-launch" :
@@ -781,7 +784,7 @@ task={currentGoal&&<TaskCard goal={currentGoal} input={input} on={questView.ligh
                 : "")
             }
           >
-            {!illustratedOpening && !(v.panel==="pause"&&page==="ember") && <div className="pf-stamp" key={v.panel+":"+page}>
+            {!illustratedOpening && !(v.panel==="pause"&&(page==="ember"||page==="tide")) && <div className="pf-stamp" key={v.panel+":"+page}>
               <span />
               <Icon name={v.panel==="pause"&&page==="glide"?"glide":"compass"} />
               <span />
@@ -876,7 +879,7 @@ task={currentGoal&&<TaskCard goal={currentGoal} input={input} on={questView.ligh
             )}
             {v.panel === "pause" && m && (
               <>
-                {page==="ember"&&j ? <EmberLesson input={input} attack={faces[0]} close={start}/> : page==="glide"&&j ? <GlideLesson input={input} journey={j} close={start}/> : !packPage && <>
+                {page==="tide"&&j ? <TideLesson input={input} guard={faces[2]} close={start}/> : page==="ember"&&j ? <EmberLesson input={input} attack={faces[0]} close={start}/> : page==="glide"&&j ? <GlideLesson input={input} journey={j} close={start}/> : !packPage && <>
                 <div className="pf-eyebrow">
                   {title} / {room}
                 </div>
@@ -1038,7 +1041,7 @@ task={currentGoal&&<TaskCard goal={currentGoal} input={input} on={questView.ligh
                 </>}
                 {packPage && j && s && m && <PackInventory heading={<><div className="pf-eyebrow">{title} / {room}</div><h2 id="pf-menu-title">{pausePages.gear}</h2></>} back={packFromField.current?undefined:back} state={s} j={j} input={input} tea={tea} playMenu={(kind,tick)=>m.audio.playPackMenu(kind,tick,j.volume)} previewHat={()=>m.audio.playUiSfx?.("ui_equip",{tick:s.tick,volume:j.volume,gain:.44,rate:.92,semantic:"hat_preview"})} canDrink={supply} workbench={!packFromField.current} call={command} close={start} drink={()=>{if(!supply)return;start();m.keys.press("tea",input==="touch"?"touch":"keys");m.keys.release("tea");}}/>}
                 {page === "settings" && settings()}
-                {page !== "home" && page!=="glide" && page!=="ember" && page!=="postcard" && page!=="chart" && !packPage && !(page==="quests" && j && currentGoal) && (
+                {page !== "home" && page!=="tide" && page!=="glide" && page!=="ember" && page!=="postcard" && page!=="chart" && !packPage && !(page==="quests" && j && currentGoal) && (
                   <button className="pf-back" onClick={back}>
                     返回手记
                   </button>
