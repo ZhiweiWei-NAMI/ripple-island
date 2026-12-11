@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import assetSpecJson from './asset.json';
+import assetSpecJson from './asset.json' with { type: 'json' };
 
 export type AkeHermitClipName =
   | 'idle'
@@ -7,7 +7,8 @@ export type AkeHermitClipName =
   | 'peek'
   | 'present'
   | 'move'
-  | 'turn';
+  | 'turn'
+  | 'wave';
 
 export type CompassDirection8 = 'S' | 'SE' | 'E' | 'NE' | 'N' | 'NW' | 'W' | 'SW';
 
@@ -138,6 +139,14 @@ export interface AkeHermitAssetSpec {
       stepLiftY: number;
       bankTiltRad: number;
       shellLagYawRad: number;
+    };
+    wave?: {
+      durationSec: number;
+      loop: boolean;
+      raisePitchRad: number;
+      waveRollRad: number;
+      clawFollowRad: number;
+      nodPitchRad: number;
     };
   };
 }

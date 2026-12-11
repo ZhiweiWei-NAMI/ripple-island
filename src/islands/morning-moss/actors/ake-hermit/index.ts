@@ -11,7 +11,7 @@ export {
   type RigBudgetStats,
   type SkinnedPartSlice,
   type SurfaceFeedbackState
-} from './AkeHermitRig';
+} from './AkeHermitRig.ts';
 import assetSpec from './asset.json';
 import manifest from './manifest.json';
 

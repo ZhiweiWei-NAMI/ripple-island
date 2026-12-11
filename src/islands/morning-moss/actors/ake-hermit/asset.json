@@ -358,6 +358,14 @@
       "stepLiftY": 0.024,
       "bankTiltRad": 0.082,
       "shellLagYawRad": 0.12
+    },
+    "wave": {
+      "durationSec": 0.74,
+      "loop": true,
+      "raisePitchRad": -0.74,
+      "waveRollRad": 0.44,
+      "clawFollowRad": 0.28,
+      "nodPitchRad": 0.085
     }
   }
 }

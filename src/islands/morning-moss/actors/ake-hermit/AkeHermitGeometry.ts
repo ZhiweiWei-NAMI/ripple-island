@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { THREAD_REST_LENGTH, Z_FORWARD, type AkeHermitAssetSpec, type SplitPartBuckets, type TubeStation } from './AkeHermitTypes';
+import { THREAD_REST_LENGTH, Z_FORWARD, type AkeHermitAssetSpec, type SplitPartBuckets, type TubeStation } from './AkeHermitTypes.ts';
 
 export function ensureCounterClockwise2D(pts: Array<[number, number]>): Array<[number, number]> {
   let signedArea2 = 0;
