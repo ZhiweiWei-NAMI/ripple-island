@@ -2320,7 +2320,9 @@ export class CampaignGame extends MossGame {
       // oriented slab, not the chime's E hotspot. Other island contacts stay unchanged.
       if(p&&j.island==="purple-bell"&&!heavy&&!ember&&!j.flags.includes("purple-wall-open")){
         const face=foldTouch(p,a,rad);
-        if(face&&skillIntersects(a,a.yaw,face,0,rad,half))
+        // A nearest-face snap from inside the slab is an exit, not an incoming strike.
+        const leaving=face?.distance===0&&face.normal.x*Math.sin(a.yaw)+face.normal.z*Math.cos(a.yaw)>0;
+        if(face&&!leaving&&skillIntersects(a,a.yaw,face,0,rad,half))
           this.foldWallRebound(face,groundHeight(j.island,p)+PURPLE_FOLD_WALL.midY,face.normal).originCutActionId=a.id;
       }
       if (p && j.island === "purple-bell" && heavy && a.foldFoot && !j.flags.includes("purple-wall-open")) {
