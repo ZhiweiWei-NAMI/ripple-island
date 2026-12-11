@@ -11,13 +11,14 @@
 /* The flash is a still high-contrast state, not a looping effect, animation,
    timeout or movement. Its ten simulation ticks also apply in reduced motion. */
 .pf-stage:has(> .pf-stamina-denial[data-stamina-denial]) .pf-meter-row.pf-sp > i {
-  background: #572826;
-  border-color: #ffa17e;
-  box-shadow: 0 0 0 1px #612f29, 0 0 0 2px #ec704c8f;
+  background: var(--pill-coral-bg, #fad4c8);
+  border-color: var(--pill-coral-border, #9e5947);
+  box-shadow: 0 0 0 1px var(--pill-coral-border, #9e5947), 0 0 0 2px rgba(196, 86, 67, 0.36);
 }
 .pf-stage:has(> .pf-stamina-denial[data-stamina-denial]) .pf-meter-row.pf-sp > i > s {
-  background: #ff9a77;
+  background: var(--paper-hp-fill, #c45643);
 }
 .pf-stage:has(> .pf-stamina-denial[data-stamina-denial]) .pf-meter-row.pf-sp > b {
-  color: #ffc099;
+  color: var(--pill-coral-ink, #5a241a);
+  background: var(--pill-coral-bg, #fad4c8);
 }

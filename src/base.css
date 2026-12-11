@@ -1,8 +1,32 @@
 :root {
+  --paper-cream: #FFF8E7;
+  --paper-cream-top: #FFFDF5;
+  --paper-cream-warm: #F8ECD1;
+  --paper-cream-muted: #EFE3C7;
+  --paper-border-caramel: #8C6D46;
+  --paper-board-shadow: 0 4px 0 rgba(92, 68, 42, 0.28);
+  --paper-board-shadow-sm: 0 3px 0 rgba(92, 68, 42, 0.28);
+  --paper-ink: #3B2B1E;
+  --paper-ink-muted: #5C4732;
+  --paper-focus-ring: #6B4623;
+  --pill-lime-bg: #DCECC2;
+  --pill-lime-hover: #CFE3AE;
+  --pill-lime-border: #5F773C;
+  --pill-lime-ink: #2E441E;
+  --pill-apricot-bg: #FCE1A6;
+  --pill-apricot-hover: #F8D386;
+  --pill-apricot-border: #8C6D46;
+  --pill-apricot-ink: #473016;
+  --pill-coral-bg: #FAD4C8;
+  --pill-coral-hover: #F4BFB0;
+  --pill-coral-border: #9E5947;
+  --pill-coral-ink: #5A241A;
+  --paper-hp-fill: #C45643;
+  --paper-sp-fill: #5C8340;
   font-family:
     "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif;
-  color: #2a4139;
-  background: #24434a;
+  color: var(--paper-ink);
+  background: var(--paper-cream);
   font-synthesis: none;
 }
 html,
@@ -29,7 +53,7 @@ button {
   -webkit-tap-highlight-color: transparent;
 }
 button:focus-visible {
-  outline: 3px solid #d6a545;
+  outline: 3px solid var(--paper-focus-ring);
   outline-offset: 3px;
 }
 button:disabled {

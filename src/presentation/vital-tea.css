@@ -1,7 +1,7 @@
 /* One small field status plate, with an inset desktop tea tag or a thumb-size
    lower shelf. Mobile location, vitals, provisions and task flow in order;
    the right-hand controls keep their independent safe-area anchors. */
-.pf-stage { --vitals-paper:#fff6ddf5; }
+.pf-stage { --vitals-paper:var(--paper-cream, #fff8e7); }
 .pf-stage .pf-overlay .pf-vitals[data-avoid] { background:var(--vitals-paper); }
 .pf-stage .q-desktop .pf-vitals {
   display: grid;
@@ -17,14 +17,14 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  border: 1px solid #ac9f75;
+  border: 1px solid var(--paper-border-caramel, #8c6d46);
   border-radius: 9px 11px 9px 10px;
   min-height: 44px;
   min-width: 88px;
   padding: 2px 5px;
-  color: #4e422c;
-  background: #f6ebcc;
-  box-shadow: inset 0 -1px 0 #d9c694;
+  color: var(--paper-ink, #3b2b1e);
+  background: var(--paper-cream-warm, #f8ecd1);
+  box-shadow: inset 0 -1px 0 #dec896;
   touch-action: none;
 }
 .pf-stage .q-desktop .pf-vitals > .pf-tea {
@@ -32,9 +32,11 @@
   align-self: center;
   gap: 1px;
 }
-.pf-stage .q-desktop .pf-vitals > .pf-tea:hover:not([aria-disabled="true"]) { background: #f4e4b5; }
+.pf-stage .q-desktop .pf-vitals > .pf-tea:hover:not([aria-disabled="true"]) {
+  background: var(--pill-apricot-bg, #fce1a6);
+}
 .pf-stage :is(.pf-vitals,.pf-provision-shelf) > .pf-tea:focus-visible {
-  outline: 2px solid #71502a;
+  outline: 2px solid var(--paper-focus-ring, #6b4623);
   outline-offset: 2px;
 }
 .pf-stage .pf-tea .pf-tea-readout {
@@ -49,8 +51,8 @@
 .pf-stage .pf-overlay .pf-tea .pf-tea-count {
   padding: 0 3px;
   border: 0;
-  background: #efe0b7;
-  color: #4d3922;
+  background: var(--pill-apricot-bg, #fce1a6);
+  color: var(--pill-apricot-ink, #473016);
   border-radius: 5px;
   font: 800 12px/1.3 var(--is-ui-rounded);
   font-variant-numeric: tabular-nums;
@@ -77,7 +79,10 @@
   stroke: #71654e;
   stroke-dasharray: 1.8 1.7;
 }
-.pf-stage .pf-overlay .pf-tea[data-tea="0"] .pf-tea-count { color: #5c533b; background: #eee5ca; }
+.pf-stage .pf-overlay .pf-tea[data-tea="0"] .pf-tea-count {
+  color: var(--paper-ink-muted, #5c4732);
+  background: var(--paper-cream-muted, #efe3c7);
+}
 
 /* Do not infer the height of the status paper from the previous island or
    a fixed strip. A wrapped island/arena name grows the panel naturally,
@@ -104,29 +109,29 @@
 .pf-stage .q-touch .pf-provision-shelf > .pf-tea::before {
   content:""; position:absolute; pointer-events:none;
   inset:0 0 5px; background:var(--vitals-paper);
-  border:1px solid #b4b395; border-top:0; border-radius:inherit;
-  box-shadow:inset 0 -2px 0 #e5d7ad, 0 2px 0 #48645457; z-index:-1;
+  border:1px solid var(--paper-border-caramel, #8c6d46); border-top:0; border-radius:inherit;
+  box-shadow:inset 0 -2px 0 #ead7b0, var(--paper-board-shadow-sm, 0 3px 0 rgba(92, 68, 42, 0.28)); z-index:-1;
 }
 .pf-stage .q-touch .pf-tea small { display:none; }
 /* An exhausted pot is distinct from having tea but being at full health.
    Keep the same 44px receipt, shells and legible count; only its paper dims. */
 .pf-stage .q-touch .pf-provision-shelf > .pf-tea[data-tea="0"]::before {
-  background:#ebede8;
-  border-color:#9ca7a0;
-  box-shadow:inset 0 -2px 0 #c7cfc8, 0 2px 0 #48594f57;
+  background:var(--paper-cream-muted, #efe3c7);
+  border-color:var(--paper-border-caramel, #8c6d46);
+  box-shadow:inset 0 -2px 0 #dfd0ad, var(--paper-board-shadow-sm, 0 3px 0 rgba(92, 68, 42, 0.28));
 }
 .pf-stage .q-touch .pf-provision-shelf > .pf-tea[data-tea="0"] .pf-tea-count {
-  background:#dbe0dc; color:#435049;
+  background:var(--paper-cream-warm, #f8ecd1); color:var(--paper-ink-muted, #5c4732);
 }
 .pf-stage .q-touch .pf-provision-shelf > .pf-tea[data-tea="0"] :is(.pf-cup-shell,.pf-cup-handle) {
-  stroke:#53605a;
+  stroke:var(--paper-ink-muted, #5c4732);
 }
 .pf-stage .q-touch .pf-provision-shelf > .pf-money {
   display:flex; align-items:center; justify-content:center; gap:3px;
   min-height:28px; min-width:44px; padding:0 4px;
-  color:#3c5a4f; background:#fcf3db;
-  border:1px solid #adb195 !important; border-radius:11px 12px 10px 11px;
-  box-shadow:0 2px 0 #46625458;
+  color:var(--paper-ink, #3b2b1e); background:var(--paper-cream, #fff8e7);
+  border:1px solid var(--paper-border-caramel, #8c6d46) !important; border-radius:11px 12px 10px 11px;
+  box-shadow:var(--paper-board-shadow-sm, 0 3px 0 rgba(92, 68, 42, 0.28));
 }
 .pf-stage .q-touch .pf-provision-shelf > .pf-money svg { width:15px;height:15px; }
 .pf-stage .pf-overlay .pf-money > b {
@@ -135,8 +140,9 @@
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   border-radius: 1em;
-  background: #e9efd8;
-  box-shadow: 0 0 0 2px #e9efd8;
+  color: var(--pill-lime-ink, #2e441e);
+  background: var(--pill-lime-bg, #dcecc2);
+  box-shadow: 0 0 0 2px var(--pill-lime-bg, #dcecc2);
 }
 .pf-stage .q-touch .pf-provision-shelf > .pf-money b { font-size:12px; }
 .pf-stage .q-touch .q-field-left > .q-pocket-task { margin-top:1px; }
