@@ -234,6 +234,7 @@ export class MossGame implements Runtime {
   protected poise = 0;
   private poiseOn = new WeakMap<Pawn, { id: number; count: number }>();
   protected harmTick = -999;
+  protected respawnGuardUntil = 0;
   private dashV: V2 = { x: 1, z: 0 };
   protected jump: { from: V2; to: V2 } | null = null;
   protected edgeAT = 0;
@@ -415,6 +416,7 @@ export class MossGame implements Runtime {
     this.say("潮石试场 · 两盏石灯之间，可原路撤离。");
     this.saveRevision++;
   }
+  protected onHeroDeadStep() {}
   protected exit(defeat = false) {
     const s = this.state,
       was = { ...this.ret };
@@ -882,7 +884,7 @@ export class MossGame implements Runtime {
   protected wound(b: Pawn, c: CombatCue) {
     const s = this.state,
       h = s.hero;
-    if (this.bossHit || h.x < FIELD.arenaSafeX || h.phase === "dead") return;
+    if (this.bossHit || h.x < FIELD.arenaSafeX || h.phase === "dead" || h.hp <= 0 || s.tick < this.respawnGuardUntil) return;
     this.bossHit = true;
     const base=this.cutBase(b),u = unit(h.x - base.x, h.z - base.z),
       point = { x: h.x - u.x * 0.25, z: h.z - u.z * 0.25 },
@@ -1099,7 +1101,12 @@ export class MossGame implements Runtime {
       e.heat!--;
       if (e.heat! <= 0) this.ecs.remove(e);
     }
+    if (h.hp <= 0 && h.phase !== "dead") {
+      h.hp = 0;
+      phase(h, "dead", 54);
+    }
     if (h.phase === "dead") {
+      this.onHeroDeadStep();
       if (h.phaseT >= h.phaseDuration) {
         this.exit(true);
         return;
