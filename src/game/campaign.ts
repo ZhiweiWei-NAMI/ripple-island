@@ -554,6 +554,7 @@ export class CampaignGame extends MossGame {
       h = s.hero;
     s.tick++;
     s.elapsed = s.tick * DT;
+    this.decayHeat();
     h.phaseT++;
     h.progress = Math.min(1, h.phaseT / Math.max(1, h.phaseDuration));
     if (this.transfer) {
@@ -755,7 +756,7 @@ export class CampaignGame extends MossGame {
     j.encounter = "boss";
     j.travel = "foot";
     j.room = rematch?"拍浪蟹练习再战":bossLabel(id);
-    if(!rematch)j.attempts[id] = (j.attempts[id] || 0) + 1;
+    if(!rematch)j.attempts[id] = Math.min(999999, (j.attempts[id] || 0) + 1);
     s.defeated = !rematch&&j.clears.includes(id);
     s.claimed = j.keys.includes(id);
     s.attempts = j.attempts[id]??0;

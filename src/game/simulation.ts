@@ -326,9 +326,41 @@ export class MossGame implements Runtime {
     };
     s.events.push(e);
     if (s.events.length > 96) s.events.shift();
+    while (this.heat.size >= 96) {
+      for (const oldest of this.heat) {
+        this.ecs.remove(oldest);
+        break;
+      }
+    }
     this.ecs.add({ feedback: e, heat: 64 });
     this.uiVersion++;
     return e;
+  }
+  protected decayHeat() {
+    for (const e of [...this.heat]) {
+      e.heat!--;
+      if (e.heat! <= 0) this.ecs.remove(e);
+    }
+  }
+  inspectHealth() {
+    const s = this.state,
+      j = s.journey;
+    return {
+      tick: s.tick,
+      elapsed: s.elapsed,
+      epoch: s.epoch,
+      ecsEntities: this.ecs.size,
+      heatEntities: this.heat.size,
+      eventsLength: s.events.length,
+      projectilesLength: j?.projectiles.length ?? 0,
+      flagsLength: j?.flags.length ?? 0,
+      heroFinite:
+        Number.isFinite(s.hero.x) &&
+        Number.isFinite(s.hero.y) &&
+        Number.isFinite(s.hero.z) &&
+        Number.isFinite(s.hero.hp) &&
+        Number.isFinite(s.hero.stamina),
+    };
   }
   protected activeArenaCovers() {
     const ids = this.state.openedCovers;
@@ -405,7 +437,7 @@ export class MossGame implements Runtime {
     this.ret = floorLegal("approach", s.hero)
       ? { x: s.hero.x, z: s.hero.z }
       : { ...this.safe };
-    s.attempts++;
+    s.attempts = Math.min(999999, s.attempts + 1);
     this.clearLayer("arena", WORLD.arena.spawn);
     this.emit("enter", "world", "hero", s.hero, 0);
     this.say("潮石试场 · 两盏石灯之间，可原路撤离。");
@@ -1079,10 +1111,7 @@ export class MossGame implements Runtime {
       a.hitFlash = Math.max(0, a.hitFlash - DT);
       a.poseHold = Math.max(0, a.poseHold - 1);
     }
-    for (const e of [...this.heat]) {
-      e.heat!--;
-      if (e.heat! <= 0) this.ecs.remove(e);
-    }
+    this.decayHeat();
     if (h.phase === "dead") {
       if (h.phaseT >= h.phaseDuration) {
         this.exit(true);
