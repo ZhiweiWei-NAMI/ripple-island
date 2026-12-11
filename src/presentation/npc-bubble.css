@@ -223,6 +223,9 @@
 @media(min-height:416px){
   .pf-stage.pf-fine .ri-npc-talk.ri-npc-cloud .ri-npc-line{inset-inline-start:-10px}
 }
+@media(max-height:415px){
+  .pf-stage.pf-fine .ri-npc-talk.ri-npc-cloud .ri-npc-line{inset-inline-start:-6px}
+}
 
 /* Touch layout: distinct action row with 52px targets outside body text. */
 .pf-touch .ri-npc-talk.ri-npc-cloud{width:clamp(212px,30vw,278px)}
@@ -255,7 +258,11 @@
   display:grid;grid-template-columns:minmax(0,1fr) 104px;align-items:center;
   padding:16px 4px 2px 10px;min-height:74px
 }
-.pf-touch .ri-npc-talk.ri-npc-cloud[data-bell-rail] .ri-npc-label{left:8px}
+/* Only the awarded one-row Bell dock lifts the printed name, not the paper or either thumb target. */
+.pf-touch .ri-npc-talk.ri-npc-cloud[data-bell-rail] .ri-npc-label{left:-7px;--tag-lift:-15px}
+.pf-touch .ri-npc-talk.ri-npc-cloud[data-bell-rail][data-side=below] .ri-npc-label{--tag-lift:-18px}
+/* When the rail is on the performer’s right, keep the raised name away from the west-facing pointer. */
+.pf-touch .ri-npc-talk.ri-npc-cloud[data-bell-rail][data-catch-side=right] .ri-npc-label{left:45px}
 .pf-touch .ri-npc-talk.ri-npc-cloud[data-bell-rail] .ri-npc-line{word-break:break-all}
 .pf-touch .ri-npc-talk.ri-npc-cloud[data-bell-rail] .ri-npc-page{grid-template-columns:52px 52px;gap:0;min-height:52px}
 .pf-touch .ri-npc-talk.ri-npc-cloud[data-bell-rail] .ri-npc-step{position:absolute;top:1px;right:6px;letter-spacing:0;white-space:nowrap}

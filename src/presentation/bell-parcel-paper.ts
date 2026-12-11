@@ -11,10 +11,14 @@ const pad=(b:Box,g:number):Box=>({l:b.l-g,t:b.t-g,r:b.r+g,b:b.b+g});
  * pickup slip and the paper pointer. The whole readable card remains interactive. */
 export function dockBellPaper(head:Head,stage:Box,hud:Box[],full:Size,compact:Size|null,prior:BellPaperDock|null,rail:Size|null=null){
  const bounds=[pad(stage,6),...hud.map(b=>pad(b,5))],lo=11;
+ // The award rail nameprint can rise above the wrapper, including its tilt.
+ const railNameTop=18,railNameLeft=10;
  const shapes=(p:BellPaperDock,{w,h}:Size):Box[]=>{
   const {x,y,below,catchSide}=p,px=x+(p.tipX??floor(head.x-x,15,w-19)),py=y+(p.tipY??18);
-  return [{l:x-4,t:y-4,r:x+w+4,b:y+h+5},catchSide==='left'?{l:x+w-9,t:py-13,r:x+w+16,b:py+13}:
+  const boxes=[{l:x-4,t:y-4,r:x+w+4,b:y+h+5},catchSide==='left'?{l:x+w-9,t:py-13,r:x+w+16,b:py+13}:
    catchSide==='right'?{l:x-16,t:py-13,r:x+8,b:py+13}:{l:px-14,t:y+(below?-2:h-4),r:px+14,b:y+(below?15:h+11)}];
+  if(p.bellRail)boxes.push({l:x+(catchSide==='right'?43:-railNameLeft),t:y-railNameTop,r:x+(catchSide==='right'?184:133),b:y+35});
+  return boxes;
  };
  const fits=(p:BellPaperDock,z:Size)=>shapes(p,z).every(a=>a.l>=5&&a.t>=5&&a.r<=head.w-5&&a.b<=head.h-5&&!bounds.some(b=>hit(a,b)));
  const pointed=(p:BellPaperDock,z:Size):BellPaperDock=>({...p,tipX:floor(head.x-p.x,15,z.w-19),tipY:floor(head.y-p.y,20,z.h-19)});
@@ -25,10 +29,10 @@ export function dockBellPaper(head:Head,stage:Box,hud:Box[],full:Size,compact:Si
  let best:BellPaperDock|null=null,min=Infinity;
  for(const [fit,bellRail,z] of [[false,false,full],[true,false,compact],[false,true,rail]] as const){
   if(!z||z.w<1||z.h<1)continue;
-  const xmax=Math.floor(head.w-z.w-lo),ymax=Math.floor(head.h-z.h-lo);
-  if(xmax<lo||ymax<lo)continue;
-  const xs=new Set([lo,xmax,...[stage.r+23,stage.l-z.w-23,(stage.l+stage.r-z.w)/2,head.x-z.w*.40,...bounds.flatMap(b=>[b.l-z.w-6,b.r+6])].map(x=>floor(x,lo,xmax))]);
-  const ys=new Set([lo,ymax,...[head.y-z.h*.42,stage.t-z.h-22,stage.b+13,...bounds.flatMap(b=>[b.t-z.h-14,b.t-z.h-5,b.b+4,b.b+9])].map(y=>floor(y,lo,ymax))]);
+  const xmax=Math.floor(head.w-z.w-lo),ymax=Math.floor(head.h-z.h-lo),ymin=bellRail?railNameTop+5:lo,xmin=bellRail?railNameLeft+5:lo;
+  if(xmax<xmin||ymax<ymin)continue;
+  const xs=new Set([xmin,xmax,...[stage.r+23,stage.l-z.w-23,(stage.l+stage.r-z.w)/2,head.x-z.w*.40,...bounds.flatMap(b=>[b.l-z.w-6,b.r+6,...(bellRail?[b.r+railNameLeft]:[])])].map(x=>floor(x,xmin,xmax))]);
+  const ys=new Set([ymin,ymax,...[head.y-z.h*.42,stage.t-z.h-22,stage.b+13,...bounds.flatMap(b=>[b.t-z.h-14,b.t-z.h-5,b.b+4,b.b+9,...(bellRail?[b.b+railNameTop]:[])])].map(y=>floor(y,ymin,ymax))]);
   for(const x of xs)for(const y of ys){
    for(const catchSide of [undefined,'right','left'] as const){
     if(catchSide==='right'&&x<stage.r+14||catchSide==='left'&&x+z.w>stage.l-14)continue;
