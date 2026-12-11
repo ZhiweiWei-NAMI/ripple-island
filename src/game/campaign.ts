@@ -43,7 +43,8 @@ import {
   BELL,
   bellStart,
   bellWaveRadius,
-  touchesBellWave,
+  BELL_SONIC,
+  bellSegmentContact,
   bellRimRejects,
 } from "./bell.ts";
 import { BERTH_RADIUS, boatCleat, grabMooring, payLine } from "./harbor.ts";
@@ -59,6 +60,7 @@ import {
   type WorldMode,
   type Pawn,
   type CombatCue,
+  type BellMeasure,
   type Outcome,
   type Feedback,
 } from "./contract.ts";
@@ -1491,24 +1493,8 @@ export class CampaignGame extends MossGame {
     this.bellTouched = false;
     s.bell = bellStart(b, yaw, side, b.actionId);
   }
-  private meetBell(b: Pawn, h: Pawn) {
-    const s = this.state,
-      m = s.bell!;
-    const dx = h.x - m.origin.x,
-      dz = h.z - m.origin.z,
-      u = unit(dx, dz);
-    // The closest real point on the arc to the hero. A grazing body can contact a
-    // curved endcap rather than the radial line through the silent gap.
-    const phi = angle(m.origin, h),
-      delta = diff(phi, m.quietYaw),
-      ea =
-        Math.abs(delta) < m.quietHalf
-          ? m.quietYaw + (delta >= 0 ? 1 : -1) * m.quietHalf
-          : phi;
-    const e = dir(ea),
-      project = dx * e.x + dz * e.z,
-      rr = clamp(project, m.radius - m.halfWidth, m.radius + m.halfWidth),
-      p = { x: m.origin.x + e.x * rr, z: m.origin.z + e.z * rr };
+  private meetBell(b: Pawn, h: Pawn, p: V2, u: V2) {
+    const m = this.state.bell!;
     this.bellTouched = true;
     if (
       h.phase === "dodge" &&
@@ -1567,6 +1553,47 @@ export class CampaignGame extends MossGame {
       return;
     }
     this.hurtOrb(19, p, u, b.id!, 0.32);
+  }
+  private stepBellSonic(b: Pawn, h: Pawn, m: BellMeasure) {
+    const o = m.origin, rad = BELL_SONIC.radius, covers = this.activeArenaCovers();
+    const first = m.age === 1;
+    if (first) m.sonic = BELL_SONIC.offsets.map(offset => ({ ...o, yaw: m.yaw + offset, alive: true }));
+    if (!m.sonic) return;
+    let hero: { p: V2; u: V2; within: number } | undefined;
+    for (const lane of m.sonic) {
+      if (!lane.alive) continue;
+      const u = dir(lane.yaw), next = { x: o.x + u.x*m.radius, z: o.z + u.z*m.radius };
+      const stepStart = { x: lane.x, z: lane.z };
+      const muzzle = BELL.min - (BELL.max-BELL.min)/(BELL.wave-1);
+      const from = first ? { x: o.x + u.x*muzzle, z: o.z + u.z*muzzle } : stepStart;
+      // The very first stone sweep also covers the dead space before the muzzle.
+      const skip = first ? muzzle / BELL.min : 0;
+      let stoneT = Infinity, stone: (typeof covers)[number] | undefined;
+      for (const cover of covers) {
+        const t = bellSegmentContact(stepStart, next, cover, cover.r + rad);
+        if (t !== null && t < stoneT) { stoneT = t; stone = cover; }
+      }
+      const touch = h.x >= FIELD.arenaSafeX && h.phase !== "dead"
+        ? bellSegmentContact(from, next, h, WORLD.metrics.heroRadius + rad) : null;
+      const heroT = touch === null ? Infinity : skip + (1-skip)*touch;
+      const p = (t: number) => ({ x: stepStart.x + (next.x-stepStart.x)*t, z: stepStart.z + (next.z-stepStart.z)*t });
+      if (stone && stoneT <= heroT) {
+        const center = p(stoneT);
+        const n = unit(center.x-stone.x, center.z-stone.z);
+        const pt = { x: stone.x+n.x*stone.r, z: stone.z+n.z*stone.r };
+        const ev = this.emit("cover-crash","boss","world",pt,0.32,n);
+        ev.sourceId = b.id;
+        ev.targetId = stone.id;
+        lane.alive = false;
+      } else if (touch !== null) {
+        lane.alive = false;
+        const impact = p(heroT);
+        if (!hero || heroT < hero.within) hero = { p: impact, u, within: heroT };
+      }
+      lane.x = next.x;
+      lane.z = next.z;
+    }
+    if (hero && !this.bellTouched) this.meetBell(b, h, hero.p, hero.u);
   }
   private moveBellGround(b: Pawn) {
     const moving=this.hasBellHullPulse(b);
@@ -1634,13 +1661,7 @@ export class CampaignGame extends MossGame {
         ev.sourceId = b.id;
         ev.radius = m.outerRadius;
       }
-      if (
-        !this.bellTouched &&
-        h.x >= FIELD.arenaSafeX &&
-        h.phase !== "dead" &&
-        touchesBellWave(m, h, WORLD.metrics.heroRadius)
-      )
-        this.meetBell(b, h);
+      this.stepBellSonic(b, h, m);
     }
     this.moveBellGround(b);
   }
