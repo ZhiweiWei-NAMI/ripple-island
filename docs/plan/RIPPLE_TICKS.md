@@ -1,6 +1,6 @@
 # 涟漪群岛：296 项协作验收清单
 
-**159 / 296 已验收 · 2026-12-11（北京时间）**  
+**160 / 296 已验收 · 2026-12-11（北京时间）**  
 [原计划 v3（未改一字）](RIPPLE_MASTERPLAN_V3.md) · [当前开发分支](https://github.com/ZhiweiWei-NAMI/ripple-island/tree/work/masterplan-m1)
 
 - 外部协作者从本页**底部向上**挑选未打勾、无认领的独立项。先查开放/草稿 PR 是否已有人认领；开独立分支 `work/tick-<小写编号>`，将 PR 目标设为 `work/masterplan-m1`，标题写清编号。PR 暂未达到评审标准可建草稿，评审前转 Ready。不要直接改 main、此清单或原文。
@@ -249,7 +249,7 @@
 - [ ] [`T-CHK-054`](RIPPLE_MASTERPLAN_V3.md#L470) 瀑布纸匣红绳在低画质下依然肉眼可见“紧绑”与“松散”明确差异
 - [ ] [`T-CHK-055`](RIPPLE_MASTERPLAN_V3.md#L471) 瀑布纸匣吹松红绳不发奖，走回箱前按 E 开盖才领 `+7` 晶，再按不给
 - [x] [`T-CHK-056`](RIPPLE_MASTERPLAN_V3.md#L472) 苔跳王跳砸落地微震克制，不导致手机端晕眩或 UI 错位
-- [ ] [`T-CHK-057`](RIPPLE_MASTERPLAN_V3.md#L473) 苔跳王倒地后不阻挡玩家拾取第 1 印或走出斗场
+- [x] [`T-CHK-057`](RIPPLE_MASTERPLAN_V3.md#L473) 苔跳王倒地后不阻挡玩家拾取第 1 印或走出斗场
 - [x] [`T-CHK-058`](RIPPLE_MASTERPLAN_V3.md#L474) 拿到`回风斩`后在广场连按 3 次普攻，第 3 击稳定触发青白大风刃
 - [x] [`T-CHK-059`](RIPPLE_MASTERPLAN_V3.md#L475) 月贝岛青蛙摊位站位不阻挡码头通往涨落潮谜阵的干道
 - [x] [`T-CHK-060`](RIPPLE_MASTERPLAN_V3.md#L476) 月贝岛青蛙气泡不与海面反光混成一团导致字迹难辨
