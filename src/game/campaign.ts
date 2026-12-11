@@ -255,6 +255,7 @@ export class CampaignGame extends MossGame {
    * contacts are cleared; an already-committed heavy still owns its impact. */
   cancelContactIntents() {
     this.cancelAttackContactIntent();
+    this.cancelGuardContactIntent();
     this.edgeDO=this.dashHeld=0;
     this.launchIntent=false;
   }
@@ -2478,7 +2479,7 @@ export class CampaignGame extends MossGame {
   }
   step(fr: Frame) {
     const s = this.state,
-      j = s.journey;
+      j = this.journey;
     if(!isMossPractice(s)&&!isPaperKiteField(s)&&!postPoseOrdinary(s)&&!preMoveSkin(s))releaseFieldCast(s);
     if (!j) return super.step(fr);
     if (!s.playing || s.paused) return;
@@ -2502,6 +2503,7 @@ export class CampaignGame extends MossGame {
     if (!j.skills.includes("tide")) {
       f.edges.delete("guard");
       f.heldGuard = false;
+      if (h.phase === "guard") phase(h, "idle", 1);
     }
     const unearnedWindPad=j.region==="land"&&j.island==="wind-lantern"&&j.keys.length<5;
     if (j.region === "land" && (j.skills.includes("glide")||unearnedWindPad)) {
@@ -2566,7 +2568,12 @@ export class CampaignGame extends MossGame {
     }
     let releasing = false;
     if (j.skills.includes("break")) {
-      if (f.heldAttack) {
+      const guardingNow =
+        (h.phase === "guard" && f.heldGuard) ||
+        (f.edges.has("guard") && f.heldGuard && this.guardCool <= 0 && h.stamina >= MIN_STAMINA.guard);
+      if (guardingNow) {
+        this.attackHeld = 0;
+      } else if (f.heldAttack) {
         this.attackHeld++;
         if (
           this.attackHeld >= HEAVY_READY_TICKS &&
@@ -2646,9 +2653,9 @@ export class CampaignGame extends MossGame {
     // Stamina may legitimately cross the floor on the base step's regeneration
     // tick while J is still held; only an actual roll cancels this late case.
     if(fromCharge&&(h as Pawn).phase==="dodge")this.cancelChargeForDodge(fr.heldAttack);
-    if (j.region === "land" && j.equipment.charm === 5 && h.phase === "walk")
+    if (j.region === "land" && j.equipment.charm === 5 && h.phase === "walk" && this.regen <= 0)
       h.stamina = Math.min(100, h.stamina + 0.085);
-    if (j.region === "land" && f.run && j.tone === "wind" && h.phase === "walk")
+    if (j.region === "land" && f.run && j.tone === "wind" && h.phase === "walk" && this.regen <= 0)
       h.stamina = Math.min(100, h.stamina + 0.02);
     if (j.region === "arena") {
       this.twinStep();
