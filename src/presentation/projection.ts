@@ -1,4 +1,5 @@
 import {mapleVineNotice} from "./maple-vine-notice.ts";
+import {readPurpleCrystalSight} from "../islands/purple-bell/sound-crystal.ts";
 import {WIND_SIGN} from "../islands/world-data/wind-sign.ts";
 import {lampPaneBounds} from "../scene/beaconLensSite.ts";
 import { readChimeSight } from "../scene/chimeSight.ts";
@@ -151,7 +152,8 @@ export function publishFieldProjection(
       ? postcardBounds.get(s)
       : c.id === "lighthouse" && s.journey?.island === "lighthouse-center" && s.journey.region === "land"
         ? lampPaneBounds
-        : readChimeSight(s)
+        : c.id === 'resource' && s.journey?.island === 'purple-bell' && s.journey.region === 'land'
+          ? readPurpleCrystalSight(s) : readChimeSight(s)
     : undefined;
   const bodies = live?.map((b) => {
     const corners: ScreenPoint[] = [];

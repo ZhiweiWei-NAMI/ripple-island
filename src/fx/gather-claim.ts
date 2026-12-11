@@ -1,5 +1,6 @@
 import type {Feedback,GameState} from "../game/contract.ts";
 import type {IslandId} from "../islands/contract.ts";
+import {PURPLE_SOUND_ISLAND} from "../islands/purple-bell/sound-crystal.ts";
 import {readReceipt} from "../game/pickup-receipt.ts";
 
 /** Only the field resource emitter leaves a world→hero pickup unnamed.
@@ -41,4 +42,9 @@ export function gatherClaimBatch(s:GameState,after:number,epoch:number,island:Is
 export function gatherClaimIsCurrent(s:GameState,e:Feedback,b:GatherClaimBatch|undefined):boolean{
   return !!b && s.epoch===b.epoch && e.epoch===b.epoch && s.tick===b.through &&
     gatheringLand(s)===b.island && e.tick>b.after && e.tick===b.eventTick && e.id===b.eventId && isGatherPickup(e);
+}
+/** The true current transaction alone chooses the site's own release timbre. */
+export function gatherClaimVoice(s:GameState,e:Feedback,b:GatherClaimBatch|undefined):"claim"|"purple-crystal-claim"|undefined{
+  if(!b||!gatherClaimIsCurrent(s,e,b))return;
+  return b.island===PURPLE_SOUND_ISLAND?"purple-crystal-claim":"claim";
 }
