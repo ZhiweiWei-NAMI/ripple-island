@@ -1,5 +1,6 @@
 import type {Quay} from '../islands/harbour-planks.ts';
 import R from "@dimforge/rapier3d-compat";
+import { mapleBankStep } from "./maple-coast-contact.ts";
 import { WORLD, FIELD, type WorldMode, type V2 } from "./contract.ts";
 const EPS = 0.008,
   H = 0.43,
@@ -235,7 +236,7 @@ export class Surface {
     c.setMaxSlopeClimbAngle(Math.PI * 0.27);
     return c;
   }
-  move(id: "hero" | "boss", dx: number, dz: number, dy: number) {
+  move(id: "hero" | "boss", dx: number, dz: number, dy: number, mapleCoast = false) {
     const hero = id === "hero",
       body = hero ? this.heroBody : this.foeBody!,
       co = hero ? this.heroCollider : this.foeCollider!,
@@ -243,11 +244,19 @@ export class Surface {
       r = hero ? HR : WORLD.metrics.bossRadius,
       b = body.translation(),
       l = hero ? H + HR : 0.6 + WORLD.metrics.bossRadius;
-    const can = (x: number, z: number) =>
+    const rawCan = (x: number, z: number) =>
       (this.terrain
         ? this.terrain.walk({ x, z }, r)
         : floorLegal(this.mode, { x, z }, r)) &&
       (hero || x > FIELD.arenaSafeX + 0.8);
+    const coated=mapleCoast&&hero&&this.mode==="approach"&&this.terrain?.surface(b)==="sugar";
+    const can=coated?(x:number,z:number)=>rawCan(x,z)&&rawCan(Math.fround(x),Math.fround(z)):rawCan;
+    const reqX=dx,reqZ=dz;
+    let mapleNormals:V2[]|undefined;
+    if(coated){
+      const bank=mapleBankStep(b.x,b.z,dx,dz,can);
+      dx=bank.dx;dz=bank.dz;mapleNormals=bank.normals;
+    }
     const requestedLegal=can(b.x + dx,b.z + dz);
     if (!requestedLegal) {
       if (can(b.x + dx, b.z)) dz = 0;
@@ -320,9 +329,22 @@ export class Surface {
         }
       }
     }
+    if(mapleNormals&&(reqX||reqZ)){
+      // Keep the Rapier authorship of physical cheeks, not just the 2-D bank.
+      // A shallow support normal cannot remove horizontal sugar momentum.
+      for(let i=0;i<k.numComputedCollisions();i++){
+        const {normal1:n} = k.computedCollision(i) ?? {};
+        if(!n)continue;
+        const hm=Math.hypot(n.x,n.z);
+        if(hm>.76&&n.x*reqX+n.z*reqZ< -1e-5)mapleNormals.push({x:-n.x/hm,z:-n.z/hm});
+      }
+    }
     const x = b.x + m.x,
       z = b.z + m.z;
-    if (!can(x, z)) m = { x: 0, y: m.y, z: 0 };
+    if (!can(x, z)) {
+      if(mapleNormals&&!mapleNormals.length&&(reqX||reqZ))mapleNormals.push(unit(reqX,reqZ));
+      m = { x: 0, y: m.y, z: 0 };
+    }
     const pos = { x: b.x + m.x, y: b.y + m.y, z: b.z + m.z };
     body.setNextKinematicTranslation(pos);
     if (hero) {
@@ -346,6 +368,7 @@ export class Surface {
       grounded,
       dx: m.x,
       dz: m.z,
+      mapleNormals,
     };
   }
   /** Only for a collider that physically registered the prior KCC collision. */
