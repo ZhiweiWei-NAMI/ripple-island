@@ -217,16 +217,19 @@ export function NpcBubble({s,interact,input,onInk}:{s:GameState;interact:()=>voi
    // Prefer a full above-head card, then use the more tightly packed
    // action row if it genuinely opens a clean overhead corridor. No
    // control shrinks. Reward/vitals still take priority over fake overhead.
-   const overhead=touch?clearAbove(e,full,blocks):null;
-   const reduced=touch&&!overhead&&compact?clearAbove(e,compact,blocks):null;
+   // Only the workshop handoff publishes physical props. Keep ink, its
+   // label and the short paper pointer out of that work area in either layout.
+   const work=e.work,avoid=work?[...blocks,{l:work.l-3,r:work.r+3,t:work.t-5,b:work.b+18}]:blocks;
+   const overhead=touch?clearAbove(e,full,avoid):null;
+   const reduced=touch&&!overhead&&compact?clearAbove(e,compact,avoid):null;
    const fit=!!reduced,{w,h}=fit?compact!:full;
    const gap=11,right=e.w-w-gap,bottom=e.h-h-gap,clearance=touch?5:2;
-   const ideal=(below:boolean)=>below?e.y+15:e.y-h-12;
+   const ideal=(below:boolean)=>below?Math.max(e.y+15,work?work.b+24:-Infinity):Math.min(e.y-h-12,work?work.t-h-15:Infinity);
    let best:{cost:number;cover:number;x:number;y:number;below:boolean}=overhead??reduced??{cost:Infinity,cover:Infinity,x:0,y:0,below:false};
    const tryPlace=(left:number,top:number,below:boolean,offset:number)=>{
     const lx=sat(left,gap,right),ty=sat(top,gap,bottom),x=touch?Math.round(lx):lx,y=touch?Math.round(ty):ty;
     let cover=0;
-    for(const b of blocks)cover+=Math.max(0,Math.min(b.r+clearance,x+w)-Math.max(b.l-clearance,x))*Math.max(0,Math.min(b.b+clearance,y+h)-Math.max(b.t-clearance,y));
+    for(const b of avoid)cover+=Math.max(0,Math.min(b.r+clearance,x+w)-Math.max(b.l-clearance,x))*Math.max(0,Math.min(b.b+clearance,y+h)-Math.max(b.t-clearance,y));
     const cost=(below?100:0)+offset+Math.abs(y-ideal(below))*3+cover*(touch?32:1);
     if(cost<best.cost)best={cost,cover,x,y,below};
    };
@@ -235,13 +238,13 @@ export function NpcBubble({s,interact,input,onInk}:{s:GameState;interact:()=>voi
    }
    // A genuine conflict can still use the original safe lower route.
    if(touch&&!overhead&&!reduced&&best.cover>0){
-    const xs=blocks.flatMap(b=>[Math.floor(b.l-w-clearance),Math.ceil(b.r+clearance)]);
+    const xs=avoid.flatMap(b=>[Math.floor(b.l-w-clearance),Math.ceil(b.r+clearance)]);
     for(const below of [false,true])for(const x of xs){
      tryPlace(x,ideal(below),below,Math.abs(e.x-w*.38-x)*.27);
     }
     // Last resort: slide out from under an obstruction and keep the tail
     // facing the same speaker. Don't move any of the controls themselves.
-    if(best.cover>0)for(const below of [false,true])for(const b of blocks){
+    if(best.cover>0)for(const below of [false,true])for(const b of avoid){
       const y=below?Math.ceil(b.b+clearance):Math.floor(b.t-h-clearance);
       if(below?y<e.y+6:y+h>e.y-4)continue;
       for(const x of [e.x-w*.38,...xs])tryPlace(x,y,below,Math.abs(e.x-w*.38-x)*.27);
@@ -251,7 +254,7 @@ export function NpcBubble({s,interact,input,onInk}:{s:GameState;interact:()=>voi
    const previous=e.frogCatch&&!reflow&&pose&&(pose.catchSide||pose.below)&&Math.abs(e.x-pose.headX)<6&&Math.abs(e.y-pose.headY)<6?pose:normal;
    const picked=reserveFrogPaper(e,e.frogCatch,blocks,previous,full,compact);
    place({...picked,headX:e.x,headY:e.y},picked.fit&&compact?compact.w:full.w);
-   const p=cue.sample(s,e,blocks,stampObstacles);
+   const p=cue.sample(s,e,avoid,stampObstacles);
    if(p)showKeeperStamp(stamp,p);else if(!stamp.hidden)stamp.hidden=true;
   },matches);
   return()=>{stop();closeKeeperSpeech(s);};

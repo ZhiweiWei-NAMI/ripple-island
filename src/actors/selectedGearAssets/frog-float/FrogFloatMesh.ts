@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import assetSpecJson from './asset.json';
+import assetSpecJson from './asset.json' with {type:'json'};
 
 export type ItemVariantState = 'normal' | 'awakened';
 

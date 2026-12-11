@@ -1,7 +1,7 @@
 import {Quaternion, Vector3, type Object3D} from 'three';
 import type {PaperRig} from './PaperRig';
 import {chain,forceQ} from './pose.ts';
-import {FrogFloatMesh} from './selectedGearAssets/frog-float/FrogFloatMesh';
+import {FrogFloatMesh} from './selectedGearAssets/frog-float/FrogFloatMesh.ts';
 
 const up=new Vector3(0,1,0),axisX=new Vector3(1,0,0),sides=['L','R'] as const;
 const unit=(n:number)=>Math.max(0,Math.min(1,n));

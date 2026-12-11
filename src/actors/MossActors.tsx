@@ -34,7 +34,7 @@ export function MossActors({runtime}:SceneProps){
   document.addEventListener('visibilitychange',visibility);
   return()=>{window.removeEventListener('blur',drop);document.removeEventListener('visibilitychange',visibility);};
  },[kit,runtime]);
- useFrame(({camera,scene,size,gl})=>{const s=runtime.state,h=s.hero;kit.vendors.update(s);publishSpeakerScreen(s,kit.vendors.speakerAnchor(),camera,scene,size);
+ useFrame(({camera,scene,size,gl})=>{const s=runtime.state,h=s.hero;kit.vendors.update(s);publishSpeakerScreen(s,kit.vendors.speakerAnchor(),camera,scene,size,kit.vendors.workEnvelope());
   const landing=skiffCatch(s);
   if(landing){const visualHero={...h,y:landing.y};kit.hero.update({...s,hero:visualHero},visualHero);}else kit.hero.update(s,h);
   const footfalls=kit.courier?.sprintFootfalls??null;kit.dust.sync(s,footfalls);kit.mapleLeaves.sync(s,footfalls);if(s.journey)kit.gear.update(s.journey.equipment);kit.gear.action(s);
