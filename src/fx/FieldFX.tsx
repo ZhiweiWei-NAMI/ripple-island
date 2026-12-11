@@ -53,8 +53,9 @@ void main(){vec2 rel=vXZ-uFoot;float len=length(rel), fw=dot(rel,uDir),side=dot(
  float base=mix(uCharge.y+.125*front*(1.-uCharge.y/.68),.77*(uCharge.y+.105*front)*hint,uLaunch);
  vec3 wash=mix(warningPigment(uCharge.w),vec3(.255,.031,.040),flood*.17*uCharge.w);
  wash=mix(wash,vec3(.99,.370,.089),front*.71);
+ float critPulse=uCharge.z*(1.-uActive);
  float under=1.-smoothstep(.033,.045+aa,abs(d+.049));
- float edge=1.-smoothstep(.008,.022+aa,abs(d+.027));
+ float edge=1.-smoothstep(.008,.022+.014*critPulse+aa,abs(d+.027-.007*critPulse));
  float key=(1.-smoothstep(.008,.022+aa,abs(d+.108)))*smoothstep(.23,.32,fract((fw+side*.43)*2.4));
  vec3 col;
  float alpha;
@@ -71,10 +72,11 @@ void main(){vec2 rel=vXZ-uFoot;float len=length(rel), fw=dot(rel,uDir),side=dot(
  }
  col=mix(col,vec3(.211,.055,.036),under);
  vec3 brick=mix(vec3(.99,.403,.072),vec3(1.,.609,.165),uActive);
+ vec3 rimCol=mix(brick,vec3(.88,.045,.085),step(.01,critPulse));
  // Two ivory/brick accents only on the fixed inside seam, not the wash.
- col=mix(col,mix(brick,vec3(1.,.93,.78),.72*uCharge.z*(1.-uActive)),edge);
+ col=mix(col,mix(rimCol,vec3(1.,.94,.82),.82*critPulse),edge);
  col=mix(col,vec3(.96,.410,.088),key*.65);
- alpha=max(alpha,max(.74*under,max(.94*edge,.43*key)));
+ alpha=max(alpha,max(.74*under,max((.94+.06*critPulse)*edge,.43*key)));
  // A single copper stitch joins the fixed seam at the first actual release.
  // This is not a third ivory pre-attack pulse and stays inside the same footprint.
  if(uArrived>.5){
@@ -88,7 +90,7 @@ function floorGauge(){const outline=WORLD.arena.outline,shape=new T.Shape();outl
  const mat=new T.ShaderMaterial({name:'Moss · true amber ground footprint',uniforms:{uFoot:{value:new T.Vector2()},uSafeX:{value:FIELD.arenaSafeX},uRay:{value:0},uLaunch:{value:0},uGuide:{value:0},uArrived:{value:0},uDir:{value:new T.Vector2()},uSideSlope:{value:new T.Vector2()},uCharge:{value:new T.Vector4()},uLanternSwirl:{value:new T.Vector2()},uRadius:{value:1},uHalf:{value:1},uDisc:{value:1},uProgress:{value:0},uActive:{value:0}},vertexShader:VX,fragmentShader:FK,transparent:true,depthTest:true,depthWrite:false,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2,toneMapped:false});const mesh=new T.Mesh(geo,mat);mesh.name='fx.physical-ground-forewarning';mesh.position.y=YF;mesh.visible=false;mesh.renderOrder=2;
  let windId=-1,windSpan=0;
  return {mesh,draw(q:CombatCue|null,active:boolean,ray:number,launch=false,foe?:NonNullable<Runtime['state']['boss']>,first=0,calm=false,arrived=false,lantern=false){
-   mesh.visible=!!q;if(!q){windId=-1;windSpan=0;mat.uniforms.uLanternSwirl.value.set(0,0);return}if(!foe)return;
+   mesh.visible=!!q;if(!q){windId=-1;windSpan=0;mat.uniforms.uLanternSwirl.value.set(0,0);chargeInk(0,false,mat.uniforms.uCharge.value);return}if(!foe)return;
    const u=mat.uniforms,disc=q.kind==='slam',c=disc?q.target:q.origin;
    if(foe.phase==='windup'){windId=foe.actionId;windSpan=foe.phaseDuration}
    else if(foe.actionId!==windId+1)windSpan=0;
