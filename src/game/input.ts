@@ -14,6 +14,7 @@ const actions = new Set<ActionName>([
   "tea",
   "pause",
 ]);
+const COMBAT_ACTIONS = new Set<Cmd>(["attack", "guard", "dodge"]);
 export class Controls {
   private keys = new Set<string>();
   private edges = new Set<Cmd>();
@@ -29,6 +30,7 @@ export class Controls {
     private gesture: () => void,
     private menu: () => void,
     private cancelReading?: () => boolean,
+    private combatLocked?: () => boolean,
   ) {
     const down = (e: KeyboardEvent) => {
       if (
@@ -51,9 +53,10 @@ export class Controls {
           e.preventDefault();
           if (!e.repeat) {
             if (this.cancelReading?.()) {
-              // A page edge queued before cancel must not reopen the trade on the next fixed step.
+              // A page edge or combat tap queued before cancel must not reopen the trade or swing on the next fixed step.
               this.edges.delete("interact");
               this.padEdges.delete("interact");
+              this.clearCombatBuffer();
             } else this.menu();
           }
         }
@@ -65,7 +68,12 @@ export class Controls {
       this.gesture();
       this.modality = "keys";
       this.keys.add(e.code);
-      if (actions.has(bound as ActionName)) this.edges.add(bound as Cmd);
+      if (actions.has(bound as ActionName)) {
+        const cmd = bound as Cmd;
+        if (!(this.combatLocked?.() && COMBAT_ACTIONS.has(cmd))) {
+          this.edges.add(cmd);
+        }
+      }
     };
     const up = (e: KeyboardEvent) => this.keys.delete(e.code);
     const lost = () => this.clear();
@@ -83,7 +91,9 @@ export class Controls {
     this.modality = kind;
     if (!this.active()) return;
     this.touchHeld.add(c);
-    this.edges.add(c);
+    if (!(this.combatLocked?.() && COMBAT_ACTIONS.has(c))) {
+      this.edges.add(c);
+    }
   }
   /** Non-consuming HUD projection of the same live inputs used by frame(). */
   isHeld(action: ActionName): boolean {
@@ -113,6 +123,12 @@ export class Controls {
     this.modality = "touch";
     this.joy = { x, z };
   }
+  clearCombatBuffer() {
+    for (const action of COMBAT_ACTIONS) {
+      this.edges.delete(action);
+      this.padEdges.delete(action);
+    }
+  }
   clear() {
     this.keys.clear();
     this.edges.clear();
@@ -139,7 +155,7 @@ export class Controls {
         this.gesture();
         this.modality="pad";
         if(c==="pause")this.menu();
-        else this.padEdges.add(c);
+        else if(!(this.combatLocked?.() && COMBAT_ACTIONS.has(c)))this.padEdges.add(c);
       }
     }
     this.padLast=held;
@@ -171,6 +187,9 @@ export class Controls {
       z /= m;
     }
     const edges = new Set([...this.edges, ...this.padEdges]);
+    if (this.combatLocked?.()) {
+      for (const action of COMBAT_ACTIONS) edges.delete(action);
+    }
     this.edges.clear();
     this.padEdges.clear();
     return {

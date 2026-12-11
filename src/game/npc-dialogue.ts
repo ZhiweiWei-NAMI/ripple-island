@@ -14,8 +14,10 @@ export const TALKERS = {
  'wind-lantern':{name:'修灯学徒',asset:'apprentice',tint:'#88703e',mark:'lamp'}
 } as const;
 export const KEEPER_MAX_DISTANCE=3.2;
-// 120ms minimum protection. A fixed 60Hz step cannot open the gate between samples.
-export const KEEPER_RECOVERY_TICKS=Math.ceil(.120*60);
+// 120ms minimum post-close combat lock so dialogue exit taps never swing at the NPC.
+export const KEEPER_RECOVERY_MS=120;
+export const KEEPER_RECOVERY_TICKS=Math.ceil((KEEPER_RECOVERY_MS/1000)*60);
+export const KEEPER_LOCKED_COMBAT_ACTIONS=['attack','guard','dodge'] as const;
 export const KEEPER_TYPE_STEP=2; // 2 ticks at 60Hz (~33.3ms/glyph, within 28-35ms/glyph).
 export const KEEPER_TYPE_MS_PER_GLYPH=(KEEPER_TYPE_STEP/60)*1000;
 
@@ -295,12 +297,12 @@ export type KeeperSpeech = {
 };
 /** One opening stamp belongs to the session; dialogueState follows the page being read. */
 export type OpenKeeperSpeech = KeeperSpeech & {readonly emotion:KeeperEmotion;readonly dialogueState:DialogueState;readonly bellStage?:'offkey-before'|'conch-duet'|'tuned-after'};
-type Session={epoch:number;line:OpenKeeperSpeech|null;guardUntil:number;heldMask:number;requestedPage:number};
+type Session={epoch:number;line:OpenKeeperSpeech|null;guardUntil:number;closedAtMs:number;lockGeneration:number;heldMask:number;requestedPage:number};
 const sessions=new WeakMap<GameState,Session>();let serial=0;
 function session(s:GameState,make=false){
  const old=sessions.get(s);if(old?.epoch===s.epoch)return old;
  if(old)sessions.delete(s);
- if(make){const k:Session={epoch:s.epoch,line:null,guardUntil:-1,heldMask:0,requestedPage:-1};sessions.set(s,k);return k;}
+ if(make){const k:Session={epoch:s.epoch,line:null,guardUntil:-1,closedAtMs:-1,lockGeneration:0,heldMask:0,requestedPage:-1};sessions.set(s,k);return k;}
 }
 /** The same physical feet as StallKeepers; not a prompt rectangle or a guessed distance from the head. */
 export function keeperStand(id:OuterId,site:V2):V2{
@@ -334,10 +336,20 @@ export function speakAtTrade(s:GameState,id:OuterId,site:V2,item:string|null,ste
   id:++serial,epoch:s.epoch,island:id,name:a.name,asset:a.asset,tint:a.tint,mark:a.mark,text,
   site:{x:site.x,z:site.z},speaker:keeperStand(id,site),
   openedAt:s.tick,pageAt:s.tick,page:0,pages,revealed:false};
- recordBellParcel(s,id,item,step,line);session(s,true)!.line=line;return line;
+ recordBellParcel(s,id,item,step,line);
+ const k=session(s,true)!;
+ k.line=line;k.requestedPage=-1;
+ // Reopening a bubble inside a prior 120ms recovery window immediately invalidates
+ // the stale timer and re-enters the locked state under a new generation.
+ k.guardUntil=-1;k.closedAtMs=-1;k.lockGeneration++;
+ return line;
 }
-export function closeKeeperSpeech(s:GameState){
- const k=session(s);if(k?.line){k.line=null;k.requestedPage=-1;k.guardUntil=s.tick+KEEPER_RECOVERY_TICKS;}
+export function closeKeeperSpeech(s:GameState,nowMs?:number){
+ const k=session(s);
+ if(k?.line){
+  k.line=null;k.requestedPage=-1;k.guardUntil=s.tick+KEEPER_RECOVERY_TICKS;
+  k.closedAtMs=typeof nowMs==='number'&&Number.isFinite(nowMs)?nowMs:s.elapsed*1000;
+ }
 }
 export function keeperSpeech(s:GameState){
  const k=session(s),l=k?.line;if(!l)return null;
@@ -349,9 +361,9 @@ export function keeperSpeech(s:GameState){
  return l;
 }
 /** A foreground Esc may consume exactly one currently active world session, never a cached HUD line. */
-export function cancelKeeperReading(s:GameState):boolean {
+export function cancelKeeperReading(s:GameState,nowMs?:number):boolean {
  if(!s.playing||s.paused||!keeperSpeech(s))return false;
- closeKeeperSpeech(s);return true;
+ closeKeeperSpeech(s,nowMs);return true;
 }
 export function keeperGlyphCount(l:KeeperSpeech,tick:number){
  const n=l.pages[l.page].glyphs.length;
@@ -387,9 +399,39 @@ export function advanceKeeperSpeech(s:GameState){
 const preserved=[['attack','heldAttack',1],['guard','heldGuard',2],['dodge','heldDodge',4]] as const;
 /** Read, consume and re-arm at the one simulation input boundary. Held actions swallowed by a
  * conversation cannot resume on an old finger after the lock expires; a release re-arms that input. */
-export function protectKeeperInput(s:GameState,f:Frame&{edges:Set<Cmd>},opening:boolean){
+/** True while an Animal-Crossing-style NPC bubble is open or within the 120ms post-close cooldown. */
+export function isKeeperCombatLocked(s:GameState,nowMs?:number):boolean {
+ if(keeperSpeech(s))return true;
+ const k=session(s);
+ if(!k||k.guardUntil<0)return false;
+ if(typeof nowMs==='number'&&Number.isFinite(nowMs)&&k.closedAtMs>=0){
+  return nowMs-k.closedAtMs<KEEPER_RECOVERY_MS;
+ }
+ return s.tick<k.guardUntil;
+}
+/** Remaining post-close combat lock duration in ms (KEEPER_RECOVERY_MS while open, 0 once unlocked). */
+export function keeperCombatLockRemainingMs(s:GameState,nowMs?:number):number {
+ if(keeperSpeech(s))return KEEPER_RECOVERY_MS;
+ const k=session(s);
+ if(!k||k.guardUntil<0)return 0;
+ if(typeof nowMs==='number'&&Number.isFinite(nowMs)&&k.closedAtMs>=0){
+  return Math.max(0,KEEPER_RECOVERY_MS-Math.max(0,nowMs-k.closedAtMs));
+ }
+ const leftTicks=Math.max(0,k.guardUntil-s.tick);
+ return leftTicks>0?Math.min(KEEPER_RECOVERY_MS,(leftTicks/60)*1000):0;
+}
+/** Monotonic generation counter incremented on each dialogue open to invalidate stale close windows. */
+export function keeperLockGeneration(s:GameState):number {
+ return session(s)?.lockGeneration??0;
+}
+export function protectKeeperInput(s:GameState,f:Frame&{edges:Set<Cmd>},opening:boolean,nowMs?:number){
  const line=keeperSpeech(s),k=session(s,opening);if(!k)return false;
- const locked=opening||!!line||s.tick<k.guardUntil;
+ const inCooldown=k.guardUntil>=0&&(
+  typeof nowMs==='number'&&Number.isFinite(nowMs)&&k.closedAtMs>=0
+   ? nowMs-k.closedAtMs<KEEPER_RECOVERY_MS
+   : s.tick<k.guardUntil
+ );
+ const locked=opening||!!line||inCooldown;
  for(const [action,held,bit]of preserved){
   if(!f[held])k.heldMask&=~bit;
   if(locked&&f[held])k.heldMask|=bit;
