@@ -1,6 +1,6 @@
 # 涟漪群岛：296 项协作验收清单
 
-**173 / 296 已验收 · 2026-12-11（北京时间）**  
+**174 / 296 已验收 · 2026-12-11（北京时间）**  
 [原计划 v3（未改一字）](RIPPLE_MASTERPLAN_V3.md) · [当前开发分支](https://github.com/ZhiweiWei-NAMI/ripple-island/tree/work/masterplan-m1)
 
 - 外部协作者从本页**底部向上**挑选未打勾、无认领的独立项。先查开放/草稿 PR 是否已有人认领；开独立分支 `work/tick-<小写编号>`，将 PR 目标设为 `work/masterplan-m1`，标题写清编号。PR 暂未达到评审标准可建草稿，评审前转 Ready。不要直接改 main、此清单或原文。
@@ -227,7 +227,7 @@
 - [ ] [`T-CHK-032`](RIPPLE_MASTERPLAN_V3.md#L445) 动森风 NPC 气泡字号在手机横屏下 `>= 13px`，对比度清晰易读
 - [x] [`T-CHK-033`](RIPPLE_MASTERPLAN_V3.md#L446) 任务栏点击一次开启地面光点，再点一次立即熄灭全部光点
 - [ ] [`T-CHK-034`](RIPPLE_MASTERPLAN_V3.md#L447) 地面光点沿可行道路弯曲，绝不穿墙、不穿海面暗礁
-- [ ] [`T-CHK-035`](RIPPLE_MASTERPLAN_V3.md#L448) 地面光点到达目标 NPC 或机关脚下 `1.5m` 处自动汇聚成柔和光环
+- [x] [`T-CHK-035`](RIPPLE_MASTERPLAN_V3.md#L448) 地面光点到达目标 NPC 或机关脚下 `1.5m` 处自动汇聚成柔和光环
 - [ ] [`T-CHK-036`](RIPPLE_MASTERPLAN_V3.md#L449) 地面光点进入紫钟地牢室内后亮度微调不刺眼
 - [ ] [`T-CHK-037`](RIPPLE_MASTERPLAN_V3.md#L450) 主界面右上角背包图标醒目，拾取新特产或新换物件时亮小红点
 - [x] [`T-CHK-038`](RIPPLE_MASTERPLAN_V3.md#L451) 背包内点击任意特产 SVG 图标，弹出产自岛屿与可打造装备清单
