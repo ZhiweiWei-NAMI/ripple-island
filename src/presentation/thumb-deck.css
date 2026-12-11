@@ -123,11 +123,30 @@
 }
 .q-touch .pf-face > :is(svg:not(.pf-charge-ring),.pf-face-name),
 .q-touch .pf-face[data-enabled="1"]::before {
-  scale:1;transition:scale .17s cubic-bezier(.24,.95,.43,1.22);
+  scale:1;transition:scale var(--spring-fast) var(--spring-pop);
 }
 .q-touch .pf-face[data-pressed="1"] > :is(svg:not(.pf-charge-ring),.pf-face-name),
 .q-touch .pf-face[data-pressed="1"][data-enabled="1"]::before {
-  scale:.90;transition-duration:.085s;
+  scale:0.92;transition-duration:var(--spring-press);
+}
+.q-touch .pf-tools :is(.pf-tea,.pf-pause),
+.q-touch .pf-mini {
+  scale:1;transition:scale var(--spring-fast) var(--spring-pop),background-color var(--spring-fast) ease-out;
+}
+.q-touch .pf-tools :is(.pf-tea,.pf-pause):active:not(:disabled):not([aria-disabled="true"]),
+.q-touch .pf-mini:active:not(:disabled) {
+  scale:0.92;transition-duration:var(--spring-press);
+}
+.q-touch .pf-tea-count,
+.q-touch .pf-lock-stamp {
+  transition:scale var(--spring-fast) var(--spring-pop),background-color var(--spring-fast) ease-out;
+}
+.q-touch .pf-face[data-needs-stamina] > .pf-effort-hint {
+  animation:thumb-hint-pop var(--spring-fast) var(--spring-pop) both;
+}
+@keyframes thumb-hint-pop {
+  from { opacity:0; scale:0.84; }
+  to { opacity:1; scale:1; }
 }
 /* The simulation sets data-charge-ready only for a genuine accepted charge.
    This is a finite color/width stamp, never a second charge timer or a loop. */
@@ -141,8 +160,13 @@
 }
 @media(prefers-reduced-motion:reduce){
  .q-touch .pf-face > :is(svg:not(.pf-charge-ring),.pf-face-name),
- .q-touch .pf-face[data-enabled="1"]::before {transition:none!important;}
- .q-touch .pf-attack[data-charge-ready] .pf-charge-ink{animation:none;}
+ .q-touch .pf-face[data-enabled="1"]::before,
+ .q-touch .pf-tools :is(.pf-tea,.pf-pause),
+ .q-touch .pf-mini,
+ .q-touch .pf-tea-count,
+ .q-touch .pf-lock-stamp {transition:none!important;scale:1!important;}
+ .q-touch .pf-attack[data-charge-ready] .pf-charge-ink,
+ .q-touch .pf-face[data-needs-stamina] > .pf-effort-hint {animation:none!important;}
 }
 
 
