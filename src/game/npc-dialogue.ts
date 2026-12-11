@@ -164,7 +164,7 @@ export const NPC_DIALOGUE_TREES: Readonly<Record<OuterId,NpcDialogueTree>> = {
   persona:'晨苔岛温暖热心的小摊主，边补线脚边照应过路船客',
   states:{
    'first-meet':[
-    '我是阿壳，在晨苔岛守着这方小摊，见着出海人总想搭把手。',
+    '我是阿壳，在晨苔岛守着这方小摊。听说你来寻五岛印记？',
     '听说你要寻五岛印记，摊边晾着件东西，正等你顺路捎去月贝岛。',
     '先歇口气别急，等会儿拿稳了再启程也不迟。',
    ],
@@ -292,6 +292,7 @@ export type KeeperSpeech = {
  id:number;epoch:number;island:OuterId;name:string;asset:string;tint:string;mark:string;text:string;until:number;
  site:V2;speaker:V2;openedAt:number;pageAt:number;page:number;pages:Page[];revealed:boolean;
 };
+/** One opening stamp belongs to the session; dialogueState follows the page being read. */
 export type OpenKeeperSpeech = KeeperSpeech & {readonly emotion:KeeperEmotion;readonly dialogueState:DialogueState};
 type Session={epoch:number;line:OpenKeeperSpeech|null;guardUntil:number;heldMask:number;requestedPage:number};
 const sessions=new WeakMap<GameState,Session>();let serial=0;
@@ -317,9 +318,19 @@ export function keeperApproach(s:GameState,id:OuterId,site:WorldSite){
 }
 const lifetime=(text:string)=>Math.min(498,Math.max(310,120+[...text].length*8));
 export function speakAtTrade(s:GameState,id:OuterId,site:V2,item:string|null,step:number,contact:KeeperContact){
- const a=TALKERS[id],{state:dialogueState,pages:script,emotion}=resolveNpcDialogue(id,item,step,contact),text=script.join(' ');
+ const a=TALKERS[id],branch=resolveNpcDialogue(id,item,step,contact);
+ // Campaign has already committed this actual 0→1 handoff. Only split what
+ // the reader sees on its pages, never the reward, receipt or contact log.
+ const firstFloat=id==='morning-moss'&&contact==='first'&&step===1&&item===TRADES[0];
+ const script:DialoguePages=firstFloat?[
+  NPC_DIALOGUE_TREES['morning-moss'].states['first-meet'][0],
+  `「${item}」刚晾好，多谢你捎去月贝岛给青蛙！`,
+ ]:branch.pages;
+ const text=script.join(' ');
  const pages=script.map(text=>({text,glyphs:[...text]}));
- const line:OpenKeeperSpeech={emotion,dialogueState,id:++serial,epoch:s.epoch,island:id,name:a.name,asset:a.asset,tint:a.tint,mark:a.mark,text,
+ const line:OpenKeeperSpeech={emotion:firstFloat?'hello':branch.emotion,
+  get dialogueState(){return firstFloat&&this.page===0?'first-meet':branch.state;},
+  id:++serial,epoch:s.epoch,island:id,name:a.name,asset:a.asset,tint:a.tint,mark:a.mark,text,
   until:s.tick+lifetime(text),site:{x:site.x,z:site.z},speaker:keeperStand(id,site),
   openedAt:s.tick,pageAt:s.tick,page:0,pages,revealed:false};
  recordBellParcel(s,id,item,step,line);session(s,true)!.line=line;return line;

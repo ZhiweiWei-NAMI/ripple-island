@@ -1,4 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import {CampaignGame}from'../src/game/campaign.ts';import {readyPhysics}from'../src/game/physics.ts';
 import {goSite,button,input,route}from'./route-tools.ts';import{siteOf,ARCHIPELAGO}from'../src/islands/world.ts';
 import{
@@ -7,11 +8,12 @@ import{
  advanceKeeperSpeech,requestKeeperPage,
 }from'../src/game/npc-dialogue.ts';
 import{NAMES,OUTER,TRADES}from'../src/game/campaign-types.ts';
+import{readPack}from'../src/presentation/pack-ledger.ts';
 await readyPhysics();
 
 test('no false speech on approach, rest, opening a menu or completing a save; returning to the first keeper does not pay twice',()=>{
  const g=new CampaignGame('low');g.start();goSite(g,'trade');assert.equal(keeperSpeech(g.state),null);button(g,'interact');
- const a=keeperSpeech(g.state);assert.equal(a?.name,'阿壳');assert.equal(a?.dialogueState,'trade-complete');assert.match(a!.text,/半干的青蛙泳圈/);assert.equal(g.journey.tradeStep,1);const coin=g.journey.crystals,j=g.diary();assert.ok(!JSON.stringify(j).includes('我把线头'));
+ const a=keeperSpeech(g.state);assert.equal(a?.name,'阿壳');assert.equal(a?.dialogueState,'first-meet');assert.match(a!.text,/半干的青蛙泳圈/);assert.equal(g.journey.tradeStep,1);const coin=g.journey.crystals,j=g.diary();assert.ok(!JSON.stringify(j).includes('我把线头'));
  closeKeeperSpeech(g.state);button(g,'interact');assert.equal(keeperSpeech(g.state)?.dialogueState,'missing-item');assert.match(keeperSpeech(g.state)!.text,/月贝岛/);assert.equal(g.journey.tradeStep,1);assert.equal(g.journey.crystals,coin);
  g.pause(true);assert.equal(keeperSpeech(g.state),null);g.pause(false);goSite(g,'rest');button(g,'interact');assert.equal(keeperSpeech(g.state),null);g.dispose();
 });
@@ -20,10 +22,47 @@ test('each speaking site belongs to its own existing merchant; the lighthouse an
  assert.deepEqual(Object.keys(TALKERS),[...OUTER]);assert.equal(siteOf('lighthouse-center','trade'),undefined);const g=new CampaignGame('low');g.start();
  for (const [i,id]of OUTER.entries()){
   if(i){goSite(g,'dock');button(g,'interact');for(let t=0;t<34;t++)g.step(input());route(g,ARCHIPELAGO[id].dock.water,.27);button(g,'interact');for(let t=0;t<34;t++)g.step(input());}
-  const p=goSite(g,'trade');assert.equal(keeperSpeech(g.state),null);button(g,'interact');const l=keeperSpeech(g.state);assert.equal(l?.name,TALKERS[id].name);assert.equal(l?.asset,TALKERS[id].asset);assert.equal(l?.dialogueState,'trade-complete');assert.deepEqual(l?.site,{x:p.x,z:p.z});assert.equal(g.journey.tradeStep,i+1);
+  const p=goSite(g,'trade');assert.equal(keeperSpeech(g.state),null);button(g,'interact');const l=keeperSpeech(g.state);assert.equal(l?.name,TALKERS[id].name);assert.equal(l?.asset,TALKERS[id].asset);assert.equal(l?.dialogueState,i===0?'first-meet':'trade-complete');assert.deepEqual(l?.site,{x:p.x,z:p.z});assert.equal(g.journey.tradeStep,i+1);
   goSite(g,'rest');button(g,'interact');assert.equal(keeperSpeech(g.state),null);
  }
  g.dispose();
+});
+
+test('Ake first paid E opens a true introduction, then same paper thanks; the bag and diary commit at the opening edge only',()=>{
+ const g=new CampaignGame('low');g.start();
+ try{
+  goSite(g,'trade');const s=g.state,tradeRows=()=>readPack(g.journey,g.tea).filter(r=>r.group==='换物').map(r=>[r.name,r.count]);
+  assert.deepEqual(tradeRows(),[]);assert.equal(g.journey.tradeStep,0);
+  button(g,'interact');const l=keeperSpeech(s);assert.ok(l);
+  assert.equal(g.journey.tradeStep,1);assert.equal(g.message,'换到了「'+TRADES[0]+'」。');
+  const paid=g.diary();assert.deepEqual(paid.journey?.flags.filter(f=>f.startsWith('trade:')),['trade:0']);
+  assert.deepEqual(tradeRows(),[[TRADES[0],1]]);
+  assert.deepEqual([l.page,l.dialogueState,l.emotion],[0,'first-meet','hello']);
+  assert.match(l.pages[0].text,/^我是阿壳.*五岛印记/);assert.ok(!l.pages[0].text.includes(TRADES[0]));
+  button(g,'interact');assert.equal(keeperSpeech(s),l);assert.equal(l.dialogueState,'first-meet');assert.equal(l.page,0);
+  button(g,'interact');assert.equal(keeperSpeech(s),l);assert.deepEqual([l.page,l.dialogueState],[1,'trade-complete']);
+  assert.match(l.pages[1].text,/多谢/);assert.ok(l.pages[1].text.includes(TRADES[0])&&l.pages[1].text.includes(NAMES['moon-shell']));
+  assert.deepEqual(s.events.filter(e=>e.kind==='npc-talk').map(e=>e.variant),[0,1]);
+  assert.deepEqual(g.diary().journey,paid.journey);assert.deepEqual(tradeRows(),[[TRADES[0],1]]);
+  // Cold-read the actual opening-edge save, without requiring the thanks page to have been read.
+  assert.ok(g.load(JSON.parse(JSON.stringify(paid))));assert.equal(keeperSpeech(s),null);
+  goSite(g,'trade');button(g,'interact');assert.equal(keeperSpeech(s)?.dialogueState,'missing-item');
+  assert.deepEqual(tradeRows(),[[TRADES[0],1]]);assert.deepEqual(g.diary().journey,paid.journey);
+ }finally{g.dispose();}
+});
+
+test('legacy unknown Ake visit still pays its lawful first float but never invents an introduction phase',()=>{
+ const g=new CampaignGame('low');g.start();
+ try{
+  const old=JSON.parse(fs.readFileSync(new URL('./fixtures/wind-edge-real-replay.json',import.meta.url),'utf8')).book;
+  assert.ok(g.load(old));assert.equal(g.journey.keeperTalk,undefined);assert.equal(g.journey.tradeStep,0);
+  goSite(g,'dock');button(g,'interact');for(let t=0;t<34;t++)g.step(input());assert.equal(g.journey.region,'sea');
+  route(g,ARCHIPELAGO['morning-moss'].dock.water,.27);button(g,'interact');for(let t=0;t<34;t++)g.step(input());
+  assert.equal(g.journey.island,'morning-moss');assert.equal(g.journey.region,'land');goSite(g,'trade');
+  button(g,'interact');const l=keeperSpeech(g.state);assert.ok(l);assert.deepEqual([l.dialogueState,l.emotion],['trade-complete','thanks']);
+  assert.equal(g.journey.tradeStep,1);assert.deepEqual(g.journey.keeperTalk,{fromStart:false,spokenTo:['morning-moss']});
+  assert.equal(readPack(g.journey,g.tea).filter(r=>r.key==='trade:0').length,1);
+ }finally{g.dispose();}
 });
 
 test('one physical E opens a typed NPC page, intermediate E edges only finish/show pages, a held attack cannot survive the lock',()=>{
